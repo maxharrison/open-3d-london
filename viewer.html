@@ -1,0 +1,114 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City of London · 3D terrain</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #12212b; color: #f4f3ea; font: 14px system-ui; }
+  canvas { display: block; }
+  header, footer { position: absolute; left: 24px; right: 24px; display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 10px; pointer-events: none; }
+  header { top: 22px; }
+  footer { bottom: 18px; font-size: 12px; color: #cfdbdf; text-shadow: 0 1px 3px #000; }
+  h1 { font-size: 21px; margin: 0 0 3px; letter-spacing: -.5px; }
+  small { color: #e2ebec; display: flex; gap: 14px; }
+  small span::before { content: ""; display: inline-block; width: 10px; height: 10px;
+    margin-right: 5px; border-radius: 2px; background: var(--colour); border: 1px solid #ffffff40; }
+  nav { pointer-events: auto; display: flex; align-items: center; gap: 6px; }
+  button { background: #203643; border: 1px solid #45606c; color: inherit; border-radius: 8px;
+    padding: 9px 12px; font: inherit; cursor: pointer; }
+  button:hover { background: #305064; }
+</style>
+<header>
+  <div><h1>City of London</h1>
+    <small>
+      <span style="--colour:#353f4a">Roads</span>
+      <span style="--colour:#efd3a4">Pavements &amp; paths</span>
+      <span style="--colour:#0d9488">Cycle lanes &amp; tracks</span>
+    </small>
+  </div>
+  <nav>
+    <button id="topView">Top view</button>
+    <button id="reset">Reset</button>
+  </nav>
+</header>
+<footer>
+  <span>Drag to orbit · Right-drag to pan · Scroll to zoom</span>
+  <span>© Environment Agency 2022 · © OpenStreetMap contributors</span>
+</footer>
+<script>
+function showMap(encoded, image) {
+  const heights = new Float32Array(Uint8Array.from(atob(encoded), c => c.charCodeAt(0)).buffer);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  document.body.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 1, 18000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.screenSpacePanning = false;
+  controls.maxPolarAngle = Math.PI * .48;
+  controls.minDistance = 25;
+  controls.maxDistance = 10000;
+  const draw = () => renderer.render(scene, camera);
+
+  const texture = new THREE.TextureLoader().load(image, () => {
+    const cols = 720, rows = 450;
+    // The street texture has two pixels per metre.
+    const width = texture.image.width / 2, height = texture.image.height / 2;
+    const grid = new THREE.PlaneGeometry(width, height, cols - 1, rows - 1);
+    grid.rotateX(-Math.PI / 2);
+    const positions = grid.attributes.position;
+    for (let i = 0; i < heights.length; i++) {
+      positions.setY(i, heights[i] === -9999 ? 0 : heights[i]);
+    }
+    // Drop triangles outside the boundary instead of stretching them down to NoData.
+    const indices = grid.index.array;
+    const faces = [];
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = indices[i], b = indices[i+1], c = indices[i+2];
+      if (heights[a] !== -9999 && heights[b] !== -9999 && heights[c] !== -9999) {
+        faces.push(a, b, c);
+      }
+    }
+    grid.setIndex(faces);
+    grid.computeVertexNormals();
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const terrain = new THREE.Mesh(grid, new THREE.MeshLambertMaterial({
+      map: texture, side: THREE.DoubleSide
+    }));
+    scene.add(terrain, new THREE.AmbientLight(0xffffff, .78));
+    const sun = new THREE.DirectionalLight(0xfff5df, .55);
+    sun.position.set(-1, 2, -1);
+    scene.add(sun);
+
+    function followGround() {
+      const col = Math.round((controls.target.x / width + .5) * (cols - 1));
+      const row = Math.round((controls.target.z / height + .5) * (rows - 1));
+      const h = heights[row * cols + col];
+      if (col >= 0 && col < cols && row >= 0 && row < rows && h !== -9999) {
+        camera.position.y += h - controls.target.y;
+        controls.target.y = h;
+      }
+      draw();
+    }
+    controls.addEventListener('change', followGround);
+    function view(top) {
+      const distance = Math.max(height, width / camera.aspect) * (top ? 1.62 : 1.85);
+      controls.target.set(0, 0, 0);
+      camera.position.set(0, top ? 1 : .68, top ? .001 : .73).setLength(distance);
+      controls.update();
+      draw();
+    }
+    document.querySelector('#reset').onclick = () => view(false);
+    document.querySelector('#topView').onclick = () => view(true);
+    view(false);
+  });
+  function resize() {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    draw();
+  }
+  addEventListener('resize', resize);
+  resize();
+}
+</script>

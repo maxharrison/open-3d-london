@@ -1,7 +1,4 @@
-# OSM downloads and Esri imagery (Esri's licence does not allow redistribution)
+.direnv/
 data/
-out/compare/
-# Built by tools/tiles.py
-out/tiles/
-__pycache__/
+out/
 .DS_Store
