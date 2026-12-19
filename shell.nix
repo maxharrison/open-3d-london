@@ -5,7 +5,7 @@ let
   }) {};
 in
 pkgs.mkShellNoCC {
-  packages = with pkgs; [ curl gdal osmium-tool (python3.withPackages (p: [ p.rasterio p.scipy p.shapely ])) ];
+  packages = with pkgs; [ curl gdal osmium-tool uv ];
   THREE = builtins.fetchTarball {
     url = "https://registry.npmjs.org/three/-/three-0.146.0.tgz";
     sha256 = "0qwjl3ybn4gyjh1m6vpsh97d3yndy2lz9mb3ri4wc0nfwikzwxay";

@@ -27,5 +27,5 @@ with rasterio.open("out/terrain.tif") as src:
     # Leave a metre of local relief and keep the surveyed road heights.
     floor = np.minimum(level, ceiling) - 1
     np.maximum(ground, floor, out=ground, where=valid & ~roads)
-    with rasterio.open("data/display.tif", "w", **src.profile) as dst:
+    with rasterio.open("data/build/display.tif", "w", **src.profile) as dst:
         dst.write(ground, 1)

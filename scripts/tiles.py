@@ -1,0 +1,215 @@
+"""Triangulate the terrain and street polygons together, in metres."""
+
+import base64
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+import rasterio
+import shapely as s
+from rasterio.features import rasterize, shapes
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+
+from bridges import build_bridges
+from objects import write_objects
+
+SIZE = 192
+SMOOTHING = (2, 5, 10)
+OUT = Path("out/tiles")
+
+
+def triangulate(area, bounds, step):
+    # Cut into horizontal strips. Insert grid vertices along the shared edges,
+    # retaining exact street outlines, including holes and narrow markings.
+    x, y, right, bottom = bounds
+    rows = np.r_[y, np.arange(y + .5, bottom, step), bottom]
+    strips = s.box(x, rows[:-1], right, rows[1:])
+    parts = s.get_parts(s.get_parts(s.intersection(strips, area, grid_size=.01)))
+    parts = parts[s.get_type_id(parts) == 3]
+    parts = parts[~s.is_empty(parts)]
+    rings, polygons = s.get_rings(parts, return_index=True)
+    xy, ids = s.get_coordinates(rings, return_index=True)
+    a, b = xy[:-1], xy[1:]
+    horizontal = a[:, 1] == b[:, 1]
+    # Both LODs use metre spacing on tile boundaries.
+    edge = ((a[:, 0] == b[:, 0]) & np.isin(a[:, 0], [x, right])) | (horizontal & np.isin(a[:, 1], [y, bottom]))
+    spacing = np.where(edge, 1, step)
+    start = (np.where(horizontal, a[:, 0], a[:, 1]) - .5) / spacing
+    end = (np.where(horizontal, b[:, 0], b[:, 1]) - .5) / spacing
+    lo, hi = np.minimum(start, end), np.maximum(start, end)
+    count = np.maximum(0, np.ceil(hi) - np.floor(lo) - 1).astype(int)
+    count[(ids[1:] != ids[:-1]) | ~(horizontal | edge)] = 0
+    if count.sum():
+        i = np.repeat(np.arange(len(count)), count)
+        j = np.arange(len(i)) - np.repeat(count.cumsum() - count, count)
+        v = np.where(start[i] < end[i], np.floor(start[i]) + j + 1, np.ceil(start[i]) - j - 1)
+        extra = a[i].copy()
+        extra[np.arange(len(i)), (~horizontal[i]).astype(int)] = v * spacing[i] + .5
+        rings = s.linearrings(np.insert(xy, i + 1, extra, axis=0), indices=np.insert(ids, i + 1, ids[i]))
+        parts = s.polygons(rings, indices=polygons)
+    # GEOS can set the floating-point invalid flag on collinear ring vertices.
+    # Check the resulting coverage directly, including narrow paint strips.
+    with np.errstate(invalid="ignore"):
+        tris = s.get_parts(s.constrained_delaunay_triangles(parts))
+    if not np.isclose(s.area(tris).sum(), s.area(parts).sum(), atol=.0001):
+        raise ValueError(f"Incomplete triangulation in {bounds}")
+    return s.get_coordinates(tris).reshape(-1, 4, 2)[:, :3]
+
+
+def kerb_faces(xyz, bounds, heights):
+    # Only exposed edges need vertical faces. Skip artificial tile cuts.
+    edges = np.concatenate([xyz[:, [i, (i + 1) % 3]] for i in range(3)])
+    keys = np.round(edges[:, :, :2] * 1000).astype(np.int64)
+    keys = np.sort(keys[:, :, 0] * 10000000 + keys[:, :, 1], axis=1)
+    _, idx, n = np.unique(keys, axis=0, return_index=True, return_counts=True)
+    edges = edges[idx[n == 1]]
+    for axis in (0, 1):
+        a, b = edges[:, 0, axis], edges[:, 1, axis]
+        edges = edges[~((a == b) & np.isin(a, bounds[axis::2]))]
+    walls = edges[:, [0, 1, 0, 0, 1, 1]].copy()
+    base = walls[:, [2, 3, 5]]
+    walls[:, [2, 3, 5], 2] = map_coordinates(
+        heights, (base[..., 1] - .5, base[..., 0] - .5), order=1, mode="nearest")
+    return walls.reshape(-1, 3, 3)
+
+
+def write_tile(name, areas, bounds, heights, step, offsets, drops):
+    # Split at both ends of each ramp so coarse tiles retain the same dropped kerbs.
+    outer = drops.buffer(1.5, quad_segs=3)
+    ramps = s.STRtree(s.get_parts(drops))
+    groups = []
+    raised = []
+    for kind, area in areas.items():
+        if area.area == 0:
+            groups.append(np.empty((0, 3, 3)))
+            continue
+        walk = kind in ("pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
+        if walk and area.intersects(outer):
+            ramp = area.intersection(outer, grid_size=.01).buffer(0)
+            parts = [area.difference(outer, grid_size=.01), ramp.intersection(drops, grid_size=.01),
+                     ramp.difference(drops, grid_size=.01)]
+            xy = np.concatenate([triangulate(p.buffer(0), bounds, step) for p in parts if p.area])
+        else:
+            xy = triangulate(area, bounds, step)
+        z = map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
+        xyz = np.dstack((xy, z))
+        if walk:
+            rise = np.full(xy.shape[:2], .14)
+            if not drops.is_empty:
+                points, ids = np.unique(xy.reshape(-1, 2), axis=0, return_inverse=True)
+                samples = s.points(points)
+                matches, delta = ramps.query_nearest(samples, max_distance=1.5, return_distance=True, all_matches=False)
+                distances = np.full(len(points), 1.5)
+                distances[matches[0]] = delta
+                rise = .14 * np.clip(distances[ids].reshape(rise.shape) / 1.5, 0, 1)
+            xyz[:, :, 2] += rise
+            raised.append(xyz)
+        groups.append(xyz)
+    groups.append(kerb_faces(np.concatenate(raised), bounds, heights) if raised else np.empty((0, 3, 3)))
+    # Local centimetres fit in signed 16-bit coordinates. Index shared vertices.
+    pts = np.concatenate(groups).reshape(-1, 3) - [*bounds[:2], 0]
+    vertices, faces = np.unique(np.rint(pts * 100).astype("<i2"), axis=0, return_inverse=True)
+    counts = np.array([len(vertices), *(len(g) * 3 for g in groups)], dtype="<u4")
+    raw = counts.tobytes() + vertices.tobytes() + faces.astype("<u2" if len(vertices) < 65536 else "<u4").tobytes()
+    # Apply the same vertical shift to both ends of each kerb.
+    samples = (vertices[:, 1] / 100 + bounds[1] - .5, vertices[:, 0] / 100 + bounds[0] - .5)
+    for offset in offsets:
+        delta = map_coordinates(offset, samples, order=1, mode="nearest")
+        raw += np.rint(delta * 100).astype("<i2").tobytes()
+    encoded = base64.b64encode(gzip.compress(raw, compresslevel=1, mtime=0)).decode()
+    (OUT / f"{name}.js").write_text(f'document.currentScript.tile("{encoded}")\n')
+
+
+def finish_junctions(layers):
+    # Round only junction mouths. Keep narrow medians along divided roads intact.
+    junctions = layers["junctions"]
+    islands = layers["islands"]
+    roads = s.union_all([layers[k] for k in ("road", "paved_road", "sett_road")], grid_size=.01)
+    if not junctions.is_empty:
+        rounded = roads.buffer(3.5, quad_segs=8).buffer(-3.5, quad_segs=8)
+        corners = rounded.difference(roads).intersection(junctions.buffer(5))
+        layers["road"] = layers["road"].union(corners, grid_size=.01).buffer(0)
+        roads = roads.union(corners, grid_size=.01).buffer(0)
+    # A buffered stair landing can overlap the end of a refuge.
+    for kind in ("road", "paved_road", "sett_road", "cycleway", "paved_cycleway", "steps"):
+        layers[kind] = layers[kind].difference(islands, grid_size=.01).buffer(0)
+    roads = roads.difference(islands, grid_size=.01).buffer(0)
+
+    # Close narrow gaps only where a mapped pavement actually approaches a road.
+    walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
+    paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
+    gaps = paving.difference(roads).intersection(walk.buffer(1.3))
+    layers["pavement"] = s.union_all([layers["pavement"], gaps, islands]).simplify(.03)
+    layers["paved_road"] = layers["paved_road"].difference(layers["road"])
+
+    # Keep paint on the road and stop lane lines before the crossing studs.
+    crossing = layers["crossing"].intersection(roads).buffer(0)
+    layers["crossing"] = crossing
+    crossings = layers["crossings"]
+    keep_clear = junctions.union(crossings.buffer(1, quad_segs=3))
+    layers["marking"] = layers["marking"].intersection(roads).difference(keep_clear).buffer(0)
+    # Use the final road edge, including refuge edges, for both marked and unmarked crossings.
+    targets = crossings.union(layers["lowered"].buffer(.85))
+    return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
+
+
+def build_tiles(layers, bridges, bridge_islands, constraints):
+    OUT.mkdir(exist_ok=True)
+    with rasterio.open("data/build/display.tif") as src:
+        heights = src.read(1)
+        valid = heights != src.nodata
+        land = s.union_all([s.geometry.shape(g) for g, _ in shapes(valid.astype("uint8"), mask=valid)])
+        heights = heights[tuple(distance_transform_edt(~valid, return_distances=False, return_indices=True))]
+        origin = [src.bounds.left, src.bounds.top]
+    # Filter before tiling so both detail levels agree at every seam.
+    smoothed = [gaussian_filter(heights, sigma, mode="nearest") for sigma in SMOOTHING]
+    decks = build_bridges(bridges, bridge_islands, layers, heights, smoothed, origin, valid)
+    # The tide is a single level in this view. Include the bilinear sampling
+    # footprint at the bank so shared edge vertices stay flat at every LOD.
+    for water in [s.union_all(layers["river"]), *layers["lake"], *layers["fountain"]]:
+        if water.is_empty:
+            continue
+        window = rasterio.features.geometry_window(src, [water], pad_x=2, pad_y=2)
+        region = window.toslices()
+        transform = src.window_transform(window)
+        mask = rasterize([water], out_shape=heights[region].shape, transform=transform, all_touched=True).astype(bool)
+        level = np.median(heights[region][mask & valid[region]])
+        bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
+        for grid in [heights, *smoothed]:
+            grid[region][bank] = level
+    write_objects(OUT, origin, [heights, *smoothed], layers)
+    offsets = [grid - heights for grid in smoothed]
+    trees = {}
+    for kind, polygons in (layers | constraints).items():
+        local = s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1])
+        trees[kind] = s.STRtree(s.simplify(local, .05))
+    tiles = []
+    for y in range(0, src.height, SIZE):
+        for x in range(0, src.width, SIZE):
+            bounds = (x, y, min(x + SIZE, src.width), min(y + SIZE, src.height))
+            box = s.box(*bounds)
+            remaining = s.buffer(s.intersection(land, box), 0)
+            if remaining.area == 0:
+                continue
+            layers_here = {}
+            for kind, tree in trees.items():
+                layers_here[kind] = s.union_all(tree.geometries[tree.query(box.buffer(14))], grid_size=.01)
+            drops = finish_junctions(layers_here)
+            # Keep the same paint order as the static map. Higher layers claim
+            # their triangles first, then the remaining area becomes bare soil.
+            areas = dict.fromkeys(["ground", *layers])
+            for kind in reversed(layers):
+                layer = layers_here[kind]
+                if layer.is_empty:
+                    areas[kind] = layer
+                    continue
+                areas[kind] = s.buffer(s.intersection(remaining, layer, grid_size=.01), 0)
+                remaining = s.buffer(s.difference(remaining, layer, grid_size=.01), 0)
+            areas["ground"] = remaining
+            for step in (8, 1):
+                write_tile(f"{x}_{y}_{step}", areas, bounds, heights, step, offsets, drops)
+            tiles.append(bounds)
+    (OUT / "index.js").write_text(
+        f"showMap({src.width},{src.height},{json.dumps(tiles)},{json.dumps(['ground', *layers, 'kerb'])},"
+        f"{json.dumps(SMOOTHING)},{json.dumps(decks)})\n")
