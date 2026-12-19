@@ -19,6 +19,12 @@
   nav input { margin: 0; accent-color: #a7d8b6; }
   nav label:has(:checked) { background: #274b42; border-color: #77a18e; }
   button:hover { background: #305064; }
+  #drive { background: #a7d8b6; border-color: #a7d8b6; color: #102a22; font-weight: 650; }
+  #drive:hover { background: #c7efd3; }
+  #drive:disabled { opacity: .6; cursor: wait; }
+  #drive[aria-pressed="true"] { background: #274b42; color: white; }
+  #driveHud { font-variant-numeric: tabular-nums; font-size: 14px; }
+  footer:has(#driveHud:not([hidden])) #status { display: none; }
 </style>
 <header>
   <div><h1>City of London</h1>
@@ -27,9 +33,7 @@
   <nav>
     <label><input type="checkbox" id="trees" autocomplete="off">Trees</label>
     <label><input type="checkbox" id="buildings" autocomplete="off">Buildings</label>
-    <select id="smoothing" aria-label="Terrain smoothing">
-      <option value="0">Smoothing off</option>
-    </select>
+    <button id="drive" aria-pressed="false" disabled>Drive</button>
     <select id="junction" aria-label="Go to location">
       <option value="">Go to location</option>
       <option value="bank">Bank</option>
@@ -54,6 +58,7 @@
   </nav>
 </header>
 <footer>
-  <span id="status">Double-click to focus · Drag to orbit · Arrows or right-drag to pan · Scroll to zoom</span>
+  <span id="driveHud" hidden></span>
+  <span id="status">Right-click to copy coordinates · Double-click to focus · Drag to orbit · Arrows or right-drag to pan · Scroll to zoom</span>
   <span>© Environment Agency 2022 · © OpenStreetMap contributors</span>
 </footer>

@@ -1,0 +1,185 @@
+"""Validate local corrections against fresh GDAL extracts before generating any surfaces."""
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+from shapely.geometry import shape
+
+BUILD = Path("data/build")
+LAYERS = {
+    "roads": ("ways", "LineString", "highway"),
+    "kerbs": ("kerbs", "LineString", "barrier"),
+    "trees": ("trees", "Point", "natural"),
+    "buildings": ("buildings", "Polygon", "building"),
+    "areas": ("areas", "Polygon", None),
+    "river": ("river", "Polygon", "water"),
+}
+CRS = "urn:ogc:def:crs:EPSG::27700"
+
+
+def element(props, kind):
+    if props.get("osm_way_id"):
+        return "way/" + props["osm_way_id"]
+    prefix = {"Point": "node", "LineString": "way", "Polygon": "relation"}[kind]
+    return prefix + "/" + props["osm_id"]
+
+
+def versions(ids):
+    # Batch the lookup. GDAL drops element versions when it creates GeoJSON.
+    keys = {key[0] + key.split("/")[1]: key for key in ids}
+    if not keys:
+        return {}
+    data = subprocess.run(["osmium", "getid", "-i", "-", str(BUILD.parent / "raw/london.osm.pbf"), "-f", "opl"],
+                          input="\n".join(keys) + "\n", capture_output=True, text=True)
+    # getid exits with 1 and returns the remaining objects if an ID disappeared.
+    if data.returncode and (data.returncode != 1 or data.stderr):
+        raise ValueError(data.stderr.strip() or "could not read the London OSM extract")
+    return {keys[row[0]]: int(row[1][1:]) for row in map(str.split, data.stdout.splitlines())}
+
+
+def apply(feature, patch, kind, required, crs, boundary):
+    props = patch["properties"]
+    action = props["action"]
+    geometry = patch["geometry"]
+    tags = props.get("tags", {})
+    if action not in ("update", "remove", "add"):
+        raise ValueError("action must be update, remove or add")
+    if not isinstance(tags, dict) or not all(k and (v is None or isinstance(v, str)) for k, v in tags.items()):
+        raise ValueError("tags must contain strings or null")
+    if set(tags) & {"osm_id", "osm_way_id", "other_tags", "z_order"}:
+        raise ValueError("cannot change internal fields")
+    if action == "add":
+        if not re.fullmatch(r"local:[a-z0-9-]+", patch["id"]) or geometry is None:
+            raise ValueError("add requires a local: ID and geometry")
+        feature = {"type": "Feature", "properties": {"osm_id": patch["id"]}}
+    elif feature is None:
+        raise ValueError("target missing from this layer")
+    current = feature["properties"]
+    values = current.get("other_tags", {}) | current
+    if not isinstance(props.get("expect", {}), dict):
+        raise ValueError("expect must be a tag dictionary")
+    for key, expected in props.get("expect", {}).items():
+        if values.get(key) != expected:
+            raise ValueError(f"expected {key}={expected!r}, found {values.get(key)!r}")
+    if action == "remove":
+        if tags or geometry is not None:
+            raise ValueError("remove takes no tags or geometry")
+        return None
+    if action == "add" and not tags:
+        raise ValueError("add requires tags")
+    if not tags and geometry is None:
+        raise ValueError("empty update")
+    result = values | tags
+    if required and not result.get(required) and not (required == "building" and result.get("building:part")):
+        raise ValueError(f"missing {required} tag")
+    if kind == "Point" and result["natural"] != "tree":
+        raise ValueError("trees require natural=tree")
+    if required == "barrier" and result["barrier"] != "kerb":
+        raise ValueError("kerbs require barrier=kerb")
+    if required == "water" and result["water"] != "river":
+        raise ValueError("river requires water=river")
+    for key in ("width", "height", "building:levels"):
+        if tags.get(key) is not None and (not re.fullmatch(r"\d+(?:\.\d+)?", tags[key]) or float(tags[key]) <= 0):
+            raise ValueError(f"{key} must be a positive number without units")
+    # Keep GDAL's promoted fields visible to the roads.gpkg export.
+    other = current.get("other_tags", {}).copy()
+    fields = {k: v for k, v in current.items() if k != "other_tags"}
+    for key, value in tags.items():
+        other.pop(key, None)
+        if value is None:
+            fields.pop(key, None)
+        elif key in fields or key in ("name", required):
+            fields[key] = value
+        else:
+            other[key] = value
+    if geometry is not None:
+        if crs != CRS:
+            raise ValueError(f"geometry requires collection CRS {CRS}")
+        geom = shape(geometry)
+        if geom.geom_type not in (kind, "Multi" + kind) or (kind == "Point" and geom.geom_type != kind):
+            raise ValueError(f"expected {kind} geometry")
+        if geom.is_empty or not geom.is_valid or geom.has_z or not boundary.covers(geom):
+            raise ValueError("expected valid 2D geometry inside the boundary")
+    return {"type": "Feature", "properties": fields | {"other_tags": other},
+            "geometry": geometry if geometry is not None else feature["geometry"]}
+
+
+def main(root, check):
+    changes = {}
+    for path in sorted(root.rglob("*.geojson")):
+        if path.stem not in LAYERS:
+            raise ValueError(f"{path}: unknown layer")
+        collection = json.loads(path.read_text())
+        if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
+            raise ValueError(f"{path}: expected FeatureCollection")
+        crs = collection.get("crs", {}).get("properties", {}).get("name")
+        for patch in collection["features"]:
+            key = patch.get("id")
+            if patch.get("type") != "Feature" or not isinstance(key, str):
+                raise ValueError(f"{path}: expected Feature with string id")
+            if key in changes:
+                raise ValueError(f"{path}: duplicate {key} in {changes[key][0]}")
+            props = patch.get("properties")
+            if not isinstance(props, dict) or "geometry" not in patch or "action" not in props:
+                raise ValueError(f"{path}: {key} requires geometry and properties.action")
+            if type(props.get("reviewed")) is not bool or not all(
+                    isinstance(props.get(k), str) and props[k].strip() for k in ("source", "reason")):
+                raise ValueError(f"{path}: {key} requires reviewed, source and reason")
+            if props.get("action") != "add" and not re.fullmatch(r"(node|way|relation)/[1-9]\d*", key):
+                raise ValueError(f"{path}: expected typed OSM id, got {key}")
+            changes[key] = path, patch, crs
+
+    current = versions(k for k in changes if not k.startswith("local:"))
+    boundary = None
+    if any(p["geometry"] is not None for _, p, _ in changes.values()):
+        geojson = subprocess.check_output(["ogr2ogr", "-f", "GeoJSON", "/vsistdout/", str(BUILD / "city.gpkg")])
+        boundary = shape(json.loads(geojson)["features"][0]["geometry"]).buffer(.01)
+    outputs = {}
+    approved = 0
+    for layer, (name, kind, required) in LAYERS.items():
+        src = BUILD / "osm" / f"{name}.geojson"
+        selected = [(k, *v) for k, v in changes.items() if v[0].stem == layer]
+        if not selected:
+            outputs[src] = None
+            continue
+        data = json.loads(src.read_text())
+        rows = {element(f["properties"], kind): f for f in data["features"]}
+        if len(rows) != len(data["features"]):
+            raise ValueError(f"{src}: ambiguous source IDs")
+        changed = False
+        for key, path, patch, crs in selected:
+            props = patch["properties"]
+            try:
+                if props["action"] != "add":
+                    if key not in current:
+                        raise ValueError("missing from the London OSM extract")
+                    if type(props.get("version")) is not int or props["version"] != current[key]:
+                        raise ValueError(f"check source version, current version is {current[key]}")
+                updated = apply(rows.get(key), patch, kind, required, crs, boundary)
+            except (ValueError, KeyError, TypeError) as error:
+                raise ValueError(f"{path}: {key}: {error}") from error
+            if props["reviewed"]:
+                rows[key] = updated
+                approved += 1
+                changed = True
+        data["features"] = [f for f in rows.values() if f is not None]
+        outputs[src] = data if changed else None
+
+    if not check:
+        for src, data in outputs.items():
+            dst = BUILD / src.name
+            if data is None:
+                shutil.copyfile(src, dst)
+            else:
+                dst.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
+    print(f"Overrides: {approved} approved, {len(changes) - approved} pending")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="validate without writing build files")
+    main(Path("overrides"), parser.parse_args().check)

@@ -65,7 +65,7 @@ function buildingLayer(rows) {
 }
 
 // A trunk and overlapping, irregular crowns share two draw calls citywide.
-function treeLayer(rows, smoothing) {
+function treeLayer(rows) {
   const group = new THREE.Group();
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.65, 1, 1, 7),
     new THREE.MeshStandardMaterial({ color: new THREE.Color(0x65503b).convertSRGBToLinear() }), rows.length);
@@ -86,25 +86,20 @@ function treeLayer(rows, smoothing) {
     transform.updateMatrix();
     mesh.setMatrixAt(index, transform.matrix);
   }
-  function update() {
-    rows.forEach(([x, z, seed, ...ground], i) => {
-      const y = ground[smoothing.selectedIndex];
-      const h = 5.5 + 8 * Math.abs(Math.sin(seed * .017));
-      const radius = h * (.23 + .11 * Math.abs(Math.cos(seed)));
-      place(trunk, i, x, y + h * .23 - .35, z, h * .019, h * .54 + .7, seed);
-      for (let j = 0; j < 5; j++) {
-        const angle = seed + j * Math.PI / 2;
-        const spread = j ? radius * .52 : 0;
-        place(leaves, i*5+j, x + Math.cos(angle)*spread, y + h * (j ? .59 + .07*Math.sin(angle) : .75),
-          z + Math.sin(angle)*spread, radius * (j ? .64 : .8), h * .25, angle);
-        colour.setHSL(.235 + .045 * Math.sin(seed), .38, .104 + .043 * Math.cos(seed*.53) + (j ? .015 : .058));
-        leaves.setColorAt(i*5+j, colour);
-      }
-    });
-    trunk.instanceMatrix.needsUpdate = leaves.instanceMatrix.needsUpdate = true;
-  }
-  update();
-  smoothing.addEventListener('change', update);
+  rows.forEach(([x, z, seed, y], i) => {
+    const h = 5.5 + 8 * Math.abs(Math.sin(seed * .017));
+    const radius = h * (.23 + .11 * Math.abs(Math.cos(seed)));
+    place(trunk, i, x, y + h * .23 - .35, z, h * .019, h * .54 + .7, seed);
+    for (let j = 0; j < 5; j++) {
+      const angle = seed + j * Math.PI / 2;
+      const spread = j ? radius * .52 : 0;
+      place(leaves, i*5+j, x + Math.cos(angle)*spread, y + h * (j ? .59 + .07*Math.sin(angle) : .75),
+        z + Math.sin(angle)*spread, radius * (j ? .64 : .8), h * .25, angle);
+      colour.setHSL(.235 + .045 * Math.sin(seed), .38, .104 + .043 * Math.cos(seed*.53) + (j ? .015 : .058));
+      leaves.setColorAt(i*5+j, colour);
+    }
+  });
+  trunk.instanceMatrix.needsUpdate = leaves.instanceMatrix.needsUpdate = true;
   group.add(trunk, leaves);
   return group;
 }

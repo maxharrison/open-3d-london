@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mkdir -p out
+mkdir -p out data/build/osm
 bounds=$(uv run --locked generator/boundary.py)
 read -r osm_bounds _ <<< "$bounds"
 
@@ -11,25 +11,31 @@ gdalwarp -overwrite -cutline data/build/city.gpkg -crop_to_cutline -tr 1 1 -tap 
 # The Thames multipolygons extend beyond the street extract. Assemble them first.
 osmium tags-filter data/raw/london.osm.pbf wr/water=river -O -o data/build/river.osm.pbf
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
-  /vsistdout/ data/build/river.osm.pbf multipolygons -where "natural = 'water'" > data/build/river.geojson
+  /vsistdout/ data/build/river.osm.pbf multipolygons -where "natural = 'water'" > data/build/osm/river.geojson
 
 # Keep complete ways until we clip them to the City in British National Grid.
 osmium extract -b "$osm_bounds" data/raw/london.osm.pbf -O -o data/build/centre.osm.pbf
+# GDAL otherwise treats closed ways tagged only building:part as lines.
+sed '/^closed_ways_are_polygons=/s/$/,building:part/' "$(gdal-config --datadir)/osmconf.ini" > data/build/osmconf.ini
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+  /vsistdout/ data/build/centre.osm.pbf multipolygons \
+  -where "building IS NOT NULL OR other_tags LIKE '%\"building:part\"%'" > data/build/osm/buildings.geojson
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
-  /vsistdout/ data/build/centre.osm.pbf multipolygons -where "building IS NOT NULL" > data/build/buildings.geojson
+  /vsistdout/ data/build/centre.osm.pbf points -where "other_tags LIKE '%natural%tree%'" > data/build/osm/trees.geojson
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
-  /vsistdout/ data/build/centre.osm.pbf points -where "other_tags LIKE '%natural%tree%'" > data/build/trees.geojson
+  /vsistdout/ data/build/centre.osm.pbf lines -where "highway IS NOT NULL" > data/build/osm/ways.geojson
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
-  /vsistdout/ data/build/centre.osm.pbf lines -where "highway IS NOT NULL" > data/build/ways.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
-  /vsistdout/ data/build/centre.osm.pbf lines -where "barrier = 'kerb'" > data/build/kerbs.geojson
+  /vsistdout/ data/build/centre.osm.pbf lines -where "barrier = 'kerb'" > data/build/osm/kerbs.geojson
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf multipolygons \
   -where "building IS NULL AND (other_tags LIKE '%highway%' OR place = 'square'
     OR landuse IN ('grass','construction','flowerbed','recreation_ground')
     OR natural IN ('water','scrub','wetland') OR leisure IN ('garden','park','outdoor_seating')
     OR amenity IN ('courtyard','fountain')
-    OR other_tags LIKE '%landcover%' OR other_tags LIKE '%surface%')" > data/build/areas.geojson
+    OR other_tags LIKE '%landcover%' OR other_tags LIKE '%surface%')" > data/build/osm/areas.geojson
+
+# Apply reviewed edits before both GIS export and terrain generation.
+uv run --locked generator/overrides.py
 ogr2ogr -overwrite -nlt MULTILINESTRING out/roads.gpkg data/build/ways.geojson -nln roads -select osm_id,name,highway \
   -where "highway IN ('trunk','trunk_link','primary','primary_link','secondary','secondary_link',
     'tertiary','tertiary_link','residential','unclassified','living_street','service','pedestrian')"

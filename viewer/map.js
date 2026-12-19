@@ -1,4 +1,4 @@
-function showMap(width, height, bounds, kinds, sigmas, decks) {
+function showMap(width, height, bounds, kinds, decks, origin) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -49,32 +49,7 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
   sun.shadow.bias = -.00008;
   scene.add(sun, sun.target);
 
-  const smoothing = document.querySelector('#smoothing');
-  for (const sigma of sigmas) smoothing.add(new Option(`Smoothing · ${sigma} m`, sigma));
-  smoothing.value = '2';
-  smoothing.addEventListener('keydown', e => e.stopPropagation());
-  smoothing.onchange = () => {
-    for (const tile of tiles) if (tile.mesh) applyTerrain(tile.mesh.geometry);
-    redraw();
-  };
-  function applyTerrain(geometry) {
-    const {coords, offsets, surface} = geometry.userData;
-    const {position} = geometry.attributes;
-    const shift = (smoothing.selectedIndex - 1) * position.count;
-    for (let i = 0; i < position.count; i++) {
-      position.setY(i, (coords[3*i+2] + (shift < 0 ? 0 : offsets[shift+i])) / 100);
-    }
-    position.needsUpdate = true;
-    geometry.boundingSphere = null;
-    // Keep the pavement top smooth and the vertical kerb face sharp.
-    const full = geometry.index;
-    geometry.setIndex(surface);
-    geometry.computeVertexNormals();
-    geometry.setIndex(full);
-  }
-
-  // Tile layout: counts, local centimetre coordinates, triangle indices,
-  // then one block of centimetre height offsets per smoothing level.
+  // Each tile stores material counts, local centimetre coordinates and triangle indices.
   async function decode(encoded, tile) {
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -83,15 +58,14 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
     const [count, ...sizes] = header;
     const coords = new Int16Array(buffer, header.byteLength, count * 3);
     const Index = count < 65536 ? Uint16Array : Uint32Array;
-    const startOffsets = buffer.byteLength - sigmas.length * count * Int16Array.BYTES_PER_ELEMENT;
-    const index = new Index(buffer.slice(header.byteLength + coords.byteLength, startOffsets));
-    const offsets = new Int16Array(buffer, startOffsets);
+    const index = new Index(buffer.slice(header.byteLength + coords.byteLength));
     const positions = new Float32Array(count * 3);
     const uv = new Float32Array(count * 2);
     const colour = new Float32Array(count * 3).fill(1);
     for (let i = 0; i < count; i++) {
       const x = tile.x + coords[3*i] / 100, z = tile.z + coords[3*i+1] / 100;
       positions[3*i] = x;
+      positions[3*i+1] = coords[3*i+2] / 100;
       positions[3*i+2] = z;
       uv[2*i] = x;
       uv[2*i+1] = -z;
@@ -115,10 +89,11 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
     geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geometry.setAttribute('uv2', geometry.attributes.uv);
     geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+    // Keep the pavement top smooth and the vertical kerb face sharp.
+    geometry.setIndex(new THREE.BufferAttribute(index.subarray(0, index.length - sizes.at(-1)), 1));
+    geometry.computeVertexNormals();
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
-    const surface = new THREE.BufferAttribute(index.subarray(0, index.length - sizes.at(-1)), 1);
-    geometry.userData = {coords, offsets, surface};
-    applyTerrain(geometry);
+    geometry.userData.kinds = kinds;
     let start = 0;
     sizes.forEach((size, kind) => {
       if (size) geometry.addGroup(start, size, kind);
@@ -147,6 +122,7 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
     scene.remove(tile.mesh);
     tile.mesh.geometry.dispose();
     tile.mesh = null;
+    driving.updateGround();
   }
   function pump() {
     while (pending < 4 && queue.length) load(queue.shift());
@@ -179,6 +155,7 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
           tile.mesh = mesh;
           tile.step = step;
           scene.add(mesh);
+          driving.updateGround();
         } else mesh.geometry.dispose();
         finish();
       } catch (error) { fail(error); }
@@ -189,7 +166,8 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
     frame = 0;
     const target = controls.target;
     const focus = tiles.find(t => t.mesh && t.box.containsPoint(target));
-    if (focus) {
+    driveButton.disabled = !driving.active && !tiles.some(t => t.mesh && t.box.distanceToPoint(target) < 60);
+    if (focus && !driving.active) {
       ray.ray.origin.set(target.x, 100, target.z);
       let hit = ray.intersectObject(focus.mesh, false)[0];
       for (const deck of ray.intersectObjects(bridgeTops, false)) {
@@ -242,7 +220,7 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
       const script = document.createElement('script');
       script.src = 'tiles/' + name + '.js';
       script.loadLayer = rows => {
-        layer = create(rows, smoothing);
+        layer = create(rows);
         layer.traverse(mesh => {
           mesh.userData.kind = name;
           mesh.castShadow = mesh.receiveShadow = true;
@@ -262,5 +240,11 @@ function showMap(width, height, bounds, kinds, sigmas, decks) {
   }
   toggleLayer('trees', treeLayer);
   toggleLayer('buildings', buildingLayer);
-  setupControls({ renderer, scene, camera, controls, width, height, kinds, redraw });
+  const driveButton = document.querySelector('#drive');
+  const driving = setupDriving({
+    renderer, scene, camera, controls, redraw, bridgeTops,
+    groundMeshes: () => tiles.filter(t => t.mesh).map(t => t.mesh),
+    button: driveButton, hud: document.querySelector('#driveHud')
+  });
+  setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving });
 }

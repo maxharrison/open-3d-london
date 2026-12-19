@@ -22,7 +22,8 @@ with Path("out/map.html").open("w") as page:
     page.write((viewer / "index.html").read_text())
     print("<script>/*", (three / "LICENSE").read_text(), "*/", sep="\n", file=page)
     for script in (three / "build/three.min.js", three / "examples/js/controls/OrbitControls.js",
-                   viewer / "materials.js", viewer / "layers.js", viewer / "controls.js", viewer / "map.js"):
+                   viewer / "materials.js", viewer / "layers.js", viewer / "controls.js",
+                   viewer / "drive.js", viewer / "map.js"):
         print(script.read_text(), file=page)
     print("const scans =", json.dumps(scans), ";", file=page)
     print('</script><script src="tiles/index.js"></script>', file=page)

@@ -1,4 +1,4 @@
-function setupControls({ renderer, scene, camera, controls, width, height, kinds, redraw }) {
+function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     river: 'River Thames · estimated water level',
@@ -21,9 +21,34 @@ function setupControls({ renderer, scene, camera, controls, width, height, kinds
     pick.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camera);
     return pick.intersectObjects(scene.children, true)[0];
   }
-  renderer.domElement.addEventListener('pointerdown', e => pointer.set(e.clientX, e.clientY));
+  let dragged = false;
+  renderer.domElement.addEventListener('pointerdown', e => {
+    pointer.set(e.clientX, e.clientY);
+    dragged = false;
+  });
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (e.buttons && Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4) dragged = true;
+  });
+  renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+  renderer.domElement.addEventListener('pointerup', async e => {
+    if (driving.active || dragged || e.button !== 2) return;
+    const hit = pickSurface(e);
+    if (!hit) {
+      feature.textContent = 'Outside the mapped area';
+      return;
+    }
+    const { x, y, z } = hit.point;
+    const reference = `BNG E${(origin[0] + x).toFixed(1)} N${(origin[1] - z).toFixed(1)} · height ${y.toFixed(1)} m`;
+    try {
+      await navigator.clipboard.writeText(reference);
+      feature.textContent = `Copied · ${reference}`;
+    } catch {
+      prompt('Copy this map reference', reference);
+    }
+  });
   renderer.domElement.addEventListener('click', e => {
-    if (Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4 || e.detail > 1) return;
+    if (driving.active) return;
+    if (dragged || Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4 || e.detail > 1) return;
     const hit = pickSurface(e);
     feature.textContent = hit ? labels[hit.object.userData.kind ?? kinds[hit.face.materialIndex]] : 'Outside the mapped area';
   });
@@ -32,7 +57,9 @@ function setupControls({ renderer, scene, camera, controls, width, height, kinds
   function stopFocus() {
     cancelAnimationFrame(focusFrame);
   }
+  document.querySelector('#drive').addEventListener('click', stopFocus);
   renderer.domElement.addEventListener('dblclick', e => {
+    if (driving.active) return;
     const hit = pickSurface(e);
     if (!hit) return;
     stopFocus();
@@ -61,6 +88,7 @@ function setupControls({ renderer, scene, camera, controls, width, height, kinds
     thames: [1340, 1510, 3],
     finsbury: [1900, 589], temple: [306, 1313], paul: [1115, 1060] };
   function view(mode) {
+    if (driving.active) driving.stop();
     stopFocus();
     feature.textContent = 'Click a surface to identify it';
     junction.value = places[mode] ? mode : '';

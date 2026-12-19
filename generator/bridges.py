@@ -56,12 +56,15 @@ def deck_surfaces(areas, start, end, approaches, divided):
             weight = weight**2 * (3 - 2 * weight)
             left += (join.bounds[1] - left[i]) * weight
             right += (join.bounds[3] - right[i]) * weight
-    carriageway = strip(left, right)
+    # Smoothing can cut across a bend or taper a skewed approach to a point.
+    # Keep the original road on the deck once it leaves the terrain layer.
+    carriageway = strip(left, right).union(road)
     areas["road"] = carriageway.difference(areas["paved_road"]) if "paved_road" in areas else carriageway
     # Span the mapped paths alongside the carriageway, without adding a default pavement.
-    outer = edges(s.union_all([carriageway, *(areas[k] for k in ("pavement", "cycleway", "paved_cycleway")
-                                             if k in areas)]))
-    return strip(np.minimum(left, outer[0]), np.maximum(right, outer[1]))
+    mapped = s.union_all([carriageway, *(areas[k] for k in ("pavement", "cycleway", "paved_cycleway")
+                                        if k in areas)])
+    outer = edges(mapped)
+    return strip(np.minimum(left, outer[0]), np.maximum(right, outer[1])).union(mapped)
 
 
 def solid(emit, kind, area, top, bottom=None):
@@ -165,7 +168,7 @@ def build_bridges(ways, islands, layers, heights, smoothed, origin, valid):
         distance = s.distance(s.points(x, y), ends)
         blend = np.clip((11 - distance) / 7, 0, 1) * np.clip((5 - edge) / 4, 0, 1)
         level = grade(x) - np.clip(edge - .8, 0, 1)
-        for grid in [heights, *smoothed]:
+        for grid in (heights, smoothed):
             ground = grid[y0:y1, x0:x1]
             ground[inside] = np.minimum(ground[inside], level[inside])
             ground += blend * (level - ground)

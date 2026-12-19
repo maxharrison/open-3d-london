@@ -15,7 +15,7 @@ from bridges import build_bridges
 from objects import write_objects
 
 SIZE = 192
-SMOOTHING = (2, 5, 10)
+SMOOTHING = 2
 OUT = Path("out/tiles")
 
 
@@ -74,7 +74,7 @@ def kerb_faces(xyz, bounds, heights):
     return walls.reshape(-1, 3, 3)
 
 
-def write_tile(name, areas, bounds, heights, step, offsets, drops):
+def write_tile(name, areas, bounds, heights, step, drops):
     # Split at both ends of each ramp so coarse tiles retain the same dropped kerbs.
     outer = drops.buffer(1.5, quad_segs=3)
     ramps = s.STRtree(s.get_parts(drops))
@@ -112,11 +112,6 @@ def write_tile(name, areas, bounds, heights, step, offsets, drops):
     vertices, faces = np.unique(np.rint(pts * 100).astype("<i2"), axis=0, return_inverse=True)
     counts = np.array([len(vertices), *(len(g) * 3 for g in groups)], dtype="<u4")
     raw = counts.tobytes() + vertices.tobytes() + faces.astype("<u2" if len(vertices) < 65536 else "<u4").tobytes()
-    # Apply the same vertical shift to both ends of each kerb.
-    samples = (vertices[:, 1] / 100 + bounds[1] - .5, vertices[:, 0] / 100 + bounds[0] - .5)
-    for offset in offsets:
-        delta = map_coordinates(offset, samples, order=1, mode="nearest")
-        raw += np.rint(delta * 100).astype("<i2").tobytes()
     encoded = base64.b64encode(gzip.compress(raw, compresslevel=1, mtime=0)).decode()
     (OUT / f"{name}.js").write_text(f'document.currentScript.tile("{encoded}")\n')
 
@@ -163,7 +158,7 @@ def build_tiles(layers, bridges, bridge_islands, constraints):
         heights = heights[tuple(distance_transform_edt(~valid, return_distances=False, return_indices=True))]
         origin = [src.bounds.left, src.bounds.top]
     # Filter before tiling so both detail levels agree at every seam.
-    smoothed = [gaussian_filter(heights, sigma, mode="nearest") for sigma in SMOOTHING]
+    smoothed = gaussian_filter(heights, SMOOTHING, mode="nearest")
     decks = build_bridges(bridges, bridge_islands, layers, heights, smoothed, origin, valid)
     # The tide is a single level in this view. Include the bilinear sampling
     # footprint at the bank so shared edge vertices stay flat at every LOD.
@@ -176,10 +171,8 @@ def build_tiles(layers, bridges, bridge_islands, constraints):
         mask = rasterize([water], out_shape=heights[region].shape, transform=transform, all_touched=True).astype(bool)
         level = np.median(heights[region][mask & valid[region]])
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
-        for grid in [heights, *smoothed]:
-            grid[region][bank] = level
-    write_objects(OUT, origin, [heights, *smoothed], layers)
-    offsets = [grid - heights for grid in smoothed]
+        smoothed[region][bank] = level
+    write_objects(OUT, origin, smoothed, layers)
     trees = {}
     for kind, polygons in (layers | constraints).items():
         local = s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1])
@@ -208,8 +201,8 @@ def build_tiles(layers, bridges, bridge_islands, constraints):
                 remaining = s.buffer(s.difference(remaining, layer, grid_size=.01), 0)
             areas["ground"] = remaining
             for step in (8, 1):
-                write_tile(f"{x}_{y}_{step}", areas, bounds, heights, step, offsets, drops)
+                write_tile(f"{x}_{y}_{step}", areas, bounds, smoothed, step, drops)
             tiles.append(bounds)
     (OUT / "index.js").write_text(
         f"showMap({src.width},{src.height},{json.dumps(tiles)},{json.dumps(['ground', *layers, 'kerb'])},"
-        f"{json.dumps(SMOOTHING)},{json.dumps(decks)})\n")
+        f"{json.dumps(decks)},{json.dumps(origin)})\n")

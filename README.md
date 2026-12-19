@@ -29,12 +29,19 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 | Pan | Arrow keys, right-drag, Shift-drag or two-finger drag |
 | Zoom | Scroll or pinch |
 | Identify a surface | Click |
+| Copy British National Grid coordinates and the selected surface height | Right-click |
 | Centre the view without changing the angle or zoom | Double-click |
 | Look straight down or return to the starting view | **Top view** or **Reset** |
 
 Use **Go to location** to compare **Holborn Viaduct** with **Farringdon Street below**. Try **Bank** for junctions or **Finsbury Circus** for the **Trees** and **Buildings** layers. Both layers start off and load on first use.
 
-**Smoothing** softens short, steep slopes in 3D. Choose 2 m (default), 5 m or 10 m. Larger values also flatten real features. **Off** shows the corrected terrain. Bridge decks stay at their estimated heights.
+The 3D terrain uses 2 m smoothing. Bridge decks keep their estimated heights.
+
+### Drive
+
+Choose **Drive** to start on a nearby road. The car follows the road surface at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
+
+Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, **R** to return to the starting point or **Esc** to resume exploring. The car stops at road edges. Driving mode does not simulate traffic or collisions with buildings.
 
 ## Outputs
 
@@ -53,12 +60,15 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | Directory | Purpose |
 | --- | --- |
 | `scripts/` | Shell commands for downloading data, building the map and packaging the viewer |
+| [`overrides/`](overrides/README.md) | Local geographic corrections and review instructions for people and agents. Only reviewed entries affect the map. |
 | `generator/` | Python code for the boundary, terrain, streets, bridges, ground cover, objects and tiles |
-| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
+| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
 | `data/` | Downloads in `raw/`, cached textures in `materials/`, intermediate files in `build/` and unused experiments in `archive/` |
 | `out/` | Generated maps and GIS files |
 
 Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf` and `dtm.tif` in `data/raw/` and skip the download step.
+
+Validate local corrections with `uv run --locked generator/overrides.py --check` after the first build. The generator applies them to fresh OSM extracts before GIS export and terrain generation. See the [override guide](overrides/README.md) for IDs, evidence and review steps.
 
 ### Development tools
 
@@ -75,10 +85,12 @@ Only the City has been tested. The boundary must fit within the Greater London e
 Use OSM for what exists and where, and LiDAR for ground heights. Keep location-specific modelling out of the generator. Missing tags can leave gaps.
 
 - The display terrain fills local dips while preserving road samples. This can hide real excavations and sunken courtyards. Use `out/terrain.tif` for measurements.
-- Road width comes from `width`, then lane count, then road class. Nearby mapped kerbs refine each edge. Pavements require sidewalk tags or mapped paths. Corner radii, dropped kerb ramps and marking dimensions are estimates.
+- Roads use `width` where mapped. Elsewhere, consistent pairs of kerbs set both edges along runs of at least 12 samples, roughly one per metre. Gaps fall back to `lanes` at 3.3 m per lane with a 4 m minimum, then road class. One-way class defaults are capped at 4.5 m. Nearby kerbs refine individual edges.
+- Pavements require sidewalk tags or mapped paths. Corner radii, dropped kerb ramps and marking dimensions are estimates.
 - Bridge heights come from the terrain beyond each end. Short, steep or poorly mapped spans can remain at ground level. Detached highwalks, upper floors and railway decks are omitted.
 - Brown soil marks unclassified ground. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides.
-- Buildings use mapped footprints. Heights come from tags, floor counts or nearby buildings. Trees use mapped positions. Façades, canopies and surface wear are illustrative.
+- Buildings use mapped `building:part` polygons with heights or floor counts. Stacked parts share a ground height and use `min_height` or `building:min_level` for clearance. Uncovered areas use the outline height, estimated from nearby buildings if needed. Roofs are flat.
+- Trees use mapped positions. Façades, canopies and surface wear are illustrative.
 
 ## Sources and licences
 

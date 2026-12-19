@@ -257,14 +257,16 @@ for source in ("areas", "ways"):
 
 kerbs = []
 for tags, geom in features("kerbs"):
-    if tags.get("layer", "0") != "0" or tags.get("bridge") == "yes":
+    if (tags.get("layer", "0") != "0" or tags.get("bridge") == "yes"
+            or tags.get("area:highway") == "traffic_island"):
         continue
-    kerbs.extend(get_parts(geom))
     if tags.get("kerb") in ("flush", "lowered"):
         constraints["lowered"].append(geom)
+    else:
+        kerbs.extend(get_parts(geom))
 
 joins = defaultdict(list)
-for line, tags, *profile in road_profiles(roads, kerb_samples(kerbs), joins):
+for line, tags, *profile in road_profiles(roads, kerb_samples(kerbs), joins, constraints):
     add_surfaces(line, tags, list(street(tags, *profile)))
 
 # Join the actual arm edges, without a round end cap on every approach.
