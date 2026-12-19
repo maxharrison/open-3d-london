@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City of London · 3D terrain</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #12212b; color: #f4f3ea; font: 14px system-ui; }
+  canvas { display: block; }
+  header, footer { position: absolute; left: 24px; right: 24px; display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 10px; pointer-events: none; }
+  header { top: 22px; }
+  footer { bottom: 18px; font-size: 12px; color: #cfdbdf; text-shadow: 0 1px 3px #000; }
+  header > div, footer span { background: #12212be8; border-radius: 10px; padding: 10px 14px; }
+  h1 { font-size: 21px; margin: 0 0 3px; letter-spacing: -.5px; }
+  small { color: #cfdbdf; }
+  nav { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  button, select, nav label { background: #203643; border: 1px solid #45606c; color: inherit; border-radius: 8px;
+    padding: 9px 12px; font: inherit; cursor: pointer; }
+  nav label { display: flex; align-items: center; gap: 7px; }
+  nav input { margin: 0; accent-color: #a7d8b6; }
+  nav label:has(:checked) { background: #274b42; border-color: #77a18e; }
+  button:hover { background: #305064; }
+</style>
+<header>
+  <div><h1>City of London</h1>
+    <small id="feature">Click a surface to identify it</small>
+  </div>
+  <nav>
+    <label><input type="checkbox" id="trees" autocomplete="off">Trees</label>
+    <label><input type="checkbox" id="buildings" autocomplete="off">Buildings</label>
+    <select id="smoothing" aria-label="Terrain smoothing">
+      <option value="0">Smoothing off</option>
+    </select>
+    <select id="junction" aria-label="Go to location">
+      <option value="">Go to location</option>
+      <option value="bank">Bank</option>
+      <option value="blackfriars">Blackfriars Bridge</option>
+      <option value="cannon">Cannon Street station</option>
+      <option value="finsbury">Finsbury Circus</option>
+      <option value="temple">Inner Temple Garden</option>
+      <option value="circus">Holborn Circus</option>
+      <option value="holborn">Holborn Viaduct</option>
+      <option value="farringdon">Farringdon Street below</option>
+      <option value="william">King William Street</option>
+      <option value="london">London Bridge</option>
+      <option value="ludgate">Ludgate Circus</option>
+      <option value="monument">Monument</option>
+      <option value="southwark">Southwark Bridge</option>
+      <option value="paul">St Paul’s Churchyard</option>
+      <option value="thames">River Thames</option>
+      <option value="lion">White Lion Hill</option>
+    </select>
+    <button id="topView">Top view</button>
+    <button id="reset">Reset</button>
+  </nav>
+</header>
+<footer>
+  <span id="status">Double-click to focus · Drag to orbit · Arrows or right-drag to pan · Scroll to zoom</span>
+  <span>© Environment Agency 2022 · © OpenStreetMap contributors</span>
+</footer>

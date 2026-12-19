@@ -2,7 +2,8 @@
 set -euo pipefail
 
 mkdir -p out
-source scripts/boundary.sh
+bounds=$(uv run --locked generator/boundary.py)
+read -r osm_bounds _ <<< "$bounds"
 
 gdalwarp -overwrite -cutline data/build/city.gpkg -crop_to_cutline -tr 1 1 -tap \
   -dstnodata -9999 data/raw/dtm.tif out/terrain.tif
@@ -33,9 +34,9 @@ ogr2ogr -overwrite -nlt MULTILINESTRING out/roads.gpkg data/build/ways.geojson -
   -where "highway IN ('trunk','trunk_link','primary','primary_link','secondary','secondary_link',
     'tertiary','tertiary_link','residential','unclassified','living_street','service','pedestrian')"
 
-ogr2ogr -f GeoJSON /vsistdout/ out/roads.gpkg | uv run --locked scripts/smooth.py
+ogr2ogr -f GeoJSON /vsistdout/ out/roads.gpkg | uv run --locked generator/smooth.py
 gdaldem hillshade data/build/display.tif data/build/shade.tif -compute_edges
-uv run --locked scripts/streets.py > data/build/streets.geojsonl
+uv run --locked generator/streets.py > data/build/streets.geojsonl
 ogr2ogr -overwrite -s_srs EPSG:27700 -t_srs EPSG:27700 -nlt MULTIPOLYGON \
   -clipdst data/build/city.gpkg out/streets.gpkg data/build/streets.geojsonl -nln streets
 

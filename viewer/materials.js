@@ -1,0 +1,187 @@
+function createSurfaces(renderer, width, height, redraw) {
+  // Use the same world coordinates across tile boundaries, at each scan's scale.
+  const loader = new THREE.TextureLoader();
+  function scan(name, metres) {
+    function channel(key) {
+      const texture = loader.load(scans[name + '_' + key], redraw);
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.setScalar(1 / metres);
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+    const map = channel('diff');
+    map.encoding = THREE.sRGBEncoding;
+    const arm = channel('arm');
+    return { map, normalMap: channel('nor_gl'), roughnessMap: arm, aoMap: arm };
+  }
+  const soil = scan('brown_mud_dry', 2.6);
+  const slabs = scan('concrete_pavement_02', 1.8);
+  const asphalt = scan('clean_asphalt', 2.1);
+  const turf = scan('grass_ground', 3.4);
+  const gravel = scan('gravel_ground_01', 2.5);
+  const stone = scan('square_cobblestone', 1.55);
+  const guide = loader.load(scans.guide, redraw);
+  guide.flipY = false;
+  guide.generateMipmaps = false;
+  guide.minFilter = guide.magFilter = THREE.NearestFilter;
+
+  function surface(maps, tint, relief, style = 'PATH') {
+    const material = new THREE.MeshStandardMaterial({
+      ...maps, color: new THREE.Color(...tint), normalScale: new THREE.Vector2(relief, relief),
+      side: THREE.DoubleSide, shadowSide: THREE.BackSide, vertexColors: true
+    });
+    // Anchor weathering to metres across the whole city, independent of tile LOD.
+    material.onBeforeCompile = shader => {
+      shader.uniforms.dirt = { value: soil.map };
+      shader.uniforms.streetGuide = { value: guide };
+      shader.uniforms.citySize = { value: new THREE.Vector2(width, height) };
+      shader.uniforms.scaleMetres = { value: 1 / maps.map.repeat.x };
+      shader.defines[style] = 1;
+      shader.fragmentShader = `
+        uniform sampler2D dirt, streetGuide;
+        uniform vec2 citySize;
+        uniform float scaleMetres;
+        vec2 scanUv;
+
+        float randomCell(vec2 p) {
+          vec3 q = fract(p.xyx * vec3(.1031, .1030, .0973));
+          q += dot(q, q.yzx + 33.33);
+          return fract((q.x + q.y) * q.z);
+        }
+        float variation(vec2 p) {
+          vec2 cell = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(randomCell(cell), randomCell(cell + vec2(1,0)), f.x),
+                     mix(randomCell(cell + vec2(0,1)), randomCell(cell + 1.0), f.x), f.y);
+        }
+      ` + shader.fragmentShader
+        .replace('#include <normalmap_pars_fragment>',
+          THREE.ShaderChunk.normalmap_pars_fragment.replaceAll('vUv.st', 'scanUv'))
+        .replace('#include <map_fragment>', `
+          vec2 p = vUv * scaleMetres * vec2(1, -1);
+          float footprint = max(length(dFdx(p)), length(dFdy(p)));
+          float detail = 1.0 - smoothstep(.04, .38, footprint);
+          float broad = variation(p / 56.0) - .5;
+          float fine = (variation(p / 5.7) - .5) * (1.0 - smoothstep(.6, 3.0, footprint));
+          float damp = 0.0;
+          scanUv = vUv;
+          #if defined(PAVING) || defined(ROAD)
+            vec3 street = floor(texture2D(streetGuide, p / citySize).rgb * 255.0 + .5);
+            float angle = street.r * 3.14159265 / 255.0;
+          #endif
+          #if defined(SOIL) || defined(LAWN) || defined(BEDS)
+            // Warp the scan gradually so repeated stones fall in different places.
+            scanUv += vec2(fine, variation(p / 4.3 + 17.0)) * .48;
+            damp = smoothstep(-.22, .38, broad + fine * .65);
+          #elif defined(PAVING)
+            // Stagger 60 x 45 cm slabs. Each scan contains six slabs per axis.
+            angle = radians(5.0) * floor(degrees(angle) / 5.0 + .5);
+            vec2 along = vec2(cos(angle), sin(angle));
+            vec2 slab = vec2(dot(p, along), dot(p, vec2(-along.y, along.x))) / vec2(.6, .45);
+            slab.x += .5 * mod(floor(slab.y), 2.0);
+            scanUv = slab / 6.0;
+          #elif defined(ROAD)
+            // Reconstruct lateral distance inside the guide's 1 m pixel.
+            vec2 across = vec2(-sin(angle), cos(angle));
+            float lateral = (street.g - 128.0) * .1 + dot(fract(p) - .5, across);
+            float lanes = mod(street.b, 8.0);
+            float approach = floor(street.b / 8.0) / 31.0;
+            float lane = lateral + mod(lanes, 2.0) * 1.65 + fine * .16;
+            float wheel = abs(abs(mod(lane, 3.3) - 1.65) - .79);
+            float tracks = (1.0 - smoothstep(.04, .37, wheel)) * detail * approach
+                         * (1.0 - smoothstep(1.55, 1.65, abs(lateral) / max(1.0, lanes)));
+            float repairs = smoothstep(.66, .72, variation(p / 8.0 + fine * .3) + broad * .25);
+            damp = tracks * (.26 + fine * .32) + repairs * .48;
+          #endif
+          #define vUv scanUv
+          #define vUv2 scanUv
+          #include <map_fragment>
+        `)
+        .replace('#include <color_fragment>', `
+          vec3 dust = texture2D(dirt, p * .071 + .27).rgb;
+          #ifdef SOIL
+            vec2 rotated = mat2(.8, -.6, .6, .8) * p;
+            vec3 other = texture2D(dirt, rotated * .235 + broad).rgb * diffuse;
+            diffuseColor.rgb = mix(diffuseColor.rgb, other, smoothstep(-.26, .26, fine));
+            diffuseColor.rgb *= mix(vec3(1.15, 1.08, .98), vec3(.62, .65, .69), damp);
+          #elif defined(LAWN) || defined(BEDS)
+            vec2 turned = mat2(.8, -.6, .6, .8) * p;
+            vec3 second = texture2D(map, turned * .21 + broad).rgb * diffuse;
+            diffuseColor.rgb = mix(diffuseColor.rgb, second, smoothstep(-.3, .3, fine));
+            float growth = variation(p * 1.3 + fine);
+            diffuseColor.rgb *= mix(vec3(.78, .83, .69), vec3(1.23, 1.08, .9), growth);
+            #ifdef BEDS
+              float petals = smoothstep(.68, .83, variation(p * 8.0)) * detail;
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .21, .12), petals * growth);
+            #endif
+          #elif defined(PAVING)
+            vec2 edge = min(fract(slab), 1.0 - fract(slab)) * vec2(.6, .45);
+            float joint = 1.0 - smoothstep(.002, .009 + footprint * .5, min(edge.x, edge.y));
+            diffuseColor.rgb *= 1.0 + detail * ((randomCell(floor(slab)) - .5) * .19 - .32 * joint);
+          #elif defined(ROAD)
+            float seam = abs(variation(p * .68 + fine) + .08 * variation(p * 12.0) - .54);
+            float crack = (1.0 - smoothstep(.001, .006 + footprint * .2, seam)) * detail;
+            diffuseColor.rgb *= 1.0 - .34 * damp - .44 * crack * smoothstep(.06, .3, fine);
+          #endif
+          diffuseColor.rgb *= 1.0 + broad * .26 + fine * .12;
+          diffuseColor.rgb = mix(diffuseColor.rgb, dust, vColor.r * (.18 + dust.g * .7));
+          diffuseColor.rgb *= vColor.g;
+        `)
+        .replace('#include <roughnessmap_fragment>', `
+          #include <roughnessmap_fragment>
+          roughnessFactor = clamp(roughnessFactor - .22 * damp + .09 * fine, .35, 1.0);
+        `);
+    };
+    material.customProgramCacheKey = () => style;
+    return material;
+  }
+  const paving = surface(slabs, [1.32, 1.36, 1.43], .52, 'PAVING');
+  const road = surface(asphalt, [.82, .84, .88], .48, 'ROAD');
+  const paint = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(0xe1ded1).convertSRGBToLinear(), roughness: .86,
+    normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
+    side: THREE.DoubleSide, shadowSide: THREE.BackSide
+  });
+  const river = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(0x374f49).convertSRGBToLinear(), roughness: .38, side: THREE.DoubleSide
+  });
+  river.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec2 riverPos;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n riverPos = position.xz;');
+    shader.fragmentShader = 'varying vec2 riverPos;\n' + shader.fragmentShader.replace(
+      '#include <normal_fragment_begin>', `
+        #include <normal_fragment_begin>
+        vec2 p = riverPos;
+        float swell = sin(p.x * .18 + sin(p.y * .35)) + sin(p.y * .27 + p.x * .11);
+        float detail = 1.0 - smoothstep(.055, .24, length(fwidth(p)));
+        float ripple = sin(p.y * 9.3 + p.x * 1.7 + 3.0 * swell)
+                     + sin(p.y * 13.1 - p.x * 2.3 + sin(p.x * 3.1));
+        normal = normalize(mat3(viewMatrix) * vec3(.035 * swell, 1.0, .075 * ripple * detail));
+        float sky = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+        diffuseColor.rgb *= 1.0 + .018 * swell + .08 * ripple * detail;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.32, .45, .52), sky);
+      `);
+  };
+  return {
+    river, lake: river, fountain: river,
+    ground: surface(soil, [.86, .88, .9], .65, 'SOIL'),
+    grass: surface(turf, [.37, 1.15, .64], .65, 'LAWN'),
+    garden: surface(turf, [.43, 1.02, .61], .65, 'LAWN'),
+    scrub: surface(turf, [.31, .77, .34], 1.15, 'LAWN'),
+    flowerbed: surface(turf, [.65, .71, .37], 1.1, 'BEDS'),
+    gravel: surface(gravel, [.81, .83, .82], .85),
+    construction: surface(gravel, [.82, .66, .51], .95),
+    sand: surface(gravel, [1.18, 1.03, .78], .32),
+    setts: surface(stone, [1.5, 1.6, 1.8], .75),
+    sett_road: surface(stone, [1.06, 1.14, 1.28], .8),
+    cobbles: surface(stone, [.85, .92, 1.1], 1.25),
+    plaza: paving,
+    pavement: paving, paved_cycleway: paving, paved_road: paving,
+    asphalt_path: surface(asphalt, [1.32, 1.3, 1.26], .48),
+    steps: surface(slabs, [1, 1, 1], .6, 'PAVING'),
+    road, cycleway: surface(asphalt, [1.04, 1.03, 1], .45),
+    marking: paint, crossing: paint,
+    kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83).convertSRGBToLinear(),
+      flatShading: true, side: THREE.DoubleSide })
+  };
+}
