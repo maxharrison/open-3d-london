@@ -1,0 +1,51 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/427908007",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 16,
+        "expect": {
+          "building:part": "yes",
+          "height": "35",
+          "building:levels": "9"
+        },
+        "tags": {
+          "height": "41"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Bloomberg London, 3 Queen Victoria Street (two ten-storey blocks, opened October 2017), western part tagged height 35. LiDAR reads median 40.2, p90 40.7, p98 41.0, max 45.3 m above ground 10.9 m ODN (6773 pixels). Set to the p98.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/427908006",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 14,
+        "expect": {
+          "building:part": "yes",
+          "height": "35",
+          "building:levels": "9"
+        },
+        "tags": {
+          "height": "41"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Bloomberg London, 3 Queen Victoria Street (two ten-storey blocks, opened October 2017), eastern part tagged height 35. LiDAR reads median 40.1, p90 40.7, p98 40.8, max 42.6 m above ground 10.9 m ODN (3310 pixels). Set to the p98, rounded.",
+        "reviewed": false
+      }
+    }
+  ]
+}

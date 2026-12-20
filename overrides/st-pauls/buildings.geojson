@@ -1,0 +1,51 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/1366529880",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:part": "yes",
+          "height": "7",
+          "building:levels": "1"
+        },
+        "tags": {
+          "height": "13"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0. Hansard HC Deb 27 February 1984 vol 55 cc113-20, https://api.parliament.uk/historic-hansard/commons/1984/feb/27/temple-bar",
+        "reason": "West side bay of Temple Bar (way/100684524), tagged height 7. LiDAR reads p90 13.1, p98 13.2, max 13.2 m above ground 16.6 m ODN (10 pixels, footprint too small to shrink). Hansard (HC Deb 27 February 1984 vol 55 col 113, Marion Roe) gives the main arch as about 19 ft high, 21 ft wide and 17 ft deep, and the overall height as roughly equal to the width of about 44 ft (13.4 m). The central part way/1366529878 (6 to 13.5 m) already matches its LiDAR p98 of 13.9 m. Set to 13 so the side bay stays below the central pediment.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1366529879",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:part": "yes",
+          "height": "7",
+          "building:levels": "1"
+        },
+        "tags": {
+          "height": "13"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0. Hansard HC Deb 27 February 1984 vol 55 cc113-20, https://api.parliament.uk/historic-hansard/commons/1984/feb/27/temple-bar",
+        "reason": "East side bay of Temple Bar (way/100684524), tagged height 7. LiDAR reads p90 15.1, p98 15.1, max 15.2 m above ground 16.6 m ODN (13 pixels, footprint too small to shrink); the 4 pixels 1 m inside the edges read 14.3 to 14.4 m. The east edge adjoins Paternoster Lodge, which likely lifts the edge returns. Hansard (HC Deb 27 February 1984 vol 55 col 113, Marion Roe) gives the overall height as roughly equal to the width of about 44 ft (13.4 m). Set to 13 to match the west bay way/1366529880 and stay below the central pediment (way/1366529878, 13.5 m).",
+        "reviewed": false
+      }
+    }
+  ]
+}

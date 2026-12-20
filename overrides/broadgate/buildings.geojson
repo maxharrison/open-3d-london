@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/679581689",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:part": "yes",
+          "height": "9",
+          "building:levels": "2",
+          "min_height": null
+        },
+        "tags": {
+          "height": "164.5"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Broadgate Tower part tagged height 9 (building:levels 2, no min_height). Where nothing taller is drawn, LiDAR reads p90 162.5, p98 164.6, max 165.7 m above ground 14.4 m ODN (74 pixels). Over the whole part about 80% of returns are above 15 m and the distribution matches the neighbouring tower parts way/679581693 (height 165, min_height 9) and way/679581692 (height 153). Only a strip of about 25 m2 on the north edge reads about 9 m, which is the entrance canopy. The tower roof is published at about 164 m (35 storeys). Set to the p98, rounded. building:levels 2 is left as mapped and no longer describes the part.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/679581691",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:part": "yes",
+          "height": "102",
+          "building:levels": "24"
+        },
+        "tags": {
+          "height": "152.5"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Broadgate Tower part tagged height 102 (building:levels 24). LiDAR reads p90 151.9, p98 152.6, max 153.0 m above ground 14.4 m ODN (21 pixels, 1 m inside the edges), the same level as the adjoining part way/679581692 (height 153). Set to the p98, rounded.",
+        "reviewed": false
+      }
+    }
+  ]
+}

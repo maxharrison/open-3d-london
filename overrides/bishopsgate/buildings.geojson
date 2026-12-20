@@ -1,0 +1,49 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/366371754",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "name": "Gibson Hall",
+          "height": "9"
+        },
+        "tags": {
+          "height": "17"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Gibson Hall (1865, Grade I) is tagged height 9. LiDAR reads median 12.4, p90 16.0, p98 16.8, max 19.1 m above ground 16.4 m ODN (812 pixels). The max is the parapet statues; the lower median is the hall roof behind the parapet. Set to the p98, rounded.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166431071",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "name": "City of London Club",
+          "height": "8"
+        },
+        "tags": {
+          "height": "26.5"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "City of London Club (1834, Grade II*) is tagged height 8. LiDAR reads median 24.8, p90 26.5, p98 26.7, max 26.8 m above ground 14.0 m ODN (634 pixels), so the roof is flat at about 25 to 27 m across the footprint. Set to the p98, rounded. No published height was found; the reviewer should confirm the outline covers only the club.",
+        "reviewed": false
+      }
+    }
+  ]
+}
