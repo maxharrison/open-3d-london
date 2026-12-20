@@ -10,7 +10,7 @@ import shapely as s
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
-from building_styles import number, resolve
+from building_styles import number, resolve, roof_finish, year
 from lidar import DSM, Lidar
 from scenery import features
 
@@ -66,6 +66,33 @@ def roof(tags, rings):
     rise = (number(tags.get("roof:height")) or number(tags.get("roof:levels")) * 3.4
             or np.tan(np.radians(number(tags.get("roof:angle")))) * span)
     return shape, float(rise), float(np.arctan2(axis[1], axis[0]))
+
+
+def rooftop_plant(polygon, top, seed, lidar):
+    """Prefer raised DSM samples on a seeded grid, clear of edges and courtyards."""
+    # The largest enclosure has a 4 m half diagonal. Leave another 1.5 m for access.
+    inner = polygon.buffer(-5.6)
+    if inner.is_empty:
+        return []
+    rng = np.random.default_rng(seed)
+    x, y, right, north = inner.bounds
+    step = 6
+    xs, ys = np.meshgrid(np.arange(x + rng.uniform(0, step), right, step),
+                         np.arange(y + rng.uniform(0, step), north, step))
+    centres = np.column_stack((xs.ravel(), ys.ravel()))
+    centres = centres[s.contains_xy(inner, *centres.T)]
+    if not len(centres):
+        return []
+    score = rng.random(len(centres))
+    if lidar:
+        col, row = ~lidar.transform * tuple(centres.T)
+        heights = map_coordinates(lidar.dsm, (row - .5, col - .5), order=1, cval=np.nan)
+        score += 2 * ((heights > top + .8) & (heights < top + 4))
+    # Group smaller condensers near the main enclosure.
+    distance = np.linalg.norm(centres - centres[score.argmax()], axis=1)
+    score += np.exp(-distance / 12)
+    count = min(4, 1 + int(polygon.area / 800))
+    return centres[np.argsort(-score)[:count]]
 
 
 def write_objects(out, origin, terrain, layers):
@@ -137,6 +164,7 @@ def write_objects(out, origin, terrain, layers):
 
     parks = s.STRtree(layers["garden"])
     blocks = []
+    plant = {}
     styles = {}
     appearances = {}
 
@@ -149,7 +177,7 @@ def write_objects(out, origin, terrain, layers):
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
-    def block(row, base, look, seed, fallback=0, shaped=True):
+    def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=()):
         polygon, tags, floors, height, clearance = row
         height = height or fallback
         rings = [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
@@ -160,6 +188,8 @@ def write_objects(out, origin, terrain, layers):
         name, pitch, style = look
         pitched = shaped and roof(tags, rings)
         rise = min(pitched[1], top - bottom) if pitched else 0
+        parent = parent or {}
+        mat, style = roof_finish(tags, parent, name, style, rise > .1, seed)
         skipped = number(tags.get("building:min_level"))
         # Negative counts keep raised walls aligned to the shared datum when
         # the number of skipped floors is unknown.
@@ -172,6 +202,20 @@ def write_objects(out, origin, terrain, layers):
                        round(base, 2), count, styles.setdefault(style, len(styles)), seed])
         if rise > .1:
             blocks[-1] += [pitched[0], round(rise, 2), round(pitched[2], 3)]
+        elif (height >= 13 and polygon.area >= 350 and mat in ("gravel", "bitumen", "concrete")
+              and name not in ("church", "monument", "terrace") and not pitched):
+            context = parent | tags
+            built = year(context)
+            if (any(context.get(key) for key in ("historic", "heritage", "listed_status"))
+                    or (built and built < 1945) or tags.get("building:part") == "roof"):
+                return
+            higher = [part[0] for part in siblings if (part[3] or fallback) > height]
+            exposed = polygon.difference(s.union_all(higher)) if higher else polygon
+            if exposed.area < 350:
+                return
+            units = rooftop_plant(exposed, top, seed, lidar)
+            if len(units):
+                plant[len(blocks) - 1] = local(units).round(1).ravel().tolist()
 
     for (polygon, tags, floors, height, clearance), rows in zip(outlines, children):
         base = float(np.median(ground_at(polygon)))
@@ -185,7 +229,7 @@ def write_objects(out, origin, terrain, layers):
             small = polygon.area < 40 or (polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)
             height = 3.5 if small else typical(polygon)
         for row in rows:
-            block(row, base, appearance(row[1], tags, look[0])[0], seed, height)
+            block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows)
         if rows:
             polygon = polygon.difference(s.union_all([row[0] for row in rows]))
         else:
@@ -195,7 +239,7 @@ def write_objects(out, origin, terrain, layers):
                 block((remainder, tags, floors, height, clearance), base, look, seed, shaped=not rows)
     for row in detached:
         block(row, float(np.median(ground_at(row[0]))), *appearance(row[1]), fallback=row[3] or typical(row[0]))
-    save("buildings", [list(styles), blocks], len(blocks))
+    save("buildings", [list(styles), blocks, plant], len(blocks))
 
     occupied = s.STRtree([p for p, *_ in outlines + detached] + layers["road"] + layers["paved_road"] +
                          layers["sett_road"] + layers["river"] + layers["lake"])

@@ -1,12 +1,40 @@
+const buildingScans = {};
+
+// Balance the blue sky fill separately from the HDR reflections in glass.
+const daylight = `
+  #include <lights_fragment_maps>
+  #ifdef USE_ENVMAP
+    float sky = max(0.0, dot(geometry.normal, viewMatrix[1].xyz));
+    iblIrradiance *= mix(vec3(1.06, .90, .72), vec3(.38, .35, .32), sky);
+    radiance *= 1.0 - .55 * material.roughness;
+  #endif
+`;
+
 function createSurfaces(renderer, width, height, redraw) {
   // Use the same world coordinates across tile boundaries, at each scan's scale.
   const loader = new THREE.TextureLoader();
+  function repeat(key) {
+    const texture = loader.load(scans[key], redraw);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return texture;
+  }
+  // The building shader reads relative brightness, so leave these scans unconverted.
+  for (const [name, source] of Object.entries({
+    brick: 'brick_wall_09', stone: 'sandstone_blocks_08', concrete: 'concrete_wall_004', render: 'grey_plaster_02'
+  })) {
+    buildingScans[name] = { value: repeat(source + '_diff') };
+    buildingScans[name + 'Normal'] = { value: repeat(source + '_nor_gl') };
+  }
+  for (const [name, source] of Object.entries({
+    ballast: 'gravel_stones', felt: 'bitumen', slate: 'roof_slates_02', clay: 'clay_roof_tiles_02'
+  })) {
+    buildingScans[name] = { value: repeat(source + '_diff') };
+  }
   function scan(name, metres) {
     function channel(key) {
-      const texture = loader.load(scans[name + '_' + key], redraw);
-      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      const texture = repeat(name + '_' + key);
       texture.repeat.setScalar(1 / metres);
-      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       return texture;
     }
     const map = channel('diff');
@@ -18,6 +46,8 @@ function createSurfaces(renderer, width, height, redraw) {
   const slabs = scan('concrete_pavement_02', 1.8);
   const asphalt = scan('clean_asphalt', 2.1);
   const turf = scan('grass_ground', 3.4);
+  buildingScans.terrace = { value: slabs.map };
+  buildingScans.sedum = { value: turf.map };
   const gravel = scan('gravel_ground_01', 2.5);
   const stone = scan('square_cobblestone', 1.55);
   const guide = loader.load(scans.guide, redraw);
@@ -55,6 +85,7 @@ function createSurfaces(renderer, width, height, redraw) {
                      mix(randomCell(cell + vec2(0,1)), randomCell(cell + 1.0), f.x), f.y);
         }
       ` + shader.fragmentShader
+        .replace('#include <lights_fragment_maps>', daylight)
         .replace('#include <normalmap_pars_fragment>',
           THREE.ShaderChunk.normalmap_pars_fragment.replaceAll('vUv.st', 'scanUv'))
         .replace('#include <map_fragment>', `

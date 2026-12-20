@@ -2,11 +2,23 @@ function showMap(width, height, bounds, kinds, decks, origin) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .46;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.append(renderer.domElement);
   const scene = new THREE.Scene();
+  // Canary Wharf by Andreas Mischok, CC0 https://polyhaven.com/a/canary_wharf
+  new THREE.RGBELoader().load(scans.sky, sky => {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromEquirectangular(sky).texture;
+    sky.dispose();
+    pmrem.dispose();
+    redraw();
+  });
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 18000);
+  scene.fog = new THREE.Fog(0xdeddd4);
+  const render = setupOcclusion(renderer, scene, camera, redraw);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.screenSpacePanning = false;
   controls.maxPolarAngle = Math.PI * .47;
@@ -40,13 +52,11 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     if (surfaces[kind]) bridgeTops.push(mesh);
     scene.add(mesh);
   }
-  scene.add(new THREE.HemisphereLight(0xeaf6ff, 0xc1ac92, .68));
-  const sun = new THREE.DirectionalLight(0xffefd5, .82);
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0xc1ac92, .07));
+  const sun = new THREE.DirectionalLight(0xffe1be, 1.85);
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 400 });
-  sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = .025;
-  sun.shadow.bias = -.00008;
+  sun.shadow.normalBias = .055;
+  sun.shadow.bias = -.00004;
   scene.add(sun, sun.target);
 
   // Each tile stores material counts, local centimetre coordinates and triangle indices.
@@ -162,7 +172,7 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     };
     document.head.append(script);
   }
-  function update() {
+  function update(now) {
     frame = 0;
     const target = controls.target;
     const focus = tiles.find(t => t.mesh && t.box.containsPoint(target));
@@ -196,13 +206,18 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     pump();
     if (!tiles.some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
     const distance = controls.getDistance();
-    sun.castShadow = distance < 320;
-    const extent = Math.max(60, distance * .62);
-    Object.assign(sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent });
+    // Move the haze back with the camera so the whole map stays legible from above.
+    scene.fog.near = Math.max(0, distance - 400);
+    scene.fog.far = distance + 2800;
+    sun.castShadow = distance < 3200;
+    const extent = Math.max(85, distance * .8);
+    Object.assign(sun.shadow.camera, {
+      left: -extent, right: extent, top: extent, bottom: -extent, near: 1, far: 400 + 2 * extent
+    });
     sun.shadow.camera.updateProjectionMatrix();
     sun.target.position.copy(target);
-    sun.position.copy(target).add(new THREE.Vector3(-95, 125, -70));
-    renderer.render(scene, camera);
+    sun.position.set(70, 115, 95).setLength(350 + extent).add(target);
+    render(now);
     minimap.draw();
   }
   const feature = document.querySelector('#feature');

@@ -55,13 +55,14 @@ function wallRuns(path) {
 
 // Merge the footprints into one mesh and keep the roof holes for courtyards.
 // Pitched roofs rise from top - rise, along an axis chosen by the generator.
-function buildingLayer([styles, rows]) {
+function buildingLayer([styles, rows, plant]) {
+  const details = roofDetails();
   const positions = [], colours = [], uv = [];
-  const levels = [], openings = [], trims = [], glazing = [], frames = [];
+  const levels = [], openings = [], trims = [], glazing = [], frames = [], finishes = [];
   const colour = new THREE.Color();
   const tint = hex => new THREE.Color(Math.abs(hex)).convertSRGBToLinear();
   const bytes = hex => tint(hex).toArray().map(c => Math.round(255 * c));
-  let layout, pane, trim, glass, frame;
+  let layout, pane, trim, glass, frame, surface;
   function vertex(p, y, u, v) {
     positions.push(p.x, y, p.y);
     colours.push(colour.r, colour.g, colour.b);
@@ -71,10 +72,12 @@ function buildingLayer([styles, rows]) {
     trims.push(...trim);
     glazing.push(...glass);
     frames.push(...frame);
+    finishes.push(...surface);
   }
-  for (const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0] of rows) {
+  for (const [id, block] of rows.entries()) {
+    const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0] = block;
     const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
-      glassColour, frameColour, width, height, breast, stoneTrim] = styles[style];
+      glassColour, frameColour, width, height, breast, stoneTrim, scan, curtain, roofScan] = styles[style];
     let paths = rings.map(ring => {
       const path = [];
       for (let i = 0; i < ring.length; i += 2) path.push(new THREE.Vector2(ring[i], ring[i+1]));
@@ -82,7 +85,22 @@ function buildingLayer([styles, rows]) {
     });
     const eaves = top - rise, outline = paths[0];
     const along = new THREE.Vector2(Math.cos(angle), Math.sin(angle));
+    if (!shape) {
+      // Align seams, terraces and plant with the longest wall.
+      let longest = 0;
+      outline.forEach((p, i) => {
+        const q = outline[(i + 1) % outline.length], length = p.distanceTo(q);
+        if (length > longest) {
+          longest = length;
+          along.subVectors(q, p).normalize();
+        }
+      });
+    }
     const across = new THREE.Vector2(-along.y, along.x);
+    if (plant[id]) details.units(plant[id], along, across, top, seed);
+    if (!shape && Math.abs(floors) >= 4 && band !== 1 && band !== 4 && THREE.ShapeUtils.area(outline) >= 120) {
+      for (const path of paths) details.parapet(path, top, tint(wall));
+    }
     const us = outline.map(p => p.dot(along)), vs = outline.map(p => p.dot(across));
     const [uMin, uMax, vMin, vMax] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
     const mid = (vMin + vMax) / 2, half = (vMax - vMin) / 2;
@@ -103,7 +121,10 @@ function buildingLayer([styles, rows]) {
     const lift = p => eaves + field(p);
     const finish = hex => colour.copy(tint(hex)).multiplyScalar(hex < 0 ? .87 + seed / 1000 : 1);
     finish(covering);
-    layout = pane = trim = [0, 0, 0, 0];
+    surface = [roofScan, seed, 0, 0];
+    pane = trim = [0, 0, 0, 0];
+    const axis = along.angle();
+    layout = [1, 1, 1, axis];
     glass = bytes(glassColour);
     frame = [...bytes(frameColour), stoneTrim * 255];
     const roof = (a, b, c, ya, yb, yc) => {
@@ -134,9 +155,31 @@ function buildingLayer([styles, rows]) {
       const points = paths.flat();
       let faces = THREE.ShapeUtils.triangulateShape(paths[0], paths.slice(1)).map(f => f.map(i => points[i]));
       for (const crease of creases) faces = creaseFaces(faces, coordinate, crease);
-      for (const [a, b, c] of faces) roof(a, b, c, lift(a), lift(b), lift(c));
+      // Interpolate distance only to real roof edges, never to triangulation seams.
+      const next = new Map();
+      for (const path of paths) path.forEach((p, i) => next.set(p, path[(i + 1) % path.length]));
+      for (const face of faces) {
+        const distances = face.map(() => [1, 1, 1, axis]);
+        for (let i = 0; i < 3; i++) {
+          const j = (i + 1) % 3, k = (i + 2) % 3;
+          const a = face[i], b = face[j], c = face[k];
+          if (next.get(a) !== b) continue;
+          distances[i][k] = distances[j][k] = 0;
+          distances[k][k] = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / a.distanceTo(b);
+        }
+        for (const i of [0, 2, 1]) {
+          layout = distances[i];
+          vertex(face[i], lift(face[i]), -1, -1);
+        }
+      }
     }
+    surface = [scan, seed, curtain, Number(bottom <= base)];
     finish(wall);
+    if (wall < 0) {
+      const warmth = (seed % 17 - 8) * .004;
+      colour.r *= 1 + warmth;
+      colour.b *= 1 - warmth;
+    }
     const origin = Math.max(base, bottom), span = Math.max(0, eaves - origin);
     const end = span - (band ? Math.min(upper, span * .3) : 0);
     // Rustication, shopfronts, lobbies and loading bays take the first storey.
@@ -174,6 +217,16 @@ function buildingLayer([styles, rows]) {
     }
   }
   const geometry = new THREE.BufferGeometry();
+  // Face walls outwards for shadow casting. Driving reads the original corner order
+  // from position, including the second corner's height under sloping eaves.
+  const indices = new Uint32Array(positions.length / 3);
+  for (let i = 0; i < indices.length; i += 3) {
+    const roof = uv[2*i] < 0;
+    indices[i] = i;
+    indices[i+1] = roof ? i+1 : i+2;
+    indices[i+2] = roof ? i+2 : i+1;
+  }
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -182,53 +235,116 @@ function buildingLayer([styles, rows]) {
   geometry.setAttribute('trim', new THREE.Uint8BufferAttribute(trims, 4));
   geometry.setAttribute('glazing', new THREE.Uint8BufferAttribute(glazing, 3, true));
   geometry.setAttribute('frameTint', new THREE.Uint8BufferAttribute(frames, 4, true));
+  geometry.setAttribute('finish', new THREE.Uint8BufferAttribute(finishes, 4));
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
   material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, buildingScans);
     const varyings = `
-      varying vec2 facade;
-      varying vec4 bands, pane, detail;
+      varying vec3 facade, eye;
+      varying vec4 bands, pane, detail, surface;
       varying vec3 glass;
       varying vec4 frame;
     `;
     shader.vertexShader = varyings + `
-      attribute vec4 levels, opening, trim;
+      attribute vec4 levels, opening, trim, finish;
       attribute vec3 glazing;
       attribute vec4 frameTint;
     ` + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
-      facade = uv;
+      // Project onto the wall tangent in metres, independently of the fitted bay count.
+      vec3 along = vec3(-normal.z, 0.0, normal.x);
+      vec3 view = cameraPosition - position;
+      facade = vec3(uv, dot(position, along));
+      eye = vec3(dot(view, along), view.y, dot(view, normal));
+      if (uv.x < 0.0) {
+        // Project world metres onto the roof plane, with tile courses along the ridge.
+        vec3 u = length(along) > .01 ? normalize(along) : vec3(cos(levels.w), 0.0, sin(levels.w));
+        eye.xy = vec2(dot(position, u), dot(position, cross(normal, u)));
+      }
+      surface = finish;
       bands = levels;
       pane = vec4(opening.xyz / 255.0, opening.w);
       detail = trim;
       glass = glazing;
       frame = frameTint;
     `);
-    shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
-      #include <color_fragment>
-      vec2 pixel = max(fwidth(facade), vec2(.0001));
+    shader.fragmentShader = varyings + `
+      uniform sampler2D brick, stone, concrete, render;
+      uniform sampler2D brickNormal, stoneNormal, concreteNormal, renderNormal;
+      uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
+
+      float paneHash(vec2 id) {
+        vec3 q = fract(id.xyx * vec3(.1031, .1030, .0973));
+        q += dot(q, q.yzx + 33.33);
+        return fract((q.x + q.y) * q.z);
+      }
+
+      // Return albedo relative to the scan mean and the two tangent-space slopes.
+      vec3 masonry(sampler2D paint, sampler2D relief, vec2 uv, float mean, float contrast) {
+        float value = dot(texture2D(paint, uv).rgb, vec3(.33333));
+        vec2 slope = texture2D(relief, uv).rg * 2.0 - 1.0;
+        return vec3(clamp(1.0 + (value - mean) * contrast, .4, 1.6), slope);
+      }
+
+      vec2 openingEdge(vec2 p, float head) {
+        vec2 d = abs(p);
+        if (head > 1.5) d.y = length(p);
+        else if (head > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .25) * 2.0)));
+        return .5 - d;
+      }
+    ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <normal_fragment_maps>', `
+      #include <normal_fragment_maps>
+      vec3 pixel = max(fwidth(facade), vec3(.0001));
       float y = facade.y;
-      if (facade.x >= 0.0 && y >= 0.0 && y < bands.z) {
-        float base = detail.x, top = detail.y;
-        bool ground = y < bands.x;
-        if (frame.a > .5 && (ground || y >= bands.y)) diffuseColor.rgb = vec3(.67,.60,.5);
-        if (y >= bands.y) {
+      if (facade.x < 0.0) {
+        ${roofShader}
+      } else {
+        float base = detail.x, top = detail.y, seed = surface.y / 255.0;
+        bool ground = y < bands.x, curtain = surface.z > .5;
+        bool trimStone = frame.a > .5 && (ground || y >= bands.y);
+        float scan = trimStone ? 2.0 : surface.x;
+        float footprint = max(pixel.z, pixel.y);
+        float nearWall = 1.0 - smoothstep(.12, .65, footprint);
+        vec3 finish = vec3(1, 0, 0);
+        if (scan > .5 && nearWall > 0.0) {
+          // Fit whole courses into a storey. The brick scan has 30 courses, the ashlar five.
+          vec2 metres = vec2(facade.z + seed * 13.0, y - bands.x);
+          if (scan < 2.5) {
+            float course = scan < 1.5 ? .075 : .6;
+            float pitch = max(course, bands.w);
+            metres.y *= floor(pitch / course + .5) * course / pitch;
+          }
+          if (scan < 1.5) finish = masonry(brick, brickNormal, metres / 2.25, .529, 3.6);
+          else if (scan < 2.5) finish = masonry(stone, stoneNormal, metres / 3.0, .559, 4.7);
+          else if (scan < 3.5) finish = masonry(concrete, concreteNormal, metres / 2.0, .434, 3.8);
+          else finish = masonry(render, renderNormal, metres, .494, 1.4);
+          finish = mix(vec3(1, 0, 0), finish, nearWall);
+        }
+        if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);
+        diffuseColor.rgb *= finish.x;
+        roughnessFactor += (seed - .5) * .12;
+        float dirt = .32 * surface.w * (1.0 - smoothstep(0.0, 2.3, y));
+        float streak = nearWall * paneHash(vec2(floor(facade.z * 7.0), surface.y));
+        if (top > .5 && y < bands.y) dirt += (.08 + .14 * streak) * (1.0 - smoothstep(0.0, .85, bands.y - y));
+        diffuseColor.rgb *= 1.0 - dirt;
+        if (y >= bands.y && y < bands.z) {
           // Parapet, cornice, fascia or cap.
           float t = (y - bands.y) / (bands.z - bands.y);
           float shade = top < 1.5 ? .88 : top < 2.5 ? (t < .3 ? .66 : 1.22) : top < 3.5 ? .65 : 1.14;
           diffuseColor.rgb *= shade;
-        } else {
+        } else if (y < bands.y) {
           if (ground) {
             if (base < 1.5) diffuseColor.rgb *= base < .5 ? .92 : .73;
-            else if (base < 2.5) diffuseColor.rgb *= .86 + .22 * smoothstep(.04, .12, fract(y / .55));
+            else if (base < 2.5) diffuseColor.rgb *= mix(1.0, .86 + .22 * smoothstep(.04, .12, fract(y / .55)), nearWall);
             else diffuseColor.rgb *= base < 3.5 ? .73 : base < 4.5 ? .58 : .45;
           }
-          if (pane.x > 0.0 && (!ground || base > 1.5)) {
+          if (pane.x > 0.0 && (!ground || (base > 1.5 && y >= 0.0))) {
             float pitch = ground ? bands.x : bands.w;
             vec2 cell = vec2(facade.x, (y - (ground ? 0.0 : bands.x)) / pitch);
-            vec2 fw = pixel / vec2(1.0, pitch);
+            vec2 fw = pixel.xy / vec2(1.0, pitch);
             vec2 size = pane.xy;
             float sill = pane.z;
             if (ground) {
@@ -236,26 +352,70 @@ function buildingLayer([styles, rows]) {
               else size = base < 3.5 ? vec2(.9,.79) : base < 4.5 ? vec2(.8,.87) : vec2(.72,.35);
               sill = base > 4.5 ? .54 : (1.0 - size.y) * .5;
             }
-            vec2 p = (fract(cell) - vec2(.5, sill + size.y * .5)) / size;
-            vec2 d = abs(p);
-            vec2 aa = fw / size;
-            if (pane.w > 1.5) d.y = length(p);
-            else if (pane.w > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .25) * 2.0)));
-            vec2 mask = 1.0 - smoothstep(.5 - .5 * aa, .5 + .5 * aa, d);
             float fade = 1.0 - smoothstep(.16, .5, max(fw.x, fw.y));
+            float close = 1.0 - smoothstep(.035, .18, footprint);
+            vec2 span = size * vec2(pixel.z / pixel.x, pitch);
+            vec2 p = (fract(cell) - vec2(.5, sill + size.y * .5)) / size;
+            vec2 edge = openingEdge(p, pane.w) * span;
+            vec2 aa = .5 * pixel.zy;
+            vec2 mask = smoothstep(-aa, aa, edge);
             float coverage = mix(size.x * size.y, mask.x * mask.y, fade);
-            vec2 bars = abs(fract((p + .5) * detail.zw + .5) - .5);
-            vec2 inner = smoothstep(vec2(.025), .045 + aa * detail.zw, bars);
-            float light = fract(sin(dot(floor(cell), vec2(35.1,82.7))) * 941.5);
-            vec3 tint = glass * mix(1.0, .75 + light * .5, fade);
-            float mullion = (1.0 - inner.x * inner.y) * (1.0 - smoothstep(.04, .1, max(fw.x, fw.y)));
-            diffuseColor.rgb = mix(diffuseColor.rgb, mix(tint, frame.rgb, mullion), coverage);
+            if (curtain) {
+              // Dark insulated spandrels cover the floor slabs behind the glass.
+              float slab = 1.0 - smoothstep(.16 - fw.y, .16 + fw.y, fract(cell.y));
+              coverage *= 1.0 - mix(.12, slab, fade);
+              diffuseColor.rgb = mix(diffuseColor.rgb, glass * .38, .9);
+              roughnessFactor = .42;
+            } else if (pane.w < 1.5) {
+              float below = -(p.y + .5) * span.y;
+              float ledge = smoothstep(-.09 - aa.x, -.09 + aa.x, edge.x) * close;
+              float drip = step(0.0, below) * (1.0 - smoothstep(.0, .55, below));
+              diffuseColor.rgb *= 1.0 - ledge * drip * (.1 + .24 * streak);
+              float lip = smoothstep(-aa.y, aa.y, below) - smoothstep(.095 - aa.y, .095 + aa.y, below);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.57,.53,.45) * finish.x, ledge * lip);
+            }
+
+            // The rear opening slides behind the jambs as the camera moves.
+            vec2 slope = clamp(eye.xy / max(abs(eye.z), .01), -2.5, 2.5);
+            vec2 back = p - slope * (curtain ? .025 : .15) * close / span;
+            vec2 inset = openingEdge(back, pane.w) * span;
+            vec2 reveal = smoothstep(-aa, aa, inset);
+            vec2 grid = (back + .5) * detail.zw;
+            vec2 bars = abs(fract(grid + .5) - .5) * span / detail.zw;
+            vec2 clear = smoothstep(.018 - aa, .018 + aa, bars) * smoothstep(.055 - aa, .055 + aa, inset);
+            float glazing = mix(1.0, clear.x * clear.y, close);
+            vec2 id = floor(cell) * detail.zw + floor(grid) + vec2(surface.y, ground ? -12.0 : 0.0);
+            float rand = paneHash(id), blind = paneHash(id + 23.0);
+            vec3 tint = glass * mix(vec3(1), vec3(.62,.72,.8) + rand * vec3(.72,.55,.44), fade);
+            float shade = smoothstep(.0, .16, min(inset.x, (.5 - back.y) * span.y));
+            float blindEdge = (fract(grid.y) - rand * .8) * span.y / detail.w;
+            float blinds = smoothstep(.82, .86, blind) * smoothstep(-aa.y, aa.y, blindEdge);
+            float slats = 1.0 + .21 * sin(blindEdge * 120.0) * (1.0 - smoothstep(.015, .03, pixel.y));
+            tint = mix(tint, vec3(.38,.35,.29) * slats, blinds * .74 * fade);
+            float lit = step(curtain ? .992 : .972, rand) * fade;
+            float paneMask = coverage * glazing;
+            totalEmissiveRadiance += vec3(.23,.135,.06) * lit * paneMask;
+            #ifdef USE_ENVMAP
+              tint *= curtain ? 1.85 : 1.4;
+            #else
+              tint += vec3(.07,.11,.15) * smoothstep(-.45, .35, -slope.y);
+            #endif
+            vec3 window = mix(frame.rgb, tint, glazing) * mix(1.0, .48 + .52 * shade, close);
+            vec3 jamb = diffuseColor.rgb * (back.y < -.5 ? 1.18 : .32);
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(jamb, window, mix(1.0, reveal.x * reveal.y, close)), coverage);
+            roughnessFactor = mix(roughnessFactor, .09 + .065 * rand * fade, paneMask);
+            metalnessFactor = .38 * paneMask;
+            finish.yz *= 1.0 - coverage;
           }
         }
+        vec3 up = viewMatrix[1].xyz;
+        normal = normalize(normal + .55 * (cross(vNormal, up) * finish.y + up * finish.z) * faceDirection);
       }
     `);
   };
-  return new THREE.Mesh(geometry, material);
+  const buildings = new THREE.Mesh(geometry, material);
+  buildings.add(details.mesh());
+  return buildings;
 }
 
 // A trunk and overlapping, irregular crowns share two draw calls citywide.

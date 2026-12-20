@@ -36,7 +36,16 @@ MATERIALS = {
     "concrete": 0xbcb9b0, "glass": 0x8099a6, "metal": 0x838e94, "copper": 0x72978a,
     "lead": 0x767e83, "slate": 0x565e67, "plants": 0x728558, "gold": 0xe3b746,
 }
-ROOFS = MATERIALS | {"concrete": 0x888783, "glass": 0x93a6aa, "stone": 0xbcb6aa}
+ROOFS = MATERIALS | {
+    "concrete": 0x888783, "glass": 0x93a6aa, "stone": 0xbcb6aa, "gravel": 0x87847c,
+    "bitumen": 0x525558, "paving": 0xa39e91, "tile": 0x9c5940, "zinc": 0x858f91,
+}
+ROOF_ALIASES = {
+    "ballast": "gravel", "asphalt": "bitumen", "tar_paper": "bitumen", "membrane": "bitumen",
+    "paving_stones": "paving", "tiles": "tile", "roof_tiles": "tile", "clay_tiles": "tile", "clay": "tile",
+    "grass": "plants", "green_roof": "plants", "sedum": "plants", "vegetation": "plants",
+}
+ROOF_FINISHES = ("plain", "gravel", "bitumen", "paving", "plants", "slate", "tile", "metal", "glass")
 COLOURS = {
     "white": 0xe8e6df, "black": 0x34373a, "grey": 0xa7a7a3, "lightgrey": 0xcccac6, "darkgrey": 0x616568,
     "brown": 0x916b53, "lightbrown": 0xb79474, "darkbrown": 0x694a39, "yellowbrown": 0xad8959,
@@ -69,9 +78,27 @@ def material(tags, surface):
     value = tags.get(surface + ":material")
     if not value:
         value = tags.get("building:facade:material" if surface == "building" else "roof:surface")
-        if surface == "roof" and value not in ROOFS:
-            return ""
-    return (value or "").strip().lower().replace("; ", ";")
+    value = (value or "").strip().lower().replace("; ", ";")
+    return ROOF_ALIASES.get(value, value) if surface == "roof" else value
+
+
+def roof_finish(tags, parent, name, style, pitched, seed):
+    """Keep explicit paint and choose the scan once the actual roof shape is known."""
+    mat = material(tags, "roof") or material(parent, "roof")
+    if not mat and name != "monument":
+        if name in ("church", "stone"):
+            mat = "lead"
+        elif pitched and name in ("glass", "warehouse", "station"):
+            mat = "zinc"
+        elif pitched:
+            mat = "tile" if seed % 4 == 0 else "slate"
+        elif name in ("brick", "terrace", "warehouse"):
+            mat = "bitumen"
+        else:
+            mat = ("gravel", "bitumen", "gravel", "paving", "gravel")[seed % 5]
+    scan = {"copper": "metal", "lead": "metal", "zinc": "metal", "concrete": "paving"}.get(mat, mat)
+    covering = -ROOFS[mat] if style[1] < 0 and mat in ROOFS else style[1]
+    return mat, (style[0], covering, *style[2:], ROOF_FINISHES.index(scan) if scan in ROOF_FINISHES else 0)
 
 
 def finish(tags, parent, surface, name):
@@ -214,12 +241,19 @@ def resolve(tags, parent=None, parent_class=None):
         glass = {"curtain": 0x527587, "arch": 0x39464c, "clerestory": 0x91aab4}.get(pattern, 0x46545c)
     if frame is None:
         frame = 0xded8c9 if pattern == "sash" else 0x595b59
+    # Wall scans in buildingLayer order. Keep cladding independent of mapped paint.
+    mat = material(tags, "building") or material(parent, "building")
+    if not mat:
+        mat = {"brick": "brick", "terrace": "brick", "warehouse": "brick", "stone": "stone",
+               "church": "stone", "monument": "stone", "glass": "glass", "mixed": "concrete"}.get(name, "plaster")
+    scan = {"brick": 1, "brick;stone": 1, "stone": 2, "limestone": 2, "sandstone": 2,
+            "masonry": 2, "concrete": 3, "plaster": 4, "render": 4}.get(mat, 0)
     # Pooled numeric record read by buildingLayer. Heights and widths are in metres.
-    stone_trim = (material(tags, "building") or material(parent, "building")) == "brick;stone"
     style = (wall, roof, float(values.get("map:bay:width", defaults["map:bay:width"])), ratio,
              fraction, int(pattern == "clerestory"), head, cols, rows,
              BASES.index(values.get("map:base:type", base)), float(values.get("map:base:height", base_height)),
              TOPS.index(values.get("map:top:type", top)), float(values.get("map:top:height", defaults["map:top:height"])),
              glass, frame, number(values.get("window:width")), number(values.get("window:height")),
-             number(values["window:breast"]) if "window:breast" in values else -1, int(stone_trim))
+             number(values["window:breast"]) if "window:breast" in values else -1, int(mat == "brick;stone"),
+             0 if kind == "roof" else scan, int(pattern == "curtain"))
     return name, float(values.get("map:storey:height", defaults["map:storey:height"])), style
