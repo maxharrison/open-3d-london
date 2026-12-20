@@ -221,6 +221,85 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     }
   }
 
+  let audio, muted = false;
+  function startSound() {
+    if (!audio) {
+      const ctx = new AudioContext();
+      const mix = ctx.createDynamicsCompressor(), out = ctx.createGain();
+      mix.threshold.value = -16;
+      mix.knee.value = 10;
+      mix.ratio.value = 8;
+      out.gain.value = 0;
+      const rumble = ctx.createBiquadFilter();
+      rumble.type = 'highpass';
+      rumble.frequency.value = 24;
+      rumble.Q.value = -3;
+      mix.connect(rumble).connect(out).connect(ctx.destination);
+
+      // Two firings per revolution, with a weaker crank note between pulses.
+      const engine = ctx.createOscillator(), tone = ctx.createBiquadFilter(), level = ctx.createGain();
+      const harmonics = [0, .32, 1, .18, .65, .09, .42, .05, .25, 0, .14, 0, .08];
+      engine.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(harmonics.length), harmonics));
+      engine.frequency.value = 14;
+      tone.frequency.value = 180;
+      tone.Q.value = -3;
+      level.gain.value = .05;
+      engine.connect(tone).connect(level).connect(mix);
+      engine.start();
+
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.start();
+      function noise(type, frequency, Q, destination = mix) {
+        const filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+        filter.type = type;
+        filter.frequency.value = frequency;
+        filter.Q.value = Q;
+        gain.gain.value = 0;
+        source.connect(filter).connect(gain).connect(destination);
+        return { level: gain.gain, pitch: filter.frequency };
+      }
+      // Vary pulse strength and timing slightly to break up the steady engine note.
+      noise('lowpass', 75, 0, level.gain).level.value = .45;
+      noise('lowpass', 12, 0, engine.detune).level.value = 550;
+      audio = { ctx, out: out.gain, rpm: engine.frequency, tone: tone.frequency, level: level.gain,
+        squeal: noise('bandpass', 1100, 16),
+        bump: noise('lowpass', 150, 2) };
+    }
+    audio.ctx.resume();
+    audio.out.setTargetAtTime(muted ? 0 : .65, audio.ctx.currentTime, .06);
+  }
+  const gears = [7, 11, 16, 21, 27];
+  function updateSound(forward, side, power, handbrake, bump) {
+    const t = audio.ctx.currentTime, speed = Math.abs(forward);
+    // Leave room between upshifts and downshifts so cruising holds a gear.
+    const gear = audio.gear;
+    while (audio.gear < gears.length - 1 && speed > gears[audio.gear]) audio.gear++;
+    while (audio.gear && speed < gears[audio.gear - 1] * .72) audio.gear--;
+    if (gear !== audio.gear) audio.shift = t + .14;
+    const load = power && t >= audio.shift ? 1 : 0;
+    const rpm = Math.max(840 + load * 650, 4800 * speed / gears[audio.gear]);
+    audio.rpm.setTargetAtTime(rpm / 60, t, .09);
+    audio.tone.setTargetAtTime(105 + rpm * .08 + load * 320, t, .08);
+    audio.level.setTargetAtTime(.05 + speed * .003 + load * .16, t, .06);
+    const slide = Math.min(1, Math.max(0, (Math.abs(side) - (handbrake ? .7 : 2)) / 5));
+    audio.squeal.pitch.setTargetAtTime(880 + slide * 420 + speed * 9, t, .06);
+    audio.squeal.level.setTargetAtTime(.7 * slide, t, .04);
+    if (bump && t >= audio.nextBump) {
+      audio.nextBump = t + .1;
+      audio.bump.pitch.setTargetAtTime(blocked ? 105 : 205, t, .005);
+      audio.bump.level.setTargetAtTime(bump * (blocked ? 5 : 1.5), t, .003);
+      audio.bump.level.setTargetAtTime(0, t + .012, blocked ? .075 : .035);
+    }
+  }
+  function stopSound() {
+    audio.out.setTargetAtTime(0, audio.ctx.currentTime, .025);
+  }
+
   const keys = new Set();
   const held = (...codes) => codes.some(code => keys.has(code));
   const pos = car.position;
@@ -240,7 +319,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     camera.lookAt(aim.set(pos.x + Math.sin(view) * 3, pos.y + .95, pos.z + Math.cos(view) * 3));
     const speed = velocity.x * x + velocity.y * z;
     hud.textContent = Math.round(Math.abs(speed) * 2.237) + ' mph' + (speed < -.3 ? ' · Reverse' : '') +
-      (blocked ? ' · Blocked' : '') + ' · WASD / arrows · Space brake · Shift handbrake · R reset · Esc exit';
+      (blocked ? ' · Blocked' : '') + ' · WASD / arrows · Space brake · Shift handbrake · M ' + (muted ? 'unmute' : 'mute') + ' · R reset · Esc exit';
     redraw();
   }
   function reset() {
@@ -250,6 +329,8 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     steer = 0;
     blocked = false;
     prepare(pos);
+    audio.gear = audio.shift = audio.nextBump = 0;
+    updateSound(0, 0, false, false, 0);
     follow(1);
   }
   function tick(now) {
@@ -287,6 +368,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     // Kerbs jolt the car; walls, water and the map edge stop it.
     const steps = Math.ceil(velocity.length() * dt / .3);
     blocked = false;
+    let bump = 0;
     for (let i = 0; i < steps; i++) {
       const x = pos.x + velocity.x * dt / steps, z = pos.z + velocity.y * dt / steps;
       const y = height(x, z, pos.y);
@@ -296,18 +378,24 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
         return height(x + cx, z + cz, y, 1.5) === undefined || hitsWall(pos.x + cx, pos.z + cz, x + cx, z + cz, y);
       });
       if (blocked) {
+        bump = Math.min(1, velocity.length() / 10);
         velocity.multiplyScalar(-.2);
         break;
       }
-      if (Math.abs(y - pos.y) > .05) velocity.multiplyScalar(.88);
+      if (Math.abs(y - pos.y) > .05) {
+        velocity.multiplyScalar(.88);
+        bump = Math.max(bump, .5);
+      }
       pos.set(x, y, z);
     }
+    updateSound(forward, side, throttle && !braking, handbrake, bump);
     follow(dt);
     frame = requestAnimationFrame(tick);
   }
   function stop() {
     if (!active) return;
     cancelAnimationFrame(frame);
+    stopSound();
     keys.clear();
     active = false;
     scene.remove(car);
@@ -333,6 +421,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     button.setAttribute('aria-pressed', 'true');
     controls.enabled = false;
     scene.add(car);
+    startSound();
     reset();
     last = performance.now();
     frame = requestAnimationFrame(tick);
@@ -359,13 +448,20 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     })();
   }
   const commands = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
-    'Space', 'ShiftLeft', 'ShiftRight', 'KeyR', 'Escape']);
+    'Space', 'ShiftLeft', 'ShiftRight', 'KeyR', 'KeyM', 'Escape']);
   addEventListener('keydown', e => {
     if (!active || !commands.has(e.code)) return;
     e.preventDefault();
+    // A minimap drop starts driving outside a click, so wake the audio on the first key.
+    audio?.ctx.resume();
     if (e.code === 'Escape') stop();
     else if (e.code === 'KeyR') reset();
-    else keys.add(e.code);
+    else if (e.code === 'KeyM') {
+      if (e.repeat) return;
+      muted = !muted;
+      startSound();
+      follow(0);
+    } else keys.add(e.code);
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
