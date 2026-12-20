@@ -241,6 +241,9 @@ def add_surfaces(geom, props, polygons):
     if polygons and props.get("bridge") == "yes" and geom.geom_type == "LineString":
         bridges.setdefault((props.get("name") or props["osm_id"], props.get("layer", "0")), []).append((geom, polygons))
     for kind, polygon in polygons:
+        # Keep mapped paint. It is clipped to the final carriageway later.
+        if replacement is not None and kind not in ("crossing", "marking") and polygon.intersects(replacement):
+            polygon = polygon.difference(replacement).buffer(0)
         if polygon.is_empty:
             continue
         layers[kind].append(polygon)
@@ -251,8 +254,14 @@ def add_surfaces(geom, props, polygons):
                   ',"geometry":' + to_geojson(polygon) + '}')
 
 
-for source in ("areas", "ways"):
-    for tags, geom in features(source):
+# Explicit local surfaces replace the inferred street layout within their footprint.
+areas, patches = [], []
+for tags, geom in features("areas"):
+    replace = tags.get("osm_id", "").startswith("local:") and tags.get("map:replace") == "yes"
+    (patches if replace else areas).append((tags, geom))
+replacement = union_all([g for _, g in patches]) if patches else None
+for source in (areas, features("ways")):
+    for tags, geom in source:
         add_surfaces(geom, tags, list(surfaces(geom, tags)))
 
 kerbs = []
@@ -272,11 +281,22 @@ for line, tags, *profile in road_profiles(roads, kerb_samples(kerbs), joins, con
 # Join the actual arm edges, without a round end cap on every approach.
 for (node, degree), edges in joins.items():
     patch = MultiPoint(edges).convex_hull
+    if replacement is not None and patch.intersects(replacement):
+        patch = patch.difference(replacement)
     if patch.area:
         layers["road"].append(patch)
     if degree > 2:
         radius = max(np.linalg.norm(edge - node) for edge in edges)
         constraints["junctions"].append(Point(node).buffer(radius + 1))
+
+if replacement is not None:
+    for key, shapes in constraints.items():
+        if key == "crossings":
+            continue
+        constraints[key] = [g.difference(replacement) for g in shapes if not replacement.covers(g)]
+    replacement = None
+    for tags, geom in patches:
+        add_surfaces(geom, tags, list(surfaces(geom, tags)))
 
 with open("data/build/river.geojson") as file:
     for feature in json.load(file)["features"]:

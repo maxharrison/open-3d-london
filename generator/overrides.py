@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -140,6 +141,8 @@ def main(root, check):
         boundary = shape(json.loads(geojson)["features"][0]["geometry"]).buffer(.01)
     outputs = {}
     approved = 0
+    preview = os.environ.get("MAP_PREVIEW")
+    previewed = 0
     for layer, (name, kind, required) in LAYERS.items():
         src = BUILD / "osm" / f"{name}.geojson"
         selected = [(k, *v) for k, v in changes.items() if v[0].stem == layer]
@@ -162,13 +165,17 @@ def main(root, check):
                 updated = apply(rows.get(key), patch, kind, required, crs, boundary)
             except (ValueError, KeyError, TypeError) as error:
                 raise ValueError(f"{path}: {key}: {error}") from error
-            if props["reviewed"]:
+            testing = preview and path.parent == root / preview and not props["reviewed"]
+            if props["reviewed"] or testing:
                 rows[key] = updated
-                approved += 1
+                approved += int(props["reviewed"])
+                previewed += int(not props["reviewed"])
                 changed = True
         data["features"] = [f for f in rows.values() if f is not None]
         outputs[src] = data if changed else None
 
+    if preview and not previewed:
+        raise ValueError(f"No pending overrides to preview in {preview}")
     if not check:
         for src, data in outputs.items():
             dst = BUILD / src.name
@@ -177,6 +184,8 @@ def main(root, check):
             else:
                 dst.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
     print(f"Overrides: {approved} approved, {len(changes) - approved} pending")
+    if previewed:
+        print(f"Preview: {previewed} pending changes from {preview}")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,14 @@ Use this directory to correct geographic data for the local map. Keep rendering 
 5. Run `uv run --locked generator/overrides.py --check`. Report the ID, previous and proposed values, source, uncertainty and validation result.
 6. A human reviewer checks the evidence and sets `reviewed` to `true` to include the change. Run `./scripts/build.sh` and inspect the affected area in the viewer. Revert the entry and rebuild to undo a correction.
 
+## Preview a layout
+
+Run `MAP_PREVIEW=st-pauls ./scripts/build.sh` to include pending changes from [st-pauls/areas.geojson](st-pauls/areas.geojson) in the local outputs. Replace `st-pauls` with another override folder to preview its pending entries. Approval status stays unchanged. Run `./scripts/build.sh` again to restore the normal map.
+
+The St Paul’s example approximates the junction. The approaches were aligned visually to the surrounding streets. Use it for local testing only. Do not approve it as a current layout or upload it to OSM.
+
+On local area additions, `map:replace=yes` cuts away generated street surfaces inside the supplied polygons. Road markings and crossings stay and are clipped to the final carriageway. Draw adjoining polygons with shared edges. Road centrelines and routing tags stay unchanged.
+
 ## Files and IDs
 
 Each file is a GeoJSON FeatureCollection. The filename selects the input layer. Use a short lowercase area name with hyphens.
