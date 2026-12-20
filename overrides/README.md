@@ -69,6 +69,27 @@ For geometry edits, match the extracted files. Use British National Grid coordin
 
 The build validates all proposals, including pending ones. Missing targets, version or tag mismatches and duplicates stop the build. Recheck stale evidence against the new extract before changing the version. Only reviewed corrections reach `data/build/*.geojson`, before terrain processing and GIS export. Removing a correction restores the source on the next build.
 
+## Building appearance
+
+Edit `properties.tags` in `buildings.geojson`. Use the outline for shared defaults and a part for an exception. A class supplies missing values. It never changes the footprint, height, floor count or roof shape. Keep these local `map:` keys out of OSM. Use strings, metres without units and `null` to remove a value.
+
+| Key | Supported values |
+| --- | --- |
+| `map:building:class` | `plain`, `glass`, `stone`, `brick`, `terrace`, `church`, `monument`, `mixed`, `warehouse`, `station` |
+| `map:brick:type` | `red`, `stock`, `brown` |
+| `map:window:pattern` | `none`, `punched`, `curtain`, `sash`, `arch`, `ribbon`, `multi`, `clerestory` |
+| `map:bay:width` | 0.5 to 20 m. The viewer fits whole bays between corners. |
+| `map:window:ratio` | 0 to 1. Target glazed fraction of an ordinary bay before frames. |
+| `map:storey:height` | 1 to 20 m. Used for window rows when levels are missing. |
+| `map:base:type` | `plain`, `plinth`, `rusticated`, `shopfront`, `lobby`, `loading` |
+| `map:top:type` | `none`, `parapet`, `cornice`, `fascia`, `cap` |
+| `map:base:height`, `map:top:height` | 0 to 20 m. Bands fit inside the wall. Raised parts omit the base. |
+| `map:window:lit_fraction` | 0 to 1. Reserved for night lighting. It has no effect in this viewer. |
+
+Use `building:material`, `building:colour`, `roof:material` and `roof:colour` for mapped finishes. Colours accept six-digit hex or [palette names](../generator/building_styles.py) such as `lightgrey` and `brick_red`. A colour takes precedence over its material tint. A part with a different material gets its own tint. The generator also reads `building:facade:material`, `building:facade:colour` and `roof:surface` as fallbacks.
+
+`window=no` or pattern `none` suppresses glazing. Roof pieces and columns stay solid. The viewer treats window tags on a polygon as a template for repeated openings. Use `window:panes` such as `2x2` (columns by rows, 1 to 9 each), `window:width`, `window:height`, `window:breast` (sill height), `window:colour` and `window:frame:colour`. Use `window:shape=circle` for round openings or `window:top:shape=arc` or `semicircular` for arched heads.
+
 ## Evidence and reuse
 
 Give a traceable `source` and explain the method in `reason`. For imagery, record provider, capture date when known, permitted uses and alignment checks. Keep review history in Git. Local approval does not establish permission to contribute to OSM.

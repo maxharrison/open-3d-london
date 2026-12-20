@@ -10,6 +10,7 @@ import shapely as s
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
+from building_styles import number, resolve
 from lidar import DSM, Lidar
 from scenery import features
 
@@ -21,11 +22,6 @@ SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "py
 COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
-
-
-def number(value):
-    value = (value or "").removesuffix("m").strip()
-    return float(value) if value.replace(".", "", 1).isdigit() else 0
 
 
 def structure(tags):
@@ -79,10 +75,10 @@ def write_objects(out, origin, terrain, layers):
     def sample(xy):
         return map_coordinates(terrain, (xy[:, 1] - .5, xy[:, 0] - .5), order=1, mode="nearest")
 
-    def save(name, data):
+    def save(name, data, count=None):
         payload = json.dumps(data, separators=(",", ":"), allow_nan=False)
         (out / f"{name}.js").write_text(f"document.currentScript.loadLayer({payload})\n")
-        print(f"{len(data)} {name}", file=sys.stderr)
+        print(f"{len(data) if count is None else count} {name}", file=sys.stderr)
 
     outlines, parts = [], []
     for tags, geom in features("buildings"):
@@ -141,11 +137,19 @@ def write_objects(out, origin, terrain, layers):
 
     parks = s.STRtree(layers["garden"])
     blocks = []
+    styles = {}
+    appearances = {}
+
+    def appearance(tags, parent=None, parent_class=None):
+        key = "way/" + tags["osm_way_id"] if tags.get("osm_way_id") else "relation/" + tags["osm_id"]
+        if key not in appearances:
+            appearances[key] = resolve(tags, parent, parent_class)
+        return appearances[key], zlib.crc32(key.encode()) % 256
 
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
-    def block(row, base, inherited=None, fallback=0, shaped=True):
+    def block(row, base, look, seed, fallback=0, shaped=True):
         polygon, tags, floors, height, clearance = row
         height = height or fallback
         rings = [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
@@ -153,31 +157,45 @@ def write_objects(out, origin, terrain, layers):
         top = base + height
         if top <= bottom:
             return
-        finish = tags.get("building:material") or tags.get("building:colour") or inherited
+        name, pitch, style = look
         pitched = shaped and roof(tags, rings)
         rise = min(pitched[1], top - bottom) if pitched else 0
+        skipped = number(tags.get("building:min_level"))
+        # Negative counts keep raised walls aligned to the shared datum when
+        # the number of skipped floors is unknown.
+        count = max(1, int(floors - skipped) if floors > skipped else round((height - rise - clearance) / pitch))
+        if name == "church" or (name == "station" and not floors and "map:storey:height" not in tags):
+            count = 1
+        elif clearance and not (skipped and floors > skipped):
+            count = -max(1, int(floors) or round((height - rise) / pitch))
         blocks.append([[r.ravel().tolist() for r in rings], round(bottom, 2), round(top, 2),
-                       round(base, 2), int(floors or max(1, round((height - rise) / 3.4))), finish])
+                       round(base, 2), count, styles.setdefault(style, len(styles)), seed])
         if rise > .1:
             blocks[-1] += [pitched[0], round(rise, 2), round(pitched[2], 3)]
 
     for (polygon, tags, floors, height, clearance), rows in zip(outlines, children):
         base = float(np.median(ground_at(polygon)))
+        # A small plinth can be mapped separately around a taller monument.
+        if tags.get("building") == "yes" and not floors and polygon.area < 50 and any(
+                outlines[i][1].get("historic") == "monument" and outlines[i][3] > height
+                for i in index.query(polygon, predicate="contains")):
+            tags = tags | {"historic": "monument"}
+        look, seed = appearance(tags)
         if not height:
             small = polygon.area < 40 or (polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)
             height = 3.5 if small else typical(polygon)
         for row in rows:
-            block(row, base, tags.get("building:material") or tags.get("building:colour"), height)
+            block(row, base, appearance(row[1], tags, look[0])[0], seed, height)
         if rows:
             polygon = polygon.difference(s.union_all([row[0] for row in rows]))
         else:
             polygon = polygon.simplify(.15)
         for remainder in s.get_parts(polygon):
             if remainder.area >= 2:
-                block((remainder, tags, floors, height, clearance), base, shaped=not rows)
+                block((remainder, tags, floors, height, clearance), base, look, seed, shaped=not rows)
     for row in detached:
-        block(row, float(np.median(ground_at(row[0]))), fallback=row[3] or typical(row[0]))
-    save("buildings", blocks)
+        block(row, float(np.median(ground_at(row[0]))), *appearance(row[1]), fallback=row[3] or typical(row[0]))
+    save("buildings", [list(styles), blocks], len(blocks))
 
     occupied = s.STRtree([p for p, *_ in outlines + detached] + layers["road"] + layers["paved_road"] +
                          layers["sett_road"] + layers["river"] + layers["lake"])

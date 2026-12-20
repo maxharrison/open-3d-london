@@ -27,19 +27,54 @@ function creaseFaces(faces, coordinate, crease) {
   });
 }
 
+// Fit bays across shallow bends and all the pieces of an edge split by roof creases.
+function wallRuns(path) {
+  const edges = path.map((a, i) => path[(i + 1) % path.length].clone().sub(a));
+  const lengths = edges.map(edge => edge.length());
+  edges.forEach(edge => edge.normalize());
+  const corner = i => edges[i].dot(edges[(i + path.length - 1) % path.length]) < .97;
+  const start = Math.max(0, edges.findIndex((_, i) => corner(i)));
+  const runs = [];
+  for (let j = 0; j < path.length; j++) {
+    const i = (start + j) % path.length;
+    if (!j || corner(i)) runs.push({ length: 0, indices: [] });
+    const run = runs[runs.length - 1];
+    run.length += lengths[i];
+    run.indices.push(i);
+  }
+  const result = [];
+  for (const run of runs) {
+    let offset = 0;
+    for (const i of run.indices) {
+      result[i] = [offset, offset + lengths[i], run.length];
+      offset += lengths[i];
+    }
+  }
+  return result;
+}
+
 // Merge the footprints into one mesh and keep the roof holes for courtyards.
 // Pitched roofs rise from top - rise, along an axis chosen by the generator.
-function buildingLayer(rows) {
+function buildingLayer([styles, rows]) {
   const positions = [], colours = [], uv = [];
-  const palette = { brick: 0xab7560, brown: 0xac866c, stone: 0xd2c6af, glass: 0x8196a2,
-    white: 0xe0ddd1, grey: 0xa7a7a3, concrete: 0xbcb9b0, sandstone: 0xd3b898 };
+  const levels = [], openings = [], trims = [], glazing = [], frames = [];
   const colour = new THREE.Color();
+  const tint = hex => new THREE.Color(Math.abs(hex)).convertSRGBToLinear();
+  const bytes = hex => tint(hex).toArray().map(c => Math.round(255 * c));
+  let layout, pane, trim, glass, frame;
   function vertex(p, y, u, v) {
     positions.push(p.x, y, p.y);
     colours.push(colour.r, colour.g, colour.b);
     uv.push(u, v);
+    levels.push(...layout);
+    openings.push(...pane);
+    trims.push(...trim);
+    glazing.push(...glass);
+    frames.push(...frame);
   }
-  for (const [rings, bottom, top, base, floors, finish, shape, rise = 0, angle = 0] of rows) {
+  for (const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0] of rows) {
+    const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
+      glassColour, frameColour, width, height, breast, stoneTrim] = styles[style];
     let paths = rings.map(ring => {
       const path = [];
       for (let i = 0; i < ring.length; i += 2) path.push(new THREE.Vector2(ring[i], ring[i+1]));
@@ -66,8 +101,11 @@ function buildingLayer(rows) {
     }
     paths = paths.map(path => creaseRing(path, coordinate, creases));
     const lift = p => eaves + field(p);
-    const seed = Math.abs(Math.sin(outline[0].x * 13 + outline[0].y * 3));
-    colour.setHex(0x8b8982).convertSRGBToLinear().multiplyScalar(.72 + seed * .58);
+    const finish = hex => colour.copy(tint(hex)).multiplyScalar(hex < 0 ? .87 + seed / 1000 : 1);
+    finish(covering);
+    layout = pane = trim = [0, 0, 0, 0];
+    glass = bytes(glassColour);
+    frame = [...bytes(frameColour), stoneTrim * 255];
     const roof = (a, b, c, ya, yb, yc) => {
       vertex(a, ya, -1, -1); vertex(c, yc, -1, -1); vertex(b, yb, -1, -1);
     };
@@ -98,19 +136,40 @@ function buildingLayer(rows) {
       for (const crease of creases) faces = creaseFaces(faces, coordinate, crease);
       for (const [a, b, c] of faces) roof(a, b, c, lift(a), lift(b), lift(c));
     }
-    colour.setHex(palette[finish] ?? 0xc9c0b2).convertSRGBToLinear().multiplyScalar(.79 + seed * .26);
-    const storey = floors / Math.max(eaves - base, .1), v0 = (bottom - base) * storey;
+    finish(wall);
+    const origin = Math.max(base, bottom), span = Math.max(0, eaves - origin);
+    const end = span - (band ? Math.min(upper, span * .3) : 0);
+    // Rustication, shopfronts, lobbies and loading bays take the first storey.
+    const ground = bottom <= base && lower > 0 && foot >= 2;
+    let start = bottom > base ? 0 : Math.min(lower, end * .4);
+    if (ground) start = floors === 1 ? end : Math.min(lower, end * .65);
+    let pitch = (end - start) / Math.max(1, floors - Number(ground));
+    if (floors < 0) {
+      pitch = (end + bottom - base) / -floors;
+      start = end - Math.floor(end / pitch + .0001) * pitch;
+    }
+    layout = [start, end, span, Math.max(.01, pitch)];
+    trim = [bottom > base ? 0 : foot, band, cols, panes];
+    const row = Math.max(.01, ground && floors === 1 ? start : pitch);
+    // A single register on a tall nave still needs room for piers between arches.
+    const natural = head === 1 ? Math.min(fraction, 2 * bay / row) : fraction;
+    const h = height ? Math.min(.96, height / row) : natural;
+    const sill = breast >= 0 ? Math.min(1 - h, breast / row) : (1 - h) * (high ? .88 : .5);
+    const v0 = bottom - origin;
     for (const path of paths) {
-      let u = 0;
+      const runs = wallRuns(path);
       for (let i = 0; i < path.length; i++) {
         const a = path[i], b = path[(i + 1) % path.length], ya = lift(a), yb = lift(b);
-        const next = u + a.distanceTo(b) / (finish === 'glass' ? 1.6 : 2.5);
-        const va = (ya - base) * storey, vb = (yb - base) * storey;
+        const [from, to, length] = runs[i], bays = Math.round(length / bay);
+        const scale = bays ? bays / length : 0, u = from * scale, next = to * scale;
+        const fits = bays && row >= 1.5 && width * scale < 1 && h >= .004;
+        const w = ratio && fits ? Math.min(head === 1 && !width ? .44 : .94, width ? width * scale : ratio / h) : 0;
+        pane = [Math.round(w * 255), Math.round(h * 255), Math.round(sill * 255), head];
+        const va = ya - origin, vb = yb - origin;
         if (Math.max(ya, yb) > bottom + .01) {
           vertex(a, bottom, u, v0); vertex(b, bottom, next, v0); vertex(b, yb, next, vb);
           vertex(a, bottom, u, v0); vertex(b, yb, next, vb); vertex(a, ya, u, va);
         }
-        u = next;
       }
     }
   }
@@ -118,27 +177,83 @@ function buildingLayer(rows) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute('levels', new THREE.Float32BufferAttribute(levels, 4));
+  geometry.setAttribute('opening', new THREE.Uint8BufferAttribute(openings, 4));
+  geometry.setAttribute('trim', new THREE.Uint8BufferAttribute(trims, 4));
+  geometry.setAttribute('glazing', new THREE.Uint8BufferAttribute(glazing, 3, true));
+  geometry.setAttribute('frameTint', new THREE.Uint8BufferAttribute(frames, 4, true));
   geometry.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
   material.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec2 facade;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n facade = uv;');
-    shader.fragmentShader = 'varying vec2 facade;\n' + shader.fragmentShader.replace(
-      '#include <color_fragment>', `
-        #include <color_fragment>
-        vec2 fw = fwidth(facade);
-        if (facade.x >= 0.0) {
-          vec2 d = abs(fract(facade) - .5);
-          vec2 pane = 1.0 - smoothstep(vec2(.29,.31) - fw*.5, vec2(.29,.31) + fw*.5 + .001, d);
-          float light = fract(sin(dot(floor(facade), vec2(35.1,82.7))) * 941.5);
-          float detail = 1.0 - smoothstep(.18, .7, max(fw.x, fw.y));
-          float windowMask = mix(.27, pane.x * pane.y * step(0.0, facade.y), detail);
-          diffuseColor.rgb *= 1.0 - .18 * detail * smoothstep(.44, .49, d.y);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.058,.09,.115) * (.7 + light*.8), windowMask);
+    const varyings = `
+      varying vec2 facade;
+      varying vec4 bands, pane, detail;
+      varying vec3 glass;
+      varying vec4 frame;
+    `;
+    shader.vertexShader = varyings + `
+      attribute vec4 levels, opening, trim;
+      attribute vec3 glazing;
+      attribute vec4 frameTint;
+    ` + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      facade = uv;
+      bands = levels;
+      pane = vec4(opening.xyz / 255.0, opening.w);
+      detail = trim;
+      glass = glazing;
+      frame = frameTint;
+    `);
+    shader.fragmentShader = varyings + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec2 pixel = max(fwidth(facade), vec2(.0001));
+      float y = facade.y;
+      if (facade.x >= 0.0 && y >= 0.0 && y < bands.z) {
+        float base = detail.x, top = detail.y;
+        bool ground = y < bands.x;
+        if (frame.a > .5 && (ground || y >= bands.y)) diffuseColor.rgb = vec3(.67,.60,.5);
+        if (y >= bands.y) {
+          // Parapet, cornice, fascia or cap.
+          float t = (y - bands.y) / (bands.z - bands.y);
+          float shade = top < 1.5 ? .88 : top < 2.5 ? (t < .3 ? .66 : 1.22) : top < 3.5 ? .65 : 1.14;
+          diffuseColor.rgb *= shade;
+        } else {
+          if (ground) {
+            if (base < 1.5) diffuseColor.rgb *= base < .5 ? .92 : .73;
+            else if (base < 2.5) diffuseColor.rgb *= .86 + .22 * smoothstep(.04, .12, fract(y / .55));
+            else diffuseColor.rgb *= base < 3.5 ? .73 : base < 4.5 ? .58 : .45;
+          }
+          if (pane.x > 0.0 && (!ground || base > 1.5)) {
+            float pitch = ground ? bands.x : bands.w;
+            vec2 cell = vec2(facade.x, (y - (ground ? 0.0 : bands.x)) / pitch);
+            vec2 fw = pixel / vec2(1.0, pitch);
+            vec2 size = pane.xy;
+            float sill = pane.z;
+            if (ground) {
+              if (base < 2.5) size.y = .72;
+              else size = base < 3.5 ? vec2(.9,.79) : base < 4.5 ? vec2(.8,.87) : vec2(.72,.35);
+              sill = base > 4.5 ? .54 : (1.0 - size.y) * .5;
+            }
+            vec2 p = (fract(cell) - vec2(.5, sill + size.y * .5)) / size;
+            vec2 d = abs(p);
+            vec2 aa = fw / size;
+            if (pane.w > 1.5) d.y = length(p);
+            else if (pane.w > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .25) * 2.0)));
+            vec2 mask = 1.0 - smoothstep(.5 - .5 * aa, .5 + .5 * aa, d);
+            float fade = 1.0 - smoothstep(.16, .5, max(fw.x, fw.y));
+            float coverage = mix(size.x * size.y, mask.x * mask.y, fade);
+            vec2 bars = abs(fract((p + .5) * detail.zw + .5) - .5);
+            vec2 inner = smoothstep(vec2(.025), .045 + aa * detail.zw, bars);
+            float light = fract(sin(dot(floor(cell), vec2(35.1,82.7))) * 941.5);
+            vec3 tint = glass * mix(1.0, .75 + light * .5, fade);
+            float mullion = (1.0 - inner.x * inner.y) * (1.0 - smoothstep(.04, .1, max(fw.x, fw.y)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(tint, frame.rgb, mullion), coverage);
+          }
         }
-      `);
+      }
+    `);
   };
   return new THREE.Mesh(geometry, material);
 }

@@ -10,6 +10,9 @@ from pathlib import Path
 
 from shapely.geometry import shape
 
+from building_styles import BASES, BRICK, PATTERNS, PRESETS, TOPS
+from objects import structure
+
 BUILD = Path("data/build")
 LAYERS = {
     "roads": ("ways", "LineString", "highway"),
@@ -20,6 +23,27 @@ LAYERS = {
     "river": ("river", "Polygon", "water"),
 }
 CRS = "urn:ogc:def:crs:EPSG::27700"
+CHOICES = {"map:building:class": PRESETS, "map:brick:type": BRICK, "map:window:pattern": PATTERNS,
+           "map:base:type": BASES, "map:top:type": TOPS}
+RANGES = {"map:bay:width": (.5, 20), "map:storey:height": (1, 20), "map:window:ratio": (0, 1),
+          "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1)}
+
+
+def check_style(tags):
+    for key, value in tags.items():
+        if not key.startswith("map:"):
+            continue
+        if key not in CHOICES and key not in RANGES:
+            raise ValueError(f"unknown building style key {key}")
+        if value is None:
+            continue
+        if key in CHOICES:
+            if value not in CHOICES[key]:
+                raise ValueError(f"{key} must be one of {', '.join(CHOICES[key])}")
+        else:
+            low, high = RANGES[key]
+            if not re.fullmatch(r"(?:\d+\.)?\d+|\.\d+", value) or not low <= float(value) <= high:
+                raise ValueError(f"{key} must be between {low} and {high} without units")
 
 
 def element(props, kind):
@@ -75,6 +99,9 @@ def apply(feature, patch, kind, required, crs, boundary):
     if not tags and geometry is None:
         raise ValueError("empty update")
     result = values | tags
+    if required == "building":
+        check_style(tags)
+        result = structure(result)
     if required and not result.get(required) and not (required == "building" and result.get("building:part")):
         raise ValueError(f"missing {required} tag")
     if kind == "Point" and result["natural"] != "tree":
