@@ -41,7 +41,7 @@ The 3D terrain uses 2 m smoothing. Bridge decks keep their estimated heights.
 
 Choose **Drive** to start on a nearby road. The car can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
 
-Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Kerbs slow the car. Walls, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
+Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. Kerbs slow the car. Walls, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
 
 ### Minimap
 
@@ -70,7 +70,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | `data/` | Downloads in `raw/`, cached textures in `materials/`, intermediate files in `build/` and unused experiments in `archive/` |
 | `out/` | Generated maps and GIS files |
 
-Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf` and `dtm.tif` in `data/raw/` and skip the download step.
+Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf`, `dtm.tif` and `lidar-dsm/dsm.tif` in `data/raw/` and skip the download step.
 
 Validate local corrections with `uv run --locked generator/overrides.py --check` after the first build. The generator applies them to fresh OSM extracts before GIS export and terrain generation. See the [override guide](overrides/README.md) for IDs, evidence and review steps.
 
@@ -86,19 +86,21 @@ Only the City has been tested. The boundary must fit within the Greater London e
 
 ## What the map estimates
 
-Use OSM for what exists and where, and LiDAR for ground heights. Keep location-specific modelling out of the generator. Missing tags can leave gaps.
+Use OSM for what exists and where, and LiDAR for ground heights and for building heights that OSM lacks. Keep location-specific modelling out of the generator. Missing tags can leave gaps.
 
 - The display terrain fills local dips while preserving road samples. This can hide real excavations and sunken courtyards. Use `out/terrain.tif` for measurements.
 - Roads use `width` where mapped. Elsewhere, consistent pairs of kerbs set both edges along runs of at least 12 samples, roughly one per metre. Gaps fall back to `lanes` at 3.3 m per lane with a 4 m minimum, then road class. One-way class defaults are capped at 4.5 m. Nearby kerbs refine individual edges, and can widen one-way and lane-count widths by up to 4 m on each side.
 - Pavements require sidewalk tags or mapped paths. Where a road side has no sidewalk of its own, pavement fills up to 6 m beyond the edge to a parallel sidewalk line, the edge of a park or other cover, or across a median to the next carriageway. Enclosed pockets under 100 m² between street surfaces are paved. Corner radii, dropped kerb ramps and marking dimensions are estimates.
 - Bridge heights come from the terrain beyond each end. Short, steep or poorly mapped spans can remain at ground level. Detached highwalks, upper floors and railway decks are omitted.
 - Brown soil marks unclassified ground. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides.
-- Buildings use mapped `building:part` polygons with heights or floor counts. Stacked parts share a ground height and use `min_height` or `building:min_level` for clearance. Uncovered areas use the outline height, estimated from nearby buildings if needed. Roofs are flat.
+- Buildings use mapped `building:part` polygons with heights or floor counts. `roof:levels` add storeys above `building:levels`. Parts without either take the height of the building below. Stacked parts share a ground height and use `min_height` or `building:min_level` for clearance. Uncovered areas use the outline height. Outlines without a height or floor count use the 90th percentile of the LiDAR surface. The survey dates from 2017 to 2020, so it can show an earlier building. They fall back to the median of the 7 nearest outlines with heights if the outline is on a construction site, if LiDAR reads under 3 m, or if `data/raw/lidar-dsm/dsm.tif` is missing. Buildings under construction appear once they have a height, floor count or `construction` type.
+- Columns, monuments and towers mapped without `building` are drawn like buildings when they have a `height` or `building:levels`. This covers `man_made=tower`, `chimney`, `obelisk` and `column`, and `historic=monument` and `memorial`.
+- Roofs follow `roof:shape` with `roof:height` or `roof:levels`. Dome, pyramidal, hipped, gabled, round and skillion shapes are drawn, and rarer shapes use the closest of these. Domes, pyramids and hips on irregular footprints converge towards the centre. Other roofs are flat.
 - Trees use mapped positions. Façades, canopies and surface wear are illustrative.
 
 ## Sources and licences
 
-[Environment Agency 1 m LiDAR composite](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc) © Environment Agency copyright and/or database right 2022. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+[Environment Agency 1 m LiDAR composite](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc) and [first return DSM](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb) © Environment Agency copyright and/or database right 2022. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under the ODbL. [Greater London extract from Geofabrik](https://download.geofabrik.de/europe/united-kingdom/england/greater-london.html).
 

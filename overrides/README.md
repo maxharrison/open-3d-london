@@ -74,7 +74,36 @@ The build validates all proposals, including pending ones. Missing targets, vers
 Give a traceable `source` and explain the method in `reason`. For imagery, record provider, capture date when known, permitted uses and alignment checks. Keep review history in Git. Local approval does not establish permission to contribute to OSM.
 
 - Measure [road width](https://wiki.openstreetmap.org/wiki/Key%3Awidth) across the carriageway, perpendicular to its direction. Check several points away from junctions. Exclude pavements and separate cycle tracks. Avoid applying one width to a way that changes substantially.
-- Check whether a height describes the whole building, a part, the roof or an elevation above sea level. The project's bare-earth LiDAR cannot establish roof height. Do not treat model defaults as measurements.
-- Keep unsupported rendering features separate from bad source data. A missing bridge deck in the viewer can be a generator bug even when OSM is correct.
+- Check whether a height describes the whole building, a part, the roof or an elevation above sea level. The bare-earth DTM cannot establish roof height. Use the [LiDAR height check](#lidar-building-heights). Do not treat model defaults as measurements.
+- Keep unsupported rendering features separate from bad source data.
+
+## TfL Cycling Infrastructure Database
+
+`generator/cid.py` compares the TfL [Cycling Infrastructure Database](https://cycling.data.tfl.gov.uk/#!CyclingInfrastructure%2F) (CID) with the OSM extract. The first run downloads the cycle lanes and tracks, crossings, advanced stop lines, restricted routes and points, cycle signals and traffic calming to `data/raw/tfl-cid/`. It clips them to `data/build/city.gpkg` in EPSG:27700. Run it after `./scripts/build.sh`.
+
+```sh
+uv run --locked generator/cid.py 532741 181107 50   # CID within 50 m of a point
+uv run --locked generator/cid.py --way 183555208     # CID along a way and likely mismatches
+uv run --locked generator/cid.py --report            # City-wide mismatches to data/raw/tfl-cid/mismatches.csv
+```
+
+Each row gives the CID feature ID and survey date. Cite both in `source`, for example `TfL CID RWG066406, surveyed 2017-06-30`. CID was surveyed between 2017 and 2019. Schemes built since then, such as Bank and the St Paul's gyratory, differ from it. A mismatch is a lead to check against current imagery or a site visit. It is not proof on its own.
+
+CID is released under the TfL Transport Data Service terms, based on the Open Government Licence. Credit it as "Powered by TfL Open Data". CID geometry is derived from Ordnance Survey data, so also include "Contains OS data © Crown copyright and database rights 2016" and "Geomni UK Map data © and database rights [2019]". Do not use TfL branding or suggest TfL endorses the map. CID is not an OSM-compatible source. Do not copy it into OSM. A missing bridge deck in the viewer can be a generator bug even when OSM is correct.
+
+## LiDAR building heights
+
+`generator/heights.py` compares building heights with the Environment Agency 1 m first return DSM in `data/raw/lidar-dsm/dsm.tif`, which `./scripts/download.sh` fetches. It reads `data/build/buildings.geojson`, so run it after `./scripts/build.sh`.
+
+```sh
+uv run --locked generator/heights.py way/369161987          # one building or part
+uv run --locked generator/heights.py 531979 181236          # everything drawn at a point, and a 2 m radius
+uv run --locked generator/heights.py --all heights.csv      # every building, largest disagreement first
+uv run --locked generator/heights.py --all heights.csv --bbox 531900 181100 532200 181400
+```
+
+It prints the OSM height tags, the height the generator uses and the surface height above the ground ring 0 to 3 m outside the outline. It measures 1 m inside the footprint, and skips area under taller drawn parts. The suggested height is usually the 98th percentile. Cite it as `EA LiDAR Composite First Return DSM 1m (2022), p98 above ground`.
+
+The City was flown in December 2017 to January 2018 and on 12 December 2020. Buildings finished or demolished since then disagree, and sites under construction can read below ground. The 1 m grid misses thin spires, crosses and columns: the top of St Paul's reads 102 m, not the 111 m of the cross. Skillion and sloped roofs read below their `height`. Treat a disagreement as a lead to check, not proof.
 
 Do not upload these files to OSM. Any future contribution needs a fresh review of the live elements, [source permissions](https://www.openstreetmap.org/copyright) and the [automated edits code of conduct](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct).

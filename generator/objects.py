@@ -1,6 +1,7 @@
 """Compact 3D viewer layers, loaded separately from the ground tiles."""
 
 import json
+import os
 import sys
 import zlib
 
@@ -9,12 +10,66 @@ import shapely as s
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
+from lidar import DSM, Lidar
 from scenery import features
+
+# The viewer draws these roof shapes. Rarer shapes use the closest one.
+SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "pyramidal",
+          "hipped": "hipped", "half-hipped": "hipped", "mansard": "hipped", "quadruple_saltbox": "hipped",
+          "gabled": "gabled", "side_half-hipped": "gabled", "gambrel": "gabled", "saltbox": "gabled",
+          "double_saltbox": "gabled", "round": "round", "skillion": "skillion"}
+COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
+# Columns, monuments and towers that OSM maps as areas without building=*.
+STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
 
 
 def number(value):
     value = (value or "").removesuffix("m").strip()
     return float(value) if value.replace(".", "", 1).isdigit() else 0
+
+
+def structure(tags):
+    """Draw a mapped structure like a building. scripts/build.sh keeps only those with a height."""
+    if tags.get("building") or tags.get("building:part") or not any(
+            tags.get(key) in values for key, values in STRUCTURES.items()):
+        return tags
+    return tags | {"building": "yes", "building:material": tags.get("building:material") or tags.get("material")}
+
+
+def estimate(polygon, nearby, heights, sites, lidar):
+    """Height of an outline with no height or levels. Use the LiDAR surface where
+    it is available, except on construction sites, where the 2017 to 2020 survey
+    can predate the building. Otherwise use the 7 nearest tagged outlines."""
+    measured = None
+    if lidar and not sites.query(polygon.representative_point(), predicate="within").size:
+        measured = lidar.measure(polygon)
+    # The 90th percentile matches tagged heights. Lower values are cleared sites.
+    if measured and measured["p90"] >= 3:
+        return measured["p90"]
+    return float(np.median(heights[nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
+
+
+def roof(tags, rings):
+    """Return the shape, height and axis angle of a pitched roof, in viewer coordinates."""
+    shape = SHAPES.get(tags.get("roof:shape"))
+    if not shape or (len(rings) > 1 and shape in ("dome", "pyramidal", "hipped")):
+        return None
+    outline = rings[0]
+    # Ridges run along the longer side unless tagged across. Skillion roofs
+    # slope down towards roof:direction, or across the shorter side.
+    with np.errstate(divide="ignore", invalid="ignore"):  # GEOS warns on axis-aligned edges.
+        box = np.asarray(s.oriented_envelope(s.Polygon(outline)).exterior.coords)
+    sides = sorted(np.diff(box[:3], axis=0), key=np.linalg.norm)
+    axis = sides[tags.get("roof:orientation") != "across"]
+    direction = (tags.get("roof:direction") or "").upper()
+    bearing = COMPASS.get(direction, number(direction) if direction else None)
+    if shape == "skillion":
+        axis = sides[0] if bearing is None else np.array([np.sin(np.radians(bearing)), -np.cos(np.radians(bearing))])
+    across = outline @ (axis if shape == "skillion" else [-axis[1], axis[0]]) / np.linalg.norm(axis)
+    span = np.ptp(across) / (1 if shape == "skillion" else 2)
+    rise = (number(tags.get("roof:height")) or number(tags.get("roof:levels")) * 3.4
+            or np.tan(np.radians(number(tags.get("roof:angle")))) * span)
+    return shape, float(rise), float(np.arctan2(axis[1], axis[0]))
 
 
 def write_objects(out, origin, terrain, layers):
@@ -31,16 +86,24 @@ def write_objects(out, origin, terrain, layers):
 
     outlines, parts = [], []
     for tags, geom in features("buildings"):
+        tags = structure(tags)
         is_part = tags.get("building:part") not in (None, "no")
         kind = tags.get("building:part") if is_part else tags.get("building")
-        if kind in (None, "no", "construction") or tags.get("location") == "underground":
+        if kind in (None, "no") or tags.get("location") == "underground":
             continue
         if kind == "roof" and not is_part:
             continue
         floors = number(tags.get("building:levels"))
-        height = number(tags.get("height")) or floors * 3.4
+        height = number(tags.get("height"))
+        if floors and not height:
+            # Roof levels sit above building:levels. Height already includes them.
+            height = (floors + number(tags.get("roof:levels"))) * 3.4
         clearance = number(tags.get("min_height")) or number(tags.get("building:min_level")) * 3.4
-        if height <= clearance:
+        # Draw construction sites only once they describe the building.
+        if kind == "construction" and not (height or tags.get("construction")):
+            continue
+        # Parts without a height take one from their building below.
+        if height and height <= clearance:
             is_part = False
         if not is_part and not tags.get("building"):
             continue
@@ -69,41 +132,51 @@ def write_objects(out, origin, terrain, layers):
     centres = s.get_coordinates(s.centroid(index.geometries))
     heights = np.array([row[3] for row in outlines])
     known = heights > 0
-    neighbours = cKDTree(centres[known]).query(centres, k=7)[1]
-    typical = np.median(heights[known][neighbours], axis=1)
+    nearby = cKDTree(centres[known])
+    lidar = Lidar() if os.path.exists(DSM) else None
+    sites = s.STRtree(layers["construction"] + [row[0] for row in outlines if row[1].get("building") == "construction"])
+
+    def typical(polygon):
+        return estimate(polygon, nearby, heights[known], sites, lidar)
+
     parks = s.STRtree(layers["garden"])
     blocks = []
 
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
-    def block(row, base, inherited=None):
+    def block(row, base, inherited=None, fallback=0, shaped=True):
         polygon, tags, floors, height, clearance = row
+        height = height or fallback
         rings = [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
         bottom = base + clearance if clearance else float(ground_at(polygon).min()) - 1
         top = base + height
         if top <= bottom:
             return
         finish = tags.get("building:material") or tags.get("building:colour") or inherited
+        pitched = shaped and roof(tags, rings)
+        rise = min(pitched[1], top - bottom) if pitched else 0
         blocks.append([[r.ravel().tolist() for r in rings], round(bottom, 2), round(top, 2),
-                       round(base, 2), int(floors or max(1, round(height / 3.4))), finish])
+                       round(base, 2), int(floors or max(1, round((height - rise) / 3.4))), finish])
+        if rise > .1:
+            blocks[-1] += [pitched[0], round(rise, 2), round(pitched[2], 3)]
 
-    for (polygon, tags, floors, height, clearance), rows, estimate in zip(outlines, children, typical):
+    for (polygon, tags, floors, height, clearance), rows in zip(outlines, children):
         base = float(np.median(ground_at(polygon)))
         if not height:
             small = polygon.area < 40 or (polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)
-            height = 3.5 if small else float(estimate)
+            height = 3.5 if small else typical(polygon)
         for row in rows:
-            block(row, base, tags.get("building:material") or tags.get("building:colour"))
+            block(row, base, tags.get("building:material") or tags.get("building:colour"), height)
         if rows:
             polygon = polygon.difference(s.union_all([row[0] for row in rows]))
         else:
             polygon = polygon.simplify(.15)
         for remainder in s.get_parts(polygon):
             if remainder.area >= 2:
-                block((remainder, tags, floors, height, clearance), base)
+                block((remainder, tags, floors, height, clearance), base, shaped=not rows)
     for row in detached:
-        block(row, float(np.median(ground_at(row[0]))))
+        block(row, float(np.median(ground_at(row[0]))), fallback=row[3] or typical(row[0]))
     save("buildings", blocks)
 
     occupied = s.STRtree([p for p, *_ in outlines + detached] + layers["road"] + layers["paved_road"] +
