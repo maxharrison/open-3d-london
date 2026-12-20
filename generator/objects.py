@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import zlib
 
@@ -22,6 +23,17 @@ SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "py
 COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
+# End dates are compared with the extract date, so a rebuild of the same download gives the same map.
+EXTRACT = subprocess.run(["osmium", "fileinfo", "-g", "header.option.timestamp", "data/raw/london.osm.pbf"],
+                         capture_output=True, text=True, check=True).stdout.strip()
+
+
+def demolished(tags):
+    """Buildings tagged demolished, or whose end date precedes the extract, such as
+    1 Undershaft (end_date=2025). Compare only as precisely as the date is mapped."""
+    ended = tags.get("end_date") or tags.get("demolished:date") or ""
+    return "demolished" in (tags.get("building"), tags.get("building:part")) or (
+        ended[:1].isdigit() and ended < EXTRACT[:len(ended)])
 
 
 def structure(tags):
@@ -112,7 +124,7 @@ def write_objects(out, origin, terrain, layers):
         tags = structure(tags)
         is_part = tags.get("building:part") not in (None, "no")
         kind = tags.get("building:part") if is_part else tags.get("building")
-        if kind in (None, "no") or tags.get("location") == "underground":
+        if kind in (None, "no") or tags.get("location") == "underground" or demolished(tags):
             continue
         if kind == "roof" and not is_part:
             continue
@@ -187,7 +199,7 @@ def write_objects(out, origin, terrain, layers):
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
-    def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=()):
+    def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=(), storey=0):
         polygon, tags, floors, height, clearance = row
         # Below-ground parts still cover the outline. Never extrude them to its height.
         if tags.get("height", "").startswith("-"):
@@ -206,6 +218,9 @@ def write_objects(out, origin, terrain, layers):
         # A glass roof on a curtain wall that spans several storeys is part of the facade.
         glazed = mat == "glass" and style[-2] and rise >= 3 * pitch
         wall = height if glazed else height - rise
+        # A part without levels follows the storeys of its outline, within office floor heights.
+        if storey and not floors and "map:storey:height" not in parent | tags:
+            pitch = min(max(storey, 3), 5)
         skipped = number(tags.get("building:min_level"))
         # Negative counts keep raised walls aligned to the shared datum when
         # the number of skipped floors is unknown.
@@ -241,11 +256,12 @@ def write_objects(out, origin, terrain, layers):
                 for i in index.query(polygon, predicate="contains")):
             tags = tags | {"historic": "monument"}
         look, seed = appearance(tags)
+        storey = height / (floors + number(tags.get("roof:levels"))) if floors else 0
         if not height:
             small = polygon.area < 40 or (polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)
             height = 3.5 if small else typical(polygon)
         for row in rows:
-            block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows)
+            block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows, storey=storey)
         if rows:
             polygon = polygon.difference(s.union_all([row[0] for row in rows]))
         else:

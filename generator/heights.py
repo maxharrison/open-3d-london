@@ -11,7 +11,7 @@ import shapely as s
 from scipy.spatial import cKDTree
 
 from lidar import DSM, Lidar
-from objects import estimate, number, structure
+from objects import demolished, estimate, number, structure
 from scenery import cover, features
 
 FLOOR = 3.4
@@ -28,7 +28,7 @@ def load():
         tags = structure(tags)
         is_part = tags.get("building:part") not in (None, "no")
         kind = tags.get("building:part") if is_part else tags.get("building")
-        if kind in (None, "no", "construction") or tags.get("location") == "underground":
+        if kind in (None, "no", "construction") or tags.get("location") == "underground" or demolished(tags):
             continue
         if kind == "roof" and not is_part:
             continue
