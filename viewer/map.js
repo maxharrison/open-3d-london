@@ -203,6 +203,7 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     sun.target.position.copy(target);
     sun.position.copy(target).add(new THREE.Vector3(-95, 125, -70));
     renderer.render(scene, camera);
+    minimap.draw();
   }
   const feature = document.querySelector('#feature');
   function toggleLayer(name, create) {
@@ -244,7 +245,9 @@ function showMap(width, height, bounds, kinds, decks, origin) {
   const driving = setupDriving({
     renderer, scene, camera, controls, redraw, bridgeTops,
     groundMeshes: () => tiles.filter(t => t.mesh).map(t => t.mesh),
+    busy: () => pending > 0 || queue.length > 0,
     button: driveButton, hud: document.querySelector('#driveHud')
   });
+  const minimap = setupMinimap({ camera, controls, driving });
   setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving });
 }

@@ -11,7 +11,7 @@ Install [Nix](https://nixos.org/download/) and [set up direnv](https://direnv.ne
 ./scripts/build.sh
 ```
 
-Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/` beside it. No server is needed.
+Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/` and `out/map.png` beside it. No server is needed.
 
 | When you want to… | Run |
 | --- | --- |
@@ -39,9 +39,13 @@ The 3D terrain uses 2 m smoothing. Bridge decks keep their estimated heights.
 
 ### Drive
 
-Choose **Drive** to start on a nearby road. The car follows the road surface at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
+Choose **Drive** to start on a nearby road. The car can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
 
-Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, **R** to return to the starting point or **Esc** to resume exploring. The car stops at road edges. Driving mode does not simulate traffic or collisions with buildings.
+Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Kerbs slow the car. Walls, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
+
+### Minimap
+
+The minimap in the lower-right corner shows the static map around the view or the car, with an arrow for the heading. Scroll over it or use **+** and **−** to zoom. Click it to drive from the nearest road to that point. It needs `out/map.png` beside `out/map.html`.
 
 ## Outputs
 
@@ -50,7 +54,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | File | Contents |
 | --- | --- |
 | `out/map.html` and `out/tiles/` | Offline Three.js viewer, terrain tiles and optional layers |
-| `out/map.png` | Static overhead map at two pixels per metre |
+| `out/map.png` | Static overhead map at two pixels per metre, also used by the viewer's minimap |
 | `out/terrain.tif` | Original clipped 1 m LiDAR grid for measurements, with NoData set to `-9999` |
 | `out/roads.gpkg` | 2D road centrelines with OSM IDs, names and road classes |
 | `out/streets.gpkg` | Street surface polygons with OSM IDs, names and types. Polygons can overlap at junctions. |
@@ -62,7 +66,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | `scripts/` | Shell commands for downloading data, building the map and packaging the viewer |
 | [`overrides/`](overrides/README.md) | Local geographic corrections and review instructions for people and agents. Only reviewed entries affect the map. |
 | `generator/` | Python code for the boundary, terrain, streets, bridges, ground cover, objects and tiles |
-| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
+| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, the minimap in `minimap.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
 | `data/` | Downloads in `raw/`, cached textures in `materials/`, intermediate files in `build/` and unused experiments in `archive/` |
 | `out/` | Generated maps and GIS files |
 
