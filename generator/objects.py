@@ -1,5 +1,6 @@
 """Compact 3D viewer layers, loaded separately from the ground tiles."""
 
+import functools
 import json
 import os
 import subprocess
@@ -25,9 +26,13 @@ COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW
 FLOOR = 3.4
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
-# End dates are compared with the extract date, so a rebuild of the same download gives the same map.
-EXTRACT = subprocess.run(["osmium", "fileinfo", "-g", "header.option.timestamp", "data/raw/london.osm.pbf"],
-                         capture_output=True, text=True, check=True).stdout.strip()
+
+
+@functools.cache
+def extract_date():
+    """End dates are compared with the extract date, so a rebuild of the same download gives the same map."""
+    return subprocess.run(["osmium", "fileinfo", "-g", "header.option.timestamp", "data/raw/london.osm.pbf"],
+                          capture_output=True, text=True, check=True).stdout.strip()
 
 
 def demolished(tags):
@@ -35,7 +40,7 @@ def demolished(tags):
     1 Undershaft (end_date=2025). Compare only as precisely as the date is mapped."""
     ended = tags.get("end_date") or tags.get("demolished:date") or ""
     return "demolished" in (tags.get("building"), tags.get("building:part")) or (
-        ended[:1].isdigit() and ended < EXTRACT[:len(ended)])
+        ended[:1].isdigit() and ended < extract_date()[:len(ended)])
 
 
 def structure(tags):

@@ -78,6 +78,8 @@ Validate local corrections with `uv run --locked generator/overrides.py --check`
 
 `shell.nix` supplies curl, GDAL, Osmium, uv and Three.js. Add new project tools there and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with Python 3.14, `pyproject.toml` and `uv.lock` to manage `.venv/`.
 
+Run the generator tests with `uv run --locked pytest`. They use small made-up layouts in `tests/` and need no downloads or build.
+
 ### Changing the boundary
 
 Change `RELATION` in [generator/boundary.py](generator/boundary.py) and rerun the download and build scripts. The current relation is `51800`. The generator adds a 500 m margin for OSM ways and 10 m for LiDAR before clipping to the boundary.
