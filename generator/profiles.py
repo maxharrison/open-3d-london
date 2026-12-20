@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 import shapely as s
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from scipy.spatial import cKDTree
 
 
@@ -171,5 +171,11 @@ def fit_edge(xy, normal, half, kerbs, mode, paired, loose):
     # Reject perpendicular returns, islands near the centre and unrelated parallel streets.
     reach = np.where(loose & (offset > half), 4, 1.8)
     match = (distance < reach) & (offset > 1.5) & (abs((direction[i] * normal).sum(axis=1)) < .45)
-    edge = np.where(np.isfinite(paired), paired, np.where(match, offset, half))
-    return half + gaussian_filter1d(edge - half, 2, mode=mode)
+    edge = np.where(np.isfinite(paired), paired, np.where(match, offset, np.nan))
+    # Bridge short gaps between fitted kerbs instead of dropping back to the guess.
+    known = np.flatnonzero(np.isfinite(edge))
+    if not known.size:
+        return half
+    near = distance_transform_edt(np.isnan(edge)) <= 4
+    edge = np.where(near, np.interp(np.arange(len(edge)), known, edge[known]), half)
+    return half + gaussian_filter1d(edge - half, 3, mode=mode)

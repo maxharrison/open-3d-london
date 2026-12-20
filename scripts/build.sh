@@ -15,8 +15,8 @@ ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/ci
 
 # Keep complete ways until we clip them to the City in British National Grid.
 osmium extract -b "$osm_bounds" data/raw/london.osm.pbf -O -o data/build/centre.osm.pbf
-# GDAL otherwise treats closed ways tagged only building:part as lines.
-sed '/^closed_ways_are_polygons=/s/$/,building:part/' "$(gdal-config --datadir)/osmconf.ini" > data/build/osmconf.ini
+# GDAL otherwise treats closed ways tagged only building:part or area:highway as lines.
+sed '/^closed_ways_are_polygons=/s/$/,building:part,area:highway/' "$(gdal-config --datadir)/osmconf.ini" > data/build/osmconf.ini
 ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf multipolygons \
   -where "building IS NOT NULL OR other_tags LIKE '%\"building:part\"%'" > data/build/osm/buildings.geojson
@@ -26,7 +26,7 @@ ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/ci
   /vsistdout/ data/build/centre.osm.pbf lines -where "highway IS NOT NULL" > data/build/osm/ways.geojson
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf lines -where "barrier = 'kerb'" > data/build/osm/kerbs.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf multipolygons \
   -where "building IS NULL AND (other_tags LIKE '%highway%' OR place = 'square'
     OR landuse IN ('grass','construction','flowerbed','recreation_ground')

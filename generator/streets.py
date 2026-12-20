@@ -34,6 +34,7 @@ bridges = {}
 bridge_islands = defaultdict(list)
 roads = []
 sidewalks = []
+borders = []
 constraints = {"islands": [], "crossings": [], "lowered": [], "junctions": []}
 
 
@@ -93,7 +94,7 @@ def street(tags, xy, normal, left, right, distance, clear):
             sw = metres(tags.get(f"sidewalk:{side}:width"), 3 if road in ("primary", "secondary", "trunk") else 2.2)
             yield "pavement", ribbon(sign * edge, sign * (edge + sw))
         elif not tags.get("bridge") and tags.get("layer", "0") == "0":
-            # Pave out to a separate sidewalk or across a median to the next carriageway.
+            # Pave out to a separate sidewalk, a park or other cover edge, or across a median to the next carriageway.
             beyond = nearest_line(xy, sign * normal, edge, neighbours, 6)
             for a, b in runs(np.isfinite(beyond)):
                 yield "pavement", ribbon(sign * edge, sign * beyond, slice(a, b))
@@ -162,11 +163,15 @@ def surfaces(geom, tags):
         if hw in ROADS:
             yield material("road", tags), geom
             return
+        if hw == "cycleway":
+            yield material("cycleway", tags), geom
+            return
         kind = cover(tags)
         if kind:
+            borders.append(geom.boundary)
             yield kind, geom
             return
-        if hw in ("pedestrian", "footway") or tags.get("place") == "square":
+        if hw in ("pedestrian", "footway", "sidewalk") or tags.get("place") == "square":
             yield material("pavement", tags), geom
         return
     for line in get_parts(geom):
@@ -302,7 +307,7 @@ for tags, geom in features("kerbs"):
         kerbs.extend(get_parts(geom))
 
 ground = [line for line, tags, _ in roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
-neighbours = kerb_samples(sidewalks + ground)
+neighbours = kerb_samples(sidewalks + borders + ground)
 joins = defaultdict(list)
 for line, tags, *profile in road_profiles(roads, kerb_samples(kerbs), joins, constraints):
     add_surfaces(line, tags, list(street(tags, *profile)))
@@ -326,6 +331,10 @@ if replacement is not None:
     replacement = None
     for tags, geom in patches:
         add_surfaces(geom, tags, list(surfaces(geom, tags)))
+
+# Pave small pockets that streets enclose, such as gore areas and slivers between strips.
+surface = union_all([p for kind, layer in layers.items() if kind != "river" for p in layer])
+layers["pavement"].extend(Polygon(ring) for p in get_parts(surface) for ring in p.interiors if Polygon(ring).area < 100)
 
 with open("data/build/river.geojson") as file:
     for feature in json.load(file)["features"]:
