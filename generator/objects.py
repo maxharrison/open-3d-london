@@ -21,6 +21,8 @@ SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "py
           "gabled": "gabled", "side_half-hipped": "gabled", "gambrel": "gabled", "saltbox": "gabled",
           "double_saltbox": "gabled", "round": "round", "skillion": "skillion"}
 COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
+# Storey height in metres for converting mapped levels into a height or clearance.
+FLOOR = 3.4
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
 # End dates are compared with the extract date, so a rebuild of the same download gives the same map.
@@ -57,6 +59,85 @@ def estimate(polygon, nearby, heights, sites, lidar):
     return float(np.median(heights[nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
 
 
+def footprints(buildings):
+    """Sort mapped buildings and parts as the generator draws them. Return the
+    outlines, the parts inside each outline and the parts outside any outline.
+    Each row is (polygon, tags, floors, height, clearance). A height of 0 means
+    none is mapped: outlines are estimated and parts take their outline's height."""
+    outlines, parts = [], []
+    for tags, geom in buildings:
+        tags = structure(tags)
+        is_part = tags.get("building:part") not in (None, "no")
+        kind = tags.get("building:part") if is_part else tags.get("building")
+        if kind in (None, "no") or tags.get("location") == "underground" or demolished(tags):
+            continue
+        if kind == "roof" and not is_part:
+            continue
+        floors = number(tags.get("building:levels"))
+        height = number(tags.get("height"))
+        if floors and not height:
+            # Roof levels sit above building:levels. Height already includes them.
+            height = (floors + number(tags.get("roof:levels"))) * FLOOR
+        clearance = number(tags.get("min_height")) or number(tags.get("building:min_level")) * FLOOR
+        # Draw construction sites only once they describe the building.
+        if kind == "construction" and not (height or tags.get("construction")):
+            continue
+        # Parts without a height take one from their building below.
+        if height and height <= clearance:
+            is_part = False
+        if not is_part and not tags.get("building"):
+            continue
+        target = parts if is_part else outlines
+        for polygon in s.get_parts(geom.buffer(0)):
+            # Spires and columns can be much smaller than a standalone building.
+            if is_part or polygon.area >= 2:
+                target.append((polygon, tags, floors, height, clearance))
+
+    # A site outline without a height can repeat the measured buildings inside it.
+    # Estimating it as one block would bury them, so skip it.
+    measured = s.STRtree([row[0] for row in outlines if row[3]])
+
+    def repeated(polygon):
+        inside = measured.geometries[measured.query(polygon, predicate="covers")]
+        return len(inside) and s.union_all(inside).area >= .99 * polygon.area
+
+    outlines = [row for row in outlines if row[3] or not repeated(row[0])]
+
+    # Match before simplifying so shared OSM edges coincide.
+    index = s.STRtree([row[0] for row in outlines])
+    children = [[] for _ in outlines]
+    detached = []
+    for row in parts:
+        polygon = row[0]
+        overlap = [(polygon.intersection(index.geometries[i]).area, i) for i in index.query(polygon)]
+        area, parent = max(overlap, default=(0, None))
+        if area >= .9 * polygon.area:
+            children[parent].append(row)
+        else:
+            detached.append(row)
+    return outlines, children, detached
+
+
+def estimator(outlines, gardens, sites, lidar):
+    """Return a function giving the height, and how it was found, for a footprint
+    without a mapped height. Small outlines are sheds. Others use LiDAR or the
+    7 nearest outlines with heights, counting each tower once however many parts
+    it has. Construction outlines count as sites."""
+    heights = np.array([row[3] for row in outlines])
+    known = heights > 0
+    nearby = cKDTree(s.get_coordinates(s.centroid([row[0] for row in outlines]))[known])
+    parks = s.STRtree(gardens)
+    sites = s.STRtree(sites + [row[0] for row in outlines if row[1].get("building") == "construction"])
+
+    def missing(polygon, outline=True):
+        if outline and (polygon.area < 40 or (
+                polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)):
+            return 3.5, "default for a small building"
+        return (estimate(polygon, nearby, heights[known], sites, lidar),
+                "LiDAR p90, or the median of the 7 nearest outlines with heights")
+    return missing
+
+
 def roof(tags, rings):
     """Return the shape, height and axis angle of a pitched roof, in viewer coordinates."""
     shape = SHAPES.get(tags.get("roof:shape"))
@@ -75,7 +156,7 @@ def roof(tags, rings):
         axis = sides[0] if bearing is None else np.array([np.sin(np.radians(bearing)), -np.cos(np.radians(bearing))])
     across = outline @ (axis if shape == "skillion" else [-axis[1], axis[0]]) / np.linalg.norm(axis)
     span = np.ptp(across) / (1 if shape == "skillion" else 2)
-    rise = (number(tags.get("roof:height")) or number(tags.get("roof:levels")) * 3.4
+    rise = (number(tags.get("roof:height")) or number(tags.get("roof:levels")) * FLOOR
             or np.tan(np.radians(number(tags.get("roof:angle")))) * span)
     return shape, float(rise), float(np.arctan2(axis[1], axis[0]))
 
@@ -119,72 +200,11 @@ def write_objects(out, origin, terrain, layers):
         (out / f"{name}.js").write_text(f"document.currentScript.loadLayer({payload})\n")
         print(f"{len(data) if count is None else count} {name}", file=sys.stderr)
 
-    outlines, parts = [], []
-    for tags, geom in features("buildings"):
-        tags = structure(tags)
-        is_part = tags.get("building:part") not in (None, "no")
-        kind = tags.get("building:part") if is_part else tags.get("building")
-        if kind in (None, "no") or tags.get("location") == "underground" or demolished(tags):
-            continue
-        if kind == "roof" and not is_part:
-            continue
-        floors = number(tags.get("building:levels"))
-        height = number(tags.get("height"))
-        if floors and not height:
-            # Roof levels sit above building:levels. Height already includes them.
-            height = (floors + number(tags.get("roof:levels"))) * 3.4
-        clearance = number(tags.get("min_height")) or number(tags.get("building:min_level")) * 3.4
-        # Draw construction sites only once they describe the building.
-        if kind == "construction" and not (height or tags.get("construction")):
-            continue
-        # Parts without a height take one from their building below.
-        if height and height <= clearance:
-            is_part = False
-        if not is_part and not tags.get("building"):
-            continue
-        target = parts if is_part else outlines
-        for polygon in s.get_parts(geom.buffer(0)):
-            # Spires and columns can be much smaller than a standalone building.
-            if is_part or polygon.area >= 2:
-                target.append((polygon, tags, floors, height, clearance))
-
-    # A site outline without a height can repeat the measured buildings inside it.
-    # Estimating it as one block would bury them, so skip it.
-    measured = s.STRtree([row[0] for row in outlines if row[3]])
-
-    def repeated(polygon):
-        inside = measured.geometries[measured.query(polygon, predicate="covers")]
-        return len(inside) and s.union_all(inside).area >= .99 * polygon.area
-
-    outlines = [row for row in outlines if row[3] or not repeated(row[0])]
-
-    # Match before simplifying so shared OSM edges coincide. Stacked parts
-    # share the outline's ground datum, even on sloping streets.
+    # Stacked parts share the outline's ground datum, even on sloping streets.
+    outlines, children, detached = footprints(features("buildings"))
     index = s.STRtree([row[0] for row in outlines])
-    children = [[] for _ in outlines]
-    detached = []
-    for row in parts:
-        polygon = row[0]
-        overlap = [(polygon.intersection(index.geometries[i]).area, i) for i in index.query(polygon)]
-        area, parent = max(overlap, default=(0, None))
-        if area >= .9 * polygon.area:
-            children[parent].append(row)
-        else:
-            detached.append(row)
-
-    # Estimate missing outline heights from nearby buildings, counting each
-    # tower once regardless of how many parts it has.
-    centres = s.get_coordinates(s.centroid(index.geometries))
-    heights = np.array([row[3] for row in outlines])
-    known = heights > 0
-    nearby = cKDTree(centres[known])
     lidar = Lidar() if os.path.exists(DSM) else None
-    sites = s.STRtree(layers["construction"] + [row[0] for row in outlines if row[1].get("building") == "construction"])
-
-    def typical(polygon):
-        return estimate(polygon, nearby, heights[known], sites, lidar)
-
-    parks = s.STRtree(layers["garden"])
+    missing = estimator(outlines, layers["garden"], layers["construction"], lidar)
     blocks = []
     plant = {}
     styles = {}
@@ -258,8 +278,7 @@ def write_objects(out, origin, terrain, layers):
         look, seed = appearance(tags)
         storey = height / (floors + number(tags.get("roof:levels"))) if floors else 0
         if not height:
-            small = polygon.area < 40 or (polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)
-            height = 3.5 if small else typical(polygon)
+            height = missing(polygon)[0]
         for row in rows:
             block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows, storey=storey)
         if rows:
@@ -270,7 +289,7 @@ def write_objects(out, origin, terrain, layers):
             if remainder.area >= 2:
                 block((remainder, tags, floors, height, clearance), base, look, seed, shaped=not rows)
     for row in detached:
-        block(row, float(np.median(ground_at(row[0]))), *appearance(row[1]), fallback=row[3] or typical(row[0]))
+        block(row, float(np.median(ground_at(row[0]))), *appearance(row[1]), fallback=row[3] or missing(row[0], outline=False)[0])
     save("buildings", [list(styles), blocks, plant], len(blocks))
 
     occupied = s.STRtree([p for p, *_ in outlines + detached] + layers["road"] + layers["paved_road"] +

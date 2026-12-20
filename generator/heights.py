@@ -2,71 +2,47 @@
 
 import argparse
 import csv
+import os
 import re
 
-import os
-
-import numpy as np
 import shapely as s
-from scipy.spatial import cKDTree
 
 from lidar import DSM, Lidar
-from objects import demolished, estimate, number, structure
+from objects import estimator, footprints
 from scenery import cover, features
-
-FLOOR = 3.4
 
 
 def element(tags):
     return f"way/{tags['osm_way_id']}" if tags.get("osm_way_id") else f"relation/{tags['osm_id']}"
 
 
-def load():
-    """Footprints the generator draws, with the height it uses for each."""
-    buildings = []
-    for tags, geom in features("buildings"):
-        tags = structure(tags)
-        is_part = tags.get("building:part") not in (None, "no")
-        kind = tags.get("building:part") if is_part else tags.get("building")
-        if kind in (None, "no", "construction") or tags.get("location") == "underground" or demolished(tags):
-            continue
-        if kind == "roof" and not is_part:
-            continue
-        height = number(tags.get("height")) or number(tags.get("building:levels")) * FLOOR
-        clearance = number(tags.get("min_height")) or number(tags.get("building:min_level")) * FLOOR
-        if height <= clearance:
-            is_part = False
-        if not is_part and not tags.get("building"):
-            continue
-        buildings.append({"id": element(tags), "tags": tags, "geom": geom.buffer(0), "part": is_part,
-                          "height": height, "how": "OSM tags" if height else None, "parts": [],
-                          "outline": geom.buffer(0)})
+def entry(row, outline, part, fallback=None):
+    polygon, tags, _, height, _ = row
+    if tags.get("height", "").startswith("-"):
+        height, how = 0, None  # Below-ground parts cover the outline but are not drawn.
+    elif height:
+        how = "OSM tags"
+    else:
+        height, how = fallback
+    return {"id": element(tags), "tags": tags, "geom": polygon, "part": part,
+            "height": height, "how": how, "parts": [], "outline": outline}
 
-    # Match objects.py: parts inside an outline, and outline estimates from LiDAR or the 7 nearest known outlines.
-    outlines = [b for b in buildings if not b["part"]]
-    index = s.STRtree([b["geom"] for b in outlines])
-    for b in buildings:
-        if b["part"]:
-            overlap = [(b["geom"].intersection(outlines[i]["geom"]).area, i) for i in index.query(b["geom"])]
-            area, parent = max(overlap, default=(0, None))
-            if area >= .9 * b["geom"].area:
-                outlines[parent]["parts"].append(b)
-                b["outline"] = outlines[parent]["geom"]
-    known = [b for b in outlines if b["height"]]
-    nearby = cKDTree(s.get_coordinates(s.centroid([b["geom"] for b in known])))
-    heights = np.array([b["height"] for b in known])
+
+def load():
+    """Footprints the generator draws, with the height it uses for each. A
+    multipolygon gives one entry per polygon, as the generator draws them."""
+    outlines, children, detached = footprints(features("buildings"))
     areas = [(cover(tags), g) for tags, g in features("areas")]
-    gardens = s.STRtree([g for kind, g in areas if kind == "garden"])
-    sites = s.STRtree([g for kind, g in areas if kind == "construction"])
     lidar = Lidar() if os.path.exists(DSM) else None
-    for b in outlines:
-        if not b["height"]:
-            area = b["geom"].area
-            if area < 40 or (area < 200 and gardens.query(b["geom"].centroid, predicate="within").size):
-                b["height"], b["how"] = 3.5, "default for a small building"
-            else:
-                b["height"] = estimate(b["geom"], nearby, heights, sites, lidar)
-                b["how"] = "LiDAR p90, or the median of the 7 nearest outlines with heights"
+    missing = estimator(outlines, [g for kind, g in areas if kind == "garden"],
+                        [g for kind, g in areas if kind == "construction"], lidar)
+    buildings = []
+    for row, rows in zip(outlines, children):
+        b = entry(row, row[0], False, row[3] or missing(row[0]))
+        b["parts"] = [entry(part, row[0], True, (b["height"], "height of the outline below")) for part in rows]
+        buildings += [b, *b["parts"]]
+    for row in detached:
+        buildings.append(entry(row, row[0], True, row[3] or missing(row[0], outline=False)))
 
     # LiDAR sees only the top surface, so measure each height where nothing taller is drawn above it.
     for b in buildings:
