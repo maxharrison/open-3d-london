@@ -134,7 +134,7 @@ def finish_junctions(layers):
     # Close narrow gaps only where a mapped pavement actually approaches a road.
     walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
     paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
-    gaps = paving.difference(roads).intersection(walk.buffer(1.3))
+    gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
     layers["pavement"] = s.union_all([layers["pavement"], gaps, islands]).simplify(.03)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
 

@@ -1,7 +1,7 @@
 """Build street surfaces in British National Grid metres and paint the static map."""
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 import rasterio
@@ -33,6 +33,7 @@ carriageways = []
 bridges = {}
 bridge_islands = defaultdict(list)
 roads = []
+sidewalks = []
 constraints = {"islands": [], "crossings": [], "lowered": [], "junctions": []}
 
 
@@ -61,20 +62,18 @@ def material(kind, tags):
     return kind
 
 
-def street(tags, xy, normal, left, right, distance, clear, ends):
+def street(tags, xy, normal, left, right, distance, clear):
     road = tags["highway"].removesuffix("_link")
     lanes = metres(tags.get("lanes"), 0)
     one_way = tags.get("oneway") in ("yes", "-1")
 
-    def ribbon(a, b):
-        first = xy + normal * a[:, None]
-        last = xy + normal * b[:, None]
+    def ribbon(a, b, part=slice(None)):
+        first = (xy + normal * a[:, None])[part]
+        last = (xy + normal * b[:, None])[part]
         return Polygon(np.vstack((first, last[::-1]))).buffer(0).simplify(.025)
 
-    half = (left + right) / 2
     centre = xy + normal * ((left - right) / 2)[:, None]
-    caps = [Point(centre[i]).buffer(half[i]) for i in ends]
-    yield material("road", tags), union_all([ribbon(-right, left), *caps])
+    yield material("road", tags), ribbon(-right, left)
     for side, sign in (("left", 1), ("right", -1)):
         # Positive offsets follow the left side of the directed OSM way.
         edge = left if sign == 1 else right
@@ -93,6 +92,11 @@ def street(tags, xy, normal, left, right, distance, clear, ends):
         if walk in ("yes", "both", side):
             sw = metres(tags.get(f"sidewalk:{side}:width"), 3 if road in ("primary", "secondary", "trunk") else 2.2)
             yield "pavement", ribbon(sign * edge, sign * (edge + sw))
+        elif not tags.get("bridge") and tags.get("layer", "0") == "0":
+            # Pave out to a separate sidewalk or across a median to the next carriageway.
+            beyond = nearest_line(xy, sign * normal, edge, neighbours, 6)
+            for a, b in runs(np.isfinite(beyond)):
+                yield "pavement", ribbon(sign * edge, sign * beyond, slice(a, b))
 
     if not one_way and tags.get("lane_markings") == "yes" and lanes >= 2:
         xy = centre
@@ -104,6 +108,22 @@ def street(tags, xy, normal, left, right, distance, clear, ends):
                 if hi > lo:
                     dash = np.column_stack([np.interp([lo, hi], distance, col) for col in xy.T])
                     yield "marking", LineString(dash).buffer(.075, cap_style="flat")
+
+
+def nearest_line(xy, normal, edge, lines, reach):
+    """Offset of the nearest parallel line within reach beyond each edge sample, or NaN."""
+    tree, direction = lines
+    found = np.full(len(xy), np.inf)
+    nearby = tree.query_ball_point(xy + normal * edge[:, None], reach)
+    i = np.repeat(np.arange(len(xy)), [len(row) for row in nearby])
+    if i.size:
+        k = np.concatenate(nearby).astype(int)
+        delta = tree.data[k] - xy[i]
+        across = (delta * normal[i]).sum(axis=1)
+        along = (delta * normal[i, ::-1] * [-1, 1]).sum(axis=1)
+        valid = (abs(along) < .3) & (abs((direction[k] * normal[i]).sum(axis=1)) < .3) & (across > edge[i] + .5)
+        np.minimum.at(found, i[valid], across[valid])
+    return np.where(np.isfinite(found), found, np.nan)
 
 
 def runs(mask):
@@ -189,8 +209,12 @@ def surfaces(geom, tags):
                     for side in (-1, 1):
                         yield "crossing", line.offset_curve(side * width / 2).buffer(.075)
             else:
+                if tags.get("footway") == "sidewalk":
+                    sidewalks.append(line)
+                # Round only the ends that join another way, so dead ends stay square.
+                joints = [Point(p).buffer(width / 2) for p in line.boundary.geoms if vertices[p.coords[0]] > 1]
                 kind = hw if hw in ("cycleway", "steps") else "pavement"
-                yield material(kind, tags), line.buffer(width / 2)
+                yield material(kind, tags), union_all([line.buffer(width / 2, cap_style="flat"), *joints])
 
 
 def street_guide(grid):
@@ -254,6 +278,9 @@ def add_surfaces(geom, props, polygons):
                   ',"geometry":' + to_geojson(polygon) + '}')
 
 
+# Count the ways through each vertex to find dead ends.
+vertices = Counter(p for _, geom in features("ways") for line in get_parts(geom) for p in line.coords)
+
 # Explicit local surfaces replace the inferred street layout within their footprint.
 areas, patches = [], []
 for tags, geom in features("areas"):
@@ -274,6 +301,8 @@ for tags, geom in features("kerbs"):
     else:
         kerbs.extend(get_parts(geom))
 
+ground = [line for line, tags, _ in roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+neighbours = kerb_samples(sidewalks + ground)
 joins = defaultdict(list)
 for line, tags, *profile in road_profiles(roads, kerb_samples(kerbs), joins, constraints):
     add_surfaces(line, tags, list(street(tags, *profile)))

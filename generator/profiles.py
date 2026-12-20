@@ -101,12 +101,16 @@ def sample_chain(chain, degree, kerbs, joins, obstacles):
     left, right = half, half
     if not chain[0][1].get("bridge") and chain[0][1].get("layer", "0") == "0":
         eligible = clear.copy()
+        # One-way and lane-count widths are minimums, so their kerbs can lie further out.
+        loose = np.zeros(len(points), dtype=bool)
         for (_, tags, _, _), a, b in zip(chain, breaks, breaks[1:]):
             if tags.get("width"):
                 eligible[a:b + 1] = False
-        pair = paired_edges(smooth, normal, half, kerbs, eligible, obstacles)
-        left = fit_edge(smooth, normal, half, kerbs, mode, pair[0])
-        right = fit_edge(smooth, -normal, half, kerbs, mode, pair[1])
+            elif tags.get("oneway") in ("yes", "-1") or tags.get("lanes"):
+                loose[a:b + 1] = True
+        pair = paired_edges(smooth, normal, half, kerbs, eligible, obstacles, loose)
+        left = fit_edge(smooth, normal, half, kerbs, mode, pair[0], loose)
+        right = fit_edge(smooth, -normal, half, kerbs, mode, pair[1], loose)
     for j in {0, len(points) - 1, *junctions}:
         node = tuple(xy[j])
         if degree[node] >= 2 and not chain[0][1].get("bridge"):
@@ -116,9 +120,8 @@ def sample_chain(chain, degree, kerbs, joins, obstacles):
         if reverse:
             idx = idx[::-1]
         l, r = (right, left) if reverse else (left, right)
-        ends = [k for k in (0, -1) if degree[tuple(xy[idx[k]])] == 1]
         yield (s.reverse(line) if reverse else line, tags, smooth[idx], normal[idx] * (-1 if reverse else 1),
-               l[idx], r[idx], distance[idx], clear[idx], ends)
+               l[idx], r[idx], distance[idx], clear[idx])
 
 
 def kerb_samples(lines):
@@ -129,7 +132,7 @@ def kerb_samples(lines):
     return cKDTree(segments.mean(axis=1)), delta / np.maximum(np.linalg.norm(delta, axis=1, keepdims=True), 1e-9)
 
 
-def paired_edges(xy, normal, half, kerbs, eligible, obstacles):
+def paired_edges(xy, normal, half, kerbs, eligible, obstacles, loose):
     # Look across the street from the centreline, independent of the guessed edges.
     tree, direction = kerbs
     offsets = np.full((2, len(xy)), np.inf)
@@ -145,7 +148,7 @@ def paired_edges(xy, normal, half, kerbs, eligible, obstacles):
     np.minimum.at(offsets, ((across[valid] < 0).astype(int), i[valid]), abs(across[valid]))
     left, right = offsets
     width = left + right
-    ok = eligible & (np.minimum(left, right) > 1) & (width >= 3) & (width <= 2 * half + 5)
+    ok = eligible & (np.minimum(left, right) > 1) & (width >= 3) & (width <= 2 * half + np.where(loose, 9, 5))
     # Don't measure across another carriageway, a refuge or a crossing.
     idx = np.flatnonzero(ok)
     for sign, edge in ((1, left), (-1, right)):
@@ -159,13 +162,14 @@ def paired_edges(xy, normal, half, kerbs, eligible, obstacles):
     return offsets
 
 
-def fit_edge(xy, normal, half, kerbs, mode, paired):
+def fit_edge(xy, normal, half, kerbs, mode, paired, loose):
     tree, direction = kerbs
     if not tree.n:
         return half
     distance, i = tree.query(xy + normal * half[:, None])
     offset = ((tree.data[i] - xy) * normal).sum(axis=1)
     # Reject perpendicular returns, islands near the centre and unrelated parallel streets.
-    match = (distance < 1.8) & (offset > 1.5) & (abs((direction[i] * normal).sum(axis=1)) < .45)
+    reach = np.where(loose & (offset > half), 4, 1.8)
+    match = (distance < reach) & (offset > 1.5) & (abs((direction[i] * normal).sum(axis=1)) < .45)
     edge = np.where(np.isfinite(paired), paired, np.where(match, offset, half))
     return half + gaussian_filter1d(edge - half, 2, mode=mode)
