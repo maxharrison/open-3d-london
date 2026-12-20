@@ -28,7 +28,7 @@ function creaseFaces(faces, coordinate, crease) {
 }
 
 // Fit bays across shallow bends and all the pieces of an edge split by roof creases.
-function wallRuns(path) {
+function wallRuns(path, bay) {
   const edges = path.map((a, i) => path[(i + 1) % path.length].clone().sub(a));
   const lengths = edges.map(edge => edge.length());
   edges.forEach(edge => edge.normalize());
@@ -44,9 +44,10 @@ function wallRuns(path) {
   }
   const result = [];
   for (const run of runs) {
+    const scale = Math.round(run.length / bay) / run.length || 0;
     let offset = 0;
     for (const i of run.indices) {
-      result[i] = [offset, offset + lengths[i], run.length];
+      result[i] = [offset * scale, (offset + lengths[i]) * scale, scale];
       offset += lengths[i];
     }
   }
@@ -75,7 +76,7 @@ function buildingLayer([styles, rows, plant]) {
     finishes.push(...surface);
   }
   for (const [id, block] of rows.entries()) {
-    const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0] = block;
+    const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0, glazed] = block;
     const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
       glassColour, frameColour, width, height, breast, stoneTrim, scan, curtain, roofScan] = styles[style];
     let paths = rings.map(ring => {
@@ -120,59 +121,8 @@ function buildingLayer([styles, rows, plant]) {
     paths = paths.map(path => creaseRing(path, coordinate, creases));
     const lift = p => eaves + field(p);
     const finish = hex => colour.copy(tint(hex)).multiplyScalar(hex < 0 ? .87 + seed / 1000 : 1);
-    finish(covering);
-    surface = [roofScan, seed, 0, 0];
-    pane = trim = [0, 0, 0, 0];
-    const axis = along.angle();
-    layout = [1, 1, 1, axis];
     glass = bytes(glassColour);
     frame = [...bytes(frameColour), stoneTrim * 255];
-    const roof = (a, b, c, ya, yb, yc) => {
-      vertex(a, ya, -1, -1); vertex(c, yc, -1, -1); vertex(b, yb, -1, -1);
-    };
-    if (shape === 'dome') {
-      // Shrink the outline towards its centre along a quarter circle.
-      const bands = 6, ring = (p, k) => centre.clone().lerp(p, Math.cos(k * Math.PI / 2 / bands));
-      const height = k => eaves + rise * Math.sin(k * Math.PI / 2 / bands);
-      for (let k = 0; k < bands; k++) {
-        outline.forEach((a, i) => {
-          const b = outline[(i + 1) % outline.length];
-          roof(ring(a, k), ring(b, k), ring(b, k + 1), height(k), height(k), height(k + 1));
-          if (k < bands - 1) roof(ring(a, k), ring(b, k + 1), ring(a, k + 1), height(k), height(k + 1), height(k + 1));
-        });
-      }
-    } else if (shape === 'pyramidal' || shape === 'hipped') {
-      // Slope each edge up to the nearer end of a ridge, a point for pyramids.
-      const length = shape === 'hipped' ? Math.max(0, (uMax - uMin - vMax + vMin) / 2) : 0;
-      const ends = [-length, length].map(d => centre.clone().addScaledVector(along, d));
-      const end = p => ends[+(p.dot(along) > centre.dot(along))];
-      outline.forEach((a, i) => {
-        const b = outline[(i + 1) % outline.length], ea = end(a), eb = end(b);
-        roof(a, b, eb, eaves, eaves, top);
-        if (length && ea !== eb) roof(a, eb, ea, eaves, top, top);
-      });
-    } else {
-      const points = paths.flat();
-      let faces = THREE.ShapeUtils.triangulateShape(paths[0], paths.slice(1)).map(f => f.map(i => points[i]));
-      for (const crease of creases) faces = creaseFaces(faces, coordinate, crease);
-      // Interpolate distance only to real roof edges, never to triangulation seams.
-      const next = new Map();
-      for (const path of paths) path.forEach((p, i) => next.set(p, path[(i + 1) % path.length]));
-      for (const face of faces) {
-        const distances = face.map(() => [1, 1, 1, axis]);
-        for (let i = 0; i < 3; i++) {
-          const j = (i + 1) % 3, k = (i + 2) % 3;
-          const a = face[i], b = face[j], c = face[k];
-          if (next.get(a) !== b) continue;
-          distances[i][k] = distances[j][k] = 0;
-          distances[k][k] = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / a.distanceTo(b);
-        }
-        for (const i of [0, 2, 1]) {
-          layout = distances[i];
-          vertex(face[i], lift(face[i]), -1, -1);
-        }
-      }
-    }
     surface = [scan, seed, curtain, Number(bottom <= base)];
     finish(wall);
     if (wall < 0) {
@@ -180,7 +130,7 @@ function buildingLayer([styles, rows, plant]) {
       colour.r *= 1 + warmth;
       colour.b *= 1 - warmth;
     }
-    const origin = Math.max(base, bottom), span = Math.max(0, eaves - origin);
+    const origin = Math.max(base, bottom), span = Math.max(0, (glazed ? top : eaves) - origin);
     const end = span - (band ? Math.min(upper, span * .3) : 0);
     // Rustication, shopfronts, lobbies and loading bays take the first storey.
     const ground = bottom <= base && lower > 0 && foot >= 2;
@@ -198,20 +148,83 @@ function buildingLayer([styles, rows, plant]) {
     const natural = head === 1 ? Math.min(fraction, 2 * bay / row) : fraction;
     const h = height ? Math.min(.96, height / row) : natural;
     const sill = breast >= 0 ? Math.min(1 - h, breast / row) : (1 - h) * (high ? .88 : .5);
-    const v0 = bottom - origin;
-    for (const path of paths) {
-      const runs = wallRuns(path);
+    function setPane(scale) {
+      const fits = scale && row >= 1.5 && width * scale < 1 && h >= .004;
+      const w = ratio && fits ? Math.min(head === 1 && !width ? .44 : .94, width ? width * scale : ratio / h) : 0;
+      pane = [Math.round(w * 255), Math.round(h * 255), Math.round(sill * 255), head];
+    }
+    const v0 = bottom - origin, runs = paths.map(path => wallRuns(path, bay));
+    paths.forEach((path, j) => {
       for (let i = 0; i < path.length; i++) {
         const a = path[i], b = path[(i + 1) % path.length], ya = lift(a), yb = lift(b);
-        const [from, to, length] = runs[i], bays = Math.round(length / bay);
-        const scale = bays ? bays / length : 0, u = from * scale, next = to * scale;
-        const fits = bays && row >= 1.5 && width * scale < 1 && h >= .004;
-        const w = ratio && fits ? Math.min(head === 1 && !width ? .44 : .94, width ? width * scale : ratio / h) : 0;
-        pane = [Math.round(w * 255), Math.round(h * 255), Math.round(sill * 255), head];
+        const [u, next, scale] = runs[j][i];
+        setPane(scale);
         const va = ya - origin, vb = yb - origin;
         if (Math.max(ya, yb) > bottom + .01) {
           vertex(a, bottom, u, v0); vertex(b, bottom, next, v0); vertex(b, yb, next, vb);
           vertex(a, bottom, u, v0); vertex(b, yb, next, vb); vertex(a, ya, u, va);
+        }
+      }
+    });
+    const axis = along.angle();
+    if (glazed) setPane(1 / bay);
+    else {
+      finish(covering);
+      surface = [roofScan, seed, 0, 0];
+      pane = trim = [0, 0, 0, 0];
+      layout = [1, 1, 1, axis];
+    }
+    // Glazed roofs keep the facade, with bays in -1 - u so roof UVs stay negative.
+    const roofVertex = (p, y, u = 0) => glazed ? vertex(p, y, -1 - u, y - origin) : vertex(p, y, -1, -1);
+    const roof = (a, b, c, ya, yb, yc, ua, ub, uc) => {
+      roofVertex(a, ya, ua); roofVertex(c, yc, uc); roofVertex(b, yb, ub);
+    };
+    if (shape === 'dome') {
+      // Shrink the outline towards its centre along a quarter circle.
+      const bands = glazed ? 16 : 6, ring = (p, k) => centre.clone().lerp(p, Math.cos(k * Math.PI / 2 / bands));
+      const height = k => eaves + rise * Math.sin(k * Math.PI / 2 / bands);
+      for (let k = 0; k < bands; k++) {
+        outline.forEach((a, i) => {
+          const b = outline[(i + 1) % outline.length], [u, next] = runs[0][i];
+          roof(ring(a, k), ring(b, k), ring(b, k + 1), height(k), height(k), height(k + 1), u, next, next);
+          if (k < bands - 1) roof(ring(a, k), ring(b, k + 1), ring(a, k + 1), height(k), height(k + 1), height(k + 1), u, next, u);
+        });
+      }
+    } else if (shape === 'pyramidal' || shape === 'hipped') {
+      // Slope each edge up to the nearer end of a ridge, a point for pyramids.
+      const length = shape === 'hipped' ? Math.max(0, (uMax - uMin - vMax + vMin) / 2) : 0;
+      const ends = [-length, length].map(d => centre.clone().addScaledVector(along, d));
+      const end = p => ends[+(p.dot(along) > centre.dot(along))];
+      outline.forEach((a, i) => {
+        const b = outline[(i + 1) % outline.length], ea = end(a), eb = end(b), [u, next] = runs[0][i];
+        roof(a, b, eb, eaves, eaves, top, u, next, (u + next) / 2);
+        if (length && ea !== eb) roof(a, eb, ea, eaves, top, top, u, u, u);
+      });
+    } else {
+      const points = paths.flat();
+      let faces = THREE.ShapeUtils.triangulateShape(paths[0], paths.slice(1)).map(f => f.map(i => points[i]));
+      for (const crease of creases) faces = creaseFaces(faces, coordinate, crease);
+      // Interpolate distance only to real roof edges, never to triangulation seams.
+      const next = new Map();
+      for (const path of paths) path.forEach((p, i) => next.set(p, path[(i + 1) % path.length]));
+      for (const face of faces) {
+        if (glazed) {
+          // Count bays along the level edge of each sloping face.
+          const u = p => (shape === 'skillion' ? p.dot(across) - vMin : p.dot(along) - uMin) / bay;
+          roof(face[0], face[1], face[2], lift(face[0]), lift(face[1]), lift(face[2]), u(face[0]), u(face[1]), u(face[2]));
+          continue;
+        }
+        const distances = face.map(() => [1, 1, 1, axis]);
+        for (let i = 0; i < 3; i++) {
+          const j = (i + 1) % 3, k = (i + 2) % 3;
+          const a = face[i], b = face[j], c = face[k];
+          if (next.get(a) !== b) continue;
+          distances[i][k] = distances[j][k] = 0;
+          distances[k][k] = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / a.distanceTo(b);
+        }
+        for (const i of [0, 2, 1]) {
+          layout = distances[i];
+          vertex(face[i], lift(face[i]), -1, -1);
         }
       }
     }
@@ -259,7 +272,8 @@ function buildingLayer([styles, rows, plant]) {
       vec3 view = cameraPosition - position;
       facade = vec3(uv, dot(position, along));
       eye = vec3(dot(view, along), view.y, dot(view, normal));
-      if (uv.x < 0.0) {
+      if (uv.x < 0.0 && finish.z > .5) facade.x = -1.0 - uv.x;
+      if (facade.x < 0.0) {
         // Project world metres onto the roof plane, with tile courses along the ridge.
         vec3 u = length(along) > .01 ? normalize(along) : vec3(cos(levels.w), 0.0, sin(levels.w));
         eye.xy = vec2(dot(position, u), dot(position, cross(normal, u)));

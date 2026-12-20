@@ -136,6 +136,16 @@ def write_objects(out, origin, terrain, layers):
             if is_part or polygon.area >= 2:
                 target.append((polygon, tags, floors, height, clearance))
 
+    # A site outline without a height can repeat the measured buildings inside it.
+    # Estimating it as one block would bury them, so skip it.
+    measured = s.STRtree([row[0] for row in outlines if row[3]])
+
+    def repeated(polygon):
+        inside = measured.geometries[measured.query(polygon, predicate="covers")]
+        return len(inside) and s.union_all(inside).area >= .99 * polygon.area
+
+    outlines = [row for row in outlines if row[3] or not repeated(row[0])]
+
     # Match before simplifying so shared OSM edges coincide. Stacked parts
     # share the outline's ground datum, even on sloping streets.
     index = s.STRtree([row[0] for row in outlines])
@@ -179,6 +189,9 @@ def write_objects(out, origin, terrain, layers):
 
     def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=()):
         polygon, tags, floors, height, clearance = row
+        # Below-ground parts still cover the outline. Never extrude them to its height.
+        if tags.get("height", "").startswith("-"):
+            return
         height = height or fallback
         rings = [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
         bottom = base + clearance if clearance else float(ground_at(polygon).min()) - 1
@@ -190,18 +203,21 @@ def write_objects(out, origin, terrain, layers):
         rise = min(pitched[1], top - bottom) if pitched else 0
         parent = parent or {}
         mat, style = roof_finish(tags, parent, name, style, rise > .1, seed)
+        # A glass roof on a curtain wall that spans several storeys is part of the facade.
+        glazed = mat == "glass" and style[-2] and rise >= 3 * pitch
+        wall = height if glazed else height - rise
         skipped = number(tags.get("building:min_level"))
         # Negative counts keep raised walls aligned to the shared datum when
         # the number of skipped floors is unknown.
-        count = max(1, int(floors - skipped) if floors > skipped else round((height - rise - clearance) / pitch))
+        count = max(1, int(floors - skipped) if floors > skipped else round((wall - clearance) / pitch))
         if name == "church" or (name == "station" and not floors and "map:storey:height" not in tags):
             count = 1
         elif clearance and not (skipped and floors > skipped):
-            count = -max(1, int(floors) or round((height - rise) / pitch))
+            count = -max(1, int(floors) or round(wall / pitch))
         blocks.append([[r.ravel().tolist() for r in rings], round(bottom, 2), round(top, 2),
                        round(base, 2), count, styles.setdefault(style, len(styles)), seed])
         if rise > .1:
-            blocks[-1] += [pitched[0], round(rise, 2), round(pitched[2], 3)]
+            blocks[-1] += [pitched[0], round(rise, 2), round(pitched[2], 3)] + [1] * glazed
         elif (height >= 13 and polygon.area >= 350 and mat in ("gravel", "bitumen", "concrete")
               and name not in ("church", "monument", "terrace") and not pitched):
             context = parent | tags
