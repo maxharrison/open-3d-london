@@ -156,4 +156,5 @@ def main():
     print(f"{len(rows)} buildings and parts written to {args.all}")
 
 
-main()
+if __name__ == "__main__":
+    main()
