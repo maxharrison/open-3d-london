@@ -1,8 +1,11 @@
+import * as THREE from 'three';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { SAOShader } from 'three/addons/shaders/SAOShader.js';
+
 // Reuse the colour pass's depth buffer. The stock SAOPass renders the whole scene again.
-function setupOcclusion(renderer, scene, camera, redraw) {
+export function setupOcclusion(renderer, scene, camera, redraw) {
   const toggle = document.querySelector('#occlusion');
-  toggle.checked = renderer.capabilities.isWebGL2;
-  toggle.disabled = !toggle.checked;
+  toggle.checked = true;
   let automatic = true;
   toggle.onchange = () => {
     automatic = false;
@@ -11,12 +14,15 @@ function setupOcclusion(renderer, scene, camera, redraw) {
 
   const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1), samples: 4 });
   const shade = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
-  const sao = new THREE.FullScreenQuad(new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.clone(THREE.SAOShader.uniforms),
-    defines: { ...THREE.SAOShader.defines, DEPTH_PACKING: 0, NUM_SAMPLES: 11 },
+  const sao = new FullScreenQuad(new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.clone(SAOShader.uniforms),
+    defines: { ...SAOShader.defines, NUM_SAMPLES: 11 },
     // Align half-resolution samples with the centres of full-resolution depth texels.
-    vertexShader: 'uniform vec2 size;\n' + THREE.SAOShader.vertexShader.replace('vUv = uv;', 'vUv = uv + .25 / size;'),
-    fragmentShader: THREE.SAOShader.fragmentShader
+    vertexShader: 'uniform vec2 size;\n' + SAOShader.vertexShader.replace('vUv = uv;', 'vUv = uv + .25 / size;'),
+    // Reconstruct normals from depth, as there is no normal pass.
+    fragmentShader: SAOShader.fragmentShader.replace(
+      'return unpackRGBToNormal( texture2D( tNormal, screenPosition ).xyz );',
+      'return normalize( cross( dFdx( viewPosition ), dFdy( viewPosition ) ) );')
   }));
   const uniforms = sao.material.uniforms;
   uniforms.tDepth.value = colour.depthTexture;
@@ -29,33 +35,50 @@ function setupOcclusion(renderer, scene, camera, redraw) {
   uniforms.bias.value = .35;
   uniforms.intensity.value = .23;
 
-  const combine = new THREE.FullScreenQuad(new THREE.ShaderMaterial({
-    uniforms: { colour: { value: colour.texture }, shade: { value: shade.texture }, size: uniforms.size },
-    vertexShader: THREE.SAOShader.vertexShader,
+  // Three tone maps only what it draws to the screen, so the colour pass is untoned and unfogged.
+  // Tone map, then fog, then shade here, in the order the scene shaders use on screen.
+  const combine = new FullScreenQuad(new THREE.ShaderMaterial({
+    uniforms: {
+      colour: { value: colour.texture }, shade: { value: shade.texture }, sceneDepth: { value: colour.depthTexture },
+      size: uniforms.size, cameraNear: uniforms.cameraNear, cameraFar: uniforms.cameraFar,
+      fogColor: { value: new THREE.Color() }, fogNear: { value: 0 }, fogFar: { value: 1 }
+    },
+    vertexShader: SAOShader.vertexShader,
     fragmentShader: `
-      uniform sampler2D colour, shade;
+      #include <packing>
+      uniform sampler2D colour, shade, sceneDepth;
       uniform vec2 size;
+      uniform vec3 fogColor;
+      uniform float cameraNear, cameraFar, fogNear, fogFar;
       varying vec2 vUv;
       void main() {
         vec2 d = .75 / size;
         float ao = .25 * (texture2D(shade, vUv + d).r + texture2D(shade, vUv - d).r
                         + texture2D(shade, vUv + vec2(d.x, -d.y)).r + texture2D(shade, vUv + vec2(-d.x, d.y)).r);
         gl_FragColor = texture2D(colour, vUv);
+        #include <tonemapping_fragment>
+        float depth = texture2D(sceneDepth, vUv).x;
+        if (depth < 1.0) {
+          float distance = -perspectiveDepthToViewZ(depth, cameraNear, cameraFar);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, distance));
+        }
         gl_FragColor.rgb *= ao;
-        #include <encodings_fragment>
+        #include <colorspace_fragment>
       }`
   }));
 
-  const horizon = scene.fog.color.clone();
   let slow = 0;
   return function render(now) {
-    // In r146 fog is applied after output encoding, which is linear for render targets.
-    scene.fog.color.copy(horizon);
     if (!toggle.checked) {
       renderer.render(scene, camera);
       return;
     }
-    scene.fog.color.convertSRGBToLinear();
+    // Scene fog is applied after output colour conversion. Here the output is linear.
+    const fog = scene.fog;
+    const blend = combine.material.uniforms;
+    blend.fogColor.value.copy(fog.color).convertSRGBToLinear();
+    blend.fogNear.value = fog.near;
+    blend.fogFar.value = fog.far;
     const { width, height } = renderer.domElement;
     colour.setSize(width, height);
     shade.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
@@ -63,7 +86,9 @@ function setupOcclusion(renderer, scene, camera, redraw) {
     uniforms.cameraNear.value = camera.near;
     uniforms.kernelRadius.value = shade.height * .055;
     renderer.setRenderTarget(colour);
+    scene.fog = null;
     renderer.render(scene, camera);
+    scene.fog = fog;
     renderer.setRenderTarget(shade);
     renderer.setClearColor(0xffffff, 1);
     sao.render(renderer);

@@ -1,15 +1,25 @@
-function showMap(width, height, bounds, kinds, decks, origin) {
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { setupControls } from './controls.js';
+import { setupDriving } from './drive.js';
+import { buildingLayer, treeLayer } from './layers.js';
+import { createSurfaces, linear } from './materials.js';
+import { setupMinimap } from './minimap.js';
+import { setupOcclusion } from './occlusion.js';
+
+export function showMap(width, height, bounds, kinds, decks, origin) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .46;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   document.body.append(renderer.domElement);
   const scene = new THREE.Scene();
   // Canary Wharf by Andreas Mischok, CC0 https://polyhaven.com/a/canary_wharf
-  new THREE.RGBELoader().load(scans.sky, sky => {
+  new HDRLoader().load(scans.sky, sky => {
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromEquirectangular(sky).texture;
     sky.dispose();
@@ -17,9 +27,9 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     redraw();
   });
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 18000);
-  scene.fog = new THREE.Fog(0xdeddd4);
+  scene.fog = new THREE.Fog(linear(0xdeddd4));
   const render = setupOcclusion(renderer, scene, camera, redraw);
-  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
   controls.screenSpacePanning = false;
   controls.maxPolarAngle = Math.PI * .47;
   controls.minDistance = 4;
@@ -40,11 +50,10 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     }
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    geometry.setAttribute('uv2', geometry.attributes.uv);
     geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3));
     geometry.computeVertexNormals();
     const mesh = new THREE.Mesh(geometry, surfaces[kind] ?? new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0x897c70).convertSRGBToLinear(),
+      color: new THREE.Color(0x897c70),
       side: THREE.DoubleSide, flatShading: true
     }));
     mesh.userData.kind = kind;
@@ -52,8 +61,8 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     if (surfaces[kind]) bridgeTops.push(mesh);
     scene.add(mesh);
   }
-  scene.add(new THREE.HemisphereLight(0xfff8ee, 0xc1ac92, .07));
-  const sun = new THREE.DirectionalLight(0xffe1be, 1.85);
+  scene.add(new THREE.HemisphereLight(linear(0xfff8ee), linear(0xc1ac92), .07 * Math.PI));
+  const sun = new THREE.DirectionalLight(linear(0xffe1be), 1.85 * Math.PI);
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = .055;
   sun.shadow.bias = -.00004;
@@ -97,7 +106,6 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    geometry.setAttribute('uv2', geometry.attributes.uv);
     geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3));
     // Keep the pavement top smooth and the vertical kerb face sharp.
     geometry.setIndex(new THREE.BufferAttribute(index.subarray(0, index.length - sizes.at(-1)), 1));

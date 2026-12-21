@@ -26,14 +26,22 @@ for path in sorted(Path("data/materials").glob("*_1k.jpg")):
 for path in sorted(Path("data/materials").glob("*_512.jpg")):
     scans[path.stem.removesuffix("_512")] = image(path, "jpeg")
 
+# Browsers refuse ES modules on file:// pages, so bundle the modules into one classic script.
+# Resolve 'three' and 'three/addons/...' to the pinned package through a node_modules folder.
+modules = Path("data/build/viewer/node_modules")
+modules.mkdir(parents=True, exist_ok=True)
+link = modules / "three"
+if link.is_symlink() or link.exists():
+    link.unlink()
+link.symlink_to(three)
+bundle = subprocess.run(["esbuild", viewer / "main.js", "--bundle", "--minify", "--format=iife", "--target=es2022",
+                         "--legal-comments=none", "--log-level=warning"],
+                        env=os.environ | {"NODE_PATH": str(modules.resolve())},
+                        capture_output=True, text=True, check=True).stdout
+
 with Path("out/map.html").open("w") as page:
     page.write((viewer / "index.html").read_text())
     print("<script>/*", (three / "LICENSE").read_text(), "*/", sep="\n", file=page)
-    for script in (three / "build/three.min.js", three / "examples/js/controls/OrbitControls.js",
-                   three / "examples/js/loaders/RGBELoader.js", three / "examples/js/shaders/SAOShader.js",
-                   three / "examples/js/postprocessing/Pass.js", viewer / "occlusion.js",
-                   viewer / "materials.js", viewer / "roofs.js", viewer / "layers.js", viewer / "controls.js",
-                   viewer / "drive.js", viewer / "minimap.js", viewer / "map.js"):
-        print(script.read_text(), file=page)
+    print(bundle, file=page)
     print("const scans =", json.dumps(scans), ";", file=page)
     print('</script><script src="tiles/index.js"></script>', file=page)
