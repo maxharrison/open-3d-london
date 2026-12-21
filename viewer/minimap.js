@@ -1,6 +1,8 @@
+import * as THREE from 'three';
+
 // Draw a north-up crop of the static overhead map (two pixels per metre) around
 // the car or the orbit target. Click to drive from the nearest road.
-function setupMinimap({ camera, controls, driving }) {
+export function setupMinimap({ camera, controls, driving }) {
   const canvas = document.querySelector('#minimap canvas');
   const context = canvas.getContext('2d');
   const image = new Image();

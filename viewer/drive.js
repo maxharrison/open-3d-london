@@ -1,6 +1,9 @@
+import * as THREE from 'three';
+import { linear } from './materials.js';
+
 // Sample the visible ground triangles, including their smoothed heights. Index only
 // nearby meshes, and let old indices go when the viewer swaps or unloads a tile.
-function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, bridgeTops, busy, button, hud }) {
+export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, bridgeTops, busy, button, hud }) {
   const roads = new Set(['road', 'paved_road', 'sett_road', 'crossing', 'marking']);
   const undrivable = new Set(['river', 'lake', 'fountain', 'kerb']);
   const indices = new WeakMap();
@@ -163,11 +166,11 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   }
 
   const car = new THREE.Group();
-  const body = new THREE.MeshStandardMaterial({ color: 0x0758bb, metalness: .36, roughness: .32 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x050e17, roughness: .22 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x171c21 });
-  const tail = new THREE.MeshBasicMaterial({ color: 0xc72825 });
-  const white = new THREE.MeshBasicMaterial({ color: 0xfff1cd });
+  const body = new THREE.MeshStandardMaterial({ color: linear(0x0758bb), metalness: .36, roughness: .32 });
+  const glass = new THREE.MeshStandardMaterial({ color: linear(0x050e17), roughness: .22 });
+  const rubber = new THREE.MeshStandardMaterial({ color: linear(0x171c21) });
+  const tail = new THREE.MeshBasicMaterial({ color: linear(0xc72825) });
+  const white = new THREE.MeshBasicMaterial({ color: linear(0xfff1cd) });
   function part(geometry, material, x, y, z) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
@@ -207,8 +210,8 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   box(rubber, 1.48, .13, .09, 0, .34, -1.97);
   box(rubber, 1.44, .17, .095, 0, .75, -1.94);
   box(tail, .48, .035, .05, 0, 1.425, -1.25);
-  box(new THREE.MeshBasicMaterial({ color: 0xf7bd31 }), .49, .12, .045, 0, .53, -2);
-  const rim = new THREE.MeshStandardMaterial({ color: 0x879098, metalness: .6 });
+  box(new THREE.MeshBasicMaterial({ color: linear(0xf7bd31) }), .49, .12, .045, 0, .53, -2);
+  const rim = new THREE.MeshStandardMaterial({ color: linear(0x879098), metalness: .6 });
   for (const side of [-1, 1]) {
     box(tail, .43, .08, .05, .52 * side, .77, -1.98);
     box(tail, .085, .13, .05, .7 * side, .73, -1.98);
@@ -349,7 +352,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
     let forward = velocity.x * fx + velocity.y * fz, side = velocity.x * fz - velocity.y * fx;
     const braking = held('Space') || forward * throttle < -.5;
-    tail.color.setHex(braking || handbrake ? 0xff5141 : 0xc72825);
+    tail.color.setHex(braking || handbrake ? 0xff5141 : 0xc72825, THREE.LinearSRGBColorSpace);
     const slow = (rate) => { forward -= Math.sign(forward) * Math.min(Math.abs(forward), rate * dt); };
     if (braking) slow(16);
     else if (throttle > 0) forward += 9 * dt * Math.max(0, 1 - forward / 30);

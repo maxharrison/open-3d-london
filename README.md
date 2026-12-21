@@ -66,7 +66,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | `scripts/` | Shell commands for downloading data, building the map and packaging the viewer |
 | [`overrides/`](overrides/README.md) | Local geographic corrections and review instructions for people and agents. Only reviewed entries affect the map. |
 | `generator/` | Python code for the boundary, terrain, streets, bridges, ground cover, objects and tiles |
-| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, the minimap in `minimap.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
+| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, the minimap in `minimap.js`, shaders in `materials.js` and optional layers in `layers.js`. The files are ES modules with `main.js` as the entry point. `build.py` bundles them with esbuild into one script, because browsers block modules on `file://` pages. |
 | `data/` | Downloads in `raw/`, cached textures in `materials/`, intermediate files in `build/` and unused experiments in `archive/` |
 | `out/` | Generated maps and GIS files |
 
@@ -76,7 +76,7 @@ Validate local corrections with `uv run --locked generator/overrides.py --check`
 
 ### Development tools
 
-`shell.nix` supplies curl, GDAL, Osmium, uv and Three.js. Add new project tools there and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with Python 3.14, `pyproject.toml` and `uv.lock` to manage `.venv/`.
+`shell.nix` supplies curl, esbuild, GDAL, Osmium, uv and Three.js 0.187. Add new project tools there and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with Python 3.14, `pyproject.toml` and `uv.lock` to manage `.venv/`.
 
 Run the generator tests with `uv run --locked pytest`. They use small made-up layouts in `tests/` and need no downloads or build.
 

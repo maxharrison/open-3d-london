@@ -5,9 +5,9 @@ let
   }) {};
 in
 pkgs.mkShellNoCC {
-  packages = with pkgs; [ curl gdal osmium-tool uv ];
+  packages = with pkgs; [ curl esbuild gdal osmium-tool uv ];
   THREE = builtins.fetchTarball {
-    url = "https://registry.npmjs.org/three/-/three-0.146.0.tgz";
-    sha256 = "0qwjl3ybn4gyjh1m6vpsh97d3yndy2lz9mb3ri4wc0nfwikzwxay";
+    url = "https://registry.npmjs.org/three/-/three-0.187.0.tgz";
+    sha256 = "0l8wjm426wys9czvypj5q7fcgapcfp7a7n71a96j1k921msnamqw";
   };
 }
