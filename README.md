@@ -33,7 +33,7 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 | Centre the view without changing the angle or zoom | Double-click |
 | Look straight down or return to the starting view | **Top view** or **Reset** |
 
-Use **Go to location** to compare **Holborn Viaduct** with **Farringdon Street below**. Try **Bank** for junctions or **Finsbury Circus** for the **Trees** and **Buildings** layers. Both layers start off and load on first use.
+Use **Go to location** to compare **Holborn Viaduct** with **Farringdon Street below**. Try **Bank** for junctions or **Finsbury Circus** for the **Trees** and **Buildings** layers. Both layers start on.
 
 The 3D terrain uses 2 m smoothing. Bridge decks keep their estimated heights.
 
@@ -41,7 +41,29 @@ The 3D terrain uses 2 m smoothing. Bridge decks keep their estimated heights.
 
 Choose **Drive** to start on a nearby road. The car can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
 
-Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. Kerbs slow the car. Walls, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
+Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. A glancing hit on a wall turns the car along it. A head-on hit, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
+
+While driving, the view reaches 1.6 km. If frames slow down, the map turns off ambient occlusion and then lowers the resolution until driving is smooth again.
+
+A game controller also works, including a PS5 DualSense connected to a Mac by USB or Bluetooth. Press any button after the page loads so the browser can see it.
+
+| Action | Controller |
+| --- | --- |
+| Steer | Left stick |
+| Look around | Right stick |
+| Accelerate | R2 |
+| Brake and reverse | L2 |
+| Handbrake | Cross or Square |
+| Restart | Triangle |
+| Back to the last checkpoint | Circle |
+| Mute or unmute | Create |
+| Start the time trial, or exit driving | Options |
+
+### Time trial
+
+Choose **Time trial** to race a 1.9 km loop. It runs east along Holborn Viaduct, Newgate Street and Cheapside, down New Change, past St Paul's and down Ludgate Hill, then north on Farringdon Street under the viaduct and up Snow Hill to the start. Red and white kerbs run along both road edges, wider on corners, with a white track limit line inside them that closes across side streets. They draw in as the streets ahead load. Floating arrows every 30 m show the way ahead, and the minimap traces the loop and marks the next gate.
+
+After the countdown, drive over the start line to start the clock. Pass the nine checkpoints in order and cross the line again. Each checkpoint shows how far ahead or behind your best lap you are. A new lap starts four seconds after you finish. A see-through ghost replays your best lap, and the browser keeps that lap for next time. Press **R** or **Restart lap** to start again, or **Backspace** to return to the last checkpoint with the clock still running.
 
 ### Minimap
 
@@ -66,7 +88,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | `scripts/` | Shell commands for downloading data, building the map and packaging the viewer |
 | [`overrides/`](overrides/README.md) | Local geographic corrections and review instructions for people and agents. Only reviewed entries affect the map. |
 | `generator/` | Python code for the boundary, terrain, streets, bridges, ground cover, objects and tiles |
-| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, the minimap in `minimap.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
+| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, the time trial in `race.js`, the minimap in `minimap.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
 | `data/` | Downloads in `raw/`, cached textures in `materials/`, intermediate files in `build/` and unused experiments in `archive/` |
 | `out/` | Generated maps and GIS files |
 

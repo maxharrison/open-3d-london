@@ -1,6 +1,6 @@
 // Draw a north-up crop of the static overhead map (two pixels per metre) around
 // the car or the orbit target. Click to drive from the nearest road.
-function setupMinimap({ camera, controls, driving }) {
+function setupMinimap({ camera, controls, driving, race }) {
   const canvas = document.querySelector('#minimap canvas');
   const context = canvas.getContext('2d');
   const image = new Image();
@@ -24,6 +24,21 @@ function setupMinimap({ camera, controls, driving }) {
       context.drawImage(image, 2 * (x - size / 2 / ratio), 2 * (z - size / 2 / ratio), size / ratio * 2, size / ratio * 2,
         0, 0, size, size);
     }
+    // Trace the time trial loop and mark the next gate.
+    const at = (px, pz) => [size / 2 + (px - x) * ratio, size / 2 + (pz - z) * ratio];
+    if (race.active) {
+      context.beginPath();
+      for (const [px, pz] of race.route) context.lineTo(...at(px, pz));
+      context.closePath();
+      context.strokeStyle = '#2fd9ffd0';
+      context.lineWidth = 3 * devicePixelRatio;
+      context.lineJoin = 'round';
+      context.stroke();
+      context.beginPath();
+      context.arc(...at(race.next.x, race.next.z), 5 * devicePixelRatio, 0, 2 * Math.PI);
+      context.fillStyle = '#fff';
+      context.fill();
+    }
     const dx = Math.sin(heading), dz = Math.cos(heading), r = 9 * devicePixelRatio;
     context.beginPath();
     context.moveTo(size / 2 + dx * r, size / 2 + dz * r);
@@ -31,7 +46,7 @@ function setupMinimap({ camera, controls, driving }) {
     context.lineTo(size / 2 - dx * r * .3, size / 2 - dz * r * .3);
     context.lineTo(size / 2 - dx * r * .7 - dz * r * .6, size / 2 - dz * r * .7 + dx * r * .6);
     context.closePath();
-    context.fillStyle = driving.active ? '#0758bb' : '#a7d8b6';
+    context.fillStyle = driving.active ? '#ff4d12' : '#a7d8b6';
     context.strokeStyle = '#fff';
     context.lineWidth = 1.5 * devicePixelRatio;
     context.fill();
