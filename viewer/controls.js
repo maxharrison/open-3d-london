@@ -1,4 +1,6 @@
-function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving }) {
+import * as THREE from 'three';
+
+export function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     river: 'River Thames · estimated water level',

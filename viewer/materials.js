@@ -1,16 +1,23 @@
-const buildingScans = {};
+import * as THREE from 'three';
+
+export const buildingScans = {};
+
+// Colours tuned before three r152 colour management, kept as linear values.
+export function linear(hex) {
+  return new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
+}
 
 // Balance the blue sky fill separately from the HDR reflections in glass.
-const daylight = `
+export const daylight = `
   #include <lights_fragment_maps>
   #ifdef USE_ENVMAP
-    float sky = max(0.0, dot(geometry.normal, viewMatrix[1].xyz));
+    float sky = max(0.0, dot(geometryNormal, viewMatrix[1].xyz));
     iblIrradiance *= mix(vec3(1.06, .90, .72), vec3(.38, .35, .32), sky);
     radiance *= 1.0 - .55 * material.roughness;
   #endif
 `;
 
-function createSurfaces(renderer, width, height, redraw) {
+export function createSurfaces(renderer, width, height, redraw) {
   // Use the same world coordinates across tile boundaries, at each scan's scale.
   const loader = new THREE.TextureLoader();
   function repeat(key) {
@@ -38,7 +45,7 @@ function createSurfaces(renderer, width, height, redraw) {
       return texture;
     }
     const map = channel('diff');
-    map.encoding = THREE.sRGBEncoding;
+    map.colorSpace = THREE.SRGBColorSpace;
     const arm = channel('arm');
     return { map, normalMap: channel('nor_gl'), roughnessMap: arm, aoMap: arm };
   }
@@ -86,16 +93,14 @@ function createSurfaces(renderer, width, height, redraw) {
         }
       ` + shader.fragmentShader
         .replace('#include <lights_fragment_maps>', daylight)
-        .replace('#include <normalmap_pars_fragment>',
-          THREE.ShaderChunk.normalmap_pars_fragment.replaceAll('vUv.st', 'scanUv'))
         .replace('#include <map_fragment>', `
-          vec2 p = vUv * scaleMetres * vec2(1, -1);
+          vec2 p = vMapUv * scaleMetres * vec2(1, -1);
           float footprint = max(length(dFdx(p)), length(dFdy(p)));
           float detail = 1.0 - smoothstep(.04, .38, footprint);
           float broad = variation(p / 56.0) - .5;
           float fine = (variation(p / 5.7) - .5) * (1.0 - smoothstep(.6, 3.0, footprint));
           float damp = 0.0;
-          scanUv = vUv;
+          scanUv = vMapUv;
           #if defined(PAVING) || defined(ROAD)
             vec3 street = floor(texture2D(streetGuide, p / citySize).rgb * 255.0 + .5);
             float angle = street.r * 3.14159265 / 255.0;
@@ -124,8 +129,11 @@ function createSurfaces(renderer, width, height, redraw) {
             float repairs = smoothstep(.66, .72, variation(p / 8.0 + fine * .3) + broad * .25);
             damp = tracks * (.26 + fine * .32) + repairs * .48;
           #endif
-          #define vUv scanUv
-          #define vUv2 scanUv
+          // Sample every scan, and orient the normal map, in the warped or tiled coordinates.
+          #define vMapUv scanUv
+          #define vNormalMapUv scanUv
+          #define vRoughnessMapUv scanUv
+          #define vAoMapUv scanUv
           #include <map_fragment>
         `)
         .replace('#include <color_fragment>', `
@@ -169,12 +177,12 @@ function createSurfaces(renderer, width, height, redraw) {
   const paving = surface(slabs, [1.32, 1.36, 1.43], .52, 'PAVING');
   const road = surface(asphalt, [.82, .84, .88], .48, 'ROAD');
   const paint = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xe1ded1).convertSRGBToLinear(), roughness: .86,
+    color: new THREE.Color(0xe1ded1), roughness: .86,
     normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
     side: THREE.DoubleSide, shadowSide: THREE.BackSide
   });
   const river = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0x374f49).convertSRGBToLinear(), roughness: .38, side: THREE.DoubleSide
+    color: new THREE.Color(0x374f49), roughness: .38, side: THREE.DoubleSide
   });
   river.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec2 riverPos;\n' + shader.vertexShader.replace(
@@ -212,7 +220,7 @@ function createSurfaces(renderer, width, height, redraw) {
     steps: surface(slabs, [1, 1, 1], .6, 'PAVING'),
     road, cycleway: surface(asphalt, [1.04, 1.03, 1], .45),
     marking: paint, crossing: paint,
-    kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83).convertSRGBToLinear(),
+    kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83),
       flatShading: true, side: THREE.DoubleSide })
   };
 }

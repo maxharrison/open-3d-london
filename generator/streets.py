@@ -1,6 +1,7 @@
 """Build street surfaces in British National Grid metres and paint the static map."""
 
 import json
+import sys
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -28,14 +29,24 @@ COLOURS = {"river": (74, 109, 115),
            "setts": (144, 138, 126), "cobbles": (128, 122, 111), "fountain": (90, 143, 148),
            "road": (74, 73, 72), "paved_road": (153, 144, 133), "sett_road": (130, 123, 113), "cycleway": (90, 89, 85),
            "paved_cycleway": (157, 150, 138), "marking": (221, 218, 204), "crossing": (230, 228, 213)}
-layers = {kind: [] for kind in COLOURS}
-carriageways = []
-bridges = {}
-bridge_islands = defaultdict(list)
-roads = []
-sidewalks = []
-borders = []
-constraints = {"islands": [], "crossings": [], "lowered": [], "junctions": []}
+
+
+class Network:
+    """What the street build collects from the OSM layers for painting and tiling."""
+
+    def __init__(self, vertices, replacement=None):
+        # Ways through each vertex, to find dead ends.
+        self.vertices = vertices
+        # Explicit local surfaces that replace the inferred layout within their footprint.
+        self.replacement = replacement
+        self.layers = {kind: [] for kind in COLOURS}
+        self.carriageways = []
+        self.bridges = {}
+        self.bridge_islands = defaultdict(list)
+        self.roads = []
+        self.sidewalks = []
+        self.borders = []
+        self.constraints = {"islands": [], "crossings": [], "lowered": [], "junctions": []}
 
 
 def metres(value, default):
@@ -63,7 +74,9 @@ def material(kind, tags):
     return kind
 
 
-def street(tags, xy, normal, left, right, distance, clear):
+def street(tags, xy, normal, left, right, distance, clear, neighbours):
+    """Yield (kind, polygon) surfaces for one road profile from profiles.road_profiles.
+    neighbours are kerb_samples of lines a pavement can extend to."""
     road = tags["highway"].removesuffix("_link")
     lanes = metres(tags.get("lanes"), 0)
     one_way = tags.get("oneway") in ("yes", "-1")
@@ -133,8 +146,11 @@ def runs(mask):
             yield a, b
 
 
-def surfaces(geom, tags):
+def surfaces(net, geom, tags):
+    """Yield (kind, polygon) surfaces for one mapped way or area. Roads are queued
+    in net.roads for profiling, and bridges and constraints are recorded in net."""
     hw = tags.get("area:highway", tags.get("highway"))
+    bridges, bridge_islands, constraints = net.bridges, net.bridge_islands, net.constraints
     if tags.get("indoor") == "yes" or tags.get("tunnel") not in (None, "no", "building_passage"):
         return
     # Keep open road ramps. Never flatten upper floors or detached highwalks onto the terrain.
@@ -168,7 +184,7 @@ def surfaces(geom, tags):
             return
         kind = cover(tags)
         if kind:
-            borders.append(geom.boundary)
+            net.borders.append(geom.boundary)
             yield kind, geom
             return
         if hw in ("pedestrian", "footway", "sidewalk") or tags.get("place") == "square":
@@ -181,8 +197,8 @@ def surfaces(geom, tags):
             one_way = tags.get("oneway") in ("yes", "-1")
             fallback = min(ROADS[road], 4.5) if one_way else ROADS[road]
             width = metres(tags.get("width"), max(4, lanes * 3.3) if lanes else fallback)
-            carriageways.append((line, int(lanes) or max(1, round(width / 3.3))))
-            roads.append((line, tags, width))
+            net.carriageways.append((line, int(lanes) or max(1, round(width / 3.3))))
+            net.roads.append((line, tags, width))
         elif hw in PATHS:
             width = metres(tags.get("width"), PATHS[hw])
             if tags.get("footway") == "traffic_island":
@@ -215,14 +231,14 @@ def surfaces(geom, tags):
                         yield "crossing", line.offset_curve(side * width / 2).buffer(.075)
             else:
                 if tags.get("footway") == "sidewalk":
-                    sidewalks.append(line)
+                    net.sidewalks.append(line)
                 # Round only the ends that join another way, so dead ends stay square.
-                joints = [Point(p).buffer(width / 2) for p in line.boundary.geoms if vertices[p.coords[0]] > 1]
+                joints = [Point(p).buffer(width / 2) for p in line.boundary.geoms if net.vertices[p.coords[0]] > 1]
                 kind = hw if hw in ("cycleway", "steps") else "pavement"
                 yield material(kind, tags), union_all([line.buffer(width / 2, cap_style="flat"), *joints])
 
 
-def street_guide(grid):
+def street_guide(grid, carriageways):
     """Encode the nearest road's direction, signed offset and lane count for the shader."""
     nearest = np.full(grid.shape, 12.0)
     guide = np.zeros((3, *grid.shape), dtype="uint8")
@@ -266,87 +282,91 @@ def street_guide(grid):
         dst.write(guide)
 
 
-def add_surfaces(geom, props, polygons):
+def add_surfaces(net, geom, props, polygons, out=sys.stdout):
+    """Add surfaces to net.layers, cut around net.replacement, and write street features to out."""
     if polygons and props.get("bridge") == "yes" and geom.geom_type == "LineString":
-        bridges.setdefault((props.get("name") or props["osm_id"], props.get("layer", "0")), []).append((geom, polygons))
+        key = (props.get("name") or props["osm_id"], props.get("layer", "0"))
+        net.bridges.setdefault(key, []).append((geom, polygons))
+    replacement = net.replacement
     for kind, polygon in polygons:
         # Keep mapped paint. It is clipped to the final carriageway later.
         if replacement is not None and kind not in ("crossing", "marking") and polygon.intersects(replacement):
             polygon = polygon.difference(replacement).buffer(0)
         if polygon.is_empty:
             continue
-        layers[kind].append(polygon)
+        net.layers[kind].append(polygon)
         if kind != "marking" and (props.get("highway") or props.get("area:highway") or props.get("place") == "square"):
             attrs = {"osm_id": props.get("osm_way_id") or props["osm_id"],
                      "name": props.get("name"), "kind": kind}
             print('{"type":"Feature","properties":' + json.dumps(attrs) +
-                  ',"geometry":' + to_geojson(polygon) + '}')
+                  ',"geometry":' + to_geojson(polygon) + '}', file=out)
 
 
-# Count the ways through each vertex to find dead ends.
-vertices = Counter(p for _, geom in features("ways") for line in get_parts(geom) for p in line.coords)
+def build_network(ways, areas, kerbs, out=sys.stdout):
+    """Build street surfaces from (tags, geometry) pairs of the ways, areas and kerbs layers."""
+    ways = list(ways)
+    net = Network(Counter(p for _, geom in ways for line in get_parts(geom) for p in line.coords))
 
-# Explicit local surfaces replace the inferred street layout within their footprint.
-areas, patches = [], []
-for tags, geom in features("areas"):
-    replace = tags.get("osm_id", "").startswith("local:") and tags.get("map:replace") == "yes"
-    (patches if replace else areas).append((tags, geom))
-replacement = union_all([g for _, g in patches]) if patches else None
-for source in (areas, features("ways")):
-    for tags, geom in source:
-        add_surfaces(geom, tags, list(surfaces(geom, tags)))
+    areas_kept, patches = [], []
+    for tags, geom in areas:
+        replace = tags.get("osm_id", "").startswith("local:") and tags.get("map:replace") == "yes"
+        (patches if replace else areas_kept).append((tags, geom))
+    net.replacement = union_all([g for _, g in patches]) if patches else None
+    for source in (areas_kept, ways):
+        for tags, geom in source:
+            add_surfaces(net, geom, tags, list(surfaces(net, geom, tags)), out)
 
-kerbs = []
-for tags, geom in features("kerbs"):
-    if (tags.get("layer", "0") != "0" or tags.get("bridge") == "yes"
-            or tags.get("area:highway") == "traffic_island"):
-        continue
-    if tags.get("kerb") in ("flush", "lowered"):
-        constraints["lowered"].append(geom)
-    else:
-        kerbs.extend(get_parts(geom))
-
-ground = [line for line, tags, _ in roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
-neighbours = kerb_samples(sidewalks + borders + ground)
-joins = defaultdict(list)
-for line, tags, *profile in road_profiles(roads, kerb_samples(kerbs), joins, constraints):
-    add_surfaces(line, tags, list(street(tags, *profile)))
-
-# Join the actual arm edges, without a round end cap on every approach.
-for (node, degree), edges in joins.items():
-    patch = MultiPoint(edges).convex_hull
-    if replacement is not None and patch.intersects(replacement):
-        patch = patch.difference(replacement)
-    if patch.area:
-        layers["road"].append(patch)
-    if degree > 2:
-        radius = max(np.linalg.norm(edge - node) for edge in edges)
-        constraints["junctions"].append(Point(node).buffer(radius + 1))
-
-if replacement is not None:
-    for key, shapes in constraints.items():
-        if key == "crossings":
+    kerb_lines = []
+    for tags, geom in kerbs:
+        if (tags.get("layer", "0") != "0" or tags.get("bridge") == "yes"
+                or tags.get("area:highway") == "traffic_island"):
             continue
-        constraints[key] = [g.difference(replacement) for g in shapes if not replacement.covers(g)]
-    replacement = None
-    for tags, geom in patches:
-        add_surfaces(geom, tags, list(surfaces(geom, tags)))
+        if tags.get("kerb") in ("flush", "lowered"):
+            net.constraints["lowered"].append(geom)
+        else:
+            kerb_lines.extend(get_parts(geom))
 
-# Pave small pockets that streets enclose, such as gore areas and slivers between strips.
-surface = union_all([p for kind, layer in layers.items() if kind != "river" for p in layer])
-layers["pavement"].extend(Polygon(ring) for p in get_parts(surface) for ring in p.interiors if Polygon(ring).area < 100)
+    ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+    neighbours = kerb_samples(net.sidewalks + net.borders + ground)
+    joins = defaultdict(list)
+    for line, tags, *profile in road_profiles(net.roads, kerb_samples(kerb_lines), joins, net.constraints):
+        add_surfaces(net, line, tags, list(street(tags, *profile, neighbours)), out)
 
-with open("data/build/river.geojson") as file:
-    for feature in json.load(file)["features"]:
-        layers["river"].extend(p for p in get_parts(shape(feature["geometry"])) if p.area > 0)
+    # Join the actual arm edges, without a round end cap on every approach.
+    for (node, degree), edges in joins.items():
+        patch = MultiPoint(edges).convex_hull
+        if net.replacement is not None and patch.intersects(net.replacement):
+            patch = patch.difference(net.replacement)
+        if patch.area:
+            net.layers["road"].append(patch)
+        if degree > 2:
+            radius = max(np.linalg.norm(edge - node) for edge in edges)
+            net.constraints["junctions"].append(Point(node).buffer(radius + 1))
 
-# Half-metre pixels keep narrow lanes legible without changing the terrain grid.
-with rasterio.open("data/build/shade.tif") as shade:
-    street_guide(shade)
+    if net.replacement is not None:
+        replacement = net.replacement
+        for key, shapes in net.constraints.items():
+            if key == "crossings":
+                continue
+            net.constraints[key] = [g.difference(replacement) for g in shapes if not replacement.covers(g)]
+        net.replacement = None
+        for tags, geom in patches:
+            add_surfaces(net, geom, tags, list(surfaces(net, geom, tags)), out)
+
+    # Pave small pockets that streets enclose, such as gore areas and slivers between strips.
+    surface = union_all([p for kind, layer in net.layers.items() if kind != "river" for p in layer])
+    net.layers["pavement"].extend(Polygon(ring) for p in get_parts(surface) for ring in p.interiors
+                                  if Polygon(ring).area < 100)
+    return net
+
+
+def paint_map(net, shade):
+    """Write out/map.png and the street guide at half-metre pixels over the shade grid."""
+    street_guide(shade, net.carriageways)
     size = (shade.height * 2, shade.width * 2)
     transform = shade.transform * shade.transform.scale(.5)
-    paint = [(poly, i) for i, layer in enumerate(layers.values(), 1) for poly in layer]
-    paint.extend((p, list(COLOURS).index("pavement") + 1) for p in constraints["islands"])
+    paint = [(poly, i) for i, layer in enumerate(net.layers.values(), 1) for poly in layer]
+    paint.extend((p, list(COLOURS).index("pavement") + 1) for p in net.constraints["islands"])
     classes = rasterize(paint,
                         out_shape=size, transform=transform, dtype="uint8")
     light = shade.read(1, out_shape=size, resampling=Resampling.bilinear)
@@ -360,4 +380,16 @@ with rasterio.open("data/build/shade.tif") as shade:
             dst.write(values.clip(0, 255).astype("uint8"), band + 1)
 
 
-build_tiles(layers, bridges, bridge_islands, constraints)
+def main():
+    net = build_network(features("ways"), features("areas"), features("kerbs"))
+    with open("data/build/river.geojson") as file:
+        for feature in json.load(file)["features"]:
+            net.layers["river"].extend(p for p in get_parts(shape(feature["geometry"])) if p.area > 0)
+    # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
+    with rasterio.open("data/build/shade.tif") as shade:
+        paint_map(net, shade)
+    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints)
+
+
+if __name__ == "__main__":
+    main()

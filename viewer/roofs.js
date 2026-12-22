@@ -1,5 +1,7 @@
+import * as THREE from 'three';
+
 // A second batch keeps all rooftop faces out of the driving wall index.
-function roofDetails() {
+export function roofDetails() {
   const positions = [], colours = [], indices = [], uv = [];
   function quad(a, b, c, d, tint, face = 0) {
     const i = positions.length / 3;
@@ -37,7 +39,7 @@ function roofDetails() {
       const [w, d, h] = [[2.4, 1.6, 1.2], [4, 3.2, 2.8], [6.8, 4, 2.3]][kind];
       const corners = [[-1,-1], [1,-1], [1,1], [-1,1]].map(([x, z]) =>
         centre.clone().addScaledVector(along, x * w / 2).addScaledVector(across, z * d / 2));
-      const tint = new THREE.Color([0xb6b6ab, 0x858580, 0x919797][kind]).convertSRGBToLinear();
+      const tint = new THREE.Color([0xb6b6ab, 0x858580, 0x919797][kind]);
       const cap = corners.map(p => point(p, top + h));
       corners.forEach((a, j) => {
         const k = (j + 1) % 4;
@@ -78,7 +80,7 @@ function roofDetails() {
 }
 
 // ROOF_FINISHES order. Modulate mapped colour around each scan's mean brightness.
-const roofShader = `
+export const roofShader = `
   float kind = floor(surface.x + .5);
   vec2 p = eye.xy + surface.y * .17;
   float footprint = max(fwidth(p.x), fwidth(p.y));

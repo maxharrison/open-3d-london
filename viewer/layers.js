@@ -1,3 +1,7 @@
+import * as THREE from 'three';
+import { buildingScans, daylight } from './materials.js';
+import { roofDetails, roofShader } from './roofs.js';
+
 // Add a vertex wherever a ring edge crosses a roof crease.
 function creaseRing(path, coordinate, creases) {
   return path.flatMap((a, i) => {
@@ -56,12 +60,12 @@ function wallRuns(path, bay) {
 
 // Merge the footprints into one mesh and keep the roof holes for courtyards.
 // Pitched roofs rise from top - rise, along an axis chosen by the generator.
-function buildingLayer([styles, rows, plant]) {
+export function buildingLayer([styles, rows, plant]) {
   const details = roofDetails();
   const positions = [], colours = [], uv = [];
   const levels = [], openings = [], trims = [], glazing = [], frames = [], finishes = [];
   const colour = new THREE.Color();
-  const tint = hex => new THREE.Color(Math.abs(hex)).convertSRGBToLinear();
+  const tint = hex => new THREE.Color(Math.abs(hex));
   const bytes = hex => tint(hex).toArray().map(c => Math.round(255 * c));
   let layout, pane, trim, glass, frame, surface;
   function vertex(p, y, u, v) {
@@ -433,10 +437,10 @@ function buildingLayer([styles, rows, plant]) {
 }
 
 // A trunk and overlapping, irregular crowns share two draw calls citywide.
-function treeLayer(rows) {
+export function treeLayer(rows) {
   const group = new THREE.Group();
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.65, 1, 1, 7),
-    new THREE.MeshStandardMaterial({ color: new THREE.Color(0x65503b).convertSRGBToLinear() }), rows.length);
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(0x65503b) }), rows.length);
   const crown = new THREE.IcosahedronGeometry(1, 1);
   const p = crown.attributes.position;
   for (let i = 0; i < p.count; i++) {

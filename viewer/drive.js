@@ -1,6 +1,9 @@
+import * as THREE from 'three';
+import { linear } from './materials.js';
+
 // Sample the visible ground triangles, including their smoothed heights. Index only
 // nearby meshes, and let old indices go when the viewer swaps or unloads a tile.
-function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, bridgeTops, busy, button, hud }) {
+export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, bridgeTops, busy, button, hud }) {
   const roads = new Set(['road', 'paved_road', 'sett_road', 'cycleway', 'paved_cycleway', 'crossing', 'marking']);
   const undrivable = new Set(['river', 'lake', 'fountain', 'kerb']);
   const indices = new WeakMap();
@@ -165,13 +168,13 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   // A low two-door coupé with a rear wing, stripes and underglow. The wheels
   // sit in their own groups so the front pair steers and all four spin.
   const car = new THREE.Group();
-  const paint = new THREE.MeshPhysicalMaterial({ color: 0xe82a00, metalness: .1, roughness: .4, clearcoat: .3, clearcoatRoughness: .1 });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x15171b, metalness: .3, roughness: .45 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x050e17, metalness: .2, roughness: .08 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x141619, roughness: .9 });
-  const rim = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: .85, roughness: .25 });
-  const tail = new THREE.MeshBasicMaterial({ color: 0xc72825 });
-  const lamp = new THREE.MeshBasicMaterial({ color: 0xeaf6ff });
+  const paint = new THREE.MeshPhysicalMaterial({ color: linear(0xe82a00), metalness: .1, roughness: .4, clearcoat: .3, clearcoatRoughness: .1 });
+  const trim = new THREE.MeshStandardMaterial({ color: linear(0x15171b), metalness: .3, roughness: .45 });
+  const glass = new THREE.MeshStandardMaterial({ color: linear(0x050e17), metalness: .2, roughness: .08 });
+  const rubber = new THREE.MeshStandardMaterial({ color: linear(0x141619), roughness: .9 });
+  const rim = new THREE.MeshStandardMaterial({ color: linear(0xc9ced3), metalness: .85, roughness: .25 });
+  const tail = new THREE.MeshBasicMaterial({ color: linear(0xc72825) });
+  const lamp = new THREE.MeshBasicMaterial({ color: linear(0xeaf6ff) });
   function part(geometry, material, x, y, z, parent = car) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
@@ -245,7 +248,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     return new THREE.CanvasTexture(canvas);
   }
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(3, 5.4), new THREE.MeshBasicMaterial({
-    map: glowTexture('#fff', '#0000'), color: 0x22d8ff, transparent: true, opacity: .8,
+    map: glowTexture('#fff', '#0000'), color: linear(0x22d8ff), transparent: true, opacity: .8,
     blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = .05;
@@ -255,7 +258,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   const smoke = new THREE.Group();
   const puff = glowTexture('#ffffffff', '#ffffff00');
   const puffs = Array.from({ length: 64 }, () => {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: 0xe6e4df, transparent: true, depthWrite: false }));
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: linear(0xe6e4df), transparent: true, depthWrite: false }));
     sprite.visible = false;
     sprite.userData.life = 0;
     smoke.add(sprite);
@@ -495,7 +498,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     let side = velocity.x * fz - velocity.y * fx;
     const slow = (rate) => { forward -= Math.sign(forward) * Math.min(Math.abs(forward), rate * dt); };
     const braking = held('Space') || (brake > .05 && forward > .5) || (throttle > .05 && forward < -.5);
-    tail.color.setHex(braking || handbrake ? 0xff5141 : 0xc72825);
+    tail.color.setHex(braking || handbrake ? 0xff5141 : 0xc72825, THREE.LinearSRGBColorSpace);
     if (held('Space')) slow(24);
     if (brake > .05 && forward > .5) slow(24 * brake);
     else if (brake > .05) forward -= 9 * brake * dt * Math.max(0, 1 + forward / 11);
