@@ -31,7 +31,7 @@ export function createSurfaces(renderer, width, height, redraw) {
     brick: 'brick_wall_09', stone: 'sandstone_blocks_08', concrete: 'concrete_wall_004', render: 'grey_plaster_02'
   })) {
     buildingScans[name] = { value: repeat(source + '_diff') };
-    buildingScans[name + 'Normal'] = { value: repeat(source + '_nor_gl') };
+    if (name !== 'render') buildingScans[name + 'Normal'] = { value: repeat(source + '_nor_gl') };
   }
   for (const [name, source] of Object.entries({
     ballast: 'gravel_stones', felt: 'bitumen', slate: 'roof_slates_02', clay: 'clay_roof_tiles_02'

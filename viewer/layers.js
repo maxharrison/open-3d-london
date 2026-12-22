@@ -291,7 +291,7 @@ export function buildingLayer([styles, rows, plant]) {
     `);
     shader.fragmentShader = varyings + `
       uniform sampler2D brick, stone, concrete, render;
-      uniform sampler2D brickNormal, stoneNormal, concreteNormal, renderNormal;
+      uniform sampler2D brickNormal, stoneNormal, concreteNormal;
       uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
 
       float paneHash(vec2 id) {
@@ -338,7 +338,8 @@ export function buildingLayer([styles, rows, plant]) {
           if (scan < 1.5) finish = masonry(brick, brickNormal, metres / 2.25, .529, 3.6);
           else if (scan < 2.5) finish = masonry(stone, stoneNormal, metres / 3.0, .559, 4.7);
           else if (scan < 3.5) finish = masonry(concrete, concreteNormal, metres / 2.0, .434, 3.8);
-          else finish = masonry(render, renderNormal, metres, .494, 1.4);
+          // Plaster borrows the concrete relief to stay within 16 texture units.
+          else finish = masonry(render, concreteNormal, metres, .494, 1.4);
           finish = mix(vec3(1, 0, 0), finish, nearWall);
         }
         if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);

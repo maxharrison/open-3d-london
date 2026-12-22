@@ -22,10 +22,12 @@ building_scan() {
       "data/materials/$file.jpg" "data/materials/${file}_512.jpg"
   fi
 }
-for material in brick_wall_09 sandstone_blocks_08 concrete_wall_004 grey_plaster_02; do
+# Plaster borrows the concrete relief, keeping the building shader within 16 texture units.
+for material in brick_wall_09 sandstone_blocks_08 concrete_wall_004; do
   building_scan "$material" diff
   building_scan "$material" nor_gl
 done
+building_scan grey_plaster_02 diff
 for material in gravel_stones bitumen roof_slates_02 clay_roof_tiles_02; do
   building_scan "$material" diff
 done
