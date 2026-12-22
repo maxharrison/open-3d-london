@@ -31,7 +31,7 @@ export function createSurfaces(renderer, width, height, redraw) {
     brick: 'brick_wall_09', stone: 'sandstone_blocks_08', concrete: 'concrete_wall_004', render: 'grey_plaster_02'
   })) {
     buildingScans[name] = { value: repeat(source + '_diff') };
-    buildingScans[name + 'Normal'] = { value: repeat(source + '_nor_gl') };
+    if (name !== 'render') buildingScans[name + 'Normal'] = { value: repeat(source + '_nor_gl') };
   }
   for (const [name, source] of Object.entries({
     ballast: 'gravel_stones', felt: 'bitumen', slate: 'roof_slates_02', clay: 'clay_roof_tiles_02'
@@ -105,7 +105,7 @@ export function createSurfaces(renderer, width, height, redraw) {
             vec3 street = floor(texture2D(streetGuide, p / citySize).rgb * 255.0 + .5);
             float angle = street.r * 3.14159265 / 255.0;
           #endif
-          #if defined(SOIL) || defined(LAWN) || defined(BEDS)
+          #if defined(LAWN) || defined(BEDS)
             // Warp the scan gradually so repeated stones fall in different places.
             scanUv += vec2(fine, variation(p / 4.3 + 17.0)) * .48;
             damp = smoothstep(-.22, .38, broad + fine * .65);
@@ -138,12 +138,7 @@ export function createSurfaces(renderer, width, height, redraw) {
         `)
         .replace('#include <color_fragment>', `
           vec3 dust = texture2D(dirt, p * .071 + .27).rgb;
-          #ifdef SOIL
-            vec2 rotated = mat2(.8, -.6, .6, .8) * p;
-            vec3 other = texture2D(dirt, rotated * .235 + broad).rgb * diffuse;
-            diffuseColor.rgb = mix(diffuseColor.rgb, other, smoothstep(-.26, .26, fine));
-            diffuseColor.rgb *= mix(vec3(1.15, 1.08, .98), vec3(.62, .65, .69), damp);
-          #elif defined(LAWN) || defined(BEDS)
+          #if defined(LAWN) || defined(BEDS)
             vec2 turned = mat2(.8, -.6, .6, .8) * p;
             vec3 second = texture2D(map, turned * .21 + broad).rgb * diffuse;
             diffuseColor.rgb = mix(diffuseColor.rgb, second, smoothstep(-.3, .3, fine));
@@ -203,7 +198,7 @@ export function createSurfaces(renderer, width, height, redraw) {
   };
   return {
     river, lake: river, fountain: river,
-    ground: surface(soil, [.86, .88, .9], .65, 'SOIL'),
+    ground: paving,
     grass: surface(turf, [.37, 1.15, .64], .65, 'LAWN'),
     garden: surface(turf, [.43, 1.02, .61], .65, 'LAWN'),
     scrub: surface(turf, [.31, .77, .34], 1.15, 'LAWN'),
@@ -219,7 +214,13 @@ export function createSurfaces(renderer, width, height, redraw) {
     asphalt_path: surface(asphalt, [1.32, 1.3, 1.26], .48),
     steps: surface(slabs, [1, 1, 1], .6, 'PAVING'),
     road, cycleway: surface(asphalt, [1.04, 1.03, 1], .45),
+    bus_lane: surface(asphalt, [1.45, .52, .44], .48, 'ROAD'),
     marking: paint, crossing: paint,
+    yellow_marking: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0xd8a92c), roughness: .86,
+      normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
+      side: THREE.DoubleSide, shadowSide: THREE.BackSide
+    }),
     kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83),
       flatShading: true, side: THREE.DoubleSide })
   };

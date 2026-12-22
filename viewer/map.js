@@ -8,7 +8,9 @@ import { createSurfaces, linear } from './materials.js';
 import { setupMinimap } from './minimap.js';
 import { setupOcclusion } from './occlusion.js';
 
-export function showMap(width, height, bounds, kinds, decks, origin) {
+export function showMap(width, height, bounds, kinds, decks, origin, area) {
+  document.title = area.name + ' · 3D terrain';
+  document.querySelector('h1').textContent = area.name;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -89,12 +91,6 @@ export function showMap(width, height, bounds, kinds, decks, origin) {
       uv[2*i] = x;
       uv[2*i+1] = -z;
       colour[3*i] = 0;
-    }
-    // Weather the transition between bare ground and adjoining surfaces.
-    const ground = new Uint8Array(count);
-    for (let i = 0; i < sizes[0]; i++) ground[index[i]] = 1;
-    for (let i = sizes[0]; i < index.length; i++) {
-      if (ground[index[i]]) colour[3*index[i]] = .86;
     }
     for (let i = index.length - sizes.at(-1); i < index.length; i += 6) {
       for (const v of [index[i+2], index[i+5]]) {

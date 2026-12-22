@@ -291,7 +291,7 @@ export function buildingLayer([styles, rows, plant]) {
     `);
     shader.fragmentShader = varyings + `
       uniform sampler2D brick, stone, concrete, render;
-      uniform sampler2D brickNormal, stoneNormal, concreteNormal, renderNormal;
+      uniform sampler2D brickNormal, stoneNormal, concreteNormal;
       uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
 
       float paneHash(vec2 id) {
@@ -338,7 +338,8 @@ export function buildingLayer([styles, rows, plant]) {
           if (scan < 1.5) finish = masonry(brick, brickNormal, metres / 2.25, .529, 3.6);
           else if (scan < 2.5) finish = masonry(stone, stoneNormal, metres / 3.0, .559, 4.7);
           else if (scan < 3.5) finish = masonry(concrete, concreteNormal, metres / 2.0, .434, 3.8);
-          else finish = masonry(render, renderNormal, metres, .494, 1.4);
+          // Plaster borrows the concrete relief to stay within 16 texture units.
+          else finish = masonry(render, concreteNormal, metres, .494, 1.4);
           finish = mix(vec3(1, 0, 0), finish, nearWall);
         }
         if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);
@@ -436,20 +437,56 @@ export function buildingLayer([styles, rows, plant]) {
   return buildings;
 }
 
-// A trunk and overlapping, irregular crowns share two draw calls citywide.
-export function treeLayer(rows) {
-  const group = new THREE.Group();
-  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.65, 1, 1, 7),
-    new THREE.MeshStandardMaterial({ color: new THREE.Color(0x65503b) }), rows.length);
-  const crown = new THREE.IcosahedronGeometry(1, 1);
+// An irregular crown. The displaced position is a smooth normal for the corners that faces repeat.
+function crownGeometry(detail) {
+  const crown = new THREE.IcosahedronGeometry(1, detail);
   const p = crown.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const r = 1 + .13 * Math.sin(x * 15 + y * 8 + z * 13);
     p.setXYZ(i, x * r, y * r, z * r);
   }
-  crown.computeVertexNormals();
-  const leaves = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ flatShading: true }), rows.length * 5);
+  crown.setAttribute('normal', p.clone());
+  crown.normalizeNormals();
+  return crown;
+}
+
+// A trunk and overlapping crowns, in 400 m cells so that trees out of view are skipped and distant ones are simple.
+export function treeLayer(rows) {
+  const size = 400;
+  const group = new THREE.Group();
+  const stem = new THREE.CylinderGeometry(.65, 1, 1, 7);
+  const bark = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x65503b) });
+  const near = crownGeometry(2), far = crownGeometry(1);
+  const foliage = new THREE.MeshStandardMaterial({ roughness: 1 });
+  foliage.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 leafPosition;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        leafPosition = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;`);
+    // Clumps of light and dark leaves, fading out before they are smaller than a pixel.
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 leafPosition;
+        float leafHash(vec3 p) {
+          p = fract(p * .1031);
+          p += dot(p, p.zyx + 31.32);
+          return fract((p.x + p.y) * p.z);
+        }
+        float leafNoise(vec3 p) {
+          vec3 i = floor(p), f = smoothstep(0.0, 1.0, fract(p));
+          vec4 a = vec4(leafHash(i), leafHash(i + vec3(0, 1, 0)), leafHash(i + vec3(0, 0, 1)), leafHash(i + vec3(0, 1, 1)));
+          vec4 b = vec4(leafHash(i + vec3(1, 0, 0)), leafHash(i + vec3(1, 1, 0)), leafHash(i + vec3(1, 0, 1)), leafHash(i + 1.0));
+          vec4 x = mix(a, b, f.x);
+          vec2 y = mix(x.xz, x.yw, f.y);
+          return mix(y.x, y.y, f.z);
+        }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float leafPixel = length(fwidth(leafPosition));
+        float leaf = (leafNoise(leafPosition * 1.7) - .5) * (1.0 - smoothstep(.2, .6, leafPixel))
+          + (leafNoise(leafPosition * 6.0) - .5) * (1.0 - smoothstep(.05, .17, leafPixel));
+        diffuseColor.rgb *= 1.0 + 1.1 * leaf;`);
+  };
   const transform = new THREE.Object3D(), colour = new THREE.Color();
   function place(mesh, index, x, y, z, radius, height, angle) {
     transform.position.set(x, y, z);
@@ -458,20 +495,41 @@ export function treeLayer(rows) {
     transform.updateMatrix();
     mesh.setMatrixAt(index, transform.matrix);
   }
-  rows.forEach(([x, z, seed, y], i) => {
-    const h = 5.5 + 8 * Math.abs(Math.sin(seed * .017));
-    const radius = h * (.23 + .11 * Math.abs(Math.cos(seed)));
-    place(trunk, i, x, y + h * .23 - .35, z, h * .019, h * .54 + .7, seed);
-    for (let j = 0; j < 5; j++) {
-      const angle = seed + j * Math.PI / 2;
-      const spread = j ? radius * .52 : 0;
-      place(leaves, i*5+j, x + Math.cos(angle)*spread, y + h * (j ? .59 + .07*Math.sin(angle) : .75),
-        z + Math.sin(angle)*spread, radius * (j ? .64 : .8), h * .25, angle);
-      colour.setHSL(.235 + .045 * Math.sin(seed), .38, .104 + .043 * Math.cos(seed*.53) + (j ? .015 : .058));
-      leaves.setColorAt(i*5+j, colour);
-    }
-  });
-  trunk.instanceMatrix.needsUpdate = leaves.instanceMatrix.needsUpdate = true;
-  group.add(trunk, leaves);
+  const cells = new Map();
+  for (const row of rows) {
+    const key = `${Math.floor(row[0] / size)},${Math.floor(row[1] / size)}`;
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(row);
+  }
+  for (const [key, trees] of cells) {
+    const [cx, cz] = key.split(',').map(i => (+i + .5) * size);
+    const trunk = new THREE.InstancedMesh(stem, bark, trees.length);
+    const leaves = new THREE.InstancedMesh(near, foliage, trees.length * 5);
+    // LiDAR height and crown radius where measured. The five crowns span 1.16 radii.
+    trees.forEach(([east, south, seed, y, measured, spread], i) => {
+      const x = east - cx, z = south - cz;
+      const h = measured ?? 5.5 + 8 * Math.abs(Math.sin(seed * .017));
+      const radius = spread ? spread / 1.16 : h * (.23 + .11 * Math.abs(Math.cos(seed)));
+      place(trunk, i, x, y + h * .23 - .35, z, h * .019, h * .54 + .7, seed);
+      for (let j = 0; j < 5; j++) {
+        const angle = seed + j * Math.PI / 2;
+        const spread = j ? radius * .52 : 0;
+        place(leaves, i*5+j, x + Math.cos(angle)*spread, y + h * (j ? .59 + .07*Math.sin(angle) : .75),
+          z + Math.sin(angle)*spread, radius * (j ? .64 : .8), h * .25, angle);
+        colour.setHSL(.235 + .045 * Math.sin(seed), .38, .104 + .043 * Math.cos(seed*.53) + (j ? .015 : .058));
+        leaves.setColorAt(i*5+j, colour);
+      }
+    });
+    const simple = new THREE.InstancedMesh(far, foliage, leaves.count);
+    simple.instanceMatrix = leaves.instanceMatrix;
+    simple.instanceColor = leaves.instanceColor;
+    const crowns = new THREE.LOD();
+    // Distances are from the middle of the cell, so the detailed crowns reach at least 270 m from the camera.
+    crowns.addLevel(leaves, 0).addLevel(simple, 550);
+    const cell = new THREE.Group();
+    cell.position.set(cx, 0, cz);
+    cell.add(trunk, crowns);
+    group.add(cell);
+  }
   return group;
 }

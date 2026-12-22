@@ -4,7 +4,7 @@ import { linear } from './materials.js';
 // Sample the visible ground triangles, including their smoothed heights. Index only
 // nearby meshes, and let old indices go when the viewer swaps or unloads a tile.
 export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, bridgeTops, busy, button, hud }) {
-  const roads = new Set(['road', 'paved_road', 'sett_road', 'crossing', 'marking']);
+  const roads = new Set(['road', 'paved_road', 'sett_road', 'bus_lane', 'crossing', 'marking', 'yellow_marking']);
   const undrivable = new Set(['river', 'lake', 'fountain', 'kerb']);
   const indices = new WeakMap();
   let nearby = [], centre = new THREE.Vector3(Infinity, 0, Infinity);

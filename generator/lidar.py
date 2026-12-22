@@ -31,6 +31,28 @@ class Lidar:
         values = raster[r0:r1, c0:c1][mask]
         return values[~np.isnan(values)]
 
+    def tree(self, point):
+        """Height and crown radius of a tree from the surface around its mapped point, or None."""
+        col, row = (int(v) for v in ~self.transform * (point.x, point.y))
+        if not (7 <= row < self.dsm.shape[0] - 7 and 7 <= col < self.dsm.shape[1] - 7):
+            return None
+        window = np.s_[row - 7:row + 8, col - 7:col + 8]
+        ground = self.dtm[window]
+        if np.isnan(ground).all():
+            return None
+        above = self.dsm[window] - np.nanmedian(ground)
+        dy, dx = np.mgrid[-7:8, -7:8]
+        distance = np.hypot(dx, dy)
+        trunk = above[(distance <= 2) & ~np.isnan(above)]
+        if not trunk.size:
+            return None
+        height = float(np.percentile(trunk, 95))
+        # Shorter returns are shrubs or a felled tree. Taller ones are a building beside it.
+        if not 3 <= height <= 35:
+            return None
+        crown = (distance <= 7) & (above >= height * .5) & (above <= height * 1.2)
+        return height, max(1.5, float(np.sqrt(crown.sum() / np.pi)))
+
     def measure(self, geom, shrink=1, outline=None):
         """Surface heights above the ground around the outline, away from the footprint edges."""
         if geom.area < 1:

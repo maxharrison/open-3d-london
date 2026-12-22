@@ -10,11 +10,12 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     sand: 'Sand', gravel: 'Gravel', plaza: 'Square or courtyard · paving',
     setts: 'Stone setts', sett_road: 'Road · stone setts', cobbles: 'Cobblestones',
     structure: 'Bridge structure',
-    ground: 'Unclassified ground · dry mud fallback', road: 'Road · asphalt',
+    ground: 'Unclassified ground · paving fallback', road: 'Road · asphalt',
     paved_road: 'Road · paving', pavement: 'Pavement or pedestrian path · paving',
     asphalt_path: 'Pedestrian path · asphalt', steps: 'Steps', kerb: 'Kerb',
     cycleway: 'Cycle lane or track · asphalt', paved_cycleway: 'Cycle track · paving',
-    marking: 'Lane marking', crossing: 'Pedestrian crossing'
+    marking: 'Lane marking', yellow_marking: 'Yellow lines · no waiting', crossing: 'Pedestrian crossing',
+    bus_lane: 'Bus lane · red asphalt'
   };
   const feature = document.querySelector('#feature');
   const pointer = new THREE.Vector2();
@@ -83,12 +84,13 @@ export function setupControls({ renderer, scene, camera, controls, width, height
 
   const junction = document.querySelector('#junction');
   junction.addEventListener('keydown', e => e.stopPropagation());
-  const places = { bank: [1738, 1090], ludgate: [667, 1031], monument: [1914, 1363],
-    circus: [447, 646, 17], holborn: [613, 695, 16], farringdon: [613, 695, 9],
-    blackfriars: [676, 1381, 9], cannon: [1630, 1426, 6], william: [1878, 1514, 12],
-    london: [1853, 1636, 12], southwark: [1417, 1548, 9], lion: [996, 1345, 9],
-    thames: [1340, 1510, 3],
-    finsbury: [1900, 589], temple: [306, 1313], paul: [1115, 1060] };
+  // British National Grid eastings and northings, with an optional target height.
+  const places = { bank: [532705, 181116], ludgate: [531634, 181175], monument: [532881, 180843],
+    circus: [531414, 181560, 17], holborn: [531580, 181511, 16], farringdon: [531580, 181511, 9],
+    blackfriars: [531643, 180825, 9], cannon: [532597, 180780, 6], william: [532845, 180692, 12],
+    london: [532820, 180570, 12], southwark: [532384, 180658, 9], lion: [531963, 180861, 9],
+    thames: [532307, 180696, 3],
+    finsbury: [532867, 181617], temple: [531273, 180893], paul: [532082, 181146] };
   function view(mode) {
     if (driving.active) driving.stop();
     stopFocus();
@@ -98,11 +100,12 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     const distance = Math.max(height, width / camera.aspect) * (top ? 1.62 : 1.85);
     controls.target.set(width / 2, 0, height / 2);
     if (places[mode]) {
-      const [x, z, y = 14] = places[mode];
-      controls.target.set(x, y, z);
+      const [east, north, y = 14] = places[mode];
+      controls.target.set(east - origin[0], y, origin[1] - north);
       if (mode === 'holborn') camera.position.set(-34, 17, 43);
       else if (mode === 'farringdon') camera.position.set(5, 5, 32);
-      else if (mode === 'cannon') camera.position.set(-12, 58, 64);
+      // With buildings drawn, look at the station from the river. The street runs underneath it.
+      else if (mode === 'cannon') camera.position.set(...(document.querySelector('#buildings').checked ? [-30, 60, 230] : [-12, 58, 64]));
       else if (mode === 'lion') camera.position.set(-59, 56, 81);
       else if (mode === 'thames') camera.position.set(-210, 160, 168);
       else if (['temple', 'paul', 'finsbury'].includes(mode)) camera.position.set(-24, 143, 107);

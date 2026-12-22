@@ -306,5 +306,7 @@ def write_objects(out, origin, terrain, layers):
         xy = local(s.get_coordinates(point))
         key = tags["osm_id"]
         seed = zlib.crc32(key.encode()) if key.startswith("local:") else int(key)
-        trees.append([*xy[0].round(2).tolist(), seed, round(float(sample(xy)[0]), 2)])
+        row = [*xy[0].round(2).tolist(), seed, round(float(sample(xy)[0]), 2)]
+        size = lidar and lidar.tree(point)
+        trees.append(row + [round(v, 1) for v in size] if size else row)
     save("trees", trees)

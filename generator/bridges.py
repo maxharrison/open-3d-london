@@ -35,7 +35,10 @@ def deck_surfaces(areas, start, end, approaches, divided):
                                   for y in (low - 1, high + 1)], axis=1))
 
     def edges(area):
-        return s.bounds(s.intersection(cuts, area))[:, [1, 3]].T
+        # A cut can miss a gap between mapped pieces. Interpolate across it from the neighbouring cuts.
+        limits = s.bounds(s.intersection(cuts, area))[:, [1, 3]].T
+        found = ~np.isnan(limits[0])
+        return np.array([np.interp(x, x[found], row[found]) for row in limits])
 
     def strip(low, high):
         return s.Polygon(np.vstack((np.column_stack((x, low)), np.column_stack((x, high))[::-1])))
@@ -184,7 +187,7 @@ def build_bridges(ways, islands, layers, heights, smoothed, origin, valid):
         refuges = s.union_all([s.transform(p, local_coords) for p in islands.get(layer, ())])
         remaining = deck.difference(refuges)
         solid(emit, "pavement", deck.intersection(refuges).buffer(0), .14, -.03)
-        for kind in ("marking", "cycleway", "paved_cycleway", "road", "paved_road"):
+        for kind in ("marking", "yellow_marking", "bus_lane", "cycleway", "paved_cycleway", "road", "paved_road"):
             if kind in areas:
                 solid(emit, kind, remaining.intersection(areas[kind]), 0)
                 remaining = remaining.difference(areas[kind])

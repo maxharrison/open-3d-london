@@ -84,7 +84,7 @@ def write_tile(name, areas, bounds, heights, step, drops):
         if area.area == 0:
             groups.append(np.empty((0, 3, 3)))
             continue
-        walk = kind in ("pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
+        walk = kind in ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
         if walk and area.intersects(outer):
             ramp = area.intersection(outer, grid_size=.01).buffer(0)
             parts = [area.difference(outer, grid_size=.01), ramp.intersection(drops, grid_size=.01),
@@ -116,6 +116,12 @@ def write_tile(name, areas, bounds, heights, step, drops):
     (OUT / f"{name}.js").write_text(f'document.currentScript.tile("{encoded}")\n')
 
 
+def polygonal(geometry):
+    """Drop the lines and points that clipping or grid snapping can leave beside polygons."""
+    parts = s.get_parts(geometry)
+    return s.union_all(parts[s.get_type_id(parts) == 3])
+
+
 def finish_junctions(layers):
     # Round only junction mouths. Keep narrow medians along divided roads intact.
     junctions = layers["junctions"]
@@ -123,27 +129,41 @@ def finish_junctions(layers):
     roads = s.union_all([layers[k] for k in ("road", "paved_road", "sett_road")], grid_size=.01)
     if not junctions.is_empty:
         rounded = roads.buffer(3.5, quad_segs=8).buffer(-3.5, quad_segs=8)
-        corners = rounded.difference(roads).intersection(junctions.buffer(5))
+        # Work on the 1 cm grid of the other operands, or the union can fail on near-coincident edges.
+        corners = polygonal(rounded.difference(roads, grid_size=.01))
+        corners = polygonal(corners.intersection(junctions.buffer(5), grid_size=.01))
         layers["road"] = layers["road"].union(corners, grid_size=.01).buffer(0)
         roads = roads.union(corners, grid_size=.01).buffer(0)
     # A buffered stair landing can overlap the end of a refuge.
-    for kind in ("road", "paved_road", "sett_road", "cycleway", "paved_cycleway", "steps"):
+    for kind in ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway", "steps"):
         layers[kind] = layers[kind].difference(islands, grid_size=.01).buffer(0)
     roads = roads.difference(islands, grid_size=.01).buffer(0)
+    driven = polygonal(s.union_all([roads, layers["cycleway"], layers["paved_cycleway"]], grid_size=.01))
+    # Close slits in the road that are under half a metre wide and are not mapped islands.
+    closed = driven.buffer(.25, join_style="mitre").buffer(-.25, join_style="mitre").buffer(0)
+    slits = polygonal(closed.difference(polygonal(driven.union(islands, grid_size=.01)), grid_size=.01))
+    layers["road"] = layers["road"].union(slits, grid_size=.01).buffer(0)
+    roads = roads.union(slits, grid_size=.01).buffer(0)
+    # A scrap of road that an island cuts off from the rest is pavement.
+    parts = s.get_parts(polygonal(driven.union(slits, grid_size=.01)))
+    scraps = s.union_all(parts[s.area(parts) < 5])
+    for kind in ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway"):
+        layers[kind] = layers[kind].difference(scraps, grid_size=.01).buffer(0)
+    roads = roads.difference(scraps, grid_size=.01).buffer(0)
 
     # Close narrow gaps only where a mapped pavement actually approaches a road.
     walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
     paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
     gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
-    layers["pavement"] = s.union_all([layers["pavement"], gaps, islands]).simplify(.03)
+    layers["pavement"] = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01).simplify(.03)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
 
-    # Keep paint on the road and stop lane lines before the crossing studs.
+    # Keep paint on the road and off the crossings.
     crossing = layers["crossing"].intersection(roads).buffer(0)
     layers["crossing"] = crossing
     crossings = layers["crossings"]
-    keep_clear = junctions.union(crossings.buffer(1, quad_segs=3))
-    layers["marking"] = layers["marking"].intersection(roads).difference(keep_clear).buffer(0)
+    for kind in ("marking", "yellow_marking"):
+        layers[kind] = layers[kind].intersection(roads).difference(crossings).buffer(0)
     # Use the final road edge, including refuge edges, for both marked and unmarked crossings.
     targets = crossings.union(layers["lowered"].buffer(.85))
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
@@ -151,6 +171,9 @@ def finish_junctions(layers):
 
 def build_tiles(layers, bridges, bridge_islands, constraints):
     OUT.mkdir(exist_ok=True)
+    # Another area can have left tiles that this one does not overwrite.
+    for old in OUT.glob("*.js"):
+        old.unlink()
     with rasterio.open("data/build/display.tif") as src:
         heights = src.read(1)
         valid = heights != src.nodata
@@ -175,8 +198,15 @@ def build_tiles(layers, bridges, bridge_islands, constraints):
     write_objects(OUT, origin, smoothed, layers)
     trees = {}
     for kind, polygons in (layers | constraints).items():
-        local = s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1])
-        trees[kind] = s.STRtree(s.simplify(local, .05))
+        local = s.get_parts(s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1]))
+        # Surfaces must be polygons. Constraints include lowered kerb lines.
+        if kind in layers:
+            local = local[s.get_type_id(local) == 3]
+        local = s.simplify(local, .05)
+        # A buffered outline can cross itself, and the union for a tile then fails.
+        polygons = s.get_type_id(local) == 3
+        local[polygons] = s.buffer(local[polygons], 0)
+        trees[kind] = s.STRtree(local)
     tiles = []
     for y in range(0, src.height, SIZE):
         for x in range(0, src.width, SIZE):
@@ -205,4 +235,4 @@ def build_tiles(layers, bridges, bridge_islands, constraints):
             tiles.append(bounds)
     (OUT / "index.js").write_text(
         f"showMap({src.width},{src.height},{json.dumps(tiles)},{json.dumps(['ground', *layers, 'kerb'])},"
-        f"{json.dumps(decks)},{json.dumps(origin)})\n")
+        f"{json.dumps(decks)},{json.dumps(origin)},{Path('data/build/area.json').read_text()})\n")

@@ -2,14 +2,16 @@
 
 import json
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 from rasterio.features import rasterize
-from scipy.ndimage import distance_transform_edt
-from shapely import get_parts, to_geojson, union_all
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d, median_filter
+from shapely import (STRtree, area, contains_xy, convex_hull, distance, get_parts, get_rings, intersection,
+                     linestrings, multipoints, points, prepare, segmentize, to_geojson, union_all)
+from shapely import transform as shapely_transform
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
 
@@ -27,16 +29,22 @@ COLOURS = {"river": (74, 109, 115),
            "sand": (193, 172, 130), "gravel": (159, 147, 127), "lake": (63, 102, 105),
            "pavement": (173, 166, 151), "asphalt_path": (113, 108, 100), "steps": (149, 142, 130),
            "setts": (144, 138, 126), "cobbles": (128, 122, 111), "fountain": (90, 143, 148),
-           "road": (74, 73, 72), "paved_road": (153, 144, 133), "sett_road": (130, 123, 113), "cycleway": (90, 89, 85),
-           "paved_cycleway": (157, 150, 138), "marking": (221, 218, 204), "crossing": (230, 228, 213)}
+           "road": (74, 73, 72), "paved_road": (153, 144, 133), "sett_road": (130, 123, 113), "bus_lane": (139, 64, 56),
+           "cycleway": (90, 89, 85), "paved_cycleway": (157, 150, 138), "marking": (221, 218, 204),
+           "yellow_marking": (214, 178, 64), "crossing": (230, 228, 213)}
+# Lane arrow heads, in degrees to the left of the direction of travel.
+TURNS = {"through": 0, "slight_left": 30, "left": 70, "sharp_left": 110,
+         "slight_right": -30, "right": -70, "sharp_right": -110}
 
 
 class Network:
     """What the street build collects from the OSM layers for painting and tiling."""
 
-    def __init__(self, vertices, replacement=None):
-        # Ways through each vertex, to find dead ends.
+    def __init__(self, vertices, scraps, replacement=None):
+        # Widths of the ways through each vertex, to find dead ends.
         self.vertices = vertices
+        # STRtree of the connected runs of asphalt footway under 50 m long.
+        self.scraps = scraps
         # Explicit local surfaces that replace the inferred layout within their footprint.
         self.replacement = replacement
         self.layers = {kind: [] for kind in COLOURS}
@@ -44,14 +52,29 @@ class Network:
         self.bridges = {}
         self.bridge_islands = defaultdict(list)
         self.roads = []
+        # Paths that wait for the rest of the layout, as (line, tags, width, kind, polygon).
+        self.tracks = []
+        self.fronted = []
         self.sidewalks = []
         self.borders = []
         self.constraints = {"islands": [], "crossings": [], "lowered": [], "junctions": []}
+        # Signal-controlled crossings as (centreline, width), for stop lines.
+        self.signals = []
 
 
 def metres(value, default):
     value = (value or "").removesuffix("m").strip()
     return float(value) if value.replace(".", "", 1).isdigit() and float(value) > 0 else default
+
+
+def way_width(tags):
+    """Mapped or default width of a road or path in metres, or 0 for anything else."""
+    road = tags["highway"].removesuffix("_link")
+    if road in ROADS:
+        lanes = metres(tags.get("lanes"), 0)
+        fallback = min(ROADS[road], 4.5) if tags.get("oneway") in ("yes", "-1") else ROADS[road]
+        return metres(tags.get("width"), max(4, lanes * 3.3) if lanes else fallback)
+    return metres(tags.get("width"), PATHS.get(road, 0))
 
 
 def side_tag(tags, key, side, default=None):
@@ -74,34 +97,189 @@ def material(kind, tags):
     return kind
 
 
-def street(tags, xy, normal, left, right, distance, clear, neighbours):
-    """Yield (kind, polygon) surfaces for one road profile from profiles.road_profiles.
-    neighbours are kerb_samples of lines a pavement can extend to."""
+def strip(xy, normal, a, b, part=slice(None)):
+    """Polygon between two offsets from the left of a sampled centreline."""
+    first = (xy + normal * a[:, None])[part]
+    last = (xy + normal * b[:, None])[part]
+    return Polygon(np.vstack((first, last[::-1]))).buffer(0).simplify(.025)
+
+
+def paint(xy, normal, offset, clear, zone, width, mark=0, period=0):
+    """A solid or dashed line at an offset from the centreline, along each paintable stretch.
+    Dashes are spaced to fit the stretch, so none is cut short."""
+    line = xy + normal * offset[:, None]
+    for a, b in stretches(line, clear, zone):
+        run = LineString(line[a:b])
+        if not mark:
+            yield run.buffer(width / 2, cap_style="flat")
+            continue
+        count = round(run.length / period)
+        for middle in (np.arange(count) + .5) * run.length / max(count, 1):
+            yield substring(run, middle - mark / 2, middle + mark / 2).buffer(width / 2, cap_style="flat")
+
+
+def stretches(line, clear, zone):
+    """Runs of samples where paint can go: clear of zone, which covers junctions, crossings, stop lines and
+    islands. A short run between two of those is part of one junction, so it gets no paint."""
+    free = clear & ~contains_xy(zone, line)
+    for a, b in runs(free):
+        if a == 0 or b == len(line) or np.linalg.norm(line[b - 1] - line[a]) > 15:
+            yield a, b
+
+
+def arrow(turns, lane):
+    """Lane arrow in metres, centred in the lane, with u along the direction of travel and v to the left.
+    A through head ends at u = 0."""
+    parts = [LineString([(-5.7, 0), (-2.7, 0)]).buffer(.08, cap_style="flat")]
+    for turn in turns:
+        angle = np.radians(TURNS[turn])
+        heading = np.array([np.cos(angle), np.sin(angle)])
+        # Curve from the shaft to the base of the head, leaving along the heading.
+        base = np.array([-1.2, 0]) if turn == "through" else np.array([-1.4, .5 * np.sign(angle)])
+        bend = base if turn == "through" else np.array([base[0] - .5 / np.tan(abs(angle)), 0])
+        u = np.linspace(0, 1, 9)[:, None]
+        curve = (1 - u)**2 * [-2.7, 0] + 2 * u * (1 - u) * bend + u**2 * base
+        parts.append(LineString(curve).buffer(.08, cap_style="flat"))
+        side = .4 * heading[::-1] * [-1, 1]
+        parts.append(Polygon([base + side, base + (1.2 if turn == "through" else .9) * heading, base - side]))
+    shape = union_all(parts)
+    middle = (shape.bounds[1] + shape.bounds[3]) / 2
+    return shapely_transform(shape, lambda p: (p - [0, middle]) * [1, min(1, lane / 3.3)])
+
+
+def lanes_and_signals(tags, xy, normal, left, right, along, clear, zone, junctions, signals):
+    """Yield bus lanes, lane lines, stop lines and turn arrows between the carriageway edges.
+    left and right are the edges inside any cycle lanes. signals is (STRtree, widths) of signal crossings."""
+    lanes = int(metres(tags.get("lanes"), 0))
+    reverse = tags.get("oneway") == "-1"
+    one_way = reverse or tags.get("oneway") == "yes"
+    # Forward traffic keeps to the left of the way in Britain, so it takes the left lanes.
+    if one_way:
+        forward, backward = (0, lanes) if reverse else (lanes, 0)
+    else:
+        backward = (int(metres(tags.get("lanes:backward"), 0))
+                    or lanes - int(metres(tags.get("lanes:forward"), 0)) or lanes // 2)
+        forward = lanes - backward
+    size = (left + right) / max(lanes, 1)
+    centre = -right + size * backward if lanes and forward and backward else (left - right) / 2
+
+    def directed(key, direction):
+        """A tag for one direction of travel, or the plain tag on a one-way street travelling that way."""
+        value = tags.get(f"{key}:{direction}") or tags.get(f"{key}:{direction}:conditional", "").split("@")[0]
+        if not value and one_way and (direction == "backward") == reverse:
+            value = tags.get(key) or tags.get(f"{key}:conditional", "").split("@")[0]
+        return value.strip()
+
+    # Bus lanes take the outer lanes, or 3 m where the lane count is unknown.
+    bus = {}
+    for side, sign, edge, direction in (("left", 1, left, "forward"), ("right", -1, right, "backward")):
+        value = tags.get(f"busway:{side}") or tags.get("busway:both")
+        if not value and (not one_way or (side == "right") == reverse):
+            value = tags.get("busway")
+        bus[side] = max(int(metres(directed("lanes:bus", direction), 0)), int((value or "").endswith("lane")))
+        if bus[side]:
+            inner = edge - (size * bus[side] if lanes else 3.0)
+            for a, b in stretches(xy, clear, zone):
+                yield "bus_lane", strip(xy, normal, sign * inner, sign * edge, slice(a, b))
+            yield from (("marking", g) for g in paint(xy, normal, sign * inner, clear, zone, .25))
+    if lanes >= 2 and tags.get("lane_markings") != "no":
+        solid = {bus["right"], lanes - bus["left"]}
+        for k in range(1, lanes):
+            if k not in solid:
+                yield from (("marking", g) for g in paint(xy, normal, -right + size * k, clear, zone, .15, 2, 8))
+
+    # Stop lines across the approaching lanes, parallel to a signal crossing and 1.7 m before it.
+    tree, widths = signals
+    centreline = LineString(xy)
+    spans = {"forward": (centre, left), "backward": (-right, centre)}
+    if one_way:
+        spans = {"backward" if reverse else "forward": (-right, left)}
+    for i in tree.query(centreline, predicate="intersects"):
+        crossing = tree.geometries[i]
+        for point in get_parts(centreline.intersection(crossing)):
+            if point.geom_type != "Point":
+                continue
+            s, t = centreline.project(point), crossing.project(point)
+            n = np.array([np.interp(s, along, v) for v in normal.T])
+            n /= np.linalg.norm(n)
+            d = np.subtract(crossing.interpolate(t + 1).coords[0], crossing.interpolate(max(0, t - 1)).coords[0])
+            d /= np.linalg.norm(d)
+            if abs(d @ n) < .7:
+                continue
+            gap = (widths[i] / 2 + 1.7) / abs(d @ n)
+            for direction, (a, b) in spans.items():
+                at = s - gap if direction == "forward" else s + gap
+                c = np.array([np.interp(at, along, v) for v in xy.T])
+                # Traffic leaving the junction has already stopped.
+                if not 0 < at < along[-1] or contains_xy(junctions, *c):
+                    continue
+                lo, hi = np.interp(at, along, a), np.interp(at, along, b)
+                yield "marking", LineString([c + d * lo / (d @ n), c + d * hi / (d @ n)]).buffer(.15, cap_style="flat")
+
+    # Turn arrows in each lane, 2 m before the end of the last paintable stretch.
+    open_runs = list(stretches(xy, clear, zone))
+    for direction, edge, total in (("forward", left, forward), ("backward", right, backward)):
+        value = directed("turn:lanes", direction)
+        if not value or len(value.split("|")) != total or not open_runs:
+            continue
+        first, last = along[open_runs[0][0]], along[open_runs[-1][1] - 1]
+        if direction == "forward":
+            first, tip = along[open_runs[-1][0]], last - 2
+        else:
+            last, tip = along[open_runs[0][1] - 1], first + 2
+        if last - first < 12:
+            continue
+        k = int(np.clip(np.searchsorted(along, tip), 1, len(xy) - 1))
+        c = np.array([np.interp(tip, along, v) for v in xy.T])
+        ahead = (xy[k] - xy[k - 1]) / np.linalg.norm(xy[k] - xy[k - 1])
+        if direction == "backward":
+            ahead = -ahead
+        port = ahead[::-1] * [-1, 1]
+        for i, turns in enumerate(value.split("|")):
+            turns = [turn for turn in turns.split(";") if turn in TURNS]
+            if turns:
+                # Lanes count from the left of the direction of travel.
+                offset = edge[k] - (i + .5) * size[k]
+                yield "marking", shapely_transform(arrow(turns, size[k]), lambda p: c + np.outer(p[:, 0], ahead)
+                                                   + np.outer(p[:, 1] + offset, port))
+
+
+def street(tags, xy, normal, left, right, distance, clear, neighbours, zone, junctions, signals):
+    """Yield (kind, polygon) surfaces on and beside the carriageway of one road profile from
+    profiles.road_profiles. neighbours are kerb_samples of lines a pavement can extend to."""
     road = tags["highway"].removesuffix("_link")
-    lanes = metres(tags.get("lanes"), 0)
-    one_way = tags.get("oneway") in ("yes", "-1")
+    # Distance from the start of the way. Reversed profiles count down.
+    along = np.abs(distance - distance[0])
 
     def ribbon(a, b, part=slice(None)):
-        first = (xy + normal * a[:, None])[part]
-        last = (xy + normal * b[:, None])[part]
-        return Polygon(np.vstack((first, last[::-1]))).buffer(0).simplify(.025)
+        return strip(xy, normal, a, b, part)
 
-    centre = xy + normal * ((left - right) / 2)[:, None]
-    yield material("road", tags), ribbon(-right, left)
+    inner = {}
     for side, sign in (("left", 1), ("right", -1)):
         # Positive offsets follow the left side of the directed OSM way.
         edge = left if sign == 1 else right
+        inner[side] = edge
+        # Double yellow lines along the kerb where waiting is banned. Trunk roads are red routes instead.
+        parking = tags.get(f"parking:{side}", tags.get("parking:both"))
+        restriction = tags.get(f"parking:{side}:restriction", tags.get("parking:both:restriction"))
+        if road != "trunk" and (parking == "no" or restriction in ("no_parking", "no_stopping")):
+            for offset in (.3, .55):
+                yield from (("yellow_marking", g) for g in paint(xy, normal, sign * (edge - offset), clear, zone, .1))
+        # Parallel bays marked on the carriageway get a dashed outline 2 m from the kerb.
+        orientation = tags.get(f"parking:{side}:orientation", tags.get("parking:both:orientation", "parallel"))
+        if parking == "lane" and orientation == "parallel":
+            yield from (("marking", g) for g in paint(xy, normal, sign * (edge - 2), clear, zone, .1, 1, 2))
         cycle = side_tag(tags, "cycleway", side)
         if cycle in ("lane", "track", "opposite_lane", "opposite_track"):
             bike = metres(tags.get(f"cycleway:{side}:width"), 1.8)
             if cycle.endswith("track"):
                 edge = edge + bike
             else:
-                divider = sign * (edge - bike)
-                for a, b in runs(clear):
-                    curve = xy[a:b] + normal[a:b] * divider[a:b, None]
-                    yield "marking", LineString(curve).buffer(.07, cap_style="flat")
-            yield "cycleway", ribbon(sign * (edge - bike), sign * edge)
+                inner[side] = edge - bike
+                yield from (("marking", g) for g in paint(xy, normal, sign * (edge - bike), clear, zone, .14))
+            # A lane stops with its divider at a junction. A track carries on.
+            for a, b in [(0, len(xy))] if cycle.endswith("track") else stretches(xy, clear, zone):
+                yield "cycleway", ribbon(sign * (edge - bike), sign * edge, slice(a, b))
         walk = side_tag(tags, "sidewalk", side)
         if walk in ("yes", "both", side):
             sw = metres(tags.get(f"sidewalk:{side}:width"), 3 if road in ("primary", "secondary", "trunk") else 2.2)
@@ -112,16 +290,7 @@ def street(tags, xy, normal, left, right, distance, clear, neighbours):
             for a, b in runs(np.isfinite(beyond)):
                 yield "pavement", ribbon(sign * edge, sign * beyond, slice(a, b))
 
-    if not one_way and tags.get("lane_markings") == "yes" and lanes >= 2:
-        xy = centre
-        if distance[0] > distance[-1]:
-            distance, xy, clear = distance[::-1], xy[::-1], clear[::-1]
-        for a, b in runs(clear):
-            for start in np.arange(np.floor(distance[a] / 8) * 8, distance[b-1], 8):
-                lo, hi = max(start, distance[a]), min(start + 2, distance[b-1])
-                if hi > lo:
-                    dash = np.column_stack([np.interp([lo, hi], distance, col) for col in xy.T])
-                    yield "marking", LineString(dash).buffer(.075, cap_style="flat")
+    yield from lanes_and_signals(tags, xy, normal, inner["left"], inner["right"], along, clear, zone, junctions, signals)
 
 
 def nearest_line(xy, normal, edge, lines, reach):
@@ -193,20 +362,19 @@ def surfaces(net, geom, tags):
     for line in get_parts(geom):
         road = hw.removesuffix("_link")
         if road in ROADS:
-            lanes = metres(tags.get("lanes"), 0)
-            one_way = tags.get("oneway") in ("yes", "-1")
-            fallback = min(ROADS[road], 4.5) if one_way else ROADS[road]
-            width = metres(tags.get("width"), max(4, lanes * 3.3) if lanes else fallback)
-            net.carriageways.append((line, int(lanes) or max(1, round(width / 3.3))))
+            width = way_width(tags)
+            net.carriageways.append((line, int(metres(tags.get("lanes"), 0)) or max(1, round(width / 3.3))))
             net.roads.append((line, tags, width))
         elif hw in PATHS:
-            width = metres(tags.get("width"), PATHS[hw])
+            width = way_width(tags)
             if tags.get("footway") == "traffic_island":
                 refuge = line.buffer(width / 2, cap_style="flat")
                 constraints["islands"].append(refuge)
                 yield "pavement", refuge
             elif tags.get("footway") == "crossing":
                 constraints["crossings"].append(line.buffer(width / 2))
+                if tags.get("crossing") == "traffic_signals" or tags.get("crossing:signals") == "yes":
+                    net.signals.append((line, width))
                 # Join each end to the kerb even where the crossing has no paint.
                 yield "pavement", line.buffer(width / 2)
                 if tags.get("crossing") in ("unmarked", "informal") or tags.get("crossing:markings") == "no":
@@ -215,14 +383,13 @@ def surfaces(net, geom, tags):
                     for start in np.arange(0, line.length, 1.2):
                         yield "crossing", substring(line, start, start + .6).buffer(width / 2, cap_style="flat")
                 elif tags.get("crossing:markings") == "dashes":
-                    for side in (-1, 1):
-                        edge = line.offset_curve(side * width / 2)
+                    # A crossing that doubles back can offset into several pieces.
+                    for edge in get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)]):
                         for d in np.arange(0, edge.length, 1.2):
                             yield "crossing", substring(edge, d, d + .6).buffer(.075, cap_style="flat")
                 elif tags.get("crossing:markings") == "dots":
                     studs = []
-                    for side in (-1, 1):
-                        edge = line.offset_curve(side * width / 2)
+                    for edge in get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)]):
                         studs.extend(edge.interpolate(d).buffer(.105, cap_style="square")
                                      for d in np.arange(.4, edge.length, .8))
                     yield "crossing", union_all(studs)
@@ -232,10 +399,109 @@ def surfaces(net, geom, tags):
             else:
                 if tags.get("footway") == "sidewalk":
                     net.sidewalks.append(line)
-                # Round only the ends that join another way, so dead ends stay square.
-                joints = [Point(p).buffer(width / 2) for p in line.boundary.geoms if net.vertices[p.coords[0]] > 1]
-                kind = hw if hw in ("cycleway", "steps") else "pavement"
-                yield material(kind, tags), union_all([line.buffer(width / 2, cap_style="flat"), *joints])
+                # Round only the ends that join another way, up to its width, so dead ends stay square.
+                joints = []
+                for p in line.boundary.geoms:
+                    others = sorted(net.vertices[p.coords[0]])[:-1]
+                    if others:
+                        joints.append(Point(p).buffer(min(width, others[-1]) / 2))
+                kind = material(hw if hw in ("cycleway", "steps") else "pavement", tags)
+                # A short run of asphalt would float in the paving around it.
+                if kind == "asphalt_path" and hw != "pedestrian" and net.scraps.query(line, predicate="intersects").size:
+                    kind = "pavement"
+                polygon = union_all([line.buffer(width / 2, cap_style="flat"), *joints])
+                if hw == "cycleway":
+                    net.tracks.append((line, tags, width, kind, polygon))
+                elif (hw == "pedestrian" or tags.get("footway") == "sidewalk") and not tags.get("width"):
+                    net.fronted.append((line, tags, width, kind, polygon))
+                else:
+                    yield kind, polygon
+
+
+def fronted_surfaces(net, buildings):
+    """Yield (geometry, tags, surfaces) for sidewalks and pedestrian streets without a mapped width. They reach
+    out to the buildings beside them. A sidewalk also reaches its road, and a pedestrian street its sidewalks and
+    any parallel way along the same street."""
+    walls = [geom for tags, geom in buildings if tags.get("building") not in (None, "no", "roof")
+             and tags.get("location") != "underground" and not tags.get("layer", "0").startswith("-")]
+    ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+    # Nothing extends past the edge of a park or other mapped cover.
+    pedestrian = [line for line, tags, *_ in net.fronted if tags["highway"] == "pedestrian"]
+    sources = {True: (walls + ground, net.borders),
+               False: (walls + pedestrian + net.sidewalks, net.borders + ground)}
+    trees = {key: STRtree(reached + limits) for key, (reached, limits) in sources.items()}
+    for line, tags, width, kind, polygon in net.fronted:
+        sidewalk = tags.get("footway") == "sidewalk"
+        tree, reached = trees[sidewalk], len(sources[sidewalk][0])
+        xy = np.asarray(segmentize(line, 2).coords)
+        tangent = np.gradient(xy, axis=0)
+        normal = tangent[:, ::-1] * [-1, 1] / np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-9)
+        edges = []
+        for side in (1, -1):
+            # Start clear of the line itself, which can touch the ways it joins.
+            start = xy + side * .3 * normal
+            rays = linestrings(np.stack([start, xy + side * (8 if sidewalk else 12) * normal], axis=1))
+            i, k = tree.query(rays, predicate="intersects")
+            hit = distance(points(start[i]), intersection(rays[i], tree.geometries[k])) + .3
+            order = np.lexsort((hit, i))
+            first, at = np.unique(i[order], return_index=True)
+            nearest, limit = hit[order][at], k[order][at] >= reached
+            if not sidewalk:
+                # Stop at the edge of a sidewalk, not its centreline.
+                nearest -= np.where(k[order][at] >= len(walls) + len(pedestrian), PATHS["footway"] / 2, 0)
+            edge = np.full(len(xy), width / 2)
+            edge[first[~limit]] = np.maximum(nearest[~limit], width / 2)
+            # A doorway or alley should not notch the edge.
+            edges.append(gaussian_filter1d(median_filter(edge, 5, mode="nearest"), 1, mode="nearest"))
+        left, right = xy + normal * edges[0][:, None], xy - normal * edges[1][:, None]
+        # One convex piece per step cannot fold over itself on a sharp corner.
+        steps = convex_hull(multipoints(np.stack([left[:-1], left[1:], right[1:], right[:-1]], axis=1)))
+        yield line, tags, [(kind, union_all([polygon, *steps[area(steps) > 0]]))]
+
+
+def track_surfaces(net, roads):
+    """Yield (geometry, tags, surfaces) for each mapped cycle track. A track that hugs the edge of a road keeps
+    its surface. One that crosses gets paint on the road, and one that joins stops at the road edge."""
+    for line, tags, width, kind, polygon in net.tracks:
+        near = roads.geometries[roads.query(polygon, predicate="intersects")]
+        if tags.get("bridge") == "yes" or not len(near):
+            yield line, tags, [(kind, polygon)]
+            continue
+        carriageway = union_all(roads.geometries[roads.query(line.buffer(10))])
+        track, paint = [polygon.difference(carriageway)], []
+        for part in get_parts(line.intersection(carriageway)):
+            if part.length < 1:
+                continue
+            depth = max(carriageway.boundary.distance(Point(p)) for p in segmentize(part, 1).coords)
+            if depth < width + 1 and part.length > 4 * depth:
+                track.append(part.buffer(width / 2, cap_style="flat"))
+            elif tags.get("cycleway") == "crossing" or max(
+                    carriageway.boundary.distance(Point(part.coords[i])) for i in (0, -1)) < .1:
+                net.constraints["crossings"].append(part.buffer(width / 2))
+                for edge in get_parts([part.offset_curve(side * width / 2) for side in (-1, 1)]):
+                    paint.extend(("crossing", substring(edge, d, d + .4).buffer(.2, cap_style="flat"))
+                                 for d in np.arange(.2, edge.length - .4, .8))
+        yield line, tags, [(kind, union_all(track)), *paint]
+
+
+def clean_medians(roads, crossings):
+    """Tidy the gaps between carriageways, where inferred road edges and mapped islands rarely line up.
+    Return the slivers to turn into road and the medians to pave."""
+    slivers, medians = [], []
+    rings = [np.asarray(ring.coords) for ring in get_rings(get_parts(roads))]
+    edges = STRtree(linestrings(np.concatenate([np.stack([ring[:-1], ring[1:]], axis=1) for ring in rings])))
+    crossings = STRtree(crossings)
+    for gap in get_parts(roads.buffer(6).buffer(-6).difference(roads)):
+        # Most of a median's outline is road. The corner of a junction has pavement behind it.
+        edge = union_all(edges.geometries[edges.query(gap)]).buffer(.05)
+        if gap.boundary.intersection(edge).length < .8 * gap.length:
+            continue
+        clean = gap.buffer(2).buffer(-2.5).buffer(.5)
+        slivers.extend(get_parts(gap.difference(clean)))
+        # Keep the cut through a refuge open.
+        cuts = union_all(crossings.geometries[crossings.query(clean)])
+        medians.extend(get_parts(clean.difference(cuts.difference(gap))))
+    return ([g for g in pieces if g.area > .05] for pieces in (slivers, medians))
 
 
 def street_guide(grid, carriageways):
@@ -290,22 +556,29 @@ def add_surfaces(net, geom, props, polygons, out=sys.stdout):
     replacement = net.replacement
     for kind, polygon in polygons:
         # Keep mapped paint. It is clipped to the final carriageway later.
-        if replacement is not None and kind not in ("crossing", "marking") and polygon.intersects(replacement):
+        if replacement is not None and kind not in ("crossing", "marking", "yellow_marking") and polygon.intersects(replacement):
             polygon = polygon.difference(replacement).buffer(0)
         if polygon.is_empty:
             continue
         net.layers[kind].append(polygon)
-        if kind != "marking" and (props.get("highway") or props.get("area:highway") or props.get("place") == "square"):
+        if kind not in ("marking", "yellow_marking") and (props.get("highway") or props.get("area:highway") or props.get("place") == "square"):
             attrs = {"osm_id": props.get("osm_way_id") or props["osm_id"],
                      "name": props.get("name"), "kind": kind}
             print('{"type":"Feature","properties":' + json.dumps(attrs) +
                   ',"geometry":' + to_geojson(polygon) + '}', file=out)
 
 
-def build_network(ways, areas, kerbs, out=sys.stdout):
-    """Build street surfaces from (tags, geometry) pairs of the ways, areas and kerbs layers."""
+def build_network(ways, areas, kerbs, buildings, out=sys.stdout):
+    """Build street surfaces from (tags, geometry) pairs of the ways, areas, kerbs and buildings layers."""
     ways = list(ways)
-    net = Network(Counter(p for _, geom in ways for line in get_parts(geom) for p in line.coords))
+    vertices = defaultdict(list)
+    for tags, geom in ways:
+        for line in get_parts(geom):
+            for p in line.coords:
+                vertices[p].append(way_width(tags))
+    asphalt = [geom.buffer(.1, cap_style="flat") for tags, geom in ways if tags["highway"] in ("footway", "path")
+               and tags.get("surface") == "asphalt" and tags.get("footway") != "crossing"]
+    net = Network(vertices, STRtree([run for run in get_parts(union_all(asphalt)) if run.area < 50 * .2]))
 
     areas_kept, patches = [], []
     for tags, geom in areas:
@@ -315,6 +588,8 @@ def build_network(ways, areas, kerbs, out=sys.stdout):
     for source in (areas_kept, ways):
         for tags, geom in source:
             add_surfaces(net, geom, tags, list(surfaces(net, geom, tags)), out)
+    for line, tags, polygons in fronted_surfaces(net, buildings):
+        add_surfaces(net, line, tags, polygons, out)
 
     kerb_lines = []
     for tags, geom in kerbs:
@@ -329,12 +604,17 @@ def build_network(ways, areas, kerbs, out=sys.stdout):
     ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
     neighbours = kerb_samples(net.sidewalks + net.borders + ground)
     joins = defaultdict(list)
-    for line, tags, *profile in road_profiles(net.roads, kerb_samples(kerb_lines), joins, net.constraints):
-        add_surfaces(net, line, tags, list(street(tags, *profile, neighbours)), out)
+    signals = (STRtree([line for line, _ in net.signals]), [width for _, width in net.signals])
+    # Settle the carriageway first. Tracks, medians and paint then fit to it.
+    profiles = []
+    for line, tags, xy, normal, left, right, *rest in road_profiles(net.roads, kerb_samples(kerb_lines), joins, net.constraints):
+        profiles.append((line, tags, strip(xy, normal, -right, left), (xy, normal, left, right, *rest)))
+    ribbons = [ribbon for _, tags, ribbon, _ in profiles if not tags.get("bridge") and tags.get("layer", "0") == "0"]
 
     # Join the actual arm edges, without a round end cap on every approach.
     for (node, degree), edges in joins.items():
         patch = MultiPoint(edges).convex_hull
+        ribbons.append(patch)
         if net.replacement is not None and patch.intersects(net.replacement):
             patch = patch.difference(net.replacement)
         if patch.area:
@@ -342,6 +622,32 @@ def build_network(ways, areas, kerbs, out=sys.stdout):
         if degree > 2:
             radius = max(np.linalg.norm(edge - node) for edge in edges)
             net.constraints["junctions"].append(Point(node).buffer(radius + 1))
+
+    ribbons = [ribbon for ribbon in ribbons if ribbon.area]
+    for line, tags, polygons in track_surfaces(net, STRtree(ribbons)):
+        add_surfaces(net, line, tags, polygons, out)
+    islands = union_all(net.constraints["islands"], grid_size=.01)
+    slivers, medians = clean_medians(union_all(ribbons, grid_size=.01).difference(islands),
+                                     net.constraints["crossings"])
+    net.layers["road"].extend(g if net.replacement is None else g.difference(net.replacement) for g in slivers)
+    # A track can run along or across a median. Drop what it leaves under half a metre wide.
+    tracks = STRtree(net.layers["cycleway"] + net.layers["paved_cycleway"])
+    net.constraints["islands"].extend(
+        median.difference(union_all(tracks.geometries[tracks.query(median)])).buffer(-.25).buffer(.25)
+        for median in medians)
+
+    junctions = union_all(net.constraints["junctions"])
+    zone = union_all([junctions, *(g.buffer(1) for g in net.constraints["crossings"]),
+                      *(g.buffer(.3) for g in net.constraints["islands"]),
+                      *(line.buffer(width / 2 + 2) for line, width in net.signals)])
+    if net.replacement is not None:
+        zone = zone.difference(net.replacement)
+    prepare([junctions, zone])
+    for line, tags, ribbon, profile in profiles:
+        # Roads on another level can pass over a junction.
+        ground_level = not tags.get("bridge") and tags.get("layer", "0") == "0"
+        marks = street(tags, *profile, neighbours, zone if ground_level else Polygon(), junctions, signals)
+        add_surfaces(net, line, tags, [(material("road", tags), ribbon), *marks], out)
 
     if net.replacement is not None:
         replacement = net.replacement
@@ -370,7 +676,7 @@ def paint_map(net, shade):
     classes = rasterize(paint,
                         out_shape=size, transform=transform, dtype="uint8")
     light = shade.read(1, out_shape=size, resampling=Resampling.bilinear)
-    palette = np.array([(134, 109, 85), *COLOURS.values()], dtype="float32")
+    palette = np.array([COLOURS["plaza"], *COLOURS.values()], dtype="float32")
     with rasterio.open("out/map.png", "w", driver="PNG", count=3, width=size[1], height=size[0],
                        dtype="uint8", transform=transform, crs=shade.crs) as dst:
         for band in range(3):
@@ -381,7 +687,7 @@ def paint_map(net, shade):
 
 
 def main():
-    net = build_network(features("ways"), features("areas"), features("kerbs"))
+    net = build_network(features("ways"), features("areas"), features("kerbs"), features("buildings"))
     with open("data/build/river.geojson") as file:
         for feature in json.load(file)["features"]:
             net.layers["river"].extend(p for p in get_parts(shape(feature["geometry"])) if p.area > 0)
