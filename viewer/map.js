@@ -280,7 +280,6 @@ function showMap(width, height, bounds, kinds, decks, origin) {
     busy: () => pending > 0 || queue.length > 0,
     button: driveButton, hud: document.querySelector('#driveHud')
   });
-  const race = setupRace({ scene, driving, button: document.querySelector('#timeTrial'), panel: document.querySelector('#race') });
-  const minimap = setupMinimap({ camera, controls, driving, race });
+  const minimap = setupMinimap({ camera, controls, driving });
   setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving });
 }

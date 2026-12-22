@@ -33,7 +33,7 @@ with Path("out/map.html").open("w") as page:
                    three / "examples/js/loaders/RGBELoader.js", three / "examples/js/shaders/SAOShader.js",
                    three / "examples/js/postprocessing/Pass.js", viewer / "occlusion.js",
                    viewer / "materials.js", viewer / "roofs.js", viewer / "layers.js", viewer / "controls.js",
-                   viewer / "drive.js", viewer / "race.js", viewer / "minimap.js", viewer / "map.js"):
+                   viewer / "drive.js", viewer / "minimap.js", viewer / "map.js"):
         print(script.read_text(), file=page)
     print("const scans =", json.dumps(scans), ";", file=page)
     print('</script><script src="tiles/index.js"></script>', file=page)

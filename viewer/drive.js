@@ -84,10 +84,10 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   }
   // Choose the surface closest to the previous height, so crossing beneath a
   // viaduct doesn't teleport the car to its deck.
-  function height(x, z, y, limit = .85, roadsOnly = false, sources = nearby) {
+  function height(x, z, y, limit = .85, roadsOnly = false) {
     let best;
     const key = Math.floor(x / 4) * 65536 + Math.floor(z / 4);
-    for (const cells of sources) {
+    for (const cells of nearby) {
       const tris = cells.get(key);
       if (!tris) continue;
       for (const t of tris) {
@@ -105,32 +105,6 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     return best;
   }
   const road = (x, z, y, limit) => height(x, z, y, limit, true);
-  // Index the loaded surfaces within a distance of a point, beyond the car's surroundings.
-  function loaded(x, z, reach) {
-    return [...groundMeshes(), ...bridgeTops].filter(mesh => {
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      const { min, max } = mesh.geometry.boundingBox;
-      return x + reach >= min.x && x - reach <= max.x && z + reach >= min.z && z - reach <= max.z;
-    }).map(indexRoads);
-  }
-  // Height anywhere on a loaded tile, for race markers.
-  const far = (x, z, y, limit) => height(x, z, y, limit, false, loaded(x, z, 0));
-  // Walk from a point on the road to its edge: the kerb, where the surface
-  // steps up, or a wall. An infinite distance means no edge within reach, such
-  // as across a side street or a dropped kerb. Gives nothing until the tiles
-  // have loaded.
-  function edge(x, z, y, dx, dz, reach) {
-    const sources = loaded(x, z, reach);
-    if (!sources.length) return;
-    let h = height(x, z, y, 1, false, sources);
-    if (h === undefined) return { distance: NaN, y };
-    for (let d = .5; d <= reach; d += .5) {
-      const next = height(x + dx * d, z + dz * d, h, .6, false, sources);
-      if (next === undefined || next - h > .07) return { distance: d - .25, y: h };
-      h = next;
-    }
-    return { distance: Infinity, y: h };
-  }
 
   // Look for a straight run of road near the selected point. Prefer a heading
   // close to the current view when both directions are open.
@@ -277,19 +251,6 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   glow.position.y = .05;
   car.add(glow);
 
-  // A see-through copy of the car for the time trial ghost.
-  function ghost() {
-    const copy = car.clone();
-    const material = new THREE.MeshBasicMaterial({ color: 0x8fe9ff, transparent: true, opacity: .35, depthWrite: false });
-    copy.remove(copy.children.find(child => child.material?.map));
-    copy.traverse(mesh => {
-      if (!mesh.isMesh) return;
-      mesh.material = material;
-      mesh.castShadow = false;
-    });
-    return copy;
-  }
-
   // Tyre smoke from the rear wheels while the car slides.
   const smoke = new THREE.Group();
   const puff = glowTexture('#ffffffff', '#ffffff00');
@@ -431,7 +392,7 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   let previous = [], nextRumble = 0;
   function buttons(pad) {
     pad.buttons.forEach((button, i) => {
-      if (button.pressed && !previous[i]) command({ 1: 'respawn', 3: 'restart', 8: 'mute', 9: 'exit' }[i]);
+      if (button.pressed && !previous[i]) command({ 3: 'restart', 8: 'mute', 9: 'exit' }[i]);
     });
     previous = pad.buttons.map(button => button.pressed);
   }
@@ -444,18 +405,18 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   }
   function command(name) {
     if (name === 'exit') stop();
-    else if (name === 'restart') hooks?.restart ? hooks.restart() : reset();
-    else if (name === 'respawn') hooks?.respawn?.();
+    else if (name === 'restart') reset();
     else if (name === 'mute') {
       muted = !muted;
       startSound();
+      follow(0, gamepad());
     }
   }
 
   const pos = car.position;
   const velocity = new THREE.Vector2(), turned = new THREE.Vector2(), zero = new THREE.Vector2();
   const eye = new THREE.Vector3(), aim = new THREE.Vector3();
-  let active = false, frozen = false, hooks = null;
+  let active = false;
   let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, teleporting, puffTime = 0;
   function follow(dt, pad) {
     const x = Math.sin(yaw), z = Math.cos(yaw);
@@ -482,18 +443,15 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
       shake *= Math.exp(-10 * dt);
     }
     camera.lookAt(aim.set(pos.x + Math.sin(angle) * 3, pos.y + .95, pos.z + Math.cos(angle) * 3));
-    const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ restart' + (hooks ? ' · ○ last checkpoint' : '') +
-      ' · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
-      : 'WASD / arrows · Space brake · Shift handbrake · R restart' + (hooks ? ' · Backspace last checkpoint' : '') +
-      ' · M ' + (muted ? 'unmute' : 'mute') + ' · Esc exit';
+    const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ restart · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
+      : 'WASD / arrows · Space brake · Shift handbrake · R restart · M ' + (muted ? 'unmute' : 'mute') + ' · Esc exit';
     hud.textContent = Math.round(speed * 2.237) + ' mph' + (forward < -.3 ? ' · Reverse' : '') +
       (blocked ? ' · Blocked' : '') + ' · ' + help;
     redraw();
   }
-  // Put the car at a pose, at rest. With no pose, return to the starting point.
-  function reset(pose = start) {
-    pos.copy(pose.position);
-    yaw = view = pose.angle;
+  function reset() {
+    pos.copy(start.position);
+    yaw = view = start.angle;
     velocity.set(0, 0);
     yawRate = steer = drift = forward = shake = look = lift = 0;
     blocked = false;
@@ -522,21 +480,13 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     const pad = gamepad();
     if (pad) buttons(pad);
     if (!active) return;
-    if (!hooks && !pad && !alive && !velocity.lengthSq() && !keys.size && centre.x !== Infinity &&
+    if (!pad && !alive && !velocity.lengthSq() && !keys.size && centre.x !== Infinity &&
         camera.position.distanceToSquared(eye) < .00001) {
       steer = 0;
       frame = requestAnimationFrame(tick);
       return;
     }
     const { throttle, brake, turn, handbrake } = read(pad);
-    if (frozen) {
-      updateSound(0, 0, throttle > .1, false, 0);
-      updateSmoke(dt);
-      follow(dt, pad);
-      hooks?.tick(dt, { position: pos, yaw });
-      frame = requestAnimationFrame(tick);
-      return;
-    }
     // Split the velocity into the car's own axes. Tyres resist sideways motion.
     // The handbrake locks the rear and starts a drift, which holds under power
     // until the driver straightens up. Hard cornering alone keeps grip.
@@ -618,14 +568,10 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     } else if (sliding > .1) rumble(0, .3 * sliding, 80);
     updateSound(forward, side, throttle > .05 && !braking, handbrake, bump);
     follow(dt, pad);
-    hooks?.tick(dt, { position: pos, yaw });
     frame = requestAnimationFrame(tick);
   }
   function stop() {
     if (!active) return;
-    hooks?.stop();
-    hooks = null;
-    frozen = false;
     cancelAnimationFrame(frame);
     stopSound();
     keys.clear();
@@ -640,17 +586,10 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     hud.hidden = true;
     redraw();
   }
-  // Start from a given pose, or find a straight run of road near the view.
-  function begin(pose) {
-    if (pose) {
-      prepare(pose.position);
-      const y = height(pose.position.x, pose.position.z, controls.target.y, Infinity);
-      if (y !== undefined) pose.position.y = y;
-      start = y === undefined ? undefined : pose;
-    } else start = findStart();
+  function begin() {
+    start = findStart();
     hud.hidden = false;
     if (!start) {
-      hooks = null;
       hud.textContent = 'No road nearby. Focus on a loaded road and try again.';
       setTimeout(() => { if (!active) hud.hidden = true; }, 4000);
       return;
@@ -665,15 +604,13 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     previous = gamepad()?.buttons.map(b => b.pressed) ?? [];
     startSound();
     reset();
-    hooks?.begin();
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
   button.onclick = () => active ? stop() : begin();
   // Move the view to a point, wait for its detailed tiles, then start on the
-  // nearest road or at the given pose. Keep the current height so a viaduct
-  // click prefers the same level.
-  function teleport(x, z, pose) {
+  // nearest road. Keep the current height so a viaduct click prefers the same level.
+  function teleport(x, z) {
     const y = active ? pos.y : controls.target.y;
     stop();
     controls.target.set(x, y, z);
@@ -688,10 +625,10 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
     (function wait() {
       if (++frames < 3 || busy()) return requestAnimationFrame(wait);
       teleporting = false;
-      begin(pose);
+      begin();
     })();
   }
-  const commands = { Escape: 'exit', KeyR: 'restart', Backspace: 'respawn', KeyM: 'mute' };
+  const commands = { Escape: 'exit', KeyR: 'restart', KeyM: 'mute' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
     'Space', 'ShiftLeft', 'ShiftRight']);
   addEventListener('keydown', e => {
@@ -705,12 +642,5 @@ function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes,
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
-  return {
-    get active() { return active; },
-    get heading() { return active ? yaw : undefined; },
-    get hooks() { return hooks; },
-    set hooks(value) { hooks = value; },
-    set frozen(value) { frozen = value; },
-    ground: height, far, edge, place: reset, ghost, gamepad, rumble, stop, teleport, updateGround
-  };
+  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, teleport, updateGround };
 }

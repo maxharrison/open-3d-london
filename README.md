@@ -55,15 +55,8 @@ A game controller also works, including a PS5 DualSense connected to a Mac by US
 | Brake and reverse | L2 |
 | Handbrake | Cross or Square |
 | Restart | Triangle |
-| Back to the last checkpoint | Circle |
 | Mute or unmute | Create |
-| Start the time trial, or exit driving | Options |
-
-### Time trial
-
-Choose **Time trial** to race a 1.9 km loop. It runs east along Holborn Viaduct, Newgate Street and Cheapside, down New Change, past St Paul's and down Ludgate Hill, then north on Farringdon Street under the viaduct and up Snow Hill to the start. Red and white kerbs run along both road edges, wider on corners, with a white track limit line inside them that closes across side streets. They draw in as the streets ahead load. Floating arrows every 30 m show the way ahead, and the minimap traces the loop and marks the next gate.
-
-After the countdown, drive over the start line to start the clock. Pass the nine checkpoints in order and cross the line again. Each checkpoint shows how far ahead or behind your best lap you are. A new lap starts four seconds after you finish. A see-through ghost replays your best lap, and the browser keeps that lap for next time. Press **R** or **Restart lap** to start again, or **Backspace** to return to the last checkpoint with the clock still running.
+| Exit driving | Options |
 
 ### Minimap
 
@@ -88,7 +81,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | `scripts/` | Shell commands for downloading data, building the map and packaging the viewer |
 | [`overrides/`](overrides/README.md) | Local geographic corrections and review instructions for people and agents. Only reviewed entries affect the map. |
 | `generator/` | Python code for the boundary, terrain, streets, bridges, ground cover, objects and tiles |
-| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, the time trial in `race.js`, the minimap in `minimap.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
+| `viewer/` | Page in `index.html`, rendering in `map.js`, navigation in `controls.js`, driving in `drive.js`, the minimap in `minimap.js`, shaders in `materials.js` and optional layers in `layers.js`. `build.py` bundles them for offline use. |
 | `data/` | Downloads in `raw/`, cached textures in `materials/`, intermediate files in `build/` and unused experiments in `archive/` |
 | `out/` | Generated maps and GIS files |
 
