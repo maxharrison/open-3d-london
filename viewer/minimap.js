@@ -33,7 +33,7 @@ export function setupMinimap({ camera, controls, driving }) {
     context.lineTo(size / 2 - dx * r * .3, size / 2 - dz * r * .3);
     context.lineTo(size / 2 - dx * r * .7 - dz * r * .6, size / 2 - dz * r * .7 + dx * r * .6);
     context.closePath();
-    context.fillStyle = driving.active ? '#0758bb' : '#a7d8b6';
+    context.fillStyle = driving.active ? '#ff4d12' : '#a7d8b6';
     context.strokeStyle = '#fff';
     context.lineWidth = 1.5 * devicePixelRatio;
     context.fill();

@@ -35,7 +35,7 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 | Centre the view without changing the angle or zoom | Double-click |
 | Look straight down or return to the starting view | **Top view** or **Reset** |
 
-Use **Go to location** to compare **Holborn Viaduct** with **Farringdon Street below**. Try **Bank** for junctions or **Finsbury Circus** for the **Trees** and **Buildings** layers. Both layers start off and load on first use.
+Use **Go to location** to compare **Holborn Viaduct** with **Farringdon Street below**. Try **Bank** for junctions or **Finsbury Circus** for the **Trees** and **Buildings** layers. Both layers start on.
 
 The 3D terrain uses 2 m smoothing. Bridge decks keep their estimated heights.
 
@@ -43,7 +43,22 @@ The 3D terrain uses 2 m smoothing. Bridge decks keep their estimated heights.
 
 Choose **Drive** to start on a nearby road. The car can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
 
-Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. Kerbs slow the car. Walls, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
+Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. A glancing hit on a wall turns the car along it. A head-on hit, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
+
+While driving, the view reaches 1.6 km. If frames slow down, the map turns off ambient occlusion and then lowers the resolution until driving is smooth again.
+
+A game controller also works, including a PS5 DualSense connected to a Mac by USB or Bluetooth. Press any button after the page loads so the browser can see it.
+
+| Action | Controller |
+| --- | --- |
+| Steer | Left stick |
+| Look around | Right stick |
+| Accelerate | R2 |
+| Brake and reverse | L2 |
+| Handbrake | Cross or Square |
+| Restart | Triangle |
+| Mute or unmute | Create |
+| Exit driving | Options |
 
 ### Minimap
 

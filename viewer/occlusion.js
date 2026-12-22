@@ -28,10 +28,6 @@ export function setupOcclusion(renderer, scene, camera, redraw) {
   uniforms.tDepth.value = colour.depthTexture;
   uniforms.cameraProjectionMatrix.value = camera.projectionMatrix;
   uniforms.cameraInverseProjectionMatrix.value = camera.projectionMatrixInverse;
-  uniforms.cameraFar.value = camera.far;
-  // Three's SAO shader expresses its falloff and bias relative to the far plane.
-  uniforms.scale.value = camera.far / 8;
-  uniforms.minResolution.value = .04 / camera.far;
   uniforms.bias.value = .35;
   uniforms.intensity.value = .23;
 
@@ -84,6 +80,11 @@ export function setupOcclusion(renderer, scene, camera, redraw) {
     shade.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
     uniforms.size.value.set(shade.width, shade.height);
     uniforms.cameraNear.value = camera.near;
+    // Three's SAO shader expresses its falloff and bias relative to the far
+    // plane, which is closer while driving.
+    uniforms.cameraFar.value = camera.far;
+    uniforms.scale.value = camera.far / 8;
+    uniforms.minResolution.value = .04 / camera.far;
     uniforms.kernelRadius.value = shade.height * .055;
     renderer.setRenderTarget(colour);
     scene.fog = null;

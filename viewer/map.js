@@ -12,7 +12,8 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
   document.title = area.name + ' · 3D terrain';
   document.querySelector('h1').textContent = area.name;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let ratio = Math.min(devicePixelRatio, 2), slow = 0, previous;
+  renderer.setPixelRatio(ratio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .46;
@@ -178,6 +179,18 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
   }
   function update(now) {
     frame = 0;
+    // While driving, turn off ambient occlusion and then lower the resolution
+    // in steps until frames keep up with 48 fps.
+    if (driving.active && previous) {
+      slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 30) {
+        const occlusion = document.querySelector('#occlusion');
+        if (occlusion.checked) occlusion.checked = false;
+        else if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
+        slow = 0;
+      }
+    }
+    previous = driving.active ? now : undefined;
     const target = controls.target;
     const focus = tiles.find(t => t.mesh && t.box.containsPoint(target));
     driveButton.disabled = !driving.active && !tiles.some(t => t.mesh && t.box.distanceToPoint(target) < 60);
@@ -194,6 +207,9 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     }
     // Preserve depth precision between the asphalt and deck as we zoom out.
     camera.near = Math.max(.1, controls.getDistance() * .01);
+    // While driving, draw only the nearest 1.6 km. Distant tiles then fall
+    // outside the frustum, so they neither load nor draw.
+    camera.far = driving.active ? 1600 : 18000;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -211,8 +227,8 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     if (!tiles.some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
     const distance = controls.getDistance();
     // Move the haze back with the camera so the whole map stays legible from above.
-    scene.fog.near = Math.max(0, distance - 400);
-    scene.fog.far = distance + 2800;
+    scene.fog.near = driving.active ? 350 : Math.max(0, distance - 400);
+    scene.fog.far = driving.active ? 1500 : distance + 2800;
     sun.castShadow = distance < 3200;
     const extent = Math.max(85, distance * .8);
     Object.assign(sun.shadow.camera, {
@@ -257,6 +273,7 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
       };
       document.head.append(script);
     };
+    if (input.checked) input.onchange();
   }
   toggleLayer('trees', treeLayer);
   toggleLayer('buildings', buildingLayer);
