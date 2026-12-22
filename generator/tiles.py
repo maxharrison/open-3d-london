@@ -3,6 +3,7 @@
 import base64
 import gzip
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,7 @@ from objects import write_objects
 SIZE = 192
 SMOOTHING = 2
 OUT = Path("out/tiles")
+HEIGHTS = Path("data/build/smoothed.npy")
 
 
 def triangulate(area, bounds, step):
@@ -169,6 +171,26 @@ def finish_junctions(layers):
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
 
 
+def build_tile(bounds, remaining, nearby, kinds):
+    """Write both detail levels of one tile. This runs in a worker process."""
+    heights = np.load(HEIGHTS, mmap_mode="r")
+    layers = {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
+    drops = finish_junctions(layers)
+    # Keep the same paint order as the static map. Higher layers claim
+    # their triangles first, then the remaining area becomes bare soil.
+    areas = dict.fromkeys(["ground", *kinds])
+    for kind in reversed(kinds):
+        layer = layers[kind]
+        if layer.is_empty:
+            areas[kind] = layer
+            continue
+        areas[kind] = s.buffer(s.intersection(remaining, layer, grid_size=.01), 0)
+        remaining = s.buffer(s.difference(remaining, layer, grid_size=.01), 0)
+    areas["ground"] = remaining
+    for step in (8, 1):
+        write_tile(f"{bounds[0]}_{bounds[1]}_{step}", areas, bounds, heights, step, drops)
+
+
 def build_tiles(layers, bridges, bridge_islands, constraints):
     OUT.mkdir(exist_ok=True)
     # Another area can have left tiles that this one does not overwrite.
@@ -207,32 +229,22 @@ def build_tiles(layers, bridges, bridge_islands, constraints):
         polygons = s.get_type_id(local) == 3
         local[polygons] = s.buffer(local[polygons], 0)
         trees[kind] = s.STRtree(local)
-    tiles = []
-    for y in range(0, src.height, SIZE):
-        for x in range(0, src.width, SIZE):
-            bounds = (x, y, min(x + SIZE, src.width), min(y + SIZE, src.height))
-            box = s.box(*bounds)
-            remaining = s.buffer(s.intersection(land, box), 0)
-            if remaining.area == 0:
-                continue
-            layers_here = {}
-            for kind, tree in trees.items():
-                layers_here[kind] = s.union_all(tree.geometries[tree.query(box.buffer(14))], grid_size=.01)
-            drops = finish_junctions(layers_here)
-            # Keep the same paint order as the static map. Higher layers claim
-            # their triangles first, then the remaining area becomes bare soil.
-            areas = dict.fromkeys(["ground", *layers])
-            for kind in reversed(layers):
-                layer = layers_here[kind]
-                if layer.is_empty:
-                    areas[kind] = layer
+    # Worker processes share one copy of the heights through this file.
+    np.save(HEIGHTS, smoothed)
+    tiles, jobs = [], []
+    with ProcessPoolExecutor() as pool:
+        for y in range(0, src.height, SIZE):
+            for x in range(0, src.width, SIZE):
+                bounds = (x, y, min(x + SIZE, src.width), min(y + SIZE, src.height))
+                box = s.box(*bounds)
+                remaining = s.buffer(s.intersection(land, box), 0)
+                if remaining.area == 0:
                     continue
-                areas[kind] = s.buffer(s.intersection(remaining, layer, grid_size=.01), 0)
-                remaining = s.buffer(s.difference(remaining, layer, grid_size=.01), 0)
-            areas["ground"] = remaining
-            for step in (8, 1):
-                write_tile(f"{x}_{y}_{step}", areas, bounds, smoothed, step, drops)
-            tiles.append(bounds)
+                nearby = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in trees.items()}
+                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers)))
+                tiles.append(bounds)
+        for job in jobs:
+            job.result()
     (OUT / "index.js").write_text(
         f"showMap({src.width},{src.height},{json.dumps(tiles)},{json.dumps(['ground', *layers, 'kerb'])},"
         f"{json.dumps(decks)},{json.dumps(origin)},{Path('data/build/area.json').read_text()})\n")

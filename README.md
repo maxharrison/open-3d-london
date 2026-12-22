@@ -101,7 +101,7 @@ Set `AREA` for both scripts to choose the map. `city`, the default, is the City 
 
 The LiDAR service returns at most 50 MB per request, so the download fetches 3 km squares, retries timeouts and merges them. A central download also covers the City, so `./scripts/build.sh` can rebuild the City from it. Both areas share `data/build/` and `out/`, so each build replaces the other.
 
-Central London is about 9.3 by 6.5 km. Its build takes about 11 minutes, writes about 850 MB of tiles and draws about 48,000 buildings. The viewer then needs about 2 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
+Central London is about 9.3 by 6.5 km. Its build takes about 7 minutes on 10 cores, writes about 1.3 GB of tiles and draws about 77,000 buildings. The viewer then needs about 3 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
 
 ## What the map estimates
 
