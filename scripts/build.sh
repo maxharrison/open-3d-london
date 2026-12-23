@@ -2,6 +2,9 @@
 set -euo pipefail
 
 mkdir -p out data/build/osm
+./scripts/grid.sh
+# Fail instead of falling back to a rougher conversion.
+export PROJ_USER_WRITABLE_DIRECTORY="$PWD/data/raw/proj" PROJ_ONLY_BEST_DEFAULT=YES
 bounds=$(uv run --locked generator/src/boundary.py)
 read -r osm_bounds _ <<< "$bounds"
 

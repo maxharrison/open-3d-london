@@ -2,6 +2,7 @@
 set -euo pipefail
 
 mkdir -p data/raw
+./scripts/grid.sh
 curl -fL --remove-on-error -o data/raw/london.osm.pbf \
   https://download.geofabrik.de/europe/united-kingdom/england/greater-london-latest.osm.pbf
 bounds=$(uv run --locked generator/src/boundary.py)

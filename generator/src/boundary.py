@@ -11,8 +11,9 @@ import sys
 from pathlib import Path
 
 import shapely as s
-from rasterio.warp import transform_bounds
 from shapely.geometry import shape
+
+import grid  # Sets up the conversion.
 
 # Names and rectangles in British National Grid.
 AREAS = {
@@ -50,5 +51,9 @@ city = shape(json.loads(geojson)["features"][0]["geometry"])
 
 # Allow a margin for complete ways and round the terrain request to whole metres.
 x0, y0, x1, y1 = city.bounds
-box = transform_bounds(27700, 4326, x0 - 500, y0 - 500, x1 + 500, y1 + 500)
-print(",".join(map(str, box)), math.floor(x0) - 10, math.floor(y0) - 10, math.ceil(x1) + 10, math.ceil(y1) + 10)
+corners = "".join(f"{x} {y}\n" for x in (x0 - 500, x1 + 500) for y in (y0 - 500, y1 + 500))
+corners = subprocess.check_output(["gdaltransform", "-s_srs", "EPSG:27700", "-t_srs", "EPSG:4326"],
+                                  input=corners, text=True)
+lon, lat = zip(*(map(float, row.split()[:2]) for row in corners.splitlines()))
+print(min(lon), min(lat), max(lon), max(lat), sep=",", end=" ")
+print(math.floor(x0) - 10, math.floor(y0) - 10, math.ceil(x1) + 10, math.ceil(y1) + 10)

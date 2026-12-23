@@ -4,15 +4,12 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Give steps treads. They are drawn as a slope.
+- [ ] Set road edges from kerbs found in the LiDAR, where no kerb line is mapped. The test in **Done** says it works. Ignore a find where a newer kerb point on that side is over 1 m away.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
-- [ ] Keep buildings whose outline crosses itself, such as OSM `8307061`, which the clip drops.
-- [ ] Paint signal-controlled crossings that lack `crossing:markings`, about 195 of them. Nearly all the tagged ones have `dots`.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 - [ ] Clear the walls that still cross the road in 41 of 649 drivable building passages (from Engine). They stop the car. Named ones, by easting and northing, include Golden Lane `25247771` at 532333,181954; Beech Street `25247811` at 532135,181860; Magdalen Street `27611465` at 533146,180054; Bishopsgate Churchyard `39658108` at 533091,181500; Bulleid Way `205144805` at 528799,178739; Station Approach Road `318359967` at 530990,179633; Rainsford Street `351534309` at 527115,181444; Mews Yard `374835686` at 530131,181241; Hatton Place `570440724` at 531393,181911; Portman Mews South `665756831` at 528165,181167; Cheyne Mews `723363794` at 527397,177683; Moreton Street `755255296` at 529547,178425; Bermondsey Street `775659504` at 533172,179957; Beech Street `1068013034` at 532140,181855; Albion Way `1167138780` at 532075,181583; Bermondsey Street `1379393495` at 533145,180055; The Royal Porch `1425628054` at 530257,179372. The other OSM ways are `86440010`, `102730452`, `139726514`, `193460046`, `193460071`, `252613092`, `252613324`, `318835982`, `516984455`, `675395931`, `809951107`, `828179019`, `845712783`, `853331527`, `1019034131`, `1188811284`, `1276244743`, `1376788633`, `1376788634`, `1425628052`, `1425628055`, `1457510283`, `1536188846`, `1593838752`.
 - [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
 - [ ] Add box junctions, give-way lines and advanced stop lines.
-- [ ] Test whether the 1 m LiDAR ground can place kerbs. Requested by Modeller. A slope picture of five City junctions shows clear kerb lines and islands, including at Minories, which has no mapped kerbs. A first automatic test did not confirm it: only 54% of 610 mapped kerb lines have a clear drop nearby, and 28% of those drops are within 1 m of the mapped kerb. The mapped kerbs, the LiDAR or the test could be off. The survey ended in December 2020, so it misses newer schemes such as Bank.
 
 ## 3. Levels
 
@@ -45,6 +42,43 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Studs at signal-controlled crossings
+
+A signal-controlled crossing without `crossing:markings` now gets two rows of studs. On the central map 195 crossings lack the tag, and 96% of the tagged ones have studs. In the City, 7 tiles changed visibly and `check.py` counts did not. Compared two crossings before and after in a browser.
+
+### 2026-12-23: Buildings that cross themselves
+
+No change made. GDAL drops a building with a crossed outline only when it also touches the edge of the map. On the central map that is one building, OSM `8307061`, on the northern edge. The GDAL option that repairs shapes runs after the clip, so it does not help. The build prints a `TopologyException` when this happens.
+
+### 2026-12-23: Test of kerbs in the LiDAR
+
+Yes, the 1 m LiDAR can place kerbs better than the generator's guess, but not as well as a careful trace. Nothing is built into the generator yet. A test program looks for a rise of at least 4 cm along each road side, close to the edge the generator draws. Its settings were chosen on the west of the central map, then used unchanged on the east.
+
+- It finds a kerb on 68% of the road sides that have a mapped kerb line (89,074 samples a metre apart). Where it finds one, 85% are within 1 m of the mapped kerb, 58% within 0.5 m and 7% over 1.5 m away. The generator, with those kerb lines withheld and its kerb points in, has 68%, 44% and 17% at the same places.
+- When the two differ by over 1 m, the LiDAR is nearer the mapped kerb 78% of the time.
+- Searching only the carriageway, where there is no kerb to find, it reports one on 11% of samples. On the pavement behind a kerb it reports one on 38%, so the search has to stay near the expected edge.
+- At Aldersgate it finds 58%, with 80% within 1 m, against 43% for the generator. Part of the mapped kerb there does not match the survey, which looks like a layout built since.
+- It places kerbs 0.32 m too far out, and the figures above correct for that.
+- The survey ended in December 2020. A mapped kerb line or an override wins over it, and a newer kerb point can veto it. A change that nobody has mapped would still be drawn as it was.
+
+### 2026-12-23: OSM lined up with the LiDAR
+
+The build now converts OSM with the Ordnance Survey's OSTN15 grid. Before, GDAL lacked the grid and used a rougher formula, so every OSM feature sat 1.8 m too far east and 0.2 m too far north of the LiDAR. A missing or damaged grid now stops the build.
+
+- Checked with the drop at 604 mapped kerb lines in the City. They line up best with the LiDAR when moved 2.0 m west and 0.25 m south before the fix, and 0.25 m west and south after it. The test moves in steps of 0.25 m. The average drop at the mapped kerbs goes from 2.3 to 5.1 cm.
+- Building heights tagged in OSM agree slightly better with the LiDAR: the median difference goes from 2.4 to 2.2 m on 948 City buildings. 87 of 3,521 drawn heights change by more than 1 m.
+- `check.py` on the City reports 8 isolated pieces, 1 strip and 12 cut dashes. Before it was 10, 4 and 11. Central has not been rebuilt.
+- The kerb point settings, such as the 100 m fade, compare OSM with OSM, so a shift of all of it does not affect them.
+- Override geometry drawn on the old map needs the same shift. Modeller is moving it.
+
+### 2026-12-23: Treads on steps
+
+Steps at ground level have level treads with vertical risers. A flight climbs evenly between the ground at its two ends, and gets side walls where it stands above or below the ground beside it. The tile format is unchanged. The risers and side walls are part of the `kerb` surface.
+
+- Looked at five City flights before and after in a browser. `check.py` counts on the City are unchanged.
+- Risers are often too low. On the central map, 1,509 flights are at ground level, and half of them rise less than 0.3 m in the terrain. Where the steps are counted, the terrain gives a typical riser of 3 cm.
+- Steps on bridges and other levels are still missing, which section 3 covers. Treads run square across the way at a bend, so they overlap slightly there. Central has not been rebuilt.
 
 ### 2026-12-23: Kerb points
 
