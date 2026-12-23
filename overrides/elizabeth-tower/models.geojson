@@ -1,0 +1,226 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-elizabeth-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530270,
+          179641
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/elizabeth-tower.glb",
+        "sha256": "545fefa2e1f9f71aa7510b59dfdea572ff41ee609c6238777c8595a1e893b524",
+        "landmark": true,
+        "replaces": {
+          "way/123557148": 52,
+          "way/363275237": 6,
+          "way/363275240": 7,
+          "way/363277087": 7,
+          "way/363277088": 5,
+          "way/363277093": 7,
+          "way/363277103": 7,
+          "way/363277105": 7,
+          "way/363277106": 5,
+          "way/363277111": 5,
+          "way/363277116": 5,
+          "way/363605916": 6,
+          "way/363605917": 6,
+          "way/363605918": 6,
+          "way/363605919": 6,
+          "way/363701224": 7,
+          "way/363744574": 6,
+          "way/363867524": 6,
+          "way/363867527": 6,
+          "way/363867528": 6,
+          "way/363885227": 6,
+          "way/363885230": 6,
+          "way/363885232": 6,
+          "way/364197410": 5,
+          "way/1126495302": 6,
+          "way/1134629397": 4,
+          "way/1134629398": 4,
+          "way/1134629399": 4,
+          "way/1134629400": 4,
+          "way/1134629401": 4,
+          "way/1134629402": 5,
+          "way/1139769312": 6,
+          "way/1139769313": 6,
+          "way/1139769314": 6,
+          "way/1139769315": 6,
+          "way/1139769318": 1,
+          "way/1139769319": 2,
+          "way/1139769320": 4,
+          "way/1139769321": 4,
+          "way/1139769322": 4,
+          "way/1139769323": 4,
+          "way/1139769324": 5,
+          "way/1139769325": 5,
+          "way/1139769326": 5,
+          "way/1139769327": 4,
+          "way/1139769328": 4,
+          "way/1139769329": 4,
+          "way/1139769330": 2,
+          "way/1139769331": 2,
+          "way/1139769332": 2,
+          "way/1139769333": 2,
+          "way/1139769334": 5,
+          "way/1141764477": 5,
+          "way/1141764478": 5,
+          "way/1141764479": 4,
+          "way/1141764480": 5,
+          "way/1141764481": 5,
+          "way/1141764482": 4,
+          "way/1141764483": 5,
+          "way/1141764484": 4,
+          "way/1141764485": 5,
+          "way/1141764486": 4,
+          "way/1141764487": 4,
+          "way/1141764488": 5,
+          "way/1141764489": 4,
+          "way/1141764490": 5,
+          "way/1141764491": 4,
+          "way/1141764492": 4,
+          "way/1141764493": 2,
+          "way/1141764494": 2,
+          "way/1141764495": 3,
+          "way/1453248389": 1,
+          "way/1453248390": 1,
+          "way/1453248391": 1,
+          "way/1453248392": 1,
+          "way/1453248393": 1,
+          "way/1453248394": 1,
+          "way/1453248395": 1,
+          "way/1453248396": 1,
+          "way/1453248397": 1,
+          "way/1453248398": 1,
+          "way/1453248399": 1,
+          "way/1453248400": 1
+        },
+        "source": "OSM way/123557148 v52 and its 82 parts for the plan, Palace junction, stage heights and 96 m tip. Wikimedia Commons photos for proportions, tracery, ironwork and restored colours.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_2014-09-21_205MP.jpg",
+            "author": "Colin",
+            "date": "2014-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_-_2025-03-09.jpg",
+            "author": "Eden, Janine and Jim",
+            "date": "2025-03-09",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newly_restored_Elizabeth_Tower_2022-12-27.jpg",
+            "author": "Nate Loper",
+            "date": "2022-12-27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_seen_from_Bridge_Street,_2026.jpg",
+            "author": "ThatsTheBoss",
+            "date": "2026-07-25",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_from_the_London_Eye.jpg",
+            "author": "PhilDaBirdMan",
+            "date": "2023-07-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_from_the_London_Eye_2.jpg",
+            "author": "PhilDaBirdMan",
+            "date": "2023-07-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_at_the_north_end_of_the_Palace_of_Westminster.jpg",
+            "author": "Fatih Renkligil",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_-_London,_England_2023-10-27_(01).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_-_London,_England_2023-10-27_(02).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_clock,_July_2024.jpg",
+            "author": "PEPSI697",
+            "date": "2024-07-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg",
+            "author": "Colin",
+            "date": "2014-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_2026-11-07.jpg",
+            "author": "The wub",
+            "date": "2026-11-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_Elizabeth_Tower_London_2023_01.jpg",
+            "author": "Julian Herzog (Website)",
+            "date": "2023-11-17",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:06_2023_Exterior_of_Elizabeth_Tower_IMG_7513.jpg",
+            "author": "Alexander-93",
+            "date": "2023-06-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_Dec_2025.jpg",
+            "author": "Sebalston",
+            "date": "2025-12-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_2014-09-21_151MP.jpg",
+            "author": "Colin",
+            "date": "2014-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_in_2025.12.jpg",
+            "author": "CAPTAIN RAJU",
+            "date": "2025-01-18",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clock_Tower_-_Palace_of_Westminster,_London_-_September_2006-2.jpg",
+            "author": "Diliff",
+            "date": "2006-09-17",
+            "licence": "CC BY 3.0"
+          }
+        ],
+        "reason": "The generated parts miss the recessed Gothic bays, four opal dials, open bell chamber and lantern, and the changing pitch of the iron roofs. The dial centres are at 56 m. Course heights and ornament depths are estimated from the photos.",
+        "reviewed": false
+      }
+    }
+  ]
+}
