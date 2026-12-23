@@ -1,0 +1,619 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-the-shard",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532900,
+          180130
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/the-shard.glb",
+        "sha256": "d2df45c310da7095f2c03221d7b48cfaae4294cebb139374d0317fd07eb0fc19",
+        "landmark": true,
+        "replaces": {
+          "way/31110737": 45,
+          "way/665171689": 3,
+          "way/665171690": 4,
+          "way/666124825": 2,
+          "way/666124826": 3,
+          "way/666124827": 4,
+          "way/666124828": 3,
+          "way/666124829": 4,
+          "way/666124830": 3,
+          "way/666124831": 4,
+          "way/666124832": 3,
+          "way/666126950": 5
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                532892.82,
+                180164.95
+              ],
+              [
+                532892.13,
+                180165.7
+              ],
+              [
+                532891.55,
+                180165.17
+              ],
+              [
+                532892.25,
+                180164.42
+              ],
+              [
+                532892.82,
+                180164.95
+              ]
+            ],
+            "base": 0,
+            "height": 2
+          },
+          {
+            "line": [
+              [
+                532893.14,
+                180164.53
+              ],
+              [
+                532892.27,
+                180165.47
+              ],
+              [
+                532891.77,
+                180165.0
+              ],
+              [
+                532892.64,
+                180164.07
+              ],
+              [
+                532893.14,
+                180164.53
+              ]
+            ],
+            "base": 2,
+            "height": 6
+          },
+          {
+            "line": [
+              [
+                532893.85,
+                180163.76
+              ],
+              [
+                532892.66,
+                180165.04
+              ],
+              [
+                532892.16,
+                180164.58
+              ],
+              [
+                532893.36,
+                180163.29
+              ],
+              [
+                532893.85,
+                180163.76
+              ]
+            ],
+            "base": 6,
+            "height": 13.5
+          },
+          {
+            "line": [
+              [
+                532888.43,
+                180160.89
+              ],
+              [
+                532887.74,
+                180161.64
+              ],
+              [
+                532887.17,
+                180161.11
+              ],
+              [
+                532887.86,
+                180160.36
+              ],
+              [
+                532888.43,
+                180160.89
+              ]
+            ],
+            "base": 0,
+            "height": 2
+          },
+          {
+            "line": [
+              [
+                532888.75,
+                180160.47
+              ],
+              [
+                532887.89,
+                180161.41
+              ],
+              [
+                532887.39,
+                180160.95
+              ],
+              [
+                532888.25,
+                180160.01
+              ],
+              [
+                532888.75,
+                180160.47
+              ]
+            ],
+            "base": 2,
+            "height": 6
+          },
+          {
+            "line": [
+              [
+                532889.47,
+                180159.7
+              ],
+              [
+                532888.28,
+                180160.99
+              ],
+              [
+                532887.78,
+                180160.53
+              ],
+              [
+                532888.97,
+                180159.24
+              ],
+              [
+                532889.47,
+                180159.7
+              ]
+            ],
+            "base": 6,
+            "height": 13.5
+          },
+          {
+            "line": [
+              [
+                532883.91,
+                180156.98
+              ],
+              [
+                532883.35,
+                180157.59
+              ],
+              [
+                532882.78,
+                180157.06
+              ],
+              [
+                532883.34,
+                180156.45
+              ],
+              [
+                532883.91,
+                180156.98
+              ]
+            ],
+            "base": 0,
+            "height": 2
+          },
+          {
+            "line": [
+              [
+                532883.9,
+                180156.92
+              ],
+              [
+                532883.37,
+                180157.5
+              ],
+              [
+                532882.87,
+                180157.03
+              ],
+              [
+                532883.4,
+                180156.46
+              ],
+              [
+                532883.9,
+                180156.92
+              ]
+            ],
+            "base": 2,
+            "height": 6
+          },
+          {
+            "line": [
+              [
+                532883.99,
+                180156.82
+              ],
+              [
+                532883.42,
+                180157.44
+              ],
+              [
+                532882.92,
+                180156.98
+              ],
+              [
+                532883.49,
+                180156.36
+              ],
+              [
+                532883.99,
+                180156.82
+              ]
+            ],
+            "base": 6,
+            "height": 13.5
+          },
+          {
+            "line": [
+              [
+                532879.53,
+                180152.92
+              ],
+              [
+                532878.96,
+                180153.53
+              ],
+              [
+                532878.39,
+                180153.0
+              ],
+              [
+                532878.95,
+                180152.39
+              ],
+              [
+                532879.53,
+                180152.92
+              ]
+            ],
+            "base": 0,
+            "height": 2
+          },
+          {
+            "line": [
+              [
+                532879.51,
+                180152.87
+              ],
+              [
+                532878.98,
+                180153.44
+              ],
+              [
+                532878.48,
+                180152.98
+              ],
+              [
+                532879.01,
+                180152.41
+              ],
+              [
+                532879.51,
+                180152.87
+              ]
+            ],
+            "base": 2,
+            "height": 6
+          },
+          {
+            "line": [
+              [
+                532879.6,
+                180152.76
+              ],
+              [
+                532879.03,
+                180153.38
+              ],
+              [
+                532878.53,
+                180152.92
+              ],
+              [
+                532879.11,
+                180152.3
+              ],
+              [
+                532879.6,
+                180152.76
+              ]
+            ],
+            "base": 6,
+            "height": 13.5
+          },
+          {
+            "line": [
+              [
+                532875.14,
+                180148.87
+              ],
+              [
+                532874.57,
+                180149.48
+              ],
+              [
+                532874.0,
+                180148.95
+              ],
+              [
+                532874.57,
+                180148.34
+              ],
+              [
+                532875.14,
+                180148.87
+              ]
+            ],
+            "base": 0,
+            "height": 2
+          },
+          {
+            "line": [
+              [
+                532875.12,
+                180148.81
+              ],
+              [
+                532874.59,
+                180149.38
+              ],
+              [
+                532874.09,
+                180148.92
+              ],
+              [
+                532874.62,
+                180148.35
+              ],
+              [
+                532875.12,
+                180148.81
+              ]
+            ],
+            "base": 2,
+            "height": 6
+          },
+          {
+            "line": [
+              [
+                532875.22,
+                180148.71
+              ],
+              [
+                532874.64,
+                180149.33
+              ],
+              [
+                532874.15,
+                180148.87
+              ],
+              [
+                532874.72,
+                180148.25
+              ],
+              [
+                532875.22,
+                180148.71
+              ]
+            ],
+            "base": 6,
+            "height": 13.5
+          },
+          {
+            "line": [
+              [
+                532873.93,
+                180134.31
+              ],
+              [
+                532871.53,
+                180135.31
+              ],
+              [
+                532866.53,
+                180123.31
+              ],
+              [
+                532868.93,
+                180122.31
+              ],
+              [
+                532873.93,
+                180134.31
+              ]
+            ],
+            "base": 4.74,
+            "height": 6
+          },
+          {
+            "line": [
+              [
+                532871.54,
+                180113.17
+              ],
+              [
+                532870.34,
+                180111.27
+              ],
+              [
+                532878.8,
+                180105.94
+              ],
+              [
+                532880.0,
+                180107.85
+              ],
+              [
+                532871.54,
+                180113.17
+              ]
+            ],
+            "base": 4.74,
+            "height": 6
+          },
+          {
+            "line": [
+              [
+                532890.31,
+                180101.35
+              ],
+              [
+                532889.06,
+                180099.36
+              ],
+              [
+                532899.21,
+                180092.96
+              ],
+              [
+                532900.47,
+                180094.94
+              ],
+              [
+                532890.31,
+                180101.35
+              ]
+            ],
+            "base": 4.74,
+            "height": 6
+          }
+        ],
+        "source": "OSM way/31110737 v45 and its eleven parts for the footprint, roof heights and blade directions. The listed Commons photos give the taper, glazing, open steelwork and entrances.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shard_from_Tooley_Street,_Southwark_1.jpg",
+            "author": "Acabashi",
+            "date": "2020-01-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shard_from_Tooley_Street,_Southwark_2.jpg",
+            "author": "Acabashi",
+            "date": "2020-01-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shard_tip_2017-06-16.jpg",
+            "author": "Colin",
+            "date": "2017-09-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Top_of_the_Shard.jpg",
+            "author": "Colin",
+            "date": "2014-05-31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shard_London_Bridge,_corner_detail,_10_August_2012.jpg",
+            "author": "The Car Spy",
+            "date": "2012-08-10",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shard_from_London_Bridge_River_Thames_City_of_London_Southwark_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shard_from_Tower_Hill_City_of_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_The_Shard,_London_SE1_-_geograph.org.uk_-_3513958.jpg",
+            "author": "Christine Matthews",
+            "date": "2013-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shard_from_One_New_Change_02.jpg",
+            "author": "Acabashi",
+            "date": "2018-04-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_the_Shard,_London_-_2024-01-30.jpg",
+            "author": "Frank Kovalchek",
+            "date": "2024-01-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2026-10-29-The_Shard-065896.jpg",
+            "author": "Superbass",
+            "date": "2026-10-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shard_(view_upwards_from_the_upper_viewing_deck).jpg",
+            "author": "Somhairle Kelly",
+            "date": "2013-01-27",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shard_London_Bridge,_UK_-_20130630-06.JPG",
+            "author": "Smuconlaw",
+            "date": "2013-06-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_The_Shard_from_outside_London_Bridge_station_-_geograph.org.uk_-_6034423.jpg",
+            "author": "Robert Lamb",
+            "date": "2019-01-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PXL_20231219_145058568_The_Shard_London_02.jpg",
+            "author": "Sourabh.biswas003",
+            "date": "2023-12-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_view_of_The_Shard_at_day_2012-09-10.jpg",
+            "author": "Berit from Redhill/Surrey, UK",
+            "date": "2012-09-10",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_the_Shard_from_the_King%27s_College_London_Guy%27s_Campus_-_geograph.org.uk_-_6034470.jpg",
+            "author": "Robert Lamb",
+            "date": "2019-01-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The generated parts have upright walls and flat tops. Eight inclined glass faces, recessed winter gardens and an open steel spire give the tower its split silhouette. Intermediate widths and entrance dimensions are estimates.",
+        "reviewed": false
+      }
+    }
+  ]
+}
