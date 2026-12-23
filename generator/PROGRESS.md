@@ -11,7 +11,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 3. Levels
 
-Plan this with the user before writing code.
+Plan this with the user before writing code. The draft is [LEVELS.md](LEVELS.md).
 
 - [ ] Replace the bridge code with one system for road bridges, footbridges, highwalks, viaducts and underpasses. Now 78 of 181 road bridge ways and 715 of 811 path bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge, the Westway, the Millennium Bridge and the Golden Jubilee Bridges.
 
