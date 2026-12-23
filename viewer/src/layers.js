@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildingScans, daylight, masonry, release, windows } from './materials.js';
+import { glassShader, skyShader } from './glass.js';
+import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
 import { roofDetails, roofMaterial, roofShader } from './roofs.js';
 
 // Add a vertex wherever a ring edge crosses a roof crease.
@@ -288,7 +289,7 @@ function facadeMaterial() {
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, buildingScans, windows);
+    Object.assign(shader.uniforms, buildingScans, windows, sky);
     const varyings = `
       varying vec3 facade, eye;
       varying vec4 bands, pane, detail, surface;
@@ -325,6 +326,8 @@ function facadeMaterial() {
       uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
 
       uniform float lit, lamp;
+      ${skyShader}
+      ${glassShader}
 
       float paneHash(vec2 id) {
         vec3 q = fract(id.xyx * vec3(.1031, .1030, .0973));
@@ -432,26 +435,40 @@ function facadeMaterial() {
             float glazing = mix(1.0, clear.x * clear.y, close);
             vec2 id = floor(cell) * detail.zw + floor(grid) + vec2(surface.y, ground ? -12.0 : 0.0);
             float rand = paneHash(id), blind = paneHash(id + 23.0);
-            vec3 tint = glass * mix(vec3(1), vec3(.62,.72,.8) + rand * vec3(.72,.55,.44), fade);
             float shade = smoothstep(.0, .16, min(inset.x, (.5 - back.y) * span.y));
             float blindEdge = (fract(grid.y) - rand * .8) * span.y / detail.w;
             float blinds = smoothstep(.82, .86, blind) * smoothstep(-aa.y, aa.y, blindEdge);
             float slats = 1.0 + .21 * sin(blindEdge * 120.0) * (1.0 - smoothstep(.015, .03, pixel.y));
-            tint = mix(tint, vec3(.38,.35,.29) * slats, blinds * .74 * fade);
             // Far away, spread the light of the lamps over every pane.
             float glow = mix(lit * (curtain ? .25 : .5), step(1.0 - lit * (curtain ? .6 : 1.0), rand) * (.35 + .65 * paneHash(id + 7.0)), fade);
-            float paneMask = coverage * glazing;
-            totalEmissiveRadiance += vec3(.23,.135,.06) * lamp * glow * paneMask;
-            #ifdef USE_ENVMAP
-              tint *= curtain ? 1.85 : 1.4;
-            #else
-              tint += vec3(.07,.11,.15) * smoothstep(-.45, .35, -slope.y);
-            #endif
-            vec3 window = mix(frame.rgb, tint, glazing) * mix(1.0, .48 + .52 * shade, close);
+            float paneMask = coverage * glazing * mix(1.0, reveal.x * reveal.y, close);
+
+            // Each pane sits at a slightly different angle, so reflections break from one to the next.
+            vec3 sight = normalize(eye);
+            vec3 ray = vec3(-sight.xy, max(sight.z, .02));
+            ray.xy += (vec2(rand, paneHash(id + 41.0)) - .5) * (curtain ? .035 : .06) * fade;
+            ray = normalize(ray);
+            vec3 outward = inverseTransformDirection(vNormal, viewMatrix);
+            vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
+              outward, vec2(facade.z, y), surface.y, footprint);
+            float shine = curtain ? .26 : .09;
+            shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
+            // Offices share a room behind three bays. Other windows have one each.
+            float bays = curtain ? 3.0 : 1.0, metres = pixel.z / pixel.x;
+            vec2 house = vec2(floor(facade.x / bays), floor(cell.y));
+            float use = paneHash(house + surface.y);
+            vec3 inside = vec3(.035);
+            if (fade > 0.0) inside = mix(inside, room(vec2(mod(facade.x, bays) * metres, fract(cell.y) * pitch), slope,
+              vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.62, use)), fade);
+            vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
+            inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
+            mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);
+            totalEmissiveRadiance += paneMask * (mix(inside, mirrored, shine) + vec3(.23,.135,.06) * lamp * glow);
+            vec3 window = mix(frame.rgb, vec3(.38,.35,.29) * slats * .7 * blinds * fade, glazing) * mix(1.0, .48 + .52 * shade, close);
             vec3 jamb = diffuseColor.rgb * (back.y < -.5 ? 1.18 : .32);
             diffuseColor.rgb = mix(diffuseColor.rgb, mix(jamb, window, mix(1.0, reveal.x * reveal.y, close)), coverage);
             roughnessFactor = mix(roughnessFactor, .09 + .065 * rand * fade, paneMask);
-            metalnessFactor = .38 * paneMask;
+            metalnessFactor = 0.0;
             finish.yz *= 1.0 - coverage;
           }
         }
