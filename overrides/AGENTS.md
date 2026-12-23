@@ -9,7 +9,7 @@ Open and finished work is in [PROGRESS.md](PROGRESS.md).
 - Fix a street or building with an override first. Model it by hand only when tags and shapes cannot describe it.
 - If the same problem appears in many places, add it to the [Generator](../generator/README.md) list.
 - Leave your own proposals at `reviewed: false`. Only the user approves them.
-- Hand-made models have no format yet. Agree one with the user before making the first.
+- Hand-made models follow [MODELS.md](MODELS.md).
 
 ## Check a change
 

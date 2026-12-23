@@ -24,7 +24,44 @@
         "replaces": {
           "way/166437375": 7
         },
-        "barriers": [],
+        "barriers": [
+          {
+            "line": [
+              [
+                532916.23,
+                181112.64
+              ],
+              [
+                532919.06,
+                181112.89
+              ]
+            ],
+            "base": 0,
+            "height": 2.6
+          },
+          {
+            "line": [
+              [
+                532915.57,
+                181104.5
+              ],
+              [
+                532917.45,
+                181104.56
+              ],
+              [
+                532917.35,
+                181103.12
+              ],
+              [
+                532918.26,
+                181103.04
+              ]
+            ],
+            "base": 0,
+            "height": 2.6
+          }
+        ],
         "source": "OSM outline, EA LiDAR Composite First Return DSM 1m (2022), and the photos listed",
         "photos": [
           {
@@ -61,7 +98,44 @@
         "replaces": {
           "way/159289637": 14
         },
-        "barriers": [],
+        "barriers": [
+          {
+            "line": [
+              [
+                532813.6,
+                181050.29
+              ],
+              [
+                532811,
+                181051.36
+              ]
+            ],
+            "base": 0,
+            "height": 2.9
+          },
+          {
+            "line": [
+              [
+                532815.32,
+                181063.22
+              ],
+              [
+                532814.97,
+                181062.2
+              ],
+              [
+                532816.88,
+                181060.87
+              ],
+              [
+                532817.47,
+                181062.49
+              ]
+            ],
+            "base": 0,
+            "height": 2.9
+          }
+        ],
         "source": "OSM outline, EA LiDAR Composite First Return DSM 1m (2022), and the photos listed",
         "photos": [
           {
@@ -104,7 +178,40 @@
         "replaces": {
           "way/274709743": 5
         },
-        "barriers": [],
+        "barriers": [
+          {
+            "line": [
+              [
+                533007.52,
+                181134.39
+              ],
+              [
+                533010.32,
+                181134.33
+              ]
+            ],
+            "base": 0,
+            "height": 3.3
+          },
+          {
+            "line": [
+              [
+                532991.1,
+                181138.95
+              ],
+              [
+                532989.7,
+                181138.85
+              ],
+              [
+                532989.35,
+                181143.15
+              ]
+            ],
+            "base": 0,
+            "height": 3.3
+          }
+        ],
         "source": "OSM outline, EA LiDAR Composite First Return DSM 1m (2022), and the photos listed",
         "photos": [
           {

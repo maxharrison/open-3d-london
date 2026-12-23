@@ -1,7 +1,5 @@
 # 3D model format
 
-**Draft for the user to approve. Generator and Engine have checked it. Nothing here is built yet.**
-
 A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of two things:
 
 - A full model replaces one or more generated buildings, such as the City of London Club.
@@ -53,6 +51,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `replaces` | OSM IDs and versions of the buildings to hide. List an outline and all its parts. It hides buildings only, never a bridge deck. |
 | `on` | OSM IDs and versions of the buildings an add-on sits on. Use `replaces` or `on`, never both. |
 | `ground` | Optional. The OSM ID that sets the ground level, from `replaces` or `on`. Without it, the largest outline does. |
+| `landmark` | Optional. `true` allows the landmark limits below. Set it only on a full model the user has agreed to as a landmark. |
 | `barriers` | Solid lines outside the building's outline, such as a front wall. `base` and `height` are the bottom and top in metres above the model's ground. `base` is 0 if left out. See [collisions](#collisions). |
 | `source`, `reason`, `reviewed` | As in every override |
 | `photos` | Every photo used as a reference, with its page, author, date and licence |
@@ -77,7 +76,7 @@ No textures means no photo is copied into the map. Photos are used only to see s
 | --- | --- | --- |
 | Add-on | 5,000 | 100 KB |
 | Full model | 15,000 | 300 KB |
-| Landmark, agreed with the user first | 40,000 | 800 KB |
+| Full model with `landmark` | 40,000 | 800 KB |
 
 Aim for about 5,000 triangles in an ordinary full model. The table gives the most allowed.
 
