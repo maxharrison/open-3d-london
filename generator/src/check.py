@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 
+from decks import DEPTH
+
 TILES = Path("out/tiles")
 ROADS = ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway")
 PAINT = ("marking", "yellow_marking", "crossing")
@@ -27,21 +29,22 @@ def merge_triangles(triangles):
 
 
 def read(name, kinds):
-    """Ground polygons of one full-detail tile by kind, in metres from its corner."""
+    """Triangles of one full-detail tile by kind, in metres from its corner, for the ground and for the decks."""
     raw = gzip.decompress(base64.b64decode(re.search(r'"(.+)"', (TILES / f"{name}_1.js").read_text())[1]))
-    count, *sizes = np.frombuffer(raw, "<u4", len(kinds) + 1)
-    start = 4 * (len(kinds) + 1)
-    vertices = np.frombuffer(raw, "<i2", count * 3, start).reshape(-1, 3)[:, :2] / 100
+    count, *sizes = np.frombuffer(raw, "<u4", 2 * len(kinds) + 1)
+    start = 4 * (2 * len(kinds) + 1)
+    vertices = np.frombuffer(raw, "<i2", count * 3, start).reshape(-1, 3) / 100
     faces = np.frombuffer(raw, "<u2" if count < 65536 else "<u4", offset=start + count * 6)
-    groups = np.split(faces, np.cumsum(sizes)[:-1])
-    return {kind: merge_triangles(s.polygons(vertices[group].reshape(-1, 3, 2)))
-            for kind, group in zip(kinds, groups) if kind != "kerb" and len(group)}
+    groups = [vertices[group].reshape(-1, 3, 3) for group in np.split(faces, np.cumsum(sizes)[:-1])]
+    return [{kind: group for kind, group in zip(kinds, half) if len(group)}
+            for half in (groups[:len(kinds)], groups[len(kinds):])]
 
 
 def problems(tile, kinds):
     """Yield (problem, area, x, y) for one tile."""
     x, y, right, bottom = tile
-    layers = read(f"{x}_{y}", kinds)
+    ground, decks = read(f"{x}_{y}", kinds)
+    layers = {kind: merge_triangles(s.polygons(group[..., :2])) for kind, group in ground.items() if kind != "kerb"}
 
     def merge(names):
         return s.union_all([layers[k] for k in names if k in layers], grid_size=.01)
@@ -59,10 +62,62 @@ def problems(tile, kinds):
             and p.boundary.intersection(road.buffer(.02)).length > .8 * p.length],
         "cut lane dash": [p for p in s.get_parts(layers.get("marking", s.Polygon())) if p.area < .08],
     }
+    if decks:
+        found |= deck_problems(ground, decks)
     for problem, shapes in found.items():
         for p in shapes:
             if p.area > .01 and p.within(edge):
                 yield problem, p.area, x + p.centroid.x, y + p.centroid.y
+
+
+def heights(triangles, points):
+    """Height of the triangles at each point, or NaN outside them."""
+    a, b, c = triangles[:, 0], triangles[:, 1], triangles[:, 2]
+    found = np.full(len(points), np.nan)
+    i, k = s.STRtree(s.polygons(triangles[..., :2])).query(s.points(points), predicate="dwithin", distance=.005)
+    u, v, d = b[k] - a[k], c[k] - a[k], points[i] - a[k, :2]
+    area = u[:, 0] * v[:, 1] - v[:, 0] * u[:, 1]
+    p, q = (d[:, 0] * v[:, 1] - v[:, 0] * d[:, 1]) / area, (u[:, 0] * d[:, 1] - d[:, 0] * u[:, 1]) / area
+    found[i] = a[k, 2] + p * u[:, 2] + q * v[:, 2]
+    return found
+
+
+def deck_problems(ground, decks):
+    def triangles(level, kinds=None):
+        chosen = [group for kind, group in level.items()
+                  if (kind in kinds if kinds else kind not in ("structure", "kerb"))]
+        return np.concatenate(chosen or [np.empty((0, 3, 3))])
+
+    road, deck, soil = triangles(decks, ROADS + PAINT), triangles(decks), triangles(ground)
+    flat, middle = s.polygons(road[..., :2]), road.mean(axis=1)
+    normal = np.cross(road[:, 1] - road[:, 0], road[:, 2] - road[:, 0])
+    slope = np.linalg.norm(normal[:, :2], axis=1) / np.maximum(abs(normal[:, 2]), 1e-9)
+    above = middle[:, 2] - heights(soil, middle[:, :2])
+    room = middle[:, 2] - DEPTH - heights(triangles(ground, ROADS + PAINT), middle[:, :2])
+
+    def where(mask):
+        return [p for p in s.get_parts(s.union_all(flat[mask], grid_size=.01)) if p.area > 1]
+
+    # Where no wall stands along its edge, a deck has to meet another surface at the same height.
+    walls = s.union_all(s.linestrings(decks["structure"][:, :2, :2])).buffer(.5)
+    steps = []
+    outline = s.union_all(s.polygons(deck[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)
+    for line in s.get_parts(outline.boundary.difference(walls)):
+        if line.length < 1:
+            continue
+        at = np.arange(.5, line.length, 1)
+        p, q = (s.get_coordinates(line.interpolate(at + d)) for d in (-.1, .1))
+        out = (q - p)[:, ::-1] * [-1, 1] / 2
+        inside, others = (np.stack([heights(level, (p + q) / 2 + side * out) for side in (1, -1)])
+                          for level in (deck, soil))
+        gap = np.fmin(np.nanmax(inside, axis=0) - np.nanmin(inside, axis=0),
+                      np.nanmin(abs(np.nanmax(inside, axis=0) - others), axis=0))
+        meets = np.isfinite(inside).all(axis=0) | np.isfinite(gap)
+        steps.extend(s.buffer(s.points((p + q)[(gap > .05) | ~meets] / 2), .5))
+    return {"deck road steeper than 12%": where(slope > .12),
+            "ground showing through a deck": where((above < .3) & (above > -3)),
+            "deck less than 4 m above a road": where((room < 4) & (room > -.5)),
+            "step at the end of a deck": steps}
 
 
 def check(tile, kinds):

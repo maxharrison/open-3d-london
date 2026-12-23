@@ -138,6 +138,8 @@ def observe(net, dsm, dtm, buildings):
         ramp = ~net.raised & ~net.rail & (near < 2 * APPROACH) & ~hidden & np.isfinite(deck)
         height = np.where(ramp, deck, height)
         trust = np.where(ramp, .3, trust)
+        # Under a flyover or a building nothing shows the ramp, so the bridge decides until it is well away.
+        trust = np.where(~net.raised & ~net.rail & (near < APPROACH) & hidden, .05 + .95 * (near / APPROACH)**2, trust)
     return np.nan_to_num(height), trust, ground
 
 

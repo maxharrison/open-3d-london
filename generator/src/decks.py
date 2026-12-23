@@ -71,16 +71,25 @@ def number(net, z, up, layer):
     """Number the decks. Each sample gets the number of its deck, or -1 on the ground."""
     label = np.full(len(up), -1)
     size = net.node.max() + 1
-    for value in np.unique(layer[up]):
-        on = up & (layer == value)
-        label[on] = groups(net, on)[0][on] + size * int(value)
-    found, label[up] = np.unique(label[up], return_inverse=True)
     i = np.flatnonzero(up)
-    near = cKDTree(net.xy[i]).query_pairs(2 * net.half[i].max() + 1.5, output_type="ndarray")
+    near = cKDTree(net.xy[i]).query_pairs(2 * net.half[i].max() + 5, output_type="ndarray")
     a, b = i[near[:, 0]], i[near[:, 1]]
+    away, drop = np.linalg.norm(net.xy[a] - net.xy[b], axis=1), abs(z[a] - z[b])
+    level = layer[a] == layer[b]
+    # A slip road that climbs or falls beside its main road leaves the shared deck.
+    link = np.array([row[5].get("highway", "").endswith("_link") for row in net.rows])[net.way]
+    across = abs(((net.xy[a] - net.xy[b]) * net.normal[a, ::-1] * [-1, 1]).sum(axis=1)) < 1.5
+    apart = level & across & (away < net.half[a] + net.half[b] + 5) & (drop > .4) & (net.way[a] != net.way[b])
+    slip = np.zeros(len(up), dtype=bool)
+    slip[np.where(link[a] & ~(link[b] & (z[b] < z[a])), a, b)[apart & (link[a] | link[b])]] = True
+    for value in np.unique(layer[up]):
+        for part, on in enumerate((up & ~slip, up & slip)):
+            on = on & (layer == value)
+            label[on] = groups(net, on)[0][on] + size * (2 * int(value) + part)
+    found, label[up] = np.unique(label[up], return_inverse=True)
     # Two carriageways side by side share a deck.
-    beside = (layer[a] == layer[b]) & (abs(z[a] - z[b]) < 1) & (label[a] != label[b])
-    beside &= np.linalg.norm(net.xy[a] - net.xy[b], axis=1) < net.half[a] + net.half[b] + 1.5
+    beside = level & (drop < .4) & (label[a] != label[b]) & (away < net.half[a] + net.half[b] + 1.5)
+    beside &= slip[a] == slip[b]
     pairs, count = np.unique(np.column_stack((label[a], label[b]))[beside], axis=0, return_counts=True)
     joined = [pairs[count > 5]]
     # A few metres with a layer of their own belong to the deck they join.
@@ -149,7 +158,7 @@ def split(ways, areas, outlines, water):
         for deck, end, inner, half, xy, heights in ends:
             for other in ids - {deck}:
                 if other >= 0:
-                    near = np.linalg.norm(xy - net.xy[end], axis=1) < REACH
+                    near = np.linalg.norm(xy - net.xy[end], axis=1) < 6
                     decks[other].beside.append((xy[near], heights[near]))
             if deck >= 0:
                 k = inner[np.linalg.norm(net.xy[inner] - net.xy[end], axis=1).searchsorted(2).clip(0, len(inner) - 1)]
@@ -321,14 +330,13 @@ def lay_out(decks, layers, origin, heights, smoothed):
         deck.area = s.transform(area, local).simplify(.05).buffer(0)
         deck.joints = [(local(point), out * [1, -1], half, other) for point, out, half, other in deck.joints]
         deck.lines = [(local(xy), z) for xy, z, *_ in deck.roads]
-        # Nothing on the deck stands beyond its joints.
+        # Only its own roads run on beyond a joint.
+        own = s.transform(deck.reach, local).buffer(.01)
         for point, out, half, other in deck.joints:
             reach = max(half + VERGE, 12)
             side = out[::-1] * [-1, 1] * reach
             beyond = s.Polygon([point + side, point - side, point - side + out * 12, point + side + out * 12])
-            trimmed = deck.area.difference(beyond)
-            # On a curve, this can also reach a part that runs on past the joint.
-            deck.area = trimmed if trimmed.area > .9 * deck.area.area or trimmed.area > deck.area.area - 60 else deck.area
+            deck.area = deck.area.difference(beyond.difference(own))
         deck.field = Field(deck.area, deck.lines + [(local(xy), z) for xy, z in deck.beside if len(xy) > 1])
         # Space beside the road is pavement, or a hard shoulder where hardly anyone walks.
         walks = s.area([p for kind in ("pavement", "asphalt_path", "setts", "cobbles") for p in deck.level.layers[kind]])
@@ -343,6 +351,14 @@ def lay_out(decks, layers, origin, heights, smoothed):
         for (point, _, _, other) in deck.joints:
             if 0 <= other < i:
                 deck.area = deck.area.difference(decks[other].area.intersection(s.Point(point).buffer(20)))
+        # Decks side by side keep to their own roads.
+        for other in decks:
+            if other is not deck and other.layer == deck.layer and other.area.intersects(deck.area):
+                roads = [s.LineString(xy).buffer(half + THICK, cap_style="flat")
+                         for (xy, _), (_, _, half, _) in zip(other.lines, other.roads)]
+                mine = [s.LineString(xy).buffer(half, cap_style="flat")
+                        for (xy, _), (_, _, half, _) in zip(deck.lines, deck.roads)]
+                deck.area = deck.area.difference(s.union_all(roads).difference(s.union_all(mine)))
         deck.area = deck.area.buffer(0)
     for deck in decks:
         fit_ground(deck, local, heights, smoothed)
