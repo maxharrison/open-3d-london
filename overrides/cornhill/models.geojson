@@ -104,7 +104,40 @@
         "replaces": {
           "way/274709743": 5
         },
-        "barriers": [],
+        "barriers": [
+          {
+            "line": [
+              [
+                533007.52,
+                181134.39
+              ],
+              [
+                533010.32,
+                181134.33
+              ]
+            ],
+            "base": 0,
+            "height": 3.3
+          },
+          {
+            "line": [
+              [
+                532991.1,
+                181138.95
+              ],
+              [
+                532989.7,
+                181138.85
+              ],
+              [
+                532989.35,
+                181143.15
+              ]
+            ],
+            "base": 0,
+            "height": 3.3
+          }
+        ],
         "source": "OSM outline, EA LiDAR Composite First Return DSM 1m (2022), and the photos listed",
         "photos": [
           {
@@ -133,7 +166,7 @@
           }
         ],
         "reason": "Carved stone front with wide mullioned windows, and the narrow front of 65.",
-        "reviewed": true
+        "reviewed": false
       }
     }
   ]
