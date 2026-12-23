@@ -1,7 +1,7 @@
 """Extract the map boundary and print the OSM box and LiDAR limits.
 
 AREA selects the boundary: city (the default) is the City of London relation, and
-central is a rectangle."""
+the others are rectangles. The small ones are for testing."""
 
 import json
 import math
@@ -14,18 +14,28 @@ import shapely as s
 from rasterio.warp import transform_bounds
 from shapely.geometry import shape
 
-AREAS = {"city": "City of London", "central": "Central London"}
-# British National Grid. Holds every station in TfL fare zone 1 with a 300 m margin.
-CENTRAL = s.box(524978, 176964, 534257, 183509)
+# Names and rectangles in British National Grid.
+AREAS = {
+    "city": ("City of London", None),
+    # Holds every station in TfL fare zone 1 with a 300 m margin.
+    "central": ("Central London", (524978, 176964, 534257, 183509)),
+    "bank": ("Bank", (532400, 180850, 533000, 181400)),
+    "tower-bridge": ("Tower Bridge", (533400, 179950, 533900, 180650)),
+    "westway": ("Westway", (525200, 181500, 525900, 181950)),
+    "viaduct": ("Borough railway viaduct", (532300, 179950, 532900, 180400)),
+    "terrace": ("Kennington terraces", (530750, 177250, 531250, 177650)),
+    "park": ("St James's Park", (529200, 179580, 529960, 180200)),
+}
 RELATION = "51800"
 AREA = os.environ.get("AREA", "city")
 if AREA not in AREAS:
     sys.exit(f"AREA must be one of {', '.join(AREAS)}")
 
+name, box = AREAS[AREA]
 Path("data/build").mkdir(parents=True, exist_ok=True)
-if AREA == "central":
+if box:
     Path("data/build/area.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
-        {"type": "Feature", "properties": {}, "geometry": json.loads(s.to_geojson(CENTRAL))}]}))
+        {"type": "Feature", "properties": {}, "geometry": json.loads(s.to_geojson(s.box(*box)))}]}))
     subprocess.run(["ogr2ogr", "-overwrite", "-a_srs", "EPSG:27700", "data/build/city.gpkg",
                     "data/build/area.geojson", "-nln", "city"], check=True, stdout=sys.stderr)
 else:
@@ -34,7 +44,7 @@ else:
     subprocess.run(["ogr2ogr", "-overwrite", "-t_srs", "EPSG:27700", "data/build/city.gpkg",
                     "data/build/city.osm.pbf", "multipolygons", "-where", f"osm_id = '{RELATION}'",
                     "-nln", "city"], check=True, stdout=sys.stderr)
-Path("data/build/area.json").write_text(json.dumps({"name": AREAS[AREA]}))
+Path("data/build/area.json").write_text(json.dumps({"name": name}))
 geojson = subprocess.check_output(["ogr2ogr", "-f", "GeoJSON", "/vsistdout/", "data/build/city.gpkg"])
 city = shape(json.loads(geojson)["features"][0]["geometry"])
 

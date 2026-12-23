@@ -22,9 +22,12 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 
 | Tool in `src/` | Purpose |
 | --- | --- |
+| `audit.py` | Lists each OSM feature type as drawn, partly drawn or missing, with counts |
 | `check.py` | Finds impossible street shapes in the built tiles |
 | `heights.py` | Compares building heights with LiDAR |
 | `cid.py` | Compares OSM with TfL cycling data |
+
+Run a tool with `uv run --locked generator/src/audit.py` after a build. The audit covers the area that was built last. A type is partly drawn when some of its features are missing or incomplete, and the reasons follow in brackets. It judges ground areas by their surface alone, so a pitch drawn as plain grass counts as drawn.
 
 ## Changing the area
 
@@ -33,6 +36,17 @@ Set `AREA` for both scripts to choose the map. `city`, the default, is the City 
 The LiDAR service returns at most 50 MB per request, so the download fetches 3 km squares, retries timeouts and merges them. A central download also covers the City, so `./scripts/build.sh` can rebuild the City from it. Both areas share `data/build/` and `out/`, so each build replaces the other.
 
 Central London is about 9.3 by 6.5 km. Its build takes about 7 minutes on 10 cores, writes about 1.3 GB of tiles and draws about 77,000 buildings. The viewer then needs about 3 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
+
+Six small areas are for testing. Each builds in under 25 seconds from a central download, and skips overrides outside it.
+
+| `AREA` | What it tests |
+| --- | --- |
+| `bank` | A dense junction and the streets around it |
+| `tower-bridge` | A long road bridge, the river and its banks |
+| `westway` | An elevated road beside a railway |
+| `viaduct` | Railway viaducts through Borough Market |
+| `terrace` | Terraced streets in Kennington |
+| `park` | St James's Park, with its lake, paths and trees |
 
 ## Limits of the data
 

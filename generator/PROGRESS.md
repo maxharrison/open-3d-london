@@ -4,9 +4,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 1. Measure
 
-- [ ] Add a command that lists each OSM feature type as drawn, partly drawn or missing, with counts.
-- [ ] Support small test areas that build quickly: Bank, Tower Bridge, the Westway, a railway viaduct, a terraced street and a park.
-- [ ] Take the same screenshots of each test area on every run, to compare before and after.
+- [ ] Take the same screenshots of each test area on every run, to compare before and after. Waits for Engine to open the page at a camera position given in the URL.
 
 ## 2. Fix what is already drawn
 
@@ -49,6 +47,22 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Small test areas
+
+Added six values of `AREA`: `bank`, `tower-bridge`, `westway`, `viaduct`, `terrace` and `park`. Each builds in 11 to 20 seconds. Overrides outside a test area are skipped and counted. In `city` and `central` a missing target is still an error.
+
+- Built all six and looked at each in a browser. The City tiles are identical to the previous build. The central build was not repeated.
+- `check.py` reports 1 strip in `bank`, 1 cut dash each in `tower-bridge` and `viaduct`, 1 isolated piece of road in `terrace`, and nothing in the other two.
+
+### 2026-12-23: Audit command
+
+Added `audit.py`, which lists each OSM feature type as drawn, partly drawn or missing, with counts and reasons. It puts features through the generator's own rules and reads the bridge decks and trees from `out/tiles/`.
+
+- Central: 202,998 features drawn, 3,362 partly drawn and 93,129 missing. Another 53,273 are hidden, planned, gone or not physical. City: 14,049, 725 and 7,561, with 5,148 more.
+- Checked against the one-off audit below. Both find 78 road bridge ways without a raised deck. Unpainted crossings are 350 against 349, and kerb points 10,763 against 10,766. The total is 352,762 features against 353,373. The difference is unexplained.
+- The generated map is unchanged. `check.py` on the City reports 4 strips, 8 isolated pieces of road and 11 cut dashes.
+- Which tags count as visible is a list in `audit.py`. A new kind of feature needs adding there.
 
 ### 2026-12-23: Audit of OSM features
 
