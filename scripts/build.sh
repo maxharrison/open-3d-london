@@ -51,6 +51,8 @@ ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -
 
 ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf multipolygons -where "man_made = 'bridge' OR building = 'bridge'" > data/build/bridges.geojson
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+  /vsistdout/ data/build/centre.osm.pbf points -where "other_tags LIKE '%\"entrance\"%'" > data/build/entrances.geojson
 # What goes on inside a building decides its type.
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf points \

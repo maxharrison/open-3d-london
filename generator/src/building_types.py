@@ -13,7 +13,8 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-from building_styles import BASES, MATERIALS, TOPS, colour, material, number, year
+from building_styles import BASES, BRICK, MATERIALS, TOPS, colour, material, number, year
+from sides import SIZES
 
 NAMES = ("victorian", "terrace", "period", "shop", "outbuilding", "stucco", "office", "cafe", "estate", "mews",
          "mansion", "house", "flats", "pub", "school", "hotel", "church", "glass", "hospital", "corner_shop",
@@ -29,6 +30,8 @@ HEADS = {"square": 0, "arch": 1, "circle": 2, "segment": 3, "point": 4}
 SCANS = {"brick": 1, "stone": 2, "concrete": 3, "stucco": 4, "render": 4}
 WALLS = {"brick;stone": "brick", "limestone": "stone", "sandstone": "stone", "masonry": "stone", "plaster": "stucco"}
 FLOOR = 3.3
+DOORS = ("single", "double", "arch")
+PORCHES = ("none", "hood", "columns")
 
 HOMES = {"house", "residential", "apartments", "terrace", "flats", "detached", "semidetached_house", "dormitory"}
 HOUSES = {"house", "terrace", "detached", "semidetached_house"}
@@ -245,6 +248,35 @@ class Look:
                 float(values.get("map:top:height", top["height"])), 0x46545c if glass is None else glass,
                 int(look["frame"][1:], 16) if frame is None else frame, 0, 0, -1, int(mapped == "brick;stone"),
                 SCANS.get(scan, 0), 0)
+
+    def back(self, values, front):
+        """The wall of a side that faces no street. Its windows are smaller, by the two shares after the bay."""
+        mapped = material(values, "map:back")
+        paint, scan = front[0], front[19]
+        if mapped:
+            paint, scan = -MATERIALS.get(mapped, abs(paint)), SCANS.get(WALLS.get(mapped, mapped), 0)
+        elif scan in (1, 2, 4):
+            paint, scan = -BRICK["stock"], 1
+        painted = colour(values.get("map:back:colour", ""))
+        small = (float(values["map:back:window:ratio"]) if "map:back:window:ratio" in values else .5) ** .5
+        return (paint if painted is None else painted, 0, front[2], round(small, 2), round(small, 2), 0, 0, *front[7:9],
+                0, 0, 0, 0, *front[13:15], 0, 0, -1, 0, scan, 0)
+
+    def door(self, values):
+        """What the main door looks like, or None. house is the width of one house, where an outline can hold a row."""
+        usual = self.look["door"]
+        kind = values.get("map:door", usual["type"])
+        if kind == "no":
+            return None
+        kind = DOORS.index(kind)
+        painted = colour(values.get("map:door:colour", ""))
+        return {"type": kind, "colour": self.one_of("door", usual["colours"]) if painted is None else painted,
+                "steps": int(values.get("map:door:steps", usual["steps"])),
+                "porch": PORCHES.index(values.get("map:door:porch", usual["porch"])),
+                "width": float(values.get("map:door:width", SIZES[kind][0])),
+                "height": float(values.get("map:door:height", SIZES[kind][1])),
+                "bay": int(values.get("map:door:bay", 0)), "corner": bool(self.look.get("corner_door")),
+                "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
 
     def panes(self, values):
         mapped = values.get("window:panes", "")

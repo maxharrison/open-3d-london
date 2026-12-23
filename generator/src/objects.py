@@ -20,6 +20,7 @@ from lidar import DSM, Lidar
 from models import write_models
 from profiles import ROADS
 from scenery import features
+from sides import place_doors, sort_walls
 
 # The viewer draws these roof shapes. Rarer shapes use the closest one.
 SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "pyramidal",
@@ -277,8 +278,10 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             if kind != "church":
                 tall, _, _, count, _ = max(fronts, key=lambda front: front[0])
             tall = round(tall, 2)
-            result[i][4] = use.facade(values, result[i][2], count, tall), tall
-        return result, zlib.crc32(key.encode()) % 256
+            facade = use.facade(values, result[i][2], count, tall)
+            facade[0] = styles.setdefault((*use.back(values, result[i][2]), 0, -1), len(styles))
+            result[i][4] = facade, tall
+        return result, zlib.crc32(key.encode()) % 256, look and look.door(tags)
 
     def flat_rings(polygon):
         return [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
@@ -416,6 +419,9 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             if len(units):
                 plant[len(blocks) - 1] = local(units).round(1).ravel().tolist()
 
+    # Which building each row belongs to, and the tags of each building.
+    owners, owned, wanted = [], [], []
+
     # What each OSM building became, for the models that stand in for it.
     drawn = defaultdict(list)
     inside = defaultdict(set)
@@ -438,7 +444,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         outlines[i] = polygon, tags, floors, height, clearance
     detached = [(*row[:3], row[3] or missing(row[0], outline=False)[0], row[4]) for row in detached]
     names = [(tags["name"], line) for tags, line in features("ways")
-             if tags.get("name") and (tags["highway"] in ROADS or tags["highway"] == "pedestrian")]
+             if tags.get("name") and (tags["highway"] in ROADS or tags["highway"] in ("pedestrian", "footway"))]
     kinds, stucco = pick_types(
         outlines + detached, [max(row[3], *(part[3] for part in rows), 0) for row, rows in zip(outlines, children)]
         + [row[3] for row in detached], [*features("use_points"), *features("use_areas")], names,
@@ -449,7 +455,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         base = float(np.median(ground_at(polygon)))
         storey = mapped / (floors + number(tags.get("roof:levels"))) if floors else 0
         whole = polygon, tags, floors, height, clearance
-        worn, seed = wear(kind, plastered, tags, [((*row[:3], row[3] or height, row[4]), True) for row in rows]
+        worn, seed, door = wear(kind, plastered, tags, [((*row[:3], row[3] or height, row[4]), True) for row in rows]
                           + [(whole, not rows)], storey)
         for row, look in zip(rows, worn):
             first = len(blocks)
@@ -467,12 +473,31 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             if remainder.area >= 2:
                 block((remainder, tags, floors, height, clearance), base, worn[-1], seed, shaped=not rows)
         record(tags, outline, base, first)
+        owners += [len(owned)] * (len(blocks) - len(owners))
+        owned.append(tags | {"map:sides": "all"} if kind == "church" else tags)
+        wanted.append(door)
     for row, kind, plastered in zip(detached, kinds[len(outlines):], stucco[len(outlines):]):
         base, first = float(np.median(ground_at(row[0]))), len(blocks)
-        worn, seed = wear(kind, plastered, row[1], [(row, True)])
+        worn, seed, door = wear(kind, plastered, row[1], [(row, True)])
         block(row, base, worn[0], seed)
         record(row[1], row[0], base, first)
-    save("buildings", [list(styles), blocks, plant, [json.loads(facade) for facade in facades], {}, []], len(blocks))
+        owners += [len(owned)] * (len(blocks) - len(owners))
+        owned.append(row[1] | {"map:sides": "all"} if kind == "church" else row[1])
+        wanted.append(door)
+    walls = sort_walls(blocks, owners, [s.transform(line, local) for _, line in names], owned)
+    styles, facades = list(styles), [json.loads(facade) for facade in facades]
+    entrances = [(local(s.get_coordinates(point)[0]), tags["entrance"]) for tags, point in features("entrances")
+                 if tags.get("entrance", "no") not in ("no", "garage")]
+    raised = s.STRtree([deck.area for deck in decks])
+
+    def pavement(point, base):
+        """The level at a door, on the terrain or on a deck. A flyover passes far above the ground of a building."""
+        found = raised.query(s.Point(point), predicate="within")
+        return min([float(sample(point[None])[0]), *(float(decks[i].field(point[None])[0]) for i in found)],
+                   key=lambda level: abs(level - base))
+
+    doors = place_doors(blocks, walls, owners, styles, facades, wanted, entrances, pavement)
+    save("buildings", [styles, blocks, plant, facades, doors, []], len(blocks))
     save("models", write_models(out, local, drawn, inside))
 
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])
