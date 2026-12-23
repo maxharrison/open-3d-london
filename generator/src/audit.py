@@ -103,9 +103,10 @@ def street_states():
     net = Network(defaultdict(list), s.STRtree([]))
     for tags, geom in chain(features("areas"), features("ways")):
         kinds = {kind for kind, _ in surfaces(net, geom, tags)}
-        # Roads, cycle tracks and sidewalks wait here for the rest of the layout.
-        waiting = [net.roads, net.tracks, net.fronted]
+        # Roads, cycle tracks, sidewalks and paved crossings wait here for the rest of the layout.
+        waiting = [net.roads, net.tracks, net.fronted, net.constraints["surfaced"]]
         drawn = kinds or any(waiting)
+        painted = "crossing" in kinds or bool(net.constraints["surfaced"])
         for queue in waiting:
             queue.clear()
         middle = geom.representative_point() if geom.area else geom.interpolate(.5, normalized=True)
@@ -120,7 +121,7 @@ def street_states():
             state, reason = "partly drawn", "blocked by the building above"
         elif tags.get("highway") == "steps":
             state, reason = "partly drawn", "no treads"
-        elif (tags.get("footway") == "crossing" and "crossing" not in kinds
+        elif (tags.get("footway") == "crossing" and not painted
               and tags.get("crossing") not in ("unmarked", "informal") and tags.get("crossing:markings", "no") != "no"):
             state, reason = "partly drawn", "markings not painted"
         else:

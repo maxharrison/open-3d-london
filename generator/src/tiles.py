@@ -159,6 +159,12 @@ def finish_junctions(layers):
     gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
     layers["pavement"] = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01).simplify(.03)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
+    # Pave the crossings that are marked by a change of surface.
+    surfaced = polygonal(roads.intersection(layers["surfaced"], grid_size=.01))
+    if not surfaced.is_empty:
+        for kind in ("road", "sett_road", "bus_lane"):
+            layers[kind] = layers[kind].difference(surfaced, grid_size=.01).buffer(0)
+        layers["paved_road"] = layers["paved_road"].union(surfaced, grid_size=.01).buffer(0)
 
     # Keep paint on the road and off the crossings.
     crossing = layers["crossing"].intersection(roads).buffer(0)

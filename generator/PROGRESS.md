@@ -8,12 +8,13 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Paint the 349 crossings whose `crossing:markings` value is not handled, such as `surface`, `dots;surface` and `ladder`.
 - [ ] Open the 1,591 `tunnel=building_passage` ways, which buildings currently block.
 - [ ] Use the 10,766 kerb points, mostly dropped kerbs. Only kerb lines are read now.
 - [ ] Give steps treads. They are drawn as a slope.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Keep buildings whose outline crosses itself, such as OSM `8307061`, which the clip drops.
+- [ ] Paint signal-controlled crossings that lack `crossing:markings`, about 195 of them. Nearly all the tagged ones have `dots`.
+- [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 - [ ] Add box junctions, give-way lines and advanced stop lines.
 
 ## 3. Levels
@@ -47,6 +48,15 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Crossing markings
+
+Crossings now draw every value in `crossing:markings`, so `zebra;dots` gets stripes and studs. `surface` paves the crossing, `ladder` gets stripes and edge lines, and a rare value gets edge lines. `pictograms` are not drawn.
+
+- The audit's count of unpainted crossings goes from 15 to 0 in the City. With the new rules, the audit of the previous central build finds none, against 350 before.
+- `check.py` gives the same City counts as before: 4 strips, 8 isolated pieces of road and 11 cut dashes. `viaduct` and `park` are also unchanged.
+- Compared before and after in a browser at two City junctions and in `park` and `viaduct`, and looked at a ladder crossing at E528436 N180895 in a temporary area. Central has not been rebuilt.
+- Surfaces changed visibly in 14 of 110 City tiles. One 1.7 m² pocket at E531568 N180815 changed between construction ground and pavement, away from any changed crossing.
 
 ### 2026-12-23: Small test areas
 

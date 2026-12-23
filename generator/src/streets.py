@@ -57,7 +57,7 @@ class Network:
         self.fronted = []
         self.sidewalks = []
         self.borders = []
-        self.constraints = {"islands": [], "crossings": [], "lowered": [], "junctions": []}
+        self.constraints = {"islands": [], "crossings": [], "surfaced": [], "lowered": [], "junctions": []}
         # Signal-controlled crossings as (centreline, width), for stop lines.
         self.signals = []
 
@@ -377,25 +377,34 @@ def surfaces(net, geom, tags):
                     net.signals.append((line, width))
                 # Join each end to the kerb even where the crossing has no paint.
                 yield "pavement", line.buffer(width / 2)
-                if tags.get("crossing") in ("unmarked", "informal") or tags.get("crossing:markings") == "no":
+                markings = tags.get("crossing:markings", "")
+                if tags.get("crossing") in ("unmarked", "informal") or markings == "no":
                     continue
-                if "zebra" in tags.get("crossing:markings", "") or tags.get("crossing") == "zebra":
+                # Several markings can share a crossing. Draw a variant such as ladder:paired as its plain form.
+                styles = {style.split(":")[0].strip() for style in markings.split(";") if style}
+                if tags.get("crossing") == "zebra":
+                    styles.add("zebra")
+                if "surface" in styles:
+                    constraints["surfaced"].append(line.buffer(width / 2, cap_style="flat"))
+                if styles & {"zebra", "ladder"}:
                     for start in np.arange(0, line.length, 1.2):
                         yield "crossing", substring(line, start, start + .6).buffer(width / 2, cap_style="flat")
-                elif tags.get("crossing:markings") == "dashes":
-                    # A crossing that doubles back can offset into several pieces.
-                    for edge in get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)]):
+                # Studs sit just outside zebra stripes. A crossing that doubles back can offset into several pieces.
+                edges = get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)])
+                if "dashes" in styles:
+                    for edge in edges:
                         for d in np.arange(0, edge.length, 1.2):
                             yield "crossing", substring(edge, d, d + .6).buffer(.075, cap_style="flat")
-                elif tags.get("crossing:markings") == "dots":
-                    studs = []
-                    for edge in get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)]):
-                        studs.extend(edge.interpolate(d).buffer(.105, cap_style="square")
-                                     for d in np.arange(.4, edge.length, .8))
+                if "dots" in styles:
+                    if "zebra" in styles:
+                        edges = get_parts([line.offset_curve(side * (width / 2 + .2)) for side in (-1, 1)])
+                    studs = [edge.interpolate(d).buffer(.105, cap_style="square")
+                             for edge in edges for d in np.arange(.4, edge.length, .8)]
                     yield "crossing", union_all(studs)
-                elif tags.get("crossing:markings") in ("lines", "yes"):
-                    for side in (-1, 1):
-                        yield "crossing", line.offset_curve(side * width / 2).buffer(.075)
+                # Outline a ladder, and a crossing whose markings are mapped as yes or something rarer.
+                if styles - {"zebra", "dashes", "dots", "surface", "pictograms"}:
+                    for edge in edges:
+                        yield "crossing", edge.buffer(.075)
             else:
                 if tags.get("footway") == "sidewalk":
                     net.sidewalks.append(line)
@@ -672,6 +681,8 @@ def paint_map(net, shade):
     size = (shade.height * 2, shade.width * 2)
     transform = shade.transform * shade.transform.scale(.5)
     paint = [(poly, i) for i, layer in enumerate(net.layers.values(), 1) for poly in layer]
+    paint.extend((p, list(COLOURS).index("paved_road") + 1) for p in net.constraints["surfaced"])
+    paint.sort(key=lambda row: row[1])
     paint.extend((p, list(COLOURS).index("pavement") + 1) for p in net.constraints["islands"])
     classes = rasterize(paint,
                         out_shape=size, transform=transform, dtype="uint8")
