@@ -12,6 +12,7 @@ from shapely.geometry import shape
 
 import models
 from building_styles import BASES, BRICK, PATTERNS, PRESETS, TOPS
+from building_types import NAMES
 from objects import structure
 
 BUILD = Path("data/build")
@@ -24,7 +25,7 @@ LAYERS = {
     "river": ("river", "Polygon", "water"),
 }
 CRS = "urn:ogc:def:crs:EPSG::27700"
-CHOICES = {"map:building:class": PRESETS, "map:brick:type": BRICK, "map:window:pattern": PATTERNS,
+CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK, "map:window:pattern": PATTERNS,
            "map:base:type": BASES, "map:top:type": TOPS}
 RANGES = {"map:bay:width": (.5, 20), "map:storey:height": (1, 20), "map:window:ratio": (0, 1),
           "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1)}
@@ -140,7 +141,7 @@ def apply(feature, patch, kind, required, crs, boundary):
 def main(root, check):
     changes = {}
     for path in sorted(root.rglob("*.geojson")):
-        if path.stem not in LAYERS and path.stem != "models":
+        if path.stem not in LAYERS and path.stem not in ("models", "districts"):
             raise ValueError(f"{path}: unknown layer")
         collection = json.loads(path.read_text())
         if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
@@ -200,6 +201,21 @@ def main(root, check):
         entries.append(entry | {"shown": bool(reviewed or testing)})
         approved += int(reviewed)
         previewed += int(bool(testing))
+    districts = []
+    for key, (path, patch, crs) in changes.items():
+        if path.stem != "districts":
+            continue
+        props = patch["properties"]
+        area = shape(patch["geometry"]) if patch["geometry"] else None
+        if (not key.startswith("local:") or props["action"] != "add" or props.get("tags") != {"map:wall": "stucco"}
+                or crs != CRS or area is None or not area.area or not area.is_valid):
+            problems.append(f"{path}: {key}: a district needs a local: ID, map:wall=stucco and a valid area in {CRS}")
+            continue
+        testing = preview and path.parent == root / preview and not props["reviewed"]
+        approved += int(props["reviewed"])
+        previewed += int(bool(testing))
+        if props["reviewed"] or testing:
+            districts.append({"type": "Feature", "properties": {}, "geometry": patch["geometry"]})
     here = {element(f["properties"], kind) for name, kind, _ in LAYERS.values()
             for f in json.loads((BUILD / "osm" / f"{name}.geojson").read_text())["features"]}
     for layer, (name, kind, required) in LAYERS.items():
@@ -254,6 +270,7 @@ def main(root, check):
             else:
                 dst.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
         models.ENTRIES.write_text(json.dumps(entries))
+        (BUILD / "districts.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": districts}))
     print(f"Overrides: {approved} approved, {len(changes) - approved - outside} pending"
           + (f", {outside} outside the area" if outside else ""))
     if previewed:

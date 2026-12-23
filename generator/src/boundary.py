@@ -25,6 +25,7 @@ AREAS = {
     "westway": ("Westway", (525200, 181500, 525900, 181950)),
     "viaduct": ("Borough railway viaduct", (532300, 179950, 532900, 180400)),
     "terrace": ("Kennington terraces", (530750, 177250, 531250, 177650)),
+    "pimlico": ("Pimlico", (529000, 178150, 529500, 178650)),
     "park": ("St James's Park", (529200, 179580, 529960, 180200)),
 }
 RELATION = "51800"

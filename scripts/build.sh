@@ -51,6 +51,13 @@ ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -
 
 ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf multipolygons -where "man_made = 'bridge' OR building = 'bridge'" > data/build/bridges.geojson
+# What goes on inside a building decides its type.
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+  /vsistdout/ data/build/centre.osm.pbf points \
+  -where "other_tags LIKE '%\"shop\"%' OR other_tags LIKE '%\"amenity\"%'" > data/build/use_points.geojson
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+  /vsistdout/ data/build/centre.osm.pbf multipolygons \
+  -where "building IS NULL AND (shop IS NOT NULL OR amenity IS NOT NULL OR landuse = 'residential')" > data/build/use_areas.geojson
 
 # Apply reviewed edits before both GIS export and terrain generation.
 uv run --locked generator/src/overrides.py

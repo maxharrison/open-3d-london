@@ -1,0 +1,307 @@
+"""Give every building a type, such as a pub or a Victorian terrace, and the look that goes with it.
+overrides/FACADES.md has the rules, and overrides/building_types.json the looks."""
+
+import json
+import re
+import zlib
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import shapely as s
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
+
+from building_styles import BASES, MATERIALS, TOPS, colour, material, number, year
+
+NAMES = ("victorian", "terrace", "period", "shop", "outbuilding", "stucco", "office", "cafe", "estate", "mews",
+         "mansion", "house", "flats", "pub", "school", "hotel", "church", "glass", "hospital", "corner_shop",
+         "tower_flats", "theatre", "bank", "warehouse", "station")
+SETTINGS = {"weight", "like", "wall", "floors", "bay", "panes", "frame", "surround", "first_surround", "base", "shop",
+            "door", "ledges", "top", "roof", "bay_windows", "balcony", "pilasters", "gables", "chimneys", "corner_door",
+            "loading_bay", "canopy", "bands", "panels", "strips", "garage", "reveal", "set_back_top", "wall_piers",
+            "buttresses"}
+# The older classes that overrides can still name, with the wall that each one asks for.
+CLASSES = {"brick": ("period", "brick"), "stone": ("period", "stone"), "mixed": ("office", None)}
+HEADS = {"square": 0, "arch": 1, "circle": 2, "segment": 3, "point": 4}
+# Wall scans in buildingLayer order.
+SCANS = {"brick": 1, "stone": 2, "concrete": 3, "stucco": 4, "render": 4}
+WALLS = {"brick;stone": "brick", "limestone": "stone", "sandstone": "stone", "masonry": "stone", "plaster": "stucco"}
+FLOOR = 3.3
+
+HOMES = {"house", "residential", "apartments", "terrace", "flats", "detached", "semidetached_house", "dormitory"}
+HOUSES = {"house", "terrace", "detached", "semidetached_house"}
+SMALL = {"garage", "garages", "shed", "hut", "kiosk", "greenhouse", "carport", "roof", "service", "toilets",
+         "air_shaft", "houseboat", "boat"}
+CHURCHES = {"church", "cathedral", "chapel", "synagogue", "mosque", "temple", "bell_tower"}
+MEALS = {"cafe", "restaurant", "bar", "fast_food", "ice_cream"}
+LOCAL = {"convenience", "newsagent", "laundry", "dry_cleaning", "alcohol", "supermarket", "greengrocer", "butcher",
+         "bakery", "deli", "grocery"}
+
+
+def load():
+    types = json.loads(Path("overrides/building_types.json").read_text())["types"]
+    if set(types) != set(NAMES):
+        raise ValueError(f"building_types.json: check the types {', '.join(sorted(set(types) ^ set(NAMES)))}")
+    for name, entry in types.items():
+        for look in entry["looks"]:
+            if set(look) - SETTINGS:
+                raise ValueError(f"building_types.json: {name} has unknown settings {set(look) - SETTINGS}")
+    return {name: [types[look["like"]]["looks"][0] | look if "like" in look else look for look in entry["looks"]]
+            for name, entry in types.items()}
+
+
+def pick_types(rows, heights, uses, streets, stucco):
+    """The type of each building, and whether it stands in a stucco area. rows start with a polygon and its tags,
+    uses are the mapped points and areas that say what goes on inside, and stucco holds the areas."""
+    shapes = np.array([row[0] for row in rows])
+    tags = [row[1] for row in rows]
+    count, area = len(rows), s.area(shapes)
+    floors = np.array([row[2] or max(1, round((height - 1) / FLOOR)) for row, height in zip(rows, heights)])
+    tree, inside = s.STRtree(shapes), s.point_on_surface(shapes)
+    a, b = tree.query(shapes, predicate="dwithin", distance=.4)
+    keep = (a != b) & (area[b] > 25)
+    a, b = a[keep], b[keep]
+    joined = np.bincount(a, minlength=count)
+
+    within = [set() for _ in rows]
+    small = [(t, g if g.geom_type == "Point" else g.representative_point()) for t, g in uses
+             if g.area < 3000 and t.get("building", "no") == "no" and t.get("level", "0").split(";")[0] in ("0", "0.0")]
+    for i, k in zip(*tree.query([g for _, g in small], predicate="within")):
+        within[k] |= {(key, small[i][0][key]) for key in ("shop", "amenity") if small[i][0].get(key)}
+
+    def covered(chosen):
+        found = np.zeros(count, dtype=bool)
+        found[s.STRtree(chosen).query(inside, predicate="within")[0]] = True
+        return found
+
+    estates = covered([g for t, g in uses if g.area and t.get("landuse") == "residential"
+                       and ("Estate" in (t.get("name") or "") or t.get("residential") == "estate")])
+    hospitals, schools = (covered([g for t, g in uses if g.area and t.get("amenity") == kind])
+                          for kind in ("hospital", "school"))
+    kinds = [t.get("building") or "yes" for t in tags]
+    # A building=yes is likely to be a home where 4 of the 10 nearest buildings with a clear tag are.
+    clear = np.array([k for k, kind in enumerate(kinds) if kind not in SMALL | {"yes", "construction"}])
+    centres = s.get_coordinates(s.centroid(shapes))
+    near = cKDTree(centres[clear]).query(centres, k=min(11, len(clear)))[1].reshape(count, -1)
+    home = np.array([kind in HOMES for kind in kinds])
+    others = clear[near] != np.arange(count)[:, None]
+    likely = (home[clear[near]] & others & (others.cumsum(axis=1) <= 10)).sum(axis=1) >= 4
+
+    # The wall of a terrace, from its own tag, then the row, then the nearest tagged houses, then the stucco areas.
+    own = [WALLS.get(material(t, "building"), material(t, "building")) for t in tags]
+    district = np.zeros(count, dtype=bool)
+    district[s.STRtree(stucco).query(s.centroid(shapes), predicate="within")[0]] = True
+    beside = [[] for _ in rows]
+    for i, k in zip(a, b):
+        beside[i].append(k)
+    tagged = np.array([k for k in range(count) if own[k] and home[k]], dtype=int)
+    houses = cKDTree(centres[tagged]) if len(tagged) else None
+    street_tree = s.STRtree([line for _, line in streets])
+
+    def wall(k):
+        if own[k]:
+            return own[k]
+        seen, edge, found = {k}, [k], []
+        for _ in range(4):
+            edge = [j for i in edge for j in beside[i] if j not in seen and not seen.add(j)]
+            found += [own[j] for j in edge if own[j]]
+        if not found and houses:
+            away, i = houses.query(centres[k], k=min(3, len(tagged)), distance_upper_bound=60)
+            found = [own[tagged[j]] for d, j in zip(np.atleast_1d(away), np.atleast_1d(i)) if np.isfinite(d)]
+        return Counter(found).most_common(1)[0][0] if found else "stucco" if district[k] else "brick"
+
+    def street(k):
+        if tags[k].get("addr:street"):
+            return tags[k]["addr:street"]
+        i = street_tree.nearest(shapes[k])
+        return streets[i][0] if i is not None else ""
+
+    def choose(k):
+        t, kind, size, height, storeys = tags[k], kinds[k], area[k], heights[k], floors[k]
+        name, amenity, built = t.get("name") or "", t.get("amenity"), year(t)
+        named = t.get("map:building:class")
+        if named in NAMES or named in CLASSES:
+            return CLASSES[named][0] if named in CLASSES else named
+        shops = {value for key, value in within[k] if key == "shop"} | ({t["shop"]} if t.get("shop") else set())
+        places = {value for key, value in within[k] if key == "amenity"}
+        meals = (places | {amenity}) & MEALS
+        if kind in CHURCHES or kind == "yes" and amenity == "place_of_worship":
+            return "church"
+        if kind == "train_station" or t.get("railway") == "station":
+            return "station"
+        if kind in SMALL:
+            return "outbuilding"
+        if amenity in ("theatre", "cinema") or places & {"theatre", "cinema"} and size > 300 and not home[k] and kind != "office":
+            return "theatre"
+        if "hospital" in (kind, amenity) or size > 200 and not home[k] and hospitals[k]:
+            return "hospital"
+        if kind in ("school", "kindergarten") or kind == "yes" and size > 80 and schools[k]:
+            return "school"
+        if size < 30 or height < 4:
+            return "outbuilding"
+        if "pub" in (kind, amenity) or "pub" in places and size < 700 and kind not in ("office", "hotel"):
+            return "pub"
+        if kind == "hotel" or t.get("tourism") == "hotel" and size > 250:
+            return "hotel"
+        if amenity == "bank" or "bank" in places and size < 900:
+            return "bank"
+        if kind in ("warehouse", "industrial"):
+            return "warehouse"
+        if height >= 60 or storeys >= 18:
+            return "tower_flats" if home[k] or estates[k] else "glass"
+        if own[k] == "glass":
+            return "glass"
+        if size < 600 and storeys <= 7 and (kind == "retail" or shops or meals):
+            if shops & LOCAL and joined[k] <= 1:
+                return "corner_shop"
+            return "cafe" if meals and not shops else "shop"
+        if home[k] and kind not in HOUSES and (kind != "residential" or size > 280):
+            if estates[k]:
+                return "estate"
+            if re.search("Mansions|Chambers", name):
+                return "mansion"
+            if built and built >= 1980:
+                return "flats"
+            if re.search("(House|Tower|Point|Heights|Walk)$", name) and storeys >= 3 and joined[k] <= 1:
+                return "estate"
+            if size >= 200 or not joined[k]:
+                if joined[k] and storeys >= 5 or re.search("(Court|Gardens|Lodge)$", name):
+                    return "mansion"
+                return "estate" if joined[k] <= 1 and storeys >= 4 else "flats"
+        if estates[k] and size > 120:
+            return "estate"
+        if home[k] or kind == "yes" and likely[k] and joined[k] and size <= 260 and height <= 22:
+            if kind == "detached" or not joined[k]:
+                return "house"
+            if height < 10 and kind != "terrace" and re.search(r"\b(Mews|Yard|Stables|Cottages)\b", street(k)):
+                return "mews"
+            if wall(k) == "stucco":
+                return "stucco"
+            return "terrace" if built and built < 1840 or storeys >= 4 and height >= 12.5 else "victorian"
+        if built and built >= 1935:
+            return "office"
+        if (t.get("heritage") or t.get("listed_status") or own[k] == "stone" or built
+                or joined[k] and height <= 30 and size <= 1200):
+            return "period"
+        return "outbuilding" if size < 150 and height < 6 else "office"
+
+    result = [choose(k) for k in range(count)]
+    fixed = np.array(["map:building:class" in t for t in tags])
+    # Some whole blocks of stucco houses are mapped as one outline.
+    for k in np.flatnonzero(district & ~fixed):
+        if (result[k] in ("period", "office", "flats", "mansion", "estate") and kinds[k] in ("yes", "residential")
+                and not (tags[k].get("name") or own[k] or year(tags[k])) and 7.6 <= heights[k] <= 24):
+            result[k] = "stucco"
+    # Every terrace in a row gets the more common of its two types.
+    old = np.array([kind == "terrace" for kind in result])
+    terraced = old | np.array([kind == "victorian" for kind in result])
+    pair = terraced[a] & terraced[b]
+    row = connected_components(coo_matrix((np.ones(pair.sum()), (a[pair], b[pair])), shape=(count, count)))[1]
+    most = np.bincount(row[old], minlength=count) * 2 > np.bincount(row[terraced], minlength=count)
+    for k in np.flatnonzero(terraced & ~fixed):
+        result[k] = "terrace" if most[row[k]] else "victorian"
+    return result, district
+
+
+class Look:
+    """One look of a type, with everything that a seed decides settled. key names the building."""
+    def __init__(self, kind, looks, key, tags, stucco):
+        self.kind, self.key = kind, key
+        mapped = material(tags, "building")
+        mapped = CLASSES.get(tags.get("map:building:class"), (None, None))[1] or WALLS.get(mapped, mapped)
+        wanted = mapped or ("stucco" if stucco else None)
+        looks = [look for look in looks if look["wall"]["material"] == wanted] or looks
+        at = self.draw("look") % sum(look["weight"] for look in looks)
+        for look in looks:
+            at -= look["weight"]
+            if at < 0:
+                break
+        self.look = look
+
+    def draw(self, what):
+        return zlib.crc32(f"{self.key} {what}".encode())
+
+    def one_of(self, what, colours):
+        return int(colours[self.draw(what) % len(colours)][1:], 16)
+
+    def style(self, tags, parent, roof):
+        """The pooled record of a wall. Engine reads the windows from the facade, so they stay 0 here."""
+        look, values = self.look, parent | tags
+        painted = next((paint for source in (tags, parent) for key in ("building:colour", "building:facade:colour")
+                        if (paint := colour(source.get(key, ""))) is not None), None)
+        mapped = material(tags, "building") or material(parent, "building")
+        wall, scan = -self.one_of("wall", look["wall"]["colours"]), look["wall"]["material"]
+        if mapped and WALLS.get(mapped, mapped) != scan:
+            wall, scan = -MATERIALS.get(mapped, -wall), WALLS.get(mapped, mapped)
+        base, top = look.get("base") or {"type": "plain"}, look["top"]
+        kind = BASES.index(values.get("map:base:type", base["type"]))
+        height = float(values.get("map:base:height", base.get("height", 0))) if kind < 2 else 0
+        cols, rows = map(int, self.panes(values))
+        glass, frame = colour(values.get("window:colour", "")), colour(values.get("window:frame:colour", ""))
+        return (wall if painted is None else painted, roof, min(float(values.get("map:bay:width", look["bay"])), 7.9),
+                0, 0, 0, 0, cols, rows, kind, min(height, 2.55), TOPS.index(values.get("map:top:type", top["type"])),
+                float(values.get("map:top:height", top["height"])), 0x46545c if glass is None else glass,
+                int(look["frame"][1:], 16) if frame is None else frame, 0, 0, -1, int(mapped == "brick;stone"),
+                SCANS.get(scan, 0), 0)
+
+    def panes(self, values):
+        mapped = values.get("window:panes", "")
+        return (mapped if re.fullmatch(r"[1-9]x[1-9]", mapped) else self.look["panes"]).split("x")
+
+    def facade(self, values, style, floors, tall):
+        """The windows of a front of so many floors, and its ground floor. See FACADES.md for the layout."""
+        look = self.look
+        names = ["ground", "first", *["middle"] * (floors - 3), "top"][:floors] if floors > 2 else ["ground", "top"][:floors]
+        rows = [look["floors"][name] for name in names]
+        shares = [round(row[0] / sum(row[0] for row in rows), 4) for row in rows]
+        shares[-1] = round(1 - sum(shares[:-1]), 4)
+        shape = values.get("window:shape") or values.get("window:top:shape")
+        arched = shape in ("arc", "semicircular") or not shape and values.get("map:window:pattern") == "arch"
+        result = []
+        for share, (_, width, part, head) in zip(shares, rows):
+            if look.get("strips"):
+                width = 99
+            if values.get("map:window:pattern"):
+                width = 99 if values["map:window:pattern"] == "ribbon" else min(width, .8 * style[2])
+            if number(values.get("window:height")):
+                part = min(number(values["window:height"]) / (share * tall), .95)
+            if "map:window:ratio" in values:
+                width = min(float(values["map:window:ratio"]) * style[2] / part, .95 * style[2])
+            if number(values.get("window:width")):
+                width = number(values["window:width"])
+            head = 2 if shape == "circle" else 1 if arched else HEADS[head]
+            result.append([share, round(width, 2), round(part, 3), round((1 - part) / 2, 3), head])
+        kind, paint, scan = style[9], -1, 0
+        if kind > 1:
+            colours = look.get("shop", {}).get("frames") if kind == 3 else (look.get("base") or {}).get("colours")
+            if colours:
+                paint, scan = self.one_of("base", colours), 2 if kind == 2 else 0
+            elif kind in (3, 4):
+                paint = 0x2b3a35 if kind == 3 else 0x4a4e51
+        return [0, result, [kind, paint, scan, 0, 0], [], [], 0, 0, []]
+
+
+def dress(look, plain, tags, parent=None):
+    """The style of a building or part, with the usual finish of its pitched roof, or None where it has no floors
+    of windows. plain is what building_styles.py makes of it, which such a wall keeps."""
+    name, _, style = plain
+    values = (parent or {}) | tags
+    if (name == "monument" or not style[3] or material(tags, "building") == "glass"
+            or values.get("map:window:pattern") in ("curtain", "clerestory") or values.get("window") == "display_window"
+            or look.kind == "glass"):
+        return None
+    return look.style(tags, parent or {}, style[1])
+
+
+def storeys(kind, tall, floors, storey, values):
+    """How many floors of windows fit a front."""
+    if kind == "church":
+        return 1 if tall <= 12 else max(2, round(tall / 9))
+    if "map:storey:height" in values:
+        return max(1, round(tall / float(values["map:storey:height"])))
+    # Beyond these heights the floor count is wrong, or the survey shows something else.
+    if floors and 2.2 <= tall / floors <= 5.5:
+        return max(1, int(floors))
+    return max(1, round(tall / (storey if 2.2 <= storey <= 5.5 else FLOOR)))
