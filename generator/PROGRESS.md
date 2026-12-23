@@ -31,21 +31,31 @@ Then stop, so the user can test.
 
 Not in the order yet:
 
+- [ ] Real low ground away from bridges is still filled, such as the Tower moat, which is drawn up to 7 m too high at E533665 N180686. The bare ground also has false pits, so a fix has to test it against the first return.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 
 ## Done
 
 Newest first.
 
+### 2026-12-23: London Bridge station square
+
+Paved squares beside a road deck, and the ground that its roads enclose, now belong to the deck where the survey shows nothing below it. `join_squares` in `decks.py` does this.
+
+- The station square and the bus station at London Bridge stand at the level of the busways, not at 4 m. The square is drawn at 12.2 to 12.3 m, and the bus station at 10.6 to 11.0 m beside E532840. The square runs into the buildings beside it, so no parapet stands in front of the Shard.
+- On central the rule also joins a few islands at the ends of Blackfriars Bridge, a 35 m² gap in the bus station and a 700 m² pocket at E532004 N180095. It leaves out the lower square at E530873 N180274.
+
 ### 2026-12-23: Streets under viaducts, and steep patches
 
 Three faults on the road bridges are fixed.
 
-- Low streets beside a higher one were buried, because the terrain between them was filled to the level of the higher one. The fill now stops at the surveyed height of the nearest street. Farringdon Street under Holborn Viaduct stood up to 1.6 m too high and fell 1.5 m within 8 m at E531582 N181496. It now falls gently from 8.9 m to 7.3 m over 64 m. On central the ground drops by more than 1 m over 0.58 km², most of all beside the Tower of London, at up to 6.7 m.
-- Roads hidden under a flyover are no longer pulled down to the low ground beneath. The Harrow Road roundabout at E526298 N181702 stands at 33.0 to 33.5 m instead of dipping to 26.5 m, and Circus Road South at E528961 N177396 is level at 8 m instead of falling into a building pit. The steep patch at E526696 N180843 is a real car ramp of 14 to 16%.
-- A bridge that forks just before the ground now ends at the fork. This clears the wall where Belgrave Road leaves Eccleston Bridge.
-- Driven on central over 45,024 positions. Two places on a deck have a wall in the way or a step over 0.3 m, both hidden under the Westway: the split of the Harrow Road exits at E526313 N181693, and the mapped end of Harrow Road at E525984 N181623. Two steps of 0.21 and 0.22 m remain, and four places with a low ceiling on the ground.
-- Deck checks on central give 55 steep patches, 35 low ones and 7 open edges of up to 1 m². The City, `tower-bridge` and `westway` are clear to drive, and the six models need the same wall depths as before.
+- **Buried streets.** The terrain filled low ground up to the streets around it, so a street under a viaduct was buried by the one above. Farringdon Street under Holborn Viaduct stood up to 2 m too high and fell 1.5 m within 8 m at E531582 N181496. Near a road bridge the fill now stops at the height of the nearest street that the first return can see. The street falls gently from 9.3 m to 7.6 m. On central the ground drops by more than 1 m over 2.1 hectares, all of it near road bridges.
+- **Covered ramps.** This is the commit named "WIP covered ramps". Where a flyover or building hides a street from the survey, `levels.py` used to trust the bare ground below it, which can be a pit or a lower road. It now gives such samples very little weight and carries the height on from the parts in view. Weight returns over the last 100 m to where the road meets the ground. A road over 9 m above the ground also no longer counts as a flyover if it is within 3 m of the height of the nearest bridge end.
+- The Harrow Road roundabout at E526298 N181702 stands at 33.0 to 33.5 m instead of dipping to 26.5 m. Circus Road South at E528961 N177396 is level at 8 m instead of falling into a building pit. The steep patch at E526696 N180843 is a real car ramp of 14 to 16%.
+- **Forks.** A bridge that forks just before the ground now ends at the fork. This clears the wall where Belgrave Road leaves Eccleston Bridge.
+- Driven on central over 45,024 positions. On a deck, a wall and a 0.35 m step remain where two Harrow Road exits split at E526313 N181693, hidden under the Westway. The 0.76 m step at E525984 N181623 is the mouth of a road tunnel that is not drawn, so it waits for the underpasses. Two steps of 0.21 and 0.22 m and four low ceilings also remain.
+- Deck checks on central give 55 steep patches, 35 low ones and 7 open edges of up to 2.5 m long. All have ground beside them. The deepest is a slot about half a metre wide and 1.9 m deep at E529080 N177417. The City, `tower-bridge` and `westway` are clear to drive, and the six models need the same wall depths as before.
+- A first version stopped the fill at the nearest street everywhere. It lowered 0.58 km², opened false pits in streets such as the one by the Shard, and cut a bank across the Tower moat, so it was dropped.
 - Central was tested from the last central data, building only the tiles with a deck. A full central build has not run.
 
 ### 2026-12-23: Road bridges and flyovers
