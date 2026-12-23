@@ -145,6 +145,18 @@ def polygonal(geometry):
     return s.union_all(parts[s.get_type_id(parts) == 3])
 
 
+def widen(layers, pieces):
+    """Add small pieces to the road, in the surface each one touches most."""
+    kinds = ("road", "paved_road", "sett_road")
+    added = {kind: [] for kind in kinds}
+    for piece in s.get_parts(pieces):
+        beside = piece.buffer(.05)
+        added[max(kinds, key=lambda kind: layers[kind].intersection(beside).area)].append(piece)
+    for kind in kinds:
+        if added[kind]:
+            layers[kind] = s.union_all([layers[kind], *added[kind]], grid_size=.01).buffer(0)
+
+
 def finish_junctions(layers):
     # Round only junction mouths. Keep narrow medians along divided roads intact.
     junctions = layers["junctions"]
@@ -155,7 +167,7 @@ def finish_junctions(layers):
         # Work on the 1 cm grid of the other operands, or the union can fail on near-coincident edges.
         corners = polygonal(rounded.difference(roads, grid_size=.01))
         corners = polygonal(corners.intersection(junctions.buffer(5), grid_size=.01))
-        layers["road"] = layers["road"].union(corners, grid_size=.01).buffer(0)
+        widen(layers, corners)
         roads = roads.union(corners, grid_size=.01).buffer(0)
     # A buffered stair landing can overlap the end of a refuge.
     for kind in ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway", "steps"):
@@ -165,7 +177,7 @@ def finish_junctions(layers):
     # Close slits in the road that are under half a metre wide and are not mapped islands.
     closed = driven.buffer(.25, join_style="mitre").buffer(-.25, join_style="mitre").buffer(0)
     slits = polygonal(closed.difference(polygonal(driven.union(islands, grid_size=.01)), grid_size=.01))
-    layers["road"] = layers["road"].union(slits, grid_size=.01).buffer(0)
+    widen(layers, slits)
     roads = roads.union(slits, grid_size=.01).buffer(0)
     # A scrap of road that an island cuts off from the rest is pavement.
     parts = s.get_parts(polygonal(driven.union(slits, grid_size=.01)))
@@ -178,7 +190,9 @@ def finish_junctions(layers):
     walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
     paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
     gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
-    layers["pavement"] = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01).simplify(.03)
+    walk = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01)
+    # Simplifying can leave one piece inside another, and the next cut then fails. The buffer merges them.
+    layers["pavement"] = walk.simplify(.03).buffer(0)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
     # Pave the crossings that are marked by a change of surface.
     surfaced = polygonal(roads.intersection(layers["surfaced"], grid_size=.01))
@@ -187,12 +201,12 @@ def finish_junctions(layers):
             layers[kind] = layers[kind].difference(surfaced, grid_size=.01).buffer(0)
         layers["paved_road"] = layers["paved_road"].union(surfaced, grid_size=.01).buffer(0)
 
-    # Keep paint on the road and off the crossings.
+    # Keep paint on the road and off the painted crossings.
     crossing = layers["crossing"].intersection(roads).buffer(0)
     layers["crossing"] = crossing
     crossings = layers["crossings"]
     for kind in ("marking", "yellow_marking"):
-        layers[kind] = layers[kind].intersection(roads).difference(crossings).buffer(0)
+        layers[kind] = layers[kind].intersection(roads).difference(layers["painted"]).buffer(0)
     # Use the final road edge, including refuge edges, for both marked and unmarked crossings.
     targets = crossings.union(layers["lowered"].buffer(.85)).difference(layers["raised"].buffer(1.5))
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
