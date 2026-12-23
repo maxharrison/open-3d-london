@@ -2,23 +2,58 @@
 
 The next task is first.
 
-- [ ] Get the user's approval of the six detailed models and six Broadgate buildings on the branch `modeller-models`. The page is `data/archive/cornhill/models.html`, which Git ignores. The branch needs Generator's model reader and Engine's loader, so merge the three together.
+- [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
+- [ ] Get the user's approval of the path correction under the Bloody Tower in `tower-of-london/roads.geojson`. Until then an invisible wall blocks the arch.
+- [ ] Check and commit the flags of the seven stucco areas in `districts.geojson` and of the bank in `fleet-street/`, once the user has set them. Merge this together with Generator's code that reads the areas.
+- [ ] Get the user's approval of Ten Trinity Square in `trinity-square/`, the old Port of London Authority building. It is on the landmarks page.
+- [ ] Get the user's approval of the Shard with its north entrance lifted to the station square, on the branch `modeller-shard-entrance`. Merge it only after the approval, and together with Generator's raised square.
+- [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
-The user paused everything below on 2026-12-23. Do not start any of it without asking.
+The user paused everything below. Do not start any of it without asking.
 
-- [ ] Decide what to do with the 45 pending entries in `cornhill/`. The user reviewed them and did not approve them, because they look too basic. The detailed models replace `local:cornhill-15-front` and `local:cornhill-65`, so remove those two before previewing `cornhill` on `modeller-models`.
+- [ ] Decide what to do with the 43 pending entries in `cornhill/`. The user reviewed them and did not approve them, because they look too basic.
 - [ ] Model the rest of Cornhill to the standard of the three detailed fronts.
-- [ ] Finish [the facade styles draft](FACADES.md) and get it checked by Generator and Engine.
-- [ ] Design a style for each building type: pub, corner shop, café, bank, high street shop, Georgian and Victorian terrace, mansion block, council block, post-war office, glass tower, warehouse, church, school, hospital, hotel, theatre and station. For each, give the OSM tags that identify it, the look, the fallback and the number in central London.
 - [ ] Cover the rest of the City in the agreed order in [the City plan](CITY.md), a street at a time.
 - [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, once Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
-- [ ] Model the bridges and landmarks in [the ordered list](LANDMARKS.md). The bridges wait for Generator's new decks and a field for the deck level in `MODELS.md`.
+- [ ] Model the rest of the bridges and landmarks in [the ordered list](LANDMARKS.md). The bridges wait for Generator's new decks and a field for the deck level in `MODELS.md`.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Tuned the brick and concrete colours in the viewer
+
+Sunlit brick showed brighter and more orange than the approved styles page, and concrete 18 to 30 levels brighter. All 19 brick and 8 concrete wall colours in `building_types.json` are now darker, so that a wall in the sun shows within 2 levels of the page. A pending entry in `fleet-street/` removes a lemon colour from C. Hoare and Company, which drew as lime yellow. The seven stucco areas are here too, all pending.
+
+Checked with colours measured in one City view, before and after pictures of the City and Pimlico, and builds of both with the pending entries. Stone was already within 12 levels of the page. Problems left: colours mapped in OSM and Generator's own brick colours still show too bright, and Generator has to change those. Shaded brick is very dark. No central build.
+
+### 2026-12-23: Modelled Ten Trinity Square and lifted the Shard's entrance
+
+Ten Trinity Square has a full model with 39,958 triangles and 684 KB. A subagent made it from open photos, OSM and LiDAR in 24 minutes over two passes. Its tower top matches LiDAR at 67.4 m. The Shard's north entrance moves up 8.3 m to the station square, and its canopy to the 23.2 m that LiDAR shows.
+
+Checked beside the photos, with previews on the current code and on Generator's raised square, and with plans of the walls and barriers. Problems left: no walking or driving test. Nobody can walk in between the columns of Ten Trinity Square. Its courtyard is a guess from LiDAR, because no open photo shows it.
+
+### 2026-12-23: Modelled five landmarks
+
+The Shard, 30 St Mary Axe, Elizabeth Tower and the Royal Exchange have one model each, and the Tower of London has seven. They have 19,596 to 39,692 triangles and 434 to 775 KB, inside the new landmark limit. A subagent made each one from open photos, OSM and LiDAR in 15 to 26 minutes.
+
+Checked beside the photos from the street and the air, with a preview build of each area and a normal City build. Problems left: no central build, walking or driving test, or frame rate. Nobody can walk between the legs of 30 St Mary Axe. Three gates of the Tower are shut because no path is mapped through them.
+
+### 2026-12-23: Designed the building styles, stucco areas and construction sites
+
+- [FACADES.md](FACADES.md) gives every building one of 25 types, with rules to pick it, and [building_types.json](building_types.json) holds the looks. The rules were run on 67,634 mapped buildings in the central area. The types were not checked against streets.
+- Seven stucco areas are drawn round named streets, for about 3,200 buildings. One open photo was checked in each.
+- [SITES.md](SITES.md) fills construction sites with buildings at five stages. The rules were run on all 222 sites, and a prototype drew two of them.
+
+### 2026-12-23: Blocked closed passages in the Cornhill models
+
+OSM maps passages through 39, 13 to 22 and 65 to 67 Cornhill, so their stand-ins are open where the models are solid. Barriers now close them. The user approved them. Checked with a preview build and a plan of each model.
+
+### 2026-12-23: The user approved the six models and the Broadgate cladding
+
+All 12 entries are in the map, and the user tested them.
 
 ### 2026-12-23: Listed the bridges and landmarks worth modelling
 

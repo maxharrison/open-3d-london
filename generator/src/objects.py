@@ -13,10 +13,12 @@ import shapely as s
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
-from building_styles import number, resolve, roof_finish, year
+from building_styles import building_class, material, number, resolve, roof_finish, year
+from building_types import Look, dress, load, pick_types, rises, storeys
 from decks import DEPTH
 from lidar import DSM, Lidar
 from models import write_models
+from profiles import ROADS
 from scenery import features
 
 # The viewer draws these roof shapes. Rarer shapes use the closest one.
@@ -220,6 +222,21 @@ def rooftop_plant(polygon, top, seed, lidar):
     return centres[np.argsort(-score)[:count]]
 
 
+def body(polygon, height, parts):
+    """The height that half of a building's ground area stays below, going by its parts and what they leave free."""
+    rows, free = [], polygon
+    for part in sorted(parts, key=lambda row: -(row[3] or height)):
+        if part[1].get("height", "").startswith("-"):
+            continue
+        rows.append((part[3] or height, free.intersection(part[0]).area))
+        free = free.difference(part[0])
+    rows.append((height, free.area))
+    # A low deck or yard between the blocks says nothing about them.
+    rows = [row for row in rows if row[0] >= 4 and row[1]] or [(height, 1)]
+    heights, areas = map(np.array, zip(*sorted(rows)))
+    return float(heights[np.searchsorted(areas.cumsum(), areas.sum() / 2)])
+
+
 def write_objects(out, origin, terrain, layers, passages, decks):
     def local(xy):
         return (xy - origin) * [1, -1]
@@ -241,13 +258,48 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     blocks = []
     plant = {}
     styles = {}
-    appearances = {}
+    facades = {}
+    looks = load()
 
-    def appearance(tags, parent=None, parent_class=None):
+    def wear(kind, stucco, tags, members, storey=0, low=0):
+        """The look of each member of a building, which are rows with whether they carry the mapped roof. The first
+        tags are those of the outline, and low is the height of most of the building."""
         key = element(tags)
-        if key not in appearances:
-            appearances[key] = resolve(tags, parent, parent_class)
-        return appearances[key], zlib.crc32(key.encode()) % 256
+        # The old class still decides the roof, the plant and every wall without floors of windows.
+        shown = tags | {"map:building:class": kind} if kind in ("church", "glass", "station", "warehouse") and (
+            "map:building:class" not in tags and building_class(tags, {}, None) != "monument") else tags
+        whole = resolve(shown)
+        look = None if kind == "glass" else Look(kind, looks[kind], key, tags, stucco)
+        result, fronts = [], []
+        for (polygon, own, floors, height, _), shaped in members:
+            part = own is not tags
+            plain = resolve(own, tags, whole[0]) if part else whole
+            mapped = part and kind == "glass" and material(own, "building")
+            use = Look("office", looks["office"], key, own, False) if mapped and mapped != "glass" else look
+            tower = rises(kind, tags, own, height, low) if part and low else None
+            if tower == "glass":
+                plain, use = resolve(own | {"map:building:class": "glass"}, tags), None
+            elif tower:
+                use = Look(tower, looks[tower], key, own, False)
+            style = use and dress(use, plain, own, tags if part else None)
+            if not style:
+                result.append([*plain, None, None])
+                continue
+            pitched = shaped and roof(own, flat_rings(polygon))
+            wall = height - (min(pitched[1], height) if pitched else 0)
+            tall = wall - (min(style[12], .3 * wall) if style[11] else 0)
+            result.append([plain[0], plain[1], style, use.look["roof"]["finish"], None])
+            # Floors inside a roof that is drawn flat are part of the wall.
+            floors += 0 if pitched or not floors else number(own.get("roof:levels"))
+            fronts.append((max(tall, 1), len(result) - 1, use, storeys(kind, tall, floors, storey, tags | own), tags | own))
+        # The floors of all parts line up, but a church tower does not stretch the floors of the nave.
+        for tall, i, use, count, values in fronts:
+            if kind != "church":
+                tall, _, _, count, _ = max((front for front in fronts if front[2].kind == use.kind),
+                                           key=lambda front: front[0])
+            tall = round(tall, 2)
+            result[i][4] = use.facade(values, result[i][2], count, tall), tall
+        return result, zlib.crc32(key.encode()) % 256
 
     def flat_rings(polygon):
         return [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
@@ -311,11 +363,11 @@ def write_objects(out, origin, terrain, layers, passages, decks):
                             block((piece, tags, floors, tall, clearance), base, look, seed, shaped=False,
                                   parent=parent, siblings=siblings, storey=storey)
                 return
-        name, pitch, style = look
+        name, pitch, style, usual, front = look
         pitched = shaped and roof(tags, rings)
         rise = min(pitched[1], top - bottom) if pitched else 0
         parent = parent or {}
-        mat, style = roof_finish(tags, parent, name, style, rise > .1, seed)
+        mat, style = roof_finish(tags, parent, name, style, rise > .1, seed, usual)
         # A glass roof on a curtain wall that spans several storeys is part of the facade.
         glazed = mat == "glass" and style[-2] and rise >= 3 * pitch
         wall = height if glazed else height - rise
@@ -332,8 +384,10 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             count = -max(1, int(floors) or round(wall / pitch))
 
         def add(rings, bottom, top, count):
+            facade, tall = front or (None, 0)
             blocks.append([[r.ravel().tolist() for r in rings], round(bottom, 2), round(top, 2),
-                           round(base, 2), count, styles.setdefault(style, len(styles)), seed])
+                           round(base, 2), count, styles.setdefault((*style, -1), len(styles)), seed,
+                           facades.setdefault(json.dumps(facade), len(facades)) if facade else -1, "", tall, 0])
 
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
         # in one piece.
@@ -342,16 +396,19 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             # A roof that starts near the ground, such as a tall dome, would close the passage.
             rise = min(rise, max(0, height - 2.8))
             wall = height if glazed else height - rise
-            # The viewer spaces storeys evenly up to the band at the top of the wall.
-            storeys = abs(count)
+            # The viewer spaces floors by the facade, or evenly up to the band at the top of the wall.
+            total = abs(count)
             band = min(style[12], .3 * wall) if style[11] else 0
-            pitch = (wall - band) / storeys
-            lowest = max(1, int(np.ceil((max(ceiling for _, ceiling in holes) - base) / pitch - .02)))
-            floor = min(base + lowest * pitch - .02, top - rise - (0 if rise > .1 else .3))
+            if front:
+                levels = np.cumsum([row[0] for row in front[0][1]]) * front[1]
+            else:
+                levels = np.arange(1, total + 1) * (wall - band) / total
+            lowest = 1 + int(np.searchsorted(levels[:-1], max(ceiling for _, ceiling in holes) - base - .06))
+            floor = min(base + levels[lowest - 1] - .02, top - rise - (0 if rise > .1 else .3))
             solid = polygon.difference(s.union_all([area for area, _ in holes]))
             for part in s.get_parts(solid):
                 if part.area >= 2:
-                    add(flat_rings(part), bottom, floor, min(lowest, storeys))
+                    add(flat_rings(part), bottom, floor, min(lowest, total))
             for area, ceiling in holes:
                 ceiling = min(ceiling, floor - .1)
                 for part in s.get_parts(polygon.intersection(area)):
@@ -361,12 +418,12 @@ def write_objects(out, origin, terrain, layers, passages, decks):
                     add(flat_rings(part), ceiling, ceiling + .1, -lowest)
                     if floor - ceiling > .15:
                         add(flat_rings(part), ceiling + .1, floor, -lowest)
-            bottom, count = floor, -storeys
+            bottom, count = floor, -total
         add(rings, bottom, top, count)
         if rise > .1:
             blocks[-1] += [pitched[0], round(rise, 2), round(pitched[2], 3)] + [1] * glazed
         elif (height >= 13 and polygon.area >= 350 and mat in ("gravel", "bitumen", "concrete")
-              and name not in ("church", "monument", "terrace") and not pitched):
+              and name not in ("church", "monument", "terrace") and not pitched and not usual):
             context = parent | tags
             built = year(context)
             if (any(context.get(key) for key in ("historic", "heritage", "listed_status"))
@@ -387,22 +444,37 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     def record(tags, polygon, base, first):
         drawn[element(tags)].append((polygon, base, float(ground_at(polygon).min()), list(range(first, len(blocks)))))
 
-    for (polygon, tags, floors, height, clearance), rows in zip(outlines, children):
-        base = float(np.median(ground_at(polygon)))
+    mapped_heights = [row[3] for row in outlines]
+    for i, (row, rows) in enumerate(zip(outlines, children)):
+        polygon, tags, floors, height, clearance = row
         # A small plinth can be mapped separately around a taller monument.
         if tags.get("building") == "yes" and not floors and polygon.area < 50 and any(
                 outlines[i][1].get("historic") == "monument" and outlines[i][3] > height
                 for i in index.query(polygon, predicate="contains")):
             tags = tags | {"historic": "monument"}
-        look, seed = appearance(tags)
-        storey = height / (floors + number(tags.get("roof:levels"))) if floors else 0
         if not height:
             height = missing(polygon, parts=rows)[0]
         elif only_floors(tags) and not rows:
             height = counted(polygon, floors + number(tags.get("roof:levels")))[0]
-        for row in rows:
+        outlines[i] = polygon, tags, floors, height, clearance
+    detached = [(*row[:3], row[3] or missing(row[0], outline=False)[0], row[4]) for row in detached]
+    names = [(tags["name"], line) for tags, line in features("ways")
+             if tags.get("name") and (tags["highway"] in ROADS or tags["highway"] == "pedestrian")]
+    bodies = [body(row[0], row[3], rows) if rows else row[3] for row, rows in zip(outlines, children)]
+    kinds, stucco = pick_types(
+        outlines + detached, bodies + [row[3] for row in detached], [*features("use_points"), *features("use_areas")], names,
+        [area for _, area in features("districts")])
+
+    for (polygon, tags, floors, height, clearance), rows, mapped, low, kind, plastered in zip(
+            outlines, children, mapped_heights, bodies, kinds, stucco):
+        base = float(np.median(ground_at(polygon)))
+        storey = mapped / (floors + number(tags.get("roof:levels"))) if floors else 0
+        whole = polygon, tags, floors, height, clearance
+        worn, seed = wear(kind, plastered, tags, [((*row[:3], row[3] or height, row[4]), True) for row in rows]
+                          + [(whole, not rows)], storey, low)
+        for row, look in zip(rows, worn):
             first = len(blocks)
-            block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows, storey=storey)
+            block(row, base, look, seed, height, parent=tags, siblings=rows, storey=storey)
             record(row[1], row[0], base, first)
             inside[element(tags)].add(element(row[1]))
         outline, first = polygon, len(blocks)
@@ -414,13 +486,14 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             polygon = polygon.simplify(.15)
         for remainder in s.get_parts(polygon):
             if remainder.area >= 2:
-                block((remainder, tags, floors, height, clearance), base, look, seed, shaped=not rows)
+                block((remainder, tags, floors, height, clearance), base, worn[-1], seed, shaped=not rows)
         record(tags, outline, base, first)
-    for row in detached:
+    for row, kind, plastered in zip(detached, kinds[len(outlines):], stucco[len(outlines):]):
         base, first = float(np.median(ground_at(row[0]))), len(blocks)
-        block(row, base, *appearance(row[1]), fallback=row[3] or missing(row[0], outline=False)[0])
+        worn, seed = wear(kind, plastered, row[1], [(row, True)])
+        block(row, base, worn[0], seed)
         record(row[1], row[0], base, first)
-    save("buildings", [list(styles), blocks, plant], len(blocks))
+    save("buildings", [list(styles), blocks, plant, [json.loads(facade) for facade in facades], {}, []], len(blocks))
     save("models", write_models(out, local, drawn, inside))
 
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])
