@@ -93,7 +93,7 @@ def parapet(m, ring, h, pitch=2.75, stone="stone", depth=.62):
                 merlons(f,h,pitch,.88,min(depth,f.width*.5),stone)
 
 
-def vault(m, ring, front, back, spring, rise, top, bottom, stone="stone"):
+def vault(m, ring, front, back, spring, rise, top, bottom, stone="stone", trim=.125):
     """Carry the building over the stand-in gap. Each pair of jambs runs in the same direction."""
     a,b = np.array(front)
     c,d = np.array(back)
@@ -110,13 +110,78 @@ def vault(m, ring, front, back, spring, rise, top, bottom, stone="stone"):
         x = (t+1)*f.width/2
         opening = s.Polygon([(0,bottom),(f.width,bottom),*zip(x[::-1],z[::-1])])
         f.relief(stone,s.box(0,bottom,f.width,ceiling)-opening,0,0,"none")
-        for width,depth,colour in ((.44,.065,"stone:light"),(.22,.125,"ashlar")):
+        for width,depth,colour in ((.44,trim*.52,"stone:light"),(.22,trim,"ashlar")):
             f.surround(colour,opening,width,-.04,depth,False)
         for side in (0,f.width):
-            f.box("stone:light",side-.09,side+.09,spring-.14,spring+.06,0,.14)
+            f.box("stone:light",side-.09,side+.09,spring-.14,spring+.06,0,trim+.015)
         arcs.append(f.map(np.column_stack([x,z]),0))
     for i in range(len(t)-1):
         p,q = arcs[0][i:i+2]
         r,u = arcs[1][i:i+2]
         v = np.array([[p,q,r],[r,q,u]])
         m.add("stone:dark",v if np.cross(q-p,r-p)[1]<0 else v[:,::-1])
+
+
+def curtain(m, ring, level, bottom, outside, passage=None, pitch=2.84):
+    """Walk between a thick outer parapet and a low kerb on the ward side."""
+    if passage:
+        vault(m,ring,*passage,level,bottom,trim=.078)
+    else:
+        m.prism("stone",ring,bottom,level,"stone:dark")
+    for f in faces(m,ring):
+        if f.width<5:
+            continue
+        outer = np.dot(f.out,outside)>.5
+        h = level + (1.04 if outer else .39)
+        f.box("stone",0,f.width,level-.04,h,-.64 if outer else -.36,0,(0,))
+        f.box("stone:light",0,f.width,h-.1,h+.034,-.7 if outer else -.4,.05)
+        if outer and pitch:
+            merlons(f,h,pitch,.81)
+        if not outer:
+            f.box("iron",0,f.width,h+.55,h+.594,-.24,-.19)
+            for x in np.linspace(.09,f.width-.09,round(f.width/.82)+1):
+                f.box("iron",x-.022,x+.022,h,h+.55,-.24,-.19,(0,1))
+        # Trim the decoration at each passage mouth.
+        clear = []
+        if passage:
+            for a,b in passage[:2]:
+                x,y = sorted(np.dot(p-f.a,f.along) for p in (a,b))
+                clear.append(s.box(x-.56,bottom,y+.56,level))
+        rubble(f,max(bottom,-1.8),level-.28,.84,clear)
+        if outer:
+            f.sweep("stone:light",[(0,level-.34),(.11,level-.28),(.11,level-.12),(0,level-.08)],0,f.width)
+            for x in np.arange(3.2,f.width-1,5.4):
+                if not any(a.bounds[0]-.55<x<a.bounds[2]+.55 for a in clear):
+                    loop(f,x,level-1.91,1.33)
+
+
+def tower(m, ring, bottom, deck, pitch=2.7, colour="stone", density=1.42):
+    """Drum, projecting string course and roof walk."""
+    m.prism(colour,ring,bottom,deck,"slate")
+    parapet(m,ring,deck+.87,pitch,colour)
+    for f in faces(m,ring):
+        rubble(f,max(bottom,-2),deck-.27,density)
+        f.sweep("stone:dark",[(0,deck-.46),(.12,deck-.35),(.12,deck-.19),(0,deck-.13)],0,f.width,False)
+        if f.width>2.68:
+            f.box("stone:light",0,.26,max(bottom,-2),deck-.44,-.12,.05,(0,1,4))
+
+
+def lights(m, ring, positions, levels, slit=False):
+    """Place openings by edge index, retaining the different rhythms on each tower."""
+    centre = s.Polygon(ring).representative_point().coords[0]
+    for i in positions:
+        f = Front(m,ring[i],ring[(i+1)%len(ring)],centre)
+        for y in levels:
+            if slit:
+                loop(f,f.width/2,y,1.65,False)
+            else:
+                lancet(f,f.width/2,y,1.85,min(.67,f.width*.57))
+
+
+def bartizan(m, ring, low, top):
+    m.prism("stone:light",ring,low,top-.83,"slate")
+    parapet(m,ring,top,1.57,depth=.45)
+    for f in faces(m,ring):
+        if f.width>1.14:
+            f.box("stone:dark",0,f.width,top-1.22,top-1.05,-.07,.115)
+            loop(f,f.width/2,top-2.66,1.29,False)

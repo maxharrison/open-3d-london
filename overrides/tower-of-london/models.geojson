@@ -865,6 +865,117 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-inner-east",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533665,
+          180525
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/inner-east.glb",
+        "sha256": "08aaf8aaa51499014c9703f79d11eeed59d1f3588a1a03c8e496b94c5ba141a4",
+        "landmark": true,
+        "replaces": {
+          "way/369135042": 10,
+          "way/369125627": 12,
+          "way/933937200": 3,
+          "way/933937201": 3,
+          "way/369139035": 8,
+          "way/369139030": 10,
+          "way/933937198": 1,
+          "way/933937199": 1,
+          "way/369139034": 7,
+          "way/369139028": 10,
+          "way/369139031": 6,
+          "way/369139029": 11,
+          "way/369142729": 8,
+          "way/369142726": 9,
+          "way/933300389": 1
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_north_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_east_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_west.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_outer_wall_-_geograph.org.uk_-_4537930.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2014-11-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_White_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Of_London_Traitors%27_Gate_Seen_From_The_River.jpg",
+            "author": "Onofre_Bouvila.",
+            "date": "2006-08",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Salt_Tower_at_the_Tower_of_London_(East_Face).jpg",
+            "author": "Doyle of London",
+            "date": "2021-06-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Salt_Tower_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_Martin_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Martin_Tower_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "reason": "The inner curtain climbs past Lanthorn, Salt, Broad Arrow and Constable to Martin. Two vaulted pedestrian crossings match the generated gaps. Heights follow LiDAR and the tower parts. The east walk, merlon spacing and unseen windows are estimated.",
+        "reviewed": false
+      }
     }
   ]
 }
