@@ -51,17 +51,18 @@ def structure(tags):
     return tags | {"building": "yes", "building:material": tags.get("building:material") or tags.get("material")}
 
 
-def estimate(polygon, nearby, heights, sites, lidar):
-    """Height of an outline with no height or levels. Use the LiDAR surface where
-    it is available, except on construction sites, where the 2017 to 2020 survey
-    can predate the building. Otherwise use the 7 nearest tagged outlines."""
-    measured = None
-    if lidar and not sites.query(polygon.representative_point(), predicate="within").size:
-        measured = lidar.measure(polygon)
-    # The 90th percentile matches tagged heights. Lower values are cleared sites.
-    if measured and measured["p90"] >= 3:
-        return measured["p90"]
-    return float(np.median(heights[nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
+def surface(polygon, sites, lidar):
+    """Height of a footprint in the LiDAR surface, or 0 if there is none to trust. The 2017 to 2020 survey can
+    predate the building on a construction site. The 90th percentile matches tagged heights."""
+    if not lidar or sites.query(polygon.representative_point(), predicate="within").size:
+        return 0
+    measured = lidar.measure(polygon)
+    return measured["p90"] if measured else 0
+
+
+def only_floors(tags):
+    """Whether the height in footprints comes from the floor count alone."""
+    return not number(tags.get("height")) and number(tags.get("building:levels")) > 0
 
 
 def footprints(buildings):
@@ -124,10 +125,10 @@ def footprints(buildings):
 
 
 def estimator(outlines, gardens, sites, lidar):
-    """Return a function giving the height, and how it was found, for a footprint
-    without a mapped height. Small outlines are sheds. Others use LiDAR or the
+    """Return two functions giving the height, and how it was found, for a footprint without a mapped height.
+    missing is for one without a floor count either. Small outlines are sheds. Others use LiDAR or the
     7 nearest outlines with heights, counting each tower once however many parts
-    it has. Construction outlines count as sites."""
+    it has. Construction outlines count as sites. counted takes the number of floors."""
     heights = np.array([row[3] for row in outlines])
     known = heights > 0
     nearby = cKDTree(s.get_coordinates(s.centroid([row[0] for row in outlines]))[known])
@@ -138,9 +139,19 @@ def estimator(outlines, gardens, sites, lidar):
         if outline and (polygon.area < 40 or (
                 polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)):
             return 3.5, "default for a small building"
-        return (estimate(polygon, nearby, heights[known], sites, lidar),
-                "LiDAR p90, or the median of the 7 nearest outlines with heights")
-    return missing
+        height = surface(polygon, sites, lidar)
+        # Lower values are cleared sites.
+        if height < 3:
+            height = float(np.median(heights[known][nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
+        return height, "LiDAR p90, or the median of the 7 nearest outlines with heights"
+
+    def counted(polygon, floors):
+        # Outside this range the survey shows another building, a cleared site or a taller one overhead.
+        height = surface(polygon, sites, lidar)
+        if 2 <= height / floors <= 8:
+            return height, "LiDAR p90, which fits the floor count"
+        return floors * FLOOR, f"{FLOOR} m for each floor"
+    return missing, counted
 
 
 def roof(tags, rings):
@@ -209,7 +220,7 @@ def write_objects(out, origin, terrain, layers, passages):
     outlines, children, detached = footprints(features("buildings"))
     index = s.STRtree([row[0] for row in outlines])
     lidar = Lidar() if os.path.exists(DSM) else None
-    missing = estimator(outlines, layers["garden"], layers["construction"], lidar)
+    missing, counted = estimator(outlines, layers["garden"], layers["construction"], lidar)
     tunnels = s.STRtree([line for line, *_ in passages])
     blocks = []
     plant = {}
@@ -331,6 +342,8 @@ def write_objects(out, origin, terrain, layers, passages):
         storey = height / (floors + number(tags.get("roof:levels"))) if floors else 0
         if not height:
             height = missing(polygon)[0]
+        elif only_floors(tags) and not rows:
+            height = counted(polygon, floors + number(tags.get("roof:levels")))[0]
         for row in rows:
             block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows, storey=storey)
         if rows:

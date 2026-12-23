@@ -24,7 +24,6 @@ Plan this with the user before writing code.
 
 ## 5. Buildings
 
-- [ ] Use LiDAR for the height of buildings that have a floor count but no `height`, and keep the count for the windows. Requested by Modeller. The City has 782 such buildings without parts. Drawn at 3.4 m per floor, they are a median 3.8 m lower than the LiDAR 90th percentile, and 40% are more than 5 m too low. The median from LiDAR is 4.2 m per floor.
 - [ ] Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
 - [ ] Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
 - [ ] Estimate roof shapes from LiDAR where OSM has none.
@@ -42,6 +41,16 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Heights of buildings with only a floor count
+
+A building with a floor count but no `height` now takes its height from the LiDAR, if that comes to 2 to 8 m per floor. Its window rows still follow the count. Otherwise it keeps 3.4 m per floor, as before.
+
+- Tested on 411 central buildings and parts that have both tags, leaving out 177 whose height is exactly 3, 3.5 or 4 m per floor and so probably comes from the count. The median error falls from 4.8 to 2.2 m, and errors over 5 m from 45% to 20%. Three quarters of the 411 are parts, which this change does not touch. On the 98 whole buildings the median error falls from 3.6 to 1.9 m.
+- The check for construction sites is not enough on its own. Of the 411, 14 read under 2 m per floor, and LiDAR was worse than the count for all of them. Of the 53 that read over 8 m per floor, it was worse for 89%. The limits were chosen on these same buildings.
+- In the City 824 of 870 such buildings now use the LiDAR. The construction check stops 7 and the floor count stops 39, including 101 Moorgate (11 floors, 9 m in the LiDAR) and 10 King William Street (8 floors, 16 m).
+- A building finished since the survey, on the site of one with a similar height per floor, still gets the old height. Only one of the test buildings has a start date from 2018, so this was not measured.
+- In the City 296 blocks rise by over 5 m and 24 drop by over 5 m. Only `buildings.js` changes. Looked at Cornhill and Gracechurch Street before and after. Central has not been rebuilt.
 
 ### 2026-12-23: Smooth pedestrian streets
 
