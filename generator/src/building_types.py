@@ -131,7 +131,7 @@ def pick_types(rows, heights, uses, streets, stucco):
             return "church"
         if kind == "train_station" or t.get("railway") == "station":
             return "station"
-        if kind in SMALL:
+        if kind in SMALL and height < 12:
             return "outbuilding"
         if amenity in ("theatre", "cinema") or places & {"theatre", "cinema"} and size > 300 and not home[k] and kind != "office":
             return "theatre"
@@ -141,16 +141,20 @@ def pick_types(rows, heights, uses, streets, stucco):
             return "school"
         if size < 30 or height < 4:
             return "outbuilding"
-        if "pub" in (kind, amenity) or "pub" in places and size < 700 and kind not in ("office", "hotel"):
+        if "pub" in (kind, amenity) or "pub" in places and size < 700 and storeys <= 10 and kind not in ("office", "hotel"):
             return "pub"
         if kind == "hotel" or t.get("tourism") == "hotel" and size > 250:
             return "hotel"
-        if amenity == "bank" or "bank" in places and size < 900:
+        if amenity == "bank" or "bank" in places and size < 900 and storeys <= 10:
             return "bank"
         if kind in ("warehouse", "industrial"):
             return "warehouse"
         if height >= 60 or storeys >= 18:
-            return "tower_flats" if home[k] or estates[k] else "glass"
+            if home[k] or estates[k]:
+                return "tower_flats"
+            if built and built < 1935 or not built and (t.get("heritage") or t.get("listed_status")):
+                return "period"
+            return "office" if own[k] in ("brick", "stone") else "glass"
         if own[k] == "glass":
             return "glass"
         if size < 600 and storeys <= 7 and (kind == "retail" or shops or meals):
@@ -167,6 +171,9 @@ def pick_types(rows, heights, uses, streets, stucco):
             if re.search("(House|Tower|Point|Heights|Walk)$", name) and storeys >= 3 and joined[k] <= 1:
                 return "estate"
             if size >= 200 or not joined[k]:
+                # Mansion blocks are older than the first towers.
+                if height >= 36 or storeys > 10:
+                    return "tower_flats"
                 if joined[k] and storeys >= 5 or re.search("(Court|Gardens|Lodge)$", name):
                     return "mansion"
                 return "estate" if joined[k] <= 1 and storeys >= 4 else "flats"
@@ -203,6 +210,17 @@ def pick_types(rows, heights, uses, streets, stucco):
     for k in np.flatnonzero(terraced & ~fixed):
         result[k] = "terrace" if most[row[k]] else "victorian"
     return result, district
+
+
+def rises(kind, tags, part, height, body):
+    """The type of a tall part that rises well above the body of its building, or None if it keeps the look of the
+    rest. A church tower or the tower of a grand old building belongs to the rest."""
+    if (kind in ("church", "station", "theatre", "hospital", "school", "hotel", "warehouse", "period", "glass")
+            or "map:building:class" in tags or height < 25 or height < 1.5 * body):
+        return None
+    if kind in ("estate", "tower_flats") or {tags.get("building"), part.get("building:part")} & HOMES:
+        return "tower_flats"
+    return "office" if height < 60 or material(part, "building") else "glass"
 
 
 class Look:
