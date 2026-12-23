@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/256573722",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": { "surface": "asphalt" },
+        "tags": { "surface": "paving_stones" },
+        "source": "https://commons.wikimedia.org/wiki/File:15-22_Cornhill_front.jpg (Wonderwoman72uk, 2019-09-16, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:Cornhill,_City_of_London_2023-11-25.jpg (It's No Game, 2023-11-25, CC BY 2.0)",
+        "reason": "Both photos show large stone slabs on the south pavement from 1 to 22 Cornhill. OSM has said asphalt since 2014, so the pavement draws as dark as the road.",
+        "reviewed": false
+      }
+    }
+  ]
+}

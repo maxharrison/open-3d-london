@@ -1,0 +1,1744 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-white-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533614,
+          180548
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/white-tower.glb",
+        "sha256": "2b710fc48aff58fd3f11a3caa71f0f6f7c4cb3f08eb7fe8a708dc6ec5391d8f2",
+        "landmark": true,
+        "replaces": {
+          "way/369135772": 41,
+          "way/717251841": 4,
+          "way/717251842": 4,
+          "way/717251843": 4,
+          "way/717251844": 4,
+          "way/932808903": 3,
+          "way/932980667": 2,
+          "way/932980668": 3,
+          "way/932980669": 3,
+          "way/932980670": 3,
+          "way/932980671": 1,
+          "way/932980672": 1,
+          "way/369135775": 9,
+          "way/932980673": 2,
+          "way/932980674": 1,
+          "way/932980675": 1,
+          "way/932980676": 1,
+          "way/932980677": 1,
+          "way/932980678": 1
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_the_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Tower_of_London_from_Tower_Bridge_-_geograph.org.uk_-_4072183.jpg",
+            "author": "Robert Lamb",
+            "date": "2014-07-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_-_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North-facing_facade_of_the_White_Tower_at_the_Tower_of_London.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_White_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:White_Tower_and_the_ruins_of_the_Wardrobe_Tower_at_the_Tower_of_London.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_White_Tower_-_2026-01-30.jpg",
+            "author": "jacquemart",
+            "date": "2026-01-30",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_at_the_Tower_of_London_-_geograph.org.uk_-_7987859.jpg",
+            "author": "Gareth James",
+            "date": "2025-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_White_Tower_in_Tower_of_London.jpg",
+            "author": "SkyRose18",
+            "date": "2019-06-29",
+            "licence": "CC0"
+          }
+        ],
+        "reason": "The keep has a projecting chapel apse, four dissimilar lead cupolas, Romanesque wall arches and an external timber stair. Roof ridges are 34 m OD and merlons 35.4 m OD. The windows, stairs and vanes use photographic proportions.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533605.03,
+                180531.19
+              ],
+              [
+                533605.01,
+                180530.8
+              ],
+              [
+                533606.06,
+                180530.73
+              ],
+              [
+                533606.09,
+                180531.12
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533609.6,
+                180530.89
+              ],
+              [
+                533609.58,
+                180530.5
+              ],
+              [
+                533610.63,
+                180530.43
+              ],
+              [
+                533610.66,
+                180530.82
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533614.17,
+                180530.59
+              ],
+              [
+                533614.15,
+                180530.2
+              ],
+              [
+                533615.2,
+                180530.13
+              ],
+              [
+                533615.23,
+                180530.52
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533618.74,
+                180530.29
+              ],
+              [
+                533618.72,
+                180529.9
+              ],
+              [
+                533619.78,
+                180529.83
+              ],
+              [
+                533619.8,
+                180530.22
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533598.75,
+                180558.02
+              ],
+              [
+                533598.36,
+                180558.06
+              ],
+              [
+                533598.28,
+                180557.0
+              ],
+              [
+                533598.67,
+                180556.97
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533598.31,
+                180552.67
+              ],
+              [
+                533597.92,
+                180552.7
+              ],
+              [
+                533597.84,
+                180551.65
+              ],
+              [
+                533598.23,
+                180551.61
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533597.87,
+                180547.32
+              ],
+              [
+                533597.48,
+                180547.35
+              ],
+              [
+                533597.4,
+                180546.29
+              ],
+              [
+                533597.79,
+                180546.26
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533597.43,
+                180541.96
+              ],
+              [
+                533597.04,
+                180541.99
+              ],
+              [
+                533596.96,
+                180540.94
+              ],
+              [
+                533597.35,
+                180540.91
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533620.46,
+                180565.66
+              ],
+              [
+                533620.49,
+                180566.05
+              ],
+              [
+                533619.43,
+                180566.12
+              ],
+              [
+                533619.4,
+                180565.73
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533615.14,
+                180566.01
+              ],
+              [
+                533615.16,
+                180566.4
+              ],
+              [
+                533614.1,
+                180566.47
+              ],
+              [
+                533614.08,
+                180566.08
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533609.81,
+                180566.36
+              ],
+              [
+                533609.84,
+                180566.75
+              ],
+              [
+                533608.78,
+                180566.82
+              ],
+              [
+                533608.75,
+                180566.43
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533628.58,
+                180547.7
+              ],
+              [
+                533628.97,
+                180547.67
+              ],
+              [
+                533629.04,
+                180548.73
+              ],
+              [
+                533628.65,
+                180548.76
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533628.96,
+                180553.41
+              ],
+              [
+                533629.35,
+                180553.38
+              ],
+              [
+                533629.42,
+                180554.44
+              ],
+              [
+                533629.03,
+                180554.46
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533628.1,
+                180530.01
+              ],
+              [
+                533628.27,
+                180529.66
+              ],
+              [
+                533628.97,
+                180530.0
+              ],
+              [
+                533628.8,
+                180530.35
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533631.11,
+                180531.19
+              ],
+              [
+                533631.46,
+                180531.02
+              ],
+              [
+                533631.81,
+                180531.71
+              ],
+              [
+                533631.47,
+                180531.89
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533633.61,
+                180535.48
+              ],
+              [
+                533633.98,
+                180535.6
+              ],
+              [
+                533633.74,
+                180536.34
+              ],
+              [
+                533633.37,
+                180536.22
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533632.34,
+                180540.25
+              ],
+              [
+                533632.53,
+                180540.59
+              ],
+              [
+                533631.85,
+                180540.97
+              ],
+              [
+                533631.66,
+                180540.63
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-west-gates",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533490,
+          180515
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/west-gates.glb",
+        "sha256": "bfff7404a8068b686c74bc3d7d83f57a01cfa49e906dd0a73f677a16338b9ed7",
+        "landmark": true,
+        "replaces": {
+          "way/160628252": 12,
+          "way/933458087": 2,
+          "way/933458088": 2,
+          "way/933458089": 2,
+          "way/59213567": 17,
+          "way/933458082": 2,
+          "way/933458083": 2,
+          "way/933458084": 2,
+          "way/933458085": 3,
+          "way/369135027": 14,
+          "way/933043544": 3
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_west.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_wall_of_the_Tower_of_London.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwest_View_of_the_Byward_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_Face_of_the_Byward_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwest_View_of_the_Middle_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_Face_of_the_Middle_Tower_at_the_Tower_of_London.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:With_Causeway_to_Byward_Tower_and_Remains_of_Causeway_to_Lion_Tower_to_West,_2012.JPG",
+            "author": "Elisa.rolle",
+            "date": "2012-09-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "The Middle and Byward gatehouses have paired drums and vaults over the service road, with a timber gallery and postern on Byward. Roof and parapet heights follow LiDAR. The Bell Tower lantern and unseen elevations are estimated.",
+        "reviewed": false,
+        "ground": "way/369135027",
+        "barriers": [
+          {
+            "line": [
+              [
+                533445.45,
+                180531.28
+              ],
+              [
+                533445.55,
+                180531.95
+              ]
+            ],
+            "base": 1.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533445.55,
+                180531.95
+              ],
+              [
+                533445.64,
+                180532.58
+              ]
+            ],
+            "base": 2.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533445.64,
+                180532.58
+              ],
+              [
+                533446.03,
+                180535.17
+              ]
+            ],
+            "base": 3.13,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533446.03,
+                180535.17
+              ],
+              [
+                533446.12,
+                180535.79
+              ]
+            ],
+            "base": 2.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533446.12,
+                180535.79
+              ],
+              [
+                533446.22,
+                180536.47
+              ]
+            ],
+            "base": 1.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533482.92,
+                180514.04
+              ],
+              [
+                533482.97,
+                180514.72
+              ]
+            ],
+            "base": 1.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533482.97,
+                180514.72
+              ],
+              [
+                533483.02,
+                180515.35
+              ]
+            ],
+            "base": 2.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533483.02,
+                180515.35
+              ],
+              [
+                533483.21,
+                180517.97
+              ]
+            ],
+            "base": 3.13,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533483.21,
+                180517.97
+              ],
+              [
+                533483.25,
+                180518.6
+              ]
+            ],
+            "base": 2.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533483.25,
+                180518.6
+              ],
+              [
+                533483.3,
+                180519.28
+              ]
+            ],
+            "base": 1.68,
+            "height": 4.33
+          },
+          {
+            "line": [
+              [
+                533489.78,
+                180508.96
+              ],
+              [
+                533490.95,
+                180508.53
+              ],
+              [
+                533491.98,
+                180511.35
+              ],
+              [
+                533491.46,
+                180511.54
+              ],
+              [
+                533493.34,
+                180516.66
+              ],
+              [
+                533493.86,
+                180516.47
+              ],
+              [
+                533494.68,
+                180518.7
+              ],
+              [
+                533493.52,
+                180519.13
+              ]
+            ],
+            "base": 3.53,
+            "height": 12.08
+          },
+          {
+            "line": [
+              [
+                533451.93,
+                180528.45
+              ],
+              [
+                533452.18,
+                180528.62
+              ],
+              [
+                533452.37,
+                180528.6
+              ]
+            ],
+            "base": -0.87,
+            "height": 4.13
+          },
+          {
+            "line": [
+              [
+                533493.04,
+                180516.42
+              ],
+              [
+                533493.18,
+                180516.88
+              ],
+              [
+                533493.67,
+                180516.72
+              ]
+            ],
+            "base": 3.53,
+            "height": 12.03
+          },
+          {
+            "line": [
+              [
+                533451.99,
+                180528.55
+              ],
+              [
+                533452.1,
+                180528.9
+              ],
+              [
+                533452.3,
+                180528.8
+              ],
+              [
+                533452.2,
+                180528.54
+              ]
+            ],
+            "base": -0.87,
+            "height": 3.84
+          },
+          {
+            "line": [
+              [
+                533446.29,
+                180536.46
+              ],
+              [
+                533446.38,
+                180536.24
+              ],
+              [
+                533446.41,
+                180536.08
+              ]
+            ],
+            "base": 2.11,
+            "height": 3.25
+          },
+          {
+            "line": [
+              [
+                533482.96,
+                180513.97
+              ],
+              [
+                533483.06,
+                180514.2
+              ],
+              [
+                533483.12,
+                180514.6
+              ]
+            ],
+            "base": 1.68,
+            "height": 3.4
+          },
+          {
+            "line": [
+              [
+                533483.37,
+                180518.56
+              ],
+              [
+                533483.41,
+                180518.92
+              ],
+              [
+                533483.35,
+                180519.3
+              ]
+            ],
+            "base": 1.68,
+            "height": 3.46
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-river-gates",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533560,
+          180490
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/river-gates.glb",
+        "sha256": "dc911ec8f7e2eb5259110c094b5fb9618a796b119bde8e5713dd6f6b9811ae96",
+        "landmark": true,
+        "replaces": {
+          "way/369135025": 14,
+          "way/933937202": 1,
+          "way/933937203": 1,
+          "way/369135029": 16,
+          "way/370870740": 9,
+          "way/933458078": 3,
+          "way/933458079": 2,
+          "way/933458080": 2
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Traitors%27_Gate_2023-09-16.jpg",
+            "author": "Matt Brown",
+            "date": "2023-09-16",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_Side_of_St_Thomas%27s_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Of_London_Traitors%27_Gate_Seen_From_The_River.jpg",
+            "author": "Onofre_Bouvila.",
+            "date": "2006-08",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_Wakefield_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wakefield_Tower,_St_Thomas%27s_Tower,_Water_Lane,_Traitors%27_Gate,_and_the_Tower_Bridge.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Water_Lane_and_Wakefield_Tower.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Facing_south_towards_Bloody_Tower_and_Wakefield_Tower,_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_lanthorn_tower_08.03.2013_13-39-01.JPG",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "The Bloody Tower vault spans pedestrian way/369143876. Wakefield has a curved curtain and triple lancet. The bridge above Water Lane and St Thomas's timber gallery sit above the route and basin. The water gate has no mapped route and remains closed.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533566.31,
+                180487.86
+              ],
+              [
+                533565.97,
+                180487.51
+              ],
+              [
+                533568.69,
+                180484.86
+              ],
+              [
+                533569.03,
+                180485.21
+              ]
+            ],
+            "base": 2.25,
+            "height": 8.66
+          },
+          {
+            "line": [
+              [
+                533546.99,
+                180483.55
+              ],
+              [
+                533547.69,
+                180483.31
+              ],
+              [
+                533547.53,
+                180482.89
+              ],
+              [
+                533546.79,
+                180483.16
+              ]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [
+                533565.55,
+                180476.77
+              ],
+              [
+                533564.81,
+                180477.03
+              ],
+              [
+                533564.66,
+                180476.63
+              ],
+              [
+                533565.39,
+                180476.37
+              ]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [
+                533565.56,
+                180489.61
+              ],
+              [
+                533565.28,
+                180491.39
+              ],
+              [
+                533565.36,
+                180492.29
+              ],
+              [
+                533565.44,
+                180493.2
+              ],
+              [
+                533566.05,
+                180494.91
+              ]
+            ],
+            "base": 0,
+            "height": 13.8
+          },
+          {
+            "line": [
+              [
+                533546.9,
+                180483.65
+              ],
+              [
+                533546.9,
+                180483.08
+              ],
+              [
+                533547.67,
+                180483.07
+              ]
+            ],
+            "base": -2,
+            "height": 5.05
+          },
+          {
+            "line": [
+              [
+                533565.64,
+                180476.73
+              ],
+              [
+                533565.31,
+                180476.98
+              ],
+              [
+                533565.49,
+                180476.58
+              ]
+            ],
+            "base": -2,
+            "height": 5.05
+          },
+          {
+            "line": [
+              [
+                533566.32,
+                180487.86
+              ],
+              [
+                533566.41,
+                180487.34
+              ],
+              [
+                533568.49,
+                180485.29
+              ],
+              [
+                533569.03,
+                180485.2
+              ]
+            ],
+            "base": 2.24,
+            "height": 8.69
+          },
+          {
+            "line": [
+              [
+                533547.0,
+                180483.54
+              ],
+              [
+                533548.81,
+                180482.91
+              ],
+              [
+                533565.56,
+                180476.78
+              ]
+            ],
+            "base": 4.98,
+            "height": 9.18
+          },
+          {
+            "line": [
+              [
+                533579.29,
+                180494.96
+              ],
+              [
+                533579.91,
+                180493.23
+              ],
+              [
+                533579.97,
+                180492.64
+              ]
+            ],
+            "base": 0,
+            "height": 13.8
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-inner-east",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533665,
+          180525
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/inner-east.glb",
+        "sha256": "08aaf8aaa51499014c9703f79d11eeed59d1f3588a1a03c8e496b94c5ba141a4",
+        "landmark": true,
+        "replaces": {
+          "way/369135042": 10,
+          "way/369125627": 12,
+          "way/933937200": 3,
+          "way/933937201": 3,
+          "way/369139035": 8,
+          "way/369139030": 10,
+          "way/933937198": 1,
+          "way/933937199": 1,
+          "way/369139034": 7,
+          "way/369139028": 10,
+          "way/369139031": 6,
+          "way/369139029": 11,
+          "way/369142729": 8,
+          "way/369142726": 9,
+          "way/933300389": 1
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_north_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_east_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_west.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_outer_wall_-_geograph.org.uk_-_4537930.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2014-11-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_White_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Of_London_Traitors%27_Gate_Seen_From_The_River.jpg",
+            "author": "Onofre_Bouvila.",
+            "date": "2006-08",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Salt_Tower_at_the_Tower_of_London_(East_Face).jpg",
+            "author": "Doyle of London",
+            "date": "2021-06-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Salt_Tower_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_Martin_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Martin_Tower_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "reason": "The inner curtain climbs past Lanthorn, Salt, Broad Arrow and Constable to Martin. Two vaulted pedestrian crossings match the generated gaps. Heights follow LiDAR and the tower parts. The east walk, merlon spacing and unseen windows are estimated.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533688.31,
+                180577.9
+              ],
+              [
+                533689.3,
+                180577.36
+              ],
+              [
+                533690.14,
+                180576.59
+              ],
+              [
+                533690.76,
+                180575.65
+              ]
+            ],
+            "base": 0,
+            "height": 18.7
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-inner-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533585,
+          180625
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/inner-north.glb",
+        "sha256": "ae431111af7664df14e62d1532277a70ea0f2ad8d80e979777640bdd3295ebc6",
+        "landmark": true,
+        "replaces": {
+          "way/369142725": 9,
+          "way/369143068": 8,
+          "way/933300394": 1,
+          "way/369143087": 8,
+          "way/369143424": 9,
+          "way/933300391": 1,
+          "way/933300395": 1,
+          "way/369135026": 13,
+          "way/933300390": 2,
+          "way/933300392": 1,
+          "way/933300393": 3,
+          "way/369142727": 5,
+          "way/369143069": 5,
+          "way/369143089": 5,
+          "way/369143427": 6,
+          "way/369143426": 4,
+          "way/369135032": 9,
+          "way/369135044": 9
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_north_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_west.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_Wakefield_Gardens_-_1.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_outer_curtain_wall_of_the_Tower_of_London,_2006.jpg",
+            "author": "Joy",
+            "date": "2006-04-02",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1242026_Outer_Curtain_Wall_with_Casements_and_Mural_Towers_01.jpg",
+            "author": "Katie Chan",
+            "date": "2013-09-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_wall_of_the_Tower_of_London.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_-_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_at_the_Tower_of_London_-_geograph.org.uk_-_7987859.jpg",
+            "author": "Gareth James",
+            "date": "2025-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Facing_south_towards_Bloody_Tower_and_Wakefield_Tower,_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Structure_to_the_North_of_Beauchamp_Tower_at_the_Tower_of_London.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Inner_ward_corridor_and_battlements_of_the_Waterloo_Block_at_the_Tower_of_London.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-26",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "The northern wall walk follows the change in ground between Martin and Devereux. The five drums have individual plans, corbels, turrets and openings. The ward elevations and small stairs are estimated. The houses and chapel remain generated.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533544.89,
+                180618.03
+              ],
+              [
+                533548.7,
+                180618.39
+              ],
+              [
+                533553.69,
+                180619.03
+              ]
+            ],
+            "base": 0,
+            "height": 16.4
+          },
+          {
+            "line": [
+              [
+                533550.23,
+                180624.37
+              ],
+              [
+                533550.47,
+                180622.74
+              ],
+              [
+                533553.18,
+                180623.06
+              ]
+            ],
+            "base": 0,
+            "height": 16.4
+          },
+          {
+            "line": [
+              [
+                533590.69,
+                180630.96
+              ],
+              [
+                533591.51,
+                180629.68
+              ],
+              [
+                533592.04,
+                180628.53
+              ]
+            ],
+            "base": 0,
+            "height": 17.6
+          },
+          {
+            "line": [
+              [
+                533580.28,
+                180625.71
+              ],
+              [
+                533580.22,
+                180626.86
+              ],
+              [
+                533580.42,
+                180628.43
+              ]
+            ],
+            "base": 0,
+            "height": 16.6
+          },
+          {
+            "line": [
+              [
+                533660.46,
+                180631.96
+              ],
+              [
+                533661.57,
+                180630.82
+              ],
+              [
+                533662.25,
+                180629.87
+              ]
+            ],
+            "base": 0,
+            "height": 16.4
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-outer-curtain",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533633,
+          180651
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/outer-curtain.glb",
+        "sha256": "2af4240c2371e6e8a4cae6dc0b9372d289c7a4bc77e48ea7bdcdc41a7e913122",
+        "landmark": true,
+        "replaces": {
+          "way/193463786": 7,
+          "way/936720730": 4,
+          "way/936720731": 1,
+          "way/936720739": 1,
+          "way/936720740": 2,
+          "way/936720741": 1,
+          "way/936720732": 2,
+          "way/936720733": 1,
+          "way/936720734": 1,
+          "way/936720735": 1,
+          "way/936720736": 1,
+          "way/936720737": 3,
+          "way/936720738": 2,
+          "way/925643342": 4,
+          "way/370868090": 12,
+          "way/193601887": 3,
+          "way/933937192": 3,
+          "way/933937193": 4,
+          "way/933937194": 1
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_north_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_east_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_west.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_Wakefield_Gardens_-_1.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_outer_curtain_wall_of_the_Tower_of_London,_2006.jpg",
+            "author": "Joy",
+            "date": "2006-04-02",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1242026_Outer_Curtain_Wall_with_Casements_and_Mural_Towers_01.jpg",
+            "author": "Katie Chan",
+            "date": "2013-09-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1242026_Outer_Curtain_Wall_with_Casements_and_Mural_Towers_02.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_wall_of_the_Tower_of_London.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_outer_wall_-_geograph.org.uk_-_4537930.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2014-11-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Salt_Tower_at_the_Tower_of_London_(East_Face).jpg",
+            "author": "Doyle of London",
+            "date": "2021-06-08",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "The three moat curtains and two artillery mounts have distinct wall walks, grouped crosslets, gun ports and stepped batteries. The west wall supplies the datum because the north outline sits on the raised bank. LiDAR places the walks near 11 to 12 m OD. Casemate details are estimated.",
+        "reviewed": false,
+        "ground": "way/936720730",
+        "barriers": [
+          {
+            "line": [
+              [
+                533527.03,
+                180641.63
+              ],
+              [
+                533527.95,
+                180643.51
+              ],
+              [
+                533529.3,
+                180645.57
+              ]
+            ],
+            "base": -1.5,
+            "height": 12.9
+          },
+          {
+            "line": [
+              [
+                533538.89,
+                180649.04
+              ],
+              [
+                533540.82,
+                180648.76
+              ],
+              [
+                533542.92,
+                180648.24
+              ]
+            ],
+            "base": -1.5,
+            "height": 12.9
+          },
+          {
+            "line": [
+              [
+                533717.55,
+                180617.22
+              ],
+              [
+                533716.08,
+                180615.91
+              ],
+              [
+                533714.47,
+                180614.8
+              ]
+            ],
+            "base": -1.5,
+            "height": 13
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-wharf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533610,
+          180470
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/wharf.glb",
+        "sha256": "d08e1ee01c1df428266409d43b732ee038d6fd2b08cfdd7d460a9c5ded6be935",
+        "landmark": true,
+        "replaces": {
+          "way/370870749": 8,
+          "way/933942623": 1,
+          "way/933942624": 1,
+          "way/370870742": 6,
+          "way/370870743": 4,
+          "way/370870747": 5,
+          "way/370868075": 12,
+          "way/933937187": 5,
+          "way/933937188": 3,
+          "way/370868078": 7,
+          "way/370868091": 7,
+          "way/370868077": 10,
+          "way/933937195": 1,
+          "way/933937196": 3,
+          "way/933937197": 1,
+          "way/370868089": 4,
+          "way/370868092": 4,
+          "way/370865636": 11,
+          "way/933937189": 2
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_east_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_outer_wall_-_geograph.org.uk_-_4537930.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2014-11-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwest_View_of_the_Byward_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Of_London_Traitors%27_Gate_Seen_From_The_River.jpg",
+            "author": "Onofre_Bouvila.",
+            "date": "2006-08",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wakefield_Tower,_St_Thomas%27s_Tower,_Water_Lane,_Traitors%27_Gate,_and_the_Tower_Bridge.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Water_Lane_and_Wakefield_Tower.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Facing_south_towards_Bloody_Tower_and_Wakefield_Tower,_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Develin_Tower.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "reason": "The river walk rises at Cradle, Well and Develin Towers. The vaulted service route crosses both the gallery and its front wall. The Cradle water gate has no mapped passage, so its doors stay closed. Openings and parapet spacing are estimates.",
+        "reviewed": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,3162 @@
+{
+ "types": {
+  "victorian": {
+   "name": "Victorian terrace",
+   "count": 18120,
+   "looks": [
+    {
+     "weight": 3,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.0,
+       0.6,
+       "arch"
+      ],
+      "first": [
+       1.0,
+       1.0,
+       0.55,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1.0,
+       0.52,
+       "square"
+      ],
+      "top": [
+       0.9,
+       1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.4,
+     "panes": "2x2",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "plinth",
+      "colours": [
+       "#d9cdb4"
+      ],
+      "height": 0.4
+     },
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 1,
+      "porch": "none"
+     },
+     "ledges": "1:0.15",
+     "top": {
+      "type": "cornice",
+      "depth": 0.2,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "gabled",
+      "finish": "slate",
+      "dormer": null
+     },
+     "bay_windows": {
+      "kind": "canted",
+      "floors": "1",
+      "share": 0.6
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.1,
+       0.6,
+       "square"
+      ],
+      "first": [
+       1.0,
+       1.0,
+       0.55,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1.0,
+       0.52,
+       "square"
+      ],
+      "top": [
+       0.9,
+       1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.5,
+     "panes": "1x2",
+     "frame": "#efece3",
+     "surround": "hood",
+     "first_surround": "hood",
+     "base": {
+      "type": "plinth",
+      "colours": [
+       "#d9cdb4"
+      ],
+      "height": 0.4
+     },
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 1,
+      "porch": "hood"
+     },
+     "ledges": "1:0.15",
+     "top": {
+      "type": "cornice",
+      "depth": 0.25,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "gabled",
+      "finish": "slate",
+      "dormer": null
+     },
+     "bay_windows": {
+      "kind": "canted",
+      "floors": "1;2",
+      "share": 0.8
+     },
+     "chimneys": true
+    }
+   ]
+  },
+  "terrace": {
+   "name": "Georgian terrace",
+   "count": 9329,
+   "looks": [
+    {
+     "weight": 3,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#857662",
+       "#776855",
+       "#94846c"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.05,
+       0.62,
+       "square"
+      ],
+      "first": [
+       1.25,
+       1.05,
+       0.72,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       1.0,
+       0.58,
+       "square"
+      ],
+      "top": [
+       0.75,
+       1.0,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.3,
+     "panes": "3x4",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "rusticated",
+      "colours": [
+       "#e6dfce"
+      ]
+     },
+     "door": {
+      "type": "arch",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 2,
+      "porch": "none"
+     },
+     "ledges": "1:0.12",
+     "top": {
+      "type": "parapet",
+      "depth": 0.1,
+      "height": 0.7
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "flat"
+     },
+     "balcony": {
+      "kind": "iron",
+      "floors": "2"
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#857662",
+       "#776855"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.05,
+       0.62,
+       "arch"
+      ],
+      "first": [
+       1.2,
+       1.05,
+       0.7,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       1.0,
+       0.58,
+       "square"
+      ],
+      "top": [
+       0.75,
+       1.0,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.3,
+     "panes": "3x4",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "plinth",
+      "colours": [
+       "#e6dfce"
+      ],
+      "height": 0.5
+     },
+     "door": {
+      "type": "arch",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 2,
+      "porch": "none"
+     },
+     "ledges": "1:0.15",
+     "top": {
+      "type": "parapet",
+      "depth": 0.1,
+      "height": 0.7
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "flat"
+     },
+     "chimneys": true
+    }
+   ]
+  },
+  "period": {
+   "name": "Older commercial building",
+   "count": 7015,
+   "looks": [
+    {
+     "weight": 3,
+     "wall": {
+      "material": "stone",
+      "colours": [
+       "#d0c6b2",
+       "#c9bfa9",
+       "#d8d0bf"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.35,
+       2.0,
+       0.72,
+       "arch"
+      ],
+      "first": [
+       1.15,
+       1.3,
+       0.66,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       1.3,
+       0.62,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1.3,
+       0.6,
+       "square"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "2x2",
+     "frame": "#3c4246",
+     "surround": "flat",
+     "first_surround": "mixed",
+     "base": {
+      "type": "rusticated"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "hood"
+     },
+     "ledges": "1:0.3;-1:0.2",
+     "top": {
+      "type": "cornice",
+      "depth": 0.7,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "arc"
+     },
+     "pilasters": {
+      "kind": "flat",
+      "floors": "2;-2",
+      "every": 1,
+      "share": 0.5
+     }
+    },
+    {
+     "weight": 3,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.3,
+       2.0,
+       0.72,
+       "arch"
+      ],
+      "first": [
+       1.1,
+       1.4,
+       0.64,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       1.4,
+       0.6,
+       "square"
+      ],
+      "top": [
+       0.85,
+       1.2,
+       0.6,
+       "arch"
+      ]
+     },
+     "bay": 2.9,
+     "panes": "2x2",
+     "frame": "#efece3",
+     "surround": "hood",
+     "first_surround": "segment",
+     "base": {
+      "type": "rusticated",
+      "colours": [
+       "#d9cdb4"
+      ]
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "hood"
+     },
+     "ledges": "1:0.25;-1:0.2",
+     "top": {
+      "type": "cornice",
+      "depth": 0.5,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "gable"
+     },
+     "gables": {
+      "every": 3,
+      "share": 0.4
+     },
+     "bands": "#d9cdb4"
+    }
+   ]
+  },
+  "shop": {
+   "name": "Shop with flats above",
+   "count": 4805,
+   "looks": [
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.25,
+       2,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1.05,
+       1.05,
+       0.58,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1.05,
+       0.55,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1,
+       0.52,
+       "square"
+      ]
+     },
+     "bay": 2.4,
+     "panes": "2x2",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "shopfront"
+     },
+     "shop": {
+      "frames": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "signs": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "awning": 0.25,
+      "stall": 0.5
+     },
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.2",
+     "top": {
+      "type": "parapet",
+      "depth": 0.1,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "flat"
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.25,
+       2,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1.05,
+       1.1,
+       0.58,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1.1,
+       0.55,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1,
+       0.52,
+       "arch"
+      ]
+     },
+     "bay": 2.4,
+     "panes": "1x2",
+     "frame": "#efece3",
+     "surround": "hood",
+     "first_surround": "hood",
+     "base": {
+      "type": "shopfront"
+     },
+     "shop": {
+      "frames": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "signs": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "awning": 0.25,
+      "stall": 0.5
+     },
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.2",
+     "top": {
+      "type": "cornice",
+      "depth": 0.3,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "gabled",
+      "finish": "slate",
+      "dormer": null
+     },
+     "gables": {
+      "every": 2,
+      "share": 0.4
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "stucco",
+      "colours": [
+       "#e2dac7",
+       "#d9cfb8",
+       "#cfc7b6"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.25,
+       2,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1.05,
+       1.05,
+       0.62,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1.05,
+       0.55,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1,
+       0.52,
+       "square"
+      ]
+     },
+     "bay": 2.4,
+     "panes": "2x2",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "shopfront"
+     },
+     "shop": {
+      "frames": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "signs": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "awning": 0.25,
+      "stall": 0.5
+     },
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.2",
+     "top": {
+      "type": "cornice",
+      "depth": 0.3,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "chimneys": true
+    }
+   ]
+  },
+  "office": {
+   "name": "Post-war office",
+   "count": 4064,
+   "looks": [
+    {
+     "weight": 3,
+     "wall": {
+      "material": "concrete",
+      "colours": [
+       "#b7b3a9",
+       "#a9a59b",
+       "#c3beb3"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.25,
+       2.6,
+       0.85,
+       "square"
+      ],
+      "first": [
+       1,
+       2.6,
+       0.55,
+       "square"
+      ],
+      "middle": [
+       1,
+       2.6,
+       0.55,
+       "square"
+      ],
+      "top": [
+       1,
+       2.6,
+       0.55,
+       "square"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "2x1",
+     "frame": "#4a4e51",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "lobby"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#3c4246"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.1",
+     "top": {
+      "type": "fascia",
+      "depth": 0.1,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "strips": true
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#7f5c48",
+       "#8a6650"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.25,
+       2.4,
+       0.85,
+       "square"
+      ],
+      "first": [
+       1,
+       1.7,
+       0.5,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.7,
+       0.5,
+       "square"
+      ],
+      "top": [
+       1,
+       1.7,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.9,
+     "panes": "2x1",
+     "frame": "#d9d6cc",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "lobby"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#3c4246"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.1",
+     "top": {
+      "type": "parapet",
+      "depth": 0.05,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     }
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "stone",
+      "colours": [
+       "#c8c0b0",
+       "#beb5a5"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.3,
+       2.2,
+       0.85,
+       "square"
+      ],
+      "first": [
+       1,
+       1.6,
+       0.68,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.6,
+       0.68,
+       "square"
+      ],
+      "top": [
+       1,
+       1.6,
+       0.68,
+       "square"
+      ]
+     },
+     "bay": 2.6,
+     "panes": "1x1",
+     "frame": "#33383b",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "lobby"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#33383b"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.15",
+     "top": {
+      "type": "cap",
+      "depth": 0.2,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "reveal": 0.35
+    }
+   ]
+  },
+  "cafe": {
+   "name": "Café or restaurant",
+   "count": 3230,
+   "looks": [
+    {
+     "weight": 1,
+     "like": "shop",
+     "shop": {
+      "frames": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "signs": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "awning": 0.6,
+      "stall": 0.7
+     },
+     "door": {
+      "type": "single",
+      "colours": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "steps": 0,
+      "porch": "none"
+     }
+    }
+   ]
+  },
+  "mews": {
+   "name": "Mews house",
+   "count": 2460,
+   "looks": [
+    {
+     "weight": 2,
+     "wall": {
+      "material": "stucco",
+      "colours": [
+       "#ebe6da",
+       "#ddd6c6",
+       "#d3cdc0",
+       "#c7d0d2",
+       "#e2cfc0"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.0,
+       0.5,
+       "square"
+      ],
+      "first": [
+       0.95,
+       1.0,
+       0.52,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1,
+       0.5,
+       "square"
+      ],
+      "top": [
+       0.95,
+       1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.4,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "parapet",
+      "depth": 0.08,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "garage": 0.5
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.0,
+       0.5,
+       "square"
+      ],
+      "first": [
+       0.95,
+       1.0,
+       0.52,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1,
+       0.5,
+       "square"
+      ],
+      "top": [
+       0.95,
+       1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.4,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "parapet",
+      "depth": 0.08,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "garage": 0.5
+    }
+   ]
+  },
+  "estate": {
+   "name": "Council estate block",
+   "count": 2852,
+   "looks": [
+    {
+     "weight": 3,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#8a5a45",
+       "#94694f",
+       "#7f5c48"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1,
+       1.3,
+       0.48,
+       "square"
+      ],
+      "first": [
+       1,
+       1.3,
+       0.48,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.3,
+       0.48,
+       "square"
+      ],
+      "top": [
+       1,
+       1.3,
+       0.48,
+       "square"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "3x2",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "parapet",
+      "depth": 0.1,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "balcony": {
+      "kind": "deck",
+      "floors": "2;-1",
+      "share": 0.7
+     },
+     "bands": "#c9c2b2",
+     "chimneys": true
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "concrete",
+      "colours": [
+       "#b5b0a4",
+       "#a8a398"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1,
+       1.9,
+       0.6,
+       "square"
+      ],
+      "first": [
+       1,
+       1.9,
+       0.6,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.9,
+       0.6,
+       "square"
+      ],
+      "top": [
+       1,
+       1.9,
+       0.6,
+       "square"
+      ]
+     },
+     "bay": 2.9,
+     "panes": "2x1",
+     "frame": "#e4e1d8",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.1,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "balcony": {
+      "kind": "slab",
+      "floors": "2;-1",
+      "every": 2
+     },
+     "panels": [
+      "#5d7f8f",
+      "#7a8f6a",
+      "#b58a4a",
+      "#8f5d55"
+     ]
+    }
+   ]
+  },
+  "mansion": {
+   "name": "Mansion block",
+   "count": 1744,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.1,
+       1.2,
+       0.6,
+       "square"
+      ],
+      "first": [
+       1.05,
+       1.2,
+       0.6,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.2,
+       0.58,
+       "square"
+      ],
+      "top": [
+       0.9,
+       1.2,
+       0.55,
+       "arch"
+      ]
+     },
+     "bay": 2.8,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "rusticated",
+      "colours": [
+       "#d9cdb4"
+      ]
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 2,
+      "porch": "columns"
+     },
+     "ledges": "1:0.25;-1:0.2",
+     "top": {
+      "type": "cornice",
+      "depth": 0.4,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "gable"
+     },
+     "bands": "#d9cdb4",
+     "gables": {
+      "every": 4,
+      "share": 0.8
+     },
+     "bay_windows": {
+      "kind": "canted",
+      "floors": "1;-2",
+      "every": 2,
+      "share": 1
+     },
+     "balcony": {
+      "kind": "iron",
+      "floors": "2;-2",
+      "every": 2
+     },
+     "chimneys": true
+    }
+   ]
+  },
+  "house": {
+   "name": "Detached house or villa",
+   "count": 1139,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "stucco",
+      "colours": [
+       "#ece6d8",
+       "#e2dac7"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.1,
+       0.62,
+       "square"
+      ],
+      "first": [
+       1.0,
+       1.05,
+       0.6,
+       "square"
+      ],
+      "middle": [
+       0.9,
+       1,
+       0.55,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.6,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 2,
+      "porch": "columns"
+     },
+     "ledges": "1:0.15",
+     "top": {
+      "type": "cornice",
+      "depth": 0.4,
+      "height": 0.35
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "slate",
+      "dormer": null
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e",
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       1.2,
+       0.58,
+       "square"
+      ],
+      "first": [
+       1.0,
+       1.1,
+       0.55,
+       "square"
+      ],
+      "middle": [
+       0.9,
+       1,
+       0.55,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.6,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 1,
+      "porch": "hood"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.3,
+      "height": 0.25
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "tile",
+      "dormer": null
+     },
+     "bay_windows": {
+      "kind": "square",
+      "floors": "1",
+      "share": 0.6
+     },
+     "chimneys": true
+    }
+   ]
+  },
+  "stucco": {
+   "name": "Stucco terrace",
+   "count": 4200,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "stucco",
+      "colours": [
+       "#efeadf",
+       "#e9e3d4",
+       "#ebe4d0"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.1,
+       1.1,
+       0.64,
+       "square"
+      ],
+      "first": [
+       1.25,
+       1.15,
+       0.72,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       1.05,
+       0.6,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1.0,
+       0.52,
+       "square"
+      ]
+     },
+     "bay": 2.5,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "pediment",
+     "base": {
+      "type": "rusticated"
+     },
+     "door": {
+      "type": "single",
+      "colours": [
+       "#1d1f22"
+      ],
+      "steps": 2,
+      "porch": "columns"
+     },
+     "ledges": "1:0.25;-1:0.25",
+     "top": {
+      "type": "cornice",
+      "depth": 0.5,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "flat"
+     },
+     "balcony": {
+      "kind": "iron",
+      "floors": "2"
+     },
+     "chimneys": true
+    }
+   ]
+  },
+  "flats": {
+   "name": "New flats",
+   "count": 953,
+   "looks": [
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#b9a583",
+       "#a5917a",
+       "#8b7565"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.1,
+       1.9,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1,
+       1.5,
+       0.76,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.5,
+       0.76,
+       "square"
+      ],
+      "top": [
+       1,
+       1.5,
+       0.76,
+       "square"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "1x1",
+     "frame": "#2e3235",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "double",
+      "colours": [
+       "#2e3235"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "parapet",
+      "depth": 0.02,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "reveal": 0.25,
+     "balcony": {
+      "kind": "slab",
+      "floors": "2;-1",
+      "every": 2
+     },
+     "set_back_top": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "render",
+      "colours": [
+       "#e5e2da",
+       "#d5d2ca"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.1,
+       1.9,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1,
+       1.7,
+       0.7,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.7,
+       0.7,
+       "square"
+      ],
+      "top": [
+       1,
+       1.7,
+       0.7,
+       "square"
+      ]
+     },
+     "bay": 3.1,
+     "panes": "2x1",
+     "frame": "#4a4e51",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "double",
+      "colours": [
+       "#4a4e51"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "cap",
+      "depth": 0.1,
+      "height": 0.3
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "balcony": {
+      "kind": "slab",
+      "floors": "2;-1",
+      "every": 2
+     },
+     "panels": [
+      "#8a6a4d"
+     ],
+     "set_back_top": true
+    }
+   ]
+  },
+  "pub": {
+   "name": "Pub",
+   "count": 794,
+   "looks": [
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387",
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.3,
+       1.7,
+       0.66,
+       "arch"
+      ],
+      "first": [
+       1.1,
+       1.15,
+       0.6,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1.1,
+       0.55,
+       "square"
+      ],
+      "top": [
+       0.85,
+       1.1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.6,
+     "panes": "2x2",
+     "frame": "#efece3",
+     "surround": "hood",
+     "first_surround": "segment",
+     "base": {
+      "type": "pubfront",
+      "colours": [
+       "#2a2a2a",
+       "#1f3a30",
+       "#4a1f22",
+       "#1f2f45",
+       "#6b4a2a"
+      ]
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#3a2a1e"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.35",
+     "top": {
+      "type": "cornice",
+      "depth": 0.45,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "gable"
+     },
+     "pilasters": {
+      "kind": "flat",
+      "floors": "1;1",
+      "every": 1
+     },
+     "corner_door": true,
+     "chimneys": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "stucco",
+      "colours": [
+       "#e6dec9",
+       "#d9cfb8"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.3,
+       1.7,
+       0.66,
+       "square"
+      ],
+      "first": [
+       1.1,
+       1.15,
+       0.6,
+       "square"
+      ],
+      "middle": [
+       0.95,
+       1.1,
+       0.55,
+       "square"
+      ],
+      "top": [
+       0.85,
+       1.1,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 2.6,
+     "panes": "2x2",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "hood",
+     "base": {
+      "type": "pubfront",
+      "colours": [
+       "#1f3a30",
+       "#1f2f45",
+       "#4a1f22"
+      ]
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#3a2a1e"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.35",
+     "top": {
+      "type": "cornice",
+      "depth": 0.45,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "pilasters": {
+      "kind": "flat",
+      "floors": "1;1",
+      "every": 1
+     },
+     "corner_door": true,
+     "chimneys": true
+    }
+   ]
+  },
+  "school": {
+   "name": "School",
+   "count": 559,
+   "looks": [
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.1,
+       1.5,
+       0.68,
+       "square"
+      ],
+      "first": [
+       1.05,
+       1.5,
+       0.72,
+       "arch"
+      ],
+      "middle": [
+       1.05,
+       1.5,
+       0.72,
+       "square"
+      ],
+      "top": [
+       1.0,
+       1.5,
+       0.72,
+       "arch"
+      ]
+     },
+     "bay": 2.7,
+     "panes": "4x6",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "plinth",
+      "colours": [
+       "#9c5a45"
+      ],
+      "height": 0.8
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#24402f"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.15;-1:0.15",
+     "top": {
+      "type": "cornice",
+      "depth": 0.3,
+      "height": 0.35
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "tile",
+      "dormer": "gable"
+     },
+     "bands": "#a3624b",
+     "gables": {
+      "every": 4,
+      "share": 1
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#7f5c48",
+       "#8a6650"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1,
+       2.6,
+       0.6,
+       "square"
+      ],
+      "first": [
+       1,
+       2.6,
+       0.6,
+       "square"
+      ],
+      "middle": [
+       1,
+       2.6,
+       0.6,
+       "square"
+      ],
+      "top": [
+       1,
+       2.6,
+       0.6,
+       "square"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "3x2",
+     "frame": "#e4e1d8",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "double",
+      "colours": [
+       "#33507a",
+       "#8f3d33"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.4,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "strips": true,
+     "panels": [
+      "#5d7f8f",
+      "#b58a4a"
+     ]
+    }
+   ]
+  },
+  "hotel": {
+   "name": "Hotel",
+   "count": 489,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "stone",
+      "colours": [
+       "#d6cdb9",
+       "#cbbfa6"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.35,
+       1.8,
+       0.72,
+       "arch"
+      ],
+      "first": [
+       1.15,
+       1.2,
+       0.66,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.2,
+       0.6,
+       "square"
+      ],
+      "top": [
+       0.85,
+       1.1,
+       0.6,
+       "square"
+      ]
+     },
+     "bay": 2.9,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "pediment",
+     "base": {
+      "type": "rusticated"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#3a2a1e"
+      ],
+      "steps": 1,
+      "porch": "none"
+     },
+     "ledges": "1:0.35;-1:0.3",
+     "top": {
+      "type": "cornice",
+      "depth": 0.7,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "mansard",
+      "finish": "slate",
+      "dormer": "arc"
+     },
+     "canopy": {
+      "depth": 2,
+      "colours": [
+       "#2a2a2a",
+       "#4a1f22",
+       "#1f3a30"
+      ]
+     },
+     "balcony": {
+      "kind": "iron",
+      "floors": "2"
+     }
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#a87a5e",
+       "#96644f"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.35,
+       2.2,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1,
+       1.2,
+       0.58,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.2,
+       0.58,
+       "square"
+      ],
+      "top": [
+       1,
+       1.2,
+       0.58,
+       "square"
+      ]
+     },
+     "bay": 2.7,
+     "panes": "1x1",
+     "frame": "#33383b",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "lobby"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#33383b"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.15",
+     "top": {
+      "type": "cap",
+      "depth": 0.1,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "canopy": {
+      "depth": 2,
+      "colours": [
+       "#2a2a2a"
+      ]
+     }
+    }
+   ]
+  },
+  "church": {
+   "name": "Church",
+   "count": 368,
+   "looks": [
+    {
+     "weight": 2,
+     "wall": {
+      "material": "stone",
+      "colours": [
+       "#b9ae98",
+       "#a99e8a"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1,
+       1.6,
+       0.6,
+       "point"
+      ],
+      "first": [
+       1,
+       1.6,
+       0.6,
+       "point"
+      ],
+      "middle": [
+       1,
+       1.6,
+       0.6,
+       "point"
+      ],
+      "top": [
+       1,
+       1.6,
+       0.6,
+       "point"
+      ]
+     },
+     "bay": 4.6,
+     "panes": "2x3",
+     "frame": "#8f8672",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "plinth",
+      "height": 1
+     },
+     "door": {
+      "type": "arch",
+      "colours": [
+       "#4a3526"
+      ],
+      "steps": 2,
+      "porch": "none"
+     },
+     "ledges": "1:0.2",
+     "top": {
+      "type": "parapet",
+      "depth": 0.2,
+      "height": 0.7
+     },
+     "roof": {
+      "shape": "gabled",
+      "finish": "slate",
+      "dormer": null
+     },
+     "buttresses": {
+      "width": 0.8,
+      "depth": 0.6
+     }
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1,
+       1.4,
+       0.6,
+       "point"
+      ],
+      "first": [
+       1,
+       1.4,
+       0.6,
+       "point"
+      ],
+      "middle": [
+       1,
+       1.4,
+       0.6,
+       "point"
+      ],
+      "top": [
+       1,
+       1.4,
+       0.6,
+       "point"
+      ]
+     },
+     "bay": 4.2,
+     "panes": "2x3",
+     "frame": "#cfc5ae",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "plinth",
+      "height": 1
+     },
+     "door": {
+      "type": "arch",
+      "colours": [
+       "#4a3526"
+      ],
+      "steps": 2,
+      "porch": "none"
+     },
+     "ledges": "1:0.2",
+     "top": {
+      "type": "parapet",
+      "depth": 0.2,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "gabled",
+      "finish": "slate",
+      "dormer": null
+     },
+     "bands": "#3f3a3a",
+     "buttresses": {
+      "width": 0.7,
+      "depth": 0.5
+     }
+    }
+   ]
+  },
+  "glass": {
+   "name": "Glass building",
+   "count": 212,
+   "looks": []
+  },
+  "hospital": {
+   "name": "Hospital",
+   "count": 181,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "metal",
+      "colours": [
+       "#d9dcd9",
+       "#cfd4d2"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.2,
+       2.6,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1,
+       3,
+       0.5,
+       "square"
+      ],
+      "middle": [
+       1,
+       3,
+       0.5,
+       "square"
+      ],
+      "top": [
+       1,
+       3,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "2x1",
+     "frame": "#7f8b8b",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "lobby"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#4a4e51"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.1,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "canopy": {
+      "depth": 3,
+      "colours": [
+       "#d9dcd9"
+      ]
+     },
+     "strips": true,
+     "panels": [
+      "#7fb0a8",
+      "#8fa9b8"
+     ]
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#9c5a45",
+       "#a3624b",
+       "#8f4f3e"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.15,
+       1.3,
+       0.66,
+       "arch"
+      ],
+      "first": [
+       1.05,
+       1.2,
+       0.62,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.2,
+       0.6,
+       "square"
+      ],
+      "top": [
+       0.9,
+       1.2,
+       0.55,
+       "arch"
+      ]
+     },
+     "bay": 2.9,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "plinth",
+      "colours": [
+       "#d9cdb4"
+      ],
+      "height": 0.8
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#1d1f22",
+       "#1f2f45",
+       "#4a1f22",
+       "#24402f",
+       "#6b6f73"
+      ],
+      "steps": 2,
+      "porch": "columns"
+     },
+     "ledges": "1:0.2;-1:0.2",
+     "top": {
+      "type": "cornice",
+      "depth": 0.4,
+      "height": 0.4
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "slate",
+      "dormer": "gable"
+     },
+     "bands": "#d9cdb4",
+     "gables": {
+      "every": 4,
+      "share": 0.6
+     },
+     "chimneys": true
+    }
+   ]
+  },
+  "corner_shop": {
+   "name": "Corner shop",
+   "count": 180,
+   "looks": [
+    {
+     "weight": 1,
+     "like": "shop",
+     "shop": {
+      "frames": [
+       "#2f5d3a",
+       "#7a2a26",
+       "#2b4a78",
+       "#c9a43a"
+      ],
+      "signs": [
+       "#2b3a35",
+       "#1f2f45",
+       "#4a1f22",
+       "#2a2a2a",
+       "#5b6b58"
+      ],
+      "awning": 0.7,
+      "stall": 0.6
+     },
+     "corner_door": true
+    }
+   ]
+  },
+  "tower_flats": {
+   "name": "Tower block",
+   "count": 151,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "concrete",
+      "colours": [
+       "#aaa598",
+       "#b9b3a5",
+       "#a09a8c"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.2,
+       1.9,
+       0.7,
+       "square"
+      ],
+      "first": [
+       1,
+       1.9,
+       0.55,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.9,
+       0.55,
+       "square"
+      ],
+      "top": [
+       1,
+       1.9,
+       0.55,
+       "square"
+      ]
+     },
+     "bay": 3.1,
+     "panes": "2x1",
+     "frame": "#e4e1d8",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "plain"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#4a4e51"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "parapet",
+      "depth": 0,
+      "height": 1.0
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "balcony": {
+      "kind": "slab",
+      "floors": "2;-1",
+      "every": 2
+     },
+     "panels": [
+      "#5d7f8f",
+      "#8a9a7a",
+      "#9a6a55"
+     ],
+     "bands": "#c9c4b8"
+    }
+   ]
+  },
+  "theatre": {
+   "name": "Theatre or cinema",
+   "count": 132,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#a85c42",
+       "#9c5a45"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.4,
+       1.6,
+       0.7,
+       "square"
+      ],
+      "first": [
+       1.3,
+       1.5,
+       0.72,
+       "arch"
+      ],
+      "middle": [
+       1.1,
+       1.3,
+       0.62,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1,
+       0.55,
+       "arch"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "mixed",
+     "base": {
+      "type": "rusticated",
+      "colours": [
+       "#d9c7a4"
+      ]
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#4a1f22"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.3;2:0.25",
+     "top": {
+      "type": "cornice",
+      "depth": 0.6,
+      "height": 0.8
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "canopy": {
+      "depth": 2.5,
+      "colours": [
+       "#2a2a2a",
+       "#5a1f22"
+      ],
+      "board": true
+     },
+     "bands": "#d9c7a4",
+     "pilasters": {
+      "kind": "half",
+      "floors": "2;3",
+      "every": 1
+     },
+     "gables": {
+      "every": 3,
+      "share": 0.7
+     }
+    }
+   ]
+  },
+  "bank": {
+   "name": "Bank",
+   "count": 118,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "stone",
+      "colours": [
+       "#d6cdb9",
+       "#cdc3ae"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.7,
+       1.5,
+       0.74,
+       "arch"
+      ],
+      "first": [
+       1.1,
+       1.2,
+       0.64,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.2,
+       0.6,
+       "square"
+      ],
+      "top": [
+       0.8,
+       1.1,
+       0.55,
+       "square"
+      ]
+     },
+     "bay": 3.0,
+     "panes": "2x3",
+     "frame": "#33383b",
+     "surround": "flat",
+     "first_surround": "pediment",
+     "base": {
+      "type": "rusticated"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#3a2a1e"
+      ],
+      "steps": 2,
+      "porch": "columns"
+     },
+     "ledges": "1:0.4;-1:0.25",
+     "top": {
+      "type": "cornice",
+      "depth": 0.8,
+      "height": 0.8
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "pilasters": {
+      "kind": "half",
+      "floors": "2;-2",
+      "every": 1
+     },
+     "corner_door": true
+    }
+   ]
+  },
+  "warehouse": {
+   "name": "Warehouse",
+   "count": 117,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387",
+       "#7f5c48",
+       "#8a6650"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.2,
+       1.7,
+       0.66,
+       "segment"
+      ],
+      "first": [
+       1.05,
+       1.6,
+       0.6,
+       "segment"
+      ],
+      "middle": [
+       1.0,
+       1.6,
+       0.6,
+       "segment"
+      ],
+      "top": [
+       0.95,
+       1.6,
+       0.6,
+       "segment"
+      ]
+     },
+     "bay": 3.4,
+     "panes": "4x4",
+     "frame": "#2e3a3a",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "plinth",
+      "colours": [
+       "#6f6a62"
+      ],
+      "height": 0.8
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#24402f",
+       "#33507a"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "parapet",
+      "depth": 0.15,
+      "height": 0.6
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "loading_bay": true,
+     "wall_piers": true
+    }
+   ]
+  },
+  "station": {
+   "name": "Station",
+   "count": 93,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "tile",
+      "colours": [
+       "#6e2326"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.2,
+       3.2,
+       0.8,
+       "square"
+      ],
+      "first": [
+       1.3,
+       3.4,
+       0.78,
+       "arch"
+      ],
+      "middle": [
+       1,
+       1.4,
+       0.6,
+       "square"
+      ],
+      "top": [
+       1.1,
+       3.4,
+       0.78,
+       "arch"
+      ]
+     },
+     "bay": 4.2,
+     "panes": "3x4",
+     "frame": "#d9d0bb",
+     "surround": "none",
+     "first_surround": "none",
+     "base": {
+      "type": "shopfront"
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#2a2a2a"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.3;2:0.3",
+     "top": {
+      "type": "cornice",
+      "depth": 0.4,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     }
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.2,
+       1.8,
+       0.72,
+       "arch"
+      ],
+      "first": [
+       1,
+       1.4,
+       0.6,
+       "square"
+      ],
+      "middle": [
+       1,
+       1.4,
+       0.6,
+       "square"
+      ],
+      "top": [
+       0.9,
+       1.4,
+       0.6,
+       "square"
+      ]
+     },
+     "bay": 3.2,
+     "panes": "2x3",
+     "frame": "#efece3",
+     "surround": "flat",
+     "first_surround": "flat",
+     "base": {
+      "type": "plinth",
+      "colours": [
+       "#d9cdb4"
+      ],
+      "height": 0.8
+     },
+     "door": {
+      "type": "double",
+      "colours": [
+       "#24402f"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "ledges": "1:0.25",
+     "top": {
+      "type": "cornice",
+      "depth": 0.5,
+      "height": 0.5
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "slate",
+      "dormer": null
+     },
+     "canopy": {
+      "depth": 2.5,
+      "colours": [
+       "#e4e1d8"
+      ]
+     },
+     "bands": "#d9cdb4",
+     "chimneys": true
+    }
+   ]
+  },
+  "outbuilding": {
+   "name": "Garage, shed or other small building",
+   "count": 4329,
+   "looks": [
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#ad9b7d",
+       "#a08f73",
+       "#b3a387",
+       "#7f5c48",
+       "#8a6650"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1,
+       0.8,
+       0.35,
+       "square"
+      ],
+      "first": [
+       1,
+       0.8,
+       0.35,
+       "square"
+      ],
+      "middle": [
+       1,
+       0.8,
+       0.35,
+       "square"
+      ],
+      "top": [
+       1,
+       0.8,
+       0.35,
+       "square"
+      ]
+     },
+     "bay": 2.8,
+     "panes": "1x1",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#4a4e51",
+       "#24402f"
+      ],
+      "steps": 0,
+      "porch": "none"
+     },
+     "top": {
+      "type": "cap",
+      "depth": 0.08,
+      "height": 0.15
+     },
+     "roof": {
+      "shape": "flat",
+      "finish": null,
+      "dormer": null
+     },
+     "garage": 0.7
+    }
+   ]
+  }
+ },
+ "glass": {
+  "silver": {
+   "tint": "#a9b6bc",
+   "mirror": 0.75,
+   "see_in": 0.3,
+   "pane": 1.5,
+   "frame": 0.05,
+   "frame_colour": "#c9ced0",
+   "depth": 0.05,
+   "band": 0.35,
+   "band_colour": "#c9d0d2",
+   "blinds": 0.1,
+   "lit": 0.05,
+   "fins": 0,
+   "print": 0
+  },
+  "mirror": {
+   "tint": "#7fa0b4",
+   "mirror": 0.95,
+   "see_in": 0.05,
+   "pane": 1.5,
+   "frame": 0.02,
+   "frame_colour": "#7f97a5",
+   "depth": 0,
+   "band": 0,
+   "blinds": 0,
+   "lit": 0.02,
+   "fins": 0,
+   "print": 0
+  },
+  "clear": {
+   "tint": "#627f8b",
+   "mirror": 0.4,
+   "see_in": 0.8,
+   "pane": 1.5,
+   "frame": 0.08,
+   "frame_colour": "#8b9396",
+   "depth": 0.1,
+   "band": 0.6,
+   "band_colour": "#cfd3d0",
+   "blinds": 0.35,
+   "lit": 0.25,
+   "fins": 0,
+   "print": 0
+  },
+  "fins": {
+   "tint": "#4d5f6b",
+   "mirror": 0.45,
+   "see_in": 0.4,
+   "pane": 1.4,
+   "frame": 0.12,
+   "frame_colour": "#d9dcdb",
+   "depth": 0.1,
+   "band": 0.9,
+   "band_colour": "#5a666d",
+   "blinds": 0.15,
+   "lit": 0.12,
+   "fins": 0.3,
+   "print": 0
+  },
+  "bronze": {
+   "tint": "#4a3f36",
+   "mirror": 0.55,
+   "see_in": 0.25,
+   "pane": 1.5,
+   "frame": 0.12,
+   "frame_colour": "#3a322b",
+   "depth": 0.1,
+   "band": 1.0,
+   "band_colour": "#3a322b",
+   "blinds": 0.2,
+   "lit": 0.1,
+   "fins": 0,
+   "print": 0
+  },
+  "grid": {
+   "tint": "#5a7480",
+   "mirror": 0.45,
+   "see_in": 0.5,
+   "pane": 3.0,
+   "frame": 0.4,
+   "frame_colour": "#cfc8ba",
+   "depth": 0.3,
+   "band": 0.5,
+   "band_colour": "#cfc8ba",
+   "blinds": 0.25,
+   "lit": 0.15,
+   "fins": 0,
+   "print": 0
+  },
+  "dotted": {
+   "tint": "#8fa3a6",
+   "mirror": 0.45,
+   "see_in": 0.35,
+   "pane": 1.5,
+   "frame": 0.06,
+   "frame_colour": "#aab2b3",
+   "depth": 0.05,
+   "band": 0.8,
+   "band_colour": "#c5ccca",
+   "blinds": 0.1,
+   "lit": 0.1,
+   "fins": 0,
+   "print": 0.45
+  }
+ }
+}
