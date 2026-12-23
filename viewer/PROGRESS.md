@@ -2,7 +2,7 @@
 
 The next task is first.
 
-- [ ] Draw the building styles in `overrides/FACADES.md`, once the bridges are merged. The wall shader reads floors and glass types from a table. Close detail is built in small squares near the camera.
+- [ ] Draw the building styles in `overrides/FACADES.md`, one step of its build order at a time. Step 1 is on `engine-styles` and waits for Generator's tiles. Each wall reads its floors, windows and ground floor from a table, which costs under 1 ms. A loop over the floors in the shader cost 11 ms, so do not add one. Close detail comes later, built in small squares near the camera.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
