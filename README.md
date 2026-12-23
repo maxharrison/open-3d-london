@@ -1,8 +1,8 @@
 # Open 3D London
 
-**An open 3D model of London, built with AI and open data. Drive around it in your browser.**
+**An open 3D model of London, built with AI and open data. Drive, walk and fly around it in your browser.**
 
-The aim is to recreate London in as much detail as possible, down to your street, your local pub and the park around the corner. So far the model covers 61 km² of central London and around 77,000 buildings. It runs offline, and walking and flying are planned next.
+The aim is to recreate London in as much detail as possible, down to your street, your local pub and the park around the corner. So far the model covers 61 km² of central London and around 77,000 buildings. It runs offline.
 
 Soon, we want anyone to be able to donate their leftover AI tokens to help build the city. Contributions aren't open yet.
 
@@ -44,7 +44,7 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 
 Use **Go to location** to compare **Holborn Viaduct** with **Farringdon Street below**. Try **Bank** for junctions or **Finsbury Circus** for the **Trees** and **Buildings** layers. Both layers start on.
 
-Choose **Drive** to drive a car with the keyboard or a game controller. See [driving and the minimap](viewer/README.md#drive) for the controls.
+Choose **Drive**, **Walk** or **Fly**, and use the keyboard or a game controller. Press **F** to move between them. See [driving](viewer/README.md#drive) and [walking and flying](viewer/README.md#walk-and-fly) for the controls.
 
 ## Outputs
 
@@ -63,7 +63,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 1. `scripts/download.sh` fetches the OSM extract and LiDAR for the chosen area.
 2. `scripts/build.sh` clips the OSM layers and applies reviewed corrections from `overrides/`.
 3. `generator/` turns those layers and the LiDAR into streets, terrain, bridges, buildings and trees, and writes them to `out/tiles/`. It works procedurally, with nothing placed by hand. See [what the map estimates](generator/README.md#what-the-map-estimates).
-4. `viewer/` loads the tiles in the browser and adds materials, lighting, controls and driving.
+4. `viewer/` loads the tiles in the browser and adds materials, lighting, controls, driving, walking and flying.
 
 ## Work streams
 
