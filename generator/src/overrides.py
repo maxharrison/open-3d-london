@@ -200,6 +200,8 @@ def main(root, check):
         entries.append(entry | {"shown": bool(reviewed or testing)})
         approved += int(reviewed)
         previewed += int(bool(testing))
+    here = {element(f["properties"], kind) for name, kind, _ in LAYERS.values()
+            for f in json.loads((BUILD / "osm" / f"{name}.geojson").read_text())["features"]}
     for layer, (name, kind, required) in LAYERS.items():
         src = BUILD / "osm" / f"{name}.geojson"
         selected = [(k, *v) for k, v in changes.items() if v[0].stem == layer]
@@ -223,6 +225,10 @@ def main(root, check):
                         raise ValueError("missing from the London OSM extract")
                     if type(props.get("version")) is not int or props["version"] != current[key]:
                         raise ValueError(f"check source version, current version is {current[key]}")
+                    # An edit in the wrong layer still has to stop the build.
+                    if key not in here:
+                        outside += 1
+                        continue
                 updated = apply(rows.get(key), patch, kind, required, crs, boundary)
             except (ValueError, KeyError, TypeError) as error:
                 problems.append(f"{path}: {key}: {error}")
