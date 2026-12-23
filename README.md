@@ -4,7 +4,7 @@ Build an offline 3D map of the [City of London](https://www.openstreetmap.org/re
 
 ## Build and open the map
 
-Install [Nix](https://nixos.org/download/) and [set up direnv](https://direnv.net/docs/hook.html). From the repository root, run `direnv allow` once. This loads the project tools whenever you enter the directory. Without direnv, run `nix-shell` before building.
+Install [Nix](https://nixos.org/download/), [turn on flakes](https://wiki.nixos.org/wiki/Flakes#Setup) and [set up direnv](https://direnv.net/docs/hook.html). From the repository root, run `direnv allow` once. This loads the project tools whenever you enter the directory. Without direnv, run `nix develop` before building.
 
 ```sh
 ./scripts/download.sh
@@ -99,7 +99,7 @@ Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf
 
 ### Development tools
 
-`shell.nix` supplies curl, esbuild, GDAL, Osmium, uv and Three.js 0.187. Add new project tools there and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with Python 3.14, `pyproject.toml` and `uv.lock` to manage `.venv/`.
+`flake.nix` supplies curl, esbuild, GDAL, Osmium, uv and Three.js 0.187, and `flake.lock` pins their versions. Run `nix flake update nixpkgs` to update the tools. Add new project tools to `flake.nix` and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with `pyproject.toml`, which pins Python 3.15, and `uv.lock` to manage `.venv/`.
 
 ## Sources and licences
 
