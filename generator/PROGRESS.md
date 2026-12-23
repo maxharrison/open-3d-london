@@ -140,7 +140,7 @@ The build reads `models.geojson`, checks each entry as `overrides/MODELS.md` des
 - The other tiles, including `buildings.js`, are the same with and without the models.
 - With Engine's loader, a City build with Modeller's six approved entries draws all six. The four full models overlap their buildings by 0.96 to 0.99. `check.py` counts do not change.
 - A pending part inside a replaced building stops the build, because the model has to list every part it hides. Remove the part, since the model takes its place.
-- A landmark over the full model limit is rejected, because an entry has no field that marks it as agreed. Add one with the first landmark.
+- An entry with `"landmark": true` can replace buildings with up to 40,000 triangles and 800 KB. It cannot be an add-on, and any other value stops the build. Tried nine entries, with the limits lowered to reach them.
 
 ### 2026-12-23: Road edges from LiDAR kerbs
 

@@ -11,8 +11,8 @@ import numpy as np
 import shapely as s
 
 ENTRIES = Path("data/build/models.json")
-# Most triangles and bytes for an add-on and for a full model.
-LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000)}
+# Most triangles and bytes for an add-on, a full model and a landmark.
+LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000), "landmark": (40000, 800_000)}
 
 
 def require(ok, message):
@@ -64,6 +64,8 @@ def check(patch, folder, crs_ok, current):
     require(crs_ok and geometry and geometry["type"] == "Point", "needs a point in British National Grid")
     require(("replaces" in props) != ("on" in props), "needs either replaces or on")
     role = "replaces" if "replaces" in props else "on"
+    require("landmark" not in props or props["landmark"] is True and role == "replaces",
+            "landmark can only be true, and only with replaces")
     for key, version in props[role].items():
         require(key in current, f"{key} is missing from the London OSM extract")
         require(version == current[key], f"check {key}, current version is {current[key]}")
@@ -77,8 +79,9 @@ def check(patch, folder, crs_ok, current):
     require(path.is_file(), f"{path} is missing")
     require(hashlib.sha256(path.read_bytes()).hexdigest() == props["sha256"], f"{path} does not match sha256")
     count, size = len(triangles(path)), path.stat().st_size
-    require(count <= LIMITS[role][0] and size <= LIMITS[role][1],
-            f"{path} has {count} triangles and {size} bytes, over the limit of {LIMITS[role]}")
+    limit = LIMITS["landmark" if "landmark" in props else role]
+    require(count <= limit[0] and size <= limit[1],
+            f"{path} has {count} triangles and {size} bytes, over the limit of {limit}")
     return {"id": patch["id"], "file": str(path), "point": geometry["coordinates"], "role": role,
             "buildings": list(props[role]), "ground": props.get("ground"), "barriers": props.get("barriers", [])}
 
