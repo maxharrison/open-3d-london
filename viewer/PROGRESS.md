@@ -16,6 +16,29 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-23: Windows with rooms and reflections, and sharper walls
+
+The user found the walls blurry and the buildings flat close up.
+
+- Windows were painted panes. You now see into a room behind each one, and the glass reflects the sky, its clouds and an invented street opposite. Each pane sits at a slightly different angle. Models use the same glass.
+- The wall and roof scans were shrunk to 512 pixels. `build.py` now uses the full 1024, and faint stains vary each wall.
+- Ambient occlusion was grainy and nearly black in small gaps. It is now smoothed over 12 samples and never fully dark.
+- Window frames no longer have ragged edges. Their size came from a coordinate too large to be exact.
+
+| Central map, best of three runs in turn | Before | After |
+| --- | --- | --- |
+| Whole city | 35.7 ms | 36.6 ms |
+| Bank from above | 10.3 ms | 10.8 ms |
+| Street corner at Bank | 15.5 ms | 18.7 ms |
+| Southwark river | 19.0 ms | 22.2 ms |
+| Towers | 17.4 ms | 20.5 ms |
+| Load time, middle of three | 8.5 s | 8.7 s |
+| `map.html` | 49.8 MB | 58.4 MB |
+
+Another program was using the graphics chip, so the other runs were slower and uneven. Checked by eye at street level and from far away, in all three lights. The console had no errors.
+
+Problems left: the street in the reflection is invented and does not match the real one. Rooms are plain boxes.
+
 ### 2026-12-23: Smooth edges on sunlit metal
 
 Sunlit steel on Broadgate Tower showed jagged white streaks. The colour pass averaged the four samples of each edge pixel before the tone curve, so one glint far brighter than white hid the other three. Each sample is now squeezed below 1 before the average and restored after it. Glints also stop at a brightness that still shows the shape of the metal.
