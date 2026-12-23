@@ -156,7 +156,7 @@ def building_class(tags, parent, parent_class):
         return tags["map:building:class"]
     if (kind in ("column", "monument") or tags.get("man_made") in ("column", "obelisk", "chimney")
             or tags.get("historic") in ("monument", "memorial", "tomb", "city_gate", "ruins")
-            or tags.get("tower:type") == "monument"):
+            or tags.get("tower:type") == "monument" or tags.get("bridge:support")):
         return "monument"
     if kind == "roof":
         return parent_class or "plain"

@@ -52,7 +52,7 @@ Each stage merges on its own and leaves the map working.
 | Stage | Adds | How we check it |
 | --- | --- | --- |
 | 1. Heights (done) | The network and its heights, with a report. Nothing is drawn differently. | Hide part of the survey and see how well the heights are predicted. List slopes and clearances that cannot be real. |
-| 2. Roads | Road bridges and flyovers. The old bridge code goes. | `tower-bridge` and `westway` areas, then drive over and under them |
+| 2. Roads (done) | Road bridges and flyovers. The old bridge code goes. | `tower-bridge` and `westway` areas, then drive over and under them |
 | 3. Railways | Viaducts, bridges, tracks and platforms | `viaduct` area, and driving under it |
 | 4. Paths | Footbridges, highwalks, and the steps and ramps between levels | The Barbican and the Millennium Bridge |
 | 5. Underpasses | Road tunnels and sunken roads, with openings in the ground | Upper Thames Street and the Piccadilly underpass |
@@ -102,6 +102,34 @@ The hidden rows cover up parts of the survey and compare the guess with what was
 - 16 km of railway stands on a viaduct with no bridge tag. Stage 3 has to raise it too.
 - Trains stood on the tracks during the survey. A track that reads 2.5 m above the tracks beside it is taken as a train. The noisy survey near Tower Gateway leaves the Docklands Light Railway too uneven to use as it is.
 - Decks cover about 0.55 km². At the rate the ground tiles use, that adds about 11 MB to the 1.4 GB of central tiles, before sides and piers.
+
+## Stage 2 result
+
+`decks.py` cuts each road where it rises more than 1 m above the bare ground, whether OSM calls it a bridge or not. Streets on arches, such as those round London Bridge station, are raised too. Central has 89 decks.
+
+- Carriageways side by side at the same level share a deck. A slip road leaves it once the two differ by 0.15 m.
+- A low ramp that runs into a street becomes a bank of earth. Nothing stands on it that could cut the street off.
+- Walls stand only where there is a drop, and never across a road.
+- A thin building part inside a bridge is taken for its deck and left out. A building that only just shows above a deck is kept below it.
+- Roads through a building on a deck, such as Tower Bridge, get an opening at the height of the deck.
+
+The accuracy above was measured before this stage. Better approaches changed it a little. Over six random samples, a road hidden for 60 m is now wrong by 0.05 m at the median and by over 1 m in 6% of places.
+
+### Tile layout
+
+Each tile file is little-endian, gzipped and in base64. K is the number of kinds: `ground`, the surfaces, `structure`, then `kerb`.
+
+| Part | Type | Contents |
+| --- | --- | --- |
+| Vertex count | 1 × uint32 | V, for the ground and the decks |
+| Ground counts | K × uint32 | Indices per kind. `structure` is always 0. |
+| Deck counts | K × uint32 | Indices per kind, in the same order. `ground` is always 0. |
+| Vertices | 3V × int16 | East, south and height in centimetres from the tile's corner |
+| Indices | uint16, or uint32 from 65,536 vertices | The ground's groups, then the decks' groups |
+
+- An upright face of `structure` is one quad: bottom A, bottom B, top B, then bottom A, top B, top A. It faces away from the solid. Its corners belong to no other face.
+- A deck is cut at tile edges with no face across the cut. A wall or pier face goes whole into one tile and can reach 2 m past its edge.
+- Where a deck meets the ground, both sides have the same height.
 
 ## What a bridge model needs
 
