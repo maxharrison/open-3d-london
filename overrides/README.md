@@ -1,4 +1,8 @@
-# Local map corrections
+# Modeller
+
+Make specific places right, by correcting their data or modelling them directly. This stream owns `overrides/`.
+
+## Local map corrections
 
 Use this directory to correct geographic data for the local map. Keep rendering fixes in the generator or viewer. The build never edits the original OSM download or publishes changes to OpenStreetMap.
 
@@ -8,7 +12,7 @@ Use this directory to correct geographic data for the local map. Keep rendering 
 2. Find the typed ID and version. For example, `osmium getid data/raw/london.osm.pbf w320247388 -f opl` prints the way and its version as `v5` in the current extract. Use `n` for nodes and `r` for relations. Match by ID, never by name alone.
 3. Search this directory for the ID. Keep one correction per element across all files. Put related features in `overrides/<area>/<layer>.geojson`, for example `overrides/bank/roads.geojson`. Assign a feature crossing an area boundary to one area only.
 4. Record the evidence and set `reviewed` to `false`. Agents must leave their own proposals pending. If the evidence is inconclusive, report the issue without making up a value.
-5. Run `uv run --locked generator/overrides.py --check`. Report the ID, previous and proposed values, source, uncertainty and validation result.
+5. Run `uv run --locked generator/src/overrides.py --check`. Report the ID, previous and proposed values, source, uncertainty and validation result.
 6. A human reviewer checks the evidence and sets `reviewed` to `true` to include the change. Run `./scripts/build.sh` and inspect the affected area in the viewer. Revert the entry and rebuild to undo a correction.
 
 ## Preview a layout
@@ -86,7 +90,7 @@ Edit `properties.tags` in `buildings.geojson`. Use the outline for shared defaul
 | `map:base:height`, `map:top:height` | 0 to 20 m. Bands fit inside the wall. Raised parts omit the base. |
 | `map:window:lit_fraction` | 0 to 1. Reserved for night lighting. It has no effect in this viewer. |
 
-Use `building:material`, `building:colour`, `roof:material` and `roof:colour` for mapped finishes. Colours accept six-digit hex or [palette names](../generator/building_styles.py) such as `lightgrey` and `brick_red`. A colour takes precedence over its material tint. A part with a different material gets its own tint. The generator also reads `building:facade:material`, `building:facade:colour` and `roof:surface` as fallbacks.
+Use `building:material`, `building:colour`, `roof:material` and `roof:colour` for mapped finishes. Colours accept six-digit hex or [palette names](../generator/src/building_styles.py) such as `lightgrey` and `brick_red`. A colour takes precedence over its material tint. A part with a different material gets its own tint. The generator also reads `building:facade:material`, `building:facade:colour` and `roof:surface` as fallbacks.
 
 `window=no` or pattern `none` suppresses glazing. Roof pieces and columns stay solid. The viewer treats window tags on a polygon as a template for repeated openings. Use `window:panes` such as `2x2` (columns by rows, 1 to 9 each), `window:width`, `window:height`, `window:breast` (sill height), `window:colour` and `window:frame:colour`. Use `window:shape=circle` for round openings or `window:top:shape=arc` or `semicircular` for arched heads.
 
@@ -100,12 +104,12 @@ Give a traceable `source` and explain the method in `reason`. For imagery, recor
 
 ## TfL Cycling Infrastructure Database
 
-`generator/cid.py` compares the TfL [Cycling Infrastructure Database](https://cycling.data.tfl.gov.uk/#!CyclingInfrastructure%2F) (CID) with the OSM extract. The first run downloads the cycle lanes and tracks, crossings, advanced stop lines, restricted routes and points, cycle signals and traffic calming to `data/raw/tfl-cid/`. It clips them to `data/build/city.gpkg` in EPSG:27700. Run it after `./scripts/build.sh`.
+`generator/src/cid.py` compares the TfL [Cycling Infrastructure Database](https://cycling.data.tfl.gov.uk/#!CyclingInfrastructure%2F) (CID) with the OSM extract. The first run downloads the cycle lanes and tracks, crossings, advanced stop lines, restricted routes and points, cycle signals and traffic calming to `data/raw/tfl-cid/`. It clips them to `data/build/city.gpkg` in EPSG:27700. Run it after `./scripts/build.sh`.
 
 ```sh
-uv run --locked generator/cid.py 532741 181107 50   # CID within 50 m of a point
-uv run --locked generator/cid.py --way 183555208     # CID along a way and likely mismatches
-uv run --locked generator/cid.py --report            # City-wide mismatches to data/raw/tfl-cid/mismatches.csv
+uv run --locked generator/src/cid.py 532741 181107 50   # CID within 50 m of a point
+uv run --locked generator/src/cid.py --way 183555208     # CID along a way and likely mismatches
+uv run --locked generator/src/cid.py --report            # City-wide mismatches to data/raw/tfl-cid/mismatches.csv
 ```
 
 Each row gives the CID feature ID and survey date. Cite both in `source`, for example `TfL CID RWG066406, surveyed 2017-06-30`. CID was surveyed between 2017 and 2019. Schemes built since then, such as Bank and the St Paul's gyratory, differ from it. A mismatch is a lead to check against current imagery or a site visit. It is not proof on its own.
@@ -114,13 +118,13 @@ CID is released under the TfL Transport Data Service terms, based on the Open Go
 
 ## LiDAR building heights
 
-`generator/heights.py` compares building heights with the Environment Agency 1 m first return DSM in `data/raw/lidar-dsm/dsm.tif`, which `./scripts/download.sh` fetches. It reads `data/build/buildings.geojson`, so run it after `./scripts/build.sh`.
+`generator/src/heights.py` compares building heights with the Environment Agency 1 m first return DSM in `data/raw/lidar-dsm/dsm.tif`, which `./scripts/download.sh` fetches. It reads `data/build/buildings.geojson`, so run it after `./scripts/build.sh`.
 
 ```sh
-uv run --locked generator/heights.py way/369161987          # one building or part
-uv run --locked generator/heights.py 531979 181236          # everything drawn at a point, and a 2 m radius
-uv run --locked generator/heights.py --all heights.csv      # every building, largest disagreement first
-uv run --locked generator/heights.py --all heights.csv --bbox 531900 181100 532200 181400
+uv run --locked generator/src/heights.py way/369161987          # one building or part
+uv run --locked generator/src/heights.py 531979 181236          # everything drawn at a point, and a 2 m radius
+uv run --locked generator/src/heights.py --all heights.csv      # every building, largest disagreement first
+uv run --locked generator/src/heights.py --all heights.csv --bbox 531900 181100 532200 181400
 ```
 
 It prints the OSM height tags, the height the generator uses and the surface height above the ground ring 0 to 3 m outside the outline. It measures 1 m inside the footprint, and skips area under taller drawn parts. The suggested height is usually the 98th percentile. Cite it as `EA LiDAR Composite First Return DSM 1m (2022), p98 above ground`.

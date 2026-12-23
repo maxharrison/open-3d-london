@@ -1,0 +1,46 @@
+# Engine
+
+Make the map look good, run fast and drive well. This stream owns `viewer/`.
+
+The page works offline from a `file://` URL. It draws the tiles that the generator writes to `out/tiles/`.
+
+## Files
+
+`build.py` bundles the modules in `src/` with esbuild into `out/map.html`.
+
+| File in `src/` | Contents |
+| --- | --- |
+| `index.html` | The page |
+| `main.js` | Entry point |
+| `map.js` | Rendering and tile loading |
+| `controls.js` | Navigation |
+| `drive.js` | Driving |
+| `minimap.js` | The minimap |
+| `materials.js` | Shaders and lighting |
+| `layers.js`, `roofs.js` | Buildings, roofs and trees |
+| `occlusion.js` | Ambient occlusion |
+
+## Drive
+
+Choose **Drive** to start on a nearby road. The car can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
+
+Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. A glancing hit on a wall turns the car along it. A head-on hit, water and the map edge stop it, and so do buildings while the **Buildings** layer is on. Driving mode does not simulate traffic.
+
+While driving, the view reaches 1.6 km. If frames slow down, the map turns off ambient occlusion and then lowers the resolution until driving is smooth again.
+
+A game controller also works, including a PS5 DualSense connected to a Mac by USB or Bluetooth. Press any button after the page loads so the browser can see it.
+
+| Action | Controller |
+| --- | --- |
+| Steer | Left stick |
+| Look around | Right stick |
+| Accelerate | R2 |
+| Brake and reverse | L2 |
+| Handbrake | Cross or Square |
+| Restart | Triangle |
+| Mute or unmute | Create |
+| Exit driving | Options |
+
+## Minimap
+
+The minimap in the lower-right corner shows the static map around the view or the car, with an arrow for the heading. Scroll over it or use **+** and **−** to zoom. Click it to drive from the nearest road to that point. It needs `out/map.png` beside `out/map.html`.

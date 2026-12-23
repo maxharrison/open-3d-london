@@ -6,7 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
-viewer = Path(__file__).parent
+viewer = Path(__file__).parent / "src"
 three = Path(os.environ["THREE"])
 
 

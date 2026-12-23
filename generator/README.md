@@ -1,0 +1,60 @@
+# Generator
+
+Turn OSM and LiDAR data into the best 3D map the data allows, for any place. This stream owns `generator/` and `scripts/`.
+
+## Files
+
+`scripts/build.sh` runs the first group. The second group is run by hand.
+
+| File in `src/` | Contents |
+| --- | --- |
+| `boundary.py` | The map area |
+| `overrides.py` | Applies and checks local corrections |
+| `smooth.py` | Display terrain |
+| `streets.py` | Roads, pavements and markings, and the static map |
+| `profiles.py` | Road widths and kerbs |
+| `scenery.py` | Parks, water and other ground cover |
+| `bridges.py` | Raised decks |
+| `objects.py` | Buildings and trees |
+| `building_styles.py` | Walls, windows and roof finishes |
+| `lidar.py` | LiDAR heights |
+| `tiles.py` | Writes the 3D tiles |
+
+| Tool in `src/` | Purpose |
+| --- | --- |
+| `check.py` | Finds impossible street shapes in the built tiles |
+| `heights.py` | Compares building heights with LiDAR |
+| `cid.py` | Compares OSM with TfL cycling data |
+
+## Changing the area
+
+Set `AREA` for both scripts to choose the map. `city`, the default, is the City of London relation `51800`. `central` is a rectangle set in [boundary.py](src/boundary.py) that holds every station in TfL fare zone 1 with a 300 m margin. The generator adds a 500 m margin for OSM ways and 10 m for LiDAR before clipping to the boundary.
+
+The LiDAR service returns at most 50 MB per request, so the download fetches 3 km squares, retries timeouts and merges them. A central download also covers the City, so `./scripts/build.sh` can rebuild the City from it. Both areas share `data/build/` and `out/`, so each build replaces the other.
+
+Central London is about 9.3 by 6.5 km. Its build takes about 7 minutes on 10 cores, writes about 1.3 GB of tiles and draws about 77,000 buildings. The viewer then needs about 3 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
+
+## Limits of the data
+
+- LiDAR has one height per square metre. It misses thin spires and railings, and cannot see under bridges.
+- The City was surveyed from 2017 to 2020, so newer buildings are missing or wrong.
+- The LiDAR source covers England only.
+- OSM rarely records façades, exact road widths or bridge heights.
+
+## What the map estimates
+
+Use OSM for what exists and where, and LiDAR for ground heights and for building heights that OSM lacks. Missing tags can leave gaps.
+
+- The display terrain uses 2 m smoothing, and bridge decks keep their estimated heights. It fills local dips while preserving road samples. This can hide real excavations and sunken courtyards. Use `out/terrain.tif` for measurements.
+- Roads use `width` where mapped. Elsewhere, consistent pairs of kerbs set both edges along runs of at least 12 samples, roughly one per metre. Gaps fall back to `lanes` at 3.3 m per lane with a 4 m minimum, then road class. One-way class defaults are capped at 4.5 m. Nearby kerbs refine individual edges, and can widen one-way and lane-count widths by up to 4 m on each side.
+- Pavements require sidewalk tags or mapped paths. Where a road side has no sidewalk of its own, pavement fills up to 6 m beyond the edge to a parallel sidewalk line, the edge of a park or other cover, or across a median to the next carriageway. Enclosed pockets under 100 m² between street surfaces are paved. Without a `width`, a mapped sidewalk keeps its own surface out to its road and to buildings within 8 m, and a pedestrian street reaches sidewalks or buildings within 12 m on each side. Neither crosses the edge of a park or other cover. Connected runs of asphalt footway under 50 m are drawn as paving. Corner radii, dropped kerb ramps and marking dimensions are estimates.
+- Medians between carriageways combine mapped islands with the gap between the road edges, with notches filled and slivers under about 1 m removed. Slivers of estimated median and slits in the road under 0.5 m wide are removed, but mapped islands keep their shape, and scraps of road under 5 m² that an island cuts off are paved. Cycle tracks keep their surface beside a road, get painted squares where they cross one, and otherwise stop at its edge.
+- Road markings follow the tags. Lines stop at junctions, crossings, stop lines and islands, and stretches under 15 m between those get none. Roads with two or more `lanes` get dashed lane lines unless `lane_markings=no`, with forward traffic on the left. `busway` and `lanes:bus` add red bus lanes with a solid edge line. Signal-controlled crossings get stop lines 1.7 m before them on the approach, parallel to the crossing. `turn:lanes` adds arrows 2 m before the lane lines end. `parking=no` and `no_parking` or `no_stopping` restrictions add double yellow lines, except on trunk roads, which are red routes. Box junctions and stop lines at signals without a mapped crossing are missing.
+- Bridge heights come from the terrain beyond each end. Short, steep or poorly mapped spans can remain at ground level. Detached highwalks, upper floors and railway decks are omitted.
+- Unclassified ground is paved at pavement height, since open ground in the City is almost all hard standing. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides.
+- Buildings use mapped `building:part` polygons with heights or floor counts. `roof:levels` add storeys above `building:levels`. Parts without either take the height of the building below. Stacked parts share a ground height and use `min_height` or `building:min_level` for clearance. Parts with a negative `height` cover the outline but are not drawn. Uncovered areas use the outline height. An outline without a height or floor count is skipped when measured outlines inside it cover it. Outlines without a height or floor count use the 90th percentile of the LiDAR surface. The survey dates from 2017 to 2020, so it can show an earlier building. They fall back to the median of the 7 nearest outlines with heights if the outline is on a construction site, if LiDAR reads under 3 m, or if `data/raw/lidar-dsm/dsm.tif` is missing. Buildings under construction appear once they have a height, floor count or `construction` type. Buildings tagged `building=demolished`, or with an `end_date` or `demolished:date` before the OSM extract timestamp, are skipped. Using the extract date keeps rebuilds of one download identical.
+- Window rows follow `building:levels`. A part without levels inside an outline with them takes the outline's storey height, its height divided by its levels and roof levels, kept between 3 and 5 m. Other parts use the building class storey height.
+- Columns, monuments and towers mapped without `building` are drawn like buildings when they have a `height` or `building:levels`. This covers `man_made=tower`, `chimney`, `obelisk` and `column`, and `historic=monument` and `memorial`.
+- Roofs follow `roof:shape` with `roof:height` or `roof:levels`. Dome, pyramidal, hipped, gabled, round and skillion shapes are drawn, and rarer shapes use the closest of these. Domes, pyramids and hips on irregular footprints converge towards the centre. Other roofs are flat. On curtain walls, a `roof:material=glass` roof that rises at least three storeys keeps the facade glazing.
+- Roof finishes use `roof:material` and `roof:colour` where mapped. Other finishes depend on building class and roof shape. Parapets and rooftop equipment are illustrative. Placement favours LiDAR samples 0.8 to 4 m above large flat roofs and falls back to seeded positions.
+- Trees use mapped positions. Height and crown width come from the LiDAR surface around each tree, read 3 to 35 m tall. Other trees use seeded sizes. Façades, canopies and surface wear are illustrative.

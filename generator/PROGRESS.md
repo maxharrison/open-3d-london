@@ -1,0 +1,65 @@
+# Generator: progress
+
+The next task is first. Counts are for the central London rectangle, from the December 2026 audit.
+
+## 1. Measure
+
+- [ ] Add a command that lists each OSM feature type as drawn, partly drawn or missing, with counts.
+- [ ] Support small test areas that build quickly: Bank, Tower Bridge, the Westway, a railway viaduct, a terraced street and a park.
+- [ ] Take the same screenshots of each test area on every run, to compare before and after.
+
+## 2. Fix what is already drawn
+
+- [ ] Paint the 349 crossings whose `crossing:markings` value is not handled, such as `surface`, `dots;surface` and `ladder`.
+- [ ] Open the 1,591 `tunnel=building_passage` ways, which buildings currently block.
+- [ ] Use the 10,766 kerb points, mostly dropped kerbs. Only kerb lines are read now.
+- [ ] Give steps treads. They are drawn as a slope.
+- [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
+- [ ] Keep buildings whose outline crosses itself, such as OSM `8307061`, which the clip drops.
+- [ ] Add box junctions, give-way lines and advanced stop lines.
+
+## 3. Levels
+
+Plan this with the user before writing code.
+
+- [ ] Replace the bridge code with one system for road bridges, footbridges, highwalks, viaducts and underpasses. Now 78 of 181 road bridge ways and 715 of 811 path bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge, the Westway, the Millennium Bridge and the Golden Jubilee Bridges.
+
+## 4. Missing large features
+
+- [ ] Railway tracks, viaducts and platforms. Needs levels.
+- [ ] Walls, fences, hedges and retaining walls.
+- [ ] Woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
+- [ ] Standalone roofs, canopies and piers.
+
+## 5. Buildings
+
+- [ ] Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
+- [ ] Estimate roof shapes from LiDAR where OSM has none.
+
+## 6. Street objects
+
+- [ ] Agree a format with Engine: position, type and direction. Generator writes the list and Engine draws the models.
+- [ ] Write traffic signals, lamps, bus shelters, benches, bollards and signs.
+
+## 7. Anywhere in England
+
+- [ ] Accept any boundary, not just `city` and `central`.
+- [ ] Move UK assumptions into one settings file: driving side, markings, lane widths, coordinates and LiDAR source.
+
+## Done
+
+Newest first.
+
+### 2026-12-23: Audit of OSM features
+
+Compared the 353,373 OSM features in the central rectangle with the generator's rules and the built tiles. The gaps are in the list above. This was a one-off script, so the first task is to make it a command.
+
+### 2026-12-22: Parallel tiles
+
+Tiles are written in worker processes. A central build takes 405 s. All 636 tile files compared with the serial build were identical.
+
+### 2026-12-22: Central London and street layout
+
+- Added the `AREA=central` rectangle.
+- Pavements reach building fronts. Slivers, slits and scraps of road are cleaned up, and mapped islands keep their shape.
+- Added `check.py`. On the central map it reports 38 strips, 32 isolated pieces of road and 13 cut dashes. The largest strip is a real 0.33 m island.
