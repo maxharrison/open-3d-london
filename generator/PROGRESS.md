@@ -6,7 +6,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 Both start once the road bridges are merged with Engine's side.
 
-- [ ] Building styles and glass types. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
+- [ ] Building styles and glass types. Step 1 of 5 is done, and waits for the user to look at it. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
 - [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/SITES.md`.
 
 Then stop, so the user can test.
@@ -31,12 +31,26 @@ Then stop, so the user can test.
 
 Not in the order yet:
 
+- [ ] A brown piece of deck wall sticks out of the Shard's glass at its cut corner, near E532898 N180161.
+- [ ] A slot half a metre wide and 1.9 m deep beside the deck at E529080 N177417, and a building pit drawn too deep at E528907 N177405, both by Circus Road South.
 - [ ] Real low ground away from bridges is still filled, such as the Tower moat, which is drawn up to 7 m too high at E533665 N180686. The bare ground also has false pits, so a fix has to test it against the first return.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Building styles, step 1
+
+Every building has one of the 25 types in `overrides/FACADES.md`, with the wall, colours, windows, bays and ground floor of its look. `building_types.py` picks them. The tile layout is the final one from FACADES.md, with the later parts empty, and Engine's branch `engine-styles` draws it. Both sides have to merge together, with Modeller's `building_types.json` and `districts.geojson`.
+
+- Central gives 68,108 buildings a type in about a second, and the counts are close to the trial in FACADES.md: 17,622 Victorian terraces, 9,168 Georgian ones and 4,031 in stucco. `buildings.js` grows from 12.5 MB to 14 MB.
+- The stucco areas count only once they are reviewed. `MAP_PREVIEW=.` shows them before that.
+- Floor counts that give floors under 2.2 m or over 5.5 m are ignored. Floors in a roof that is drawn flat count as floors of the wall.
+- Glass buildings, monuments, columns, shafts and walls tagged without windows are drawn as before. That is 3,932 of 83,429 rows on central.
+- Pitched roofs take the slate or tile of their type. Mansards and gables that OSM does not map wait for step 3, so those roofs are flat and dark.
+- Checked the layout of every row on central, the City and Pimlico, and looked at Pimlico and parts of the City in Engine's viewer. `check.py` gives the same City counts as before, and the six models need the same wall depths. A full central build has not run.
+- An area without any bridge, such as Pimlico, stopped the build since the road bridges. That is fixed.
 
 ### 2026-12-23: London Bridge station square
 
