@@ -2,10 +2,13 @@
 
 The next task is first.
 
-- [ ] Redraw the 22 street layouts in `aldersgate-rotunda/`, `bank/`, `camomile/`, `gresham/` and `minories/` from OSM kerbs, LiDAR and other sources whose terms allow it. Leave those pending and do not approve them. Show the user each new layout. Skip St Paul's, which is for local testing only. Aldersgate has 700 m of mapped kerbs, so it can be redrawn from OSM. Gresham Street, Camomile Street and Minories have few or none, but their kerbs show in a LiDAR slope picture. Bank changed after the LiDAR survey and has 66 m of mapped kerbs, so it needs another source.
-- [ ] Agree how a hand-made model replaces a generated building: file format, position, and which footprint it hides. Use the results of the trial. Generator and Engine both need changes for this.
+- [ ] Get [the 3D model format](MODELS.md) checked by Generator and Engine, then agree it with the user. The user chose a GLB in Git with the script that makes it. Once it is built, the trial's City of London Club and Broadgate Tower frame become the first entries.
+- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs. Bring in Generator's new road edges first. Show the user before and after pictures.
+- [ ] List the override options to add, ranked by benefit across the City, for the user to choose from.
+- [ ] Agree the order for covering the City with detailed overrides. After the City comes central London.
+- [ ] Redraw Gresham Street, Camomile Street and Minories. Wait for Generator to test finding kerbs in LiDAR. If that fails, trace them from the LiDAR by hand.
+- [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
 - [ ] Model Tower Bridge as the first landmark. Its deck depends on the levels work in Generator.
-- [ ] Agree a priority list of London buildings and areas with the user, to model from mapping data and images.
 
 ## Done
 
