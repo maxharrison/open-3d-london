@@ -145,6 +145,18 @@ def polygonal(geometry):
     return s.union_all(parts[s.get_type_id(parts) == 3])
 
 
+def widen(layers, pieces):
+    """Add small pieces to the road, in the surface each one touches most."""
+    kinds = ("road", "paved_road", "sett_road")
+    added = {kind: [] for kind in kinds}
+    for piece in s.get_parts(pieces):
+        beside = piece.buffer(.05)
+        added[max(kinds, key=lambda kind: layers[kind].intersection(beside).area)].append(piece)
+    for kind in kinds:
+        if added[kind]:
+            layers[kind] = s.union_all([layers[kind], *added[kind]], grid_size=.01).buffer(0)
+
+
 def finish_junctions(layers):
     # Round only junction mouths. Keep narrow medians along divided roads intact.
     junctions = layers["junctions"]
@@ -155,7 +167,7 @@ def finish_junctions(layers):
         # Work on the 1 cm grid of the other operands, or the union can fail on near-coincident edges.
         corners = polygonal(rounded.difference(roads, grid_size=.01))
         corners = polygonal(corners.intersection(junctions.buffer(5), grid_size=.01))
-        layers["road"] = layers["road"].union(corners, grid_size=.01).buffer(0)
+        widen(layers, corners)
         roads = roads.union(corners, grid_size=.01).buffer(0)
     # A buffered stair landing can overlap the end of a refuge.
     for kind in ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway", "steps"):
@@ -165,7 +177,7 @@ def finish_junctions(layers):
     # Close slits in the road that are under half a metre wide and are not mapped islands.
     closed = driven.buffer(.25, join_style="mitre").buffer(-.25, join_style="mitre").buffer(0)
     slits = polygonal(closed.difference(polygonal(driven.union(islands, grid_size=.01)), grid_size=.01))
-    layers["road"] = layers["road"].union(slits, grid_size=.01).buffer(0)
+    widen(layers, slits)
     roads = roads.union(slits, grid_size=.01).buffer(0)
     # A scrap of road that an island cuts off from the rest is pavement.
     parts = s.get_parts(polygonal(driven.union(slits, grid_size=.01)))

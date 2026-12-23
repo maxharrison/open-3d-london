@@ -750,6 +750,10 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
         profiles.append((line, tags, strip(xy, normal, -right, left), (xy, normal, left, right, *rest)))
     ribbons = [ribbon for _, tags, ribbon, _ in profiles if not tags.get("bridge") and tags.get("layer", "0") == "0"]
 
+    arms = defaultdict(Counter)
+    for line, tags, _ in net.roads:
+        for i, p in enumerate(line.coords):
+            arms[p][material("road", tags)] += 1 if i in (0, len(line.coords) - 1) else 2
     # Join the actual arm edges, without a round end cap on every approach.
     for (node, degree), edges in joins.items():
         patch = MultiPoint(edges).convex_hull
@@ -757,7 +761,8 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
         if net.replacement is not None and patch.intersects(net.replacement):
             patch = patch.difference(net.replacement)
         if patch.area:
-            net.layers["road"].append(patch)
+            # Take the surface that most arms have.
+            net.layers[max(("road", "paved_road", "sett_road"), key=lambda kind: arms[tuple(node)][kind])].append(patch)
         if degree > 2:
             radius = max(np.linalg.norm(edge - node) for edge in edges)
             net.constraints["junctions"].append(Point(node).buffer(radius + 1))
@@ -768,7 +773,13 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
     islands = union_all(net.constraints["islands"], grid_size=.01)
     slivers, medians = clean_medians(union_all(ribbons, grid_size=.01).difference(islands),
                                      net.constraints["crossings"])
-    net.layers["road"].extend(g if net.replacement is None else g.difference(net.replacement) for g in slivers)
+    surfaced = [(ribbon, material("road", tags)) for _, tags, ribbon, _ in profiles]
+    nearest = STRtree([ribbon for ribbon, _ in surfaced])
+    for sliver in slivers:
+        beside = nearest.query(sliver, predicate="dwithin", distance=.05)
+        shared = {i: surfaced[i][0].intersection(sliver.buffer(.05)).area for i in beside}
+        kind = surfaced[max(shared, key=shared.get)][1] if shared else "road"
+        net.layers[kind].append(sliver if net.replacement is None else sliver.difference(net.replacement))
     # A track can run along or across a median. Drop what it leaves under half a metre wide.
     tracks = STRtree(net.layers["cycleway"] + net.layers["paved_cycleway"])
     net.constraints["islands"].extend(

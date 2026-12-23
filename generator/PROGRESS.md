@@ -9,7 +9,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 3. Levels
 
-Plan this with the user before writing code. The draft is [LEVELS.md](LEVELS.md).
+The user agreed the plan in [LEVELS.md](LEVELS.md). Stage 1 is next.
 
 - [ ] Replace the bridge code with one system for road bridges, footbridges, highwalks, viaducts and underpasses. Now 78 of 181 road bridge ways and 715 of 811 path bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge, the Westway, the Millennium Bridge and the Golden Jubilee Bridges.
 
@@ -39,6 +39,15 @@ Plan this with the user before writing code. The draft is [LEVELS.md](LEVELS.md)
 ## Done
 
 Newest first.
+
+### 2026-12-23: Central build failure, odd shapes, trees and towers
+
+- **Build failure.** Central stopped at E530658 N180771 because simplifying the pavement left one piece nested inside another, and the next cut rejects that. The pieces are now merged afterwards. Any tile could have hit this, and nothing in the latest changes was wrong. The failing tile was reproduced exactly from central's data and now builds. City tiles are identical with and without the fix.
+- **Odd shapes near 0.9 m².** Slivers cleared from medians were always filled with asphalt, even between two paved roads. They, junction patches and rounded corners now take the surface beside them. Dark triangles and arrowheads in paved and cobbled streets are gone.
+- **Trees.** 2,728 trees on the central map fell inside a drawn road, 56% of them within 1 m of the edge. A tree up to 1.5 m inside now moves to just outside the edge. The LiDAR kerb is beyond the tree for 92% of the trees where one was found, so the roads are not generally too wide. Either the trees are mapped a little off, or they stand in the road. The City draws 1,036 trees instead of 1,024.
+- **Towers inside an outline.** An outline with no height or floor count is now measured without the parts that have their own height. In the City 55 blocks change, and an office at E532824 N181300 drops from 101 to 32 m. Buildings with no mapped parts, such as the Cornhill churches, still read too high. Using the median instead made the test buildings worse, so they need an override.
+
+`check.py` on the City reports 38 cut dashes, 9 isolated pieces and 1 strip. Central has not been rebuilt yet.
 
 ### 2026-12-23: Give-way and stop lines
 

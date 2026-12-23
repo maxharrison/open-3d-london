@@ -1,6 +1,6 @@
 # Levels plan
 
-**Draft for the user to agree. No code is written yet.** Counts are for the central London rectangle.
+**The user agreed this plan on 2026-12-23.** Counts are for the central London rectangle.
 
 ## Goal
 
@@ -40,7 +40,7 @@ The survey cannot see some decks:
 1. **Join the ways into a network.** Ways that share a point must meet at the same height. That covers ramps, steps, lifts and the ends of every bridge.
 2. **Find heights for the whole network at once.** Each point on a deck is pulled towards the survey. Ground ways stay on the ground. Slopes stay within a limit for roads, paths and rails. Where the survey is blind, heights carry on smoothly from both sides, with a minimum clearance over whatever is below.
 3. **Lay out each level like the ground.** The same code that shapes roads, pavements, markings and crossings runs once per level, so a flyover gets lanes, kerbs and islands.
-4. **Build the structure.** Each deck gets a thickness, an underside, side walls and plain supports. Supports keep off the roads and tracks below.
+4. **Build the structure.** Each deck gets a thickness, an underside, side walls and plain supports, and no more detail than that. Supports keep off the roads and tracks below.
 5. **Fit the ground to it.** Ground rises to meet a deck at each end, and never pokes through one.
 
 The outlines that OSM maps for whole bridges (`man_made=bridge`, 223 of them) set the deck width where they exist.
@@ -63,15 +63,23 @@ Each stage merges on its own and leaves the map working.
 
 Decks are now one list in `index.js`, loaded all at once. Five City bridges already make most of that file's 3.3 MB, so 140 km of bridges needs another way.
 
-I propose to put decks in the ordinary map tiles, with the same surface kinds as the ground, plus new kinds for the bridge structure, rails and track bed. Tiles then load and unload as they do now. A tile would hold more than one surface at the same place, so Engine has to confirm that driving, clicking and the distant view can cope. This needs agreement from Engine and the user before stage 2.
+Decks go in the ordinary map tiles, with the same surface kinds as the ground, plus new kinds for the bridge structure, rails and track bed. Engine agreed, on these terms:
 
-## Questions for the user
+- Each tile has a second set of counts per kind for decks, after the ground's counts and in the same order of kinds.
+- Bridge structure comes last, just before `kerb`. `kerb` stays last.
+- In the street guide image, the top deck wins where two roads cross.
 
-1. **Order.** I recommend roads, then railways, then paths, then underpasses. Railways come second because about 140 bridges over streets are missing, and you see those while driving. The other choice is paths second, which completes the Barbican and the river footbridges first.
-2. **Look of ordinary bridges.** I recommend plain, believable shapes: a deck, side walls, simple piers, and arched brick viaducts for railways where OSM or the setting suggests them. OSM gives the type for only 20 bridge ways. Famous bridges such as Tower Bridge and Albert Bridge then get hand-made models of their towers and cables on top of the generated deck. The other choice is to spend time on many bridge types in the generator.
-3. **Underpasses and road tunnels.** I recommend including them, but last. They need holes in the ground, which is new work for Generator and Engine. The other choice is to leave them out for now, and streets such as Upper Thames Street keep a gap where the tunnel is.
-4. **Inside buildings.** I recommend leaving out upper floors of stations and shopping centres, and drawing only what is outdoors or passes through a building in the open. The other choice is to draw every mapped level.
-5. **Railway detail.** I recommend rails, sleepers and ballast at the right height, and platforms. I would leave out overhead wires, third rails, signals and trains. Is that enough for a first version?
+Engine reads walls from the upright faces of the structure, so side walls and piers are solid without an extra list.
+
+## What the user decided
+
+1. The order is roads, railways, paths, then underpasses.
+2. Ordinary bridges stay plain: deck, side walls and simple piers, with no bridge types. The effort goes into correct deck heights, widths and surfaces to drive on. Modeller replaces the look of any bridge that matters with a hand-made model, and the generated deck stays as the surface the car drives on.
+3. Road tunnels and underpasses are included, last.
+4. Upper floors inside stations and shopping centres are left out.
+5. Railways get rails, sleepers, ballast and platforms, without wires, signals or trains.
+
+The stage 1 report has to say what a bridge model needs from Generator, such as the deck level.
 
 ## Risks
 

@@ -43,7 +43,7 @@ def load():
             height, how = counted(row[0], row[2] + number(row[1].get("roof:levels")))
             b = entry((*row[:3], 0, row[4]), row[0], False, (height, how))
         else:
-            b = entry(row, row[0], False, row[3] or missing(row[0]))
+            b = entry(row, row[0], False, row[3] or missing(row[0], parts=rows))
         b["parts"] = [entry(part, row[0], True, (b["height"], "height of the outline below")) for part in rows]
         buildings += [b, *b["parts"]]
     for row in detached:

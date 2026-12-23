@@ -140,11 +140,14 @@ def estimator(outlines, gardens, sites, lidar):
     parks = s.STRtree(gardens)
     sites = s.STRtree(sites + [row[0] for row in outlines if row[1].get("building") == "construction"])
 
-    def missing(polygon, outline=True):
+    def missing(polygon, outline=True, parts=()):
         if outline and (polygon.area < 40 or (
                 polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)):
             return 3.5, "default for a small building"
-        height = surface(polygon, sites, lidar)
+        # A tower mapped as a part has its own height. Measure the rest of the building without it.
+        taller = [part[0] for part in parts if part[3]]
+        rest = polygon.difference(s.union_all(taller)) if taller else polygon
+        height = surface(rest if rest.area > 20 else polygon, sites, lidar)
         # Lower values are cleared sites.
         if height < 3:
             height = float(np.median(heights[known][nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
@@ -346,7 +349,7 @@ def write_objects(out, origin, terrain, layers, passages):
         look, seed = appearance(tags)
         storey = height / (floors + number(tags.get("roof:levels"))) if floors else 0
         if not height:
-            height = missing(polygon)[0]
+            height = missing(polygon, parts=rows)[0]
         elif only_floors(tags) and not rows:
             height = counted(polygon, floors + number(tags.get("roof:levels")))[0]
         for row in rows:
@@ -362,13 +365,24 @@ def write_objects(out, origin, terrain, layers, passages):
         block(row, float(np.median(ground_at(row[0]))), *appearance(row[1]), fallback=row[3] or missing(row[0], outline=False)[0])
     save("buildings", [list(styles), blocks, plant], len(blocks))
 
-    occupied = s.STRtree([p for p, *_ in outlines + detached] + layers["road"] + layers["paved_road"] +
-                         layers["sett_road"] + layers["river"] + layers["lake"])
+    solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"])
+    roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     trees = []
     for tags, point in features("trees"):
-        if tags.get("natural") != "tree" or occupied.query(point, predicate="within").size:
+        if tags.get("natural") != "tree":
             continue
-        xy = local(s.get_coordinates(point))
+        # Mapped trees and road edges are both a little out. Move a tree that is just inside the road to its edge.
+        spot = point
+        if roads.query(point, predicate="within").size:
+            road = s.union_all(roads.geometries[roads.query(point.buffer(3), predicate="intersects")])
+            edge = s.get_coordinates(s.shortest_line(point, road.boundary))
+            inside = max(np.linalg.norm(edge[1] - edge[0]), .01)
+            spot = s.Point(edge[1] + (edge[1] - edge[0]) / inside * .5)
+            if inside > 1.5 or road.contains(spot):
+                continue
+        if solid.query(spot, predicate="within").size:
+            continue
+        xy = local(s.get_coordinates(spot))
         key = tags["osm_id"]
         seed = zlib.crc32(key.encode()) if key.startswith("local:") else int(key)
         row = [*xy[0].round(2).tolist(), seed, round(float(sample(xy)[0]), 2)]
