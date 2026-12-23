@@ -9,6 +9,8 @@ Both start once the road bridges are merged with Engine's side.
 - [ ] Building styles and glass types. Steps 1 and 2 of 5 are done. Next is step 3: ledges, surrounds, mansards, dormers and chimneys. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
 - [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/SITES.md`.
 
+After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
+
 Then stop, so the user can test.
 
 ## Next, in order
@@ -44,10 +46,10 @@ Newest first.
 
 Every wall is now a front, a back or a party wall, and buildings have doors, shop signs, awnings and garage doors. `sides.py` sorts the walls and places the doors. The layout is the one in FACADES.md, with three changes agreed with Engine: a ninth value `foot` on each door, garage doors as door type 3, and the shop's frame colour in the facade.
 
-- On central 38% of the wall length is front, 32% back and 27% party wall. There are 92,260 doors, of which 4,051 are garage doors. `buildings.js` grows from 14 MB to 19.3 MB, and the work takes about 45 s.
+- On central 38% of the wall length is front, 32% back and 27% party wall. There are 91,742 doors, of which 4,006 are garage doors. `buildings.js` grows from 14 MB to 19.3 MB, and the work takes about 45 s.
 - A wall that stands less than 1.5 m above its neighbour is a party wall, because no window fits. An open wall under 2.5 m beside a front belongs to the front. A building at least half as tall blocks the view of a street, so that a terrace does not get a second front towards the mews behind it. A wall within 12 m of a mapped footpath or pedestrian square is a front too, such as in the courts of the Temple.
 - A long outline of houses ignores its mapped entrances where fewer than half of the houses have one.
-- A door is shortened to fit its ground floor, and left out under 1.8 m. It stays on one wall where a bay runs round a bend.
+- A door is shortened to fit its ground floor, and left out under 1.8 m. It stays on one wall where a bay runs round a bend. Where another building stands in front, it moves to the nearest bay that shows, or to another wall. On central 271 of 67,383 buildings that want a door have no place for one.
 - Buildings tagged as garages have a garage door in every bay of their longest front. A mews house has one at most, in the share that `garage` in `building_types.json` gives.
 - Backs use the `back` colour of `building_types.json`, which this code needs.
 - Overrides can use `map:sides`, `map:front`, `map:floors`, and the `map:back:`, `map:door`, `map:base:` and `map:shop:` keys of tags 1 to 4 in FACADES.md. No override uses them yet. The checks were tried with a few good and bad values.
