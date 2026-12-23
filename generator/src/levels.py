@@ -1,10 +1,10 @@
 """Work out the height of every bridge, viaduct and raised path. LEVELS.md describes the plan.
 
-Run it after scripts/build.sh for a report. Nothing uses the heights yet."""
+Run it after scripts/build.sh for a report. With --test it hides parts of the survey and measures how
+well the rest predicts them. Nothing uses the heights yet."""
 
-import json
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 import numpy as np
 import rasterio
@@ -23,9 +23,19 @@ from streets import PATHS, ROADS, way_width
 # Metres between samples along a way, and how far along the ground a bridge can lift its approach.
 STEP = 2
 APPROACH = 30
-# How strongly heights resist bending. Tested by hiding parts of the survey.
-STIFFNESS = 30
+# How strongly heights resist bending and sloping, and are pulled to the usual height of their layer.
+# Tested by hiding parts of the survey.
+STIFFNESS = 1000
+TENSION = .3
+# Change of slope between two samples that counts as a sharp bend.
+BEND = .003
+USUAL = 1e-5
+# Usual height in metres of one layer above the ground.
+STOREY = 6
 RAIL_WIDTH = 3.4
+# The report lists decks steeper than this, or with less room in metres above a road or railway.
+STEEPEST = {"road": .1, "path": .12, "rail": .035}
+HEADROOM = 4.5
 
 
 class Surface:
@@ -78,6 +88,9 @@ class Network:
         xy, way = s.get_coordinates(lines, return_index=True)
         # Two layers convert to grid coordinates separately, so shared points can differ in the last digits.
         pairs = cKDTree(xy).query_pairs(.01, output_type="ndarray")
+        self.rail = np.array([row[1] == "rail" for row in rows])[way]
+        # Some railways share a point with the street they cross.
+        pairs = pairs[self.rail[pairs[:, 0]] == self.rail[pairs[:, 1]]]
         shape = (len(xy), len(xy))
         _, self.node = connected_components(csr_matrix((np.ones(len(pairs)), pairs.T), shape=shape), directed=False)
         self.xy, self.way = xy, way
@@ -98,8 +111,9 @@ def observe(net, dsm, dtm, buildings):
     deck = np.nanpercentile(dsm(net.xy + across), 30, axis=0)
     ground = dtm(net.xy)
     points = s.points(net.xy)
-    hidden = np.zeros(len(points), dtype=bool)
-    hidden[s.STRtree(buildings).query(points, predicate="within")[0]] = True
+    hidden = np.array([row[5].get("covered", "no") != "no" for row in net.rows])[net.way]
+    # A sample at the foot of a wall reads part of the roof.
+    hidden[s.STRtree(buildings).query(points, predicate="dwithin", distance=1)[0]] = True
     rows = [i for i, row in enumerate(net.rows) if row[4]]
     decks = s.STRtree([net.rows[i][0].buffer(net.rows[i][2] / 2 + 1, cap_style="flat") for i in rows])
     layers = np.array([net.rows[i][3] for i in rows])
@@ -110,13 +124,29 @@ def observe(net, dsm, dtm, buildings):
     # Far above its layer, the survey shows a building beside the deck.
     trust[net.raised & (deck - ground > 8 * np.maximum(net.layer, 1) + 6)] = 0
     trust[~np.isfinite(height)] = 0
+    # Many viaducts have no bridge tag, so take every railway from the first return where it is in view.
+    track = net.rail & ~net.raised
+    height = np.where(track & ~hidden, deck, height)
+    trust[track & hidden] = .01
+    trust[trains(net, height, trust)] = 0
     # The bare ground survey often cuts away the abutment, so trust the ground less near a bridge.
     joints = np.intersect1d(net.node[net.raised], net.node[~net.raised])
     at = net.xy[np.isin(net.node, joints)]
     if len(at):
         near = cKDTree(at).query(net.xy)[0]
-        trust = np.where(net.raised, trust, trust * np.clip(near / APPROACH, .05, 1)**2)
-    return np.nan_to_num(height), trust, ground, hidden
+        # There the first return is the better guide to the road, since it still shows the ramp.
+        ramp = ~net.raised & ~net.rail & (near < 2 * APPROACH) & ~hidden & np.isfinite(deck)
+        height = np.where(ramp, deck, height)
+        trust = np.where(ramp, .3, trust)
+    return np.nan_to_num(height), trust, ground
+
+
+def trains(net, height, trust):
+    """Samples that read the roof of a train, because the tracks beside them are lower."""
+    rail = np.flatnonzero(net.rail & (trust > 0))
+    beside = cKDTree(np.column_stack((net.xy, net.layer * 100))[rail])
+    near = beside.query_ball_point(beside.data, 20)
+    return rail[[height[i] > np.percentile(height[rail[j]], 20) + 2.5 for i, j in zip(rail, near)]]
 
 
 def solve(net, height, trust, ground, rounds=20):
@@ -135,17 +165,20 @@ def solve(net, height, trust, ground, rounds=20):
     values = np.concatenate([1 / before, -1 / before - 1 / after, 1 / after])
     bending = coo_matrix((values, (np.tile(index, 3), np.concatenate([first, middle, last]))),
                          shape=(len(index), count)).tocsr()
-    smooth = STIFFNESS * (bending.T @ bending)
-    # A weak pull to the neighbours keeps a way with nothing to go on level with its ends.
+    # Where nothing else decides, a deck runs straight between the heights at its ends.
     i = np.flatnonzero(same)
     link = coo_matrix((np.r_[np.ones(len(i)), -np.ones(len(i))], (np.tile(np.arange(len(i)), 2),
                        np.r_[net.node[i], net.node[i + 1]])), shape=(len(i), count)).tocsr()
-    smooth = smooth + 1e-4 * (link.T @ link) + 1e-9 * diags(np.ones(count))
+    straight = TENSION * (link.T @ link) + 1e-9 * diags(np.ones(count))
+    stiff = np.full(len(index), float(STIFFNESS))
     weight, target = trust.copy(), height
     ground = np.nan_to_num(ground, nan=-100)
     for _ in range(rounds):
         data = np.bincount(net.node, weight, count)
+        smooth = straight + bending.T @ diags(stiff) @ bending
         z = spsolve((smooth + diags(data)).tocsc(), np.bincount(net.node, weight * target, count))
+        # A sharp bend, such as the top of some steps, stays sharp.
+        stiff = STIFFNESS / np.maximum(1, abs(bending @ z) / BEND)
         # Short bumps such as buses and bridge towers lose their weight. Bumps up count for less than dips.
         miss = height - z[net.node]
         weight = trust / np.maximum(1, np.where(miss > 0, 2, 1) * abs(miss) / .15)
@@ -153,6 +186,10 @@ def solve(net, height, trust, ground, rounds=20):
         sunk = net.raised & (z[net.node] < ground)
         weight[sunk] = 1
         target = np.where(sunk, ground, height)
+        # With no survey at all, fall back to the usual height.
+        blind = net.raised & (trust == 0) & ~sunk
+        weight[blind] = USUAL
+        target[blind] = (ground + STOREY * np.maximum(net.layer, 1))[blind]
     return z
 
 
@@ -179,8 +216,8 @@ def continuations(net):
 def build():
     rows = list(ways())
     decks = s.STRtree([row[0] for row in rows if row[4]])
-    # Only the ground near a bridge can change.
-    rows = [row for row in rows if row[4] or decks.query(row[0], predicate="dwithin", distance=1).size]
+    # Only the ground near a bridge can change, but any railway can be on a viaduct.
+    rows = [row for row in rows if row[4] or row[1] == "rail" or decks.query(row[0], predicate="dwithin", distance=1).size]
     return Network(rows)
 
 
@@ -202,22 +239,65 @@ def hide(net, trust, length, share, seed):
     return hidden
 
 
+def steep(net, z):
+    """Metres of each deck that slope more than its kind allows. Steps and lifts can be any slope."""
+    along = np.linalg.norm(np.diff(net.xy, axis=0), axis=1)
+    limit = np.array([np.inf if row[5].get("highway") in ("steps", "elevator") else STEEPEST[row[1]]
+                      for row in net.rows])[net.way[:-1]]
+    bad = (np.diff(net.way) == 0) & net.raised[:-1] & (along > .3) & (abs(np.diff(z)) > limit * along)
+    return np.bincount(net.way[:-1][bad], along[bad], len(net.rows))
+
+
+def headroom(net, z):
+    """The lowest clearance of each deck over a road or railway on a lower layer."""
+    room = np.full(len(net.rows), np.inf)
+    pairs = cKDTree(net.xy).query_pairs(1.5, output_type="ndarray")
+    pairs = np.concatenate([pairs, pairs[:, ::-1]])
+    over, under = pairs[net.raised[pairs[:, 0]] & (net.layer[pairs[:, 0]] > net.layer[pairs[:, 1]])].T
+    vehicles = np.array([row[1] != "path" for row in net.rows])[net.way[under]]
+    np.minimum.at(room, net.way[over[vehicles]], (z[over] - z[under])[vehicles])
+    return room
+
+
+def test(net, height, trust, ground, kinds):
+    for length in (20, 60, 200):
+        hidden = hide(net, trust, length, .15, 2)
+        guess = solve(net, height, np.where(hidden, 0, trust), ground)[net.node]
+        for kind in STEEPEST:
+            m = hidden & (trust > 0) & (kinds == kind)
+            miss = abs(guess[m] - height[m])
+            print(f"  {length} m hidden, {kind}: {m.sum()} samples, median miss {np.median(miss):.2f} m, "
+                  f"90% within {np.percentile(miss, 90):.2f} m, over 1 m {np.mean(miss > 1):.0%}")
+
+
 def main():
     net = build()
-    height, trust, ground, covered = survey(net)
+    height, trust, ground = survey(net)
     kinds = np.array([row[1] for row in net.rows])[net.way]
     z = solve(net, height, trust, ground)[net.node]
-    print(f"{sum(row[4] for row in net.rows)} raised ways and {len(net.xy)} samples")
     if "--test" in sys.argv:
-        for length in (20, 60):
-            hidden = hide(net, trust, length, .15, 1)
-            guess = solve(net, height, np.where(hidden, 0, trust), ground)[net.node]
-            for kind in ("road", "path", "rail"):
-                m = hidden & (trust > 0) & (kinds == kind)
-                miss = abs(guess[m] - z[m])
-                print(f"  {length} m hidden, {kind}: {m.sum()} samples, median miss {np.median(miss):.2f} m, "
-                      f"90% within {np.percentile(miss, 90):.2f} m, over 1 m {np.mean(miss > 1):.0%}")
-    return net, z, height, trust, ground, covered, kinds
+        return test(net, height, trust, ground, kinds)
+    slopes, room = steep(net, z), headroom(net, z)
+    seen = np.bincount(net.way, trust > 0, len(net.rows))
+    for kind in STEEPEST:
+        rows = [i for i, row in enumerate(net.rows) if row[4] and row[1] == kind]
+        m = net.raised & (kinds == kind)
+        miss = abs(z - height)[m & (trust > 0)]
+        low = [i for i in rows if room[i] < HEADROOM]
+        print(f"{kind}: {len(rows)} raised ways, {sum(net.rows[i][0].length for i in rows) / 1000:.1f} km")
+        print(f"  {np.mean(trust[m] > 0):.0%} in view of the survey, median miss there {np.median(miss):.2f} m, "
+              f"over 1 m {np.mean(miss > 1):.0%}")
+        print(f"  {sum(seen[i] == 0 for i in rows)} ways out of view from end to end")
+        for name, found, value in (("too steep for more than 6 m", [i for i in rows if slopes[i] > 6], slopes),
+                                   (f"less than {HEADROOM} m above a road or railway", low, room)):
+            print(f"  {len(found)} {name}")
+            order = sorted(found, key=lambda i: value[i], reverse=value is slopes)
+            for i in order[:5]:
+                x, y = net.rows[i][0].centroid.coords[0]
+                tags = net.rows[i][5]
+                print(f"    way {tags['osm_id']} {tags.get('name') or ''} E{x:.0f} N{y:.0f}, {value[i]:.1f} m")
+    lifted = net.rail & ~net.raised & (z - ground > 2)
+    print(f"{lifted.sum() * STEP / 1000:.0f} km of railway stands over 2 m above the ground without a bridge tag")
 
 
 if __name__ == "__main__":
