@@ -20,11 +20,21 @@ Newest first.
 
 Bridge decks now come from the ground tiles, in the format that Generator writes. They have their own mesh, so they cast shadows while the ground does not. Parapets and piers stop the car, the person and the plane. Undersides stop them from below, and keep the camera under the deck. The view settles on the level nearest to it. Distant blocks show decks and piers too.
 
-- Checked in headless Chrome on Generator's Tower Bridge and Westway tiles. The car and bus drove across Tower Bridge, both ways along the Westway, on both slip roads, over and under the Harrow Road bridge, and under the flyover. No vehicle entered a wall.
-- 114 runs on foot passed through nothing. The plane flew under Tower Bridge, and holding climb under a deck only scraped the underside.
-- On the first test tiles, three bridge views took 10 to 13 ms, within about 1 ms of the viewer before.
+- Checked in headless Chrome on Generator's final tiles. The car and bus drove across Tower Bridge, London Bridge, Waterloo Bridge, Blackfriars Bridge, Holborn Viaduct and the Bricklayers Arms flyover. They also drove the Westway both ways, its slip roads, the Harrow Road bridge and the streets under the flyover. No vehicle entered a wall.
+- 92 runs on foot on and under the Westway passed through nothing, and nobody fell off. The plane flew under Tower Bridge, and holding climb under a deck only scraped the underside.
+- Canals, docks and the Serpentine look right at their new levels.
 
-Problems left: some parapets on the Westway have gaps, so a person can fall off. That is on Generator's list. This viewer cannot read tiles in the old format.
+| Best of 4 runs, 3200 × 1826 | Before | After |
+| --- | --- | --- |
+| Bank | 14.4 ms | 13.8 ms |
+| London Bridge from the air | 19.6 ms | 19.8 ms |
+| Tower Bridge from the river | 11.6 ms | 11.2 ms |
+| Westway junction from above | 10.3 ms | 11.2 ms |
+| Under the Westway | 13.3 ms | 9.8 ms |
+
+The whole city took 36.4 ms before and 35.8 ms after, with the same graphics memory. Differences of about 1 ms are noise.
+
+Problem left: Farringdon Street drops 1.3 m within about 4 m under Holborn Viaduct. That is for Generator. This viewer cannot read tiles in the old format.
 
 ### 2026-12-23: Faster streets and water
 
