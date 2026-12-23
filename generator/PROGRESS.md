@@ -2,30 +2,32 @@
 
 The next task is first. Counts are for the central London rectangle, from the December 2026 audit.
 
-## Now: the milestone
+## Now: round 2
 
-All three streams finish a short list, then stop so the user can test everything together. Do not start anything below this section until they have.
+Both start once the road bridges are merged with Engine's side.
 
-- [ ] Hand-made 3D models. The reader is built on `generator-models` and is waiting to merge.
+- [ ] Building styles and glass types. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
+- [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/SITES.md`.
+
+Then stop, so the user can test.
 
 ## Next, in order
 
-1. [ ] Richer facades and glass types, once Modeller's format is final. The user paused this.
-2. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models. Send the coordinator a short draft.
-3. [ ] River and water. Start with a short note on what the data supports. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
+1. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models. Send the coordinator a short draft.
+2. [ ] River and water. Start with a short note on what the data supports. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
    - River walls: a vertical embankment with a parapet where OSM or the LiDAR shows one. Today the bank is mostly a beige strip that slopes into the water.
    - Foreshore: mud and shingle only where it is mapped or the survey shows it.
    - Piers, pontoons, slipways and steps down to the water.
    - The Thames level: check the estimate against the LiDAR, and say which state of the tide it stands for.
    - Lakes, canals and docks: clean edges and the right level for each.
-4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
-5. [ ] Walls, fences, hedges and railings, including retaining walls.
-6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
-7. [ ] Buildings.
+3. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
+4. [ ] Walls, fences, hedges and railings, including retaining walls.
+5. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
+6. [ ] Buildings.
    - Estimate roof shapes from LiDAR where OSM has none.
    - Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
    - Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
-8. [ ] Station roofs, canopies and piers.
+7. [ ] Station roofs, canopies and piers.
 
 Not in the order yet:
 
