@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { LAKE, RIVER } from './water.js';
 
 export const buildingScans = {};
 // The share of windows with a lamp on, and how bright the lamps are.
@@ -209,28 +210,19 @@ export function createSurfaces(renderer, width, height, redraw) {
   const yellow = paint.clone();
   yellow.color.setHex(0xd8a92c);
   paint.onBeforeCompile = yellow.onBeforeCompile = worldUv;
-  const river = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0x374f49), roughness: .38, side: THREE.DoubleSide
-  });
-  river.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec2 riverPos;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n riverPos = (modelMatrix * vec4(position, 1.0)).xz;');
-    shader.fragmentShader = 'varying vec2 riverPos;\n' + shader.fragmentShader.replace(
-      '#include <normal_fragment_begin>', `
-        #include <normal_fragment_begin>
-        vec2 p = riverPos;
-        float swell = sin(p.x * .18 + sin(p.y * .35)) + sin(p.y * .27 + p.x * .11);
-        float detail = 1.0 - smoothstep(.055, .24, length(fwidth(p)));
-        float ripple = sin(p.y * 9.3 + p.x * 1.7 + 3.0 * swell)
-                     + sin(p.y * 13.1 - p.x * 2.3 + sin(p.x * 3.1));
-        normal = normalize(mat3(viewMatrix) * vec3(.035 * swell, 1.0, .075 * ripple * detail));
-        float sky = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
-        diffuseColor.rgb *= 1.0 + .018 * swell + .08 * ripple * detail;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.32, .45, .52), sky);
-      `);
-  };
+  // Colour and shadow only. water.js adds the surface in the last pass, where it finds this alpha.
+  function water(hex, mark) {
+    const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex), roughness: 1, envMapIntensity: .6, side: THREE.DoubleSide });
+    material.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>',
+        `#include <opaque_fragment>\n gl_FragColor.a = ${mark}.0;`);
+    };
+    material.customProgramCacheKey = () => 'water' + mark;
+    return material;
+  }
+  const lake = water(0x36452e, LAKE);
   return {
-    river, lake: river, fountain: river,
+    river: water(0x4b4a37, RIVER), lake, fountain: lake,
     ground: paving,
     grass: surface(turf, [.37, 1.15, .64], .65, 'LAWN'),
     garden: surface(turf, [.43, 1.02, .61], .65, 'LAWN'),

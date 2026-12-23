@@ -25,6 +25,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `layers.js`, `roofs.js` | Buildings, roofs and trees |
 | `light.js` | The three lights in the Light menu |
 | `occlusion.js` | Ambient occlusion, sky, haze and tone |
+| `glass.js`, `water.js` | Sky, windows and water shaders |
 
 ## Levels of detail
 

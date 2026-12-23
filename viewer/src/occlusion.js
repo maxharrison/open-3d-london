@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { skyShader } from './glass.js';
+import { LAKE, RIVER, waterShader } from './water.js';
 import { SAOShader } from 'three/addons/shaders/SAOShader.js';
 
 // The colour pass averages four samples along each edge, in linear light. One sun glint would outshine
@@ -25,7 +26,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
   // Leave the sky transparent in the colour pass.
   renderer.setClearColor(0, 0);
   const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1), samples: 4,
-    type: THREE.HalfFloatType });
+    type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const shade = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const sao = new FullScreenQuad(new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.clone(SAOShader.uniforms),
@@ -49,6 +50,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       colour: { value: colour.texture }, shade: { value: shade.texture }, sceneDepth: { value: colour.depthTexture },
       size: uniforms.size, cameraNear: uniforms.cameraNear, cameraFar: uniforms.cameraFar,
       unproject: { value: camera.projectionMatrixInverse }, toWorld: { value: camera.matrixWorld },
+      toView: { value: camera.matrixWorldInverse }, project: { value: camera.projectionMatrix }, tide: { value: 0 },
       occluded: { value: 1 }, hazeNear: { value: 0 }, hazeFar: { value: 1 }, limit: { value: 1 },
       ...light.sky,
       haze: { value: 0 }, saturation: { value: 1 }, contrast: { value: 1 }
@@ -63,6 +65,8 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       varying vec2 vUv;
 
       ${skyShader}
+      uniform vec3 sunshine;
+      ${waterShader}
       vec3 sky(vec3 dir) {
         // Below the horizon, past the edge of the map, fade to a deeper blue.
         vec3 c = mix(cloudy(dir), horizon * .3 + zenith * .5, 1.0 - exp(min(dir.y, 0.0) * 1.8));
@@ -79,8 +83,9 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
         }
         ao = .28 + .72 * ao;
         // Partly covered pixels hold colour scaled by coverage. Undo that, then lay them over the sky.
-        vec4 drawn = texture2D(colour, vUv);
+        vec4 drawn = textureLod(colour, vUv, 0.0);
         // The glow under the car adds up to more than full coverage.
+        float mark = drawn.a;
         drawn.a = min(drawn.a, 1.0);
         vec3 c = drawn.rgb / max(drawn.a, .001);
         c *= mix(1.0, ao, occluded) / max(1.0 - max(c.r, max(c.g, c.b)), .01);
@@ -95,6 +100,13 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
         }
         if (depth < 1.0) {
           float distance = perspectiveDepthToViewZ(depth, cameraNear, cameraFar) / ray.z;
+          float wet = smoothstep(1.7, ${RIVER}.0, mark);
+          if (wet > 0.0) {
+            vec3 world = toWorld[3].xyz + dir * distance;
+            // How much water one pixel covers, longest away from the eye.
+            float pixel = distance * unproject[1][1] / size.y / max(-dir.y, .02) * .6;
+            c = mix(c, water(c, dir, ray * distance, world, pixel, smoothstep(${RIVER}.5, ${LAKE}.0 - .5, mark)), wet);
+          }
           float amount = 1.0 - exp(-pow(max(0.0, distance - hazeNear) / (hazeFar * 1.1), 1.35) * haze * 1.6);
           amount = max(amount, smoothstep(limit * .82, limit, distance));
           c = mix(c, air(normalize(vec3(dir.x, max(dir.y, .015), dir.z))), amount);
@@ -109,11 +121,14 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       }`
   }));
 
-  let slow = 0;
+  let slow = 0, last = 0;
   // Haze starts at near and thickens towards far. Nothing shows beyond limit.
   return function render(now, near, far, limit = 1e9) {
     const blend = combine.material.uniforms, { chosen } = light;
     for (const key of ['haze', 'saturation', 'contrast']) blend[key].value = chosen[key];
+    // Let the water move while the view does, and rest with it.
+    blend.tide.value += Math.min(50, now - last) / 1000;
+    last = now;
     blend.occluded.value = Number(toggle.checked);
     blend.hazeNear.value = near;
     blend.hazeFar.value = far;
