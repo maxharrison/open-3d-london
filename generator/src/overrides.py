@@ -10,6 +10,7 @@ from pathlib import Path
 
 from shapely.geometry import shape
 
+import models
 from building_styles import BASES, BRICK, PATTERNS, PRESETS, TOPS
 from objects import structure
 
@@ -139,7 +140,7 @@ def apply(feature, patch, kind, required, crs, boundary):
 def main(root, check):
     changes = {}
     for path in sorted(root.rglob("*.geojson")):
-        if path.stem not in LAYERS:
+        if path.stem not in LAYERS and path.stem != "models":
             raise ValueError(f"{path}: unknown layer")
         collection = json.loads(path.read_text())
         if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
@@ -161,7 +162,9 @@ def main(root, check):
                 raise ValueError(f"{path}: expected typed OSM id, got {key}")
             changes[key] = path, patch, crs
 
-    current = versions(k for k in changes if not k.startswith("local:"))
+    named = {key for _, patch, _ in changes.values() for role in ("replaces", "on")
+             for key in patch["properties"].get(role, {})}
+    current = versions({k for k in changes if not k.startswith("local:")} | named)
     boundary = None
     if any(p["geometry"] is not None for _, p, _ in changes.values()):
         geojson = subprocess.check_output(["ogr2ogr", "-f", "GeoJSON", "/vsistdout/", str(BUILD / "city.gpkg")])
@@ -174,6 +177,29 @@ def main(root, check):
     approved = 0
     preview = os.environ.get("MAP_PREVIEW")
     previewed = 0
+    entries = []
+    buildings = {}
+    if partial and named:
+        rows = json.loads((BUILD / "osm/buildings.geojson").read_text())["features"]
+        buildings = {element(f["properties"], "Polygon"): shape(f["geometry"]) for f in rows}
+    for key, (path, patch, crs) in changes.items():
+        if path.stem != "models":
+            continue
+        try:
+            entry = models.check(patch, path.parent, crs == CRS, current)
+        except (ValueError, KeyError, TypeError) as error:
+            problems.append(f"{path}: {key}: {error}")
+            continue
+        # The clip cuts a building at the edge of a test area, so its outline no longer fits the model.
+        if not boundary.covers(shape(patch["geometry"])) or partial and not all(
+                k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]):
+            outside += 1
+            continue
+        reviewed = patch["properties"]["reviewed"]
+        testing = preview and path.parent == root / preview and not reviewed
+        entries.append(entry | {"shown": bool(reviewed or testing)})
+        approved += int(reviewed)
+        previewed += int(bool(testing))
     for layer, (name, kind, required) in LAYERS.items():
         src = BUILD / "osm" / f"{name}.geojson"
         selected = [(k, *v) for k, v in changes.items() if v[0].stem == layer]
@@ -221,8 +247,9 @@ def main(root, check):
                 shutil.copyfile(src, dst)
             else:
                 dst.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
+        models.ENTRIES.write_text(json.dumps(entries))
     print(f"Overrides: {approved} approved, {len(changes) - approved - outside} pending"
-          + (f", {outside} outside the area" if partial else ""))
+          + (f", {outside} outside the area" if outside else ""))
     if previewed:
         print(f"Preview: {previewed} pending changes from {preview}")
 

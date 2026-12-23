@@ -1,0 +1,165 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/679581692",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "window:colour": null
+        },
+        "tags": {
+          "map:building:class": "glass",
+          "window:colour": "#627f8b",
+          "map:bay:width": "1.5",
+          "map:base:type": "plain",
+          "map:base:height": "0",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"Broadgate Tower.jpg\", \"Broadgate Tower (3979711301).jpg\"",
+        "reason": "The glass tower. The photos show blue-green glass that runs to the ground without a separate base or top.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/679581690",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:material": null,
+          "building:colour": null,
+          "window": null,
+          "roof:material": null
+        },
+        "tags": {
+          "building:material": "metal",
+          "building:colour": "#aab0b3",
+          "window": "no",
+          "roof:material": "metal",
+          "map:top:type": "none",
+          "map:base:type": "plain",
+          "map:base:height": "0"
+        },
+        "source": "Wikimedia Commons \"Broadgate Tower 20.09.2020 (1).jpg\"",
+        "reason": "Tall service shaft on the north side. The photo shows smooth grey metal panels with a narrow glazed slot, not beige walls with small windows. The slot cannot be drawn yet.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/679581691",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:material": null,
+          "building:colour": null,
+          "window": null,
+          "roof:material": null
+        },
+        "tags": {
+          "building:material": "metal",
+          "building:colour": "#aab0b3",
+          "window": "no",
+          "roof:material": "metal",
+          "map:top:type": "none",
+          "map:base:type": "plain",
+          "map:base:height": "0"
+        },
+        "source": "Wikimedia Commons \"Broadgate Tower 20.09.2020 (1).jpg\"",
+        "reason": "Shorter service shaft beside it, in the same grey metal panels.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/679581693",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:material": null,
+          "building:colour": null,
+          "window": null,
+          "roof:material": null
+        },
+        "tags": {
+          "building:material": "metal",
+          "building:colour": "#aab0b3",
+          "window": "no",
+          "roof:material": "metal",
+          "map:top:type": "none",
+          "map:base:type": "plain",
+          "map:base:height": "0"
+        },
+        "source": "Wikimedia Commons \"Broadgate Tower 20.09.2020 (1).jpg\", \"Broadgate Tower.jpg\"",
+        "reason": "Folded corner fin in the same grey metal panels, above the 9 m base.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/679581689",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:material": null,
+          "building:colour": null,
+          "window": null,
+          "roof:material": null
+        },
+        "tags": {
+          "building:material": "metal",
+          "building:colour": "#5b5650",
+          "window": "no",
+          "roof:material": "metal",
+          "map:top:type": "none",
+          "map:base:type": "plain",
+          "map:base:height": "0"
+        },
+        "source": "Wikimedia Commons \"Broadgate Tower.jpg\"",
+        "reason": "Dark louvred base under the fin.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/32704607",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 18,
+        "expect": {
+          "window:colour": null
+        },
+        "tags": {
+          "map:building:class": "glass",
+          "window:colour": "#627f8b",
+          "map:bay:width": "1.5",
+          "map:base:type": "plain",
+          "map:base:height": "0",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"Broadgate Tower.jpg\", \"Broadgate Tower from the north-east - geograph.org.uk - 2243258.jpg\"",
+        "reason": "201 Bishopsgate, next door, has the same blue-green glass and steel.",
+        "reviewed": true
+      }
+    }
+  ]
+}

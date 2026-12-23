@@ -18,6 +18,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `scenery.py` | Parks, water and other ground cover |
 | `bridges.py` | Raised decks |
 | `objects.py` | Buildings and trees |
+| `models.py` | Checks and writes hand-made 3D models |
 | `building_styles.py` | Walls, windows and roof finishes |
 | `lidar.py` | LiDAR heights |
 | `tiles.py` | Writes the 3D tiles |

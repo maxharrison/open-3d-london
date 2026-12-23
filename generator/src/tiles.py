@@ -205,8 +205,12 @@ def finish_junctions(layers):
     crossing = layers["crossing"].intersection(roads).buffer(0)
     layers["crossing"] = crossing
     crossings = layers["crossings"]
-    for kind in ("marking", "yellow_marking"):
-        layers[kind] = layers[kind].intersection(roads).difference(layers["painted"]).buffer(0)
+    above = layers["painted"].union(crossing)
+    for kind in ("yellow_marking", "marking"):
+        paint = s.get_parts(layers[kind].intersection(roads).difference(above).buffer(0))
+        # A line trimmed by the kerb or by the paint above it can leave specks behind.
+        layers[kind] = s.multipolygons(paint[s.area(paint) >= .08])
+        above = above.union(layers[kind])
     # Use the final road edge, including refuge edges, for both marked and unmarked crossings.
     targets = crossings.union(layers["lowered"].buffer(.85)).difference(layers["raised"].buffer(1.5))
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)

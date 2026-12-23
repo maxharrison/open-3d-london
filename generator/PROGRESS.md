@@ -2,43 +2,59 @@
 
 The next task is first. Counts are for the central London rectangle, from the December 2026 audit.
 
-## 2. Fix what is already drawn
+## Now: the milestone
 
-- [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
+All three streams finish a short list, then stop so the user can test everything together. Do not start anything below this section until they have.
+
+- [ ] Levels stage 1: the heights of bridges and railways, with an accuracy report. Nothing is drawn. See [LEVELS.md](LEVELS.md).
+- [ ] Hand-made 3D models. The reader is built on `generator-models` and is waiting to merge.
+
+## Next, in order
+
+1. [ ] Richer facades and glass types, once Modeller's format is final. The user paused this.
+2. [ ] Road bridges and flyovers, stage 2 of [LEVELS.md](LEVELS.md). It replaces the bridge code. Now 78 of 181 road bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge and the Westway.
+3. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models. Send the coordinator a short draft.
+4. [ ] River and water. Start with a short note on what the data supports. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
+   - River walls: a vertical embankment with a parapet where OSM or the LiDAR shows one. Today the bank is mostly a beige strip that slopes into the water.
+   - Foreshore: mud and shingle only where it is mapped or the survey shows it.
+   - Piers, pontoons, slipways and steps down to the water.
+   - The Thames level: check the estimate against the LiDAR, and say which state of the tide it stands for.
+   - Lakes, canals and docks: clean edges and the right level for each.
+5. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
+6. [ ] Walls, fences, hedges and railings, including retaining walls.
+7. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
+8. [ ] Buildings.
+   - Estimate roof shapes from LiDAR where OSM has none.
+   - Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
+   - Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
+9. [ ] Station roofs, canopies and piers.
+
+Not in the order yet:
+
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
-
-## 3. Levels
-
-The user agreed the plan in [LEVELS.md](LEVELS.md). Stage 1 is next.
-
-- [ ] Replace the bridge code with one system for road bridges, footbridges, highwalks, viaducts and underpasses. Now 78 of 181 road bridge ways and 715 of 811 path bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge, the Westway, the Millennium Bridge and the Golden Jubilee Bridges.
-
-## 4. Missing large features
-
-- [ ] Railway tracks, viaducts and platforms. Needs levels.
-- [ ] Walls, fences, hedges and retaining walls.
-- [ ] Woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
-- [ ] Standalone roofs, canopies and piers.
-
-## 5. Buildings
-
-- [ ] Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
-- [ ] Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
-- [ ] Estimate roof shapes from LiDAR where OSM has none.
-
-## 6. Street objects
-
-- [ ] Agree a format with Engine: position, type and direction. Generator writes the list and Engine draws the models.
-- [ ] Write traffic signals, lamps, bus shelters, benches, bollards and signs.
-
-## 7. Anywhere in England
-
-- [ ] Accept any boundary, not just `city` and `central`.
-- [ ] Move UK assumptions into one settings file: driving side, markings, lane widths, coordinates and LiDAR source.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Clipped paint and the last blocked passages
+
+**Paint.** White lines are now cut where yellow lines or crossings lie on top, and any piece of paint under 0.08 m² is dropped. Cut dashes in the City go from 38 to 9. I did not find out why the other 9 remain. They are slim pieces, up to 1.1 m long.
+
+**Passages.** My stricter test, a 1.8 m wide path along 683 drivable passages in central, goes from 16 with a wall to 13. Three were our fault and are fixed:
+
+- Bulleid Way (`205144805`) was crossed by a sliver of wall 0.1 m wide and 35 m tall, where two mapped parts do not quite meet. Slivers under 0.5 m wide between parts are no longer drawn. This removes 14 on central, including one the full height of the Shard.
+- `732443266` at Paddington is mapped as a bridge as well as a passage, and bridges were never given an opening.
+- `195406730` runs under a dome whose roof started at the ground. A roof over a passage now starts at least 2.8 m up.
+
+The other 13 stay:
+
+- `4255346`, `79505558` and `1366277931` end at a building in OSM, so the wall is where the way stops.
+- Montague Close (`204273105`), `744956081` and `703446319` have openings mapped 1.7, 1.8 and 1.3 m wide.
+- Marylebone Mews, Mews Yard, Wells Mews, Green Mews and `1341060500` have at least 2.8 m free. The mapped line only runs close to one wall.
+- The two Tower Bridge towers wait for road bridges.
+
+Checked with a City build, and by rebuilding all central buildings and 60 random central tiles from the last central data. No central build has run with this yet. At Paddington the road climbs through the low roof above it, because the bridge is not raised.
 
 ### 2026-12-23: Central build failure, odd shapes, trees and towers
 
@@ -104,6 +120,17 @@ Openings are now cut with the full shape of the passage. Before, the cut stopped
 ### 2026-12-23: All out-of-date overrides in one report
 
 The override check now lists every entry whose version, expected tags or target no longer match, and then stops. Nothing is written to `data/build/` in that case. Tested in a scratch copy with four broken entries, which were all listed, and on the real entries, which pass. A file with a broken structure, such as a missing ID, still stops the check straight away.
+
+### 2026-12-23: Hand-made 3D models
+
+The build reads `models.geojson`, checks each entry as `overrides/MODELS.md` describes, and writes `models.js` and one `model_<name>.js` per model. `overrides.py` checks the entry and the GLB. The checks that need the generated buildings run when those are written. `models.js` is always written, with an empty list when there are no models.
+
+- Built the City with Modeller's two entries, marked as reviewed in a scratch copy. The club overlaps its building by 0.963 and needs walls 1.57 m deep. The Broadgate Tower frame needs 1.23 m. Modeller had worked out 0.962, 1.58 m and 1.23 m.
+- Tried 15 broken entries. Each one stopped with a message that named the entry and the fault. The four that need the generated buildings ran against made-up ground levels.
+- The other tiles, including `buildings.js`, are the same with and without the models.
+- With Engine's loader, a City build with Modeller's six approved entries draws all six. The four full models overlap their buildings by 0.96 to 0.99. `check.py` counts do not change.
+- A pending part inside a replaced building stops the build, because the model has to list every part it hides. Remove the part, since the model takes its place.
+- A landmark over the full model limit is rejected, because an entry has no field that marks it as agreed. Add one with the first landmark.
 
 ### 2026-12-23: Road edges from LiDAR kerbs
 
