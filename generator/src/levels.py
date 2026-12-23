@@ -23,6 +23,8 @@ from scenery import features
 # Metres between samples along a way, and how far along the ground a bridge can lift its approach.
 STEP = 2
 APPROACH = 30
+# The same under a flyover, where a long ramp stays out of view.
+COVERED = 100
 # How far from a bridge a street can still stand above the bare ground, on arches or a ramp.
 RAMP = 150
 # How strongly heights resist bending and sloping, and are pulled to the usual height of their layer.
@@ -121,7 +123,9 @@ def observe(net, dsm, dtm, buildings):
     decks = s.STRtree([net.rows[i][0].buffer(net.rows[i][2] / 2 + 2, cap_style="flat") for i in rows])
     layers = np.array([net.rows[i][3] for i in rows])
     i, k = decks.query(points, predicate="within")
-    hidden[i[layers[k] > net.layer[i]]] = True
+    under = np.zeros(len(points), dtype=bool)
+    under[i[layers[k] > net.layer[i]]] = True
+    hidden |= under
     height = np.where(net.raised, deck, ground)
     trust = np.where(net.raised, ~hidden, True).astype(float)
     # Far above its layer, the survey shows a building beside the deck.
@@ -137,19 +141,27 @@ def observe(net, dsm, dtm, buildings):
     at = net.xy[np.isin(net.node, joints)]
     if len(at):
         near = cKDTree(at).query(net.xy)[0]
-        # Far above the street, the first return is a flyover or a building.
-        hidden |= ~net.raised & ~net.rail & (deck - ground > 9)
+        # Far above the street, the first return is a flyover or a building, unless the bridge is as high.
+        far = ~net.raised & ~net.rail & (deck - ground > 9)
+        ends = np.flatnonzero(net.raised & (trust > 0) & np.isin(net.node, joints))
+        if len(ends):
+            far &= abs(deck - deck[ends[cKDTree(net.xy[ends]).query(net.xy)[1]]]) > 3
+        hidden |= far
         # There the first return is the better guide to the road, since it still shows the ramp.
         ramp = ~net.raised & ~net.rail & (near < RAMP) & ~hidden & np.isfinite(deck)
         height = np.where(ramp, deck, height)
         trust = np.where(ramp, .3, trust)
         # Under a flyover or a building nothing shows the ramp, so the bridge decides until it is well away.
         blind = np.flatnonzero(~net.raised & ~net.rail & (near < RAMP) & hidden)
-        trust = np.where(~net.raised & ~net.rail & (near < APPROACH) & hidden, .05 + .95 * (near / APPROACH)**2, trust)
+        # Beneath a flyover the survey can show the ground below a long ramp instead of the ramp.
+        street = ~net.raised & ~net.rail & hidden
+        trust = np.where(street & (near < APPROACH), .05 + .95 * (near / APPROACH)**2, trust)
+        trust = np.where(street & under & (near < COVERED), .002 + (near / COVERED)**6, trust)
         # Nor does the bare ground, where the streets beside it stand well above it.
         if ramp.any() and len(blind):
             away, k = cKDTree(net.xy[ramp]).query(net.xy[blind])
-            trust[blind[(away < 20) & ((deck - ground)[ramp][k] > 1.5)]] = .02
+            beside = blind[(away < 20) & ((deck - ground)[ramp][k] > 1.5)]
+            trust[beside] = np.minimum(trust[beside], .02)
     return np.nan_to_num(height), trust, ground
 
 
