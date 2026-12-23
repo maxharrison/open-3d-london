@@ -81,7 +81,8 @@ def sort_walls(blocks, owners, streets, asked):
     rows = [k for k, row in enumerate(blocks) if row[7] >= 0]
     shapes = np.array([s.Polygon(np.reshape(row[0][0], (-1, 2)), [np.reshape(r, (-1, 2)) for r in row[0][1:]])
                        for row in blocks])
-    s.prepare(shapes)
+    # Rounding can make an outline touch itself.
+    shapes = np.where(s.is_valid(shapes), shapes, s.buffer(shapes, 0))
     tree = s.STRtree(shapes)
     tops, bases, owners = np.array([row[2] for row in blocks]), np.array([row[3] for row in blocks]), np.array(owners)
 

@@ -208,6 +208,21 @@ def pick_types(rows, heights, uses, streets, stucco):
     return result, district
 
 
+def read_floors(text):
+    """The floors listed in map:floors, as (height, window height, window width, head), with None where left out."""
+    result = []
+    for floor in filter(None, text.split(";")):
+        high, *rest = floor.split("/")
+        window, width, head, *more = (*rest, None, None, None)
+        if any(more) or head and head not in HEADS:
+            raise ValueError("map:floors lists height/window height/window width/head")
+        high, window, width = (float(value) if value else None for value in (high, window, width))
+        if not high or not 1 <= high <= 20 or window and not 0 < window < high or width and not 0 < width <= 20:
+            raise ValueError("map:floors has a size out of range")
+        result.append((high, window, width, head))
+    return result
+
+
 class Look:
     """One look of a type, with everything that a seed decides settled. key names the building."""
     def __init__(self, kind, looks, key, tags, stucco):
@@ -260,7 +275,7 @@ class Look:
         if mapped:
             scan = SCANS.get(WALLS.get(mapped, mapped), 0)
             paint = shade(-MATERIALS.get(mapped, abs(paint)), scan)
-        elif scan in (1, 2, 4):
+        elif scan in (1, 2, 4) and self.kind != "church":
             paint, scan = self.stock, 1
         painted = colour(values.get("map:back:colour", ""))
         small = (float(values["map:back:window:ratio"]) if "map:back:window:ratio" in values else .5) ** .5
@@ -293,13 +308,18 @@ class Look:
         look = self.look
         names = ["ground", "first", *["middle"] * (floors - 3), "top"][:floors] if floors > 2 else ["ground", "top"][:floors]
         rows = [look["floors"][name] for name in names]
+        listed = read_floors(values.get("map:floors", ""))
+        if listed:
+            listed = (listed + [listed[-1]] * floors)[:floors]
+            rows = [(high, width or row[1], window / high if window else row[2], head or row[3])
+                    for (high, window, width, head), row in zip(listed, rows)]
         shares = [round(row[0] / sum(row[0] for row in rows), 4) for row in rows]
         shares[-1] = round(1 - sum(shares[:-1]), 4)
         shape = values.get("window:shape") or values.get("window:top:shape")
         arched = shape in ("arc", "semicircular") or not shape and values.get("map:window:pattern") == "arch"
         result = []
         for share, (_, width, part, head) in zip(shares, rows):
-            if look.get("strips"):
+            if look.get("strips") and not listed:
                 width = 99
             if values.get("map:window:pattern"):
                 width = 99 if values["map:window:pattern"] == "ribbon" else min(width, .8 * style[2])
@@ -314,6 +334,9 @@ class Look:
         kind, paint, scan, stall = style[9], -1, 0, 0
         if kind == 3:
             stall = float(values.get("map:shop:stall", look.get("shop", {}).get("stall", 0)))
+            paint = colour(values.get("map:shop:frame:colour", ""))
+            if paint is None:
+                paint = self.one_of("base", look["shop"]["frames"]) if "shop" in look else 0x2b3a35
         elif kind > 1:
             colours = (look.get("base") or {}).get("colours")
             if colours:
@@ -331,19 +354,20 @@ class Look:
         return [0, result, [kind, paint, scan, int(opening == "arch"), stall], [], [], 0, 0, []]
 
     def paint(self, values, style):
-        """The frame, sign and awning of a shop, or 0 where there is none."""
+        """The sign and awning of a shop, and the sign of a pub, or 0 where there is none."""
+        if style[9] == 6 and "colours" in self.look.get("base", {}):
+            return [-1, self.one_of("sign", self.look["base"]["colours"]), -1, -1]
         if style[9] != 3:
             return 0
-        shop = self.look.get("shop", {"frames": ["#2b3a35"], "signs": ["#2b3a35"], "awning": 0})
-        frame, sign = (colour(values.get(f"map:shop:{part}:colour", "")) for part in ("frame", "sign"))
+        shop = self.look.get("shop", {"signs": ["#2b3a35"], "awning": 0})
+        sign = colour(values.get("map:shop:sign:colour", ""))
         awning = values.get("map:shop:awning")
         if awning is None:
             shown = self.draw("awning") % 100 < 100 * shop["awning"]
             awning = self.one_of("awning colour", shop["signs"]) if shown else -1
         else:
             awning = -1 if awning == "no" else colour(awning)
-        return [self.one_of("base", shop["frames"]) if frame is None else frame,
-                self.one_of("sign", shop["signs"]) if sign is None else sign, awning, -1]
+        return [-1, self.one_of("sign", shop["signs"]) if sign is None else sign, awning, -1]
 
 
 def dress(look, plain, tags, parent=None):

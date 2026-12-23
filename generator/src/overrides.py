@@ -12,7 +12,7 @@ from shapely.geometry import shape
 
 import models
 from building_styles import BASES, BRICK, MATERIALS, PATTERNS, PRESETS, TOPS, colour
-from building_types import DOORS, NAMES, PORCHES
+from building_types import DOORS, NAMES, PORCHES, read_floors
 from objects import structure
 from sides import COMPASS
 
@@ -43,13 +43,15 @@ def check_style(tags):
     for key, value in tags.items():
         if not key.startswith("map:"):
             continue
-        if key not in CHOICES and key not in RANGES and key not in COLOURS and key != "map:front":
+        if key not in CHOICES and key not in RANGES and key not in COLOURS and key not in ("map:front", "map:floors"):
             raise ValueError(f"unknown building style key {key}")
         if value is None:
             continue
         if key in COLOURS:
             if colour(value) is None and (key, value) != ("map:shop:awning", "no"):
                 raise ValueError(f"{key} must be a colour, such as #aab0b3")
+        elif key == "map:floors":
+            read_floors(value)
         elif key == "map:front":
             if set(value.split(";")) - set(COMPASS):
                 raise ValueError(f"{key} must list compass points from {', '.join(COMPASS)}, separated by ;")
@@ -118,6 +120,11 @@ def apply(feature, patch, kind, required, crs, boundary):
     result = values | tags
     if required == "building":
         check_style(tags)
+        listed = len((result.get("map:floors") or "").split(";"))
+        if listed > float(result.get("building:levels") or listed):
+            raise ValueError("map:floors lists more floors than building:levels")
+        if any(key.startswith("map:shop:") for key in tags) and result.get("map:base:type", "shopfront") != "shopfront":
+            raise ValueError("the map:shop: keys need map:base:type=shopfront")
         result = structure(result)
     if required and not result.get(required) and not (required == "building" and result.get("building:part")):
         raise ValueError(f"missing {required} tag")
