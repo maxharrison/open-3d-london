@@ -8,6 +8,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 
 | File in `src/` | Contents |
 | --- | --- |
+| `grid.py` | Sets up the conversion to British National Grid |
 | `boundary.py` | The map area |
 | `overrides.py` | Applies and checks local corrections |
 | `smooth.py` | Display terrain |
@@ -50,6 +51,12 @@ Six small areas are for testing. Each builds in under 25 seconds from a central 
 | `viaduct` | Railway viaducts through Borough Market |
 | `terrace` | Terraced streets in Kennington |
 | `park` | St James's Park, with its lake, paths and trees |
+
+## Coordinates
+
+OSM uses longitude and latitude, and the LiDAR uses British National Grid. The build converts OSM with the Ordnance Survey's OSTN15 grid, which `scripts/grid.sh` downloads once to `data/raw/proj/`. Without the grid, GDAL puts OSM about 1.8 m east of the LiDAR in London. The build stops if the grid is missing or damaged.
+
+Import `grid.py` in any Python tool that converts coordinates, and convert with a GDAL command. The copy of PROJ inside rasterio cannot see the grid.
 
 ## Limits of the data
 

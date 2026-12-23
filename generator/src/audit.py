@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 
+import grid  # Sets up the conversion.
 from objects import demolished, footprints
 from scenery import features
 from streets import Network, ROADS, surfaces

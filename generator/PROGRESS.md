@@ -44,6 +44,16 @@ Plan this with the user before writing code.
 
 Newest first.
 
+### 2026-12-23: OSM lined up with the LiDAR
+
+The build now converts OSM with the Ordnance Survey's OSTN15 grid. Before, GDAL lacked the grid and used a rougher formula, so every OSM feature sat 1.8 m too far east and 0.2 m too far north of the LiDAR. A missing or damaged grid now stops the build.
+
+- Checked with the drop at 604 mapped kerb lines in the City. They line up best with the LiDAR when moved 2.0 m west and 0.25 m south before the fix, and 0.25 m west and south after it. The test moves in steps of 0.25 m. The average drop at the mapped kerbs goes from 2.3 to 5.1 cm.
+- Building heights tagged in OSM agree slightly better with the LiDAR: the median difference goes from 2.4 to 2.2 m on 948 City buildings. 87 of 3,521 drawn heights change by more than 1 m.
+- `check.py` on the City reports 8 isolated pieces, 1 strip and 12 cut dashes. Before it was 10, 4 and 11. Central has not been rebuilt.
+- The kerb point settings, such as the 100 m fade, compare OSM with OSM, so a shift of all of it does not affect them.
+- Override geometry drawn on the old map needs the same shift. Modeller is moving it.
+
 ### 2026-12-23: Treads on steps
 
 Steps at ground level have level treads with vertical risers. A flight climbs evenly between the ground at its two ends, and gets side walls where it stands above or below the ground beside it. The tile format is unchanged. The risers and side walls are part of the `kerb` surface.

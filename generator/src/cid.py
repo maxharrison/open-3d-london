@@ -17,6 +17,8 @@ from shapely import STRtree
 from shapely.geometry import Point, shape
 from shapely.ops import unary_union
 
+import grid  # Sets up the conversion.
+
 RAW = Path("data/raw/tfl-cid")
 BUILD = Path("data/build")
 URL = "https://cycling.data.tfl.gov.uk/CyclingInfrastructure/data/"
@@ -52,10 +54,10 @@ NEAR = 10
 
 def fetch():
     """Download CID once and clip it to the City in British National Grid."""
-    (RAW / "city").mkdir(parents=True, exist_ok=True)
+    (RAW / "clipped").mkdir(parents=True, exist_ok=True)
     for name in CID:
         raw = RAW / (Path(name).name + ".json")
-        city = RAW / "city" / (Path(name).name + ".geojson")
+        city = RAW / "clipped" / (Path(name).name + ".geojson")
         if not raw.exists():
             subprocess.run(["curl", "-fsSL", "--remove-on-error", "-o", raw, URL + name + ".json"], check=True)
         if not city.exists():
@@ -67,7 +69,7 @@ def load_cid():
     rows = []
     for name in CID:
         layer = Path(name).name
-        for f in json.loads((RAW / "city" / (layer + ".geojson")).read_text())["features"]:
+        for f in json.loads((RAW / "clipped" / (layer + ".geojson")).read_text())["features"]:
             rows.append({"layer": layer, "props": f["properties"], "geom": shape(f["geometry"])})
     return rows
 
