@@ -154,6 +154,8 @@ def number(net, z, up, layer):
 def split(ways, areas, outlines, water):
     """Cut the roads where they leave the ground. Return the ways and areas, with each raised one tagged with its
     deck, and the decks."""
+    if not any(row[4] for row in levels.ways(ways)):
+        return ways, areas, []
     net = levels.build(ways)
     dsm, dtm, buildings = levels.surveys(net)
     height, trust, ground = levels.observe(net, dsm, dtm, buildings)
