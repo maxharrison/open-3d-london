@@ -110,7 +110,9 @@ The build reads `models.geojson`, checks each entry as `overrides/MODELS.md` des
 
 - Built the City with Modeller's two entries, marked as reviewed in a scratch copy. The club overlaps its building by 0.963 and needs walls 1.57 m deep. The Broadgate Tower frame needs 1.23 m. Modeller had worked out 0.962, 1.58 m and 1.23 m.
 - Tried 15 broken entries. Each one stopped with a message that named the entry and the fault. The four that need the generated buildings ran against made-up ground levels.
-- The other tiles, including `buildings.js`, are the same with and without the models. No model has been drawn yet, which needs Engine's side.
+- The other tiles, including `buildings.js`, are the same with and without the models.
+- With Engine's loader, a City build with Modeller's six approved entries draws all six. The four full models overlap their buildings by 0.96 to 0.99. `check.py` counts do not change.
+- A pending part inside a replaced building stops the build, because the model has to list every part it hides. Remove the part, since the model takes its place.
 - A landmark over the full model limit is rejected, because an entry has no field that marks it as agreed. Add one with the first landmark.
 
 ### 2026-12-23: Road edges from LiDAR kerbs
