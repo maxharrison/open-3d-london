@@ -752,9 +752,9 @@
      "wall": {
       "material": "concrete",
       "colours": [
-       "#b7b3a9",
-       "#a9a59b",
-       "#c3beb3"
+       "#9a9892",
+       "#8c8a84",
+       "#a9a59b"
       ]
      },
      "floors": {
@@ -1199,8 +1199,8 @@
      "wall": {
       "material": "concrete",
       "colours": [
-       "#b5b0a4",
-       "#a8a398"
+       "#97948b",
+       "#8b8881"
       ]
      },
      "floors": {
@@ -2524,9 +2524,9 @@
      "wall": {
       "material": "concrete",
       "colours": [
-       "#aaa598",
-       "#b9b3a5",
-       "#a09a8c"
+       "#8b8980",
+       "#9c988c",
+       "#837f77"
       ]
      },
      "floors": {

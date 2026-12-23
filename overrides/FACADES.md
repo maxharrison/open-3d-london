@@ -121,7 +121,7 @@ A type has one or more `looks`, each with a `weight`. Pick the look, and every c
 
 | Setting | Meaning |
 | --- | --- |
-| `wall` | Material, and the colours to pick from. Sunlight in the viewer makes brick brighter and more orange, so brick colours are set darker than they look. Multiply the red, green and blue that you want by 0.84, 0.87 and 0.92. |
+| `wall` | Material, and the colours to pick from. Sunlight in the viewer makes brick and concrete brighter, and brick more orange, so their colours are set darker than they look. Multiply the red, green and blue that you want by 0.84, 0.87 and 0.92 for brick, and all three by 0.84 for concrete. |
 | `floors` | For the `ground`, `first`, `middle` and `top` floors: share of height, window width in metres, window height as a share of the floor, and head. Two floors use `ground` and `top`. One floor uses `ground`. |
 | `bay` | Target bay width in metres |
 | `panes`, `frame` | Glazing bars as columns by rows, and the frame colour |
