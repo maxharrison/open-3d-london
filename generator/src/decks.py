@@ -360,6 +360,13 @@ def lay_out(decks, layers, origin, heights, smoothed):
                         for (xy, _), (_, _, half, _) in zip(deck.lines, deck.roads)]
                 deck.area = deck.area.difference(s.union_all(roads).difference(s.union_all(mine)))
         deck.area = deck.area.buffer(0)
+    # Pave the wedge where a slip road leaves its main road.
+    for i, deck in enumerate(decks):
+        for (point, _, _, other) in deck.joints:
+            if other > i:
+                both = deck.area.union(decks[other].area)
+                wedge = both.buffer(2.5, quad_segs=4).buffer(-2.5, quad_segs=4).difference(both)
+                deck.area = deck.area.union(wedge.intersection(s.Point(point).buffer(20)), grid_size=.01).buffer(0)
     for deck in decks:
         fit_ground(deck, local, heights, smoothed)
         # Run the surfaces of the deck a little way onto the ground, or a hairline of soil can show at the joint.
