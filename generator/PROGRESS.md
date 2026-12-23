@@ -43,6 +43,13 @@ Plan this with the user before writing code.
 
 Newest first.
 
+### 2026-12-23: Walls across building passages
+
+Openings are now cut with the full shape of the passage. Before, the cut stopped exactly at the building's outline, and rounding left a wall with no thickness across the mouth of some passages. Engine found this from the driving side.
+
+- Looked for walls in a 1.8 m wide path along each of the 116 drivable City passages. 47 had one before and 3 do now: `4255346` and `1341060500` meet another building at one end, and a building part runs along the side of `703446319`. This test is stricter than Engine's, which counted 41 of 649 on central.
+- Compared Golden Lane, Albion Way and Bishopsgate Churchyard from the street. `check.py` counts on the City are unchanged. Nobody has driven through them again, and central has not been rebuilt.
+
 ### 2026-12-23: All out-of-date overrides in one report
 
 The override check now lists every entry whose version, expected tags or target no longer match, and then stops. Nothing is written to `data/build/` in that case. Tested in a scratch copy with four broken entries, which were all listed, and on the real entries, which pass. A file with a broken structure, such as a missing ID, still stops the check straight away.

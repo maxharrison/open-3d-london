@@ -229,22 +229,19 @@ def write_objects(out, origin, terrain, layers, passages):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
     def openings(polygon):
-        """The passages through a footprint, as (area, ceiling)."""
+        """The passages through a footprint, as (area, ceiling). The areas run on past its walls."""
         through = [i for i in tunnels.query(polygon, predicate="intersects")
                    if s.length(s.intersection(polygon, passages[i][0])) > .5]
         # Square caps reach past a wall that the way only touches. Ways side by side share one opening.
         cut = s.union_all([passages[i][0].buffer(passages[i][1] / 2 + .3, cap_style="square") for i in through])
-        for area in s.get_parts(polygon.intersection(cut)):
-            if area.area < .5:
-                continue
+        for area in s.get_parts(cut):
             ceilings = []
             for i in through:
-                line = s.intersection(area, passages[i][0])
-                if not line.is_empty:
+                line = s.intersection(polygon, passages[i][0])
+                if area.intersects(line):
                     ground = sample(local(s.get_coordinates(s.segmentize(line, 2))))
                     ceilings.append(float(ground.max()) + passages[i][2])
-            if ceilings:
-                yield area, max(ceilings)
+            yield area, max(ceilings)
 
     def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=(), storey=0):
         polygon, tags, floors, height, clearance = row
@@ -297,10 +294,13 @@ def write_objects(out, origin, terrain, layers, passages):
                     add(flat_rings(part), bottom, floor, min(lowest, storeys))
             for area, ceiling in holes:
                 ceiling = min(ceiling, floor - .1)
-                # The viewer draws no underside, so a thin slab makes the ceiling.
-                add(flat_rings(area), ceiling, ceiling + .1, -lowest)
-                if floor - ceiling > .15:
-                    add(flat_rings(area), ceiling + .1, floor, -lowest)
+                for part in s.get_parts(polygon.intersection(area)):
+                    if part.area < .5:
+                        continue
+                    # The viewer draws no underside, so a thin slab makes the ceiling.
+                    add(flat_rings(part), ceiling, ceiling + .1, -lowest)
+                    if floor - ceiling > .15:
+                        add(flat_rings(part), ceiling + .1, floor, -lowest)
             bottom, count = floor, -storeys
         add(rings, bottom, top, count)
         if rise > .1:
