@@ -373,12 +373,14 @@ function facadeMaterial(facades) {
 
       ${masonry}
 
-      vec2 openingEdge(vec2 p, float head) {
+      // The rise of a head follows the window's width, so that tall windows keep their shape.
+      vec2 openingEdge(vec2 p, float head, vec2 span) {
         vec2 d = abs(p);
-        if (head > 3.5) d.y = max(d.y, p.y + .5 * d.x + .6 * p.x * p.x);
-        else if (head > 2.5) d.y = max(d.y, p.y + .6 * p.x * p.x);
+        float rise = min(.5, span.x / span.y);
+        if (head > 3.5) d.y = max(d.y, p.y + min(.5, .8 * rise) * (d.x + 2.0 * p.x * p.x));
+        else if (head > 2.5) d.y = max(d.y, p.y + .6 * rise * p.x * p.x);
         else if (head > 1.5) d.y = length(p);
-        else if (head > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .25) * 2.0)));
+        else if (head > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .5 + .5 * rise) / rise)));
         return .5 - d;
       }
     ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <normal_fragment_maps>', `
@@ -408,7 +410,7 @@ function facadeMaterial(facades) {
           from = (run.x + above * run.y) * bands.x;
           float bay = pane.x * 7.96875, foot = (pane.z * 65280.0 + pane.w) * .05;
           // Leave out a window that the wall's own foot or top would cut.
-          bool complete = from > foot - .5 && from + pitch < bands.y + .5;
+          bool complete = from + pitch * more.x > foot && from + pitch * (more.x + run.w) < bands.y;
           size = complete && bay > 0.0 ? vec2(run.z < bay * .97 ? run.z / bay : 1.02, run.w) : vec2(0);
           sill = more.x;
           head = more.y;
@@ -470,7 +472,7 @@ function facadeMaterial(facades) {
             float close = 1.0 - smoothstep(.035, .18, footprint);
             vec2 span = size * vec2(pixel.z / pixel.x, pitch);
             vec2 p = (fract(cell) - vec2(.5, sill + size.y * .5)) / size;
-            vec2 edge = openingEdge(p, head) * span;
+            vec2 edge = openingEdge(p, head, span) * span;
             vec2 aa = .5 * pixel.zy;
             vec2 mask = smoothstep(-aa, aa, edge);
             float coverage = mix(size.x * size.y, mask.x * mask.y, fade);
@@ -492,7 +494,7 @@ function facadeMaterial(facades) {
             // The rear opening slides behind the jambs as the camera moves.
             vec2 slope = clamp(eye.xy / max(abs(eye.z), .01), -2.5, 2.5);
             vec2 back = p - slope * (curtain ? .025 : .15) * close / span;
-            vec2 inset = openingEdge(back, head) * span;
+            vec2 inset = openingEdge(back, head, span) * span;
             vec2 reveal = smoothstep(-aa, aa, inset);
             vec2 grid = (back + .5) * detail.zw;
             vec2 bars = abs(fract(grid + .5) - .5) * span / detail.zw;
