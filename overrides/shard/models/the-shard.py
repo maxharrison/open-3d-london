@@ -7,8 +7,8 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-m = Model({"glass": (0xf7fbfc, .7, .08), "glass:shade": (0x788e99, .7, .08),
-           "glass:blind": (0xd5e2e6, .7, .08), "rail": (0x334453, .48, .39),
+m = Model({"glass": (0xd9ecf5, .7, .08), "glass:shade": (0x6a8797, .7, .08),
+           "glass:blind": (0xeef8fc, .7, .08), "rail": (0x334453, .48, .39),
            "spandrel": (0x8b9da7, .38, .38), "steel": (0xe3e6e6, .23, .42),
            "aluminium": (0xaab9c2, .56, .32), "red": (0x9d4341, .4, .38)})
 DEEP = -2.1
