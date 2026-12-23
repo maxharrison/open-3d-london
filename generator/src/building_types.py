@@ -32,6 +32,10 @@ WALLS = {"brick;stone": "brick", "limestone": "stone", "sandstone": "stone", "ma
 FLOOR = 3.3
 DOORS = ("single", "double", "arch")
 PORCHES = ("none", "hood", "columns")
+SURROUNDS = ("none", "flat", "hood", "pediment", "segment", "mixed")
+# The stone of a surround, and how thick a ledge is in metres.
+PALE = 0xd9d2c3
+LEDGE = .15
 
 HOMES = {"house", "residential", "apartments", "terrace", "flats", "detached", "semidetached_house", "dormitory"}
 HOUSES = {"house", "terrace", "detached", "semidetached_house"}
@@ -245,6 +249,17 @@ def rises(kind, tags, part, height, body):
     return "office" if height < 60 or material(part, "building") else "glass"
 
 
+def read_ledges(text):
+    """The ledges listed in map:ledges, as (floor, depth). A negative floor counts from the top."""
+    result = []
+    for ledge in filter(None, text.split(";")):
+        floor, _, depth = ledge.partition(":")
+        if not re.fullmatch(r"-?[1-9]\d?", floor) or not re.fullmatch(r"\d*\.?\d+", depth) or float(depth) > 1.5:
+            raise ValueError("map:ledges lists floor:depth, with a depth up to 1.5 m")
+        result.append((int(floor), float(depth)))
+    return result
+
+
 class Look:
     """One look of a type, with everything that a seed decides settled. key names the building."""
     def __init__(self, kind, looks, key, tags, stucco):
@@ -375,7 +390,36 @@ class Look:
                 paint = shade(painted, scan)
         opening = values.get("map:base:opening", "arch" if result[0][4] == 1 else "square")
         result[0][4] = int(opening == "arch") if "map:base:opening" in values else result[0][4]
-        return [0, result, [kind, paint, scan, int(opening == "arch"), stall], [], [], 0, 0, []]
+        return [0, result, [kind, paint, scan, int(opening == "arch"), stall], self.ledges(values, style, floors),
+                self.surrounds(values, kind, floors), 0, 0, []]
+
+    def ledges(self, values, style, floors):
+        """The ledges and the cornice of a front. Each sits at the top of its floor, and the last floor has the
+        cornice, as thick as the top of the wall is high."""
+        found = {}
+        for floor, depth in read_ledges(values.get("map:ledges", self.look.get("ledges", ""))):
+            floor += floors if floor < 0 else 0
+            if 0 < floor < floors:
+                found[floor] = [floor, depth, LEDGE, 0]
+        depth = float(values.get("map:top:depth", self.look["top"]["depth"]))
+        if style[11] and style[12] and depth:
+            found[floors] = [floors, depth, style[12], int(values.get("map:top:brackets") == "yes")]
+        return [found[floor] for floor in sorted(found)]
+
+    def surrounds(self, values, base, floors):
+        """What frames the windows of each floor. A dressed ground floor has none of its own."""
+        kinds = [self.look["surround"]] * floors
+        if floors > 1:
+            kinds[1] = self.look["first_surround"]
+        if "map:window:surround" in values:
+            chosen = {int(floor) for floor in values.get("map:window:surround:floors", "2").split(";")}
+            kinds = [values["map:window:surround"] if floor + 1 in chosen else "flat" for floor in range(floors)]
+        if base > 1:
+            kinds[0] = "none"
+        if set(kinds) == {"none"}:
+            return []
+        paint = colour(values.get("map:window:surround:colour", ""))
+        return [[SURROUNDS.index(kind), PALE if paint is None else paint] for kind in kinds]
 
     def paint(self, values, style):
         """The sign and awning of a shop, and the sign of a pub, or 0 where there is none."""
