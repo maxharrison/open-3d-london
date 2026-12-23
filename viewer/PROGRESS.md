@@ -16,6 +16,21 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-23: Light menu
+
+A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. The user picked these from a side-by-side comparison, with Clear day as the default.
+
+| Central map, two runs each | Before | After |
+| --- | --- | --- |
+| Whole-city frame | 35 ms | 37 ms |
+| Bank frame | 10 ms | 10 to 11 ms |
+| Southwark river frame | 17 to 18 ms | 19 to 20 ms |
+| Graphics memory, whole city | 2.68 GB | 2.49 GB |
+
+The extra time is the wider shadows. Checked by eye at Bank, on the river, over the whole city and while driving, in each light. The console had no errors.
+
+Problems left: there are no street lamps or headlights at dusk.
+
 ### 2026-12-23: Quicker, calmer steering
 
 The user found the old steering twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. The user tried three settings and picked this one.
