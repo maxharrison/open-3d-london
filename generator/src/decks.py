@@ -46,6 +46,11 @@ def polygonal(geometry):
     return s.union_all(parts[s.get_type_id(parts) == 3])
 
 
+def without_hairlines(area):
+    """Taking one shape from another can leave hairlines, which would pass for part of a deck."""
+    return polygonal(area.intersection(area.buffer(-.1).buffer(.15, join_style="mitre")))
+
+
 def groups(net, mask):
     """Label the nodes that connect along ways through samples in the mask."""
     i = np.flatnonzero((np.diff(net.way) == 0) & mask[:-1] & mask[1:])
@@ -404,7 +409,16 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 mine = [s.LineString(xy).buffer(half, cap_style="flat")
                         for (xy, _), (_, _, half, _) in zip(deck.lines, deck.roads)]
                 deck.area = deck.area.difference(s.union_all(roads).difference(s.union_all(mine)))
-        deck.area = polygonal(deck.area)
+        deck.area = without_hairlines(deck.area)
+    # Close the slits between decks at the same height.
+    for i, deck in enumerate(decks):
+        for other in decks[i + 1:]:
+            if other.area.dwithin(deck.area, .8):
+                both = deck.area.union(other.area)
+                for slit in s.get_parts(polygonal(both.buffer(.4, quad_segs=2).buffer(-.4, quad_segs=2).difference(both))):
+                    xy = s.get_coordinates(slit)
+                    if not slit.buffer(-.01).is_empty and slit.intersects(deck.area.buffer(.05)) and abs(deck.field(xy) - other.field(xy)).max() < .3:
+                        deck.area = polygonal(deck.area.union(slit.buffer(.01), grid_size=.01))
     # Pave the wedge where a slip road leaves its main road.
     for i, deck in enumerate(decks):
         for (point, _, _, other) in deck.joints:
@@ -413,6 +427,7 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 wedge = both.buffer(2.5, quad_segs=4).buffer(-2.5, quad_segs=4).difference(both)
                 wedge = polygonal(wedge.intersection(s.Point(point).buffer(20)))
                 deck.area = polygonal(deck.area.union(wedge, grid_size=.01))
+        deck.area = without_hairlines(deck.area)
     for deck in decks:
         raise_streets(deck, local, heights, smoothed)
     for deck in decks:
@@ -432,10 +447,11 @@ def fit_ground(deck, heights, smoothed):
     ends = s.union_all([mouth for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0])
     points = s.points(field.x, field.y)
     away = s.distance(points, ends) if not ends.is_empty else np.full(points.shape, np.inf)
-    # Clear a metre beside the deck too, but not in the street at its end.
+    # Nothing beside the deck stands above it either, but leave the street at its end alone.
     under = s.contains_xy(deck.area, field.x, field.y)
-    under |= s.contains_xy(deck.area.buffer(1), field.x, field.y) & (away > 3.5)
-    limit = field.grid - np.clip(away - .8, 0, 1)
+    beside = s.contains_xy(deck.area.buffer(1), field.x, field.y) & ~under & (away > 3.5)
+    limit = field.grid - np.where(beside, 0, np.clip(away - .8, 0, 1))
+    under |= beside
     grids = []
     for grid in (heights, smoothed):
         y, x = np.clip(rows, 0, grid.shape[0]), np.clip(cols, 0, grid.shape[1])
@@ -489,7 +505,7 @@ def structure(deck, decks, ground, below):
     """Faces of the walls, their tops and the piers of one deck, as two triangles of three corners each.
     ground samples the terrain, and below is an STRtree of what a pier has to miss."""
     field, faces = deck.field, []
-    openings = [mouth.buffer(.6, cap_style="flat") for mouth in deck.mouths]
+    openings = [mouth.buffer(.05, cap_style="flat") for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0]
     abutments = s.union_all([mouth.buffer(ABUTMENT, cap_style="flat") for mouth, (*_, other) in
                              zip(deck.mouths, deck.joints) if other < 0])
     for (point, out, _, other), mouth in zip(deck.joints, deck.mouths):
@@ -502,9 +518,9 @@ def structure(deck, decks, ground, below):
                     faces.append(quads(xy[:-1], xy[1:], (low[:-1], low[1:]), (high[:-1], high[1:])))
     rim = s.line_merge(deck.area.boundary.difference(s.union_all(openings)))
     for line in s.get_parts(rim):
-        if line.geom_type != "LineString" or line.length < 1:
+        if line.geom_type != "LineString" or line.length < .2:
             continue
-        inner = s.get_coordinates(s.segmentize(line, 2))
+        inner = s.get_coordinates(s.segmentize(line, 1))
         closed = np.array_equal(inner[0], inner[-1])
         # Go round with the deck on one side, so that every face points away from the wall.
         beside = np.diff(inner, axis=0)[:, ::-1] * [1, -1]
@@ -519,15 +535,16 @@ def structure(deck, decks, ground, below):
         outer = inner + THICK * corner
         z = field(inner)
         # No wall stands between two decks at the same height.
-        level = np.zeros(len(inner), dtype=bool)
+        apart = np.ones(len(inner) - 1, dtype=bool)
+        middle = (inner[:-1] + inner[1:]) / 2 + .1 * side
         for other in decks:
             if other is not deck:
-                near = s.dwithin(s.points(inner), other.area, .6)
-                level[near] |= abs(other.field(inner[near]) - z[near]) < .2
-        apart = ~(level[:-1] | level[1:])
+                on = s.dwithin(s.points(middle), other.area, .15)
+                apart[on] &= abs(other.field(middle[on]) - field(middle[on])) > .2
         # Where the ground beside it is at the level of the road, a deck has an edge but no wall.
-        beyond = inner + 2 * (outer - inner) / np.linalg.norm(outer - inner, axis=1, keepdims=True)
-        drop = z - ground(beyond)
+        away = (outer - inner) / np.linalg.norm(outer - inner, axis=1, keepdims=True)
+        beyond = inner + 2 * away
+        drop = z - np.minimum(ground(beyond), ground(inner + 1.2 * away))
         street = np.zeros(len(inner), dtype=bool)
         street[below.query(s.points(beyond), predicate="within")[0]] = True
         rail = np.where(drop > np.where(street, 1, .4), PARAPET, 0)

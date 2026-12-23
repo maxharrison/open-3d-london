@@ -98,10 +98,32 @@ def deck_problems(ground, decks):
     def where(mask):
         return [p for p in s.get_parts(s.union_all(flat[mask], grid_size=.01)) if p.area > 1]
 
+    # Every edge with a drop needs a wall that stands above the road.
+    outline = s.union_all(s.polygons(deck[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)
+    built = decks["structure"]
+    upright = (abs(built[:, 1, :2] - built[:, 2, :2]).max(axis=1) < .005) & (abs(built[:, 0] - built[:, 1]).max(axis=1) > .01)
+    rails = s.STRtree(s.linestrings(built[upright][:, :2, :2]))
+    open_edges = []
+    for line in s.get_parts(outline.boundary):
+        at = np.arange(.125, line.length, .25)
+        if not len(at):
+            continue
+        p, q = (s.get_coordinates(line.interpolate(at + d)) for d in (-.05, .05))
+        middle, out = (p + q) / 2, (q - p)[:, ::-1] * [-1, 1]
+        out *= .5 / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
+        out[s.contains_xy(outline, *(middle + out).T)] *= -1
+        level = heights(deck, middle - .1 * out)
+        beside = np.fmax(*(heights(group, middle + out) for group in (deck, soil)))
+        i, k = rails.query(s.points(middle), predicate="dwithin", distance=.45)
+        guarded = np.zeros(len(at), dtype=bool)
+        guarded[i[built[upright][k, 2, 2] > level[i] + .5]] = True
+        for a, b in np.flatnonzero(np.diff(np.r_[False, ~guarded & (level - beside > 1), False])).reshape(-1, 2):
+            if b - a >= 3:
+                open_edges.append(s.linestrings(middle[a:b]).buffer(.2))
+
     # Where no wall stands along its edge, a deck has to meet another surface at the same height.
     walls = s.union_all(s.linestrings(decks["structure"][:, :2, :2])).buffer(.5)
     steps = []
-    outline = s.union_all(s.polygons(deck[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)
     for line in s.get_parts(outline.boundary.difference(walls)):
         if line.length < 1:
             continue
@@ -117,7 +139,8 @@ def deck_problems(ground, decks):
     return {"deck road steeper than 12%": where(slope > .12),
             "ground showing through a deck": where((above < .3) & (above > -3)),
             "deck less than 4 m above a road": where((room < 4) & (room > -.5)),
-            "step at the end of a deck": steps}
+            "step at the end of a deck": steps,
+            "deck edge with a drop and no wall": open_edges}
 
 
 def check(tile, kinds):
