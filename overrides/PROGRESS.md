@@ -2,11 +2,6 @@
 
 The next task is first.
 
-- [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
-- [ ] Get the user's approval of the path correction under the Bloody Tower in `tower-of-london/roads.geojson`. Until then an invisible wall blocks the arch.
-- [ ] Check and commit the flags of the seven stucco areas in `districts.geojson` and of the bank in `fleet-street/`, once the user has set them.
-- [ ] Get the user's approval of Ten Trinity Square in `trinity-square/`, the old Port of London Authority building. It is on the landmarks page.
-- [ ] Get the user's approval of the Shard with its north entrance lifted to the station square.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
 The user paused everything below. Do not start any of it without asking.
@@ -22,6 +17,12 @@ The user paused everything below. Do not start any of it without asking.
 ## Done
 
 Newest first.
+
+### 2026-12-23: The user approved the landmarks, stucco areas and corrections
+
+22 entries are now in the map: the 11 landmark models with the Shard's raised entrance, Ten Trinity Square, the path under the Bloody Tower, the Cornhill pavement, the seven stucco areas and the colour of C. Hoare and Company. The user set the flags.
+
+Checked that only the flags changed, that `overrides.py --check` counts 44 approved entries on the central layers, and that the City builds. Problems left: no central build, walking or driving test.
 
 ### 2026-12-23: Chose the brick for the backs of buildings
 
