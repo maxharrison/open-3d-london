@@ -50,10 +50,11 @@ export const masonry = `
 export function createSurfaces(renderer, width, height, redraw) {
   // Use the same world coordinates across tile boundaries, at each scan's scale.
   const loader = new THREE.TextureLoader();
-  function repeat(key) {
+  // Walls need more samples than the ground does to stay sharp at a slant.
+  function repeat(key, samples = 16) {
     const texture = loader.load(scans[key], redraw);
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+    texture.anisotropy = Math.min(samples, renderer.capabilities.getMaxAnisotropy());
     return texture;
   }
   // The building shader reads relative brightness, so leave these scans unconverted.
@@ -70,7 +71,7 @@ export function createSurfaces(renderer, width, height, redraw) {
   }
   function scan(name, metres) {
     function channel(key) {
-      const texture = repeat(name + '_' + key);
+      const texture = repeat(name + '_' + key, 8);
       texture.repeat.setScalar(1 / metres);
       return texture;
     }

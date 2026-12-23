@@ -97,11 +97,12 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
       start += size;
     });
     const mesh = new THREE.Mesh(geometry, materials);
+    mesh.userData.water = ['river', 'lake', 'fountain'].some(kind => sizes[kinds.indexOf(kind)]);
     mesh.position.set(x, 0, z);
     mesh.scale.setScalar(32767 * step);
     mesh.updateMatrixWorld();
     mesh.matrixAutoUpdate = false;
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.receiveShadow = true;
     return mesh;
   }
   function tileMesh(tile, { sizes, coords, index }) {
@@ -307,8 +308,9 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     sun.position.copy(light.direction).setLength(350 + extent).add(target);
     // Move the haze back with the camera so the whole map stays legible from above.
     // At street level it hides the edge of what is drawn.
-    if (street) render(now, 100, 1500, 1500);
-    else render(now, Math.max(0, distance - 400) * .3, distance + 2800);
+    const water = [...tiles, ...blocks].some(t => t.mesh?.visible && t.mesh.userData.water && frustum.intersectsBox(t.box));
+    if (street) render(now, 100, 1500, water, 1500);
+    else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();
   }
   const feature = document.querySelector('#feature');

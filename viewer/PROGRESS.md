@@ -2,7 +2,7 @@
 
 The next task is first.
 
-- [ ] Get the street corner at Bank back under 16.7 ms. It takes 18.7 ms at 3200 × 1826 pixels since the new windows.
+- [ ] Read decks for bridges and flyovers from the tiles, and make parapets and piers solid.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
@@ -14,6 +14,25 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Faster streets and water
+
+- Ground textures use 8 samples at a slant instead of 16. Walls keep 16. This saved the most, about 2 ms at the street corner.
+- The last pass skips clouds behind buildings, and leaves the water shader out when no water is in view.
+- The shading in gaps is blurred at half size.
+- The ground no longer casts shadows. Bridges, buildings, trees and vehicles still do.
+- Reflections in water take fewer steps, and none when you look straight down.
+
+| Best run, 3200 × 1826 | Before | After |
+| --- | --- | --- |
+| Street corner at Bank, quieter machine | 18.5 ms | 14.8 ms |
+| River from the bank, quieter machine | 22.1 ms | 18.3 ms |
+| River from a bridge, busy machine | 29.4 ms | 26.4 ms |
+| River from the air, busy machine | 23.5 ms | 22.4 ms |
+| Serpentine, busy machine | 28.3 ms | 23.6 ms |
+| Towers, busy machine | 20.7 ms | 17.3 ms |
+
+Pictures of the corner and the towers before and after differ by about 0.1 of 255 on average. The river ones differ more because the water moves. Only compare figures within a row: other work, and battery power, slow the graphics chip.
 
 ### 2026-12-23: Milestone checks
 
