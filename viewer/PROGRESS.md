@@ -8,6 +8,7 @@ The next task is first.
 - [ ] Agree car and driving improvements with the user.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
+- [ ] Open the page at a camera position given in the URL hash, such as `#532705,181116,14,-28,60,42` for the target's easting, northing and height and the camera's offset from it in viewer axes. Generator needs it to take the same screenshots before and after a change.
 
 ## Done
 

@@ -4,8 +4,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 1. Measure
 
-- [ ] Support small test areas that build quickly: Bank, Tower Bridge, the Westway, a railway viaduct, a terraced street and a park.
-- [ ] Take the same screenshots of each test area on every run, to compare before and after.
+- [ ] Take the same screenshots of each test area on every run, to compare before and after. Waits for Engine to open the page at a camera position given in the URL.
 
 ## 2. Fix what is already drawn
 
@@ -48,6 +47,13 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Small test areas
+
+Added six values of `AREA`: `bank`, `tower-bridge`, `westway`, `viaduct`, `terrace` and `park`. Each builds in 11 to 20 seconds. Overrides outside a test area are skipped and counted. In `city` and `central` a missing target is still an error.
+
+- Built all six and looked at each in a browser. The City tiles are identical to the previous build. The central build was not repeated.
+- `check.py` reports 1 strip in `bank`, 1 cut dash each in `tower-bridge` and `viaduct`, 1 isolated piece of road in `terrace`, and nothing in the other two.
 
 ### 2026-12-23: Audit command
 

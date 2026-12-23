@@ -37,6 +37,17 @@ The LiDAR service returns at most 50 MB per request, so the download fetches 3 k
 
 Central London is about 9.3 by 6.5 km. Its build takes about 7 minutes on 10 cores, writes about 1.3 GB of tiles and draws about 77,000 buildings. The viewer then needs about 3 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
 
+Six small areas are for testing. Each builds in under 25 seconds from a central download, and skips overrides outside it.
+
+| `AREA` | What it tests |
+| --- | --- |
+| `bank` | A dense junction and the streets around it |
+| `tower-bridge` | A long road bridge, the river and its banks |
+| `westway` | An elevated road beside a railway |
+| `viaduct` | Railway viaducts through Borough Market |
+| `terrace` | Terraced streets in Kennington |
+| `park` | St James's Park, with its lake, paths and trees |
+
 ## Limits of the data
 
 - LiDAR has one height per square metre. It misses thin spires and railings, and cannot see under bridges.
