@@ -162,9 +162,11 @@ Generator sorts each wall into one of three kinds:
 
 | Kind | Rule | Look |
 | --- | --- | --- |
-| Front | Faces a named street within 25 m, or a mapped public path or pedestrian square within 12 m, with nothing at least half as tall in between | The full style |
+| Front | Faces a named street within 25 m, or a mapped public path or pedestrian square within 12 m, with nothing in the way | The full style |
 | Back | Any other open wall | Plain wall, smaller windows, no base, no cornice |
-| Party | Within 0.5 m of a neighbour that is at least as tall | Blank |
+| Party | Within 0.5 m of a neighbour, and less than 1.5 m taller than it, so no window fits above | Blank |
+
+Another building is in the way of a front when it is at least half as tall as the wall. A part of the same building is in the way only when it is as tall as the wall. An open wall under 2.5 m long beside a front is part of that front. When a building has no front at all, every open wall becomes one.
 
 | Key | Values | Default |
 | --- | --- | --- |
