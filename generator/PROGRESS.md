@@ -49,6 +49,14 @@ Plan this with the user before writing code.
 
 Newest first.
 
+### 2026-12-23: Hairline pockets
+
+The generator paves small pockets that streets enclose. It now skips pockets under 4 cm wide.
+
+- This explains the 1.7 m² patch at E531568 N180815 that changed with the crossing markings. A pocket there is 66 m long and about 3 mm wide. Simplifying it gave 1.28 m² or 0.04 m², depending on which corner its outline started from, and an edit elsewhere on the map can change that corner.
+- The City drops from 9,312 pavement polygons to 8,442. One tile changes visibly, by 0.03 m². `check.py` reports 3 strips instead of 4, and the same 8 isolated pieces of road and 11 cut dashes.
+- An edit still reorders vertices in tiles far away, so tile files can differ without a visible change.
+
 ### 2026-12-23: Building passages
 
 Ways tagged `tunnel=building_passage` now run through an opening in the building. The lowest storeys are cut, and the storeys above keep the whole footprint and roof. Ceiling heights follow `maxheight`, or a default for the class of way. The tile format is unchanged.
@@ -66,7 +74,7 @@ Crossings now draw every value in `crossing:markings`, so `zebra;dots` gets stri
 - The audit's count of unpainted crossings goes from 15 to 0 in the City. With the new rules, the audit of the previous central build finds none, against 350 before.
 - `check.py` gives the same City counts as before: 4 strips, 8 isolated pieces of road and 11 cut dashes. `viaduct` and `park` are also unchanged.
 - Compared before and after in a browser at two City junctions and in `park` and `viaduct`, and looked at a ladder crossing at E528436 N180895 in a temporary area. Central has not been rebuilt.
-- Surfaces changed visibly in 14 of 110 City tiles. One 1.7 m² pocket at E531568 N180815 changed between construction ground and pavement, away from any changed crossing.
+- Surfaces changed visibly in 14 of 110 City tiles. One 1.7 m² pocket at E531568 N180815 changed between construction ground and pavement, away from any changed crossing. The entry on hairline pockets above explains it.
 
 ### 2026-12-23: Small test areas
 

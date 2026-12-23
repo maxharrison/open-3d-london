@@ -685,8 +685,9 @@ def build_network(ways, areas, kerbs, buildings, out=sys.stdout):
 
     # Pave small pockets that streets enclose, such as gore areas and slivers between strips.
     surface = union_all([p for kind, layer in net.layers.items() if kind != "river" for p in layer])
-    net.layers["pavement"].extend(Polygon(ring) for p in get_parts(surface) for ring in p.interiors
-                                  if Polygon(ring).area < 100)
+    pockets = [Polygon(ring) for p in get_parts(surface) for ring in p.interiors]
+    # Skip hairline gaps. Simplifying a long one for the tiles can turn it into a patch.
+    net.layers["pavement"].extend(p for p in pockets if p.area < 100 and not p.buffer(-.02).is_empty)
     return net
 
 
