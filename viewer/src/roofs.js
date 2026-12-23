@@ -50,6 +50,17 @@ export function roofDetails() {
       quad(cap[0], cap[3], cap[2], cap[1], tint, kind ? 0 : 4);
     }
   }
+  // A chimney stack from below the eaves to 1.2 m above the roof.
+  function stack([x, z, angle, length], low, high, tint) {
+    const along = new THREE.Vector2(Math.cos(angle), Math.sin(angle)), across = new THREE.Vector2(-along.y, along.x);
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) =>
+      new THREE.Vector2(x, z).addScaledVector(along, a * length / 2).addScaledVector(across, b * .3));
+    corners.forEach((a, i) => {
+      const b = corners[(i + 1) % 4];
+      quad(point(a, low), point(a, high), point(b, high), point(b, low), tint);
+    });
+    quad(...[0, 3, 2, 1].map(i => point(corners[i], high)), tint.clone().multiplyScalar(.7));
+  }
   function mesh(material) {
     const geometry = new THREE.BufferGeometry();
     geometry.setIndex(indices);
@@ -60,7 +71,7 @@ export function roofDetails() {
     for (const name of ['color', 'uv', 'normal']) geometry.attributes[name].onUpload(release);
     return new THREE.Mesh(geometry, material);
   }
-  return { parapet, units, mesh, count: () => indices.length };
+  return { parapet, stack, units, mesh, count: () => indices.length };
 }
 
 export function roofMaterial() {

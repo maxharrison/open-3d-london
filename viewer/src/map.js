@@ -12,6 +12,7 @@ import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupRoaming } from './roam.js';
+import { setupTrims } from './trims.js';
 
 export function showMap(width, height, bounds, kinds, origin, area) {
   document.title = area.name + ' · 3D terrain';
@@ -292,7 +293,7 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     pump();
     if (![...tiles, ...blocks].some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
     updateModels?.(camera.position);
-    doors?.update(camera.position);
+    details.forEach(detail => detail.update(camera.position));
     const distance = controls.getDistance();
     const { sun } = light;
     sun.castShadow = distance < 3200;
@@ -346,15 +347,16 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     if (input.checked) input.onchange();
   }
   toggleLayer('trees', treeLayer);
-  let updateModels, doors;
+  let updateModels, details = [];
   toggleLayer('buildings', rows => {
     const layer = buildingLayer(rows), cells = [...layer.children];
-    doors = setupDoors(rows, redraw);
-    layer.add(doors.group);
+    const doors = setupDoors(rows, redraw);
+    details = [doors, setupTrims(rows, redraw)];
+    layer.add(...details.map(detail => detail.group));
     layer.userData.doors = doors.group;
     updateModels = setupModels(layer, hidden => {
       cells.forEach(cell => hideRows(cell, hidden));
-      doors.hide(hidden);
+      details.forEach(detail => detail.hide(hidden));
     }, redraw);
     return layer;
   });
