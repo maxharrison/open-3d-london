@@ -224,52 +224,6 @@
     },
     {
       "type": "Feature",
-      "id": "local:cornhill-15-front",
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              532822.53,
-              181100.47
-            ],
-            [
-              532822.3,
-              181093.76
-            ],
-            [
-              532768.59,
-              181095.99
-            ],
-            [
-              532769.81,
-              181102.58
-            ],
-            [
-              532822.24,
-              181100.48
-            ],
-            [
-              532822.53,
-              181100.47
-            ]
-          ]
-        ]
-      },
-      "properties": {
-        "action": "add",
-        "tags": {
-          "building:part": "yes",
-          "height": "32.4",
-          "building:levels": "7"
-        },
-        "source": "Wikimedia Commons \"15 to 22 Cornhill, City of London (01).jpg\"; Wikimedia Commons \"15-22 Cornhill front.jpg\"; Wikimedia Commons \"13-14 Cornhill, City of London, July 2022.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
-        "reason": "The street front stops at 32 to 33 m in LiDAR for the first 5 m or so, and the upper floors step back behind it.",
-        "reviewed": false
-      }
-    },
-    {
-      "type": "Feature",
       "id": "way/258986251",
       "geometry": null,
       "properties": {
@@ -2071,71 +2025,6 @@
         },
         "source": "Wikimedia Commons \"66-67 Cornhill Front elevation.jpg\"; Wikimedia Commons \"66-67 Cornhill.jpg\"; Wikimedia Commons \"65 Cornhill, City of London (01).jpg\"",
         "reason": "Number 66 to 67, a richly carved stone front with wide mullioned windows, a shop and dormers. OSM merges it with number 65, which is added as a part.",
-        "reviewed": false
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "local:cornhill-65",
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              533011.03,
-              181134.31
-            ],
-            [
-              533008.92,
-              181134.35
-            ],
-            [
-              533004.13,
-              181134.47
-            ],
-            [
-              533003.6,
-              181134.43
-            ],
-            [
-              533003.6,
-              181146.0
-            ],
-            [
-              533011.42,
-              181146.0
-            ],
-            [
-              533011.4,
-              181144.85
-            ],
-            [
-              533011.03,
-              181134.31
-            ]
-          ]
-        ]
-      },
-      "properties": {
-        "action": "add",
-        "tags": {
-          "building:part": "yes",
-          "height": "26",
-          "building:levels": "6",
-          "building:material": "stone",
-          "building:colour": "#c0a698",
-          "map:bay:width": "2.3",
-          "map:window:pattern": "arch",
-          "window:panes": "2x2",
-          "window:width": "1.5",
-          "window:height": "2.3",
-          "map:base:type": "shopfront",
-          "map:base:height": "5",
-          "map:top:type": "cornice",
-          "map:top:height": "1"
-        },
-        "source": "Wikimedia Commons \"65 Cornhill, City of London (01).jpg\"; Wikimedia Commons \"Shanghai Commercial Bank in Cornhill - geograph.org.uk - 1784458.jpg\"",
-        "reason": "Number 65, the Shanghai Commercial Bank. Narrow front in pink stone and brick, 3 windows wide, with round arches. The width is read from the photo, where it is about a third of the merged front.",
         "reviewed": false
       }
     },
