@@ -1,0 +1,175 @@
+import * as THREE from 'three';
+import { glassShader, skyShader } from './glass.js';
+import { buildingScans, daylight, masonry, release, sky } from './materials.js';
+
+// Materials with these names use the map's own wall scans.
+const SCANS = { brick: 1, stone: 2, stucco: 4 };
+
+// Read the one kind of GLB that overrides/MODELS.md allows: plain triangles with flat colours.
+// Merge its materials into one mesh, with the colour and finish on each vertex.
+function modelMesh(buffer, material) {
+  const view = new DataView(buffer);
+  const length = view.getUint32(12, true);
+  const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
+  const types = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+  function read(id) {
+    const { bufferView, byteOffset = 0, componentType, count, type } = gltf.accessors[id];
+    const start = 28 + length + (gltf.bufferViews[bufferView].byteOffset ?? 0) + byteOffset;
+    const Type = types[componentType], size = type === 'VEC3' ? 3 : 1;
+    return new Type(buffer.slice(start, start + count * size * Type.BYTES_PER_ELEMENT));
+  }
+  const positions = [], normals = [], colours = [], finishes = [];
+  for (const { attributes, indices, material: id } of gltf.meshes.flatMap(mesh => mesh.primitives)) {
+    const { name, pbrMetallicRoughness: look } = gltf.materials[id];
+    let part = new THREE.BufferGeometry();
+    part.setAttribute('position', new THREE.BufferAttribute(read(attributes.POSITION), 3));
+    if (attributes.NORMAL !== undefined) part.setAttribute('normal', new THREE.BufferAttribute(read(attributes.NORMAL), 3));
+    part.setIndex(new THREE.BufferAttribute(read(indices), 1));
+    part = part.toNonIndexed();
+    // Faces without normals are flat.
+    if (!part.attributes.normal) part.computeVertexNormals();
+    positions.push(part.attributes.position.array);
+    normals.push(part.attributes.normal.array);
+    const [r, g, b] = look.baseColorFactor.map(c => Math.round(c * 65535));
+    const finish = [look.roughnessFactor * 255, look.metallicFactor * 255, name === 'glass' ? 255 : 0, SCANS[name] ?? 0];
+    for (let i = 0; i < part.attributes.position.count; i++) {
+      colours.push(r, g, b, 65535);
+      finishes.push(...finish);
+    }
+  }
+  const join = arrays => {
+    const joined = new Float32Array(arrays.reduce((sum, array) => sum + array.length, 0));
+    let start = 0;
+    for (const array of arrays) {
+      joined.set(array, start);
+      start += array.length;
+    }
+    return joined;
+  };
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(join(positions), 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(join(normals), 3).onUpload(release));
+  geometry.setAttribute('color', new THREE.Uint16BufferAttribute(colours, 4, true).onUpload(release));
+  geometry.setAttribute('finish', new THREE.Uint8BufferAttribute(finishes, 4, true).onUpload(release));
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.userData.kind = 'model';
+  return mesh;
+}
+
+// All models share this. Glass and walls look like those in the building shader.
+function modelMaterial() {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, buildingScans, sky);
+    const varyings = 'varying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
+    shader.vertexShader = 'attribute vec4 finish;\n' + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      modelFinish = finish;
+      // Metres along and up a wall, or across a flat top.
+      vec2 along = normalize(vec2(-normal.z, normal.x) + vec2(.00001, 0));
+      vec3 view = cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz;
+      look = vec3(dot(view.xz, along), view.y, dot(view, normal));
+      wall = abs(normal.y) < .7 ? vec2(dot(position.xz, along), position.y) : position.xz;
+    `);
+    shader.fragmentShader = varyings + `
+      uniform sampler2D brick, stone, render, brickNormal, stoneNormal, concreteNormal;
+      ${masonry}
+      ${skyShader}
+      ${glassShader}
+    ` + shader.fragmentShader
+      .replace('#include <lights_fragment_maps>', daylight)
+      .replace('#include <normal_fragment_maps>', `
+        #include <normal_fragment_maps>
+        float scan = modelFinish.w * 255.0;
+        float nearWall = 1.0 - smoothstep(.12, .65, max(fwidth(wall.x), fwidth(wall.y)));
+        if (scan > .5 && nearWall > 0.0) {
+          vec3 grain = scan < 1.5 ? masonry(brick, brickNormal, wall / 2.25, .529, 3.6)
+            : scan < 2.5 ? masonry(stone, stoneNormal, wall / 3.0, .559, 4.7) : masonry(render, concreteNormal, wall, .494, 1.4);
+          diffuseColor.rgb *= mix(1.0, grain.x, nearWall);
+          vec3 up = viewMatrix[1].xyz;
+          normal = normalize(normal + .55 * nearWall * (cross(vNormal, up) * grain.y + up * grain.z) * faceDirection);
+        }
+      `)
+      .replace('#include <metalnessmap_fragment>', `
+        #include <metalnessmap_fragment>
+        bool pane = modelFinish.z > .5;
+        roughnessFactor = pane ? .09 : modelFinish.x;
+        metalnessFactor = pane ? 0.0 : modelFinish.y;
+        if (pane) {
+          vec3 sight = normalize(look), outward = inverseTransformDirection(vNormal, viewMatrix);
+          vec3 ray = normalize(vec3(-sight.xy, max(sight.z, .02)));
+          vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
+            outward, wall, 3.0, max(fwidth(wall.x), fwidth(wall.y)));
+          float shine = .13 + .87 * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
+          totalEmissiveRadiance += mix(diffuseColor.rgb * .22, mirrored, shine);
+          diffuseColor.rgb *= .05;
+        }
+      `);
+  };
+  return material;
+}
+
+// Swap generated buildings for hand-made models near the camera, and back again far away.
+export function setupModels(buildings, hideRows, redraw) {
+  const group = new THREE.Group(), material = modelMaterial();
+  let models = [], pending = 0;
+  buildings.add(group);
+  const script = document.createElement('script');
+  script.src = 'tiles/models.js';
+  script.loadLayer = rows => {
+    script.remove();
+    models = rows.map(([name, x, y, z, radius, replaced]) => ({ name, position: new THREE.Vector3(x, y, z), radius, rows: replaced }));
+    // Driving reads these as walls.
+    buildings.userData.barriers = rows.flatMap(row => row[6]);
+    redraw();
+  };
+  document.head.append(script);
+  function show(model, mesh) {
+    model.mesh = mesh;
+    if (mesh) group.add(mesh);
+    if (model.rows.length) hideRows(new Set(models.filter(m => m.mesh).flatMap(m => m.rows)));
+  }
+  function load(model) {
+    model.loading = true;
+    pending++;
+    const script = document.createElement('script');
+    script.src = 'tiles/model_' + model.name + '.js';
+    function finish(error) {
+      if (error) {
+        // The generated building stays in place.
+        console.error(script.src, error);
+        model.failed = true;
+      }
+      script.remove();
+      model.loading = false;
+      pending--;
+      redraw();
+    }
+    script.onerror = finish;
+    script.model = async encoded => {
+      try {
+        const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const mesh = modelMesh(await new Response(stream).arrayBuffer(), material);
+        mesh.position.copy(model.position);
+        show(model, mesh);
+        finish();
+      } catch (error) { finish(error); }
+    };
+    document.head.append(script);
+  }
+  return function update(eye) {
+    const wanted = [];
+    for (const model of models) {
+      const distance = model.position.distanceTo(eye), reach = 250 + 4 * model.radius;
+      if (model.mesh && distance > reach * 1.2) {
+        model.mesh.removeFromParent();
+        model.mesh.geometry.dispose();
+        show(model);
+      } else if (!model.mesh && !model.loading && !model.failed && distance < reach) wanted.push([distance, model]);
+    }
+    wanted.sort((a, b) => a[0] - b[0]);
+    for (const [, model] of wanted.slice(0, Math.max(0, 3 - pending))) load(model);
+  };
+}

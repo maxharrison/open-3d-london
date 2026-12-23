@@ -2,21 +2,95 @@
 
 The next task is first.
 
-- [ ] Stop the car clipping into buildings, and keep the camera out of them.
-- [ ] Make the steering less twitchy. Ask the user whether they notice it on the keyboard, the controller or both.
 - [ ] Add walking, on the same collision and camera code as driving.
 - [ ] Add flying, on the same code.
-- [ ] Try a few approaches to better visuals. Show the user the same views side by side.
+- [ ] Improve materials, trees and water. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
 - [ ] Shrink the street guide texture. It holds 243 MB for central London and only matters near the camera.
-- [ ] Test driving with a real DualSense. Only a simulated controller has been tried.
+- [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Windows with rooms and reflections, and sharper walls
+
+The user found the walls blurry and the buildings flat close up.
+
+- Windows were painted panes. You now see into a room behind each one, and the glass reflects the sky, its clouds and an invented street opposite. Each pane sits at a slightly different angle. Models use the same glass.
+- The wall and roof scans were shrunk to 512 pixels. `build.py` now uses the full 1024, and faint stains vary each wall.
+- Ambient occlusion was grainy and nearly black in small gaps. It is now smoothed over 12 samples and never fully dark.
+- Window frames no longer have ragged edges. Their size came from a coordinate too large to be exact.
+
+| Central map, best of three runs in turn | Before | After |
+| --- | --- | --- |
+| Whole city | 35.7 ms | 36.6 ms |
+| Bank from above | 10.3 ms | 10.8 ms |
+| Street corner at Bank | 15.5 ms | 18.7 ms |
+| Southwark river | 19.0 ms | 22.2 ms |
+| Towers | 17.4 ms | 20.5 ms |
+| Load time, middle of three | 8.5 s | 8.7 s |
+| `map.html` | 49.8 MB | 58.4 MB |
+
+Another program was using the graphics chip, so the other runs were slower and uneven. Checked by eye at street level and from far away, in all three lights. The console had no errors.
+
+Problems left: the street in the reflection is invented and does not match the real one. Rooms are plain boxes.
+
+### 2026-12-23: Smooth edges on sunlit metal
+
+Sunlit steel on Broadgate Tower showed jagged white streaks. The colour pass averaged the four samples of each edge pixel before the tone curve, so one glint far brighter than white hid the other three. Each sample is now squeezed below 1 before the average and restored after it. Glints also stop at a brightness that still shows the shape of the metal.
+
+In the view where the fault was seen, near-white pixels fell from 7,277 to 0 and the edges are smooth. The average brightness of two views changed by less than 0.2 of 255. The console had no errors.
+
+### 2026-12-23: Light menu
+
+A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. The user picked these from a side-by-side comparison, with Clear day as the default.
+
+| Central map, two runs each | Before | After |
+| --- | --- | --- |
+| Whole-city frame | 35 ms | 37 ms |
+| Bank frame | 10 ms | 10 to 11 ms |
+| Southwark river frame | 17 to 18 ms | 19 to 20 ms |
+| Graphics memory, whole city | 2.68 GB | 2.49 GB |
+
+The extra time is the wider shadows. Checked by eye at Bank, on the river, over the whole city and while driving, in each light. The console had no errors.
+
+Problems left: there are no street lamps or headlights at dusk.
+
+### 2026-12-23: Hand-made 3D models
+
+`models.js` loads the GLB models that Generator writes, near the camera only, and hides the buildings they replace. It merges each model into one mesh, so a model is one draw call and one more for its shadow. A material named `glass` looks like the map's windows, and `stucco`, `brick` and `stone` use the map's wall scans. Model barriers stop the car.
+
+Checked with a City build and two models, the City of London Club and the steel frame on Broadgate Tower. Both line up with their buildings, and all 978 parts of the two models face outwards. The car stopped with its nose at the club's front wall in two runs. Clicking names the model, the **Buildings** switch hides it, and both models go away in the whole-city view. The console had no errors. With one model file broken and the other missing, the generated buildings stayed and the page logged both files.
+
+Problems left: each hidden building splits its cell into more draw calls, up to four with shadows. Hundreds of models in view need the simpler middle version discussed for the format.
+
+### 2026-12-23: Quicker, calmer steering
+
+The user found the old steering twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. The user tried three settings and picked this one.
+
+| Simulated stick | Before | After |
+| --- | --- | --- |
+| Time to reach full turn | 0.48 s | 0.28 s |
+| Time to straighten up | 0.48 s | 0.27 s |
+| Full stick at 45 mph | 2.5 g | 2.5 g |
+| Full stick at 65 mph | 3.9 g | 2.6 g |
+
+The car and camera also ride smoothly over kerbs. The ramming test still found no frame with the car inside a wall.
+
+### 2026-12-23: Keep the car and the camera out of buildings
+
+- The whole body of the car now collides with walls, including while it turns. Only its two leading corners did before. A hit pushes the car back where it lands, so a glancing one turns it along the wall.
+- A wall between the car and the camera pulls the camera in. The camera also stays above the ground.
+- Driving no longer starts at a spot that touches a wall.
+- Collision moved from `drive.js` to `collide.js`, so that walking and flying can use it.
+
+Checked with the central map by driving flat out from Bank and Finsbury Circus in 24 directions each, at up to 70 mph. The body was inside a wall in 33% of frames before, up to 5.2 m deep, and in none after. The camera was behind a wall in 297 of 11,559 frames before and in none after. An autopilot drove through eight building passages: seven end to end without touching a wall, and it got stuck on a projecting wall in Salisbury Place. Driving held 60 frames a second and the console had no errors. I had no real controller.
+
+Problems left: trees and bridge parapets do not stop the car. Walls cross the road in 41 of 649 drivable passages, which is on Generator's list.
 
 ### 2026-12-23: Less memory and faster views from afar
 

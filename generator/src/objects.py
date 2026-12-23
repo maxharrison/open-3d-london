@@ -41,6 +41,11 @@ def element(tags):
     return f"way/{tags['osm_way_id']}" if tags.get("osm_way_id") else f"relation/{tags['osm_id']}"
 
 
+def layer(tags):
+    value = tags.get("layer", "0")
+    return int(value) if value.lstrip("-").isdigit() else 0
+
+
 def demolished(tags):
     """Buildings tagged demolished, or whose end date precedes the extract, such as
     1 Undershaft (end_date=2025). Compare only as precisely as the date is mapped."""
@@ -57,17 +62,18 @@ def structure(tags):
     return tags | {"building": "yes", "building:material": tags.get("building:material") or tags.get("material")}
 
 
-def estimate(polygon, nearby, heights, sites, lidar):
-    """Height of an outline with no height or levels. Use the LiDAR surface where
-    it is available, except on construction sites, where the 2017 to 2020 survey
-    can predate the building. Otherwise use the 7 nearest tagged outlines."""
-    measured = None
-    if lidar and not sites.query(polygon.representative_point(), predicate="within").size:
-        measured = lidar.measure(polygon)
-    # The 90th percentile matches tagged heights. Lower values are cleared sites.
-    if measured and measured["p90"] >= 3:
-        return measured["p90"]
-    return float(np.median(heights[nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
+def surface(polygon, sites, lidar):
+    """Height of a footprint in the LiDAR surface, or 0 if there is none to trust. The 2017 to 2020 survey can
+    predate the building on a construction site. The 90th percentile matches tagged heights."""
+    if not lidar or sites.query(polygon.representative_point(), predicate="within").size:
+        return 0
+    measured = lidar.measure(polygon)
+    return measured["p90"] if measured else 0
+
+
+def only_floors(tags):
+    """Whether the height in footprints comes from the floor count alone."""
+    return not number(tags.get("height")) and number(tags.get("building:levels")) > 0
 
 
 def footprints(buildings):
@@ -130,23 +136,36 @@ def footprints(buildings):
 
 
 def estimator(outlines, gardens, sites, lidar):
-    """Return a function giving the height, and how it was found, for a footprint
-    without a mapped height. Small outlines are sheds. Others use LiDAR or the
+    """Return two functions giving the height, and how it was found, for a footprint without a mapped height.
+    missing is for one without a floor count either. Small outlines are sheds. Others use LiDAR or the
     7 nearest outlines with heights, counting each tower once however many parts
-    it has. Construction outlines count as sites."""
+    it has. Construction outlines count as sites. counted takes the number of floors."""
     heights = np.array([row[3] for row in outlines])
     known = heights > 0
     nearby = cKDTree(s.get_coordinates(s.centroid([row[0] for row in outlines]))[known])
     parks = s.STRtree(gardens)
     sites = s.STRtree(sites + [row[0] for row in outlines if row[1].get("building") == "construction"])
 
-    def missing(polygon, outline=True):
+    def missing(polygon, outline=True, parts=()):
         if outline and (polygon.area < 40 or (
                 polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)):
             return 3.5, "default for a small building"
-        return (estimate(polygon, nearby, heights[known], sites, lidar),
-                "LiDAR p90, or the median of the 7 nearest outlines with heights")
-    return missing
+        # A tower mapped as a part has its own height. Measure the rest of the building without it.
+        taller = [part[0] for part in parts if part[3]]
+        rest = polygon.difference(s.union_all(taller)) if taller else polygon
+        height = surface(rest if rest.area > 20 else polygon, sites, lidar)
+        # Lower values are cleared sites.
+        if height < 3:
+            height = float(np.median(heights[known][nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
+        return height, "LiDAR p90, or the median of the 7 nearest outlines with heights"
+
+    def counted(polygon, floors):
+        # Outside this range the survey shows another building, a cleared site or a taller one overhead.
+        height = surface(polygon, sites, lidar)
+        if 2 <= height / floors <= 8:
+            return height, "LiDAR p90, which fits the floor count"
+        return floors * FLOOR, f"{FLOOR} m for each floor"
+    return missing, counted
 
 
 def roof(tags, rings):
@@ -215,7 +234,7 @@ def write_objects(out, origin, terrain, layers, passages):
     outlines, children, detached = footprints(features("buildings"))
     index = s.STRtree([row[0] for row in outlines])
     lidar = Lidar() if os.path.exists(DSM) else None
-    missing = estimator(outlines, layers["garden"], layers["construction"], lidar)
+    missing, counted = estimator(outlines, layers["garden"], layers["construction"], lidar)
     tunnels = s.STRtree([line for line, *_ in passages])
     blocks = []
     plant = {}
@@ -234,23 +253,20 @@ def write_objects(out, origin, terrain, layers, passages):
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
-    def openings(polygon):
-        """The passages through a footprint, as (area, ceiling)."""
+    def openings(polygon, raised):
+        """The passages through a footprint, as (area, ceiling). The areas run on past its walls."""
         through = [i for i in tunnels.query(polygon, predicate="intersects")
-                   if s.length(s.intersection(polygon, passages[i][0])) > .5]
+                   if (raised or passages[i][3]) and s.length(s.intersection(polygon, passages[i][0])) > .5]
         # Square caps reach past a wall that the way only touches. Ways side by side share one opening.
         cut = s.union_all([passages[i][0].buffer(passages[i][1] / 2 + .3, cap_style="square") for i in through])
-        for area in s.get_parts(polygon.intersection(cut)):
-            if area.area < .5:
-                continue
+        for area in s.get_parts(cut):
             ceilings = []
             for i in through:
-                line = s.intersection(area, passages[i][0])
-                if not line.is_empty:
+                line = s.intersection(polygon, passages[i][0])
+                if area.intersects(line):
                     ground = sample(local(s.get_coordinates(s.segmentize(line, 2))))
                     ceilings.append(float(ground.max()) + passages[i][2])
-            if ceilings:
-                yield area, max(ceilings)
+            yield area, max(ceilings)
 
     def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=(), storey=0):
         polygon, tags, floors, height, clearance = row
@@ -289,7 +305,7 @@ def write_objects(out, origin, terrain, layers, passages):
 
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
         # in one piece.
-        holes = [] if clearance else list(openings(polygon))
+        holes = [] if clearance else list(openings(polygon, layer(parent) > 0 or layer(tags) > 0))
         if holes:
             # The viewer spaces storeys evenly up to the band at the top of the wall.
             storeys = abs(count)
@@ -303,10 +319,13 @@ def write_objects(out, origin, terrain, layers, passages):
                     add(flat_rings(part), bottom, floor, min(lowest, storeys))
             for area, ceiling in holes:
                 ceiling = min(ceiling, floor - .1)
-                # The viewer draws no underside, so a thin slab makes the ceiling.
-                add(flat_rings(area), ceiling, ceiling + .1, -lowest)
-                if floor - ceiling > .15:
-                    add(flat_rings(area), ceiling + .1, floor, -lowest)
+                for part in s.get_parts(polygon.intersection(area)):
+                    if part.area < .5:
+                        continue
+                    # The viewer draws no underside, so a thin slab makes the ceiling.
+                    add(flat_rings(part), ceiling, ceiling + .1, -lowest)
+                    if floor - ceiling > .15:
+                        add(flat_rings(part), ceiling + .1, floor, -lowest)
             bottom, count = floor, -storeys
         add(rings, bottom, top, count)
         if rise > .1:
@@ -343,7 +362,9 @@ def write_objects(out, origin, terrain, layers, passages):
         look, seed = appearance(tags)
         storey = height / (floors + number(tags.get("roof:levels"))) if floors else 0
         if not height:
-            height = missing(polygon)[0]
+            height = missing(polygon, parts=rows)[0]
+        elif only_floors(tags) and not rows:
+            height = counted(polygon, floors + number(tags.get("roof:levels")))[0]
         for row in rows:
             first = len(blocks)
             block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows, storey=storey)
@@ -365,13 +386,24 @@ def write_objects(out, origin, terrain, layers, passages):
     save("buildings", [list(styles), blocks, plant], len(blocks))
     save("models", write_models(out, local, drawn, inside))
 
-    occupied = s.STRtree([p for p, *_ in outlines + detached] + layers["road"] + layers["paved_road"] +
-                         layers["sett_road"] + layers["river"] + layers["lake"])
+    solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"])
+    roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     trees = []
     for tags, point in features("trees"):
-        if tags.get("natural") != "tree" or occupied.query(point, predicate="within").size:
+        if tags.get("natural") != "tree":
             continue
-        xy = local(s.get_coordinates(point))
+        # Mapped trees and road edges are both a little out. Move a tree that is just inside the road to its edge.
+        spot = point
+        if roads.query(point, predicate="within").size:
+            road = s.union_all(roads.geometries[roads.query(point.buffer(3), predicate="intersects")])
+            edge = s.get_coordinates(s.shortest_line(point, road.boundary))
+            depth = max(np.linalg.norm(edge[1] - edge[0]), .01)
+            spot = s.Point(edge[1] + (edge[1] - edge[0]) / depth * .5)
+            if depth > 1.5 or road.contains(spot):
+                continue
+        if solid.query(spot, predicate="within").size:
+            continue
+        xy = local(s.get_coordinates(spot))
         key = tags["osm_id"]
         seed = zlib.crc32(key.encode()) if key.startswith("local:") else int(key)
         row = [*xy[0].round(2).tolist(), seed, round(float(sample(xy)[0]), 2)]

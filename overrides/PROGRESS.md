@@ -2,14 +2,22 @@
 
 The next task is first.
 
-- [ ] Redraw the 22 street layouts in `aldersgate-rotunda/`, `bank/`, `camomile/`, `gresham/` and `minories/` from OSM kerbs, LiDAR and other sources whose terms allow it. Leave those pending and do not approve them. Show the user each new layout. Skip St Paul's, which is for local testing only. Aldersgate has 700 m of mapped kerbs, so it can be redrawn from OSM. Gresham Street, Camomile Street and Minories have few or none, but their kerbs show in a LiDAR slope picture. Bank changed after the LiDAR survey and has 66 m of mapped kerbs, so it needs another source.
-- [ ] Agree how a hand-made model replaces a generated building: file format, position, and which footprint it hides. Use the results of the trial. Generator and Engine both need changes for this.
+- [ ] Get the user's approval of [the 3D model format](MODELS.md). Generator and Engine have checked it. Once it is built, the trial's City of London Club and Broadgate Tower frame become the first entries, with the changes listed at the end of the format.
+- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, after the coordinate fix and Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
+- [ ] Model Cornhill with detailed overrides, using today's options, and make its review page. See [covering the City](CITY.md).
+- [ ] Draft the exact tags and tile format for override options 1 to 5: different sides, floor-by-floor windows, doors with steps and porches, better shopfronts, and cornices with depth. Use what Cornhill shows is missing. Generator and Engine check it.
+- [ ] Cover the rest of the City in the agreed order, a street at a time.
+- [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
+- [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
 - [ ] Model Tower Bridge as the first landmark. Its deck depends on the levels work in Generator.
-- [ ] Agree a priority list of London buildings and areas with the user, to model from mapping data and images.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Matched the overrides to the coordinate fix
+
+The 29 pending shapes moved 1.79 m west and 0.22 m south with Generator's coordinate fix. The 9 approved heights were then measured again with `heights.py`. The LiDAR figure behind each one changed by 0.5 m at most, so none was edited. Checked with a City build, which reports 10 approved and 36 pending.
 
 ### 2026-12-23: Compared overrides with 3D models
 

@@ -1,9 +1,19 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { skyShader } from './glass.js';
 import { SAOShader } from 'three/addons/shaders/SAOShader.js';
 
-// Reuse the colour pass's depth buffer. The stock SAOPass renders the whole scene again.
-export function setupOcclusion(renderer, scene, camera, redraw) {
+// The colour pass averages four samples along each edge, in linear light. One sun glint would outshine
+// the other three and leave a jagged white line, so squeeze every sample below 1 first. The last pass
+// undoes it. Glints also stop at a brightness that still shows the shape of the metal.
+THREE.ShaderChunk.tonemapping_fragment = THREE.ShaderChunk.tonemapping_fragment.replace('#endif', `
+  #else
+    float peak = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+    gl_FragColor.rgb *= min(1.0, GLINT / max(peak, .0001)) / (1.0 + min(peak, GLINT));
+  #endif`.replaceAll('GLINT', '1.4'));
+
+// Finish the picture: ambient occlusion, sky, haze and tone. Reuse the colour pass's depth buffer. The stock SAOPass renders the whole scene again.
+export function setupOcclusion(renderer, scene, camera, light, redraw) {
   const toggle = document.querySelector('#occlusion');
   toggle.checked = true;
   let automatic = true;
@@ -12,7 +22,10 @@ export function setupOcclusion(renderer, scene, camera, redraw) {
     redraw();
   };
 
-  const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1), samples: 4 });
+  // Leave the sky transparent in the colour pass.
+  renderer.setClearColor(0, 0);
+  const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1), samples: 4,
+    type: THREE.HalfFloatType });
   const shade = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const sao = new FullScreenQuad(new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.clone(SAOShader.uniforms),
@@ -31,60 +44,80 @@ export function setupOcclusion(renderer, scene, camera, redraw) {
   uniforms.bias.value = .35;
   uniforms.intensity.value = .23;
 
-  // Three tone maps only what it draws to the screen, so the colour pass is untoned and unfogged.
-  // Tone map, then fog, then shade here, in the order the scene shaders use on screen.
   const combine = new FullScreenQuad(new THREE.ShaderMaterial({
     uniforms: {
       colour: { value: colour.texture }, shade: { value: shade.texture }, sceneDepth: { value: colour.depthTexture },
       size: uniforms.size, cameraNear: uniforms.cameraNear, cameraFar: uniforms.cameraFar,
-      fogColor: { value: new THREE.Color() }, fogNear: { value: 0 }, fogFar: { value: 1 }
+      unproject: { value: camera.projectionMatrixInverse }, toWorld: { value: camera.matrixWorld },
+      occluded: { value: 1 }, hazeNear: { value: 0 }, hazeFar: { value: 1 }, limit: { value: 1 },
+      ...light.sky,
+      haze: { value: 0 }, saturation: { value: 1 }, contrast: { value: 1 }
     },
     vertexShader: SAOShader.vertexShader,
     fragmentShader: `
       #include <packing>
       uniform sampler2D colour, shade, sceneDepth;
       uniform vec2 size;
-      uniform vec3 fogColor;
-      uniform float cameraNear, cameraFar, fogNear, fogFar;
+      uniform mat4 unproject, toWorld;
+      uniform float cameraNear, cameraFar, occluded, hazeNear, hazeFar, limit, haze, saturation, contrast;
       varying vec2 vUv;
+
+      ${skyShader}
+      vec3 sky(vec3 dir) {
+        // Below the horizon, past the edge of the map, fade to a deeper blue.
+        vec3 c = mix(cloudy(dir), horizon * .3 + zenith * .5, 1.0 - exp(min(dir.y, 0.0) * 1.8));
+        float s = max(dot(dir, sunward), 0.0);
+        return c + glow * 14.0 * smoothstep(.99985, .99995, s);
+      }
+
       void main() {
-        vec2 d = .75 / size;
-        float ao = .25 * (texture2D(shade, vUv + d).r + texture2D(shade, vUv - d).r
-                        + texture2D(shade, vUv + vec2(d.x, -d.y)).r + texture2D(shade, vUv + vec2(-d.x, d.y)).r);
-        gl_FragColor = texture2D(colour, vUv);
-        // Partly covered pixels hold colour scaled by coverage. Undo that before the curves below.
-        float cover = gl_FragColor.a;
-        gl_FragColor.rgb /= max(cover, .001);
-        #include <tonemapping_fragment>
+        // Smooth away the grain of a few samples, and let some light into the deepest gaps.
+        float ao = 0.0;
+        for (int i = 0; i < 12; i++) {
+          float turn = float(i) * 2.39996;
+          ao += texture2D(shade, vUv + vec2(cos(turn), sin(turn)) * sqrt((float(i) + .5) / 12.0) * 2.6 / size).r / 12.0;
+        }
+        ao = .28 + .72 * ao;
+        // Partly covered pixels hold colour scaled by coverage. Undo that, then lay them over the sky.
+        vec4 drawn = texture2D(colour, vUv);
+        // The glow under the car adds up to more than full coverage.
+        drawn.a = min(drawn.a, 1.0);
+        vec3 c = drawn.rgb / max(drawn.a, .001);
+        c *= mix(1.0, ao, occluded) / max(1.0 - max(c.r, max(c.g, c.b)), .01);
+        vec4 far = unproject * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+        vec3 ray = normalize(far.xyz / far.w), dir = normalize(mat3(toWorld) * ray);
         float depth = texture2D(sceneDepth, vUv).x;
-        if (depth == 1.0 && cover > 0.0) {
-          // Depth keeps one sample of an edge. Where that is the sky, borrow a neighbour for the fog.
+        if (depth == 1.0 && drawn.a > 0.0) {
+          // Depth keeps one sample of an edge. Where that is the sky, borrow a neighbour for the haze.
           vec2 e = .5 / size;
           depth = min(min(texture2D(sceneDepth, vUv + vec2(e.x, 0)).x, texture2D(sceneDepth, vUv - vec2(e.x, 0)).x),
                       min(texture2D(sceneDepth, vUv + vec2(0, e.y)).x, texture2D(sceneDepth, vUv - vec2(0, e.y)).x));
         }
         if (depth < 1.0) {
-          float distance = -perspectiveDepthToViewZ(depth, cameraNear, cameraFar);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, distance));
+          float distance = perspectiveDepthToViewZ(depth, cameraNear, cameraFar) / ray.z;
+          float amount = 1.0 - exp(-pow(max(0.0, distance - hazeNear) / (hazeFar * 1.1), 1.35) * haze * 1.6);
+          amount = max(amount, smoothstep(limit * .82, limit, distance));
+          c = mix(c, air(normalize(vec3(dir.x, max(dir.y, .015), dir.z))), amount);
         }
-        gl_FragColor.rgb *= ao;
+        gl_FragColor = vec4(mix(sky(dir), c, drawn.a), 1.0);
+        #include <tonemapping_fragment>
+        c = mix(vec3(dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722))), gl_FragColor.rgb, saturation);
+        c = max(vec3(0), (pow(max(c, 0.0), vec3(1.0 / 2.2)) - .45) * contrast + .45);
+        // A little noise hides the bands in a smooth sky.
+        gl_FragColor.rgb = pow(c, vec3(2.2)) + (skyHash(vUv * 4000.0) - .5) / 400.0;
         #include <colorspace_fragment>
-        gl_FragColor.rgb *= cover;
       }`
   }));
 
   let slow = 0;
-  return function render(now) {
-    if (!toggle.checked) {
-      renderer.render(scene, camera);
-      return;
-    }
-    // Scene fog is applied after output colour conversion. Here the output is linear.
-    const fog = scene.fog;
-    const blend = combine.material.uniforms;
-    blend.fogColor.value.copy(fog.color).convertSRGBToLinear();
-    blend.fogNear.value = fog.near;
-    blend.fogFar.value = fog.far;
+  // Haze starts at near and thickens towards far. Nothing shows beyond limit.
+  return function render(now, near, far, limit = 1e9) {
+    const blend = combine.material.uniforms, { chosen } = light;
+    for (const key of ['haze', 'saturation', 'contrast']) blend[key].value = chosen[key];
+    blend.occluded.value = Number(toggle.checked);
+    blend.hazeNear.value = near;
+    blend.hazeFar.value = far;
+    blend.limit.value = limit;
     const { width, height } = renderer.domElement;
     colour.setSize(width, height);
     shade.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
@@ -97,18 +130,18 @@ export function setupOcclusion(renderer, scene, camera, redraw) {
     uniforms.minResolution.value = .04 / camera.far;
     uniforms.kernelRadius.value = shade.height * .055;
     renderer.setRenderTarget(colour);
-    scene.fog = null;
     renderer.render(scene, camera);
-    scene.fog = fog;
-    renderer.setRenderTarget(shade);
-    renderer.setClearColor(0xffffff, 1);
-    sao.render(renderer);
-    renderer.setClearColor(0, 0);
+    if (toggle.checked) {
+      renderer.setRenderTarget(shade);
+      renderer.setClearColor(0xffffff, 1);
+      sao.render(renderer);
+      renderer.setClearColor(0, 0);
+    }
     renderer.setRenderTarget(null);
     combine.render(renderer);
 
     // Measure the next frame, excluding idle time between on-demand redraws.
-    if (automatic) requestAnimationFrame(next => {
+    if (automatic && toggle.checked) requestAnimationFrame(next => {
       slow = next - now > 34 ? slow + 1 : 0;
       if (slow >= 8) {
         toggle.checked = false;

@@ -29,8 +29,10 @@ if not sky.exists() or not sky.stat().st_size:
 scans = {"guide": image(Path("data/build/street-guide.png"), "png"), "sky": image(sky, "vnd.radiance")}
 for path in sorted(Path("data/materials").glob("*_1k.jpg")):
     scans[path.stem.removesuffix("_1k")] = image(path, "jpeg")
+# The wall and roof scans at their full 1024 pixels. materials.sh keeps them beside the smaller copies.
 for path in sorted(Path("data/materials").glob("*_512.jpg")):
-    scans[path.stem.removesuffix("_512")] = image(path, "jpeg")
+    name = path.stem.removesuffix("_512")
+    scans[name] = image(path.with_name(name + ".jpg"), "jpeg")
 
 # Browsers decode a whole image at once, which takes 1 GB for central London. Cut the minimap
 # into 512-pixel squares and add an overview at a quarter of a pixel per metre.

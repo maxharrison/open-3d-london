@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 
 export const buildingScans = {};
+// The share of windows with a lamp on, and how bright the lamps are.
+export const windows = { lit: { value: 0 }, lamp: { value: 1 } };
+// The sky that windows reflect and the background shows. sunshine is what a white wall facing the sun gives back.
+const vector = () => ({ value: new THREE.Vector3() });
+export const sky = { sunward: vector(), zenith: vector(), horizon: vector(), glow: vector(), sunshine: vector(), cloud: { value: 0 } };
 
 // Colours tuned before three r152 colour management, kept as linear values.
 export function linear(hex) {
@@ -32,13 +37,22 @@ function worldUv(shader) {
   `);
 }
 
+// Return a wall scan's brightness relative to its mean, and the two slopes of its surface.
+export const masonry = `
+  vec3 masonry(sampler2D paint, sampler2D relief, vec2 uv, float mean, float contrast) {
+    float value = dot(texture2D(paint, uv).rgb, vec3(.33333));
+    vec2 slope = texture2D(relief, uv).rg * 2.0 - 1.0;
+    return vec3(clamp(1.0 + (value - mean) * contrast, .4, 1.6), slope);
+  }
+`;
+
 export function createSurfaces(renderer, width, height, redraw) {
   // Use the same world coordinates across tile boundaries, at each scan's scale.
   const loader = new THREE.TextureLoader();
   function repeat(key) {
     const texture = loader.load(scans[key], redraw);
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    texture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
     return texture;
   }
   // The building shader reads relative brightness, so leave these scans unconverted.

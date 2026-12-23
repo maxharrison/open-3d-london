@@ -5,7 +5,6 @@
 <style>
   body { margin: 0; overflow: hidden; background: #12212b; color: #f4f3ea; font: 14px system-ui; }
   canvas { display: block; }
-  body > canvas { background: linear-gradient(#99b8cf, #deddd4 40%, #b9c6cb); }
   header, footer { position: absolute; left: 24px; right: 24px; display: flex; align-items: center;
     justify-content: space-between; flex-wrap: wrap; gap: 10px; pointer-events: none; }
   header { top: 22px; }
@@ -40,6 +39,11 @@
     <label><input type="checkbox" id="trees" autocomplete="off" checked>Trees</label>
     <label><input type="checkbox" id="buildings" autocomplete="off" checked>Buildings</label>
     <label><input type="checkbox" id="occlusion" autocomplete="off">Ambient occlusion</label>
+    <select id="light" aria-label="Light" autocomplete="off">
+      <option value="day">Clear day</option>
+      <option value="golden">Golden hour</option>
+      <option value="dusk">Dusk</option>
+    </select>
     <button id="drive" aria-pressed="false" disabled>Drive</button>
     <select id="junction" aria-label="Go to location">
       <option value="">Go to location</option>

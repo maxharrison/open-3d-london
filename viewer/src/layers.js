@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildingScans, daylight, release } from './materials.js';
+import { glassShader, skyShader } from './glass.js';
+import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
 import { roofDetails, roofMaterial, roofShader } from './roofs.js';
 
 // Add a vertex wherever a ring edge crosses a roof crease.
@@ -80,7 +81,10 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     frames.push(...frame);
     finishes.push(...surface);
   }
+  // Where each building starts in the two index lists, so that hideRows() can skip it.
+  const starts = [];
   for (const [id, block] of blocks) {
+    starts.push([indices.length, details.count()]);
     const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0, glazed] = block;
     const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
       glassColour, frameColour, width, height, breast, stoneTrim, scan, curtain, roofScan] = styles[style];
@@ -256,8 +260,28 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     if (name !== 'position') attribute.onUpload(release);
   }
   const buildings = new THREE.Mesh(geometry, facade);
+  starts.push([indices.length, details.count()]);
+  buildings.userData.rows = Uint32Array.from(blocks, ([id]) => id);
+  buildings.userData.starts = starts;
   buildings.add(details.mesh(rooftop));
   return buildings;
+}
+
+// Draw a cell without some of its buildings. Their walls still stop the car.
+export function hideRows(cell, hidden) {
+  const { rows, starts } = cell.userData;
+  [cell, cell.children[0]].forEach((mesh, k) => {
+    const material = [mesh.material].flat()[0];
+    mesh.geometry.clearGroups();
+    let from = 0;
+    rows.forEach((id, i) => {
+      if (!hidden.has(id)) return;
+      if (starts[i][k] > from) mesh.geometry.addGroup(from, starts[i][k] - from, 0);
+      from = starts[i+1][k];
+    });
+    if (from) mesh.geometry.addGroup(from, starts.at(-1)[k] - from, 0);
+    mesh.material = from ? [material] : material;
+  });
 }
 
 function facadeMaterial() {
@@ -265,7 +289,7 @@ function facadeMaterial() {
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, buildingScans);
+    Object.assign(shader.uniforms, buildingScans, windows, sky);
     const varyings = `
       varying vec3 facade, eye;
       varying vec4 bands, pane, detail, surface;
@@ -301,18 +325,17 @@ function facadeMaterial() {
       uniform sampler2D brickNormal, stoneNormal, concreteNormal;
       uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
 
+      uniform float lit, lamp;
+      ${skyShader}
+      ${glassShader}
+
       float paneHash(vec2 id) {
         vec3 q = fract(id.xyx * vec3(.1031, .1030, .0973));
         q += dot(q, q.yzx + 33.33);
         return fract((q.x + q.y) * q.z);
       }
 
-      // Return albedo relative to the scan mean and the two tangent-space slopes.
-      vec3 masonry(sampler2D paint, sampler2D relief, vec2 uv, float mean, float contrast) {
-        float value = dot(texture2D(paint, uv).rgb, vec3(.33333));
-        vec2 slope = texture2D(relief, uv).rg * 2.0 - 1.0;
-        return vec3(clamp(1.0 + (value - mean) * contrast, .4, 1.6), slope);
-      }
+      ${masonry}
 
       vec2 openingEdge(vec2 p, float head) {
         vec2 d = abs(p);
@@ -322,7 +345,8 @@ function facadeMaterial() {
       }
     ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
-      vec3 pixel = max(fwidth(facade), vec3(.0001));
+      // eye.x also runs along the wall, but stays small near the camera. facade.z is too large to be exact.
+      vec3 pixel = max(fwidth(vec3(facade.xy, eye.x)), vec3(.0001));
       float y = facade.y;
       if (facade.x < 0.0) {
         ${roofShader}
@@ -348,6 +372,8 @@ function facadeMaterial() {
           // Plaster borrows the concrete relief to stay within 16 texture units.
           else finish = masonry(render, concreteNormal, metres, .494, 1.4);
           finish = mix(vec3(1, 0, 0), finish, nearWall);
+          // Broad stains keep one wall from looking the same all over.
+          finish.x *= 1.0 + 1.3 * nearWall * (texture2D(render, vec2(facade.z + seed * 71.0, y) / 8.7).g - .494);
         }
         if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);
         diffuseColor.rgb *= finish.x;
@@ -412,25 +438,46 @@ function facadeMaterial() {
             float glazing = mix(1.0, clear.x * clear.y, close);
             vec2 id = floor(cell) * detail.zw + floor(grid) + vec2(surface.y, ground ? -12.0 : 0.0);
             float rand = paneHash(id), blind = paneHash(id + 23.0);
-            vec3 tint = glass * mix(vec3(1), vec3(.62,.72,.8) + rand * vec3(.72,.55,.44), fade);
             float shade = smoothstep(.0, .16, min(inset.x, (.5 - back.y) * span.y));
             float blindEdge = (fract(grid.y) - rand * .8) * span.y / detail.w;
             float blinds = smoothstep(.82, .86, blind) * smoothstep(-aa.y, aa.y, blindEdge);
             float slats = 1.0 + .21 * sin(blindEdge * 120.0) * (1.0 - smoothstep(.015, .03, pixel.y));
-            tint = mix(tint, vec3(.38,.35,.29) * slats, blinds * .74 * fade);
-            float lit = step(curtain ? .992 : .972, rand) * fade;
-            float paneMask = coverage * glazing;
-            totalEmissiveRadiance += vec3(.23,.135,.06) * lit * paneMask;
-            #ifdef USE_ENVMAP
-              tint *= curtain ? 1.85 : 1.4;
-            #else
-              tint += vec3(.07,.11,.15) * smoothstep(-.45, .35, -slope.y);
-            #endif
-            vec3 window = mix(frame.rgb, tint, glazing) * mix(1.0, .48 + .52 * shade, close);
+            // Far away, spread the light of the lamps over every pane.
+            float glow = mix(lit * (curtain ? .25 : .5), step(1.0 - lit * (curtain ? .6 : 1.0), rand) * (.35 + .65 * paneHash(id + 7.0)), fade);
+            float paneMask = coverage * glazing * mix(1.0, reveal.x * reveal.y, close);
+
+            if (paneMask > .004) {
+              // Each pane sits at a slightly different angle, so reflections break from one to the next.
+              vec3 sight = normalize(eye);
+              vec3 ray = vec3(-sight.xy, max(sight.z, .02));
+              ray.xy += (vec2(rand, paneHash(id + 41.0)) - .5) * (curtain ? .035 : .06) * fade;
+              ray = normalize(ray);
+              vec3 outward = inverseTransformDirection(vNormal, viewMatrix);
+              // A block that stands on another starts its own heights at 0, so work from sea level there.
+              float street = surface.w > .5 ? y : cameraPosition.y - eye.y - 13.0;
+              vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
+                outward, vec2(facade.z, street), surface.y, footprint);
+              float shine = curtain ? .28 : .13;
+              shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
+              // Offices share a room behind three bays. Other windows have one each.
+              float bays = curtain ? 3.0 : 1.0, metres = pixel.z / pixel.x;
+              vec2 house = vec2(floor(facade.x / bays), floor(cell.y));
+              float use = paneHash(house + surface.y);
+              vec3 inside = vec3(.05);
+              if (fade > 0.0) inside = mix(inside, room(vec2(mod(facade.x, bays) * metres, fract(cell.y) * pitch), slope,
+                vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.5, use)), fade);
+              // Up close, a lit window shows the shapes in its room.
+              glow *= mix(1.0, clamp(dot(inside, vec3(4.0)), .3, 1.5), close);
+              vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
+              inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
+              mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);
+              totalEmissiveRadiance += paneMask * (mix(inside, mirrored, shine) + vec3(.23,.135,.06) * lamp * glow);
+            }
+            vec3 window = mix(frame.rgb, vec3(.38,.35,.29) * slats * .7 * blinds * fade, glazing) * mix(1.0, .48 + .52 * shade, close);
             vec3 jamb = diffuseColor.rgb * (back.y < -.5 ? 1.18 : .32);
             diffuseColor.rgb = mix(diffuseColor.rgb, mix(jamb, window, mix(1.0, reveal.x * reveal.y, close)), coverage);
             roughnessFactor = mix(roughnessFactor, .09 + .065 * rand * fade, paneMask);
-            metalnessFactor = .38 * paneMask;
+            metalnessFactor = 0.0;
             finish.yz *= 1.0 - coverage;
           }
         }
