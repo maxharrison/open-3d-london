@@ -301,6 +301,9 @@ def write_objects(out, origin, terrain, layers, passages):
         # in one piece.
         holes = [] if clearance else list(openings(polygon, layer(parent) > 0 or layer(tags) > 0))
         if holes:
+            # A roof that starts near the ground, such as a tall dome, would close the passage.
+            rise = min(rise, max(0, height - 2.8))
+            wall = height if glazed else height - rise
             # The viewer spaces storeys evenly up to the band at the top of the wall.
             storeys = abs(count)
             band = min(style[12], .3 * wall) if style[11] else 0
@@ -359,7 +362,8 @@ def write_objects(out, origin, terrain, layers, passages):
         else:
             polygon = polygon.simplify(.15)
         for remainder in s.get_parts(polygon):
-            if remainder.area >= 2:
+            # Outlines that nearly meet leave slivers between the parts.
+            if remainder.area >= 2 and not (rows and remainder.buffer(-.25).is_empty):
                 block((remainder, tags, floors, height, clearance), base, look, seed, shaped=not rows)
     for row in detached:
         block(row, float(np.median(ground_at(row[0]))), *appearance(row[1]), fallback=row[3] or missing(row[0], outline=False)[0])
