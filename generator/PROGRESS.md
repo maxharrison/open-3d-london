@@ -2,10 +2,6 @@
 
 The next task is first. Counts are for the central London rectangle, from the December 2026 audit.
 
-## 1. Measure
-
-- [ ] Take the same screenshots of each test area on every run, to compare before and after. Waits for Engine to open the page at a camera position given in the URL.
-
 ## 2. Fix what is already drawn
 
 - [ ] Use the 10,766 kerb points, mostly dropped kerbs. Only kerb lines are read now.
@@ -48,6 +44,14 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Repeatable screenshots
+
+Added `shots.py`, which builds the six small test areas and photographs each from two fixed views. Run it before and after a change. The second run prints how much of each picture changed and writes a page with the pairs side by side.
+
+- Ran it twice on the same code, while a central build was running. All 12 pictures were unchanged, and a run takes about two minutes.
+- On a busy machine a picture can be taken before the map loads. The script detects that and tries again.
+- Chrome is not part of the Nix tools, so it has to be installed separately.
 
 ### 2026-12-23: Hairline pockets
 

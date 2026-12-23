@@ -16,4 +16,5 @@ Open and finished work is in [PROGRESS.md](PROGRESS.md).
 
 1. Run `./scripts/build.sh`. Try a change on a [small test area](README.md#changing-the-area) first. Use `AREA=central` when the change affects something the City lacks, such as parks or long viaducts.
 2. Run `uv run --locked generator/src/check.py` before and after. It exits with 1 whenever it finds a problem, and some already exist, so compare the counts.
-3. Open `out/map.html` and look at the places that changed, plus at least one that should not have.
+3. Run `uv run --locked generator/src/shots.py before` before the change and with `after` once it is made, and look at the pictures that changed.
+4. Open `out/map.html` and look at the places that changed, plus at least one that should not have.
