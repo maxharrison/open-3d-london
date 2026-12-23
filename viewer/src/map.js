@@ -3,10 +3,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { setupControls } from './controls.js';
 import { setupDriving } from './drive.js';
-import { buildingLayer, treeLayer } from './layers.js';
+import { buildingLayer, hideRows, treeLayer } from './layers.js';
 import { setupLight } from './light.js';
 import { createSurfaces, release } from './materials.js';
 import { setupMinimap } from './minimap.js';
+import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
 
 export function showMap(width, height, bounds, kinds, decks, origin, area) {
@@ -290,6 +291,7 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     queue.sort((a, b) => a.box.distanceToPoint(target) - b.box.distanceToPoint(target));
     pump();
     if (![...tiles, ...blocks].some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
+    updateModels?.(camera.position);
     const distance = controls.getDistance();
     const { sun } = light;
     sun.castShadow = distance < 3200;
@@ -342,7 +344,12 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     if (input.checked) input.onchange();
   }
   toggleLayer('trees', treeLayer);
-  toggleLayer('buildings', buildingLayer);
+  let updateModels;
+  toggleLayer('buildings', rows => {
+    const layer = buildingLayer(rows), cells = [...layer.children];
+    updateModels = setupModels(layer, hidden => cells.forEach(cell => hideRows(cell, hidden)), redraw);
+    return layer;
+  });
   const driveButton = document.querySelector('#drive');
   const driving = setupDriving({
     renderer, scene, camera, controls, redraw, bridgeTops,
