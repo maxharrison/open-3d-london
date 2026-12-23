@@ -159,7 +159,7 @@ def object_states():
             drawn = tags["osm_id"] in trees
             state, reason = ("drawn", "") if drawn else ("missing", "inside a building, road or water")
             yield osm_id(tags, geom), state, reason
-    for tags, geom in chain(features("kerbs"), features("river")):
+    for tags, geom in chain(features("kerbs"), features("kerb_points"), features("river")):
         yield osm_id(tags, geom), "drawn", ""
 
 
