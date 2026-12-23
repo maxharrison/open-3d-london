@@ -129,5 +129,13 @@ export function setupControls({ renderer, scene, camera, controls, width, height
   junction.onchange = () => view(junction.value);
   addEventListener('resize', resize);
   resize();
-  view(location.hash.slice(1) in places ? location.hash.slice(1) : 'city');
+  const hash = location.hash.slice(1);
+  view(hash in places ? hash : 'city');
+  // Easting, northing and height of the target, then the camera's offset from it.
+  const [east, north, y, ...offset] = hash.split(',').map(Number);
+  if (offset.length === 3 && ![east, north, y, ...offset].some(Number.isNaN)) {
+    controls.target.set(east - origin[0], y, origin[1] - north);
+    camera.position.set(...offset).add(controls.target);
+    controls.update();
+  }
 }
