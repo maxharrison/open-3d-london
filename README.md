@@ -17,7 +17,7 @@ Install [Nix](https://nixos.org/download/), [turn on flakes](https://wiki.nixos.
 ./scripts/build.sh
 ```
 
-Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/` and `out/map.png` beside it. No server is needed.
+Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/` and `out/minimap/` beside it. No server is needed.
 
 | When you want to… | Run |
 | --- | --- |
@@ -53,7 +53,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 | File | Contents |
 | --- | --- |
 | `out/map.html` and `out/tiles/` | Offline Three.js viewer, terrain tiles and optional layers |
-| `out/map.png` | Static overhead map at two pixels per metre, also used by the viewer's minimap |
+| `out/map.png` | Static overhead map at two pixels per metre. The viewer build cuts it into `out/minimap/`. |
 | `out/terrain.tif` | Original clipped 1 m LiDAR grid for measurements, with NoData set to `-9999` |
 | `out/roads.gpkg` | 2D road centrelines with OSM IDs, names and road classes |
 | `out/streets.gpkg` | Street surface polygons with OSM IDs, names and types. Polygons can overlap at junctions. |
