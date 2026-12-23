@@ -28,13 +28,15 @@ LAYERS = {
 CRS = "urn:ogc:def:crs:EPSG::27700"
 CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK, "map:window:pattern": PATTERNS,
            "map:base:type": BASES, "map:top:type": TOPS, "map:sides": ("auto", "all"),
-           "map:back:material": MATERIALS, "map:door": ("no", *DOORS), "map:door:porch": PORCHES}
+           "map:back:material": MATERIALS, "map:door": ("no", *DOORS), "map:door:porch": PORCHES,
+           "map:base:material": MATERIALS, "map:base:opening": ("square", "arch")}
 RANGES = {"map:bay:width": (.5, 20), "map:storey:height": (1, 20), "map:window:ratio": (0, 1),
           "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1),
           "map:back:window:ratio": (0, 1), "map:door:bay": (1, 200), "map:door:steps": (0, 6),
-          "map:door:width": (.7, 5), "map:door:height": (1.8, 6)}
+          "map:door:width": (.7, 5), "map:door:height": (1.8, 6), "map:shop:stall": (0, 1.2)}
 WHOLE = ("map:door:bay", "map:door:steps")
-COLOURS = ("map:back:colour", "map:door:colour")
+COLOURS = ("map:back:colour", "map:door:colour", "map:base:colour", "map:shop:sign:colour", "map:shop:frame:colour",
+           "map:shop:awning")
 
 
 def check_style(tags):
@@ -46,7 +48,7 @@ def check_style(tags):
         if value is None:
             continue
         if key in COLOURS:
-            if colour(value) is None:
+            if colour(value) is None and (key, value) != ("map:shop:awning", "no"):
                 raise ValueError(f"{key} must be a colour, such as #aab0b3")
         elif key == "map:front":
             if set(value.split(";")) - set(COMPASS):

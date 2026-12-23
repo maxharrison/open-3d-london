@@ -280,7 +280,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             tall = round(tall, 2)
             facade = use.facade(values, result[i][2], count, tall)
             facade[0] = styles.setdefault((*use.back(values, result[i][2]), 0, -1), len(styles))
-            result[i][4] = facade, tall
+            result[i][4] = facade, tall, use.paint(values, result[i][2])
         return result, zlib.crc32(key.encode()) % 256, look and look.door(tags)
 
     def flat_rings(polygon):
@@ -366,10 +366,11 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             count = -max(1, int(floors) or round(wall / pitch))
 
         def add(rings, bottom, top, count):
-            facade, tall = front or (None, 0)
+            facade, tall, paint = front or (None, 0, 0)
             blocks.append([[r.ravel().tolist() for r in rings], round(bottom, 2), round(top, 2),
                            round(base, 2), count, styles.setdefault((*style, -1), len(styles)), seed,
-                           facades.setdefault(json.dumps(facade), len(facades)) if facade else -1, "", tall, 0])
+                           facades.setdefault(json.dumps(facade), len(facades)) if facade else -1, "", tall,
+                           paint if bottom <= base else 0])
 
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
         # in one piece.

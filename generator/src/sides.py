@@ -13,8 +13,9 @@ STREET = 25
 SHORT = 1
 SLIVER = .3
 RETURN = 2.5
-# Width and height of a single, a double and an arched door.
-SIZES = ((1.0, 2.1), (1.7, 2.3), (1.1, 2.5))
+# Width and height of a single, a double and an arched door, and of a garage door.
+SIZES = ((1.0, 2.1), (1.7, 2.3), (1.1, 2.5), (2.3, 2.1))
+GARAGE = 3
 COMPASS = {name: np.radians(45 * i) for i, name in enumerate("N NE E SE S SW W NW".split())}
 
 
@@ -220,7 +221,7 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
 
     doors, taken = defaultdict(list), set()
 
-    def add(front, bay, spec, main=True):
+    def add(front, bay, spec, main=True, garage=False):
         k, first, ring, run, length, bays = front
         if (k, first + run[0], bay) in taken:
             return False
@@ -229,6 +230,9 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
             if at <= ring[i].length or i == run[-1]:
                 break
             at -= ring[i].length
+        if garage:
+            spec = spec | {"type": GARAGE, "steps": 0, "porch": 0, "height": SIZES[GARAGE][1],
+                           "width": round(min(SIZES[GARAGE][0], .9 * length / bays), 2)}
         return put(k, first + i, ring[i], at, spec, main) and not taken.add((k, first + run[0], bay))
 
     def put(k, index, wall, along, spec, main):
@@ -254,6 +258,11 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
             if bays:
                 at = sum(ring[j].length for j in run[:run.index(wall)]) + s.line_locate_point(edges[edge], points[i])
                 mapped[owners[k]].append((entrances[i][1] != "main", places[edge][0], min(bays - 1, int(at / length * bays))))
+    def add_garages(front, spec):
+        for bay in range(min(front[5], len(spec["garages"]))):
+            if spec["garages"][bay]:
+                add(front, bay, spec, garage=True)
+
     for owner, spec in enumerate(wanted):
         if not spec:
             continue
@@ -273,6 +282,8 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
                     for n in range(houses):
                         add(front, int((n + .3) * front[5] / houses), spec)
             continue
+        if spec["shed"]:
+            add_garages(longest, spec)
         k, first, ring, run, _, bays = longest
         if spec["corner"] and not spec["bay"]:
             count = len(ring)
@@ -289,6 +300,7 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
             if wall.along @ (wall.out[::-1] * [1, -1]) < 0:
                 bay = bays - 1 - bay
         add(longest, bay, spec)
+        add_garages(longest, spec)
     return {str(k): doors[k] for k in sorted(doors)}
 
 

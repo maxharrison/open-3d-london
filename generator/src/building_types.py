@@ -281,7 +281,8 @@ class Look:
                 "width": float(values.get("map:door:width", SIZES[kind][0])),
                 "height": float(values.get("map:door:height", SIZES[kind][1])),
                 "bay": int(values.get("map:door:bay", 0)), "corner": bool(self.look.get("corner_door")),
-                "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
+                "garages": [self.draw(f"garage {bay}") % 100 < 100 * self.look.get("garage", 0) for bay in range(20)],
+                "shed": self.kind == "outbuilding", "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
 
     def panes(self, values):
         mapped = values.get("window:panes", "")
@@ -310,14 +311,39 @@ class Look:
                 width = number(values["window:width"])
             head = 2 if shape == "circle" else 1 if arched else HEADS[head]
             result.append([share, round(width, 2), round(part, 3), round((1 - part) / 2, 3), head])
-        kind, paint, scan = style[9], -1, 0
-        if kind > 1:
-            colours = look.get("shop", {}).get("frames") if kind == 3 else (look.get("base") or {}).get("colours")
+        kind, paint, scan, stall = style[9], -1, 0, 0
+        if kind == 3:
+            stall = float(values.get("map:shop:stall", look.get("shop", {}).get("stall", 0)))
+        elif kind > 1:
+            colours = (look.get("base") or {}).get("colours")
             if colours:
                 paint, scan = self.one_of("base", colours), 2 if kind == 2 else 0
-            elif kind in (3, 4):
-                paint = 0x2b3a35 if kind == 3 else 0x4a4e51
-        return [0, result, [kind, paint, scan, 0, 0], [], [], 0, 0, []]
+            elif kind == 4:
+                paint = 0x4a4e51
+            mapped = material(values, "map:base")
+            if mapped:
+                scan = SCANS.get(WALLS.get(mapped, mapped), 0)
+                paint = shade(MATERIALS.get(mapped, 0xbcb5a9), scan)
+            if (painted := colour(values.get("map:base:colour", ""))) is not None:
+                paint = shade(painted, scan)
+        opening = values.get("map:base:opening", "arch" if result[0][4] == 1 else "square")
+        result[0][4] = int(opening == "arch") if "map:base:opening" in values else result[0][4]
+        return [0, result, [kind, paint, scan, int(opening == "arch"), stall], [], [], 0, 0, []]
+
+    def paint(self, values, style):
+        """The frame, sign and awning of a shop, or 0 where there is none."""
+        if style[9] != 3:
+            return 0
+        shop = self.look.get("shop", {"frames": ["#2b3a35"], "signs": ["#2b3a35"], "awning": 0})
+        frame, sign = (colour(values.get(f"map:shop:{part}:colour", "")) for part in ("frame", "sign"))
+        awning = values.get("map:shop:awning")
+        if awning is None:
+            shown = self.draw("awning") % 100 < 100 * shop["awning"]
+            awning = self.one_of("awning colour", shop["signs"]) if shown else -1
+        else:
+            awning = -1 if awning == "no" else colour(awning)
+        return [self.one_of("base", shop["frames"]) if frame is None else frame,
+                self.one_of("sign", shop["signs"]) if sign is None else sign, awning, -1]
 
 
 def dress(look, plain, tags, parent=None):
