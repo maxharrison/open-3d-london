@@ -1,6 +1,12 @@
 # Construction sites
 
-**Draft for the user to choose from, and for Generator and Engine to check. Nothing here is built.**
+**Nothing here is built.**
+
+| Part | State |
+| --- | --- |
+| The design, the mix of stages and the heights | Approved by the user on 2026-12-23 |
+| Drawing and tile format | Engine has answered, and its answers are in |
+| Sorting and placing rules, heights and pits | Waiting for Generator's answers |
 
 Construction sites are empty ground today. This design fills each one with buildings at different stages, cranes, diggers and hoardings. OSM rarely says what is being built, so most of it is invented from a fixed seed. It must look right and be the same on every build. It does not claim to show the real building.
 
@@ -31,7 +37,9 @@ Take the site's outline. Cut out every mapped building with 3 m round it, and ev
 4. **Infill.** The free area is under 900 m².
 5. **One or several buildings.** Everything else, by the number of plots it splits into.
 
-A mapped `building=construction` outline inside a site is used as a building's footprint, in place of an invented one. It keeps its tagged height or floor count. One outside any site gets a stage as well, with hoardings 2 m out where there is room.
+A mapped `building=construction` outline inside a site is used as a building's footprint, in place of an invented one. It keeps its tagged height or floor count. One outside any site gets a stage as well, with hoardings 2 m out where there is room. Generator writes both to `sites.js` and leaves them out of `buildings.js`.
+
+Trees inside a site are left out.
 
 A 3D model or override that covers a site turns the invention off there. An override can also set the values below.
 
@@ -76,14 +84,14 @@ All sizes are in metres. Everything is plain, with no logos, names or lettering.
 | Hoarding | 2.4 high, in 2.4 wide panels of two near shades | All round the site 0.4 inside its edge, except along mapped buildings |
 | Gate | 8 wide, with 3 high posts and mesh gates, shut | One per site |
 | Ground | Bare earth, as now | The whole site |
-| Pit | 4 deep, sheet walls 1 above the ground | Stage 1, 3 inside the footprint |
+| Pit | 4 deep, sheet walls from its floor to 1 above the ground | Stage 1, 3 inside the footprint |
 | Core | 32% by 26% of the width of the footprint, 5 to 10 wide | Middle of the building |
 | Floor slab | 0.28 thick | Each floor |
 | Column | 0.45 square, about 7.5 apart | Under each slab |
 | Edge screen | 1.1 high, orange | Stage 3, top 3 floors |
 | Walls | The look of `office` or `flats` in [building_types.json](building_types.json), or `glass` for a tower | Stages 4 and 5 |
 | Scaffolding | 1.3 deep, posts 2.4 apart, boards every 2, 1.2 above the roof | Stage 4, the two longest sides. Stage 5, 30% of one side. |
-| Netting | White, green or blue, half see-through | Stage 4, over the part with no walls yet |
+| Netting | White, green or blue. A fine mesh of holes, not a see-through surface. | Stage 4, over the part with no walls yet |
 | Tower crane | Mast 1.8 square on a 6 square base. Its jib is 10 above the final roof, 28 to 48 long, with a 14 counter-jib. | Beside a building at stages 2 to 4, at least 38 apart, up to 4 per site. Each is 4 higher than the last, so jibs clear each other. |
 | Site cabins | 7.2 by 2.5 by 2.6, stacked 2 high in rows of 2 to 4. White, blue or green. | In the yard near the gate |
 | Digger | Body 3.6 by 2.6, 3.1 high, arm reaching 6.6 | Stage 1 and works |
@@ -100,25 +108,26 @@ All sizes are in metres. Everything is plain, with no logos, names or lettering.
 
 ```js
 document.currentScript.loadLayer([
-  [ground, hoardings, gate, buildings, cranes, props]
+  [hoardings, gate, buildings, cranes, props]
 ])
 ```
 
 | Value | Meaning |
 | --- | --- |
-| `ground` | Height above sea level of the site, from the middle of the terrain under it |
-| `hoardings` | Open lines as `[x, z, x, z, ...]`. Each point takes its height from the terrain. |
-| `gate` | `[x, z, angle]`, or `0` |
-| `buildings` | `[ring, core, stage, floors, built, clad, style, seed]`. `ring` and `core` are outlines. `built` and `clad` are the floors that have a slab and walls. `style` is an index into `styles` in `buildings.js`. |
-| `cranes` | `[x, z, height, jib, angle, colour]` |
-| `props` | `[kind, x, z, angle, seed, drop]`. `kind` is 0 for cabins, 1 digger, 2 lorry, 3 materials and 4 spoil heap. `drop` is how far below the ground it stands, for a pit. |
+| `hoardings` | Open lines as `[x, y, z, x, y, z, ...]` |
+| `gate` | `[x, y, z, angle]`, or `0` |
+| `buildings` | `[ring, core, base, stage, floors, built, clad, style, seed]`. `ring` and `core` are outlines. At stage 1, `ring` is the edge of the pit and `core` is empty. `base` is the ground level round the building. `built` and `clad` are the floors that have a slab and walls. `style` is an index into `styles` in `buildings.js`. |
+| `cranes` | `[x, y, z, height, jib, angle, colour]`. `height` is from the crane's foot to its jib. |
+| `props` | `[kind, x, y, z, angle, seed]`. `kind` is 0 for cabins, 1 digger, 2 lorry, 3 materials and 4 spoil heap. |
+
+Every `y` and `base` is a height above sea level. Generator reads each one from the terrain, because a site can slope and the viewer does not load distant terrain. In a pit, `y` is the pit's floor.
 
 A finished stage 5 building could be a normal row in `buildings.js`. Keep it here instead, so that one layer switch and one rule cover all of a site.
 
 ## Drawing and collisions
 
 - Hoardings, gates, buildings, cabins, lorries, diggers and crane masts are solid. Nobody can walk or drive onto a site. A plane also hits crane masts, but not jibs.
-- A pit needs a hole in the ground. If that is hard, leave the pit out and draw dark earth inside a low sheet wall. Nobody sees over the hoarding from the street, so it matters only from the air.
+- Generator lowers the terrain by 4 m inside a pit. Engine cuts no hole, and draws only the sheet walls round it.
 - Far away, draw only the slabs as one block, the walls and the crane as a few thin boxes. Close up, add columns, scaffolding, screens and props.
 - Repeated parts suit instancing. The drawings on the review page use 200 to 1,000 simple shapes per building, and 2,800 for a large site with 7 buildings.
 - The **Buildings** switch also controls sites.
@@ -133,19 +142,7 @@ A finished stage 5 building could be a normal row in `buildings.js`. Keep it her
 | `map:site:stage` | 1 to 5, or a list such as `5;4;4;2` in order along the site |
 | `map:site:floors` | Floors, or a list in the same order |
 
-## Questions
+## Questions for Generator
 
-For Generator:
-
-1. Is the ground under a site easy to leave out for a pit?
+1. Can you lower the terrain by 4 m inside a pit, with the slope at its edge hidden by the sheet walls?
 2. Do the LiDAR heights within 100 m come cheaply at this point in the build?
-
-For Engine:
-
-1. Does the tile format hold enough to draw each part, or do you want the columns and scaffolding placed for you?
-2. Is a new layer file right, or do hoardings fit an existing one?
-
-For the user, on the review page:
-
-1. Are the five stages right, and is the mix right?
-2. Should the invented buildings stay near the height of their neighbours, as above?

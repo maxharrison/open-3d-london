@@ -1,6 +1,13 @@
 # Building styles
 
-**Draft for the user to choose from, and for Generator and Engine to check. Nothing here is built.**
+**Nothing here is built.**
+
+| Part | State |
+| --- | --- |
+| The 24 styles and the seven glass types | Approved by the user on 2026-12-23 |
+| The seven stucco areas | Waiting for the user's approval |
+| Drawing and tile format | Engine has answered, and its answers are in |
+| Picking rules, tags and tile format | Waiting for Generator's answers |
 
 Every ordinary building gets a type, such as a pub or a Victorian terrace. The type decides its windows, doors, shopfront, roof and colours. [building_types.json](building_types.json) holds the look of each type. This page says how the type is picked, what each setting means, how to correct one building, and the tile format.
 
@@ -131,7 +138,7 @@ A type has one or more `looks`, each with a `weight`. Pick the look, and every c
 | `strips` | Windows run in unbroken bands |
 | `garage` | Share of ground-floor bays with a garage door |
 | `reveal` | Depth of the window in the wall, in metres |
-| `set_back_top` | Adds the look of a glazed top floor, set back 1.2 m, inside the measured height |
+| `set_back_top` | The top floor is glazed and set back 1.2 m, inside the measured height. Generator writes it as a second row. |
 | `wall_piers`, `buttresses` | Flat strips up the wall at each bay |
 
 A type never changes the outline, the measured height or a mapped tower. Set-back floors, gables and chimneys are the only parts that go above the wall.
@@ -326,14 +333,14 @@ Few towers have a date in OSM, so rules 3 and 4 decide most of them.
 [styles, rows, plant, facades, doors, glass]
 ```
 
-`plant` does not change. `styles` gains one value at the end, an index into `glass`, or `-1` for none. `glass` holds the used rows of the glass table as numbers, in its column order, with the frame and band colours after their widths and `-1` for no band colour.
+`plant` does not change. `styles` gains one value at the end, an index into `glass`, or `-1` for none. Engine puts `glass` and `facades` in a lookup table for the wall shader. `glass` holds the used rows of the glass table as numbers, in its column order, with the frame and band colours after their widths and `-1` for no band colour.
 
 ### Rows
 
-Four values go in after `seed`, before the optional roof values:
+Four values go in after `seed`, before the optional roof values. `inset` goes at the end:
 
 ```js
-[rings, bottom, top, base, count, style, seed, facade, sides, tall, paint, shape, rise, angle, glazed]
+[rings, bottom, top, base, count, style, seed, facade, sides, tall, paint, shape, rise, angle, glazed, inset]
 ```
 
 | Value | Meaning |
@@ -342,8 +349,11 @@ Four values go in after `seed`, before the optional roof values:
 | `sides` | One letter per wall, `f`, `b` or `p`, with all rings joined in order. Wall `i` runs from point `i` to the next point of its ring. An empty string means every wall is a front. |
 | `tall` | Height in metres of the whole front above `base`. Floors are shares of it, so a part that starts higher up still lines up. |
 | `paint` | `[frame, sign, awning, panel]` as colour numbers, with `-1` for none, or `0` when it has none of them |
+| `inset` | Rings of the flat top of a mansard, in the same form as `rings`. Left out for every other shape. |
 
-`mansard` becomes a value of `shape`, with `rise` as the height of the slope.
+`mansard` becomes a value of `shape`, with `rise` as the height of the slope. Generator works out `inset`, so Engine only joins the two outlines.
+
+A set-back top floor is a second row. Its `rings` are the inset outline and its `bottom` is the top of the floor below. The main row stops there, so the total height does not change.
 
 ### Facades
 
@@ -362,7 +372,7 @@ A facade holds shares and floor numbers instead of heights in metres. This is a 
 | `surrounds` | One `[kind, colour]` per floor, or an empty list. `kind` is 0 for none, 1 flat, 2 hood, 3 pediment, 4 segment and 5 mixed. |
 | `pilasters` | `[firstFloor, lastFloor, width, depth, every, colour, round]`, or `0` for none |
 | `dormers` | `[kind, every, width, height]`, or `0` for none. `kind` is 1 for gable, 2 arc and 3 flat. |
-| `extras` | A list of `[kind, firstFloor, lastFloor, every, depth, colour]`. `kind` is 1 for a canted bay window, 2 square bay window, 3 iron balcony, 4 slab balcony, 5 deck, 6 gable, 7 chimneys, 8 canopy, 9 canopy with a board, 10 stone bands, 11 panels, 12 window strips, 13 garage doors, 14 loading doors, 15 piers and 16 set-back top floor. |
+| `extras` | A list of `[kind, firstFloor, lastFloor, every, depth, colour]`. `kind` is 1 for a canted bay window, 2 square bay window, 3 iron balcony, 4 slab balcony, 5 deck, 6 gable, 7 chimneys, 8 canopy, 9 canopy with a board, 10 stone bands, 11 panels, 12 window strips, 13 garage doors, 14 loading doors and 15 piers. |
 
 ### Doors
 
@@ -382,8 +392,11 @@ I have not measured it. `sides` is the largest addition, at about one character 
 
 - Nothing here moves a wall, so the car hits the same walls as today, with two exceptions. Bay windows on the ground floor and porches are solid.
 - Steps, awnings, balconies and canopies are not solid. Steps stay within 1 m of the wall.
-- Ledges, doors, surrounds, pilasters, dormers and the extras go in a separate mesh for each cell, drawn only near the camera. From afar the wall still shows windows, colour, bands and panels.
-- Each front floor with its own height is one more piece of wall.
+- Chimneys, gables and mansards are always drawn, in a plain form. They shape the skyline.
+- Chimney pots, dormers, ledges, doors, surrounds, pilasters and the other extras are drawn only near the camera. Bay windows appear at about 120 m.
+- Walls are not cut into floors. The wall shader reads the facade and draws windows, colour, bands and panels at any distance.
+- Fins are real shapes near the camera and painted lines far away.
+- Close detail costs about 0.5 ms a frame or less, for 360 triangles per house within 120 m. Engine measured this with plain boxes. The extra cost of the wall shader is not measured yet.
 - Brackets are off unless a tag turns them on.
 - A 3D model that replaces a building hides all of these too.
 
@@ -399,15 +412,8 @@ I have not measured it. `sides` is the largest addition, at about one character 
 
 `overrides.py` stops on an unknown key, a value outside its range, a `map:floors` list that does not parse or is longer than `building:levels`, and a `map:shop:` key without a shopfront. Generator checks `map:door:bay` when it writes the building, because only then are the bays known. It also stops if `building_types.json` has an unknown setting or a type is missing.
 
-## Questions
-
-For Generator:
+## Questions for Generator
 
 1. Can LiDAR tell a mansard from a flat roof with a set-back floor? Both rise within 1 to 3 m of the wall. On Cornhill, a mansard rises over 2 to 3 m and a set-back jumps in 1 m.
 2. Is the Historic England list something you would add to the download? It is open data, and I matched 463 City buildings to it by position. OSM marks only 661 listed buildings in the central area, so rule 19 misses most of them.
 3. Do the picking rules fit what you already know about each building, or do any need data you do not have?
-
-For Engine:
-
-1. Is one more level of detail near the camera affordable with bay windows, balconies and gables in it? They appear on tens of thousands of buildings.
-2. Are fins better as real shapes near the camera, like pilasters, and painted lines far away?

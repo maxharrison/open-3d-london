@@ -2,11 +2,10 @@
 
 The next task is first.
 
-- [ ] Get the user's approval of the 11 landmark models in `shard/`, `st-mary-axe/`, `tower-of-london/`, `elizabeth-tower/` and `royal-exchange/`. The page is `data/archive/landmarks/landmarks.html`, which Git ignores.
+- [ ] Get the user's approval of Elizabeth Tower and the Royal Exchange. The user has approved the Shard, the Tower of London and 30 St Mary Axe, and sets the flags. The page is `data/archive/landmarks/landmarks.html`, which Git ignores.
 - [ ] Put back the path correction under the Bloody Tower, `way/369143876` with `tunnel=building_passage`, once Generator can skip edits outside the City. Until then an invisible wall blocks the arch.
-- [ ] Get the user's choices on [the building styles](FACADES.md), and answers from Generator and Engine. The page is `data/archive/styles/styles.html`.
+- [ ] Put Generator's answers into [the building styles](FACADES.md) and [construction sites](SITES.md). The user has approved both, and Engine's answers are in.
 - [ ] Get the user's approval of the seven stucco areas on the branch `modeller-districts`. The page is `data/archive/districts/districts.html`. Merge it together with the code that reads it.
-- [ ] Get the user's choices on [construction sites](SITES.md), and answers from Generator and Engine. The page is `data/archive/sites/sites.html`.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
 The user paused everything below. Do not start any of it without asking.
