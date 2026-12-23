@@ -3,7 +3,7 @@
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 import rasterio
@@ -11,11 +11,12 @@ from rasterio.enums import Resampling
 from rasterio.features import rasterize
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d, median_filter
 from shapely import (STRtree, area, contains_xy, convex_hull, distance, get_parts, get_rings, intersection,
-                     linestrings, multipoints, points, prepare, segmentize, to_geojson, union_all)
+                     line_merge, linestrings, multipoints, points, prepare, segmentize, to_geojson, union_all)
 from shapely import transform as shapely_transform
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
 
+from kerbs import Kerbs
 from tiles import build_tiles
 from profiles import kerb_samples, road_profiles
 from scenery import cover, features
@@ -453,45 +454,71 @@ def surfaces(net, geom, tags):
                     yield kind, polygon
 
 
-def fronted_surfaces(net, buildings):
+def fronted_surfaces(net, walls):
     """Yield (geometry, tags, surfaces) for sidewalks and pedestrian streets without a mapped width. They reach
     out to the buildings beside them. A sidewalk also reaches its road, and a pedestrian street its sidewalks and
     any parallel way along the same street."""
-    walls = [geom for tags, geom in buildings if tags.get("building") not in (None, "no", "roof")
-             and tags.get("location") != "underground" and not tags.get("layer", "0").startswith("-")]
     ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
     # Nothing extends past the edge of a park or other mapped cover.
     pedestrian = [line for line, tags, *_ in net.fronted if tags["highway"] == "pedestrian"]
     sources = {True: (walls + ground, net.borders),
                False: (walls + pedestrian + net.sidewalks, net.borders + ground)}
     trees = {key: STRtree(reached + limits) for key, (reached, limits) in sources.items()}
-    for line, tags, width, kind, polygon in net.fronted:
-        sidewalk = tags.get("footway") == "sidewalk"
+    # Work along whole streets, so their edges stay continuous where one way ends and the next begins.
+    streets, corners = defaultdict(list), defaultdict(list)
+    for row in net.fronted:
+        streets[row[1]["highway"], row[1].get("footway"), row[2], row[3]].append(row)
+    for (_, footway, width, kind), rows in streets.items():
+        sidewalk = footway == "sidewalk"
         tree, reached = trees[sidewalk], len(sources[sidewalk][0])
-        xy = np.asarray(segmentize(line, 2).coords)
-        tangent = np.gradient(xy, axis=0)
-        normal = tangent[:, ::-1] * [-1, 1] / np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-9)
-        edges = []
-        for side in (1, -1):
-            # Start clear of the line itself, which can touch the ways it joins.
-            start = xy + side * .3 * normal
-            rays = linestrings(np.stack([start, xy + side * (8 if sidewalk else 12) * normal], axis=1))
-            i, k = tree.query(rays, predicate="intersects")
-            hit = distance(points(start[i]), intersection(rays[i], tree.geometries[k])) + .3
-            order = np.lexsort((hit, i))
-            first, at = np.unique(i[order], return_index=True)
-            nearest, limit = hit[order][at], k[order][at] >= reached
+        ways = STRtree([line for line, *_ in rows])
+        pieces = defaultdict(list)
+        merged = get_parts(line_merge(union_all(ways.geometries)))
+        ends = Counter(p for street in merged for p in (street.coords[0], street.coords[-1]))
+        for street in merged:
+            # A short stub would come out wider than it is long.
+            if not sidewalk and street.length < 12 and min(ends[street.coords[0]], ends[street.coords[-1]]) == 1:
+                continue
+            xy = np.asarray(segmentize(street, 2).coords)
+            tangent = np.gradient(xy, axis=0)
+            normal = tangent[:, ::-1] * [-1, 1] / np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-9)
+            edges = []
+            for side in (1, -1):
+                # Start clear of the line itself, which can touch the ways it joins.
+                start = xy + side * .3 * normal
+                rays = linestrings(np.stack([start, xy + side * (8 if sidewalk else 12) * normal], axis=1))
+                i, k = tree.query(rays, predicate="intersects")
+                hit = distance(points(start[i]), intersection(rays[i], tree.geometries[k])) + .3
+                order = np.lexsort((hit, i))
+                first, at = np.unique(i[order], return_index=True)
+                nearest, limit = hit[order][at], k[order][at] >= reached
+                if not sidewalk:
+                    # Stop at the edge of a sidewalk, not its centreline.
+                    nearest -= np.where(k[order][at] >= len(walls) + len(pedestrian), PATHS["footway"] / 2, 0)
+                edge = np.full(len(xy), width / 2)
+                edge[first[~limit]] = np.maximum(nearest[~limit], width / 2)
+                if not sidewalk:
+                    # Side streets and corners change the distance for a few metres. Keep near the usual width.
+                    usual = median_filter(edge, 25, mode="nearest")
+                    held = np.ones(len(xy), dtype=bool)
+                    held[first[limit]] = False
+                    edge = np.minimum(np.where(held, np.maximum(edge, usual - 1), edge), usual + 1)
+                # A doorway or alley should not notch the edge.
+                edges.append(gaussian_filter1d(median_filter(edge, 5, mode="nearest"), 1, mode="nearest"))
+            left, right = xy + normal * edges[0][:, None], xy - normal * edges[1][:, None]
+            # One convex piece per step cannot fold over itself on a sharp corner.
+            steps = convex_hull(multipoints(np.stack([left[:-1], left[1:], right[1:], right[:-1]], axis=1)))
+            for way, step in zip(ways.nearest(points((xy[:-1] + xy[1:]) / 2)), steps):
+                if step.area:
+                    pieces[way].append(step)
             if not sidewalk:
-                # Stop at the edge of a sidewalk, not its centreline.
-                nearest -= np.where(k[order][at] >= len(walls) + len(pedestrian), PATHS["footway"] / 2, 0)
-            edge = np.full(len(xy), width / 2)
-            edge[first[~limit]] = np.maximum(nearest[~limit], width / 2)
-            # A doorway or alley should not notch the edge.
-            edges.append(gaussian_filter1d(median_filter(edge, 5, mode="nearest"), 1, mode="nearest"))
-        left, right = xy + normal * edges[0][:, None], xy - normal * edges[1][:, None]
-        # One convex piece per step cannot fold over itself on a sharp corner.
-        steps = convex_hull(multipoints(np.stack([left[:-1], left[1:], right[1:], right[:-1]], axis=1)))
-        yield line, tags, [(kind, union_all([polygon, *steps[area(steps) > 0]]))]
+                for end in (0, -1):
+                    corners[tuple(xy[end])].extend([left[end], right[end]])
+        for i, (line, tags, _, _, polygon) in enumerate(rows):
+            # Fill the wedges where pedestrian streets meet at an angle.
+            joins = [MultiPoint(corners.pop(p)).convex_hull for p in (line.coords[0], line.coords[-1])
+                     if len(corners.get(p, ())) > 2]
+            yield line, tags, [(kind, union_all([polygon, *pieces[i], *joins]))]
 
 
 def track_surfaces(net, roads):
@@ -623,7 +650,9 @@ def build_network(ways, areas, kerbs, kerb_points, buildings, out=sys.stdout):
     for source in (areas_kept, ways):
         for tags, geom in source:
             add_surfaces(net, geom, tags, list(surfaces(net, geom, tags)), out)
-    for line, tags, polygons in fronted_surfaces(net, buildings):
+    walls = [geom for tags, geom in buildings if tags.get("building") not in (None, "no", "roof")
+             and tags.get("location") != "underground" and not tags.get("layer", "0").startswith("-")]
+    for line, tags, polygons in fronted_surfaces(net, walls):
         add_surfaces(net, line, tags, polygons, out)
 
     kerb_lines = []
@@ -647,8 +676,10 @@ def build_network(ways, areas, kerbs, kerb_points, buildings, out=sys.stdout):
     # Settle the carriageway first. Tracks, medians and paint then fit to it.
     profiles = []
     tracks = [line for line, *_ in net.tracks]
+    survey = Kerbs(ground, walls)
     for line, tags, xy, normal, left, right, *rest in road_profiles(
-            net.roads, kerb_samples(kerb_lines), [p for _, p in kerb_points], tracks, joins, net.constraints):
+            net.roads, kerb_samples(kerb_lines), [p for _, p in kerb_points], tracks, survey, joins,
+            net.constraints):
         profiles.append((line, tags, strip(xy, normal, -right, left), (xy, normal, left, right, *rest)))
     ribbons = [ribbon for _, tags, ribbon, _ in profiles if not tags.get("bridge") and tags.get("layer", "0") == "0"]
 
