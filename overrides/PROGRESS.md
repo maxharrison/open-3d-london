@@ -27,7 +27,13 @@ Newest first.
 
 Plain brick backs drew in #907d5e, which looked more yellow than the fronts. `building_types.json` now has a `back` colour of #7b7161, the palest Georgian terrace brick. It shows as about #94846c in the sun.
 
-Checked beside #907d5e and #857966 in five views of the City and Pimlico, in sun and shade. Problems left: Generator does not read `back` yet.
+Checked beside #907d5e and #857966 in five views of the City and Pimlico, in sun and shade. Problems left: Generator's code needs this key from now on, so the two must merge together.
+
+### 2026-12-23: Gave fewer buildings a garage door
+
+Central had about 12,500 garage doors, because the share was per bay and covered every shed. Now only buildings tagged as garages have a door in every bay, and other outbuildings have none. A mews house has one at most, in 60% of cases. [FACADES.md](FACADES.md) also has Generator's rules for tall buildings and parts, fronts on paths, and the final format of doors.
+
+The 60% comes from 68 houses in open photos of 16 mews streets, counted by eye. OSM has only 24 mapped garage entrances on central buildings, and none on a mews house, so it cannot settle the share. Problems left: no central build by Modeller.
 
 ### 2026-12-23: Tuned the brick and concrete colours in the viewer
 

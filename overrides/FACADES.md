@@ -55,22 +55,22 @@ The counts come from a trial of the rules below, with the stucco areas, on 67,63
 
 ## Picking the type
 
-Use the first rule that fits. A use "inside" is a mapped point or area within the outline, on the ground floor or with no `level`. "Joined" means within 0.4 m of another building of more than 25 m². Floors are `building:levels`, or the height less 1 m, divided by 3.3. "Home" means `building` is `house`, `residential`, `apartments`, `terrace`, `flats`, `detached`, `semidetached_house` or `dormitory`.
+Use the first rule that fits. A use "inside" is a mapped point or area within the outline, on the ground floor or with no `level`. "Joined" means within 0.4 m of another building of more than 25 m². Height is the height that half of the building's ground area stays below, going by its parts and leaving out anything under 4 m. A tower on a low block then does not decide the type of the whole. Floors are `building:levels`, or the height less 1 m, divided by 3.3. "Home" means `building` is `house`, `residential`, `apartments`, `terrace`, `flats`, `detached`, `semidetached_house` or `dormitory`.
 
 A `building=yes` counts as a likely home when at least 4 of the 10 nearest buildings with a clear tag are homes. A clear tag says what the building is, so `yes`, garages, sheds, roofs and the like do not count. Generator tested this on tagged buildings. Among workplaces, wrong homes fall from 46% to 23%. Real homes still found fall only from 95% to 94%.
 
 1. `church`: `building` is `church`, `cathedral`, `chapel`, `synagogue`, `mosque`, `temple` or `bell_tower`, or it is `yes` with `amenity=place_of_worship`.
 2. `station`: `building=train_station` or `railway=station`.
-3. `outbuilding`: `building` is `garage`, `garages`, `shed`, `hut`, `kiosk`, `greenhouse`, `carport`, `roof`, `service`, `toilets`, `air_shaft` or something that floats.
+3. `outbuilding`: `building` is `garage`, `garages`, `shed`, `hut`, `kiosk`, `greenhouse`, `carport`, `roof`, `service`, `toilets`, `air_shaft` or something that floats, and it is under 12 m tall.
 4. `theatre`: tagged as a theatre or cinema, or one is inside a building over 300 m² that is not a home or an office.
 5. `hospital`: tagged as one, or over 200 m², not a home and inside an `amenity=hospital` area.
 6. `school`: `building` is `school` or `kindergarten`, or it is `yes`, over 80 m² and inside an `amenity=school` area.
 7. `outbuilding`: under 30 m² or under 4 m tall.
-8. `pub`: tagged as one, or a pub is inside a building under 700 m² that is not an office or a hotel.
+8. `pub`: tagged as one, or a pub is inside a building under 700 m² with up to 10 floors that is not an office or a hotel.
 9. `hotel`: `building=hotel`, or `tourism=hotel` on a building over 250 m².
-10. `bank`: tagged as one, or a bank is inside a building under 900 m².
+10. `bank`: tagged as one, or a bank is inside a building under 900 m² with up to 10 floors.
 11. `warehouse`: `building` is `warehouse` or `industrial`.
-12. 60 m or taller, or 18 floors or more: `tower_flats` for a home or in an estate, and `glass` for the rest.
+12. 60 m or taller, or 18 floors or more: `tower_flats` for a home or in an estate. For the rest, `period` if built before 1935, or listed with no date, `office` if tagged as brick or stone, and `glass` otherwise.
 13. `glass`: `building:material=glass`.
 14. Under 600 m² and up to 7 floors, with `building=retail` or with a shop, café, restaurant, bar or takeaway inside: `corner_shop` for a food shop, newsagent, launderette or off-licence joined on one side at most, `cafe` for food and no shop, `shop` for the rest.
 15. Flats, which means a home that is not `house`, `terrace`, `detached` or `semidetached_house`, and is over 280 m² if tagged `residential`:
@@ -79,8 +79,9 @@ A `building=yes` counts as a likely home when at least 4 of the 10 nearest build
     3. Built since 1980: `flats`.
     4. A name ending in "House", "Tower", "Point", "Heights" or "Walk", with 3 floors or more and joined on one side at most: `estate`.
     5. Under 200 m² and joined: go on to rule 17.
-    6. Joined with 5 floors or more, or a name ending in "Court", "Gardens" or "Lodge": `mansion`.
-    7. Joined on one side at most with 4 floors or more: `estate`. Otherwise `flats`.
+    6. 36 m or taller, or over 10 floors: `tower_flats`. Mansion blocks are lower and older than the first towers, and rule 15.2 keeps the named ones.
+    7. Joined with 5 floors or more, or a name ending in "Court", "Gardens" or "Lodge": `mansion`.
+    8. Joined on one side at most with 4 floors or more: `estate`. Otherwise `flats`.
 16. In an estate and over 120 m²: `estate`.
 17. A home, or a `building=yes` that is a likely home, joined, and up to 260 m² and 22 m tall:
     1. `detached`, or not joined: `house`.
@@ -90,6 +91,14 @@ A `building=yes` counts as a likely home when at least 4 of the 10 nearest build
 18. Built since 1935: `office`.
 19. Listed, tagged as stone, dated before 1935, or joined and up to 30 m tall and 1,200 m²: `period`.
 20. Under 150 m² and 6 m tall: `outbuilding`. Otherwise `office`.
+
+A mapped part gets a look of its own when it is 25 m or taller and rises to at least 1.5 times the height of the building:
+
+- `tower_flats` on an estate or a tower block, or when it is tagged as a home.
+- `office` when it is under 60 m, or has a mapped material.
+- `glass` for the rest.
+
+A `church`, `station`, `theatre`, `hospital`, `school`, `hotel`, `warehouse`, `period` or `glass` building keeps one look, and so does one with `map:building:class`. The tower of a church or of a grand old building belongs to the rest.
 
 One outline tagged `terrace` holds several houses. Split its front into houses of 5.5 m for `victorian` and 6.5 m for `terrace` and `stucco`, and give each its own door and chimney.
 
@@ -138,7 +147,7 @@ A type has one or more `looks`, each with a `weight`. Pick the look, and every c
 | `bands` | Colour of thin stone bands across the wall |
 | `panels` | Colours of panels under the windows, one per building |
 | `strips` | Windows run in unbroken bands |
-| `garage` | Share of ground-floor bays with a garage door |
+| `garage` | Share of buildings with a garage door beside the front door. Each has one at most. |
 | `reveal` | Depth of the window in the wall, in metres |
 | `set_back_top` | The top floor is glazed and set back 1.2 m, inside the measured height. Generator writes it as a second row. |
 | `wall_piers`, `buttresses` | Flat strips up the wall at each bay |
@@ -153,7 +162,7 @@ Generator sorts each wall into one of three kinds:
 
 | Kind | Rule | Look |
 | --- | --- | --- |
-| Front | Faces a named street within 25 m, with nothing as tall in between | The full style |
+| Front | Faces a named street within 25 m, or a mapped public path or pedestrian square within 12 m, with nothing at least half as tall in between | The full style |
 | Back | Any other open wall | Plain wall, smaller windows, no base, no cornice |
 | Party | Within 0.5 m of a neighbour that is at least as tall | Blank |
 
@@ -192,6 +201,8 @@ Churches and monuments use `all`. If no wall of a building is a front, all its o
 | `map:door:porch` | `none`, `hood`, `columns` | The type's |
 
 One main door per building is enough. Other mapped entrances get a plain door. Generator places doors on the whole building, then gives each to the piece it falls on.
+
+A building tagged `garage`, `garages` or `carport` gets a garage door in every bay of its longest front, and no other door. Other outbuildings get a plain door only. A mews house gets a garage door beside its front door in 60% of cases. In open photos of 16 mews streets in central London, 43 of the 68 houses that show their ground floor have a garage or coach door. They were counted by eye, and some of those doors no longer open.
 
 ### 4. Shopfronts and ground floors
 
@@ -352,7 +363,7 @@ Four values go in after `seed`, before the optional roof values. `inset` goes at
 | `facade` | Index into `facades`, or `-1` to draw the wall as it is drawn today |
 | `sides` | One letter per wall, `f`, `b` or `p`, with all rings joined in order. Wall `i` runs from point `i` to the next point of its ring. An empty string means every wall is a front. |
 | `tall` | Height in metres of the whole front above `base`. Floors are shares of it, so a part that starts higher up still lines up. |
-| `paint` | `[frame, sign, awning, panel]` as colour numbers, with `-1` for none, or `0` when it has none of them |
+| `paint` | `[frame, sign, awning, panel]` as colour numbers, with `-1` for none, or `0` when it has none of them. `frame` is always `-1`, because the colour of a shop's frame is in `ground`. |
 | `inset` | Rings of the flat top of a mansard, in the same form as `rings`. Left out for every other shape. |
 
 `mansard` becomes a value of `shape`, with `rise` as the height of the slope. Generator works out `inset`, so Engine only joins the two outlines.
@@ -377,22 +388,22 @@ A facade holds shares and floor numbers instead of heights in metres. This is a 
 | --- | --- |
 | `backStyle` | Index into `styles` for back walls. Party walls use its colour and material without windows. |
 | `floors` | One `[share, windowWidth, windowHeight, sill, head]` per floor. `share` is of `tall`, and all add up to 1. `windowWidth` is in metres. `windowHeight` and `sill` are shares of the floor. Engine draws only the floors between a row's bottom and top. `head` is 0 for square, 1 arch, 2 circle, 3 segment and 4 point. |
-| `ground` | `[kind, colour, scan, arch, stall]`, or `0` for none. `kind` is the base type's number. `scan` uses the same wall texture numbers as `styles`. |
+| `ground` | `[kind, colour, scan, arch, stall]`, or `0` for none. `kind` is the base type's number. `colour` is the frame colour of a shop. `scan` uses the same wall texture numbers as `styles`. |
 | `ledges` | `[floor, depth, thickness, brackets]` for each ledge and the cornice. A ledge sits at the top of its floor. The number of floors is the top of the wall. |
 | `surrounds` | One `[kind, colour]` per floor, or an empty list. `kind` is 0 for none, 1 flat, 2 hood, 3 pediment, 4 segment and 5 mixed. |
 | `pilasters` | `[firstFloor, lastFloor, width, depth, every, colour, round]`, or `0` for none |
 | `dormers` | `[kind, every, width, height]`, or `0` for none. `kind` is 1 for gable, 2 arc and 3 flat. |
-| `extras` | A list of `[kind, firstFloor, lastFloor, every, depth, colour]`. `kind` is 1 for a canted bay window, 2 square bay window, 3 iron balcony, 4 slab balcony, 5 deck, 6 gable, 7 chimneys, 8 canopy, 9 canopy with a board, 10 stone bands, 11 panels, 12 window strips, 13 garage doors, 14 loading doors and 15 piers. |
+| `extras` | A list of `[kind, firstFloor, lastFloor, every, depth, colour]`. `kind` is 1 for a canted bay window, 2 square bay window, 3 iron balcony, 4 slab balcony, 5 deck, 6 gable, 7 chimneys, 8 canopy, 9 canopy with a board, 10 stone bands, 11 panels, 12 window strips, 14 loading doors and 15 piers. |
 
 ### Doors
 
 `doors` uses row numbers as keys, like `plant`. Each value is a list, because a building can have several:
 
 ```js
-{ "1204": [[wall, along, width, height, type, colour, steps, porch]] }
+{ "1204": [[wall, along, width, height, type, colour, steps, porch, foot]] }
 ```
 
-`wall` counts like `sides`. `along` is the distance in metres from the wall's first point to the middle of the door. `type` is 0 for single, 1 for double and 2 for arch. `porch` is 0 for none, 1 for a hood and 2 for columns. A corner door sits at the end of a wall, with `along` as 0.
+`wall` counts like `sides`. `along` is the distance in metres from the wall's first point to the middle of the door. `type` is 0 for single, 1 for double, 2 for arch and 3 for a garage door. `porch` is 0 for none, 1 for a hood and 2 for columns. `foot` is the height of the pavement at the door above the row's `base`, in metres, and is below 0 where the ground falls away. A corner door sits at the end of a wall, with `along` as 0.
 
 ### Size
 
