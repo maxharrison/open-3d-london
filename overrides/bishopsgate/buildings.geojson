@@ -23,7 +23,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
         "reason": "Gibson Hall (1865, Grade I) is tagged height 9. LiDAR reads median 12.4, p90 16.0, p98 16.8, max 19.1 m above ground 16.4 m ODN (812 pixels). The max is the parapet statues; the lower median is the hall roof behind the parapet. Set to the p98, rounded.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -42,7 +42,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0. Photo by an unnamed contributor, 2018-11-21, linked from the OSM image tag, https://archive.org/details/cityoflondon2018-11-21",
         "reason": "City of London Club (1834, Grade II*) is tagged height 8. The photo shows two tall storeys, a basement and a blind attic, which fits about 17 m and rules out 26.5 m. LiDAR reads 16 to 18 m along the south-east edge. Over the rest it reads a smooth pitched surface from 24 m at the edges to 27 m at the ridge, which runs past the footprint. That looks like a temporary roof during works, not the building, but no record of one was found. Set to the south-east edge.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -63,7 +63,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
         "reason": "The east podium of 100 Bishopsgate (completed by 2019) shares the site outline way/702815278 and is tagged building:levels 6, drawn at 20.4 m. LiDAR reads median 36.9 and p90 37.8 m above ground 14.5 m ODN, and 86% of the roof reads 36 to 38 m. The p98 of 90 m comes from pixels beside the 172 m tower part way/665615924. The tower reads 172.5 m, so the survey shows the finished building. Set to the main roof. The level count is removed because 6 storeys would be over 6 m each and stretch the windows.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

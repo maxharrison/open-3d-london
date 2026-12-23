@@ -23,7 +23,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0. Wikipedia, https://en.wikipedia.org/wiki/Lloyd%27s_building; CTBUH, https://www.skyscrapercenter.com/building/the-lloyds-building/9575",
         "reason": "Lloyd's building service tower part, tagged height 68. LiDAR reads median 86.4, p90 91.2, p98 91.7, max 92.1 m above ground 16.1 m ODN (54 pixels). Wikipedia and CTBUH give the roof at 88 m and 95.1 m to the top of the cranes on the service towers (completed 1986). Set to the p98, rounded.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -42,7 +42,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0. Wikipedia, https://en.wikipedia.org/wiki/Lloyd%27s_building; CTBUH, https://www.skyscrapercenter.com/building/the-lloyds-building/9575",
         "reason": "Lloyd's building service tower part, tagged height 74. LiDAR reads median 86.6, p90 90.1, p98 91.7, max 91.9 m above ground 16.1 m ODN (85 pixels). Wikipedia and CTBUH give the roof at 88 m and 95.1 m to the top of the cranes on the service towers (completed 1986). Set to the p98, rounded.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
