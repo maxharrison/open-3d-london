@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { buildingScans, daylight, masonry, release } from './materials.js';
+import { glassShader, skyShader } from './glass.js';
+import { buildingScans, daylight, masonry, release, sky } from './materials.js';
 
 // Materials with these names use the map's own wall scans.
 const SCANS = { brick: 1, stone: 2, stucco: 4 };
@@ -60,18 +61,22 @@ function modelMesh(buffer, material) {
 function modelMaterial() {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, buildingScans);
-    const varyings = 'varying vec4 modelFinish;\nvarying vec2 wall;\n';
+    Object.assign(shader.uniforms, buildingScans, sky);
+    const varyings = 'varying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
     shader.vertexShader = 'attribute vec4 finish;\n' + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       modelFinish = finish;
       // Metres along and up a wall, or across a flat top.
       vec2 along = normalize(vec2(-normal.z, normal.x) + vec2(.00001, 0));
+      vec3 view = cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz;
+      look = vec3(dot(view.xz, along), view.y, dot(view, normal));
       wall = abs(normal.y) < .7 ? vec2(dot(position.xz, along), position.y) : position.xz;
     `);
     shader.fragmentShader = varyings + `
       uniform sampler2D brick, stone, render, brickNormal, stoneNormal, concreteNormal;
       ${masonry}
+      ${skyShader}
+      ${glassShader}
     ` + shader.fragmentShader
       .replace('#include <lights_fragment_maps>', daylight)
       .replace('#include <normal_fragment_maps>', `
@@ -89,9 +94,17 @@ function modelMaterial() {
       .replace('#include <metalnessmap_fragment>', `
         #include <metalnessmap_fragment>
         bool pane = modelFinish.z > .5;
-        if (pane) diffuseColor.rgb *= 1.4;
-        roughnessFactor = pane ? .11 : modelFinish.x;
-        metalnessFactor = pane ? .38 : modelFinish.y;
+        roughnessFactor = pane ? .09 : modelFinish.x;
+        metalnessFactor = pane ? 0.0 : modelFinish.y;
+        if (pane) {
+          vec3 sight = normalize(look), outward = inverseTransformDirection(vNormal, viewMatrix);
+          vec3 ray = normalize(vec3(-sight.xy, max(sight.z, .02)));
+          vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
+            outward, wall, 3.0, max(fwidth(wall.x), fwidth(wall.y)));
+          float shine = .13 + .87 * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
+          totalEmissiveRadiance += mix(diffuseColor.rgb * .22, mirrored, shine);
+          diffuseColor.rgb *= .05;
+        }
       `);
   };
   return material;

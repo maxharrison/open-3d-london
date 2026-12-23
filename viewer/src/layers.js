@@ -345,7 +345,8 @@ function facadeMaterial() {
       }
     ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
-      vec3 pixel = max(fwidth(facade), vec3(.0001));
+      // eye.x also runs along the wall, but stays small near the camera. facade.z is too large to be exact.
+      vec3 pixel = max(fwidth(vec3(facade.xy, eye.x)), vec3(.0001));
       float y = facade.y;
       if (facade.x < 0.0) {
         ${roofShader}
@@ -371,6 +372,8 @@ function facadeMaterial() {
           // Plaster borrows the concrete relief to stay within 16 texture units.
           else finish = masonry(render, concreteNormal, metres, .494, 1.4);
           finish = mix(vec3(1, 0, 0), finish, nearWall);
+          // Broad stains keep one wall from looking the same all over.
+          finish.x *= 1.0 + 1.3 * nearWall * (texture2D(render, vec2(facade.z + seed * 71.0, y) / 8.7).g - .494);
         }
         if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);
         diffuseColor.rgb *= finish.x;
@@ -449,17 +452,21 @@ function facadeMaterial() {
             ray.xy += (vec2(rand, paneHash(id + 41.0)) - .5) * (curtain ? .035 : .06) * fade;
             ray = normalize(ray);
             vec3 outward = inverseTransformDirection(vNormal, viewMatrix);
+            // A block that stands on another starts its own heights at 0, so work from sea level there.
+            float street = surface.w > .5 ? y : cameraPosition.y - eye.y - 13.0;
             vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
-              outward, vec2(facade.z, y), surface.y, footprint);
-            float shine = curtain ? .26 : .09;
+              outward, vec2(facade.z, street), surface.y, footprint);
+            float shine = curtain ? .28 : .13;
             shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
             // Offices share a room behind three bays. Other windows have one each.
             float bays = curtain ? 3.0 : 1.0, metres = pixel.z / pixel.x;
             vec2 house = vec2(floor(facade.x / bays), floor(cell.y));
             float use = paneHash(house + surface.y);
-            vec3 inside = vec3(.035);
+            vec3 inside = vec3(.05);
             if (fade > 0.0) inside = mix(inside, room(vec2(mod(facade.x, bays) * metres, fract(cell.y) * pitch), slope,
-              vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.62, use)), fade);
+              vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.5, use)), fade);
+            // Up close, a lit window shows the shapes in its room.
+            glow *= mix(1.0, clamp(dot(inside, vec3(4.0)), .3, 1.5), close);
             vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
             inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
             mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);

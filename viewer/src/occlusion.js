@@ -71,9 +71,13 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       }
 
       void main() {
-        vec2 d = .75 / size;
-        float ao = .25 * (texture2D(shade, vUv + d).r + texture2D(shade, vUv - d).r
-                        + texture2D(shade, vUv + vec2(d.x, -d.y)).r + texture2D(shade, vUv + vec2(-d.x, d.y)).r);
+        // Smooth away the grain of a few samples, and let some light into the deepest gaps.
+        float ao = 0.0;
+        for (int i = 0; i < 12; i++) {
+          float turn = float(i) * 2.39996;
+          ao += texture2D(shade, vUv + vec2(cos(turn), sin(turn)) * sqrt((float(i) + .5) / 12.0) * 2.6 / size).r / 12.0;
+        }
+        ao = .28 + .72 * ao;
         // Partly covered pixels hold colour scaled by coverage. Undo that, then lay them over the sky.
         vec4 drawn = texture2D(colour, vUv);
         // The glow under the car adds up to more than full coverage.

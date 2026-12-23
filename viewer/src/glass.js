@@ -57,6 +57,6 @@ export const glassShader = `
       vec2 tile = abs(fract(vec2(hit.x / 2.4, d / 2.1)) - .5);
       lamps = step(slope.y, 0.0) * step(tile.x, .32) * step(tile.y, .09) * lights;
     } else if (hit.y < .75 + 1.1 * skyHash(vec2(floor(hit.x / 1.3) + floor(d), seed))) paint *= .3;
-    return paint * (horizon * .34 * exp(-d * .42) + vec3(.16, .14, .11) * lights) + vec3(1.0, .88, .68) * lamps;
+    return paint * (horizon * .55 * exp(-d * .33) + vec3(.26, .23, .18) * lights) + vec3(1.0, .88, .68) * lamps;
   }
 `;
