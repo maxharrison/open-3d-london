@@ -2,7 +2,6 @@
 
 The next task is first.
 
-- [ ] Improve the river, lakes and docks: reflections, waves without a visible grid, a murky colour, softer edges and sun glints. Show the user the same views side by side.
 - [ ] Get the street corner at Bank back under 16.7 ms. It takes 18.7 ms at 3200 × 1826 pixels since the new windows.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
@@ -15,6 +14,28 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Milestone checks
+
+- The six models line up with their buildings, and each loads and unloads at the planned distance. In 96 drives and 96 runs on foot at them, the only part of one that the car entered was a pilaster on 66 Cornhill, by 0.45 m.
+- All 649 drivable building passages are open along their middle. It was 41 blocked at first, then 2.
+- Walls turned slightly away from the sun showed wavy stripes. The shadow offset is now 0.2 m, and they are gone.
+
+### 2026-12-23: The river, lakes and docks
+
+Water is now a murky colour with waves at four sizes, each turned to its own angle, so no grid shows from above. It reflects the sky and what is on the screen, glints in the sun, and is paler and calmer at the bank. Lakes and docks are greener and calmer. The water moves while the view does. `water.js` holds the shader, which runs in the last pass. The user agreed the look.
+
+| Central map, best of three runs | Before | After |
+| --- | --- | --- |
+| Whole city | 42 ms | 42 ms |
+| River from the bank | 30 ms | 33 ms |
+| River from a bridge | 46 ms | 54 ms |
+| River from the air | 34 ms | 43 ms |
+| Serpentine | 41 ms | 48 ms |
+
+Another program was using the graphics chip, and every view was slower than in earlier tests, so use the differences and not the totals.
+
+Problems left: water cannot reflect what is off the screen. Shallow edges show only close up. There are no wakes.
 
 ### 2026-12-23: Car, person and plane
 

@@ -20,7 +20,7 @@ const lights = {
 export function setupLight(renderer, scene, redraw) {
   const sun = new THREE.DirectionalLight(), fill = new THREE.HemisphereLight();
   sun.shadow.mapSize.set(4096, 4096);
-  sun.shadow.normalBias = .1;
+  sun.shadow.normalBias = .2;
   sun.shadow.bias = -.00008;
   scene.add(sun, sun.target, fill);
   const light = { sun, sky, direction: sky.sunward.value };
