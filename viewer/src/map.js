@@ -68,38 +68,25 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
   scene.add(sun, sun.target);
 
   // Each tile stores material counts, local centimetre coordinates and triangle indices.
-  async function decode(encoded, tile) {
+  async function decode(encoded) {
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const buffer = await new Response(stream).arrayBuffer();
-    const header = new Uint32Array(buffer, 0, kinds.length + 1);
-    const [count, ...sizes] = header;
-    const coords = new Int16Array(buffer, header.byteLength, count * 3);
+    const [count, ...sizes] = new Uint32Array(buffer, 0, kinds.length + 1);
+    const start = 4 * (kinds.length + 1);
+    const coords = new Int16Array(buffer, start, count * 3);
     const Index = count < 65536 ? Uint16Array : Uint32Array;
-    const index = new Index(buffer.slice(header.byteLength + coords.byteLength));
-    // Keep the centimetres, padded to the four bytes that GPUs align to. The mesh scales them to metres.
-    const positions = new Int16Array(count * 4);
-    const colour = new Uint8Array(count * 4).fill(255);
-    for (let i = 0; i < count; i++) {
-      positions[4*i] = coords[3*i];
-      positions[4*i+1] = coords[3*i+2];
-      positions[4*i+2] = coords[3*i+1];
-      colour[4*i] = 0;
-    }
-    for (let i = index.length - sizes.at(-1); i < index.length; i += 6) {
-      for (const v of [index[i+2], index[i+5]]) {
-        colour[4*v] = 191;
-        colour[4*v+1] = 140;
-      }
-      colour[4*index[i]] = colour[4*index[i+1]] = 89;
-    }
+    return { sizes, coords, index: new Index(buffer.slice(start + coords.byteLength)) };
+  }
+  // Positions are whole steps of a metre fraction, padded to the four bytes that GPUs align to.
+  // Smooth the first triangles and leave the vertical kerb faces after them sharp.
+  function groundMesh(positions, step, colour, index, sizes, smooth, x, z) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
     geometry.setAttribute('color', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
-    // Keep the pavement top smooth and the vertical kerb face sharp.
-    geometry.setIndex(new THREE.BufferAttribute(index.subarray(0, index.length - sizes.at(-1)), 1));
+    geometry.setIndex(new THREE.BufferAttribute(index.subarray(0, smooth), 1));
     geometry.computeVertexNormals();
-    const normals = new Int8Array(count * 4);
+    const normals = new Int8Array(positions.length);
     geometry.attributes.normal.array.forEach((n, i) => {
       normals[Math.floor(i / 3) * 4 + i % 3] = Math.round(n * 127);
     });
@@ -112,23 +99,89 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
       start += size;
     });
     const mesh = new THREE.Mesh(geometry, materials);
-    mesh.position.set(tile.x, 0, tile.z);
-    mesh.scale.setScalar(327.67);
+    mesh.position.set(x, 0, z);
+    mesh.scale.setScalar(32767 * step);
     mesh.updateMatrixWorld();
     mesh.matrixAutoUpdate = false;
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
   }
+  function tileMesh(tile, { sizes, coords, index }) {
+    const count = coords.length / 3;
+    const positions = new Int16Array(count * 4);
+    const colour = new Uint8Array(count * 4).fill(255);
+    for (let i = 0; i < count; i++) {
+      positions[4*i] = coords[3*i];
+      positions[4*i+1] = coords[3*i+2];
+      positions[4*i+2] = coords[3*i+1];
+      colour[4*i] = 0;
+    }
+    const smooth = index.length - sizes.at(-1);
+    for (let i = smooth; i < index.length; i += 6) {
+      for (const v of [index[i+2], index[i+5]]) {
+        colour[4*v] = 191;
+        colour[4*v+1] = 140;
+      }
+      colour[4*index[i]] = colour[4*index[i+1]] = 89;
+    }
+    return groundMesh(positions, .01, colour, index, sizes, smooth, tile.x, tile.z);
+  }
+  // Merge a block of coarse tiles for views from afar. Leave out kerbs, draw paint as road, snap vertices to
+  // whole metres and drop the triangles that this flattens. Only vertices on a tile's edge snap to it,
+  // at their highest point, so that both sides of the edge match and no cracks show.
+  const paint = new Set(['marking', 'yellow_marking', 'crossing']);
+  function blockMesh(block, parts) {
+    const x = block.x + SPAN / 2, z = block.z + SPAN / 2;
+    const positions = [], faces = kinds.map(() => []);
+    parts.forEach(({ sizes, coords, index }, k) => {
+      const tile = block.tiles[k], ids = new Map(), remap = new Map();
+      const snap = (c, size) => c % (size * 100) ? THREE.MathUtils.clamp(Math.round(c / 100), 1, size - 1) : c / 100;
+      function vertex(i) {
+        if (remap.has(i)) return remap.get(i);
+        const east = snap(coords[3*i], tile.box.max.x - tile.x), south = snap(coords[3*i+1], tile.box.max.z - tile.z);
+        const height = coords[3*i+2] / 2, key = east * 1000 + south;
+        if (!ids.has(key)) {
+          ids.set(key, positions.length / 4);
+          positions.push((tile.x + east - x) * 50, height, (tile.z + south - z) * 50, 0);
+        }
+        const id = ids.get(key);
+        positions[4*id+1] = Math.max(positions[4*id+1], height);
+        remap.set(i, id);
+        return id;
+      }
+      let start = 0;
+      sizes.forEach((size, kind) => {
+        const list = faces[paint.has(kinds[kind]) ? kinds.indexOf('road') : kind];
+        if (kinds[kind] !== 'kerb') for (let i = start; i < start + size; i += 3) {
+          const a = vertex(index[i]), b = vertex(index[i+1]), c = vertex(index[i+2]);
+          if (a !== b && b !== c && a !== c) list.push(a, b, c);
+        }
+        start += size;
+      });
+    });
+    const count = positions.length / 4, index = faces.flat();
+    const colour = new Uint8Array(count * 4).fill(255);
+    for (let i = 0; i < count; i++) colour[4*i] = 0;
+    return groundMesh(new Int16Array(positions), .02, colour, new (count < 65536 ? Uint16Array : Uint32Array)(index),
+      faces.map(f => f.length), index.length, x, z);
+  }
 
-  const tiles = bounds.map(([x, z, right, bottom]) => ({
-    x, z, name: x + '_' + z, box: new THREE.Box3(
-      new THREE.Vector3(x, -40, z), new THREE.Vector3(right, 40, bottom))
-  }));
+  const box = (x, z, right, bottom) => new THREE.Box3(new THREE.Vector3(x, -40, z), new THREE.Vector3(right, 40, bottom));
+  const tiles = bounds.map(([x, z, right, bottom]) => ({ x, z, name: x + '_' + z, box: box(x, z, right, bottom) }));
+  const SPAN = 768, blocks = [];
+  for (const tile of tiles) {
+    const x = Math.floor(tile.x / SPAN) * SPAN, z = Math.floor(tile.z / SPAN) * SPAN;
+    let block = blocks.find(b => b.x === x && b.z === z);
+    if (!block) blocks.push(block = { x, z, box: new THREE.Box3(), tiles: [] });
+    block.tiles.push(tile);
+    block.box.union(tile.box);
+  }
   const status = document.querySelector('#status');
   const hint = status.textContent;
   const frustum = new THREE.Frustum();
   const ray = new THREE.Raycaster();
   ray.ray.direction.set(0, -1, 0);
+  const settled = { target: new THREE.Vector3() };
   let queue = [], pending = 0, frame = 0;
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
@@ -143,40 +196,42 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
   function pump() {
     while (pending < 4 && queue.length) load(queue.shift());
   }
-  function load(tile) {
-    const step = tile.wanted;
-    tile.loading = true;
+  function read(tile, step) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'tiles/' + tile.name + '_' + step + '.js';
+      script.onerror = () => reject(new Error('Unable to load ' + script.src));
+      script.tile = encoded => {
+        script.remove();
+        decode(encoded).then(resolve, reject);
+      };
+      document.head.append(script);
+    });
+  }
+  // Load a tile at one of its two detail levels, or a whole block.
+  async function load(item) {
+    const step = item.wanted;
+    item.loading = true;
     pending++;
-    const script = document.createElement('script');
-    script.src = 'tiles/' + tile.name + '_' + step + '.js';
-    function finish() {
-      script.remove();
-      pending--;
-      tile.loading = false;
-      pump();
-      redraw();
-    }
-    function fail(error) {
-      console.error(script.src, error);
-      tile.failed = true;
+    try {
+      const mesh = item.tiles ? blockMesh(item, await Promise.all(item.tiles.map(tile => read(tile, 8))))
+        : tileMesh(item, await read(item, step));
+      if (item.wanted) {
+        unload(item);
+        item.mesh = mesh;
+        item.step = step;
+        scene.add(mesh);
+        driving.updateGround();
+      } else mesh.geometry.dispose();
+    } catch (error) {
+      console.error(error);
+      item.failed = true;
       status.textContent = 'Tile load failed. Check the tiles folder beside map.html.';
-      finish();
     }
-    script.onerror = fail;
-    script.tile = async encoded => {
-      try {
-        const mesh = await decode(encoded, tile);
-        if (tile.wanted) {
-          unload(tile);
-          tile.mesh = mesh;
-          tile.step = step;
-          scene.add(mesh);
-          driving.updateGround();
-        } else mesh.geometry.dispose();
-        finish();
-      } catch (error) { fail(error); }
-    };
-    document.head.append(script);
+    pending--;
+    item.loading = false;
+    pump();
+    redraw();
   }
   function update(now) {
     frame = 0;
@@ -193,9 +248,10 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     }
     previous = driving.active ? now : undefined;
     const target = controls.target;
-    const focus = tiles.find(t => t.mesh && t.box.containsPoint(target));
-    driveButton.disabled = !driving.active && !tiles.some(t => t.mesh && t.box.distanceToPoint(target) < 60);
-    if (focus && !driving.active) {
+    const ground = [...tiles, ...blocks].filter(t => t.mesh);
+    const focus = ground.find(t => t.box.containsPoint(target));
+    driveButton.disabled = !driving.active && !ground.some(t => t.box.distanceToPoint(target) < 60);
+    if (focus && !driving.active && !(focus.mesh === settled.mesh && target.equals(settled.target))) {
       ray.ray.origin.set(target.x, 100, target.z);
       let hit = ray.intersectObject(focus.mesh, false)[0];
       for (const deck of ray.intersectObjects(bridgeTops, false)) {
@@ -205,6 +261,8 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
         camera.position.y += hit.point.y - target.y;
         target.y = hit.point.y;
       }
+      settled.mesh = focus.mesh;
+      settled.target.copy(target);
     }
     // Preserve depth precision between the asphalt and deck as we zoom out.
     camera.near = Math.max(.1, controls.getDistance() * .01);
@@ -215,17 +273,28 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     queue = [];
-    for (const t of tiles) {
-      const distance = t.box.distanceToPoint(camera.position);
-      const visible = frustum.intersectsBox(t.box);
-      const detailed = distance < (t.step === 1 ? 390 : 320);
-      t.wanted = visible || distance < 180 ? (detailed ? 1 : 8) : 0;
-      if (!t.wanted && distance > 460) unload(t);
+    const want = t => {
       if (t.wanted && !t.loading && !t.failed && (!t.mesh || t.step !== t.wanted)) queue.push(t);
+    };
+    for (const block of blocks) {
+      const far = block.box.distanceToPoint(camera.position) > (block.mesh ? 1400 : 1500);
+      block.wanted = far && frustum.intersectsBox(block.box) ? SPAN : 0;
+      want(block);
+      for (const t of block.tiles) {
+        const distance = t.box.distanceToPoint(camera.position);
+        const visible = frustum.intersectsBox(t.box);
+        const detailed = distance < (t.step === 1 ? 390 : 320);
+        t.wanted = !far && (visible || distance < 180) ? (detailed ? 1 : 8) : 0;
+        if (!t.wanted && distance > 460 && (!far || block.mesh || !visible)) unload(t);
+        want(t);
+      }
+      // Show the block until all of its tiles in view can replace it.
+      if (block.mesh && !far && block.tiles.every(t => t.mesh || !t.wanted)) unload(block);
+      for (const t of block.tiles) if (t.mesh) t.mesh.visible = !block.mesh;
     }
     queue.sort((a, b) => a.box.distanceToPoint(target) - b.box.distanceToPoint(target));
     pump();
-    if (!tiles.some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
+    if (![...tiles, ...blocks].some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
     const distance = controls.getDistance();
     // Move the haze back with the camera so the whole map stays legible from above.
     scene.fog.near = driving.active ? 350 : Math.max(0, distance - 400);

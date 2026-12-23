@@ -619,7 +619,12 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
-  button.onclick = () => active ? stop() : begin();
+  // From afar only simplified ground is loaded, so move closer before starting.
+  button.onclick = () => {
+    if (active) stop();
+    else if (groundMeshes().some(mesh => near(mesh, controls.target))) begin();
+    else teleport(controls.target.x, controls.target.z);
+  };
   // Move the view to a point, wait for its detailed tiles, then start on the
   // nearest road. Keep the current height so a viaduct click prefers the same level.
   function teleport(x, z) {

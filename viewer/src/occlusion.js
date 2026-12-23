@@ -52,14 +52,24 @@ export function setupOcclusion(renderer, scene, camera, redraw) {
         float ao = .25 * (texture2D(shade, vUv + d).r + texture2D(shade, vUv - d).r
                         + texture2D(shade, vUv + vec2(d.x, -d.y)).r + texture2D(shade, vUv + vec2(-d.x, d.y)).r);
         gl_FragColor = texture2D(colour, vUv);
+        // Partly covered pixels hold colour scaled by coverage. Undo that before the curves below.
+        float cover = gl_FragColor.a;
+        gl_FragColor.rgb /= max(cover, .001);
         #include <tonemapping_fragment>
         float depth = texture2D(sceneDepth, vUv).x;
+        if (depth == 1.0 && cover > 0.0) {
+          // Depth keeps one sample of an edge. Where that is the sky, borrow a neighbour for the fog.
+          vec2 e = .5 / size;
+          depth = min(min(texture2D(sceneDepth, vUv + vec2(e.x, 0)).x, texture2D(sceneDepth, vUv - vec2(e.x, 0)).x),
+                      min(texture2D(sceneDepth, vUv + vec2(0, e.y)).x, texture2D(sceneDepth, vUv - vec2(0, e.y)).x));
+        }
         if (depth < 1.0) {
           float distance = -perspectiveDepthToViewZ(depth, cameraNear, cameraFar);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, distance));
         }
         gl_FragColor.rgb *= ao;
         #include <colorspace_fragment>
+        gl_FragColor.rgb *= cover;
       }`
   }));
 

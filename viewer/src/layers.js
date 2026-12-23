@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildingScans, daylight, release } from './materials.js';
 import { roofDetails, roofMaterial, roofShader } from './roofs.js';
 
@@ -467,7 +468,8 @@ function crownGeometry(detail) {
   }
   crown.setAttribute('normal', p.clone());
   crown.normalizeNormals();
-  return crown;
+  crown.deleteAttribute('uv');
+  return mergeVertices(crown);
 }
 
 // A trunk and overlapping crowns, in 400 m cells so that trees out of view are skipped and distant ones are simple.
@@ -476,7 +478,7 @@ export function treeLayer(rows) {
   const group = new THREE.Group();
   const stem = new THREE.CylinderGeometry(.65, 1, 1, 7);
   const bark = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x65503b) });
-  const near = crownGeometry(2), far = crownGeometry(1);
+  const near = crownGeometry(2), far = crownGeometry(1), blob = crownGeometry(0);
   const foliage = new THREE.MeshStandardMaterial({ roughness: 1 });
   foliage.onBeforeCompile = shader => {
     shader.vertexShader = shader.vertexShader
@@ -524,12 +526,15 @@ export function treeLayer(rows) {
     const [cx, cz] = key.split(',').map(i => (+i + .5) * size);
     const trunk = new THREE.InstancedMesh(stem, bark, trees.length);
     const leaves = new THREE.InstancedMesh(near, foliage, trees.length * 5);
+    const whole = new THREE.InstancedMesh(blob, foliage, trees.length);
     // LiDAR height and crown radius where measured. The five crowns span 1.16 radii.
     trees.forEach(([east, south, seed, y, measured, spread], i) => {
       const x = east - cx, z = south - cz;
       const h = measured ?? 5.5 + 8 * Math.abs(Math.sin(seed * .017));
       const radius = spread ? spread / 1.16 : h * (.23 + .11 * Math.abs(Math.cos(seed)));
       place(trunk, i, x, y + h * .23 - .35, z, h * .019, h * .54 + .7, seed);
+      place(whole, i, x, y + h * .66, z, radius * 1.08, h * .34, seed);
+      whole.setColorAt(i, colour.setHSL(.235 + .045 * Math.sin(seed), .38, .128 + .043 * Math.cos(seed*.53)));
       for (let j = 0; j < 5; j++) {
         const angle = seed + j * Math.PI / 2;
         const spread = j ? radius * .52 : 0;
@@ -542,12 +547,17 @@ export function treeLayer(rows) {
     const simple = new THREE.InstancedMesh(far, foliage, leaves.count);
     simple.instanceMatrix = leaves.instanceMatrix;
     simple.instanceColor = leaves.instanceColor;
-    const crowns = new THREE.LOD();
+    const stems = new THREE.InstancedMesh(stem, bark, trees.length);
+    stems.instanceMatrix = trunk.instanceMatrix;
+    leaves.add(trunk);
+    simple.add(stems);
+    const levels = new THREE.LOD();
     // Distances are from the middle of the cell, so the detailed crowns reach at least 270 m from the camera.
-    crowns.addLevel(leaves, 0).addLevel(simple, 550);
+    // From afar, one crown stands for the whole tree.
+    levels.addLevel(leaves, 0).addLevel(simple, 550).addLevel(whole, 1500);
     const cell = new THREE.Group();
     cell.position.set(cx, 0, cz);
-    cell.add(trunk, crowns);
+    cell.add(levels);
     group.add(cell);
   }
   return group;
