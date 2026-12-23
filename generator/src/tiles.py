@@ -13,7 +13,7 @@ from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from shapely.ops import substring
 
-from decks import ABUTMENT, DEPTH, lay_out, structure
+from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from objects import write_objects
 from scenery import features
 
@@ -157,12 +157,6 @@ def write_tile(name, bounds, groups, walls, soffits):
     raw = counts.tobytes() + vertices.tobytes() + index.astype("<u2" if len(vertices) < 65536 else "<u4").tobytes()
     encoded = base64.b64encode(gzip.compress(raw, compresslevel=1, mtime=0)).decode()
     (OUT / f"{name}.js").write_text(f'document.currentScript.tile("{encoded}")\n')
-
-
-def polygonal(geometry):
-    """Drop the lines and points that clipping or grid snapping can leave beside polygons."""
-    parts = s.get_parts(geometry)
-    return s.union_all(parts[s.get_type_id(parts) == 3])
 
 
 def widen(layers, pieces):

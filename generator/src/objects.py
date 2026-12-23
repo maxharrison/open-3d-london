@@ -256,8 +256,13 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     def openings(polygon, raised, bottom, top):
         """The passages through a block, as (area, ceiling). The areas run on past its walls."""
+        def crosses(line):
+            """Whether a way runs through the block, and does not just end at its wall."""
+            return (s.length(s.intersection(polygon, line)) > .5
+                    or line.crosses(polygon) and s.distance(line.boundary, polygon) > .05)
+
         through = [i for i in tunnels.query(polygon, predicate="intersects")
-                   if (raised or passages[i][3]) and s.length(s.intersection(polygon, passages[i][0])) > .5]
+                   if (raised or passages[i][3]) and crosses(passages[i][0])]
         # Square caps reach past a wall that the way only touches. Ways side by side share one opening.
         cut = s.union_all([passages[i][0].buffer(passages[i][1] / 2 + .3, cap_style="square") for i in through])
         for area in s.get_parts(cut):
@@ -382,12 +387,13 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             inside[element(tags)].add(element(row[1]))
         outline, first = polygon, len(blocks)
         if rows:
+            # Outlines that nearly meet leave slivers between the parts.
             polygon = polygon.difference(s.union_all([row[0] for row in rows]))
+            polygon = polygon.intersection(polygon.buffer(-.25).buffer(.3, join_style="mitre"))
         else:
             polygon = polygon.simplify(.15)
         for remainder in s.get_parts(polygon):
-            # Outlines that nearly meet leave slivers between the parts.
-            if remainder.area >= 2 and not (rows and remainder.buffer(-.25).is_empty):
+            if remainder.area >= 2:
                 block((remainder, tags, floors, height, clearance), base, look, seed, shaped=not rows)
         record(tags, outline, base, first)
     for row in detached:

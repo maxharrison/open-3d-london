@@ -40,6 +40,12 @@ class Deck:
         self.joints = []
 
 
+def polygonal(geometry):
+    """Drop the lines and points that clipping or grid snapping can leave beside polygons."""
+    parts = s.get_parts(geometry)
+    return s.union_all(parts[s.get_type_id(parts) == 3])
+
+
 def groups(net, mask):
     """Label the nodes that connect along ways through samples in the mask."""
     i = np.flatnonzero((np.diff(net.way) == 0) & mask[:-1] & mask[1:])
@@ -62,9 +68,21 @@ def raised(net, z, ground):
     closed = np.flatnonzero((np.bincount(sides, minlength=len(length)) > 1) & (length < 10))
     up |= gap & np.isin(label, closed)
     # A deck has to include a mapped bridge, or a tree beside the road could make one.
-    label, length = groups(net, up)
-    bridges = np.unique(label[up & net.raised])
-    return up & np.isin(label, bridges) & (length[label] > 6)
+    def bridges(up):
+        label, length = groups(net, up)
+        high = np.unique(label[up & (z - ground > 2 * RISE)])
+        return up & np.isin(label, np.unique(label[up & net.raised])) & np.isin(label, high) & (length[label] > 6)
+
+    up = bridges(up)
+    # A low ramp that runs into a street on the ground is a bank of earth, or its walls would cut off the street.
+    low, street = np.flatnonzero(up & (z - ground < 2 * RISE)), np.flatnonzero(road & ~up & (net.layer >= 0))
+    if len(low) and len(street):
+        for i, near in zip(low, cKDTree(net.xy[street]).query_ball_point(net.xy[low], net.half[low] + 9)):
+            k = street[near]
+            k = k[(net.way[k] != net.way[i]) & (abs(z[k] - z[i]) < 1.5)
+                  & (abs(net.normal[k] @ net.normal[i]) < .8)]
+            up[i] &= not (np.linalg.norm(net.xy[k] - net.xy[i], axis=1) < net.half[k] + net.half[i] + 2).any()
+    return bridges(up)
 
 
 def number(net, z, up, layer):
@@ -76,12 +94,21 @@ def number(net, z, up, layer):
     a, b = i[near[:, 0]], i[near[:, 1]]
     away, drop = np.linalg.norm(net.xy[a] - net.xy[b], axis=1), abs(z[a] - z[b])
     level = layer[a] == layer[b]
+    whole = np.full(len(up), -1)
+    for value in np.unique(layer[up]):
+        on = up & (layer == value)
+        whole[on] = groups(net, on)[0][on]
     # A slip road that climbs or falls beside its main road leaves the shared deck.
     link = np.array([row[5].get("highway", "").endswith("_link") for row in net.rows])[net.way]
     across = abs(((net.xy[a] - net.xy[b]) * net.normal[a, ::-1] * [-1, 1]).sum(axis=1)) < 1.5
-    apart = level & across & (away < net.half[a] + net.half[b] + 5) & (drop > .4) & (net.way[a] != net.way[b])
+    apart = level & across & (away < net.half[a] + net.half[b] + 5) & (drop > .15) & (net.way[a] != net.way[b])
+    apart &= whole[a] == whole[b]
     slip = np.zeros(len(up), dtype=bool)
     slip[np.where(link[a] & ~(link[b] & (z[b] < z[a])), a, b)[apart & (link[a] | link[b])]] = True
+    # Leave out runs of a few metres.
+    for part in (up & link & ~slip, up & slip):
+        run, length = groups(net, part)
+        slip[part & (length[run] < 12)] ^= True
     for value in np.unique(layer[up]):
         for part, on in enumerate((up & ~slip, up & slip)):
             on = on & (layer == value)
@@ -126,31 +153,31 @@ def split(ways, areas, outlines, water):
     decks = [Deck(int(np.bincount(layer[label == i].astype(int)).argmax())) for i in range(label.max() + 1)]
 
     first = np.searchsorted(net.way, np.arange(len(net.rows) + 1))
-    pieces, joins = {}, defaultdict(list)
+    pieces, joins, streets = {}, defaultdict(list), []
     for way, (line, kind, width, _, _, tags) in enumerate(net.rows):
         if kind != "road":
             continue
         a, b = first[way], first[way + 1] - 1
-        on = up[a:b + 1]
+        ids = label[a:b + 1]
         along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(net.xy[a:b + 1], axis=0), axis=1))]
         # Cut at the last sample on the ground, where the road and the ground still meet.
-        cuts = {0, b - a} | {k if on[k + 1] else k + 1 for k in np.flatnonzero(np.diff(on.astype(int)))}
-        cuts = sorted(cuts)
+        cuts = sorted({0, b - a} | {k if ids[k] < 0 else k + 1 for k in np.flatnonzero(np.diff(ids))})
         plain = {k: v for k, v in tags.items() if k not in ("bridge", "layer")}
         parts = []
         for c, d in zip(cuts, cuts[1:]):
-            ids = label[a + c:a + d + 1]
-            deck = int(ids.max())
+            found = ids[c:d + 1][ids[c:d + 1] >= 0]
+            deck = int(np.bincount(found).argmax()) if len(found) else -1
             part = line if (c, d) == (0, b - a) else substring(line, along[c], along[d])
-            parts.append((plain | {"deck": deck} if deck >= 0 else plain if on.any() or net.raised[a] else tags, part))
+            parts.append((plain | {"deck": deck} if deck >= 0 else plain if (ids >= 0).any() or net.raised[a] else tags, part))
             i = np.arange(a + c, a + d + 1)
             if deck >= 0:
                 decks[deck].roads.append((net.xy[i], z[i], width / 2, i))
+            elif len(i) > 1 and net.layer[a] >= 0:
+                streets.append((net.xy[i], z[i], width / 2, part))
             for end, inner in ((i[0], i[1:]), (i[-1], i[-2::-1])):
                 joins[net.node[end]].append((deck, end, inner, width / 2, net.xy[i], z[i]))
         pieces[line.wkb] = parts
 
-    ramps = []
     for ends in joins.values():
         ids = {deck for deck, *_ in ends}
         if len(ids) < 2:
@@ -165,8 +192,6 @@ def split(ways, areas, outlines, water):
                 out = net.xy[end] - net.xy[k]
                 for other in ids - {deck}:
                     decks[deck].joints.append((net.xy[end], out / np.linalg.norm(out), half, other))
-            elif max(ids) >= 0:
-                ramps.append((xy, heights, half, net.xy[end]))
 
     for deck in decks:
         deck.roads = [(xy, heights, half, sides) for (xy, heights, half, _), sides in
@@ -177,8 +202,12 @@ def split(ways, areas, outlines, water):
     for tags, geom in ways:
         for line in s.get_parts(geom):
             result.extend(pieces.get(line.wkb, [(tags, line)]))
+    # The streets that a deck can raise, each with the nearest end of the deck.
+    near = s.STRtree([part for *_, part in streets])
     for deck in decks:
-        deck.ramps = [ramp for ramp in ramps if any(np.allclose(ramp[3], point) for point, *_ in deck.joints)]
+        ends = [s.Point(point) for point, _, _, other in deck.joints if other < 0]
+        beside = {int(k): end for end in ends for k in near.query(end, predicate="dwithin", distance=REACH)}
+        deck.ramps = [(*streets[k][:3], np.array(min(ends, key=streets[k][3].distance).coords[0])) for k in beside]
     return result, [row for tags, geom in areas for row in on_deck(tags, geom, decks, water)], decks
 
 
@@ -336,7 +365,7 @@ def lay_out(decks, layers, origin, heights, smoothed):
             reach = max(half + VERGE, 12)
             side = out[::-1] * [-1, 1] * reach
             beyond = s.Polygon([point + side, point - side, point - side + out * 12, point + side + out * 12])
-            deck.area = deck.area.difference(beyond.difference(own))
+            deck.area = polygonal(deck.area.difference(beyond.difference(own)))
         # A mapped outline can run on along the ramp.
         roads = s.MultiLineString([xy for xy, _ in deck.lines]).buffer(.1)
         deck.area = s.union_all([part for part in s.get_parts(deck.area) if part.intersects(roads)])
@@ -362,14 +391,15 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 mine = [s.LineString(xy).buffer(half, cap_style="flat")
                         for (xy, _), (_, _, half, _) in zip(deck.lines, deck.roads)]
                 deck.area = deck.area.difference(s.union_all(roads).difference(s.union_all(mine)))
-        deck.area = deck.area.buffer(0)
+        deck.area = polygonal(deck.area)
     # Pave the wedge where a slip road leaves its main road.
     for i, deck in enumerate(decks):
         for (point, _, _, other) in deck.joints:
             if other > i:
                 both = deck.area.union(decks[other].area)
                 wedge = both.buffer(2.5, quad_segs=4).buffer(-2.5, quad_segs=4).difference(both)
-                deck.area = deck.area.union(wedge.intersection(s.Point(point).buffer(20)), grid_size=.01).buffer(0)
+                wedge = polygonal(wedge.intersection(s.Point(point).buffer(20)))
+                deck.area = polygonal(deck.area.union(wedge, grid_size=.01))
     for deck in decks:
         fit_ground(deck, local, heights, smoothed)
         # Run the surfaces of the deck a little way onto the ground, or a hairline of soil can show at the joint.
@@ -438,8 +468,6 @@ def structure(deck, decks, ground, below):
     ground samples the terrain, and below is an STRtree of what a pier has to miss."""
     field, faces = deck.field, []
     openings = [mouth.buffer(.6, cap_style="flat") for mouth in deck.mouths]
-    openings += [decks[other].area.buffer(.6).intersection(s.Point(point).buffer(20))
-                 for point, _, _, other in deck.joints if other >= 0]
     abutments = s.union_all([mouth.buffer(ABUTMENT, cap_style="flat") for mouth, (*_, other) in
                              zip(deck.mouths, deck.joints) if other < 0])
     for (point, out, _, other), mouth in zip(deck.joints, deck.mouths):
@@ -456,30 +484,38 @@ def structure(deck, decks, ground, below):
             continue
         inner = s.get_coordinates(s.segmentize(line, 2))
         closed = np.array_equal(inner[0], inner[-1])
+        # Go round with the deck on one side, so that every face points away from the wall.
+        beside = np.diff(inner, axis=0)[:, ::-1] * [1, -1]
+        beside *= .05 / np.linalg.norm(beside, axis=1, keepdims=True)
+        if s.contains_xy(deck.area, *((inner[:-1] + inner[1:]) / 2 + beside).T).mean() > .5:
+            inner = inner[::-1]
         step = np.diff(inner, axis=0)
         side = step[:, ::-1] * [1, -1] / np.linalg.norm(step, axis=1, keepdims=True)
-        middle = (inner[:-1] + inner[1:]) / 2
-        if s.contains_xy(deck.area, *(middle + .05 * side).T).mean() > .5:
-            side = -side
         before, after = (side[-1:] if closed else side[:1]), (side[:1] if closed else side[-1:])
         corner = np.concatenate([before, side]) + np.concatenate([side, after])
         corner /= np.maximum((corner**2).sum(axis=1, keepdims=True) / 2, .5)
         outer = inner + THICK * corner
         z = field(inner)
+        # No wall stands between two decks at the same height.
+        level = np.zeros(len(inner), dtype=bool)
+        for other in decks:
+            if other is not deck:
+                near = s.dwithin(s.points(inner), other.area, .6)
+                level[near] |= abs(other.field(inner[near]) - z[near]) < .2
+        apart = ~(level[:-1] | level[1:])
         # At its ends a deck stands on solid sides.
         solid = (z - ground(outer) < 1.5) | s.dwithin(s.points(outer), abutments, 1)
         foot = np.where(solid, np.minimum(ground(outer) - .5, z - DEPTH), z - DEPTH)
         spans = [(row[:-1], row[1:]) for row in (z, z + PARAPET, foot)]
-        faces.append(quads(inner[:-1], inner[1:], spans[0], spans[1]))
-        faces.append(quads(outer[1:], outer[:-1], spans[2][::-1], spans[1][::-1]))
+        faces.append(quads(inner[:-1], inner[1:], spans[0], spans[1])[apart])
+        faces.append(quads(outer[1:], outer[:-1], spans[2][::-1], spans[1][::-1])[apart])
         for high, (a, b) in ((True, (inner, outer)), (False, (outer, inner))):
             level = z + PARAPET if high else z - DEPTH
             p, q = np.column_stack((a, level)), np.column_stack((b, level))
-            faces.append(np.stack([p[:-1], p[1:], q[1:], p[:-1], q[1:], q[:-1]], axis=1))
-        if not closed:
-            for k in (0, -1):
-                a, b = inner[k:][:1], outer[k:][:1]
-                faces.append(quads(a, b, (foot[k:][:1],) * 2, (z[k:][:1] + PARAPET,) * 2))
+            faces.append(np.stack([p[:-1], p[1:], q[1:], p[:-1], q[1:], q[:-1]], axis=1)[apart])
+        # Close the ends of each stretch of wall.
+        ends = np.flatnonzero(np.diff(np.r_[closed and apart[-1], apart, closed and apart[0]].astype(int)))
+        faces.append(quads(inner[ends], outer[ends], (foot[ends],) * 2, (z[ends] + PARAPET,) * 2))
     faces.extend(piers(deck, ground, below))
     return np.concatenate(faces) if faces else np.empty((0, 6, 3))
 
