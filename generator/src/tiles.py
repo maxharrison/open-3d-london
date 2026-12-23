@@ -301,14 +301,16 @@ def build_tiles(layers, constraints, decks, passages, flights):
     lay_out(decks, layers, origin, heights, smoothed)
     # The tide is a single level in this view. Include the bilinear sampling
     # footprint at the bank so shared edge vertices stay flat at every LOD.
-    for water in [s.union_all(layers["river"]), *layers["lake"], *layers["fountain"]]:
+    # The outline of a canal can take in its banks and bridges, so its level is near the lowest of the ground there.
+    waters = [(s.union_all(layers["river"]), 50)] + [(p, 20) for p in layers["lake"] + layers["fountain"]]
+    for water, share in waters:
         if water.is_empty:
             continue
         window = rasterio.features.geometry_window(src, [water], pad_x=2, pad_y=2)
         region = window.toslices()
         transform = src.window_transform(window)
         mask = rasterize([water], out_shape=heights[region].shape, transform=transform, all_touched=True).astype(bool)
-        level = np.median(heights[region][mask & valid[region]])
+        level = np.percentile(heights[region][mask & valid[region]], share)
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     write_objects(OUT, origin, smoothed, layers, passages, decks)

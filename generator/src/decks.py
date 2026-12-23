@@ -171,7 +171,7 @@ def split(ways, areas, outlines, water):
     for deck in decks:
         deck.roads = [(xy, heights, half, sides) for (xy, heights, half, _), sides in
                       zip(deck.roads, edges(net, [row[3] for row in deck.roads], z, dsm, trust))]
-        deck.reach = reach(deck, outlines)
+        deck.reach, deck.run = reach(deck, outlines)
     attach(net, z, up, label, decks, pieces)
     result = []
     for tags, geom in ways:
@@ -199,7 +199,7 @@ def on_deck(tags, geom, decks, water):
 
 def reach(deck, outlines):
     """The ground that a deck covers, going by the mapped outlines of bridges, or else by the edges that the
-    survey shows."""
+    survey shows. The second value is the part beside its own roads."""
     shapes = []
     for xy, _, _, sides in deck.roads:
         tangent = np.gradient(xy, axis=0)
@@ -211,9 +211,9 @@ def reach(deck, outlines):
     mapped = [geom.buffer(0) for tags, geom in outlines if levels.level(tags) in (0, deck.layer)
               and geom.intersection(surveyed).area > .5 * geom.area and geom.intersects(lines)]
     if not mapped:
-        return surveyed
+        return surveyed, surveyed
     mapped = s.union_all(mapped, grid_size=.01)
-    return surveyed.difference(mapped.buffer(8, cap_style="flat")).union(mapped, grid_size=.01).buffer(0)
+    return surveyed.difference(mapped.buffer(8, cap_style="flat")).union(mapped, grid_size=.01).buffer(0), surveyed
 
 
 def attach(net, z, up, label, decks, pieces):
@@ -331,12 +331,15 @@ def lay_out(decks, layers, origin, heights, smoothed):
         deck.joints = [(local(point), out * [1, -1], half, other) for point, out, half, other in deck.joints]
         deck.lines = [(local(xy), z) for xy, z, *_ in deck.roads]
         # Only its own roads run on beyond a joint.
-        own = s.transform(deck.reach, local).buffer(.01)
+        own = s.transform(deck.run, local).buffer(.01)
         for point, out, half, other in deck.joints:
             reach = max(half + VERGE, 12)
             side = out[::-1] * [-1, 1] * reach
             beyond = s.Polygon([point + side, point - side, point - side + out * 12, point + side + out * 12])
             deck.area = deck.area.difference(beyond.difference(own))
+        # A mapped outline can run on along the ramp.
+        roads = s.MultiLineString([xy for xy, _ in deck.lines]).buffer(.1)
+        deck.area = s.union_all([part for part in s.get_parts(deck.area) if part.intersects(roads)])
         deck.field = Field(deck.area, deck.lines + [(local(xy), z) for xy, z in deck.beside if len(xy) > 1])
         # Space beside the road is pavement, or a hard shoulder where hardly anyone walks.
         walks = s.area([p for kind in ("pavement", "asphalt_path", "setts", "cobbles") for p in deck.level.layers[kind]])
