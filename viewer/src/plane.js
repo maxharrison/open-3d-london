@@ -114,7 +114,7 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
       const authority = pull > 0 ? 1 - .87 * smoothstep(cl / limit, .64, 1) : .72;
       pitch = clamp(pitch + spec.pitch * pull * authority * dt, -.87, .78);
       roll += spec.bank * stick * dt;
-      roll = damp(clamp(roll, -1.17, 1.17), 0, 1.35 * (1 - smoothstep(Math.abs(stick), 0, .18)), dt);
+      roll = damp(clamp(roll, -1.17, 1.17), 0, 1.35 * (1 - smoothstep(Math.abs(stick), 0, .1)), dt);
     }
     const lift = q * cl * (stalled ? .55 : 1);
     speed = clamp(speed + accel * dt, stall * .62, spec.max);

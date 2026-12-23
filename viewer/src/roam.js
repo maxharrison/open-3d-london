@@ -130,7 +130,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const button = i => pad?.buttons[i]?.value ?? 0;
     const x = pad?.axes[0] ?? 0, y = pad?.axes[1] ?? 0;
     const radius = Math.hypot(x, y);
-    const scale = radius > .08 ? Math.min(1, (radius - .08) / .92) ** 1.55 / radius : 0;
+    const scale = radius > .08 ? Math.min(1, (radius - .08) / .92) ** 1.25 / radius : 0;
     const turn = axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']);
     const climb = axis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']);
     if (scale || input.turn || input.tilt || button(6) || button(7) || pad?.buttons.some(b => b.pressed)) padUsed = true;
