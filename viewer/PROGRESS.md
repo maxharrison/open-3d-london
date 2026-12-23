@@ -2,7 +2,8 @@
 
 The next task is first.
 
-- [ ] Read decks for bridges and flyovers from the tiles, and make parapets and piers solid.
+- [ ] Draw the building styles in `overrides/FACADES.md`, once the bridges are merged. The wall shader reads floors and glass types from a table. Close detail is built in small squares near the camera.
+- [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
@@ -14,6 +15,16 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Bridges and flyovers
+
+Bridge decks now come from the ground tiles, in the format that Generator writes. They have their own mesh, so they cast shadows while the ground does not. Parapets and piers stop the car, the person and the plane. Undersides stop them from below, and keep the camera under the deck. The view settles on the level nearest to it. Distant blocks show decks and piers too.
+
+- Checked in headless Chrome on Generator's Tower Bridge and Westway tiles. The car and bus drove across Tower Bridge, both ways along the Westway, on both slip roads, over and under the Harrow Road bridge, and under the flyover. No vehicle entered a wall.
+- 114 runs on foot passed through nothing. The plane flew under Tower Bridge, and holding climb under a deck only scraped the underside.
+- On the first test tiles, three bridge views took 10 to 13 ms, within about 1 ms of the viewer before.
+
+Problems left: some parapets on the Westway have gaps, so a person can fall off. That is on Generator's list. This viewer cannot read tiles in the old format.
 
 ### 2026-12-23: Faster streets and water
 
