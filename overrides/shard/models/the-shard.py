@@ -13,6 +13,9 @@ m = Model({"glass": (0xd9ecf5, .7, .08), "glass:shade": (0x6a8797, .7, .08),
            "aluminium": (0xaab9c2, .56, .32), "red": (0x9d4341, .4, .38)})
 DEEP = -2.1
 BASE, DECK = 14, 244
+# The station square outside the north and north-west walls, above the lower street.
+# It reaches 19 m along the north-west wall. LiDAR has the canopy there at 23.2 m OD.
+SQUARE, REACH, CANOPY = 8.3, 19, 19.07
 centre = (1, -3)
 foot = [(29.82, -59.22), (38.35, -39.8), (22.52, -26.94), (23.85, -25.55), (28.84, -29.01),
         (40.58, -13.15), (31.22, -6.07), (30.82, .7), (33.48, 7.5), (16.8, 21.56),
@@ -291,7 +294,7 @@ for j in range(4):
 # project just beyond the glass. Door leaves sit in pairs under deep headers.
 # The upper lobby cuts across the north corner. The dark soffit rises
 # from the head of that inset wall to the lip under the winter garden.
-mezz = 6.7
+mezz = SQUARE - .15  # Just under the paving, which runs in under the cut corner.
 north = Front(m, foot[10], foot[11], centre)
 west = Front(m, foot[11], foot[12], centre)
 left, right = north.b - 9 * north.along, west.a + 7 * west.along
@@ -307,7 +310,7 @@ for u, v in ((head_l, a), (a, b), (b, c), (c, d), (d, head_r)):
 inset = Front(m, left, right, centre)
 for x in np.linspace(0, inset.width, 9):
     inset.box("aluminium", x - .04, x + .04, mezz, 12.4, -.02, .1)
-for h in (7, 9.4, 12.26):
+for h in (SQUARE + .3, 10.4, 12.26):
     inset.box("rail", 0, inset.width, h, h + .14, -.03, .13)
 
 for i, (a, b) in enumerate(zip(foot, foot[1:] + foot[:1])):
@@ -320,16 +323,17 @@ for i, (a, b) in enumerate(zip(foot, foot[1:] + foot[:1])):
     for h in (3.5, 5.9, 9.4, 12.8):
         lo, hi = (0, w.width) if h < mezz else (x0, x1)
         w.box("aluminium", lo, hi, h, h + .13, 0, .12, (3, 4, 5))
-    w.relief("spandrel", s.box(0, 6.2, w.width, mezz), 0, .1, "none")
+    head, sill = (mezz, SQUARE) if i in (10, 11) else (6.7, 0)
+    w.relief("spandrel", s.box(0, head - .5, w.width, head), 0, .1, "none")
     if i in (10, 11, 13, 14, 15, 16):
         x = w.width * .5
-        w.box("rail", x - 2.7, x + 2.7, 3.16, 3.52, 0, .14)
+        w.box("rail", x - 2.7, x + 2.7, sill + 3.16, sill + 3.52, 0, .14)
         for c in (x - 1.28, x + 1.28):
-            w.relief("glass", s.box(c - 1.24, -.4, c + 1.24, 3.16), .05, .115, "none")
+            w.relief("glass", s.box(c - 1.24, sill - .4, c + 1.24, sill + 3.16), .05, .115, "none")
             for t in (-1.24, 0, 1.24):
-                w.box("steel", c + t - .034, c + t + .034, -.4, 3.16, .08, .145, (0, 1, 4))
+                w.box("steel", c + t - .034, c + t + .034, sill - .4, sill + 3.16, .08, .145, (0, 1, 4))
             for t in (-.15, .15):
-                w.box("steel", c + t - .025, c + t + .025, .84, 1.68, .117, .142)
+                w.box("steel", c + t - .025, c + t + .025, sill + .84, sill + 1.68, .117, .142)
 
 
 # The entrance on the station forecourt has a high glazed roof on raking
@@ -349,49 +353,56 @@ def barrier(w, x0, x1, d0, d1, low, high):
 def canopy(i, width, depth, h, bays):
     w = Front(m, foot[i], foot[i + 1], centre)
     a, b = (w.width - width) / 2, (w.width + width) / 2
-    w.box("glass", a, b, h, h + .1, 0, depth)
+    # Above the lobby the wall leans away, so the raised canopies start behind its foot.
+    root = -.8 if h > BASE else 0
+    w.box("glass", a, b, h, h + .1, root, depth)
     for d in (.16, depth * .52, depth - .18):
         w.box("aluminium", a, b, h - .17, h + .13, d - .07, d + .07)
     for x in np.linspace(a, b, bays * 3 + 1):
-        w.box("steel", x - .045, x + .045, h - .14, h + .15, 0, depth)
+        w.box("steel", x - .045, x + .045, h - .14, h + .15, root, depth)
     if i == 11:
         # Fritted strips and glazing beads on the underside of the canopy.
         for d in np.arange(.2, depth, .19):
             w.box("aluminium", a, b, h - .035, h, d, d + .07, (1, 3, 5))
-        w.box("aluminium", a, b, 6.71, 6.98, 0, 1.7)
-        w.box("glass", a, b, 6.98, 8.21, 1.49, 1.61)
-        w.box("steel", a, b, 8.21, 8.28, 1.46, 1.64)
+        z = SQUARE
+        w.box("aluminium", a, b, z + 6.71, z + 6.98, -.3, 1.7)
+        w.box("glass", a, b, z + 6.98, z + 8.21, 1.49, 1.61)
+        w.box("steel", a, b, z + 8.21, z + 8.28, 1.46, 1.64)
         for x in np.linspace(a, b, 16):
-            w.box("steel", x - .046, x + .046, 6.96, 8.23, 1.59, 1.68, (0, 1, 4))
+            w.box("steel", x - .046, x + .046, z + 6.96, z + 8.23, 1.59, 1.68, (0, 1, 4))
         for x in np.linspace(a + 1.5, b - 1.5, 7):
-            w.lathe("steel", x, 1.1, [(.012, 6.08), (.125, 6.08), (.05, 6.28), (.018, 6.74)], 6)
+            w.lathe("steel", x, 1.1, [(.012, z + 6.08), (.125, z + 6.08), (.05, z + 6.28), (.018, z + 6.74)], 6)
     for x in np.linspace(a + .55, b - .55, bays + 1):
         # Take the north canopy beams and ties back to the diagonal lobby wall.
-        back = 0
+        back = root
         if i == 10:
-            back = min(0, np.dot(inset.a - w.a - x * w.along, inset.out) / np.dot(w.out, inset.out))
+            back = min(root, np.dot(inset.a - w.a - x * w.along, inset.out) / np.dot(w.out, inset.out))
         w.box("steel", x - .13, x + .13, h - .48, h - .16, back, depth - .2)
-        w.box("aluminium", x - .21, x + .21, h - .51, h - .44, 0, depth - .2)
+        w.box("aluminium", x - .21, x + .21, h - .51, h - .44, root, depth - .2)
         if i != 11:
             m.beam("steel", w.at(x, h + 1.75, back), w.at(x, h + .13, depth - .68), .065, .065, w.at(1, 0, 0) - w.at(0, 0, 0))
             continue
         d = depth - 1.4
         rake = 1.85 if x < w.width / 2 else .25
-        w.box("aluminium", x - .39, x + .39, DEEP, .36, d - .4, d + .4, (0,))
+        # The last columns stand past the end of the square, on the street below it.
+        floor = SQUARE if x < REACH else 0
+        w.box("aluminium", x - .39, x + .39, floor + DEEP, floor + .36, d - .4, d + .4, (0,))
         for x0, x1, z0, z1 in [(-.27, .27, -.27, .27), (-.34, .34, .27, .35), (-.34, .34, -.35, -.27)]:
-            m.hexa("steel", [w.at(x + t, y, d + z - r) for y, r in [(.36, 0), (h - .46, rake)]
+            m.hexa("steel", [w.at(x + t, y, d + z - r) for y, r in [(floor + .36, 0), (h - .46, rake)]
                              for t, z in [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]], (0, 1))
-        w.box("steel", x - .16, x + .16, 6.96, 7.5, 1.42, d - rake * .46)
+        lean = lambda y: rake * (y - floor) / (h - floor)
+        w.box("steel", x - .16, x + .16, z + 6.96, z + 7.5, 1.42, d - lean(z + 7.2))
         w.box("steel", x - .37, x + .37, h - .82, h - .49, d - rake - .44, d - rake + .44)
-        barrier(w, x - .39, x + .39, d - .4 - rake * .12, d + .4, 0, 2)
-        barrier(w, x - .34, x + .34, d - .35 - rake * .43, d + .35 - rake * .12, 2, 6)
-        barrier(w, x - .34, x + .34, d - .35 - rake, d + .35 - rake * .43, 6, h - .46)
+        steps = [floor, floor + 2, floor + 6, h - .46]
+        for low, high in zip(steps, steps[1:]):
+            r = .39 if low == floor else .34
+            barrier(w, x - r, x + r, d - r - lean(high), d + r - lean(low), low, high)
     if h < 6:
         barrier(w, a, b, 0, depth, h - .51, 6)
 
 
-canopy(11, 25, 5.9, 13.96, 4)
-canopy(10, 16, 3.6, 10, 4)
+canopy(11, 25, 5.9, CANOPY, 4)
+canopy(10, 16, 3.6, SQUARE + 10, 4)
 canopy(13, 13, 2.6, 5.25, 3)
 canopy(14, 10, 2.25, 5.25, 2)
 canopy(15, 12, 2.35, 5.25, 3)
