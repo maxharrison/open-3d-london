@@ -6,7 +6,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 All three streams finish a short list, then stop so the user can test everything together. Do not start anything below this section until they have.
 
-- [ ] Levels stage 1: the heights of bridges and railways, with an accuracy report. Nothing is drawn. See [LEVELS.md](LEVELS.md).
 - [ ] Hand-made 3D models. The reader is built on `generator-models` and is waiting to merge.
 
 ## Next, in order
@@ -36,6 +35,17 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-23: Levels stage 1, bridge and railway heights
+
+`levels.py` works out the height of every raised road, path and railway from the two LiDAR surveys. Ways that share a point meet at one height. Where the survey is hidden, a deck runs on smoothly from both sides. Nothing is drawn differently.
+
+- The results, the weak spots and what a bridge model needs are in [LEVELS.md](LEVELS.md#stage-1-result).
+- Checked by hiding parts of the survey on central. A road deck hidden for 60 m comes back within 0.05 m at the median, and a railway within 0.03 m. The settings were chosen with the same kind of test on other random stretches.
+- Looked at height profiles of about 15 bridges, including London Bridge, Tower Bridge, the Westway and the Golden Jubilee Bridge.
+- London Bridge peaks at 15.2 m. Today's bridge code draws it flat at 12.6 m.
+- Paths inside buildings and stations are still guesses, and some sit too low over the road or railway below.
+- `build.sh` now also writes `data/build/rails.geojson`, which only this tool reads.
 
 ### 2026-12-23: Clipped paint and the last blocked passages
 

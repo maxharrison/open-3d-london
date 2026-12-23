@@ -51,7 +51,7 @@ Each stage merges on its own and leaves the map working.
 
 | Stage | Adds | How we check it |
 | --- | --- | --- |
-| 1. Heights | The network and its heights, with a report. Nothing is drawn differently. | Hide part of the survey and see how well the heights are predicted. List slopes and clearances that cannot be real. |
+| 1. Heights (done) | The network and its heights, with a report. Nothing is drawn differently. | Hide part of the survey and see how well the heights are predicted. List slopes and clearances that cannot be real. |
 | 2. Roads | Road bridges and flyovers. The old bridge code goes. | `tower-bridge` and `westway` areas, then drive over and under them |
 | 3. Railways | Viaducts, bridges, tracks and platforms | `viaduct` area, and driving under it |
 | 4. Paths | Footbridges, highwalks, and the steps and ramps between levels | The Barbican and the Millennium Bridge |
@@ -79,11 +79,44 @@ Engine reads walls from the upright faces of the structure, so side walls and pi
 4. Upper floors inside stations and shopping centres are left out.
 5. Railways get rails, sleepers, ballast and platforms, without wires, signals or trains.
 
-The stage 1 report has to say what a bridge model needs from Generator, such as the deck level.
+## Stage 1 result
+
+`levels.py` works out a height every 2 m along 2,550 raised ways on central. Run it after a build for the report, or with `--test` for the accuracy.
+
+| | Roads | Paths | Railways |
+| --- | --- | --- | --- |
+| Raised length | 17.3 km | 41.5 km | 110.5 km |
+| In view of the survey | 88% | 65% | 61% |
+| Median miss where in view | 0.01 m | 0.05 m | 0.01 m |
+| Median miss across a hidden 20 m | 0.02 m | 0.08 m | 0.02 m |
+| Median miss across a hidden 60 m | 0.05 m | 0.27 m | 0.03 m |
+| Median miss across a hidden 200 m | 0.37 m | 1.23 m | 0.16 m |
+| Over 1 m wrong across a hidden 60 m | 8% | 27% | 1% |
+| Too steep for more than 6 m | 14 of 237 ways | 87 of 1,311 | 22 of 1,002 |
+| Less than 4.5 m above a road or railway | 5 | 74 | 2 |
+
+The hidden rows cover up parts of the survey and compare the guess with what was there. These places were in view, so real blind spots, such as stations, can be worse.
+
+- Roads and railways are good enough to build on. The bad ones are few and can be looked at one by one.
+- Paths need more work before stage 4. 452 have no survey from end to end, mostly highwalks inside buildings and footbridges in stations. Nothing yet keeps such a path clear of the road or railway below it, so a few sit under what they cross.
+- 16 km of railway stands on a viaduct with no bridge tag. Stage 3 has to raise it too.
+- Trains stood on the tracks during the survey. A track that reads 2.5 m above the tracks beside it is taken as a train. The noisy survey near Tower Gateway leaves the Docklands Light Railway too uneven to use as it is.
+- Decks cover about 0.55 km². At the rate the ground tiles use, that adds about 11 MB to the 1.4 GB of central tiles, before sides and piers.
+
+## What a bridge model needs
+
+The agreed model format sits on buildings. A bridge has none, so it needs these additions. Agree them with Modeller and Engine before the first bridge.
+
+- **The ways it stands on.** `on` or `replaces` has to accept bridge ways and their versions, not only buildings.
+- **A level.** The model's origin sits on the deck of the way that `ground` names, at the point nearest the origin. Generator writes that height above sea level, as it does for buildings.
+- **The deck's shape.** Decks are not flat. London Bridge runs from about 10.4 to 15.2 m. The modeller needs the deck line, its height every 2 m, its width and the ground or water level below. Generator can write this as a small file for each named bridge.
+- **Room for the road.** The generated deck stays as the surface to drive on. The model must stay just below it, and leave the road clear up to 5 m above it.
+- **The plain structure.** Sides and piers are part of the ground tiles, so the viewer cannot hide them for one bridge. Generator has to leave them out when a model replaces them. The model then has no stand-in from far away, so Engine has to show it at any distance or keep a simple version.
+- **Collisions.** Parapets and towers need `barriers`, with heights measured from the deck beside them rather than from one level.
 
 ## Risks
 
 - **Heights from the survey can be wrong locally.** Traffic, trees and bridge towers were all in view of the laser. The Tower Bridge line reads up to 51 m where it passes the towers. The method has to ignore short bumps.
 - **Bridges changed since 2020** will show the old height or none.
-- **Tile size.** Railway decks are long. Stage 1 can estimate the size before anything is drawn.
+- **Tile size.** Railway decks are long. Stage 1 estimates 11 MB for the surfaces alone.
 - **Hand-made models** may later sit on a bridge. The agreed model format already allows for that, but needs a field for the deck level.

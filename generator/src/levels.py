@@ -244,18 +244,28 @@ def steep(net, z):
     along = np.linalg.norm(np.diff(net.xy, axis=0), axis=1)
     limit = np.array([np.inf if row[5].get("highway") in ("steps", "elevator") else STEEPEST[row[1]]
                       for row in net.rows])[net.way[:-1]]
-    bad = (np.diff(net.way) == 0) & net.raised[:-1] & (along > .3) & (abs(np.diff(z)) > limit * along)
+    bad = (np.diff(net.way) == 0) & net.raised[:-1] & (along > .3) & (abs(np.diff(z)) / np.maximum(along, .3) > limit)
     return np.bincount(net.way[:-1][bad], along[bad], len(net.rows))
 
 
 def headroom(net, z):
-    """The lowest clearance of each deck over a road or railway on a lower layer."""
+    """The lowest clearance of each deck where it crosses a road or railway on a lower layer."""
     room = np.full(len(net.rows), np.inf)
-    pairs = cKDTree(net.xy).query_pairs(1.5, output_type="ndarray")
-    pairs = np.concatenate([pairs, pairs[:, ::-1]])
-    over, under = pairs[net.raised[pairs[:, 0]] & (net.layer[pairs[:, 0]] > net.layer[pairs[:, 1]])].T
-    vehicles = np.array([row[1] != "path" for row in net.rows])[net.way[under]]
-    np.minimum.at(room, net.way[over[vehicles]], (z[over] - z[under])[vehicles])
+    lines = np.array([row[0] for row in net.rows])
+    vehicles = np.flatnonzero([row[1] != "path" for row in net.rows])
+    first = np.searchsorted(net.way, np.arange(len(lines) + 1))
+    over, under = s.STRtree(lines[vehicles]).query(lines, predicate="crosses")
+
+    def nearest(way, at):
+        return first[way] + np.argmin(np.linalg.norm(net.xy[first[way]:first[way + 1]] - at, axis=1))
+
+    for i, j in zip(over, vehicles[under]):
+        if net.rows[i][4] and net.rows[i][3] > net.rows[j][3]:
+            at = s.get_coordinates(s.intersection(lines[i], lines[j]))[0]
+            above, below = nearest(i, at), nearest(j, at)
+            # Ways that share a point meet there instead of crossing.
+            if net.node[above] != net.node[below]:
+                room[i] = min(room[i], z[above] - z[below])
     return room
 
 

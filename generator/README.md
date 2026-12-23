@@ -29,6 +29,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `check.py` | Finds impossible street shapes in the built tiles |
 | `shots.py` | Photographs the small test areas before and after a change |
 | `heights.py` | Compares building heights with LiDAR |
+| `levels.py` | Works out the height of every bridge, viaduct and raised path. Nothing uses it yet. `--test` measures how accurate it is. |
 | `cid.py` | Compares OSM with TfL cycling data |
 
 Run a tool with `uv run --locked generator/src/audit.py` after a build. The audit covers the area that was built last. A type is partly drawn when some of its features are missing or incomplete, and the reasons follow in brackets. It judges ground areas by their surface alone, so a pitch drawn as plain grass counts as drawn.
