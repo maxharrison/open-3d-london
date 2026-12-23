@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving }) {
+export function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     model: 'Building · hand-made model',
@@ -35,7 +35,7 @@ export function setupControls({ renderer, scene, camera, controls, width, height
   });
   renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
   renderer.domElement.addEventListener('pointerup', async e => {
-    if (driving.active || dragged || e.button !== 2) return;
+    if (travel.active || dragged || e.button !== 2) return;
     const hit = pickSurface(e);
     if (!hit) {
       feature.textContent = 'Outside the mapped area';
@@ -51,7 +51,7 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     }
   });
   renderer.domElement.addEventListener('click', e => {
-    if (driving.active) return;
+    if (travel.active) return;
     if (dragged || Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4 || e.detail > 1) return;
     const hit = pickSurface(e);
     feature.textContent = hit ? labels[hit.object.userData.kind ?? kinds[hit.face.materialIndex]] : 'Outside the mapped area';
@@ -61,9 +61,9 @@ export function setupControls({ renderer, scene, camera, controls, width, height
   function stopFocus() {
     cancelAnimationFrame(focusFrame);
   }
-  document.querySelector('#drive').addEventListener('click', stopFocus);
+  for (const id of ['drive', 'walk', 'fly']) document.getElementById(id).addEventListener('click', stopFocus);
   renderer.domElement.addEventListener('dblclick', e => {
-    if (driving.active) return;
+    if (travel.active) return;
     const hit = pickSurface(e);
     if (!hit) return;
     stopFocus();
@@ -93,7 +93,7 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     thames: [532307, 180696, 3],
     finsbury: [532867, 181617], temple: [531273, 180893], paul: [532082, 181146] };
   function view(mode) {
-    if (driving.active) driving.stop();
+    if (travel.active) travel.stop();
     stopFocus();
     feature.textContent = 'Click a surface to identify it';
     junction.value = places[mode] ? mode : '';

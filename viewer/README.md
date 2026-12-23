@@ -15,7 +15,10 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `map.js` | Rendering and tile loading |
 | `controls.js` | Navigation |
 | `drive.js` | Driving |
-| `collide.js` | Ground heights, walls and the camera's line of sight |
+| `vehicles.js` | Vehicle models, handling and engine settings |
+| `roam.js`, `person.js` | Walking, the free camera and changing between car, person and plane |
+| `plane.js` | The plane |
+| `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
 | `materials.js` | Shaders and lighting |
@@ -39,7 +42,9 @@ The **Light** menu has three settings: **Clear day**, **Golden hour** and **Dusk
 
 ## Drive
 
-Choose **Drive** to start on a nearby road. The car can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
+Choose **Sports car**, **London bus**, **Small car** or **Grand tourer** beside **Drive**, then choose **Drive** to start on a nearby road. Press **V** to switch to the next vehicle on the spot. If it does not fit, you keep the current one. The bus needs 4.4 m of headroom and takes wider turns.
+
+Press **F** to get out. Press **F** again beside the vehicle to get back in. The vehicle can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
 
 Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. Buildings stop the car while the **Buildings** layer is on, and a glancing hit turns it along the wall. Water and the map edge also stop it. The camera moves in when a wall is in its way. Driving mode does not simulate traffic.
 
@@ -54,9 +59,38 @@ A game controller also works, including a PS5 DualSense connected to a Mac by US
 | Accelerate | R2 |
 | Brake and reverse | L2 |
 | Handbrake | Cross or Square |
-| Restart | Triangle |
+| Next vehicle | D-pad right |
+| Get out or back in | Triangle |
+| Restart | D-pad up |
 | Mute or unmute | Create |
 | Exit driving | Options |
+
+## Walk and fly
+
+Choose **Walk** to start on the nearest road, or **Fly** to start in a plane 150 m above the view. **F** moves between them all:
+
+- In a vehicle, get out and leave it parked.
+- Beside the vehicle, get back in.
+- Anywhere else on foot, start flying above that spot.
+- In the plane, jump out with a parachute.
+
+Buildings, roofs and the ground stop you. Water stops you on foot. The plane needs speed to stay up, and its nose drops when it is slow. It bounces off buildings, lands on roads, grass and roofs if you come in gently, and skims over water.
+
+| Action | Keyboard | Controller |
+| --- | --- | --- |
+| Walk, or steer the parachute | **WASD** or the arrow keys | Left stick |
+| Run | Hold **Shift** | R2 |
+| Jump | **Space** | Cross |
+| Turn the plane | **A** and **D** | Left stick |
+| Dive and climb | **W** and **S** | Left stick forward and back |
+| Fly faster, and take off | Hold **Shift** | R2 |
+| Fly slower, and brake | Hold **Space** | L2 |
+| Look around | Mouse | Right stick |
+| Get out, in, or jump | **F** | Triangle |
+| Free camera, and back | **C** | Create |
+| Exit | **Esc** | Options |
+
+If the browser does not hand over the mouse, drag to look instead. In the free camera, **E** and **Q** go up and down.
 
 ## Minimap
 

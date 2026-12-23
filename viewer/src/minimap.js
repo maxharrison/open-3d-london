@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // Draw a north-up crop of the static overhead map around the car or the orbit target.
 // build.py cuts it into 256 m squares, plus one small image of the whole area. Click to drive from the nearest road.
-export function setupMinimap({ camera, controls, driving, width, height }) {
+export function setupMinimap({ camera, controls, travel, width, height }) {
   const canvas = document.querySelector('#minimap canvas');
   const context = canvas.getContext('2d');
   let scale = 1.5, squares = new Map();
@@ -15,7 +15,7 @@ export function setupMinimap({ camera, controls, driving, width, height }) {
   const overview = load('overview');
   function centre() {
     const { x, z } = controls.target;
-    const heading = driving.heading ?? Math.atan2(x - camera.position.x, z - camera.position.z);
+    const heading = travel.heading ?? Math.atan2(x - camera.position.x, z - camera.position.z);
     return { x, z, heading };
   }
   function draw() {
@@ -52,7 +52,7 @@ export function setupMinimap({ camera, controls, driving, width, height }) {
     context.lineTo(size / 2 - dx * r * .3, size / 2 - dz * r * .3);
     context.lineTo(size / 2 - dx * r * .7 - dz * r * .6, size / 2 - dz * r * .7 + dx * r * .6);
     context.closePath();
-    context.fillStyle = driving.active ? '#ff4d12' : '#a7d8b6';
+    context.fillStyle = travel.active ? '#ff4d12' : '#a7d8b6';
     context.strokeStyle = '#fff';
     context.lineWidth = 1.5 * devicePixelRatio;
     context.fill();
@@ -71,7 +71,7 @@ export function setupMinimap({ camera, controls, driving, width, height }) {
   canvas.addEventListener('click', e => {
     const { x, z } = centre();
     const box = canvas.getBoundingClientRect();
-    driving.teleport(x + (e.clientX - box.left - box.width / 2) / scale, z + (e.clientY - box.top - box.height / 2) / scale);
+    travel.teleport(x + (e.clientX - box.left - box.width / 2) / scale, z + (e.clientY - box.top - box.height / 2) / scale);
   });
   return { draw };
 }

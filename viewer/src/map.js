@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { setupCollision } from './collide.js';
 import { setupControls } from './controls.js';
 import { setupDriving } from './drive.js';
 import { buildingLayer, hideRows, treeLayer } from './layers.js';
@@ -9,6 +10,7 @@ import { createSurfaces, release } from './materials.js';
 import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
+import { setupRoaming } from './roam.js';
 
 export function showMap(width, height, bounds, kinds, decks, origin, area) {
   document.title = area.name + ' · 3D terrain';
@@ -187,7 +189,7 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     scene.remove(tile.mesh);
     tile.mesh.geometry.dispose();
     tile.mesh = null;
-    driving.updateGround();
+    world.updateGround();
   }
   function pump() {
     while (pending < 4 && queue.length) load(queue.shift());
@@ -217,7 +219,7 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
         item.mesh = mesh;
         item.step = step;
         scene.add(mesh);
-        driving.updateGround();
+        world.updateGround();
       } else mesh.geometry.dispose();
     } catch (error) {
       console.error(error);
@@ -231,9 +233,10 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
   }
   function update(now) {
     frame = 0;
-    // While driving, turn off ambient occlusion and then lower the resolution
+    // At street level, turn off ambient occlusion and then lower the resolution
     // in steps until frames keep up with 48 fps.
-    if (driving.active && previous) {
+    const street = driving.active || roaming.walking;
+    if (street && previous) {
       slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 30) {
         const occlusion = document.querySelector('#occlusion');
@@ -242,12 +245,12 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
         slow = 0;
       }
     }
-    previous = driving.active ? now : undefined;
+    previous = street ? now : undefined;
     const target = controls.target;
     const ground = [...tiles, ...blocks].filter(t => t.mesh);
     const focus = ground.find(t => t.box.containsPoint(target));
-    driveButton.disabled = !driving.active && !ground.some(t => t.box.distanceToPoint(target) < 60);
-    if (focus && !driving.active && !(focus.mesh === settled.mesh && target.equals(settled.target))) {
+    buttons.drive.disabled = buttons.walk.disabled = !travel.active && !ground.some(t => t.box.distanceToPoint(target) < 60);
+    if (focus && !travel.active && !(focus.mesh === settled.mesh && target.equals(settled.target))) {
       ray.ray.origin.set(target.x, 100, target.z);
       let hit = ray.intersectObject(focus.mesh, false)[0];
       for (const deck of ray.intersectObjects(bridgeTops, false)) {
@@ -261,10 +264,10 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
       settled.target.copy(target);
     }
     // Preserve depth precision between the asphalt and deck as we zoom out.
-    camera.near = Math.max(.1, controls.getDistance() * .01);
-    // While driving, draw only the nearest 1.6 km. Distant tiles then fall
+    camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, controls.getDistance() * .01);
+    // While driving or walking, draw only the nearest 1.6 km. Distant tiles then fall
     // outside the frustum, so they neither load nor draw.
-    camera.far = driving.active ? 1600 : 18000;
+    camera.far = street ? 1600 : 18000;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -304,7 +307,7 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     sun.position.copy(light.direction).setLength(350 + extent).add(target);
     // Move the haze back with the camera so the whole map stays legible from above.
     // At street level it hides the edge of what is drawn.
-    if (driving.active) render(now, 100, 1500, 1500);
+    if (street) render(now, 100, 1500, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800);
     minimap.draw();
   }
@@ -350,13 +353,48 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     updateModels = setupModels(layer, hidden => cells.forEach(cell => hideRows(cell, hidden)), redraw);
     return layer;
   });
-  const driveButton = document.querySelector('#drive');
+  const groundMeshes = () => tiles.filter(t => t.mesh).map(t => t.mesh);
+  const world = setupCollision(scene, groundMeshes, bridgeTops);
+  const buttons = Object.fromEntries(['drive', 'walk', 'fly'].map(name => [name, document.getElementById(name)]));
+  const hud = document.querySelector('#travelHud');
+  // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
+  // a click on a viaduct prefers the same level.
+  let arriving = 0;
+  function arrive(x, z, then) {
+    const id = ++arriving;
+    controls.target.set(x, controls.target.y, z);
+    camera.position.copy(controls.target).add(new THREE.Vector3(-24, 32, 34));
+    controls.update();
+    redraw();
+    hud.hidden = false;
+    hud.textContent = 'Loading streets…';
+    let frames = 0;
+    (function wait() {
+      if (id !== arriving) return;
+      if (++frames < 3 || pending || queue.length) return requestAnimationFrame(wait);
+      hud.hidden = true;
+      then();
+    })();
+  }
   const driving = setupDriving({
-    renderer, scene, camera, controls, redraw, bridgeTops,
-    groundMeshes: () => tiles.filter(t => t.mesh).map(t => t.mesh),
-    busy: () => pending > 0 || queue.length > 0,
-    button: driveButton, hud: document.querySelector('#driveHud')
+    renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut: () => roaming.getOut(), button: buttons.drive, hud
   });
-  const minimap = setupMinimap({ camera, controls, driving, width, height });
-  setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving });
+  const roaming = setupRoaming({
+    renderer, scene, camera, controls, world, redraw, arrive, driving, buttons, hud, width, height
+  });
+  buttons.drive.addEventListener('click', () => roaming.stop(), { capture: true });
+  const travel = {
+    get active() { return driving.active || roaming.active; },
+    get heading() { return driving.heading ?? roaming.heading; },
+    stop() {
+      driving.stop();
+      roaming.stop();
+    },
+    teleport(x, z) {
+      roaming.stop();
+      driving.teleport(x, z);
+    }
+  };
+  const minimap = setupMinimap({ camera, controls, travel, width, height });
+  setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel });
 }

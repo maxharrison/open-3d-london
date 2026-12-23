@@ -2,9 +2,9 @@
 
 The next task is first.
 
-- [ ] Add walking, on the same collision and camera code as driving.
-- [ ] Add flying, on the same code.
-- [ ] Improve materials, trees and water. Show the user the same views side by side.
+- [ ] Improve the river, lakes and docks: reflections, waves without a visible grid, a murky colour, softer edges and sun glints. Show the user the same views side by side.
+- [ ] Get the street corner at Bank back under 16.7 ms. It takes 18.7 ms at 3200 × 1826 pixels since the new windows.
+- [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
 - [ ] Shrink the street guide texture. It holds 243 MB for central London and only matters near the camera.
@@ -15,6 +15,49 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Car, person and plane
+
+One key, **F**, gets out of the car, back in beside it, into a plane anywhere else, and out of the plane under a parachute. **C** looks around with a free camera. The parked car is solid.
+
+- The person walks and runs with the feet planted, and jumps from standing. The camera follows as it does for the car.
+- The plane banks, climbs and dives. It loses height when it is too slow, bounces off buildings, lands on roads, grass and roofs, and takes off again. It skims over water and starts again in the air if it stops there. It turns back 250 m past the edge of the map.
+
+| Test on the central map | Result |
+| --- | --- |
+| 40 s of random walking | No frame inside a wall |
+| 24 low flights at City towers | 3 of 4,981 frames with a wing in a wall, none through one |
+| Dives at a street and the river | Stopped at the surface, at most 16 cm under it for a frame |
+| Nose up and slowest speed for 14 s | Never below 23 m a second, and no spin |
+| Landing in a park | Down in 2.5 s from 12 m, and stopped |
+| Getting out of and into all sizes of vehicle | Worked for the sports car and the bus |
+
+Low and fast flights dropped 78 of 4,981 frames while the page read new ground, with other work on the machine. The console had no errors apart from the sound warning in tests without a click. No real controller was used.
+
+Problems left: the plane has no sound. Trees and bridge parapets are not solid. Going up from inside a building passage passes through its ceiling.
+
+### 2026-12-23: Four vehicles
+
+Choose a vehicle beside **Drive** or switch with **V** or D-pad right. Each has its own size, wheels, handling, engine note and camera. A switch needs space for the whole vehicle. The bus leans in turns and its camera drops under covered roads.
+
+| Vehicle | Triangles | Draw calls without shadows |
+| --- | ---: | ---: |
+| Sports car | 1,268 | 10 |
+| London bus | 5,642 | 10 |
+| Small car | 4,336 | 11 |
+| Grand tourer | 7,004 | 10 |
+
+In headless Chrome at 3200 × 1826, driving took 16.7 ms per frame before and with each vehicle after. The whole city took 35.8 ms before and 37.2 ms after. At Bank, 24 runs per vehicle found no frame with the body or camera through a wall. The bus stopped at a 4.2 m opening and cleared 4.7 m. Checked a tight turn, covered roads, 14 cm kerbs, Holborn Viaduct, getting out and back in, the keyboard and a simulated controller.
+
+The bus could not pass Salisbury Place, Ayrton Road or Unwin Road. The passage test saw the camera through a wall on the first frame after placing the bus at St Katharine's Way. The copied map lacks `tiles/models.js` in both builds. No real controller was available.
+
+### 2026-12-23: Walking figure
+
+One skinned mesh gives the walker a winter jacket, rucksack, gloves and shoes. The sleeves and trousers bend at the joints. The arms and shoulders swing opposite the hips. The distance covered still sets the step.
+
+Checked the front, side and back while standing, walking and running at Finsbury Circus. The figure went from 3,982 triangles and 18 draws to 6,308 triangles and one draw, plus the same number of draws for shadows. At 1280 × 813 in Chrome, walking and driving held 16.7 ms per frame in both builds. The whole city took 12.9 ms before and 12.3 ms after. Planted foot movement peaked at 4.7 mm/s walking on flat ground. Checked a 14 cm kerb, a 4% slope and a moving jump.
+
+Both builds cancelled jumps from rest and logged a missing `tiles/models.js` with the copied central map.
 
 ### 2026-12-23: Windows with rooms and reflections, and sharper walls
 

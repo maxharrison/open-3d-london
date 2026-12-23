@@ -1,14 +1,35 @@
 import * as THREE from 'three';
-import { setupCollision } from './collide.js';
 import { linear } from './materials.js';
+import { vehicles, buildVehicle, glowTexture } from './vehicles.js';
 
-export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, bridgeTops, busy, button, hud }) {
-  const world = setupCollision(scene, groundMeshes, bridgeTops);
-  const { near, prepare, updateGround, height, pushOut, sweep } = world;
+export function gamepad() {
+  for (const pad of navigator.getGamepads?.() ?? []) if (pad?.connected) return pad;
+}
+
+export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut, button, hud }) {
+  const { near, prepare, height, pushOut, sweep } = world;
   const road = (x, z, y, limit) => height(x, z, y, limit, true);
 
-  // Half the car's width and length.
-  const body = [.98, 2.22];
+  const menu = document.querySelector('#vehicle');
+  const models = vehicles.map(buildVehicle);
+  let spec = vehicles[0], model = models[0], message, until = 0;
+  function touching({ x, y, z }, angle, vehicle = spec) {
+    return pushOut(x, z, angle, ...vehicle.body, y + .3, y + vehicle.height);
+  }
+  // Inside a passage the entrance wall can be behind us. Check the deck overhead too.
+  function headroom(x, z, y, vehicle) {
+    const above = world.floor(x, z, y + vehicle.height - .001);
+    return !above || above.height < y + 1;
+  }
+  function fits(p, angle, vehicle) {
+    if (touching(p, angle, vehicle).hits.length || !headroom(p.x, p.z, p.y, vehicle)) return false;
+    const dx = Math.sin(angle), dz = Math.cos(angle);
+    for (const end of [-vehicle.nose, vehicle.nose]) for (const side of [-vehicle.edge, vehicle.edge]) {
+      const x = p.x + dx * end + dz * side, z = p.z + dz * end - dx * side;
+      if (height(x, z, p.y, 1.5) === undefined || !headroom(x, z, p.y, vehicle)) return false;
+    }
+    return true;
+  }
   // Look for a straight run of road near the selected point. Prefer a heading
   // close to the current view when both directions are open.
   function findStart() {
@@ -26,8 +47,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
         for (let j = 0; j < 32; j++) {
           const angle = heading + j * Math.PI / 16;
           const dx = Math.sin(angle), dz = Math.cos(angle);
-          if ([-1, 1].some(k => road(x + k * dz, z - k * dx, y) === undefined)) continue;
-          if (pushOut(x, z, angle, ...body, y + .3, y + 1.2).hits.length) continue;
+          if ([-1, 1].some(k => road(x + k * dz * spec.body[0], z - k * dx * spec.body[0], y) === undefined)) continue;
+          if (!fits({ x, y, z }, angle, spec)) continue;
           let distance = 0;
           for (const d of [-2, 2, 4, 7, 11, 16, 22]) {
             if (road(x + d * dx, z + d * dz, y, 1 + Math.abs(d) * .15) === undefined) break;
@@ -42,7 +63,12 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       }
       if (best && r >= 6) break;
     }
-    if (!best) return;
+    if (!best) {
+      const message = hud.textContent = 'No road nearby. Focus on a loaded road and try again.';
+      hud.hidden = false;
+      setTimeout(() => { if (hud.textContent === message) hud.hidden = true; }, 4000);
+      return;
+    }
     // Refine the heading with both front tyres, so a long straight bridge
     // doesn't start with the car pointing a few degrees towards the kerb.
     const { x, y, z } = best.position;
@@ -50,13 +76,14 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     let run = 0;
     for (let j = -12; j <= 12; j++) {
       const angle = coarse + j * Math.PI / 180;
+      if (!fits(best.position, angle, spec)) continue;
       const dx = Math.sin(angle), dz = Math.cos(angle);
       let h = y;
       for (let d = 1; d <= 60; d++) {
         const px = x + dx * d, pz = z + dz * d;
         h = road(px, pz, h);
-        if (h === undefined || road(px + dz * .8, pz - dx * .8, h) === undefined ||
-            road(px - dz * .8, pz + dx * .8, h) === undefined) break;
+        if (h === undefined || road(px + dz * spec.track, pz - dx * spec.track, h) === undefined ||
+            road(px - dz * spec.track, pz + dx * spec.track, h) === undefined) break;
         if (d - Math.abs(j) * .05 > run) {
           run = d - Math.abs(j) * .05;
           best.angle = angle;
@@ -65,95 +92,6 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     }
     return best;
   }
-
-  // A low two-door coupé with a rear wing, stripes and underglow. The wheels
-  // sit in their own groups so the front pair steers and all four spin.
-  const car = new THREE.Group();
-  const paint = new THREE.MeshPhysicalMaterial({ color: linear(0xe82a00), metalness: .1, roughness: .4, clearcoat: .3, clearcoatRoughness: .1 });
-  const trim = new THREE.MeshStandardMaterial({ color: linear(0x15171b), metalness: .3, roughness: .45 });
-  const glass = new THREE.MeshStandardMaterial({ color: linear(0x050e17), metalness: .2, roughness: .08 });
-  const rubber = new THREE.MeshStandardMaterial({ color: linear(0x141619), roughness: .9 });
-  const rim = new THREE.MeshStandardMaterial({ color: linear(0xc9ced3), metalness: .85, roughness: .25 });
-  const tail = new THREE.MeshBasicMaterial({ color: linear(0xc72825) });
-  const lamp = new THREE.MeshBasicMaterial({ color: linear(0xeaf6ff) });
-  function part(geometry, material, x, y, z, parent = car) {
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    parent.add(mesh);
-    return mesh;
-  }
-  function box(material, w, h, l, x, y, z, parent) {
-    return part(new THREE.BoxGeometry(w, h, l), material, x, y, z, parent);
-  }
-  // Join bevelled horizontal sections to give the body sloping shoulders and glass.
-  function shell(material, sections, offset = 0) {
-    const vertices = [], faces = [];
-    for (const [y, w, rear, front, bevel] of sections) {
-      const n = vertices.length / 3;
-      for (const [x, z] of [[-w+bevel,rear], [w-bevel,rear], [w,rear+bevel], [w,front-bevel],
-                            [w-bevel,front], [-w+bevel,front], [-w,front-bevel], [-w,rear+bevel]]) {
-        vertices.push(x, y, z);
-      }
-      if (n) for (let i = 0; i < 8; i++) {
-        const a = n+i, b = n+(i+1)%8;
-        faces.push(a-8, a, b, a-8, b, b-8);
-      }
-    }
-    const top = vertices.length / 3 - 8;
-    for (let i = 1; i < 7; i++) faces.push(top, top+i+1, top+i);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    geometry.setIndex(faces);
-    const panels = geometry.toNonIndexed();
-    panels.computeVertexNormals();
-    part(panels, material, offset, 0, 0);
-  }
-  shell(paint, [[.18,.84,-2.08,2.1,.24], [.42,.94,-2.17,2.18,.22], [.62,.94,-2.15,2.06,.26], [.76,.86,-2.04,1.7,.32]]);
-  shell(glass, [[.76,.8,-1.62,1.1,.26], [1.14,.6,-.98,.2,.2]]);
-  shell(paint, [[1.14,.61,-1.02,.23,.2], [1.2,.54,-.86,.08,.2]]);
-  for (const side of [-1, 1]) {
-    shell(trim, [[.755,.12,-2.02,1.68,.04], [.77,.12,-2.02,1.68,.04]], .22 * side);
-    shell(trim, [[1.195,.12,-.85,.07,.04], [1.21,.12,-.85,.07,.04]], .22 * side);
-    box(trim, .08, .12, 2.5, .95 * side, .26, 0);
-    box(trim, .06, .22, .12, .48 * side, .86, -1.86);
-    box(trim, .04, .18, .36, .8 * side, .98, -1.92);
-    box(lamp, .44, .06, .05, .56 * side, .58, 2.1);
-    box(paint, .18, .09, .14, .9 * side, .95, .55);
-    part(new THREE.CylinderGeometry(.06, .06, .1, 12), rim, .3 * side, .27, -2.17).rotation.x = Math.PI / 2;
-  }
-  box(trim, 1.6, .04, .32, 0, 1, -1.92).rotation.x = -.08;
-  box(trim, 1.8, .05, .3, 0, .17, 2.12);
-  box(trim, 1.5, .14, .22, 0, .23, -2.1);
-  box(tail, 1.5, .06, .05, 0, .66, -2.16);
-  const wheels = [];
-  for (const side of [-1, 1]) for (const axle of [-1.3, 1.3]) {
-    const pivot = new THREE.Group(), spin = new THREE.Group();
-    pivot.position.set(.84 * side, .34, axle);
-    pivot.add(spin);
-    car.add(pivot);
-    part(new THREE.CylinderGeometry(.34, .34, .26, 24), rubber, 0, 0, 0, spin).rotation.z = Math.PI / 2;
-    part(new THREE.CylinderGeometry(.23, .23, .27, 18), rim, 0, 0, 0, spin).rotation.z = Math.PI / 2;
-    for (let k = 0; k < 3; k++) box(trim, .275, .05, .42, 0, 0, 0, spin).rotation.x = k * Math.PI / 3;
-    wheels.push({ pivot, spin, front: axle > 0 });
-  }
-  function glowTexture(inner, outer) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 64;
-    const context = canvas.getContext('2d');
-    const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, inner);
-    gradient.addColorStop(1, outer);
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(canvas);
-  }
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(3, 5.4), new THREE.MeshBasicMaterial({
-    map: glowTexture('#fff', '#0000'), color: linear(0x22d8ff), transparent: true, opacity: .8,
-    blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2;
-  glow.position.y = .05;
-  car.add(glow);
 
   // Tyre smoke from the rear wheels while the car slides.
   const smoke = new THREE.Group();
@@ -169,7 +107,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   const wheelPoint = new THREE.Vector3();
   function emit(side) {
     const sprite = puffs[nextPuff++ % puffs.length];
-    car.localToWorld(wheelPoint.set(.84 * side, .15, -1.3));
+    model.car.localToWorld(wheelPoint.set(spec.track * side, .15, spec.axles[0]));
     sprite.position.copy(wheelPoint);
     sprite.userData.life = 1.3;
     sprite.visible = true;
@@ -243,18 +181,18 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     audio.ctx.resume();
     audio.out.setTargetAtTime(muted ? 0 : .65, audio.ctx.currentTime, .06);
   }
-  const gears = [7, 12, 18, 25, 32, 40];
   function updateSound(forward, side, power, handbrake, bump) {
     const t = audio.ctx.currentTime, speed = Math.abs(forward);
     // Leave room between upshifts and downshifts so cruising holds a gear.
+    const { gears, idle, revs, tone } = spec;
     const gear = audio.gear;
     while (audio.gear < gears.length - 1 && speed > gears[audio.gear]) audio.gear++;
     while (audio.gear && speed < gears[audio.gear - 1] * .72) audio.gear--;
     if (gear !== audio.gear) audio.shift = t + .14;
     const load = power && t >= audio.shift ? 1 : 0;
-    const rpm = Math.max(840 + load * 650, 4800 * speed / gears[audio.gear]);
+    const rpm = Math.max(idle + load * 650, revs * speed / gears[audio.gear]);
     audio.rpm.setTargetAtTime(rpm / 60, t, .09);
-    audio.tone.setTargetAtTime(105 + rpm * .08 + load * 320, t, .08);
+    audio.tone.setTargetAtTime(105 + rpm * .08 + load * tone, t, .08);
     audio.level.setTargetAtTime(.05 + speed * .003 + load * .16, t, .06);
     const slide = Math.min(1, Math.max(0, (Math.abs(side) - (handbrake ? .7 : 2)) / 5));
     audio.squeal.pitch.setTargetAtTime(880 + slide * 420 + speed * 9, t, .06);
@@ -275,9 +213,6 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   // Cross or Square is the handbrake.
   const keys = new Set();
   const held = (...codes) => codes.some(code => keys.has(code));
-  function gamepad() {
-    for (const pad of navigator.getGamepads?.() ?? []) if (pad?.connected) return pad;
-  }
   function read(pad) {
     let throttle = Number(held('KeyW', 'ArrowUp')), brake = Number(held('KeyS', 'ArrowDown'));
     let turn = Number(held('KeyA', 'ArrowLeft')) - Number(held('KeyD', 'ArrowRight'));
@@ -296,7 +231,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   let previous = [], nextRumble = 0;
   function buttons(pad) {
     pad.buttons.forEach((button, i) => {
-      if (button.pressed && !previous[i]) command({ 3: 'restart', 8: 'mute', 9: 'exit' }[i]);
+      if (button.pressed && !previous[i]) command({ 3: 'out', 8: 'mute', 9: 'exit', 12: 'restart', 15: 'next' }[i]);
     });
     previous = pad.buttons.map(button => button.pressed);
   }
@@ -309,7 +244,9 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   }
   function command(name) {
     if (name === 'exit') stop();
+    else if (name === 'out') getOut();
     else if (name === 'restart') reset();
+    else if (name === 'next') change((menu.selectedIndex + 1) % vehicles.length);
     else if (name === 'mute') {
       muted = !muted;
       startSound();
@@ -322,14 +259,49 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   const velocity = new THREE.Vector2(), turned = new THREE.Vector2(), zero = new THREE.Vector2();
   const eye = new THREE.Vector3(), aim = new THREE.Vector3();
   let active = false;
-  let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, teleporting, puffTime = 0, resting = 0, level = 0, pitch = 0;
+  let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, puffTime = 0, resting = 0, level = 0, pitch = 0;
+  function change(index) {
+    const next = vehicles[index];
+    if (active) {
+      prepare(pos);
+      if (!fits(pos, yaw, next)) {
+        message = menu.options[index].text + ' does not fit here';
+        until = performance.now() + 3000;
+        menu.selectedIndex = vehicles.indexOf(spec);
+        follow(0, gamepad());
+        return;
+      }
+      scene.remove(model.car);
+      if (!fits(start.position, start.angle, next)) start = { position: pos.clone(), angle: yaw };
+    }
+    menu.selectedIndex = index;
+    spec = next;
+    model = models[index];
+    if (!active) return;
+    scene.add(model.car);
+    velocity.clampLength(0, spec.speed);
+    forward = velocity.x * Math.sin(yaw) + velocity.y * Math.cos(yaw);
+    yawRate = drift = shake = until = 0;
+    audio.gear = 0;
+    updateSound(forward, 0, false, false, 0);
+    follow(1, gamepad());
+  }
+  menu.onchange = () => {
+    menu.blur();
+    if (active) change(menu.selectedIndex);
+  };
+  menu.addEventListener('keydown', e => e.stopPropagation());
+
   function follow(dt, pad) {
     const x = Math.sin(yaw), z = Math.cos(yaw);
-    const front = height(pos.x + x * 1.3, pos.z + z * 1.3, pos.y) ?? pos.y;
-    const back = height(pos.x - x * 1.3, pos.z - z * 1.3, pos.y) ?? pos.y;
+    const [rear, nose] = spec.axles;
+    const front = height(pos.x + x * nose, pos.z + z * nose, pos.y) ?? pos.y;
+    const back = height(pos.x + x * rear, pos.z + z * rear, pos.y) ?? pos.y;
     const soften = 1 - Math.exp(-14 * dt);
     level += (pos.y - level) * soften;
-    pitch += (-Math.atan2(front - back, 2.6) - pitch) * soften;
+    pitch += (-Math.atan2(front - back, nose - rear) - pitch) * soften;
+    const { car, body } = model;
+    body.rotation.z = THREE.MathUtils.damp(body.rotation.z, THREE.MathUtils.clamp(yawRate * forward * spec.lean, -.06, .06), 5, dt);
     car.position.set(pos.x, level, pos.z);
     car.rotation.set(pitch, yaw, 0, 'YXZ');
     controls.target.copy(pos);
@@ -343,8 +315,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     lift += (stick(3) * 2.5 - lift) * (1 - Math.exp(-8 * dt));
     const angle = view + look;
     camera.fov += (40 + Math.min(22, speed * .55) - camera.fov) * (1 - Math.exp(-3 * dt));
-    const distance = 7.6 + speed * .06;
-    eye.set(pos.x - Math.sin(angle) * distance, level + Math.max(1.2, 3.1 + speed * .012 + lift), pos.z - Math.cos(angle) * distance);
+    const distance = spec.distance + speed * .06;
+    eye.set(pos.x - Math.sin(angle) * distance, level + Math.max(1.2, spec.eye + speed * .012 + lift), pos.z - Math.cos(angle) * distance);
     const last = camera.position.clone();
     camera.position.lerp(eye, 1 - Math.exp(-10 * dt));
     if (shake > .01) {
@@ -356,11 +328,18 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     camera.position.copy(sweep(aim.set(pos.x, pos.y + 1.1, pos.z), camera.position, .4));
     const ground = height(camera.position.x, camera.position.z, pos.y, 4);
     if (ground !== undefined) camera.position.y = Math.max(camera.position.y, ground + .6);
+    // Keep a high chase camera below the roof of a covered road.
+    const ceiling = world.floor(camera.position.x, camera.position.z, camera.position.y + .6)?.height;
+    if (ceiling > pos.y + 1.5) {
+      camera.position.y = ceiling - .6;
+      camera.position.copy(sweep(aim, camera.position, .4));
+    }
     resting = last.distanceToSquared(camera.position);
-    camera.lookAt(aim.set(pos.x + Math.sin(angle) * 3, level + .95, pos.z + Math.cos(angle) * 3));
-    const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ restart · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
-      : 'WASD / arrows · Space brake · Shift handbrake · R restart · M ' + (muted ? 'unmute' : 'mute') + ' · Esc exit';
-    hud.textContent = Math.round(speed * 2.237) + ' mph' + (forward < -.3 ? ' · Reverse' : '') +
+    camera.lookAt(aim.set(pos.x + Math.sin(angle) * spec.ahead, level + spec.aim, pos.z + Math.cos(angle) * spec.ahead));
+    const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ get out · ▶ vehicle · ▲ restart · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
+      : 'WASD / arrows · Space brake · Shift handbrake · F get out · V vehicle · R restart · M ' + (muted ? 'unmute' : 'mute') + ' · Esc exit';
+    if (until && performance.now() >= until) until = 0;
+    hud.textContent = (until ? message + ' · ' : '') + Math.round(speed * 2.237) + ' mph' + (forward < -.3 ? ' · Reverse' : '') +
       (blocked ? ' · Blocked' : '') + ' · ' + help;
     redraw();
   }
@@ -370,6 +349,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     velocity.set(0, 0);
     yawRate = steer = drift = forward = shake = look = lift = 0;
     blocked = false;
+    until = 0;
     prepare(pos);
     const y = height(pos.x, pos.z, pos.y, 3);
     if (y !== undefined) pos.y = y;
@@ -382,20 +362,18 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   // centre or either leading corner is over water or off the map.
   function clear(x, z, sign) {
     const y = height(x, z, pos.y);
-    if (y === undefined) return;
-    const dx = Math.sin(yaw), dz = Math.cos(yaw), nose = sign * 2.1;
-    for (const edge of [-.9, .9]) {
+    if (y === undefined || !headroom(x, z, y, spec)) return;
+    const dx = Math.sin(yaw), dz = Math.cos(yaw), nose = sign * spec.nose;
+    for (const edge of [-spec.edge, spec.edge]) {
       const cx = dx * nose + dz * edge, cz = dz * nose - dx * edge;
-      if (height(x + cx, z + cz, y, 1.5) === undefined) return;
+      if (height(x + cx, z + cz, y, 1.5) === undefined || !headroom(x + cx, z + cz, y, spec)) return;
     }
     return y;
   }
   // Keep the whole body out of the walls. Each hit pushes back where it lands, so a glancing
   // one turns the car along the wall. Return the strength of the hardest hit.
-  const inertia = 1.9;
-  const touching = () => pushOut(pos.x, pos.z, yaw, ...body, pos.y + .3, pos.y + 1.2);
   function collide(from, fromYaw) {
-    const { x, z, hits, free } = touching();
+    const { x, z, hits, free } = touching(pos, yaw);
     if (!hits.length) return 0;
     let hardest = 0;
     for (const hit of hits) {
@@ -403,12 +381,12 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       const lever = hit.nx * rz - hit.nz * rx;
       const closing = velocity.x * hit.nx + velocity.y * hit.nz + yawRate * lever;
       if (closing >= 0) continue;
-      const push = -1.15 * closing / (1 + lever * lever / inertia);
+      const push = -1.15 * closing / (1 + lever * lever / spec.inertia);
       const along = velocity.y * hit.nx - velocity.x * hit.nz;
       const scrape = THREE.MathUtils.clamp(along, -.2 * push, .2 * push);
       velocity.x += hit.nx * push + hit.nz * scrape;
       velocity.y += hit.nz * push - hit.nx * scrape;
-      yawRate += lever * push / inertia;
+      yawRate += lever * push / spec.inertia;
       hardest = Math.max(hardest, push);
     }
     if (free) {
@@ -420,7 +398,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       pos.copy(from);
       yaw = fromYaw;
       yawRate = 0;
-      if (touching().hits.length) {
+      if (touching(pos, yaw).hits.length) {
         pos.copy(stuck);
         yaw = stuckYaw;
       } else velocity.multiplyScalar(-.1);
@@ -433,7 +411,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const pad = gamepad();
     if (pad) buttons(pad);
     if (!active) return;
-    if (!pad && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001) {
+    if (!pad && !until && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001) {
       steer = 0;
       frame = requestAnimationFrame(tick);
       return;
@@ -447,27 +425,28 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     let side = velocity.x * fz - velocity.y * fx;
     const slow = (rate) => { forward -= Math.sign(forward) * Math.min(Math.abs(forward), rate * dt); };
     const braking = held('Space') || (brake > .05 && forward > .5) || (throttle > .05 && forward < -.5);
-    tail.color.setHex(braking || handbrake ? 0xff5141 : 0xc72825, THREE.LinearSRGBColorSpace);
-    if (held('Space')) slow(24);
-    if (brake > .05 && forward > .5) slow(24 * brake);
-    else if (brake > .05) forward -= 9 * brake * dt * Math.max(0, 1 + forward / 11);
-    if (throttle > .05 && forward < -.5) slow(24 * throttle);
-    else if (throttle > .05) forward += 15 * throttle * dt * Math.max(0, 1 - (forward / 41) ** 2);
+    model.tail.color.setHex(braking || handbrake ? 0xff5141 : 0xc72825, THREE.LinearSRGBColorSpace);
+    if (held('Space')) slow(spec.brake);
+    if (brake > .05 && forward > .5) slow(spec.brake * brake);
+    else if (brake > .05) forward -= Math.min(9, spec.acceleration) * brake * dt * Math.max(0, 1 + forward / spec.reverse);
+    if (throttle > .05 && forward < -.5) slow(spec.brake * throttle);
+    else if (throttle > .05) forward += spec.acceleration * throttle * dt * Math.max(0, 1 - (forward / spec.speed) ** 2);
     // Pavements, grass and bare ground drag more than the road.
     const offroad = road(pos.x, pos.z, pos.y, .6) === undefined;
     slow(.35 + .0012 * forward * forward + (offroad ? 2.5 : 0) + (handbrake ? 4 : 0));
     const slip = Math.abs(side);
     drift = handbrake || (drift && slip > 1.5) ? 1 : 0;
-    const kept = Math.exp(-(handbrake ? 1.1 : drift ? (throttle > .3 ? 2.4 : 4.5) : 11) * dt);
+    const kept = Math.exp(-(handbrake ? 1.1 : drift ? (throttle > .3 ? 2.4 : 4.5) : spec.grip) * dt);
     if (drift && throttle > .3 && forward > 3) forward += slip * (1 - kept) * .4;
     side *= kept;
     // Answer the hand quickly, and faster still on the way back to the middle.
     const back = Math.abs(turn) < Math.abs(steer) || turn * steer < 0;
     steer += (turn - steer) * (1 - Math.exp(-(back ? 18 : pad ? 14 : 7) * dt));
-    // Full lock eases with speed, and never corners harder than 2.6 g without a drift.
+    // Full lock eases with speed, with a limit on lateral acceleration outside a drift.
+    const wheelbase = spec.axles[1] - spec.axles[0];
     const lock = .5 / (1 + Math.abs(forward) / 9);
-    const wheel = steer * (drift ? lock : Math.min(lock, Math.atan(2.6 * 2.6 * 9.81 / (forward * forward + 1e-6))));
-    const target = forward * Math.tan(wheel) / 2.6 * (handbrake ? 1.6 : drift ? 1.35 : 1);
+    const wheel = steer * (drift ? lock : Math.min(lock, Math.atan(spec.corner * wheelbase * 9.81 / (forward * forward + 1e-6))));
+    const target = forward * Math.tan(wheel) / wheelbase * (handbrake ? 1.6 : drift ? 1.35 : 1);
     yawRate += (target - yawRate) * (1 - Math.exp(-(drift ? 5 : 13) * dt));
     velocity.set(fx * forward + fz * side, fz * forward - fx * side);
     if (velocity.lengthSq() < 1e-4) velocity.set(0, 0);
@@ -476,7 +455,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     if (ground !== undefined) pos.y = ground;
     // Substeps keep tyres from skipping narrow kerbs even at low frame rates.
     // Kerbs jolt the car, and water or the map edge stops it.
-    const steps = Math.ceil((velocity.length() + Math.abs(yawRate) * 2.4) * dt / .3);
+    const steps = Math.ceil((velocity.length() + Math.abs(yawRate) * Math.hypot(...spec.body)) * dt / .3);
     const sign = Math.sign(forward || 1);
     blocked = false;
     let bump = 0, hit = 0;
@@ -509,10 +488,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     }
     blocked ||= hit > 0 && velocity.length() < 1;
     bump = Math.max(bump, Math.min(1, hit / 10));
-    for (const w of wheels) {
-      if (w.front) w.pivot.rotation.y = wheel;
-      if (w.front || !handbrake) w.spin.rotation.x += forward * dt / .34;
-    }
+    model.spin(wheel, forward * dt, handbrake);
     const sliding = Math.min(1, Math.max(0, (slip - (handbrake ? .7 : 2.5)) / 4)) * Math.min(1, Math.abs(forward) / 4);
     puffTime -= dt;
     if (sliding > .1 && puffTime <= 0) {
@@ -529,42 +505,63 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     follow(dt, pad);
     frame = requestAnimationFrame(tick);
   }
-  function stop() {
-    if (!active) return;
+  function halt() {
     cancelAnimationFrame(frame);
     stopSound();
     keys.clear();
     active = false;
-    scene.remove(car, smoke);
+    button.textContent = 'Drive';
+    button.setAttribute('aria-pressed', 'false');
+    hud.hidden = true;
+  }
+  function stop() {
+    if (!active) return;
+    halt();
+    scene.remove(model.car, smoke);
     controls.enabled = true;
     camera.fov = 40;
     camera.position.copy(pos).add(eye.set(-24, 32, 34));
     controls.update();
-    button.textContent = 'Drive';
-    button.setAttribute('aria-pressed', 'false');
-    hud.hidden = true;
     redraw();
   }
-  function begin() {
-    start = findStart();
+  // Get out and leave the car where it is. Return its place and half its width and length.
+  function leave() {
+    halt();
+    scene.remove(smoke);
+    velocity.set(0, 0);
+    yawRate = 0;
+    world.park(pos.x, pos.z, yaw, ...spec.body, pos.y, pos.y + spec.height);
+    return { position: pos, yaw, body: spec.body };
+  }
+  function tidy() {
+    world.park();
+    scene.remove(model.car);
+  }
+  function run() {
+    menu.selectedIndex = vehicles.indexOf(spec);
+    world.park();
     hud.hidden = false;
-    if (!start) {
-      hud.textContent = 'No road nearby. Focus on a loaded road and try again.';
-      setTimeout(() => { if (!active) hud.hidden = true; }, 4000);
-      return;
-    }
     active = true;
     button.blur();
     button.textContent = 'Exit drive';
     button.setAttribute('aria-pressed', 'true');
     controls.enabled = false;
-    scene.add(car, smoke);
+    scene.add(model.car, smoke);
     for (const sprite of puffs) sprite.visible = false;
     previous = gamepad()?.buttons.map(b => b.pressed) ?? [];
     startSound();
-    reset();
+    // Bring the camera over, even if the car stands still.
+    resting = 1;
     last = performance.now();
     frame = requestAnimationFrame(tick);
+  }
+  function begin() {
+    change(menu.selectedIndex);
+    const found = findStart();
+    if (!found) return;
+    start = found;
+    run();
+    reset();
   }
   // From afar only simplified ground is loaded, so move closer before starting.
   button.onclick = () => {
@@ -572,27 +569,12 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     else if (groundMeshes().some(mesh => near(mesh, controls.target))) begin();
     else teleport(controls.target.x, controls.target.z);
   };
-  // Move the view to a point, wait for its detailed tiles, then start on the
-  // nearest road. Keep the current height so a viaduct click prefers the same level.
+  // Start on the nearest road to a point.
   function teleport(x, z) {
-    const y = active ? pos.y : controls.target.y;
     stop();
-    controls.target.set(x, y, z);
-    camera.position.copy(controls.target).add(eye.set(-24, 32, 34));
-    controls.update();
-    redraw();
-    if (teleporting) return;
-    teleporting = true;
-    hud.hidden = false;
-    hud.textContent = 'Loading streets…';
-    let frames = 0;
-    (function wait() {
-      if (++frames < 3 || busy()) return requestAnimationFrame(wait);
-      teleporting = false;
-      begin();
-    })();
+    arrive(x, z, begin);
   }
-  const commands = { Escape: 'exit', KeyR: 'restart', KeyM: 'mute' };
+  const commands = { Escape: 'exit', KeyF: 'out', KeyR: 'restart', KeyM: 'mute', KeyV: 'next' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
     'Space', 'ShiftLeft', 'ShiftRight']);
   addEventListener('keydown', e => {
@@ -606,5 +588,5 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
-  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, teleport, updateGround };
+  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart };
 }
