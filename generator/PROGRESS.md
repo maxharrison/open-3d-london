@@ -5,7 +5,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 ## 2. Fix what is already drawn
 
 - [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
-- [ ] Report every out-of-date override in one run. The check stops at the first one, which is slow with hundreds of entries. Requested by Modeller.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 - [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
@@ -43,6 +42,10 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: All out-of-date overrides in one report
+
+The override check now lists every entry whose version, expected tags or target no longer match, and then stops. Nothing is written to `data/build/` in that case. Tested in a scratch copy with four broken entries, which were all listed, and on the real entries, which pass. A file with a broken structure, such as a missing ID, still stops the check straight away.
 
 ### 2026-12-23: Road edges from LiDAR kerbs
 
