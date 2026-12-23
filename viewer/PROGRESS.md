@@ -2,7 +2,8 @@
 
 The next task is first.
 
-- [ ] Read decks for bridges and flyovers from the tiles, and make parapets and piers solid.
+- [ ] Draw the building styles in `overrides/FACADES.md`, once the bridges are merged. The wall shader reads floors and glass types from a table. Close detail is built in small squares near the camera.
+- [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
@@ -14,6 +15,26 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Bridges and flyovers
+
+Bridge decks now come from the ground tiles, in the format that Generator writes. They have their own mesh, so they cast shadows while the ground does not. Parapets and piers stop the car, the person and the plane. Undersides stop them from below, and keep the camera under the deck. The view settles on the level nearest to it. Distant blocks show decks and piers too.
+
+- Checked in headless Chrome on Generator's final tiles. The car and bus drove across Tower Bridge, London Bridge, Waterloo Bridge, Blackfriars Bridge, Holborn Viaduct and the Bricklayers Arms flyover. They also drove the Westway both ways, its slip roads, the Harrow Road bridge and the streets under the flyover. No vehicle entered a wall.
+- 92 runs on foot on and under the Westway passed through nothing, and nobody fell off. The plane flew under Tower Bridge, and holding climb under a deck only scraped the underside.
+- Canals, docks and the Serpentine look right at their new levels.
+
+| Best of 4 runs, 3200 × 1826 | Before | After |
+| --- | --- | --- |
+| Bank | 14.4 ms | 13.8 ms |
+| London Bridge from the air | 19.6 ms | 19.8 ms |
+| Tower Bridge from the river | 11.6 ms | 11.2 ms |
+| Westway junction from above | 10.3 ms | 11.2 ms |
+| Under the Westway | 13.3 ms | 9.8 ms |
+
+The whole city took 36.4 ms before and 35.8 ms after, with the same graphics memory. Differences of about 1 ms are noise.
+
+Problem left: Farringdon Street drops 1.3 m within about 4 m under Holborn Viaduct. That is for Generator. This viewer cannot read tiles in the old format.
 
 ### 2026-12-23: Faster streets and water
 
