@@ -1,0 +1,366 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-ten-trinity-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533452,
+          180798
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ten-trinity-square.glb",
+        "sha256": "43972d3fb16d34d7fb070a3de7361b30d8792afff40ae46de4bd362a2f917d7f",
+        "landmark": true,
+        "replaces": {
+          "relation/1020011": 23
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                533474.19,
+                180766.76
+              ],
+              [
+                533476.12,
+                180765.25
+              ],
+              [
+                533472.97,
+                180761.25
+              ],
+              [
+                533471.04,
+                180762.76
+              ]
+            ],
+            "height": 1.36
+          },
+          {
+            "line": [
+              [
+                533473.54,
+                180765.27
+              ],
+              [
+                533475.03,
+                180764.09
+              ],
+              [
+                533473.84,
+                180762.58
+              ],
+              [
+                533472.35,
+                180763.76
+              ],
+              [
+                533473.54,
+                180765.27
+              ]
+            ],
+            "base": 1.36,
+            "height": 5.38
+          },
+          {
+            "line": [
+              [
+                533487.12,
+                180783.21
+              ],
+              [
+                533489.05,
+                180781.69
+              ],
+              [
+                533492.19,
+                180785.7
+              ],
+              [
+                533490.27,
+                180787.21
+              ]
+            ],
+            "height": 1.36
+          },
+          {
+            "line": [
+              [
+                533488.42,
+                180784.2
+              ],
+              [
+                533489.91,
+                180783.02
+              ],
+              [
+                533491.1,
+                180784.53
+              ],
+              [
+                533489.61,
+                180785.71
+              ],
+              [
+                533488.42,
+                180784.2
+              ]
+            ],
+            "base": 1.36,
+            "height": 5.38
+          }
+        ],
+        "source": "OSM relation/1020011 v23, Environment Agency LiDAR Composite First Return DSM and DTM 1 m (2022), and the Wikimedia Commons photographs listed below.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:10_Trinity_Square_in_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Original_Offices_of_the_Port_of_London_Authority_10_Trinity_Square_Tower_Hill_City_of_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:10_Trinity_Square_as_seen_from_Tower_Hill_Road.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:10_Trinity_Square_viewed_from_the_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_Face_of_the_Port_of_London_Authority_Building_(I).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_on_the_Port_of_London_Authority_Building.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Port_of_London_Authority_building,_Trinity_Square_(2).JPG",
+            "author": "Harry Mitchell",
+            "date": "2015-12-14",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Port_of_London_Authority_building,_Trinity_Square_(3).JPG",
+            "author": "Harry Mitchell",
+            "date": "2015-12-14",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1079138_Former_Port_of_London_Authority_Building_04.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PXL_20231219_145058568_Four_Seasons_Hotel_London_14.jpg",
+            "author": "Sourabh.biswas003",
+            "date": "2023-12-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:10_Trinity_Square_2026-02-04.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:10_Trinity_Square_and_City_skyline_from_Tower_of_London_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:20_Fenchurch_Street_and_10_Trinity_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ten_Trinity_Square,_London_17189223161.jpg",
+            "author": "Chris Holt",
+            "date": "2014-08-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Ten_Trinity_Square_from_the_North_Bank_-_geograph.org.uk_-_3979274.jpg",
+            "author": "Robert Lamb",
+            "date": "2014-05-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Tower_Hamlets_-_Port_of_London_Authority_-_geograph.org.uk_-_5058825.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Tower_Hamlets_-_Port_of_London_Authority_-_geograph.org.uk_-_5058831.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_trinity_08.03.2013_15-23-11.jpg",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_trinity_08.03.2013_15-24-43.jpg",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_trinity_08.03.2013_15-20-51.JPG",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_port_authority_08.03.2013_15-22-58.jpg",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Building_of_Port_of_London_Authority_Trinity_Square.jpg",
+            "author": "Ralf Roletschek (talk) - Fahrradtechnik auf fahrradmonteur.de",
+            "date": "2010-10-13",
+            "licence": "FAL"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Port_of_London_Authority_building,_EC3_-_geograph.org.uk_-_1992695.jpg",
+            "author": "Phillip Perry",
+            "date": "2010-08-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:10_Trinity_Square,_London_-_DSC06964.JPG",
+            "author": "Rept0n1x",
+            "date": "2010-07-20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PLA_Buildings_RMG_PV2074.jpg",
+            "author": "William Lionel Wyllie",
+            "date": "20th centu",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Architectural_sculpture,_Ten_Trinity_Square.jpg",
+            "author": "Patrick Denker",
+            "date": "2010-07-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Controlled_Zone_(23224438970).jpg",
+            "author": "Garry Knight from London, England",
+            "date": "2015-09-26",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_City_of_London_08.03.2013_15-55-50.jpg",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_City_of_London_port_authority_08.03.2013_15-56-44.JPG",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_City_of_London_port_authority_08.03.2013_15-57-20.jpg",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1079138_Former_Port_of_London_Authority_Building_01.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1079138_Former_Port_of_London_Authority_Building_02.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1079138_Former_Port_of_London_Authority_Building_03.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_Port_of_London_Authority_Building_(Detail).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_Port_of_London_Authority_Building.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:External_Detail_on_the_Port_of_London_Authority_Building.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_Column_At_10_Trinity_Square,_Tower_Hill_-_City_Of_London._(16646136265).jpg",
+            "author": "Jim Linwood from London",
+            "date": "2015-02-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_on_Port_of_London_Authority_Building_in_the_City_of_London.jpg",
+            "author": "Chmee2",
+            "date": "2013-05-16",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_Trinity_House_from_Trinity_Square_Gardens_-_geograph.org.uk_-_4674839.jpg",
+            "author": "Robert Lamb",
+            "date": "2015-09-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The generated block omits Edwin Cooper's stepped tower, sculpture and recessed colonnade. Both rings follow OSM. LiDAR sets the roof levels and tower setbacks. The elevations use the proportions of the photographs. The courtyard drum and unseen rear bays are estimates.",
+        "reviewed": false
+      }
+    }
+  ]
+}

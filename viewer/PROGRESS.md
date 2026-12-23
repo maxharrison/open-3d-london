@@ -2,7 +2,7 @@
 
 The next task is first.
 
-- [ ] Draw the building styles in `overrides/FACADES.md`, once the bridges are merged. The wall shader reads floors and glass types from a table. Close detail is built in small squares near the camera.
+- [ ] Draw step 2 of the building styles in `overrides/FACADES.md`: fronts, backs, party walls, doors and shopfronts. Generator sends the tiles from `generator-sides`. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
@@ -15,6 +15,27 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Building styles, step 1
+
+- Each front reads its floors, windows, ground floor and window heads from a table that the wall shader looks up. Generator picks the type of every building.
+- Window heads can now be shallow or pointed as well. Their shape follows the width of the window.
+- Blinds and lamps belong to a whole window instead of each pane.
+- Stucco and render are smooth and clean, and stay cream in the shade.
+- The brick, stone, concrete and plaster scans share four textures instead of seven. A shader can read only 16.
+
+Checked with Generator's tiles for Pimlico and its `buildings.js` for all of central, from the street, from the air and at dusk. In 8 drives at up to 64 mph in Pimlico, neither the car nor the camera went through a wall.
+
+| Best of 3 runs, 3200 × 1826 | Before | After |
+| --- | --- | --- |
+| Bank | 13.7 ms | 14.1 ms |
+| Pimlico street | 21.0 ms | 20.3 ms |
+| Terraced streets | 22.3 ms | 22.7 ms |
+| Garden square | 22.9 ms | 23.7 ms |
+| From the air | 25.8 ms | 26.3 ms |
+| Whole city, 2 runs | 37.5 ms | 38.6 ms |
+
+The whole city uses about 50 MB more graphics memory. This viewer cannot read an older `buildings.js`.
 
 ### 2026-12-23: Bridges and flyovers
 

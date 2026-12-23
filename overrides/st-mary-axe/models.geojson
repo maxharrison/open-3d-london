@@ -1,0 +1,246 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-30-st-mary-axe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533300,
+          181252
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/30-st-mary-axe.glb",
+        "sha256": "0e27fff5766255069b4d72f9a4f9ae15f6ccab68bb8d5f294617e256c472c550",
+        "landmark": true,
+        "replaces": {
+          "way/4959489": 38,
+          "way/1365317067": 1,
+          "way/1365317068": 1,
+          "way/1365317069": 1,
+          "way/1365317070": 1,
+          "way/1365317071": 1,
+          "way/1365317072": 1
+        },
+        "source": "OSM way/4959489 v38 and its six building parts for position, diameter, lower radii and 180 m height. EA LiDAR Composite First Return DSM 1m (2022) confirms the tip. The listed photos show the profile, spiral glazing, crown and entrances.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_2025-02-10.jpg",
+            "author": "Tom Page",
+            "date": "2025-02-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_Entrance.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_Top.jpg",
+            "author": "Sebastiandoe5",
+            "date": "2020-02-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30StMaryAxe_Base_HiRes.JPG",
+            "author": "JohnArmagh",
+            "date": "2007-09-21",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_from_The_Garden_at_120_1.jpg",
+            "author": "kallerna",
+            "date": "2023-02-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_from_The_Garden_at_120_3.jpg",
+            "author": "kallerna",
+            "date": "2023-02-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_seen_from_The_Garden_at_120_2026-09-22.jpg",
+            "author": "Andy Li",
+            "date": "2026-09-22",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_from_Leadenhall_Street.jpg",
+            "author": "Aurelien Guichard from London, United Kingdom",
+            "date": "2010-12-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_10_2012-07-03.jpg",
+            "author": "FASTILY",
+            "date": "2012-07-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_4_2012-07-03.jpg",
+            "author": "FASTILY",
+            "date": "2012-07-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_The_Gherkin_-_geograph.org.uk_-_7883577.jpg",
+            "author": "Chris Heaton",
+            "date": "2024-09-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Diamond_Gherkin_-_geograph.org.uk_-_2221231.jpg",
+            "author": "Colin Smith",
+            "date": "2011-01-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_skyscraper_in_London,_England.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:06_2023_30_St_Mary_Axe_IMG_7535.jpg",
+            "author": "Alexander-93",
+            "date": "2023-06-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London,_30,_Saint_Mary_Axe,_%27The_Gherkin%27_-_geograph.org.uk_-_7905553.jpg",
+            "author": "Michael Garlick",
+            "date": "2024-10-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_(The_Gherkin),_City_of_London_-_geograph.org.uk_-_6458852.jpg",
+            "author": "Roger Jones",
+            "date": "2020-04-29",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The generated stepped cylinder misses the curved profile, six spiralling atria, steel diamonds, entrance and crown. Radii estimated from the south elevation seen from the Garden at 120. The entrance faces St Mary Axe. The leg depths and lobby setback are estimates.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533273.44,
+                181258.84
+              ],
+              [
+                533272.59,
+                181252.82
+              ],
+              [
+                533273.16,
+                181252.74
+              ],
+              [
+                533274.01,
+                181258.76
+              ],
+              [
+                533273.44,
+                181258.84
+              ]
+            ],
+            "height": 0.71
+          },
+          {
+            "line": [
+              [
+                533272.72,
+                181249.23
+              ],
+              [
+                533273.98,
+                181243.28
+              ],
+              [
+                533274.55,
+                181243.4
+              ],
+              [
+                533273.28,
+                181249.35
+              ],
+              [
+                533272.72,
+                181249.23
+              ]
+            ],
+            "height": 0.71
+          },
+          {
+            "line": [
+              [
+                533275.33,
+                181239.96
+              ],
+              [
+                533278.55,
+                181234.8
+              ],
+              [
+                533279.04,
+                181235.11
+              ],
+              [
+                533275.82,
+                181240.26
+              ],
+              [
+                533275.33,
+                181239.96
+              ]
+            ],
+            "height": 0.71
+          },
+          {
+            "line": [
+              [
+                533277.4,
+                181267.62
+              ],
+              [
+                533274.55,
+                181262.25
+              ],
+              [
+                533275.06,
+                181261.98
+              ],
+              [
+                533277.91,
+                181267.35
+              ],
+              [
+                533277.4,
+                181267.62
+              ]
+            ],
+            "height": 0.71
+          }
+        ]
+      }
+    }
+  ]
+}

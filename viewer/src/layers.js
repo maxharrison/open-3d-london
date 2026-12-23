@@ -85,7 +85,7 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
   const starts = [];
   for (const [id, block] of blocks) {
     starts.push([indices.length, details.count()]);
-    const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0, glazed] = block;
+    const [rings, bottom, top, base, floors, style, seed, look, , tall, , shape, rise = 0, angle = 0, glazed] = block;
     const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
       glassColour, frameColour, width, height, breast, stoneTrim, scan, curtain, roofScan] = styles[style];
     let paths = rings.map(ring => {
@@ -139,7 +139,8 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
       colour.r *= 1 + warmth;
       colour.b *= 1 - warmth;
     }
-    const origin = Math.max(base, bottom), span = Math.max(0, (glazed ? top : eaves) - origin);
+    // A front with a facade measures its floors from the street, so that parts line up. Others start at their own foot.
+    const origin = look < 0 ? Math.max(base, bottom) : base, span = Math.max(0, (glazed ? top : eaves) - origin);
     const end = span - (band ? Math.min(upper, span * .3) : 0);
     // Rustication, shopfronts, lobbies and loading bays take the first storey.
     const ground = bottom <= base && lower > 0 && foot >= 2;
@@ -150,7 +151,7 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
       pitch = (end + bottom - base) / -floors;
       start = end - Math.floor(end / pitch + .0001) * pitch;
     }
-    layout = [start, end, span, Math.max(.01, pitch)];
+    layout = look < 0 ? [start, end, span, Math.max(.01, pitch)] : [tall, end, span, -1 - look];
     trim = [bottom > base ? 0 : foot, band, cols, panes];
     const row = Math.max(.01, ground && floors === 1 ? start : pitch);
     // A single register on a tall nave still needs room for piers between arches.
@@ -158,6 +159,12 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     const h = height ? Math.min(.96, height / row) : natural;
     const sill = breast >= 0 ? Math.min(1 - h, breast / row) : (1 - h) * (high ? .88 : .5);
     function setPane(scale) {
+      if (look >= 0) {
+        // The bay in metres, the plinth and the foot of the wall. The table holds the windows.
+        const foot = Math.max(0, Math.round((bottom - base) * 20));
+        pane = [scale && Math.min(255, Math.round(32 / scale)), Math.min(255, Math.round(lower * 100)), foot >> 8, foot & 255];
+        return;
+      }
       const fits = scale && row >= 1.5 && width * scale < 1 && h >= .004;
       const w = ratio && fits ? Math.min(head === 1 && !width ? .44 : .94, width ? width * scale : ratio / h) : 0;
       pane = [Math.round(w * 255), Math.round(h * 255), Math.round(sill * 255), head];
@@ -284,12 +291,41 @@ export function hideRows(cell, hidden) {
   });
 }
 
-function facadeMaterial() {
+// One row of numbers per facade for the wall shader. First comes the ground floor's kind, wall scan and colour, then
+// where the second to ninth runs of equal floors start, then two pixels per run. Heights are shares of the front's.
+export function facadeTable(facades) {
+  const runs = facades.map(([, floors]) => {
+    const list = [];
+    let at = 0;
+    floors.forEach(([share, ...window], level) => {
+      // The ground floor keeps its own run.
+      const last = list.length > 1 && list.at(-1).floor;
+      if (!last || [share, ...window].some((value, i) => value !== last[i])) list.push({ at, level, floor: [share, ...window] });
+      at += share;
+    });
+    return list;
+  });
+  const width = 4 + 2 * Math.max(1, ...runs.map(list => list.length)), data = new Float32Array(4 * width * Math.max(1, facades.length));
+  const colour = new THREE.Color();
+  facades.forEach(([, , ground], i) => {
+    const [kind, paint, scan] = ground || [0, -1, 0], row = 4 * width * i;
+    data.set([kind, scan, Number(paint >= 0), 0, ...colour.set(Math.max(0, paint)).toArray(), 0], row);
+    data.set([1, 2, 3, 4, 5, 6, 7, 8].map(k => runs[i][k]?.at ?? 2), row + 8);
+    runs[i].forEach(({ at, level, floor: [share, across, tall, sill, head] }, k) => {
+      data.set([at, share, across, tall, sill, head, level, 0], row + 16 + 8 * k);
+    });
+  });
+  const table = new THREE.DataTexture(data, width, data.length / width / 4, THREE.RGBAFormat, THREE.FloatType);
+  table.needsUpdate = true;
+  return table;
+}
+
+function facadeMaterial(facades) {
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, buildingScans, windows, sky);
+    Object.assign(shader.uniforms, buildingScans, windows, sky, { facades: { value: facades } });
     const varyings = `
       varying vec3 facade, eye;
       varying vec4 bands, pane, detail, surface;
@@ -322,9 +358,11 @@ function facadeMaterial() {
     `);
     shader.fragmentShader = varyings + `
       uniform sampler2D brick, stone, concrete, render;
-      uniform sampler2D brickNormal, stoneNormal, concreteNormal;
       uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
 
+      uniform highp sampler2D facades;
+      // The wall scan here, for the light in the shade.
+      float shaded = 0.0;
       uniform float lit, lamp;
       ${skyShader}
       ${glassShader}
@@ -337,13 +375,25 @@ function facadeMaterial() {
 
       ${masonry}
 
-      vec2 openingEdge(vec2 p, float head) {
+      // The rise of a head follows the window's width, so that tall windows keep their shape.
+      vec2 openingEdge(vec2 p, float head, vec2 span) {
         vec2 d = abs(p);
-        if (head > 1.5) d.y = length(p);
-        else if (head > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .25) * 2.0)));
+        float rise = min(.5, span.x / span.y);
+        if (head > 3.5) d.y = max(d.y, p.y + min(.5, .8 * rise) * (d.x + 2.0 * p.x * p.x));
+        else if (head > 2.5) d.y = max(d.y, p.y + .6 * rise * p.x * p.x);
+        else if (head > 1.5) d.y = length(p);
+        else if (head > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .5 + .5 * rise) / rise)));
         return .5 - d;
       }
-    ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <normal_fragment_maps>', `
+    ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight + `
+      // Blue skylight turns pale paint grey in the shade. Warm it, as the street opposite would.
+      if (shaded > 3.5) iblIrradiance *= vec3(1.18, 1.05, .93);
+      else if (shaded > .5 && shaded < 1.5) {
+        // Brick goes almost black. Give it more light from the street, but none where the sun already reaches.
+        vec3 sunlit = reflectedLight.directDiffuse / max(material.diffuseContribution, vec3(.001));
+        iblIrradiance *= mix(vec3(1.95, 1.9, 1.85), vec3(1), smoothstep(0.0, .25, max(sunlit.r, sunlit.g)));
+      }
+    `).replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
       // eye.x also runs along the wall, but stays small near the camera. facade.z is too large to be exact.
       vec3 pixel = max(fwidth(vec3(facade.xy, eye.x)), vec3(.0001));
@@ -353,35 +403,65 @@ function facadeMaterial() {
       } else {
         float base = detail.x, top = detail.y, seed = surface.y / 255.0;
         bool ground = y < bands.x, curtain = surface.z > .5;
+        // The floor at this height: its number, where it starts, how tall it is, and its window.
+        float level = 0.0, from = ground ? 0.0 : bands.x, pitch = ground ? bands.x : bands.w;
+        vec2 size = pane.xy;
+        float sill = pane.z, head = pane.w, scan = surface.x;
+        if (bands.w < 0.0) {
+          int row = int(-bands.w - .5);
+          vec4 street = texelFetch(facades, ivec2(0, row), 0);
+          float share = clamp(y / bands.x, 0.0, .9999);
+          // Count the runs that start below here. A loop over them takes half as long again to draw a street.
+          int i = int(dot(step(texelFetch(facades, ivec2(2, row), 0), vec4(share)) + step(texelFetch(facades, ivec2(3, row), 0), vec4(share)), vec4(1)));
+          vec4 run = texelFetch(facades, ivec2(4 + 2 * i, row), 0), more = texelFetch(facades, ivec2(5 + 2 * i, row), 0);
+          float above = floor((share - run.x) / run.y + .0001);
+          level = more.z + above;
+          pitch = run.y * bands.x;
+          from = (run.x + above * run.y) * bands.x;
+          float bay = pane.x * 7.96875, foot = (pane.z * 65280.0 + pane.w) * .05;
+          // Leave out a window that the wall's own foot or top would cut.
+          bool complete = from + pitch * more.x > foot && from + pitch * (more.x + run.w) < bands.y;
+          size = complete && bay > 0.0 ? vec2(run.z < bay * .97 ? run.z / bay : 1.02, run.w) : vec2(0);
+          sill = more.x;
+          head = more.y;
+          ground = i == 0 && street.x > 1.5;
+          base = street.x;
+          if (ground && street.z > 0.0) {
+            diffuseColor.rgb = texelFetch(facades, ivec2(1, row), 0).rgb;
+            scan = street.y;
+          }
+        }
         bool trimStone = frame.a > .5 && (ground || y >= bands.y);
-        float scan = trimStone ? 2.0 : surface.x;
+        if (trimStone) scan = 2.0;
+        shaded = scan;
         float footprint = max(pixel.z, pixel.y);
         float nearWall = 1.0 - smoothstep(.12, .65, footprint);
         vec3 finish = vec3(1, 0, 0);
         if (scan > .5 && nearWall > 0.0) {
           // Fit whole courses into a storey. The brick scan has 30 courses, the ashlar five.
-          vec2 metres = vec2(facade.z + seed * 13.0, y - bands.x);
+          vec2 metres = vec2(facade.z + seed * 13.0, y - from);
           if (scan < 2.5) {
             float course = scan < 1.5 ? .075 : .6;
-            float pitch = max(course, bands.w);
-            metres.y *= floor(pitch / course + .5) * course / pitch;
+            float storey = max(course, pitch);
+            metres.y *= floor(storey / course + .5) * course / storey;
           }
-          if (scan < 1.5) finish = masonry(brick, brickNormal, metres / 2.25, .529, 3.6);
-          else if (scan < 2.5) finish = masonry(stone, stoneNormal, metres / 3.0, .559, 4.7);
-          else if (scan < 3.5) finish = masonry(concrete, concreteNormal, metres / 2.0, .434, 3.8);
-          // Plaster borrows the concrete relief to stay within 16 texture units.
-          else finish = masonry(render, concreteNormal, metres, .494, 1.4);
+          if (scan < 1.5) finish = masonry(brick, metres / 2.25, .529, 3.6);
+          else if (scan < 2.5) finish = masonry(stone, metres / 3.0, .559, 4.7);
+          else if (scan < 3.5) finish = masonry(concrete, metres / 2.0, .434, 3.8);
+          else finish = masonry(render, metres, .494, .3) * vec3(1, .15, .15);
           finish = mix(vec3(1, 0, 0), finish, nearWall);
           // Broad stains keep one wall from looking the same all over.
-          finish.x *= 1.0 + 1.3 * nearWall * (texture2D(render, vec2(facade.z + seed * 71.0, y) / 8.7).g - .494);
+          finish.x *= 1.0 + (scan < 3.5 ? 1.3 : .35) * nearWall * (texture2D(render, vec2(facade.z + seed * 71.0, y) / 8.7).r - .494);
         }
         if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);
         diffuseColor.rgb *= finish.x;
         roughnessFactor += (seed - .5) * .12;
+        // Painted plaster stays smooth and clean.
+        float grime = scan > 3.5 ? .4 : 1.0;
         float dirt = .32 * surface.w * (1.0 - smoothstep(0.0, 2.3, y));
         float streak = nearWall * paneHash(vec2(floor(facade.z * 7.0), surface.y));
         if (top > .5 && y < bands.y) dirt += (.08 + .14 * streak) * (1.0 - smoothstep(0.0, .85, bands.y - y));
-        diffuseColor.rgb *= 1.0 - dirt;
+        diffuseColor.rgb *= 1.0 - dirt * grime;
         if (y >= bands.y && y < bands.z) {
           // Parapet, cornice, fascia or cap.
           float t = (y - bands.y) / (bands.z - bands.y);
@@ -392,14 +472,11 @@ function facadeMaterial() {
             if (base < 1.5) diffuseColor.rgb *= base < .5 ? .92 : .73;
             else if (base < 2.5) diffuseColor.rgb *= mix(1.0, .86 + .22 * smoothstep(.04, .12, fract(y / .55)), nearWall);
             else diffuseColor.rgb *= base < 3.5 ? .73 : base < 4.5 ? .58 : .45;
-          }
-          if (pane.x > 0.0 && (!ground || (base > 1.5 && y >= 0.0))) {
-            float pitch = ground ? bands.x : bands.w;
-            vec2 cell = vec2(facade.x, (y - (ground ? 0.0 : bands.x)) / pitch);
+          } else if (bands.w < 0.0 && y < pane.y * 2.55) diffuseColor.rgb *= base < .5 ? .92 : .73;
+          if (size.x > 0.0 && (!ground || (base > 1.5 && y >= 0.0))) {
+            vec2 cell = vec2(facade.x, level + (y - from) / pitch);
             vec2 fw = pixel.xy / vec2(1.0, pitch);
-            vec2 size = pane.xy;
-            float sill = pane.z;
-            if (ground) {
+            if (ground && bands.w > 0.0) {
               if (base < 2.5) size.y = .72;
               else size = base < 3.5 ? vec2(.9,.79) : base < 4.5 ? vec2(.8,.87) : vec2(.72,.35);
               sill = base > 4.5 ? .54 : (1.0 - size.y) * .5;
@@ -408,7 +485,7 @@ function facadeMaterial() {
             float close = 1.0 - smoothstep(.035, .18, footprint);
             vec2 span = size * vec2(pixel.z / pixel.x, pitch);
             vec2 p = (fract(cell) - vec2(.5, sill + size.y * .5)) / size;
-            vec2 edge = openingEdge(p, pane.w) * span;
+            vec2 edge = openingEdge(p, head, span) * span;
             vec2 aa = .5 * pixel.zy;
             vec2 mask = smoothstep(-aa, aa, edge);
             float coverage = mix(size.x * size.y, mask.x * mask.y, fade);
@@ -418,11 +495,11 @@ function facadeMaterial() {
               coverage *= 1.0 - mix(.12, slab, fade);
               diffuseColor.rgb = mix(diffuseColor.rgb, glass * .38, .9);
               roughnessFactor = .42;
-            } else if (pane.w < 1.5) {
+            } else if (head < 1.5 || head > 2.5) {
               float below = -(p.y + .5) * span.y;
               float ledge = smoothstep(-.09 - aa.x, -.09 + aa.x, edge.x) * close;
               float drip = step(0.0, below) * (1.0 - smoothstep(.0, .55, below));
-              diffuseColor.rgb *= 1.0 - ledge * drip * (.1 + .24 * streak);
+              diffuseColor.rgb *= 1.0 - ledge * drip * grime * (.1 + .24 * streak);
               float lip = smoothstep(-aa.y, aa.y, below) - smoothstep(.095 - aa.y, .095 + aa.y, below);
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.57,.53,.45) * finish.x, ledge * lip);
             }
@@ -430,20 +507,23 @@ function facadeMaterial() {
             // The rear opening slides behind the jambs as the camera moves.
             vec2 slope = clamp(eye.xy / max(abs(eye.z), .01), -2.5, 2.5);
             vec2 back = p - slope * (curtain ? .025 : .15) * close / span;
-            vec2 inset = openingEdge(back, pane.w) * span;
+            vec2 inset = openingEdge(back, head, span) * span;
             vec2 reveal = smoothstep(-aa, aa, inset);
             vec2 grid = (back + .5) * detail.zw;
             vec2 bars = abs(fract(grid + .5) - .5) * span / detail.zw;
             vec2 clear = smoothstep(.018 - aa, .018 + aa, bars) * smoothstep(.055 - aa, .055 + aa, inset);
             float glazing = mix(1.0, clear.x * clear.y, close);
             vec2 id = floor(cell) * detail.zw + floor(grid) + vec2(surface.y, ground ? -12.0 : 0.0);
-            float rand = paneHash(id), blind = paneHash(id + 23.0);
+            float rand = paneHash(id);
+            // Lamps and blinds belong to a whole window, whatever its glazing bars.
+            vec2 whole = floor(cell) + vec2(surface.y, ground ? -12.0 : 0.0);
+            float lamps = paneHash(whole + 5.0), blind = paneHash(whole + 23.0);
             float shade = smoothstep(.0, .16, min(inset.x, (.5 - back.y) * span.y));
-            float blindEdge = (fract(grid.y) - rand * .8) * span.y / detail.w;
+            float blindEdge = (back.y + .5 - lamps * .8) * span.y;
             float blinds = smoothstep(.82, .86, blind) * smoothstep(-aa.y, aa.y, blindEdge);
             float slats = 1.0 + .21 * sin(blindEdge * 120.0) * (1.0 - smoothstep(.015, .03, pixel.y));
             // Far away, spread the light of the lamps over every pane.
-            float glow = mix(lit * (curtain ? .25 : .5), step(1.0 - lit * (curtain ? .6 : 1.0), rand) * (.35 + .65 * paneHash(id + 7.0)), fade);
+            float glow = mix(lit * (curtain ? .25 : .5), step(1.0 - lit * (curtain ? .6 : 1.0), lamps) * (.35 + .65 * paneHash(whole + 7.0)), fade);
             float paneMask = coverage * glazing * mix(1.0, reveal.x * reveal.y, close);
 
             if (paneMask > .004) {
@@ -490,7 +570,7 @@ function facadeMaterial() {
 }
 
 // One mesh per 512 m cell, so that buildings out of view are skipped.
-export function buildingLayer([styles, rows, plant]) {
+export function buildingLayer([styles, rows, plant, facades]) {
   const size = 512;
   const cells = new Map();
   for (const [id, block] of rows.entries()) {
@@ -499,7 +579,7 @@ export function buildingLayer([styles, rows, plant]) {
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push([id, block]);
   }
-  const group = new THREE.Group(), facade = facadeMaterial(), rooftop = roofMaterial();
+  const group = new THREE.Group(), facade = facadeMaterial(facadeTable(facades)), rooftop = roofMaterial();
   for (const blocks of cells.values()) group.add(buildingCell(styles, blocks, plant, facade, rooftop));
   return group;
 }
