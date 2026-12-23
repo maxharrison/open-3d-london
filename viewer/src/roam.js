@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { gamepad } from './drive.js';
 import { createPerson } from './person.js';
-import { aircraft } from './aircraft.js';
 import { setupPlane } from './plane.js';
 
 const EYE = 1.7;
@@ -19,12 +18,12 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     new THREE.MeshStandardMaterial({ color: 0xd8451c, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
   canopy.position.y = 2.6;
   canopy.castShadow = true;
-  const flight = setupPlane({ world, scene, camera, width, height });
   const menu = document.querySelector('#aircraft');
+  const flight = setupPlane({ world, scene, camera, width, height, menu });
   let parked, nextRumble = 0, padUsed = false;
   menu.onchange = () => {
     menu.blur();
-    if (mode === 'fly') flight.command('change');
+    if (mode === 'fly' || (mode === 'look' && back === 'fly')) flight.command('change');
   };
   menu.addEventListener('keydown', e => e.stopPropagation());
   // mode is walk, fly or look. back is what looking around returns to.
@@ -75,7 +74,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     velocity.x += (wish.x - velocity.x) * grip;
     velocity.z += (wish.z - velocity.z) * grip;
     advance(dt, .3, .5, EYE, (x, z) => falling ||
-      (world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
+      ((!parked || !flight.blocks(x, z)) && world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
     const floor = world.floor(pos.x, pos.z, pos.y + .5), ground = floor?.height;
     if (grounded && input.up > 0) {
       velocity.y = 4.5;
@@ -132,18 +131,18 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const x = pad?.axes[0] ?? 0, y = pad?.axes[1] ?? 0;
     const radius = Math.hypot(x, y);
     const scale = radius > .08 ? Math.min(1, (radius - .08) / .92) ** 1.55 / radius : 0;
-    const turn = axis(['KeyA','ArrowLeft'], ['KeyD','ArrowRight']);
-    const climb = axis(['KeyS','ArrowDown'], ['KeyW','ArrowUp']);
-    if (scale || input.turn || input.tilt || pad?.buttons.some(b => b.pressed)) padUsed = true;
+    const turn = axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']);
+    const climb = axis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']);
+    if (scale || input.turn || input.tilt || button(6) || button(7) || pad?.buttons.some(b => b.pressed)) padUsed = true;
     quiet += dt;
     if (quiet > .8 || input.turn || input.tilt) {
-      yaw = THREE.MathUtils.damp(yaw, -input.turn*Math.PI, 9, dt);
-      pitch = THREE.MathUtils.damp(pitch, -input.tilt*.88, 9, dt);
+      yaw = THREE.MathUtils.damp(yaw, -input.turn * Math.PI, 9, dt);
+      pitch = THREE.MathUtils.damp(pitch, -input.tilt * .88, 9, dt);
     }
     const { crash, impact, warning, rolling } = flight.step(dt, {
-      turn: turn || -x*scale, climb: climb || y*scale, keyboard: Boolean(turn || climb),
-      rudder: axis(['KeyQ'], ['KeyE']) || button(4)-button(5),
-      power: axis(['ShiftLeft','ShiftRight'], ['KeyX']) || button(7)-button(6),
+      turn: turn || -x * scale, climb: climb || y * scale, keyboard: Boolean(turn || climb),
+      rudder: axis(['KeyQ'], ['KeyE']) || button(4) - button(5),
+      power: axis(['ShiftLeft', 'ShiftRight'], ['KeyX']) || button(7) - button(6),
       brake: held('Space') ? 1 : button(0), look: yaw, lift: pitch
     });
     if (crash) {
@@ -154,16 +153,16 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const now = performance.now();
     if (impact || (now >= nextRumble && (warning || rolling))) {
       const duration = impact ? 190 : 85;
-      nextRumble = now + duration*.8;
-      pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration, strongMagnitude: impact || rolling*.12,
-        weakMagnitude: impact || warning*.65 || rolling*.23 }).catch(() => {});
+      nextRumble = now + duration * .8;
+      pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration, strongMagnitude: impact || rolling * .12,
+        weakMagnitude: impact || warning * .65 || rolling * .23 }).catch(() => {});
     }
     pos.copy(flight.pos);
     altitude = Math.max(0, flight.above);
     const out = flight.landed ? 'get out' : 'jump';
     const help = pad && padUsed
-      ? 'Left stick pitch / roll · L1 R1 rudder · L2 R2 throttle · Right stick look\n□ flaps · ○ gear · ✕ brake · ▶ plane · ▲ restart · △ ' + out + ' · Create camera · Options exit'
-      : 'W S dive / climb · A D roll · Q E rudder · X Shift throttle · Mouse look\nB flaps · G gear · Space brake · V plane · R restart · F ' + out + ' · C camera · Esc exit';
+      ? 'Left stick pitch / roll · L1 R1 rudder · L2 − / R2 + throttle · Right stick look\n□ flaps · ○ gear · ✕ brake · ▶ plane · ▲ restart · △ ' + out + ' · Create camera · Options exit'
+      : 'W S dive / climb · A D roll · Q E rudder · X − / Shift + throttle · Mouse look\nB flaps · G gear · Space brake · V plane · R restart · F ' + out + ' · C camera · Esc exit';
     const text = (now < until ? message + ' · ' : '') + flight.status() + '\n' + help;
     if (hud.textContent !== text) hud.textContent = text;
   }
@@ -200,7 +199,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       if (!mode) return;
     }
     if (mode === 'fly') {
-      for (const [i, action] of [[1,'gear'],[2,'flaps'],[12,'restart'],[15,'next']]) {
+      for (const [i, action] of [[1, 'gear'], [2, 'flaps'], [12, 'restart'], [15, 'next']]) {
         if (pad?.buttons[i]?.pressed && !previous[i]) flight.command(action);
       }
     }
@@ -292,13 +291,15 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       const { yaw: heading, spec } = flight;
       if (flight.landed) {
         if (flight.speed) return say('Stop to get out');
-        for (const side of [-1,1]) {
-          const x = pos.x + Math.cos(heading)*side*(spec.track+.8);
-          const z = pos.z - Math.sin(heading)*side*(spec.track+.8);
-          const floor = world.floor(x,z,pos.y);
-          if (!floor || floor.wet || world.pushOut(x,z,0,.3,.3,floor.height+.4,floor.height+EYE).hits.length) continue;
+        // Step ahead of a low wing, or under the trainer's high one.
+        const forward = spec.fixed ? .1 : spec.wing[0][2] + .7;
+        for (const side of [-1, 1]) {
+          const x = pos.x + Math.cos(heading) * side * (spec.width + .85) + Math.sin(heading) * forward;
+          const z = pos.z - Math.sin(heading) * side * (spec.width + .85) + Math.cos(heading) * forward;
+          const floor = world.floor(x, z, pos.y);
+          if (!floor || floor.wet || world.pushOut(x, z, 0, .3, .3, floor.height + .4, floor.height + EYE).hits.length) continue;
           parked = true;
-          return stand(x,floor.height,z,heading);
+          return stand(x, floor.height, z, heading);
         }
         return say('No room to get out');
       }
@@ -308,7 +309,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       person.add(canopy);
     } else if (nearPlane()) {
       parked = false;
-      menu.selectedIndex = aircraft.indexOf(flight.spec);
+      flight.board();
       yaw = pitch = 0;
       enter('fly');
     } else if (nearCar()) {

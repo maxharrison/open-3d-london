@@ -55,7 +55,7 @@ export function buildAircraft(spec) {
     return { points: [], colours: [], indices: [], joints: [], weights: [] };
   }
   const skin = batch(), windows = batch(), blades = batch();
-  function shell(rows, colour, bone = body, into = skin, closed = true) {
+  function shell(rows, colour, bone = body, into = skin) {
     const { points, colours, indices, joints, weights } = into;
     const n = rows[0].length, start = points.length / 3;
     for (const row of rows) {
@@ -71,7 +71,7 @@ export function buildAircraft(spec) {
       });
     }
     const end = points.length / 3 - n;
-    if (closed) for (let i = 1; i < n - 1; i++) indices.push(start, start + i + 1, start + i, end, end + i, end + i + 1);
+    for (let i = 1; i < n - 1; i++) indices.push(start, start + i + 1, start + i, end, end + i, end + i + 1);
   }
   function ring(n, point) {
     return Array.from({ length: n }, (_, i) => point(Math.cos(i * 2 * Math.PI / n), Math.sin(i * 2 * Math.PI / n)));
@@ -129,7 +129,9 @@ export function buildAircraft(spec) {
     rod(white, [0,.46,4.52], [0,.64,4.32], .032);
     rod(white, [0,.64,4.32], [0,.917,3.71], .032);
     for (const s of [-1,1]) {
-      rod(white, [s*.688,.28,4.31], [s*.68,.747,3.7], .033);
+      rod(white, [s*.683,.23,4.32], [s*.764,.54,3.98], .033);
+      rod(white, [s*.764,.54,3.98], [s*.766,.67,3.79], .033);
+      rod(white, [s*.766,.67,3.79], [s*.58,.833,3.62], .033);
       for (let i = 0; i < 6; i++) {
         const z = 2.69 - i*.72;
         for (const [r, c, into] of [[.183,silver,skin],[.158,blue,windows]]) {
@@ -232,11 +234,12 @@ export function buildAircraft(spec) {
       shell([section(.13,.03),section(.41,.078),section(.74,.065),section(.93,.042)], black, body, blades);
       shell([section(.93,.042),section(.99,.029),section(1,.012)], gold, body, blades);
     }
-    prop = mesh(blades, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    prop = mesh(blades, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide,
+      forceSinglePass: true, depthWrite: false }));
     prop.castShadow = false;
     prop.position.set(0,.04,z);
     blur = new THREE.Mesh(new THREE.CircleGeometry(r,48), new THREE.MeshBasicMaterial({ color: linear(0x252831),
-      transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      transparent: true, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false }));
     blur.position.copy(prop.position);
     plane.add(blur);
   }

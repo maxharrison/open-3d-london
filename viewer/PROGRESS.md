@@ -16,6 +16,16 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-23: Flying, landing and taking off
+
+- Added a high-wing trainer, a fighter and a business jet. The wings, tail, wheels, retractable gear, propellers and lights animate. The models use 3,532, 4,086 and 5,656 triangles and 5, 5 and 3 draws in the colour pass.
+- Fly, restart and crash recovery start at trimmed cruise above the nearby buildings. The panel shows airspeed, clearance, climb rate, throttle, flaps, gear and the controls in use.
+- Checked in headless Chrome using the central London kit without hand-made landmarks. All 72 starts at 24 locations cleared ten seconds. Each plane held speed and height for 30 seconds, turned both ways, stalled and recovered with flaps up and down, landed, stopped and took off again. Repeated with the keyboard and a simulated controller over Hyde Park and Regent’s Park. Checked getting out and back in, the car to parachute journey and a hard landing. The trainer also touched down, stopped and took off on London Bridge.
+- All three flew under Tower Bridge at three heights. Across those runs, 72 flights at the City towers and six narrow street dives, no frame put the body in a wall or the camera through one. The jet reached 148 m/s. Ground was loaded under it and 40 m ahead throughout the low pass. The stopped trainer drew nothing in 60 frames.
+- In three alternating pairs against `3adba38`, median frame times went from 19.4 to 18.3 ms in flight, 15.5 to 15.5 ms in the car and 37.3 to 38.3 ms across the city. The slowest plane simulation under the bridge took 0.055 ms per step against 0.033 ms before.
+
+The jet needs a long approach. A late touchdown in Regent’s Park left too little room to take off again. An earlier approach worked on both devices. A physical controller and the feel of its vibration remain untested.
+
 ### 2026-12-23: Building styles, step 1
 
 - Each front reads its floors, windows, ground floor and window heads from a table that the wall shader looks up. Generator picks the type of every building.
