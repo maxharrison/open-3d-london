@@ -745,6 +745,42 @@
             ],
             "base": 4.4,
             "height": 12.95
+          },
+          {
+            "line": [
+              [
+                533451.93,
+                180528.45
+              ],
+              [
+                533452.18,
+                180528.62
+              ],
+              [
+                533452.37,
+                180528.6
+              ]
+            ],
+            "base": 0,
+            "height": 5.0
+          },
+          {
+            "line": [
+              [
+                533493.04,
+                180516.42
+              ],
+              [
+                533493.18,
+                180516.88
+              ],
+              [
+                533493.67,
+                180516.72
+              ]
+            ],
+            "base": 4.4,
+            "height": 12.9
           }
         ]
       }
@@ -862,6 +898,76 @@
             ],
             "base": 2.25,
             "height": 8.66
+          },
+          {
+            "line": [
+              [
+                533546.99,
+                180483.55
+              ],
+              [
+                533547.69,
+                180483.31
+              ],
+              [
+                533547.53,
+                180482.89
+              ],
+              [
+                533546.79,
+                180483.16
+              ]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [
+                533565.55,
+                180476.77
+              ],
+              [
+                533564.81,
+                180477.03
+              ],
+              [
+                533564.66,
+                180476.63
+              ],
+              [
+                533565.39,
+                180476.37
+              ]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [
+                533565.56,
+                180489.61
+              ],
+              [
+                533565.28,
+                180491.39
+              ],
+              [
+                533565.36,
+                180492.29
+              ],
+              [
+                533565.44,
+                180493.2
+              ],
+              [
+                533566.05,
+                180494.91
+              ]
+            ],
+            "base": 0,
+            "height": 13.8
           }
         ]
       }
@@ -974,7 +1080,31 @@
           }
         ],
         "reason": "The inner curtain climbs past Lanthorn, Salt, Broad Arrow and Constable to Martin. Two vaulted pedestrian crossings match the generated gaps. Heights follow LiDAR and the tower parts. The east walk, merlon spacing and unseen windows are estimated.",
-        "reviewed": false
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533688.31,
+                180577.9
+              ],
+              [
+                533689.3,
+                180577.36
+              ],
+              [
+                533690.14,
+                180576.59
+              ],
+              [
+                533690.76,
+                180575.65
+              ]
+            ],
+            "base": 0,
+            "height": 18.7
+          }
+        ]
       }
     },
     {
@@ -1082,7 +1212,223 @@
           }
         ],
         "reason": "The northern wall walk follows the change in ground between Martin and Devereux. The five drums have individual plans, corbels, turrets and openings. The ward elevations and small stairs are estimated. The houses and chapel remain generated.",
-        "reviewed": false
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533544.89,
+                180618.03
+              ],
+              [
+                533548.7,
+                180618.39
+              ],
+              [
+                533553.69,
+                180619.03
+              ]
+            ],
+            "base": 0,
+            "height": 16.4
+          },
+          {
+            "line": [
+              [
+                533550.23,
+                180624.37
+              ],
+              [
+                533550.47,
+                180622.74
+              ],
+              [
+                533553.18,
+                180623.06
+              ]
+            ],
+            "base": 0,
+            "height": 16.4
+          },
+          {
+            "line": [
+              [
+                533590.69,
+                180630.96
+              ],
+              [
+                533591.51,
+                180629.68
+              ],
+              [
+                533592.04,
+                180628.53
+              ]
+            ],
+            "base": 0,
+            "height": 17.6
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-outer-curtain",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533633,
+          180651
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/outer-curtain.glb",
+        "sha256": "2af4240c2371e6e8a4cae6dc0b9372d289c7a4bc77e48ea7bdcdc41a7e913122",
+        "landmark": true,
+        "replaces": {
+          "way/193463786": 7,
+          "way/936720730": 4,
+          "way/936720731": 1,
+          "way/936720739": 1,
+          "way/936720740": 2,
+          "way/936720741": 1,
+          "way/936720732": 2,
+          "way/936720733": 1,
+          "way/936720734": 1,
+          "way/936720735": 1,
+          "way/936720736": 1,
+          "way/936720737": 3,
+          "way/936720738": 2,
+          "way/925643342": 4,
+          "way/370868090": 12,
+          "way/193601887": 3,
+          "way/933937192": 3,
+          "way/933937193": 4,
+          "way/933937194": 1
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_north_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_east_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_west.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_Wakefield_Gardens_-_1.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_outer_curtain_wall_of_the_Tower_of_London,_2006.jpg",
+            "author": "Joy",
+            "date": "2006-04-02",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1242026_Outer_Curtain_Wall_with_Casements_and_Mural_Towers_01.jpg",
+            "author": "Katie Chan",
+            "date": "2013-09-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1242026_Outer_Curtain_Wall_with_Casements_and_Mural_Towers_02.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_wall_of_the_Tower_of_London.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_outer_wall_-_geograph.org.uk_-_4537930.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2014-11-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Salt_Tower_at_the_Tower_of_London_(East_Face).jpg",
+            "author": "Doyle of London",
+            "date": "2021-06-08",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "The three moat curtains and two artillery mounts have distinct wall walks, grouped crosslets, gun ports and stepped batteries. The west wall supplies the datum because the north outline sits on the raised bank. LiDAR places the walks near 11 to 12 m OD. Casemate details are estimated.",
+        "reviewed": false,
+        "ground": "way/936720730",
+        "barriers": [
+          {
+            "line": [
+              [
+                533527.03,
+                180641.63
+              ],
+              [
+                533527.95,
+                180643.51
+              ],
+              [
+                533529.3,
+                180645.57
+              ]
+            ],
+            "base": -1.5,
+            "height": 12.9
+          },
+          {
+            "line": [
+              [
+                533538.89,
+                180649.04
+              ],
+              [
+                533540.82,
+                180648.76
+              ],
+              [
+                533542.92,
+                180648.24
+              ]
+            ],
+            "base": -1.5,
+            "height": 12.9
+          },
+          {
+            "line": [
+              [
+                533717.55,
+                180617.22
+              ],
+              [
+                533716.08,
+                180615.91
+              ],
+              [
+                533714.47,
+                180614.8
+              ]
+            ],
+            "base": -1.5,
+            "height": 13
+          }
+        ]
       }
     }
   ]
