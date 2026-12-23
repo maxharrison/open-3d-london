@@ -80,7 +80,7 @@
           }
         ],
         "reason": "The diagonal steel frame is what people recognise the tower by, and tags cannot draw diagonals. It sits 0.3 to 0.95 m outside the generated tower. It also adds the panel lines and glazed slots on the grey service shafts. The number of tiers and modules is counted from the photos, and the sizes are estimated.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -140,7 +140,7 @@
           }
         ],
         "reason": "The same steel frame as Broadgate Tower. The diagonals are on the north end only. The number of tiers and columns is counted from the photos.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

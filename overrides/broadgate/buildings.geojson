@@ -27,7 +27,7 @@
         },
         "source": "Wikimedia Commons \"Broadgate Tower.jpg\", \"Broadgate Tower (3979711301).jpg\"",
         "reason": "The glass tower. The photos show blue-green glass that runs to the ground without a separate base or top.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -54,7 +54,7 @@
         },
         "source": "Wikimedia Commons \"Broadgate Tower 20.09.2020 (1).jpg\"",
         "reason": "Tall service shaft on the north side. The photo shows smooth grey metal panels with a narrow glazed slot, not beige walls with small windows. The slot cannot be drawn yet.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -81,7 +81,7 @@
         },
         "source": "Wikimedia Commons \"Broadgate Tower 20.09.2020 (1).jpg\"",
         "reason": "Shorter service shaft beside it, in the same grey metal panels.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -108,7 +108,7 @@
         },
         "source": "Wikimedia Commons \"Broadgate Tower 20.09.2020 (1).jpg\", \"Broadgate Tower.jpg\"",
         "reason": "Folded corner fin in the same grey metal panels, above the 9 m base.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -135,7 +135,7 @@
         },
         "source": "Wikimedia Commons \"Broadgate Tower.jpg\"",
         "reason": "Dark louvred base under the fin.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -158,7 +158,7 @@
         },
         "source": "Wikimedia Commons \"Broadgate Tower.jpg\", \"Broadgate Tower from the north-east - geograph.org.uk - 2243258.jpg\"",
         "reason": "201 Bishopsgate, next door, has the same blue-green glass and steel.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
