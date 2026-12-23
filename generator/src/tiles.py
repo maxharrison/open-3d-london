@@ -13,7 +13,7 @@ from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from shapely.ops import substring
 
-from decks import DEPTH, lay_out, structure
+from decks import ABUTMENT, DEPTH, lay_out, structure
 from objects import write_objects
 from scenery import features
 
@@ -298,7 +298,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
         origin = [src.bounds.left, src.bounds.top]
     # Filter before tiling so both detail levels agree at every seam.
     smoothed = gaussian_filter(heights, SMOOTHING, mode="nearest")
-    lay_out(decks, origin, heights, smoothed)
+    lay_out(decks, layers, origin, heights, smoothed)
     # The tide is a single level in this view. Include the bilinear sampling
     # footprint at the bank so shared edge vertices stay flat at every LOD.
     for water in [s.union_all(layers["river"]), *layers["lake"], *layers["fountain"]]:
@@ -311,7 +311,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
         level = np.median(heights[region][mask & valid[region]])
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
-    write_objects(OUT, origin, smoothed, layers, passages)
+    write_objects(OUT, origin, smoothed, layers, passages, decks)
 
     def index(layers, constraints):
         trees = {}
@@ -353,8 +353,9 @@ def build_tiles(layers, constraints, decks, passages, flights):
         faces = structure(deck, decks, ground, below)
         middles = faces[:, [0, 2], :2].mean(axis=1)
         raised.append((deck, index(deck.level.layers, deck.level.constraints), faces, middles))
-        for joint in deck.mouths:
-            land = land.difference(joint.buffer(2.3, cap_style="flat").intersection(deck.area))
+        for mouth, (*_, other) in zip(deck.mouths, deck.joints):
+            if other < 0:
+                land = land.difference(mouth.buffer(ABUTMENT, cap_style="flat").intersection(deck.area))
     # Worker processes share one copy of the heights through this file.
     np.save(HEIGHTS, smoothed)
     tiles, jobs = [], []

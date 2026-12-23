@@ -19,7 +19,7 @@ ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/ci
 # Keep complete ways until we clip them to the City in British National Grid.
 osmium extract -b "$osm_bounds" data/raw/london.osm.pbf -O -o data/build/centre.osm.pbf
 # GDAL otherwise treats closed ways tagged only building:part, area:highway or a tall man_made structure as lines.
-sed '/^closed_ways_are_polygons=/s/$/,building:part,area:highway,man_made=tower,man_made=chimney,man_made=obelisk,man_made=column/' \
+sed '/^closed_ways_are_polygons=/s/$/,building:part,area:highway,man_made=tower,man_made=chimney,man_made=obelisk,man_made=column,man_made=bridge/' \
   "$(gdal-config --datadir)/osmconf.ini" > data/build/osmconf.ini
 # Monuments and towers mapped without building=* are drawn like buildings when they have a height.
 ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
@@ -48,6 +48,9 @@ ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -
     OR natural IN ('water','scrub','wetland') OR leisure IN ('garden','park','outdoor_seating')
     OR amenity IN ('courtyard','fountain')
     OR other_tags LIKE '%landcover%' OR other_tags LIKE '%surface%')" > data/build/osm/areas.geojson
+
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+  /vsistdout/ data/build/centre.osm.pbf multipolygons -where "man_made = 'bridge' OR building = 'bridge'" > data/build/bridges.geojson
 
 # Apply reviewed edits before both GIS export and terrain generation.
 uv run --locked generator/src/overrides.py

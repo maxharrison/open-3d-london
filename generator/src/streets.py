@@ -73,7 +73,7 @@ class Network:
         self.sidewalks = []
         self.borders = []
         # Ways that open the buildings they run through, as (centreline, width, clear height, whether it opens
-        # every building or only those on a higher layer).
+        # every building or only those on a higher layer, deck or None).
         self.passages = []
         # Ground-level steps as (centreline, width, number of treads).
         self.flights = []
@@ -419,11 +419,11 @@ def surfaces(net, geom, tags):
         return
     for line in get_parts(geom):
         road = hw.removesuffix("_link")
-        if (road in ROADS or hw in PATHS) and tags.get("bridge", "no") == "no" and "deck" not in tags:
+        if (road in ROADS or hw in PATHS) and tags.get("bridge", "no") == "no":
             # A road has to get through any building. A path without a tag for it only passes under a raised one.
             anywhere = (road in ROADS or tags.get("tunnel") == "building_passage"
                         or tags.get("covered", "no") != "no")
-            net.passages.append((line, way_width(tags), headroom(tags), anywhere))
+            net.passages.append((line, way_width(tags), headroom(tags), anywhere, tags.get("deck")))
         if road in ROADS:
             width = way_width(tags)
             net.carriageways.append((line, int(metres(tags.get("lanes"), 0)) or max(1, round(width / 3.3)),
@@ -839,12 +839,13 @@ def paint_map(net, decks, shade):
 
 
 def main():
-    ways, decks = split(list(features("ways")))
-    net = build_network(ways, features("areas"), features("kerbs"), features("kerb_points"),
-                        features("stop_points"), features("buildings"))
     with open("data/build/river.geojson") as file:
-        for feature in json.load(file)["features"]:
-            net.layers["river"].extend(p for p in get_parts(shape(feature["geometry"])) if p.area > 0)
+        river = [p for row in json.load(file)["features"] for p in get_parts(shape(row["geometry"])) if p.area > 0]
+    ways, areas, decks = split(list(features("ways")), list(features("areas")), list(features("bridges")),
+                              union_all(river))
+    net = build_network(ways, areas, features("kerbs"), features("kerb_points"),
+                        features("stop_points"), features("buildings"))
+    net.layers["river"].extend(river)
     # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
     with rasterio.open("data/build/shade.tif") as shade:
         paint_map(net, decks, shade)

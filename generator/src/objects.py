@@ -88,7 +88,8 @@ def footprints(buildings):
         kind = tags.get("building:part") if is_part else tags.get("building")
         if kind in (None, "no") or tags.get("location") == "underground" or demolished(tags):
             continue
-        if kind == "roof" and not is_part:
+        # decks.py draws the bridges.
+        if kind == "bridge" or kind == "roof" and not is_part:
             continue
         floors = number(tags.get("building:levels"))
         height = number(tags.get("height"))
@@ -218,7 +219,7 @@ def rooftop_plant(polygon, top, seed, lidar):
     return centres[np.argsort(-score)[:count]]
 
 
-def write_objects(out, origin, terrain, layers, passages):
+def write_objects(out, origin, terrain, layers, passages, decks):
     def local(xy):
         return (xy - origin) * [1, -1]
 
@@ -253,8 +254,8 @@ def write_objects(out, origin, terrain, layers, passages):
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
-    def openings(polygon, raised):
-        """The passages through a footprint, as (area, ceiling). The areas run on past its walls."""
+    def openings(polygon, raised, bottom, top):
+        """The passages through a block, as (area, ceiling). The areas run on past its walls."""
         through = [i for i in tunnels.query(polygon, predicate="intersects")
                    if (raised or passages[i][3]) and s.length(s.intersection(polygon, passages[i][0])) > .5]
         # Square caps reach past a wall that the way only touches. Ways side by side share one opening.
@@ -262,11 +263,16 @@ def write_objects(out, origin, terrain, layers, passages):
         for area in s.get_parts(cut):
             ceilings = []
             for i in through:
-                line = s.intersection(polygon, passages[i][0])
+                line, deck = s.intersection(polygon, passages[i][0]), passages[i][4]
                 if area.intersects(line):
-                    ground = sample(local(s.get_coordinates(s.segmentize(line, 2))))
-                    ceilings.append(float(ground.max()) + passages[i][2])
-            yield area, max(ceilings)
+                    way = local(s.get_coordinates(s.segmentize(line, 2)))
+                    level = float((sample(way) if deck is None else decks[deck].field(way)).max())
+                    if bottom < level + 1 and top > level:
+                        ceilings.append(level + passages[i][2])
+            if ceilings:
+                yield area, max(ceilings)
+
+    covered = s.union_all([s.transform(deck.area, lambda xy: xy * [1, -1] + origin) for deck in decks])
 
     def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=(), storey=0):
         polygon, tags, floors, height, clearance = row
@@ -277,7 +283,8 @@ def write_objects(out, origin, terrain, layers, passages):
         rings = flat_rings(polygon)
         bottom = base + clearance if clearance else float(ground_at(polygon).min()) - 1
         top = base + height
-        if top <= bottom:
+        # A thin raised part inside a bridge is its deck.
+        if top <= bottom or clearance and top - bottom < 3 and polygon.intersection(covered).area > .7 * polygon.area:
             return
         name, pitch, style = look
         pitched = shaped and roof(tags, rings)
@@ -305,7 +312,7 @@ def write_objects(out, origin, terrain, layers, passages):
 
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
         # in one piece.
-        holes = [] if clearance else list(openings(polygon, layer(parent) > 0 or layer(tags) > 0))
+        holes = list(openings(polygon, layer(parent) > 0 or layer(tags) > 0, bottom, top))
         if holes:
             # A roof that starts near the ground, such as a tall dome, would close the passage.
             rise = min(rise, max(0, height - 2.8))
@@ -390,7 +397,7 @@ def write_objects(out, origin, terrain, layers, passages):
     save("buildings", [list(styles), blocks, plant], len(blocks))
     save("models", write_models(out, local, drawn, inside))
 
-    solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"])
+    solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     trees = []
     for tags, point in features("trees"):
