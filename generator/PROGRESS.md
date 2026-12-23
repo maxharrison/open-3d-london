@@ -5,7 +5,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 ## 2. Fix what is already drawn
 
 - [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
-- [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 - [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
 - [ ] Add box junctions, give-way lines and advanced stop lines.
@@ -42,6 +41,14 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Smooth pedestrian streets
+
+Edges of pedestrian streets and sidewalks are now worked out along the whole street instead of one OSM way at a time. A pedestrian street also keeps near its usual width, and the wedges where several meet are filled. This removes the spikes and the notch along Oxford Street and the lumps at Oxford Circus.
+
+- Compared four places before and after from above, three on Oxford Street in a temporary test area and one at Copthall Avenue. `check.py` counts on the City are unchanged. Central has not been rebuilt.
+- Copthall Avenue has a small square stub on the outside of its bend, at E532769 N181371. It is a separate 5.6 m way in OSM.
+- A small gap opened beside John Prince's Street, just north of Oxford Street, and shows as plain paving in the asphalt.
 
 ### 2026-12-23: Walls across building passages
 
