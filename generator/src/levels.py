@@ -17,8 +17,8 @@ from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
 from lidar import DSM, DTM
+from profiles import PATHS, ROADS, way_width
 from scenery import features
-from streets import PATHS, ROADS, way_width
 
 # Metres between samples along a way, and how far along the ground a bridge can lift its approach.
 STEP = 2
@@ -61,10 +61,10 @@ def level(tags):
     return 1.0 if tags.get("bridge", "no") != "no" else 0.0
 
 
-def ways():
+def ways(streets):
     """Yield (line, class, width, layer, raised, tags) for everything above or on the ground."""
-    for source in ("ways", "rails"):
-        for tags, geom in features(source):
+    for source, rows in (("ways", streets), ("rails", features("rails"))):
+        for tags, geom in rows:
             if tags.get("tunnel") not in (None, "no", "building_passage") or tags.get("indoor", "no") != "no":
                 continue
             road = (tags.get("highway") or "").removesuffix("_link")
@@ -213,19 +213,20 @@ def continuations(net):
     return [tuple(np.array(part) for part in zip(*found))] if found else []
 
 
-def build():
-    rows = list(ways())
+def build(streets):
+    rows = list(ways(streets))
     decks = s.STRtree([row[0] for row in rows if row[4]])
     # Only the ground near a bridge can change, but any railway can be on a viaduct.
     rows = [row for row in rows if row[4] or row[1] == "rail" or decks.query(row[0], predicate="dwithin", distance=1).size]
     return Network(rows)
 
 
-def survey(net):
+def surveys(net):
+    """The two LiDAR surfaces around the network, and the buildings that hide a deck from them."""
     bounds = np.r_[net.xy.min(axis=0), net.xy.max(axis=0)] + [-20, -20, 20, 20]
     buildings = [geom for tags, geom in features("buildings") if tags.get("building") not in (None, "no")
                  and tags.get("location") != "underground"]
-    return observe(net, Surface(DSM, bounds), Surface(DTM, bounds), buildings)
+    return Surface(DSM, bounds), Surface(DTM, bounds), buildings
 
 
 def hide(net, trust, length, share, seed):
@@ -281,8 +282,8 @@ def test(net, height, trust, ground, kinds):
 
 
 def main():
-    net = build()
-    height, trust, ground = survey(net)
+    net = build(features("ways"))
+    height, trust, ground = observe(net, *surveys(net))
     kinds = np.array([row[1] for row in net.rows])[net.way]
     z = solve(net, height, trust, ground)[net.node]
     if "--test" in sys.argv:

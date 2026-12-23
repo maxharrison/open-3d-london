@@ -13,13 +13,15 @@ from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from shapely.ops import substring
 
-from bridges import build_bridges
+from decks import DEPTH, lay_out, structure
 from objects import write_objects
+from scenery import features
 
 SIZE = 192
 SMOOTHING = 2
 OUT = Path("out/tiles")
 HEIGHTS = Path("data/build/smoothed.npy")
+WALKS = ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
 
 
 def triangulate(area, bounds, step):
@@ -60,7 +62,7 @@ def triangulate(area, bounds, step):
     return s.get_coordinates(tris).reshape(-1, 4, 2)[:, :3]
 
 
-def kerb_faces(xyz, bounds, heights, treads):
+def kerb_faces(xyz, bounds, height, treads, rim):
     # Only exposed edges need vertical faces. Skip artificial tile cuts.
     edges = np.concatenate([xyz[:, [i, (i + 1) % 3]] for i in range(3)])
     keys = np.round(edges[:, :, :2] * 1000).astype(np.int64)
@@ -78,17 +80,19 @@ def kerb_faces(xyz, bounds, heights, treads):
     for axis in (0, 1):
         a, b = edges[:, 0, axis], edges[:, 1, axis]
         edges = edges[~((a == b) & np.isin(a, bounds[axis::2]))]
+    if rim is not None:
+        # The walls of a deck cover its outer edge.
+        edges = edges[~s.dwithin(s.points(edges[..., :2].mean(axis=1)), rim, .05)]
     walls = edges[:, [0, 1, 0, 0, 1, 1]].copy()
-    base = walls[:, [2, 3, 5]]
-    walls[:, [2, 3, 5], 2] = map_coordinates(
-        heights, (base[..., 1] - .5, base[..., 0] - .5), order=1, mode="nearest")
+    walls[:, [2, 3, 5], 2] = height(walls[:, [2, 3, 5], :2])
     # Steps can stand above or below the ground beside them. Carry those faces down far enough to meet it.
     beside = s.dwithin(s.points(edges[..., :2].mean(axis=1)), s.union_all([area for area, _ in treads]), .05)
     walls[np.ix_(beside, [2, 3, 5], [2])] -= 3
     return np.concatenate([walls, risers]).reshape(-1, 3, 3)
 
 
-def write_tile(name, areas, bounds, heights, step, drops, treads):
+def surface_groups(areas, bounds, height, step, drops, treads, rim=None):
+    """Triangles of each kind of surface on one level, and then its kerbs. height gives the level at a point."""
     # Split at both ends of each ramp so coarse tiles retain the same dropped kerbs.
     outer = drops.buffer(1.5, quad_segs=3)
     ramps = s.STRtree(s.get_parts(drops))
@@ -107,7 +111,7 @@ def write_tile(name, areas, bounds, heights, step, drops, treads):
                     flat.append(np.dstack((xy, np.full(xy.shape[:2], level))))
                     area = polygonal(area.difference(tread, grid_size=.01))
             raised.extend(flat)
-        walk = kind in ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
+        walk = kind in WALKS
         if walk and area.intersects(outer):
             ramp = area.intersection(outer, grid_size=.01).buffer(0)
             parts = [area.difference(outer, grid_size=.01), ramp.intersection(drops, grid_size=.01),
@@ -115,8 +119,7 @@ def write_tile(name, areas, bounds, heights, step, drops, treads):
             xy = np.concatenate([triangulate(p.buffer(0), bounds, step) for p in parts if p.area])
         else:
             xy = triangulate(area, bounds, step)
-        z = map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
-        xyz = np.dstack((xy, z))
+        xyz = np.dstack((xy, height(xy)))
         if walk:
             rise = np.full(xy.shape[:2], .14)
             if not drops.is_empty:
@@ -129,12 +132,29 @@ def write_tile(name, areas, bounds, heights, step, drops, treads):
             xyz[:, :, 2] += rise
             raised.append(xyz)
         groups.append(np.concatenate([*flat, xyz]))
-    groups.append(kerb_faces(np.concatenate(raised), bounds, heights, treads) if raised else np.empty((0, 3, 3)))
+    groups.append(kerb_faces(np.concatenate(raised), bounds, height, treads, rim) if raised else np.empty((0, 3, 3)))
+    return groups
+
+
+def write_tile(name, bounds, groups, walls, soffits):
+    """Write the ground's groups and then the decks' groups. walls and soffits are the decks' structure, in faces
+    of four and three corners. Their corners stay separate, so that each face can be shaded flat."""
     # Local centimetres fit in signed 16-bit coordinates. Index shared vertices.
-    pts = np.concatenate(groups).reshape(-1, 3) - [*bounds[:2], 0]
-    vertices, faces = np.unique(np.rint(pts * 100).astype("<i2"), axis=0, return_inverse=True)
-    counts = np.array([len(vertices), *(len(g) * 3 for g in groups)], dtype="<u4")
-    raw = counts.tobytes() + vertices.tobytes() + faces.astype("<u2" if len(vertices) < 65536 else "<u4").tobytes()
+    def centimetres(corners):
+        return np.rint((corners.reshape(-1, 3) - [*bounds[:2], 0]) * 100).astype("<i2")
+
+    vertices, index = np.unique(centimetres(np.concatenate(groups)), axis=0, return_inverse=True)
+    sizes = [len(group) * 3 for group in groups]
+    fours = np.arange(len(walls) * 4).reshape(-1, 4) + len(vertices)
+    threes = np.arange(len(soffits) * 3) + len(vertices) + len(walls) * 4
+    built = np.concatenate([fours[:, [0, 1, 2, 0, 2, 3]].ravel(), threes])
+    vertices = np.concatenate([vertices, centimetres(walls[:, [0, 1, 2, 5]]), centimetres(soffits)])
+    # Structure goes just before the kerbs of the decks, and the ground has none.
+    split, half = len(index) - sizes[-1], len(groups) // 2
+    index = np.concatenate([index[:split], built, index[split:]])
+    counts = np.array([len(vertices), *sizes[:half - 1], 0, sizes[half - 1], *sizes[half:-1], len(built), sizes[-1]],
+                      dtype="<u4")
+    raw = counts.tobytes() + vertices.tobytes() + index.astype("<u2" if len(vertices) < 65536 else "<u4").tobytes()
     encoded = base64.b64encode(gzip.compress(raw, compresslevel=1, mtime=0)).decode()
     (OUT / f"{name}.js").write_text(f'document.currentScript.tile("{encoded}")\n')
 
@@ -216,11 +236,8 @@ def finish_junctions(layers):
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
 
 
-def build_tile(bounds, remaining, nearby, kinds, treads):
-    """Write both detail levels of one tile. This runs in a worker process."""
-    heights = np.load(HEIGHTS, mmap_mode="r")
-    layers = {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
-    drops = finish_junctions(layers)
+def claim(layers, remaining, kinds):
+    """Share out an area between the kinds of surface. Return the area of each, with what is left as ground."""
     # Keep the same paint order as the static map. Higher layers claim
     # their triangles first, then the remaining area becomes bare soil.
     areas = dict.fromkeys(["ground", *kinds])
@@ -232,11 +249,43 @@ def build_tile(bounds, remaining, nearby, kinds, treads):
         areas[kind] = s.buffer(s.intersection(remaining, layer, grid_size=.01), 0)
         remaining = s.buffer(s.difference(remaining, layer, grid_size=.01), 0)
     areas["ground"] = remaining
+    return areas
+
+
+def merged(nearby):
+    return {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
+
+
+def build_tile(bounds, remaining, nearby, kinds, treads, decks):
+    """Write both detail levels of one tile. This runs in a worker process."""
+    heights = np.load(HEIGHTS, mmap_mode="r")
+
+    def ground(xy):
+        return map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
+
+    layers = merged(nearby)
+    drops = finish_junctions(layers)
+    levels = [(claim(layers, remaining, kinds), ground, drops, treads, None)]
+    walls, soffits = [np.empty((0, 6, 3))], [np.empty((0, 3, 3))]
+    for area, shapes, field, fill, rim, faces in decks:
+        layers = merged(shapes)
+        drops = finish_junctions(layers)
+        areas = claim(layers, area, kinds)
+        areas[fill] = areas[fill].union(areas["ground"], grid_size=.01).buffer(0)
+        areas["ground"] = s.Polygon()
+        levels.append((areas, field, drops, [], rim))
+        walls.append(faces)
+        xy = triangulate(area, bounds, 8)[:, ::-1]
+        soffits.append(np.dstack((xy, field(xy) - DEPTH)))
     for step in (8, 1):
-        write_tile(f"{bounds[0]}_{bounds[1]}_{step}", areas, bounds, heights, step, drops, treads)
+        ground, *raised = [surface_groups(areas, bounds, height, step, drops, flights, rim)
+                           for areas, height, drops, flights, rim in levels]
+        raised = [np.concatenate(group) for group in zip(*raised)] or [np.empty((0, 3, 3))] * len(ground)
+        write_tile(f"{bounds[0]}_{bounds[1]}_{step}", bounds, [*ground, *raised], np.concatenate(walls),
+                   np.concatenate(soffits))
 
 
-def build_tiles(layers, bridges, bridge_islands, constraints, passages, flights):
+def build_tiles(layers, constraints, decks, passages, flights):
     OUT.mkdir(exist_ok=True)
     # Another area can have left tiles that this one does not overwrite.
     for old in OUT.glob("*.js"):
@@ -249,7 +298,7 @@ def build_tiles(layers, bridges, bridge_islands, constraints, passages, flights)
         origin = [src.bounds.left, src.bounds.top]
     # Filter before tiling so both detail levels agree at every seam.
     smoothed = gaussian_filter(heights, SMOOTHING, mode="nearest")
-    decks = build_bridges(bridges, bridge_islands, layers, heights, smoothed, origin, valid)
+    lay_out(decks, origin, heights, smoothed)
     # The tide is a single level in this view. Include the bilinear sampling
     # footprint at the bank so shared edge vertices stay flat at every LOD.
     for water in [s.union_all(layers["river"]), *layers["lake"], *layers["fountain"]]:
@@ -263,17 +312,22 @@ def build_tiles(layers, bridges, bridge_islands, constraints, passages, flights)
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     write_objects(OUT, origin, smoothed, layers, passages)
-    trees = {}
-    for kind, polygons in (layers | constraints).items():
-        local = s.get_parts(s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1]))
-        # Surfaces must be polygons. Constraints include lowered kerb lines.
-        if kind in layers:
-            local = local[s.get_type_id(local) == 3]
-        local = s.simplify(local, .05)
-        # A buffered outline can cross itself, and the union for a tile then fails.
-        polygons = s.get_type_id(local) == 3
-        local[polygons] = s.buffer(local[polygons], 0)
-        trees[kind] = s.STRtree(local)
+
+    def index(layers, constraints):
+        trees = {}
+        for kind, polygons in (layers | constraints).items():
+            local = s.get_parts(s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1]))
+            # Surfaces must be polygons. Constraints include lowered kerb lines.
+            if kind in layers:
+                local = local[s.get_type_id(local) == 3]
+            local = s.simplify(local, .05)
+            # A buffered outline can cross itself, and the union for a tile then fails.
+            polygons = s.get_type_id(local) == 3
+            local[polygons] = s.buffer(local[polygons], 0)
+            trees[kind] = s.STRtree(local)
+        return trees
+
+    trees = index(layers, constraints)
     # Climb evenly between the ground at each end of a flight. Each tread is level.
     treads, levels = [], []
     for line, width, count in flights:
@@ -285,6 +339,22 @@ def build_tiles(layers, bridges, bridge_islands, constraints, passages, flights)
             treads.append(part.buffer(width / 2, cap_style="flat"))
             levels.append(foot + (top - foot) * (i + .5) / count + .14)
     flat = s.STRtree(treads)
+    # A pier has to miss the roads and railways below it.
+    rails = [s.transform(line, lambda xy: (xy - origin) * [1, -1]).buffer(2) for tags, line in features("rails")
+             if tags.get("tunnel", "no") == "no"]
+    roads = [p for kind in ("road", "paved_road", "sett_road", "bus_lane") for p in trees[kind].geometries]
+
+    def ground(xy):
+        return map_coordinates(smoothed, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
+
+    raised = []
+    for deck in decks:
+        below = s.STRtree(roads + rails + [other.area for other in decks if other.layer < deck.layer])
+        faces = structure(deck, decks, ground, below)
+        middles = faces[:, [0, 2], :2].mean(axis=1)
+        raised.append((deck, index(deck.level.layers, deck.level.constraints), faces, middles))
+        for joint in deck.mouths:
+            land = land.difference(joint.buffer(2.3, cap_style="flat").intersection(deck.area))
     # Worker processes share one copy of the heights through this file.
     np.save(HEIGHTS, smoothed)
     tiles, jobs = [], []
@@ -298,10 +368,18 @@ def build_tiles(layers, bridges, bridge_islands, constraints, passages, flights)
                     continue
                 nearby = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in trees.items()}
                 steps = [(treads[i], levels[i]) for i in np.sort(flat.query(box))]
-                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers), steps))
+                over = []
+                for deck, surfaces, faces, middles in raised:
+                    area = polygonal(deck.area.intersection(box))
+                    if area.area < .01:
+                        continue
+                    shown = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in surfaces.items()}
+                    here = (middles >= bounds[:2]).all(axis=1) & (middles < bounds[2:]).all(axis=1)
+                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[here]))
+                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers), steps, over))
                 tiles.append(bounds)
         for job in jobs:
             job.result()
     (OUT / "index.js").write_text(
-        f"showMap({src.width},{src.height},{json.dumps(tiles)},{json.dumps(['ground', *layers, 'kerb'])},"
-        f"{json.dumps(decks)},{json.dumps(origin)},{Path('data/build/area.json').read_text()})\n")
+        f"showMap({src.width},{src.height},{json.dumps(tiles)},{json.dumps(['ground', *layers, 'structure', 'kerb'])},"
+        f"{json.dumps(origin)},{Path('data/build/area.json').read_text()})\n")

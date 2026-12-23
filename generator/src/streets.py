@@ -17,13 +17,11 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
 
 from kerbs import Kerbs
+from decks import split
 from tiles import build_tiles
-from profiles import kerb_samples, road_profiles
+from profiles import PATHS, ROADS, kerb_samples, metres, on_ground, road_profiles, way_width
 from scenery import cover, features
 
-ROADS = {"trunk": 12, "primary": 11, "secondary": 10, "tertiary": 8.5,
-         "unclassified": 7, "residential": 7, "living_street": 6, "service": 4.5, "busway": 7}
-PATHS = {"pedestrian": 6, "footway": 2.2, "path": 2, "steps": 2.5, "cycleway": 2}
 # Clear height in metres of a passage through a building. Other roads get 4.5.
 HEADROOM = {"service": 3.2, "residential": 4, "unclassified": 4, "living_street": 4} | dict.fromkeys(PATHS, 2.6)
 # Paint order keeps pavements under intersections and crossings over the road.
@@ -41,6 +39,17 @@ TURNS = {"through": 0, "slight_left": 30, "left": 70, "sharp_left": 110,
          "slight_right": -30, "right": -70, "sharp_right": -110}
 
 
+class Level:
+    """The surfaces and constraints of the ground, or of one deck above it."""
+
+    def __init__(self):
+        self.layers = {kind: [] for kind in COLOURS}
+        self.constraints = {"islands": [], "crossings": [], "surfaced": [], "lowered": [], "raised": [],
+                            "junctions": [], "painted": []}
+        # Signal-controlled crossings as (centreline, width), for stop lines.
+        self.signals = []
+
+
 class Network:
     """What the street build collects from the OSM layers for painting and tiling."""
 
@@ -51,40 +60,26 @@ class Network:
         self.scraps = scraps
         # Explicit local surfaces that replace the inferred layout within their footprint.
         self.replacement = replacement
-        self.layers = {kind: [] for kind in COLOURS}
+        self.ground = Level()
+        self.layers, self.constraints = self.ground.layers, self.ground.constraints
+        # A Level for each deck, by its number.
+        self.decks = defaultdict(Level)
+        # Road centrelines as (line, number of lanes, deck or None).
         self.carriageways = []
-        self.bridges = {}
-        self.bridge_islands = defaultdict(list)
         self.roads = []
         # Paths that wait for the rest of the layout, as (line, tags, width, kind, polygon).
         self.tracks = []
         self.fronted = []
         self.sidewalks = []
         self.borders = []
-        self.constraints = {"islands": [], "crossings": [], "surfaced": [], "lowered": [], "raised": [],
-                            "junctions": [], "painted": []}
-        # Signal-controlled crossings as (centreline, width), for stop lines.
-        self.signals = []
         # Ways that open the buildings they run through, as (centreline, width, clear height, whether it opens
         # every building or only those on a higher layer).
         self.passages = []
         # Ground-level steps as (centreline, width, number of treads).
         self.flights = []
 
-
-def metres(value, default):
-    value = (value or "").removesuffix("m").strip()
-    return float(value) if value.replace(".", "", 1).isdigit() and float(value) > 0 else default
-
-
-def way_width(tags):
-    """Mapped or default width of a road or path in metres, or 0 for anything else."""
-    road = tags["highway"].removesuffix("_link")
-    if road in ROADS:
-        lanes = metres(tags.get("lanes"), 0)
-        fallback = min(ROADS[road], 4.5) if tags.get("oneway") in ("yes", "-1") else ROADS[road]
-        return metres(tags.get("width"), max(4, lanes * 3.3) if lanes else fallback)
-    return metres(tags.get("width"), PATHS.get(road, 0))
+    def level(self, tags):
+        return self.decks[tags["deck"]] if "deck" in tags else self.ground
 
 
 def headroom(tags):
@@ -357,7 +352,7 @@ def street(tags, xy, normal, left, right, distance, clear, neighbours, zone, jun
         if walk in ("yes", "both", side):
             sw = metres(tags.get(f"sidewalk:{side}:width"), 3 if road in ("primary", "secondary", "trunk") else 2.2)
             yield "pavement", ribbon(sign * edge, sign * (edge + sw))
-        elif not tags.get("bridge") and tags.get("layer", "0") == "0":
+        elif on_ground(tags):
             # Pave out to a separate sidewalk, a park or other cover edge, or across a median to the next carriageway.
             beyond = nearest_line(xy, sign * normal, edge, neighbours, 6)
             for a, b in runs(np.isfinite(beyond)):
@@ -391,28 +386,17 @@ def runs(mask):
 
 def surfaces(net, geom, tags):
     """Yield (kind, polygon) surfaces for one mapped way or area. Roads are queued
-    in net.roads for profiling, and bridges and constraints are recorded in net."""
+    in net.roads for profiling, and constraints are recorded in net."""
     hw = tags.get("area:highway", tags.get("highway"))
-    bridges, bridge_islands, constraints = net.bridges, net.bridge_islands, net.constraints
+    level = net.level(tags)
+    constraints = level.constraints
     if tags.get("indoor") == "yes" or tags.get("tunnel") not in (None, "no", "building_passage"):
         return
-    # Keep open road ramps. Never flatten upper floors or detached highwalks onto the terrain.
+    # decks.py has settled which roads are raised. Never flatten upper floors or highwalks onto the terrain.
     if (hw or "").removesuffix("_link") not in ROADS:
         if tags.get("level", "0") not in ("0", "0.0"):
             return
         if tags.get("bridge") == "yes" or tags.get("layer", "0") != "0":
-            if tags.get("bridge") != "yes":
-                return
-            layer = tags.get("layer", "0")
-            if tags.get("footway") == "traffic_island" or hw == "traffic_island":
-                width = metres(tags.get("width"), PATHS["footway"])
-                bridge_islands[layer].append(geom if geom.area else geom.buffer(width / 2, cap_style="flat"))
-            elif hw in ("footway", "cycleway") and tags.get("name"):
-                key = (tags["name"], layer)
-                kind = "cycleway" if hw == "cycleway" else "pavement"
-                width = metres(tags.get("width"), PATHS[hw])
-                for line in get_parts(geom):
-                    bridges.setdefault(key, []).append((line, [(kind, line.buffer(width / 2))]))
             return
     if geom.area:
         if hw == "traffic_island" or tags.get("footway") == "traffic_island":
@@ -435,15 +419,15 @@ def surfaces(net, geom, tags):
         return
     for line in get_parts(geom):
         road = hw.removesuffix("_link")
-        if (road in ROADS or hw in PATHS) and (tags.get("bridge", "no") == "no"
-                                             or road in ROADS and tags.get("tunnel") == "building_passage"):
+        if (road in ROADS or hw in PATHS) and tags.get("bridge", "no") == "no" and "deck" not in tags:
             # A road has to get through any building. A path without a tag for it only passes under a raised one.
             anywhere = (road in ROADS or tags.get("tunnel") == "building_passage"
                         or tags.get("covered", "no") != "no")
             net.passages.append((line, way_width(tags), headroom(tags), anywhere))
         if road in ROADS:
             width = way_width(tags)
-            net.carriageways.append((line, int(metres(tags.get("lanes"), 0)) or max(1, round(width / 3.3))))
+            net.carriageways.append((line, int(metres(tags.get("lanes"), 0)) or max(1, round(width / 3.3)),
+                                     tags.get("deck")))
             net.roads.append((line, tags, width))
         elif hw in PATHS:
             width = way_width(tags)
@@ -455,7 +439,7 @@ def surfaces(net, geom, tags):
                 constraints["crossings"].append(line.buffer(width / 2))
                 signals = tags.get("crossing") == "traffic_signals" or tags.get("crossing:signals") == "yes"
                 if signals:
-                    net.signals.append((line, width))
+                    level.signals.append((line, width))
                 # Join each end to the kerb even where the crossing has no paint.
                 yield "pavement", line.buffer(width / 2)
                 markings = tags.get("crossing:markings", "")
@@ -508,7 +492,9 @@ def surfaces(net, geom, tags):
                     # Mapped flights have about 2.7 treads per metre.
                     count = min(metres(tags.get("step_count"), line.length * 2.7), line.length / .22)
                     net.flights.append((line, width, max(1, round(count))))
-                if hw == "cycleway":
+                if "deck" in tags:
+                    yield kind, polygon
+                elif hw == "cycleway":
                     net.tracks.append((line, tags, width, kind, polygon))
                 elif (hw == "pedestrian" or tags.get("footway") == "sidewalk") and not tags.get("width"):
                     net.fronted.append((line, tags, width, kind, polygon))
@@ -520,7 +506,7 @@ def fronted_surfaces(net, walls):
     """Yield (geometry, tags, surfaces) for sidewalks and pedestrian streets without a mapped width. They reach
     out to the buildings beside them. A sidewalk also reaches its road, and a pedestrian street its sidewalks and
     any parallel way along the same street."""
-    ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+    ground = [line for line, tags, _ in net.roads if on_ground(tags)]
     # Nothing extends past the edge of a park or other mapped cover.
     pedestrian = [line for line, tags, *_ in net.fronted if tags["highway"] == "pedestrian"]
     sources = {True: (walls + ground, net.borders),
@@ -588,7 +574,7 @@ def track_surfaces(net, roads):
     its surface. One that crosses gets paint on the road, and one that joins stops at the road edge."""
     for line, tags, width, kind, polygon in net.tracks:
         near = roads.geometries[roads.query(polygon, predicate="intersects")]
-        if tags.get("bridge") == "yes" or not len(near):
+        if not len(near):
             yield line, tags, [(kind, polygon)]
             continue
         carriageway = union_all(roads.geometries[roads.query(line.buffer(10))])
@@ -634,12 +620,15 @@ def clean_medians(roads, crossings):
     return ([g for g in pieces if g.area > .05] for pieces in (slivers, medians))
 
 
-def street_guide(grid, carriageways):
-    """Encode the nearest road's direction, signed offset and lane count for the shader."""
+def street_guide(grid, carriageways, decks):
+    """Encode the nearest road's direction, signed offset and lane count for the shader. The top deck wins."""
     nearest = np.full(grid.shape, 12.0)
+    top = np.zeros(grid.shape, dtype="uint8")
+    carriageways = sorted(((line, lanes, 0 if deck is None else decks[deck].layer)
+                           for line, lanes, deck in carriageways), key=lambda row: row[2])
     guide = np.zeros((3, *grid.shape), dtype="uint8")
     degree = {}
-    for line, lanes in carriageways:
+    for line, lanes, layer in carriageways:
         points = np.asarray(line.coords)
         for i, point in enumerate(line.coords):
             degree[point] = degree.get(point, 0) + (1 if i in (0, len(points) - 1) else 2)
@@ -656,9 +645,9 @@ def street_guide(grid, carriageways):
             u, v = cols + .5 - x, rows + .5 - y
             t = np.clip((u * dx + v * dy) / length**2, 0, 1)
             distance = np.hypot(u - t * dx, v - t * dy)
-            best = nearest[y0:y1, x0:x1]
-            closer = distance < best
-            best[closer] = distance[closer]
+            best, level = nearest[y0:y1, x0:x1], top[y0:y1, x0:x1]
+            closer = distance < np.where(level < layer, lanes * 1.65 + 2, best)
+            best[closer], level[closer] = distance[closer], layer
             angle = np.arctan2(dy, dx) % np.pi
             offset = v * np.cos(angle) - u * np.sin(angle)
             pixels = guide[:, y0:y1, x0:x1]
@@ -679,10 +668,7 @@ def street_guide(grid, carriageways):
 
 
 def add_surfaces(net, geom, props, polygons, out=sys.stdout):
-    """Add surfaces to net.layers, cut around net.replacement, and write street features to out."""
-    if polygons and props.get("bridge") == "yes" and geom.geom_type == "LineString":
-        key = (props.get("name") or props["osm_id"], props.get("layer", "0"))
-        net.bridges.setdefault(key, []).append((geom, polygons))
+    """Add surfaces to their level, cut around net.replacement, and write street features to out."""
     replacement = net.replacement
     for kind, polygon in polygons:
         # Keep mapped paint. It is clipped to the final carriageway later.
@@ -690,7 +676,7 @@ def add_surfaces(net, geom, props, polygons, out=sys.stdout):
             polygon = polygon.difference(replacement).buffer(0)
         if polygon.is_empty:
             continue
-        net.layers[kind].append(polygon)
+        net.level(props).layers[kind].append(polygon)
         if kind not in ("marking", "yellow_marking") and (props.get("highway") or props.get("area:highway") or props.get("place") == "square"):
             attrs = {"osm_id": props.get("osm_way_id") or props["osm_id"],
                      "name": props.get("name"), "kind": kind}
@@ -737,10 +723,9 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
     net.constraints["lowered"].extend(p for kerb, p in kerb_points if kerb in ("flush", "lowered"))
     net.constraints["raised"].extend(p for kerb, p in kerb_points if kerb == "raised")
 
-    ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+    ground = [line for line, tags, _ in net.roads if on_ground(tags)]
     neighbours = kerb_samples(net.sidewalks + net.borders + ground)
     joins = defaultdict(list)
-    signals = (STRtree([line for line, _ in net.signals]), [width for _, width in net.signals])
     # Settle the carriageway first. Tracks, medians and paint then fit to it.
     profiles = []
     tracks = [line for line, *_ in net.tracks]
@@ -749,24 +734,29 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
             net.roads, kerb_samples(kerb_lines), [p for _, p in kerb_points], tracks, survey, joins,
             net.constraints):
         profiles.append((line, tags, strip(xy, normal, -right, left), (xy, normal, left, right, *rest)))
-    ribbons = [ribbon for _, tags, ribbon, _ in profiles if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+    ribbons = [ribbon for _, tags, ribbon, _ in profiles if on_ground(tags)]
 
-    arms = defaultdict(Counter)
+    arms, homes = defaultdict(Counter), defaultdict(set)
     for line, tags, _ in net.roads:
         for i, p in enumerate(line.coords):
             arms[p][material("road", tags)] += 1 if i in (0, len(line.coords) - 1) else 2
+            homes[p].add(tags.get("deck"))
     # Join the actual arm edges, without a round end cap on every approach.
     for (node, degree), edges in joins.items():
         patch = MultiPoint(edges).convex_hull
-        ribbons.append(patch)
+        # A junction where any arm is on the ground lies on the ground.
+        home = homes[tuple(node)]
+        level = net.decks[home.pop()] if len(home) == 1 and None not in home else net.ground
+        if level is net.ground:
+            ribbons.append(patch)
         if net.replacement is not None and patch.intersects(net.replacement):
             patch = patch.difference(net.replacement)
         if patch.area:
             # Take the surface that most arms have.
-            net.layers[max(("road", "paved_road", "sett_road"), key=lambda kind: arms[tuple(node)][kind])].append(patch)
+            level.layers[max(("road", "paved_road", "sett_road"), key=lambda kind: arms[tuple(node)][kind])].append(patch)
         if degree > 2:
             radius = max(np.linalg.norm(edge - node) for edge in edges)
-            net.constraints["junctions"].append(Point(node).buffer(radius + 1))
+            level.constraints["junctions"].append(Point(node).buffer(radius + 1))
 
     ribbons = [ribbon for ribbon in ribbons if ribbon.area]
     for line, tags, polygons in track_surfaces(net, STRtree(ribbons)):
@@ -774,7 +764,7 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
     islands = union_all(net.constraints["islands"], grid_size=.01)
     slivers, medians = clean_medians(union_all(ribbons, grid_size=.01).difference(islands),
                                      net.constraints["crossings"])
-    surfaced = [(ribbon, material("road", tags)) for _, tags, ribbon, _ in profiles]
+    surfaced = [(ribbon, material("road", tags)) for _, tags, ribbon, _ in profiles if on_ground(tags)]
     nearest = STRtree([ribbon for ribbon, _ in surfaced])
     for sliver in slivers:
         beside = nearest.query(sliver, predicate="dwithin", distance=.05)
@@ -787,22 +777,23 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
         median.difference(union_all(tracks.geometries[tracks.query(median)])).buffer(-.25).buffer(.25)
         for median in medians)
 
-    junctions = union_all(net.constraints["junctions"])
     stops = waiting_lines(stop_points, net.roads)
     # Lane lines end where traffic waits, behind the box for cyclists.
     boxes = [LineString([point.coords[0], point.coords[0] - heading * (5 if kind == "asl" else 1)])
              .buffer(6, cap_style="flat") for point, kind, heading in zip(stops[0].geometries, *stops[1:])]
-    zone = union_all([junctions, *boxes, *(g.buffer(1) for g in net.constraints["crossings"]),
-                      *(g.buffer(.3) for g in net.constraints["islands"]),
-                      *(line.buffer(width / 2 + 2) for line, width in net.signals)])
-    if net.replacement is not None:
-        zone = zone.difference(net.replacement)
-    prepare([junctions, zone])
+    limits = {}
+    for key, level in [(None, net.ground), *net.decks.items()]:
+        junctions = union_all(level.constraints["junctions"])
+        zone = union_all([junctions, *boxes, *(g.buffer(1) for g in level.constraints["crossings"]),
+                          *(g.buffer(.3) for g in level.constraints["islands"]),
+                          *(line.buffer(width / 2 + 2) for line, width in level.signals)])
+        if net.replacement is not None:
+            zone = zone.difference(net.replacement)
+        prepare([junctions, zone])
+        limits[key] = zone, junctions, (STRtree([line for line, _ in level.signals]), [w for _, w in level.signals])
     for line, tags, ribbon, profile in profiles:
-        # Roads on another level can pass over a junction.
-        ground_level = not tags.get("bridge") and tags.get("layer", "0") == "0"
-        marks = street(tags, *profile, neighbours, zone if ground_level else Polygon(), junctions, signals,
-                       stops)
+        zone, junctions, signals = limits[tags.get("deck")]
+        marks = street(tags, *profile, neighbours, zone, junctions, signals, stops)
         add_surfaces(net, line, tags, [(material("road", tags), ribbon), *marks], out)
 
     if net.replacement is not None:
@@ -823,15 +814,17 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
     return net
 
 
-def paint_map(net, shade):
+def paint_map(net, decks, shade):
     """Write out/map.png and the street guide at half-metre pixels over the shade grid."""
-    street_guide(shade, net.carriageways)
+    street_guide(shade, net.carriageways, decks)
     size = (shade.height * 2, shade.width * 2)
     transform = shade.transform * shade.transform.scale(.5)
-    paint = [(poly, i) for i, layer in enumerate(net.layers.values(), 1) for poly in layer]
-    paint.extend((p, list(COLOURS).index("paved_road") + 1) for p in net.constraints["surfaced"])
-    paint.sort(key=lambda row: row[1])
-    paint.extend((p, list(COLOURS).index("pavement") + 1) for p in net.constraints["islands"])
+    paint = []
+    for level in [net.ground, *(net.decks[i] for i, _ in sorted(enumerate(decks), key=lambda row: row[1].layer))]:
+        rows = [(poly, i) for i, layer in enumerate(level.layers.values(), 1) for poly in layer]
+        rows.extend((p, list(COLOURS).index("paved_road") + 1) for p in level.constraints["surfaced"])
+        paint.extend(sorted(rows, key=lambda row: row[1]))
+        paint.extend((p, list(COLOURS).index("pavement") + 1) for p in level.constraints["islands"])
     classes = rasterize(paint,
                         out_shape=size, transform=transform, dtype="uint8")
     light = shade.read(1, out_shape=size, resampling=Resampling.bilinear)
@@ -846,15 +839,18 @@ def paint_map(net, shade):
 
 
 def main():
-    net = build_network(features("ways"), features("areas"), features("kerbs"), features("kerb_points"),
+    ways, decks = split(list(features("ways")))
+    net = build_network(ways, features("areas"), features("kerbs"), features("kerb_points"),
                         features("stop_points"), features("buildings"))
     with open("data/build/river.geojson") as file:
         for feature in json.load(file)["features"]:
             net.layers["river"].extend(p for p in get_parts(shape(feature["geometry"])) if p.area > 0)
     # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
     with rasterio.open("data/build/shade.tif") as shade:
-        paint_map(net, shade)
-    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints, net.passages, net.flights)
+        paint_map(net, decks, shade)
+    for i, deck in enumerate(decks):
+        deck.level = net.decks[i]
+    build_tiles(net.layers, net.constraints, decks, net.passages, net.flights)
 
 
 if __name__ == "__main__":
