@@ -287,7 +287,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       throttle = Math.max(throttle, button(7));
       brake = Math.max(brake, button(6));
       const x = pad.axes[0] ?? 0;
-      const stick = Math.abs(x) < .08 ? 0 : Math.sign(x) * ((Math.abs(x) - .08) / .92) ** 2;
+      const stick = Math.abs(x) < .08 ? 0 : Math.sign(x) * ((Math.abs(x) - .08) / .92) ** 1.6;
       if (Math.abs(stick) > Math.abs(turn)) turn = -stick;
       handbrake ||= button(0) > .5 || button(2) > .5;
     }
@@ -317,16 +317,21 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     }
   }
 
-  const pos = car.position;
+  // Where the car is. What you see rides a little behind it in height and pitch, to soften kerbs.
+  const pos = new THREE.Vector3();
   const velocity = new THREE.Vector2(), turned = new THREE.Vector2(), zero = new THREE.Vector2();
   const eye = new THREE.Vector3(), aim = new THREE.Vector3();
   let active = false;
-  let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, teleporting, puffTime = 0, resting = 0;
+  let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, teleporting, puffTime = 0, resting = 0, level = 0, pitch = 0;
   function follow(dt, pad) {
     const x = Math.sin(yaw), z = Math.cos(yaw);
     const front = height(pos.x + x * 1.3, pos.z + z * 1.3, pos.y) ?? pos.y;
     const back = height(pos.x - x * 1.3, pos.z - z * 1.3, pos.y) ?? pos.y;
-    car.rotation.set(-Math.atan2(front - back, 2.6), yaw, 0, 'YXZ');
+    const soften = 1 - Math.exp(-14 * dt);
+    level += (pos.y - level) * soften;
+    pitch += (-Math.atan2(front - back, 2.6) - pitch) * soften;
+    car.position.set(pos.x, level, pos.z);
+    car.rotation.set(pitch, yaw, 0, 'YXZ');
     controls.target.copy(pos);
     // Let the camera trail the car's heading, so a slide or spin stays readable.
     // Pull back and widen the view with speed, and shake it on impacts. The
@@ -339,7 +344,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const angle = view + look;
     camera.fov += (40 + Math.min(22, speed * .55) - camera.fov) * (1 - Math.exp(-3 * dt));
     const distance = 7.6 + speed * .06;
-    eye.set(pos.x - Math.sin(angle) * distance, pos.y + Math.max(1.2, 3.1 + speed * .012 + lift), pos.z - Math.cos(angle) * distance);
+    eye.set(pos.x - Math.sin(angle) * distance, level + Math.max(1.2, 3.1 + speed * .012 + lift), pos.z - Math.cos(angle) * distance);
     const last = camera.position.clone();
     camera.position.lerp(eye, 1 - Math.exp(-10 * dt));
     if (shake > .01) {
@@ -352,7 +357,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const ground = height(camera.position.x, camera.position.z, pos.y, 4);
     if (ground !== undefined) camera.position.y = Math.max(camera.position.y, ground + .6);
     resting = last.distanceToSquared(camera.position);
-    camera.lookAt(aim.set(pos.x + Math.sin(angle) * 3, pos.y + .95, pos.z + Math.cos(angle) * 3));
+    camera.lookAt(aim.set(pos.x + Math.sin(angle) * 3, level + .95, pos.z + Math.cos(angle) * 3));
     const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ restart · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
       : 'WASD / arrows · Space brake · Shift handbrake · R restart · M ' + (muted ? 'unmute' : 'mute') + ' · Esc exit';
     hud.textContent = Math.round(speed * 2.237) + ' mph' + (forward < -.3 ? ' · Reverse' : '') +
@@ -368,6 +373,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     prepare(pos);
     const y = height(pos.x, pos.z, pos.y, 3);
     if (y !== undefined) pos.y = y;
+    level = pos.y;
     audio.gear = audio.shift = audio.nextBump = 0;
     updateSound(0, 0, false, false, 0);
     follow(1);
@@ -455,10 +461,14 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const kept = Math.exp(-(handbrake ? 1.1 : drift ? (throttle > .3 ? 2.4 : 4.5) : 11) * dt);
     if (drift && throttle > .3 && forward > 3) forward += slip * (1 - kept) * .4;
     side *= kept;
-    steer += (turn - steer) * (1 - Math.exp(-(pad ? 8 : turn ? 5 : 10) * dt));
-    const wheel = steer * .5 / (1 + Math.abs(forward) / 9);
+    // Answer the hand quickly, and faster still on the way back to the middle.
+    const back = Math.abs(turn) < Math.abs(steer) || turn * steer < 0;
+    steer += (turn - steer) * (1 - Math.exp(-(back ? 18 : pad ? 14 : 7) * dt));
+    // Full lock eases with speed, and never corners harder than 2.6 g without a drift.
+    const lock = .5 / (1 + Math.abs(forward) / 9);
+    const wheel = steer * (drift ? lock : Math.min(lock, Math.atan(2.6 * 2.6 * 9.81 / (forward * forward + 1e-6))));
     const target = forward * Math.tan(wheel) / 2.6 * (handbrake ? 1.6 : drift ? 1.35 : 1);
-    yawRate += (target - yawRate) * (1 - Math.exp(-(drift ? 5 : 8) * dt));
+    yawRate += (target - yawRate) * (1 - Math.exp(-(drift ? 5 : 13) * dt));
     velocity.set(fx * forward + fz * side, fz * forward - fx * side);
     if (velocity.lengthSq() < 1e-4) velocity.set(0, 0);
     prepare(pos);
