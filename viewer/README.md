@@ -20,6 +20,10 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `layers.js`, `roofs.js` | Buildings, roofs and trees |
 | `occlusion.js` | Ambient occlusion |
 
+## Open at a fixed view
+
+Add a camera position to the address to open the page there, such as `map.html#532705,181116,14,-28,60,42`. The numbers are the target's easting, northing and height, then the camera's offset from it in metres to the east, up and to the south. The view settles onto the ground or bridge nearest that height. A location name also works, such as `map.html#bank`.
+
 ## Drive
 
 Choose **Drive** to start on a nearby road. The car can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
