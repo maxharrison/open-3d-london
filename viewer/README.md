@@ -17,7 +17,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `drive.js` | Driving |
 | `vehicles.js` | Vehicle models, handling and engine settings |
 | `roam.js`, `person.js` | Walking, the free camera and changing between car, person and plane |
-| `plane.js` | The plane |
+| `plane.js`, `aircraft.js` | Flight, landing and the three plane models |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
@@ -68,24 +68,30 @@ A game controller also works, including a PS5 DualSense connected to a Mac by US
 
 ## Walk and fly
 
-Choose **Walk** to start on the nearest road, or **Fly** to start in a plane 150 m above the view. **F** moves between them all:
+Choose **Walk** to start on the nearest road. Choose a plane beside **Fly**, then press **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land.
 
-- In a vehicle, get out and leave it parked.
-- Beside the vehicle, get back in.
-- Anywhere else on foot, start flying above that spot.
-- In the plane, jump out with a parachute.
+Press **F** to get out of a car or a stopped plane. Walk back beside it and press **F** to get in. Elsewhere on foot, **F** starts a flight. In the air, **F** opens a parachute.
 
-Buildings, roofs and the ground stop you. Water stops you on foot. The plane needs speed to stay up, and its nose drops when it is slow. It bounces off buildings, lands on roads, grass and roofs if you come in gently, and skims over water.
+The panel shows airspeed in knots, estimated clearance in metres and climb or descent in metres per second. The throttle stays where you set it. Bank to turn and pull back a little to hold height. Release the stick to level the wings. If the stall warning appears, ease forward and add power. A stall drops the nose and a crash starts a fresh flight overhead.
+
+To land, line up with a long, clear stretch of park, road or bridge. Reduce power early, lower the wheels and extend the flaps in steps. With full flaps, aim for about 55 knots in the trainer, 82 in the fighter or 105 in the jet. Level the wings and ease the nose up just before touchdown. A hard landing bounces. Close the throttle and hold the brake to stop.
+
+To take off again, release the brake and raise the throttle to full. Steer with the rudder. With full flaps, pull back gently as you approach 48, 70 or 86 knots respectively. Once clear, raise the wheels if they retract. Let the plane gain speed before raising the flaps.
 
 | Action | Keyboard | Controller |
 | --- | --- | --- |
 | Walk, or steer the parachute | **WASD** or the arrow keys | Left stick |
 | Run | Hold **Shift** | R2 |
 | Jump | **Space** | Cross |
-| Turn the plane | **A** and **D** | Left stick |
+| Roll | **A** and **D** | Left stick left and right |
 | Dive and climb | **W** and **S** | Left stick forward and back |
-| Fly faster, and take off | Hold **Shift** | R2 |
-| Fly slower, and brake | Hold **Space** | L2 |
+| Rudder and ground steering | **Q** and **E** | L1 and R1 |
+| Raise or lower throttle | **Shift** or **X** | R2 or L2 |
+| Cycle flaps through 0°, 15° and 30° | **B** | Square |
+| Raise or lower landing gear | **G** | Circle |
+| Wheel brakes | Hold **Space** | Hold Cross |
+| Next plane in the air | **V** | D-pad right |
+| Restart flight | **R** | D-pad up |
 | Look around | Mouse | Right stick |
 | Get out, in, or jump | **F** | Triangle |
 | Free camera, and back | **C** | Create |
