@@ -46,6 +46,16 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
   // Index the bottom edge of each building wall, so visible façades stop the car.
   // Each wall quad starts with two base corners and then the top of the second.
   let walls = [];
+  // A wall is a straight line on the plan and two heights: [x, z, x, z, bottom, top].
+  function addWall(cells, wall) {
+    for (let u = Math.floor(Math.min(wall[0], wall[2]) / 4); u <= Math.floor(Math.max(wall[0], wall[2]) / 4); u++) {
+      for (let v = Math.floor(Math.min(wall[1], wall[3]) / 4); v <= Math.floor(Math.max(wall[1], wall[3]) / 4); v++) {
+        const key = u * 65536 + v;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(wall);
+      }
+    }
+  }
   function indexWalls(mesh) {
     const geometry = mesh.geometry;
     if (indices.has(geometry)) return indices.get(geometry);
@@ -55,14 +65,7 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
     for (let i = 0; i < ids.length; i += 3) {
       const a = 3 * ids[i], b = 3 * ids[i+2], c = 3 * ids[i+1];
       if (xyz[a+1] !== xyz[b+1] || xyz[b] !== xyz[c] || xyz[b+2] !== xyz[c+2] || xyz[c+1] <= xyz[b+1]) continue;
-      const wall = [xyz[a], xyz[a+2], xyz[b], xyz[b+2], xyz[a+1], xyz[c+1]];
-      for (let u = Math.floor(Math.min(wall[0], wall[2]) / 4); u <= Math.floor(Math.max(wall[0], wall[2]) / 4); u++) {
-        for (let v = Math.floor(Math.min(wall[1], wall[3]) / 4); v <= Math.floor(Math.max(wall[1], wall[3]) / 4); v++) {
-          const key = u * 65536 + v;
-          if (!cells.has(key)) cells.set(key, []);
-          cells.get(key).push(wall);
-        }
-      }
+      addWall(cells, [xyz[a], xyz[a+2], xyz[b], xyz[b+2], xyz[a+1], xyz[c+1]]);
     }
     indices.set(geometry, cells);
     return cells;

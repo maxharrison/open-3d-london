@@ -2,7 +2,6 @@
 
 The next task is first.
 
-- [ ] Stop the car clipping into buildings, and keep the camera out of them.
 - [ ] Make the steering less twitchy. Ask the user whether they notice it on the keyboard, the controller or both.
 - [ ] Add walking, on the same collision and camera code as driving.
 - [ ] Add flying, on the same code.
@@ -17,6 +16,17 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Keep the car and the camera out of buildings
+
+- The whole body of the car now collides with walls, including while it turns. Only its two leading corners did before. A hit pushes the car back where it lands, so a glancing one turns it along the wall.
+- A wall between the car and the camera pulls the camera in. The camera also stays above the ground.
+- Driving no longer starts at a spot that touches a wall.
+- Collision moved from `drive.js` to `collide.js`, so that walking and flying can use it.
+
+Checked with the central map by driving flat out from Bank and Finsbury Circus in 24 directions each, at up to 70 mph. The body was inside a wall in 33% of frames before, up to 5.2 m deep, and in none after. The camera was behind a wall in 297 of 11,559 frames before and in none after. An autopilot drove through eight building passages: seven end to end without touching a wall, and it got stuck on a projecting wall in Salisbury Place. Driving held 60 frames a second and the console had no errors. I had no real controller.
+
+Problems left: trees and bridge parapets do not stop the car. Walls cross the road in 41 of 649 drivable passages, which is on Generator's list.
 
 ### 2026-12-23: Less memory and faster views from afar
 
