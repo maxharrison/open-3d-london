@@ -113,7 +113,7 @@ Steps 1 to 3 find a material for only 16% of terraces. The user agreed to mark t
 - Some whole blocks of houses are mapped as one outline, and the rules above call them `period`, `office`, `flats`, `mansion` or `estate`. In an area, such a block also becomes `stucco` when it is tagged only `yes` or `residential`, has no name, material or date, and is 7.6 to 24 m tall. Its front is split into houses of 6.5 m.
 - Other types in an area stay as they are, but use a stucco look where they have one.
 
-About 3,200 buildings turn to stucco this way. The review page said 4,500, from before the rules for homes and mews changed. The file is on the branch `modeller-districts`, because the build stops on a layer that it does not know. It must reach `main` together with the code that reads it.
+About 3,200 buildings turn to stucco this way. The review page said 4,500, from before the rules for homes and mews changed. The file must reach `main` together with the code that reads it, because an older build stops on a layer that it does not know.
 
 ### Choosing a look
 
@@ -121,7 +121,7 @@ A type has one or more `looks`, each with a `weight`. Pick the look, and every c
 
 | Setting | Meaning |
 | --- | --- |
-| `wall` | Material, and the colours to pick from |
+| `wall` | Material, and the colours to pick from. Sunlight in the viewer makes brick brighter and more orange, so brick colours are set darker than they look. Multiply the red, green and blue that you want by 0.84, 0.87 and 0.92. |
 | `floors` | For the `ground`, `first`, `middle` and `top` floors: share of height, window width in metres, window height as a share of the floor, and head. Two floors use `ground` and `top`. One floor uses `ground`. |
 | `bay` | Target bay width in metres |
 | `panes`, `frame` | Glazing bars as columns by rows, and the frame colour |

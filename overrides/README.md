@@ -79,13 +79,13 @@ Edit `properties.tags` in `buildings.geojson`. Use the outline for shared defaul
 
 | Key | Supported values |
 | --- | --- |
-| `map:building:class` | `plain`, `glass`, `stone`, `brick`, `terrace`, `church`, `monument`, `mixed`, `warehouse`, `station` |
+| `map:building:class` | A type: `victorian`, `terrace`, `period`, `shop`, `office`, `cafe`, `mews`, `estate`, `mansion`, `house`, `stucco`, `flats`, `pub`, `school`, `hotel`, `church`, `glass`, `hospital`, `corner_shop`, `tower_flats`, `theatre`, `bank`, `warehouse`, `station`, `outbuilding`. Older values still work: `plain`, `stone`, `brick`, `mixed`, `monument`. See [the list of types](FACADES.md). |
 | `map:brick:type` | `red`, `stock`, `brown` |
 | `map:window:pattern` | `none`, `punched`, `curtain`, `sash`, `arch`, `ribbon`, `multi`, `clerestory` |
 | `map:bay:width` | 0.5 to 20 m. The viewer fits whole bays between corners. |
 | `map:window:ratio` | 0 to 1. Target glazed fraction of an ordinary bay before frames. |
 | `map:storey:height` | 1 to 20 m. Used for window rows when levels are missing. |
-| `map:base:type` | `plain`, `plinth`, `rusticated`, `shopfront`, `lobby`, `loading` |
+| `map:base:type` | `plain`, `plinth`, `rusticated`, `shopfront`, `lobby`, `loading`, `pubfront` |
 | `map:top:type` | `none`, `parapet`, `cornice`, `fascia`, `cap` |
 | `map:base:height`, `map:top:height` | 0 to 20 m. Bands fit inside the wall. Raised parts omit the base. |
 | `map:window:lit_fraction` | 0 to 1. Reserved for night lighting. It has no effect in this viewer. |
