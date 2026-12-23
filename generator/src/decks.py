@@ -427,32 +427,38 @@ def fit_ground(deck, local, heights, smoothed):
     for ground, inner in grids:
         low = under[inner] & (away[inner] > .8)
         ground[low] = np.minimum(ground[low], limit[inner][low])
-    for xy, z, half, joint in deck.ramps:
-        ramp(local(xy), z, half, local(joint), heights, smoothed, deck)
+    raise_streets(deck, local, heights, smoothed)
     for ground, inner in grids:
         # Meet the deck exactly at the joint.
         meet = (away[inner] <= 2.5) & (~under[inner] | (away[inner] <= .8))
         ground[meet] = field.grid[inner][meet]
 
 
-def ramp(xy, z, half, joint, heights, smoothed, deck):
-    """Bring the ground under an approach to the solved height of the road, fading out along it and to its sides."""
-    if len(xy) < 2:
+def raise_streets(deck, local, heights, smoothed):
+    """Bring the ground under the streets at the ends of a deck to their solved heights, fading out along them and
+    to their sides."""
+    if not deck.ramps:
         return
-    line = s.LineString(xy)
-    x0, y0, x1, y1 = np.r_[np.floor(s.Point(joint).buffer(REACH).intersection(line.buffer(half + 8)).bounds)].astype(int)
+    lines = [(local(xy), z) for xy, z, *_ in deck.ramps]
+    ends = [local(end) for *_, end in deck.ramps]
+    reach = s.union_all([s.LineString(xy).buffer(half + 7).intersection(s.Point(end).buffer(REACH))
+                         for (xy, _), (_, _, half, _), end in zip(lines, deck.ramps, ends)])
+    x0, y0, x1, y1 = np.r_[np.floor(reach.bounds)].astype(int)
     x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1 + 1, heights.shape[1]), min(y1 + 1, heights.shape[0])
     if x1 <= x0 or y1 <= y0:
         return
     cols, rows = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
-    points = s.points(cols, rows)
-    side = np.clip((half + 7 - s.distance(points, line)) / 5, 0, 1)
-    along = np.clip((REACH - np.hypot(cols - joint[0], rows - joint[1])) / 15, 0, 1)
-    weight = side * along * ~s.contains_xy(deck.area, cols, rows)
-    level = heights_at(np.column_stack((cols.ravel(), rows.ravel())), [(xy, z)]).reshape(cols.shape)
+    points, weight = s.points(cols, rows), np.zeros(cols.shape)
+    for (xy, _), (_, _, half, _), end in zip(lines, deck.ramps, ends):
+        side = np.clip((half + 7 - s.distance(points, s.LineString(xy))) / 5, 0, 1)
+        along = np.clip((REACH - np.hypot(cols - end[0], rows - end[1])) / 15, 0, 1)
+        weight = np.maximum(weight, side * along)
+    weight *= ~s.contains_xy(deck.area, cols, rows)
+    on = weight > 0
+    level = heights_at(np.column_stack((cols[on], rows[on])), lines)
     for grid in (heights, smoothed):
         ground = grid[y0:y1, x0:x1]
-        ground += weight * (level - ground)
+        ground[on] += weight[on] * (level - ground[on])
 
 
 def quads(a, b, low, high):
@@ -503,19 +509,22 @@ def structure(deck, decks, ground, below):
                 near = s.dwithin(s.points(inner), other.area, .6)
                 level[near] |= abs(other.field(inner[near]) - z[near]) < .2
         apart = ~(level[:-1] | level[1:])
+        # Where the ground beside it is at the level of the road, a deck has an edge but no wall.
+        beyond = inner + 2 * (outer - inner) / np.linalg.norm(outer - inner, axis=1, keepdims=True)
+        rail = np.where(z - ground(beyond) > .4, PARAPET, 0)
         # At its ends a deck stands on solid sides.
         solid = (z - ground(outer) < 1.5) | s.dwithin(s.points(outer), abutments, 1)
         foot = np.where(solid, np.minimum(ground(outer) - .5, z - DEPTH), z - DEPTH)
-        spans = [(row[:-1], row[1:]) for row in (z, z + PARAPET, foot)]
-        faces.append(quads(inner[:-1], inner[1:], spans[0], spans[1])[apart])
+        spans = [(row[:-1], row[1:]) for row in (z, z + rail, foot)]
+        faces.append(quads(inner[:-1], inner[1:], spans[0], spans[1])[apart & (rail[:-1] + rail[1:] > 0)])
         faces.append(quads(outer[1:], outer[:-1], spans[2][::-1], spans[1][::-1])[apart])
         for high, (a, b) in ((True, (inner, outer)), (False, (outer, inner))):
-            level = z + PARAPET if high else z - DEPTH
+            level = z + rail if high else z - DEPTH
             p, q = np.column_stack((a, level)), np.column_stack((b, level))
             faces.append(np.stack([p[:-1], p[1:], q[1:], p[:-1], q[1:], q[:-1]], axis=1)[apart])
         # Close the ends of each stretch of wall.
         ends = np.flatnonzero(np.diff(np.r_[closed and apart[-1], apart, closed and apart[0]].astype(int)))
-        faces.append(quads(inner[ends], outer[ends], (foot[ends],) * 2, (z[ends] + PARAPET,) * 2))
+        faces.append(quads(inner[ends], outer[ends], (foot[ends],) * 2, (z[ends] + rail[ends],) * 2))
     faces.extend(piers(deck, ground, below))
     return np.concatenate(faces) if faces else np.empty((0, 6, 3))
 

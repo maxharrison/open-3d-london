@@ -14,6 +14,7 @@ from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
 from building_styles import number, resolve, roof_finish, year
+from decks import DEPTH
 from lidar import DSM, Lidar
 from models import write_models
 from scenery import features
@@ -256,19 +257,23 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     def openings(polygon, raised, bottom, top):
         """The passages through a block, as (area, ceiling). The areas run on past its walls."""
-        def crosses(line):
-            """Whether a way runs through the block, and does not just end at its wall."""
+        def crosses(line, _, __, ___, deck):
+            """Whether a way runs through the block, and does not just end at its wall. A deck clears its whole
+            width, because no wall stands on it."""
+            if deck is not None:
+                return s.area(s.intersection(polygon, line.buffer(1.2, cap_style="flat"))) > .3
             return (s.length(s.intersection(polygon, line)) > .5
                     or line.crosses(polygon) and s.distance(line.boundary, polygon) > .05)
 
-        through = [i for i in tunnels.query(polygon, predicate="intersects")
-                   if (raised or passages[i][3]) and crosses(passages[i][0])]
+        through = [i for i in tunnels.query(polygon, predicate="dwithin", distance=1.2)
+                   if (raised or passages[i][3]) and crosses(*passages[i])]
         # Square caps reach past a wall that the way only touches. Ways side by side share one opening.
         cut = s.union_all([passages[i][0].buffer(passages[i][1] / 2 + .3, cap_style="square") for i in through])
         for area in s.get_parts(cut):
             ceilings = []
             for i in through:
-                line, deck = s.intersection(polygon, passages[i][0]), passages[i][4]
+                deck = passages[i][4]
+                line = s.intersection(polygon if deck is None else polygon.buffer(1.2), passages[i][0])
                 if area.intersects(line):
                     way = local(s.get_coordinates(s.segmentize(line, 2)))
                     level = float((sample(way) if deck is None else decks[deck].field(way)).max())
@@ -277,7 +282,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             if ceilings:
                 yield area, max(ceilings)
 
-    covered = s.union_all([s.transform(deck.area, lambda xy: xy * [1, -1] + origin) for deck in decks])
+    spans = [s.transform(deck.area, lambda xy: xy * [1, -1] + origin) for deck in decks]
+    covered = s.union_all(spans)
 
     def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=(), storey=0):
         polygon, tags, floors, height, clearance = row
@@ -291,6 +297,20 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         # A thin raised part inside a bridge is its deck.
         if top <= bottom or clearance and top - bottom < 3 and polygon.intersection(covered).area > .7 * polygon.area:
             return
+        # A building that only just shows above a road deck stands under it. Keep that part below the deck.
+        for deck, span in zip(decks, spans):
+            over = polygon.intersection(span)
+            if over.area < 1:
+                continue
+            level = deck.field(local(s.get_coordinates(over)))
+            limit = float(level.min()) - DEPTH - .1
+            if bottom < limit < top < level.max() + 3:
+                for part, tall in ((polygon.difference(span), height), (over, limit - base)):
+                    for piece in s.get_parts(part):
+                        if piece.area > .5:
+                            block((piece, tags, floors, tall, clearance), base, look, seed, shaped=False,
+                                  parent=parent, siblings=siblings, storey=storey)
+                return
         name, pitch, style = look
         pitched = shaped and roof(tags, rings)
         rise = min(pitched[1], top - bottom) if pitched else 0
