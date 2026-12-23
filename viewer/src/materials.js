@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 export const buildingScans = {};
+// The share of windows with a lamp on, and how bright the lamps are.
+export const windows = { lit: { value: 0 }, lamp: { value: 1 } };
 
 // Colours tuned before three r152 colour management, kept as linear values.
 export function linear(hex) {

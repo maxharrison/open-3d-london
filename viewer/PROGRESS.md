@@ -4,7 +4,7 @@ The next task is first.
 
 - [ ] Add walking, on the same collision and camera code as driving.
 - [ ] Add flying, on the same code.
-- [ ] Try a few approaches to better visuals. Show the user the same views side by side.
+- [ ] Improve materials, trees and water. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
 - [ ] Shrink the street guide texture. It holds 243 MB for central London and only matters near the camera.

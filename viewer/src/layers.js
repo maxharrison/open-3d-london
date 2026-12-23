@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildingScans, daylight, release } from './materials.js';
+import { buildingScans, daylight, release, windows } from './materials.js';
 import { roofDetails, roofMaterial, roofShader } from './roofs.js';
 
 // Add a vertex wherever a ring edge crosses a roof crease.
@@ -265,7 +265,7 @@ function facadeMaterial() {
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, buildingScans);
+    Object.assign(shader.uniforms, buildingScans, windows);
     const varyings = `
       varying vec3 facade, eye;
       varying vec4 bands, pane, detail, surface;
@@ -300,6 +300,8 @@ function facadeMaterial() {
       uniform sampler2D brick, stone, concrete, render;
       uniform sampler2D brickNormal, stoneNormal, concreteNormal;
       uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
+
+      uniform float lit, lamp;
 
       float paneHash(vec2 id) {
         vec3 q = fract(id.xyx * vec3(.1031, .1030, .0973));
@@ -418,9 +420,10 @@ function facadeMaterial() {
             float blinds = smoothstep(.82, .86, blind) * smoothstep(-aa.y, aa.y, blindEdge);
             float slats = 1.0 + .21 * sin(blindEdge * 120.0) * (1.0 - smoothstep(.015, .03, pixel.y));
             tint = mix(tint, vec3(.38,.35,.29) * slats, blinds * .74 * fade);
-            float lit = step(curtain ? .992 : .972, rand) * fade;
+            // Far away, spread the light of the lamps over every pane.
+            float glow = mix(lit * (curtain ? .25 : .5), step(1.0 - lit * (curtain ? .6 : 1.0), rand) * (.35 + .65 * paneHash(id + 7.0)), fade);
             float paneMask = coverage * glazing;
-            totalEmissiveRadiance += vec3(.23,.135,.06) * lit * paneMask;
+            totalEmissiveRadiance += vec3(.23,.135,.06) * lamp * glow * paneMask;
             #ifdef USE_ENVMAP
               tint *= curtain ? 1.85 : 1.4;
             #else

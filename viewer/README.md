@@ -19,7 +19,8 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `minimap.js` | The minimap |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Buildings, roofs and trees |
-| `occlusion.js` | Ambient occlusion |
+| `light.js` | The three lights in the Light menu |
+| `occlusion.js` | Ambient occlusion, sky, haze and tone |
 
 ## Levels of detail
 
@@ -28,6 +29,10 @@ The page draws three levels of ground. Within about 350 m of the camera it uses 
 ## Open at a fixed view
 
 Add a camera position to the address to open the page there, such as `map.html#532705,181116,14,-28,60,42`. The numbers are the target's easting, northing and height, then the camera's offset from it in metres to the east, up and to the south. The view settles onto the ground or bridge nearest that height. A location name also works, such as `map.html#bank`.
+
+## Light
+
+The **Light** menu has three settings: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Clear day**. `light.js` holds the sun, sky, haze and window lamps for each.
 
 ## Drive
 
