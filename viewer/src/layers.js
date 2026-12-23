@@ -399,6 +399,8 @@ function facadeMaterial(facades) {
       uniform sampler2D ballast, felt, terrace, sedum, slate, clay;
 
       uniform highp sampler2D facades;
+      // The wall scan here, for the light in the shade.
+      float shaded = 0.0;
       uniform float lit, lamp;
       ${skyShader}
       ${glassShader}
@@ -423,7 +425,12 @@ function facadeMaterial(facades) {
       }
     ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight + `
       // Blue skylight turns pale paint grey in the shade. Warm it, as the street opposite would.
-      if (surface.x > 3.5 && facade.x >= 0.0) iblIrradiance *= vec3(1.18, 1.05, .93);
+      if (shaded > 3.5) iblIrradiance *= vec3(1.18, 1.05, .93);
+      else if (shaded > .5 && shaded < 1.5) {
+        // Brick goes almost black. Give it more light from the street, but none where the sun already reaches.
+        vec3 sunlit = reflectedLight.directDiffuse / max(material.diffuseContribution, vec3(.001));
+        iblIrradiance *= mix(vec3(1.95, 1.9, 1.85), vec3(1), smoothstep(0.0, .25, max(sunlit.r, sunlit.g)));
+      }
     `).replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
       // eye.x also runs along the wall, but stays small near the camera. facade.z is too large to be exact.
@@ -468,6 +475,7 @@ function facadeMaterial(facades) {
         }
         bool trimStone = frame.a > .5 && (ground || y >= bands.y);
         if (trimStone) scan = 2.0;
+        shaded = scan;
         float footprint = max(pixel.z, pixel.y);
         float nearWall = 1.0 - smoothstep(.12, .65, footprint);
         vec3 finish = vec3(1, 0, 0);
