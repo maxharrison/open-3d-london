@@ -91,9 +91,20 @@ Only 5,797 buildings have `building:material`. For a terrace, use the first of t
 1. Its own tag.
 2. The most common tag among the buildings joined to it, up to 4 houses along the row.
 3. The most common tag of the 3 nearest tagged houses within 60 m.
-4. Brick.
+4. The stucco area it stands in.
+5. Brick.
 
-This finds a material for only 16% of terraces, so stucco districts such as Belgravia and Pimlico mostly come out as brick. If the user agrees, a new file `overrides/districts.geojson` will hold a hand-drawn area for each district, with step 4 giving `stucco` inside it.
+Steps 1 to 3 find a material for only 16% of terraces. The user agreed to mark the stucco areas by hand, so step 4 uses them.
+
+### Stucco areas
+
+`overrides/districts.geojson` holds seven hand-drawn areas: Belgravia, Pimlico, Bayswater, Notting Hill, South Kensington, Little Venice and Regent's Park. Each has `map:wall=stucco` in its `tags`, and only reviewed ones count. They are drawn round named OSM streets. A building is in an area when the centre of its outline is.
+
+- A terrace or Victorian house in an area, with no material from steps 1 to 3, becomes `stucco`.
+- Some whole blocks of houses are mapped as one outline, and the rules above call them `period`, `office`, `flats`, `mansion` or `estate`. In an area, such a block also becomes `stucco` when it is tagged only `yes` or `residential`, has no name, material or date, and is 7.6 to 24 m tall. Its front is split into houses of 6.5 m.
+- Other types in an area stay as they are, but use a stucco look where they have one.
+
+About 4,500 buildings turn to stucco this way. The file is on the branch `modeller-districts`, because the build stops on a layer that it does not know. It must reach `main` together with the code that reads it.
 
 ### Choosing a look
 
