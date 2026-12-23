@@ -1,0 +1,87 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-broadgate-tower-frame",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533300,
+          182000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/broadgate-tower-frame.glb",
+        "sha256": "67561186ca4d77d9d2f7873d661614d04bca5721dd95c41c6c2f1f71b2198b51",
+        "on": {
+          "way/455277718": 10
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                533284.61,
+                181983.89
+              ],
+              [
+                533335.04,
+                182041.8
+              ],
+              [
+                533356.37,
+                182038.18
+              ],
+              [
+                533309.8,
+                181982.98
+              ],
+              [
+                533284.61,
+                181983.89
+              ]
+            ],
+            "base": 0,
+            "height": 6
+          }
+        ],
+        "source": "OSM way/455277718 v10 and its part way/679581692 v1 for the plan, and the photos listed for the steelwork.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Broadgate_Tower_(3979711301).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2009-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Broadgate_Tower.jpg",
+            "author": "David Samuel, Hellodavey1902",
+            "date": "2011-01-18",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Broadgate_Tower_20.09.2020_(1).jpg",
+            "author": "QuintusPetillius",
+            "date": "2020-09-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Broadgate_Tower_Broadgate_London_EC2_England_from_Lamb_Street_Spitalfields.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "The diagonal steel frame is what people recognise the tower by, and tags cannot draw diagonals. It sits 0.3 to 0.95 m outside the generated tower. The number of tiers and modules is counted from the photos, and the sizes of the steel are estimated.",
+        "reviewed": false
+      }
+    }
+  ]
+}

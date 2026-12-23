@@ -1,0 +1,193 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-city-of-london-club",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533000,
+          181300
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/city-of-london-club.glb",
+        "sha256": "2dd3c5577aad158bf6768ac7fc3352b482763645f8b9f41d06daddaba0ceb3d2",
+        "replaces": {
+          "way/166431071": 4
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                532981.54,
+                181296.96
+              ],
+              [
+                532980.12,
+                181298.45
+              ],
+              [
+                532988.97,
+                181306.9
+              ],
+              [
+                532990.4,
+                181305.41
+              ]
+            ],
+            "base": 0,
+            "height": 2.64
+          },
+          {
+            "line": [
+              [
+                532992.56,
+                181307.49
+              ],
+              [
+                532991.14,
+                181308.98
+              ],
+              [
+                533000.0,
+                181317.43
+              ],
+              [
+                533001.42,
+                181315.94
+              ]
+            ],
+            "base": 0,
+            "height": 2.64
+          },
+          {
+            "line": [
+              [
+                532989.47,
+                181305.92
+              ],
+              [
+                532988.74,
+                181306.68
+              ],
+              [
+                532989.2,
+                181307.13
+              ],
+              [
+                532989.94,
+                181306.36
+              ]
+            ],
+            "base": 0,
+            "height": 4.05
+          },
+          {
+            "line": [
+              [
+                532991.64,
+                181307.99
+              ],
+              [
+                532990.91,
+                181308.75
+              ],
+              [
+                532991.37,
+                181309.2
+              ],
+              [
+                532992.11,
+                181308.43
+              ]
+            ],
+            "base": 0,
+            "height": 4.05
+          },
+          {
+            "line": [
+              [
+                532989.23,
+                181306.93
+              ],
+              [
+                532991.11,
+                181308.72
+              ]
+            ],
+            "base": 0,
+            "height": 1.6
+          },
+          {
+            "line": [
+              [
+                532990.11,
+                181305.14
+              ],
+              [
+                532989.0,
+                181306.3
+              ],
+              [
+                532991.75,
+                181308.92
+              ],
+              [
+                532992.85,
+                181307.76
+              ]
+            ],
+            "base": 4,
+            "height": 5.95
+          },
+          {
+            "line": [
+              [
+                532981.32,
+                181297.19
+              ],
+              [
+                533001.2,
+                181316.17
+              ]
+            ],
+            "base": 5.15,
+            "height": 6.3
+          }
+        ],
+        "source": "OSM way/166431071 v4 for the outline, and the photos listed for the front. Height 17 m from the entry in buildings.geojson.",
+        "photos": [
+          {
+            "page": "https://archive.org/details/cityoflondon2018-11-21",
+            "author": "Paul Williams (Paul The Archivist)",
+            "date": "2018-11-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London_Club,_19_Old_Broad_Street_-_2022-06-03.jpg",
+            "author": "The wub",
+            "date": "2022-06-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_to_Liverpool_Street_by_Shank%27s_Pony_(146)_-_geograph.org.uk_-_7982646.jpg",
+            "author": "Basher Eyre",
+            "date": "2025-02-22",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Ornate 1834 front on Old Broad Street with pilasters, pediments and a bracketed cornice, which tags cannot describe. No photo shows the sides or back, so they are plain walls. Heights within the front are estimated from the photos.",
+        "reviewed": false
+      }
+    }
+  ]
+}
