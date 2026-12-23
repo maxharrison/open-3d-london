@@ -16,6 +16,7 @@ from shapely import transform as shapely_transform
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
 
+from kerbs import Kerbs
 from tiles import build_tiles
 from profiles import kerb_samples, road_profiles
 from scenery import cover, features
@@ -453,12 +454,10 @@ def surfaces(net, geom, tags):
                     yield kind, polygon
 
 
-def fronted_surfaces(net, buildings):
+def fronted_surfaces(net, walls):
     """Yield (geometry, tags, surfaces) for sidewalks and pedestrian streets without a mapped width. They reach
     out to the buildings beside them. A sidewalk also reaches its road, and a pedestrian street its sidewalks and
     any parallel way along the same street."""
-    walls = [geom for tags, geom in buildings if tags.get("building") not in (None, "no", "roof")
-             and tags.get("location") != "underground" and not tags.get("layer", "0").startswith("-")]
     ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
     # Nothing extends past the edge of a park or other mapped cover.
     pedestrian = [line for line, tags, *_ in net.fronted if tags["highway"] == "pedestrian"]
@@ -623,7 +622,9 @@ def build_network(ways, areas, kerbs, kerb_points, buildings, out=sys.stdout):
     for source in (areas_kept, ways):
         for tags, geom in source:
             add_surfaces(net, geom, tags, list(surfaces(net, geom, tags)), out)
-    for line, tags, polygons in fronted_surfaces(net, buildings):
+    walls = [geom for tags, geom in buildings if tags.get("building") not in (None, "no", "roof")
+             and tags.get("location") != "underground" and not tags.get("layer", "0").startswith("-")]
+    for line, tags, polygons in fronted_surfaces(net, walls):
         add_surfaces(net, line, tags, polygons, out)
 
     kerb_lines = []
@@ -647,8 +648,10 @@ def build_network(ways, areas, kerbs, kerb_points, buildings, out=sys.stdout):
     # Settle the carriageway first. Tracks, medians and paint then fit to it.
     profiles = []
     tracks = [line for line, *_ in net.tracks]
+    survey = Kerbs(ground, walls)
     for line, tags, xy, normal, left, right, *rest in road_profiles(
-            net.roads, kerb_samples(kerb_lines), [p for _, p in kerb_points], tracks, joins, net.constraints):
+            net.roads, kerb_samples(kerb_lines), [p for _, p in kerb_points], tracks, survey, joins,
+            net.constraints):
         profiles.append((line, tags, strip(xy, normal, -right, left), (xy, normal, left, right, *rest)))
     ribbons = [ribbon for _, tags, ribbon, _ in profiles if not tags.get("bridge") and tags.get("layer", "0") == "0"]
 

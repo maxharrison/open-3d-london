@@ -4,7 +4,8 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Set road edges from kerbs found in the LiDAR, where no kerb line is mapped. The test in **Done** says it works. Ignore a find where a newer kerb point on that side is over 1 m away.
+- [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
+- [ ] Report every out-of-date override in one run. The check stops at the first one, which is slow with hundreds of entries. Requested by Modeller.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 - [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
@@ -25,6 +26,7 @@ Plan this with the user before writing code.
 
 ## 5. Buildings
 
+- [ ] Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
 - [ ] Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
 - [ ] Estimate roof shapes from LiDAR where OSM has none.
 
@@ -41,6 +43,17 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Road edges from LiDAR kerbs
+
+Where no kerb line is mapped, the road edge now follows a kerb found in the LiDAR ground. Mapped kerb lines still win, and so does a kerb point within 10 m of it along the road.
+
+- Tested as built, with the mapped kerb lines withheld, on 91,318 samples in the east of the central map. Edges within 1 m of the mapped kerb go from 62% to 76%, within 0.5 m from 40% to 51%, and over 1.5 m away from 24% to 15%. Where a kerb was found, 86% are within 1 m, up from 69%.
+- The first plan for changes since 2020 failed its test. It ignored the LiDAR as far as the next crossing when a kerb point disagreed by over 1 m. Where that changed the edge, only 61% were within 1 m, against 70% without the rule. It was also worse beside kerb lines mapped since 2021. So points now win only near themselves. That choice used the same samples, and the versions tried differ by about 1 point.
+- In the City, road under buildings falls from 23,007 to 20,381 m², which the test did not use. 6 more trees are drawn. Road area falls by 0.6%.
+- `check.py` on the City goes from 8 to 10 isolated pieces, all new ones under 0.02 m², and from 12 to 16 cut dashes. Strips stay at 1. Central has not been rebuilt.
+- At E532138 N181400 a cycle track now runs inside the wider road, so its crossing squares are painted along the road. This is on Modeller's Gresham Street list.
+- The street part of a central build took about 40 s longer in the test.
 
 ### 2026-12-23: Studs at signal-controlled crossings
 
