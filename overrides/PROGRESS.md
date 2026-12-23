@@ -23,6 +23,12 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-23: Chose the brick for the backs of buildings
+
+Plain brick backs drew in #907d5e, which looked more yellow than the fronts. `building_types.json` now has a `back` colour of #7b7161, the palest Georgian terrace brick. It shows as about #94846c in the sun.
+
+Checked beside #907d5e and #857966 in five views of the City and Pimlico, in sun and shade. Problems left: Generator does not read `back` yet.
+
 ### 2026-12-23: Tuned the brick and concrete colours in the viewer
 
 Sunlit brick showed brighter and more orange than the approved styles page, and concrete 18 to 30 levels brighter. All 19 brick and 8 concrete wall colours in `building_types.json` are now darker, so that a wall in the sun shows within 2 levels of the page. A pending entry in `fleet-street/` removes a lemon colour from C. Hoare and Company, which drew as lime yellow. The seven stucco areas are here too, all pending.

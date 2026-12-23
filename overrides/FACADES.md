@@ -161,7 +161,7 @@ Generator sorts each wall into one of three kinds:
 | --- | --- | --- |
 | `map:sides` | `auto`, or `all` to use the front on every open wall | `auto` |
 | `map:front` | Compass points separated by `;`, such as `N;W`. Open walls facing within 45° of one are fronts. | Worked out from the streets |
-| `map:back:colour`, `map:back:material` | As `building:colour` and `building:material` | Stock brick for brick, stone and stucco fronts, the front's material for the rest |
+| `map:back:colour`, `map:back:material` | As `building:colour` and `building:material` | Plain stock brick in the `back` colour of `building_types.json` for brick, stone and stucco fronts, the front's material for the rest |
 | `map:back:window:ratio` | 0 to 1 | Half of the front's |
 
 Churches and monuments use `all`. If no wall of a building is a front, all its open walls are. Neighbouring walls in a curve always get the same kind.
