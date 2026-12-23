@@ -24,6 +24,9 @@
   .travel:disabled { opacity: .6; cursor: wait; }
   .travel[aria-pressed="true"] { background: #274b42; color: white; }
   #travelHud { font-variant-numeric: tabular-nums; font-size: 14px; }
+  #travelHud.flight { white-space: pre-line; line-height: 1.65; font-size: 13px; }
+  #travelHud.flight::first-line { color: #a7d8b6; font-size: 15px; font-weight: 650; }
+  footer:has(.flight) { align-items: end; }
   footer:has(#travelHud:not([hidden])) #status { display: none; }
   #minimap { position: absolute; right: 24px; bottom: 58px; width: 180px; height: 180px; border-radius: 10px;
     overflow: hidden; border: 1px solid #45606c; box-shadow: 0 2px 10px #0008; }
@@ -52,6 +55,11 @@
     </select>
     <button id="drive" class="travel" aria-pressed="false" disabled>Drive</button>
     <button id="walk" class="travel" aria-pressed="false" disabled>Walk</button>
+    <select id="aircraft" aria-label="Plane" autocomplete="off">
+      <option>Trainer</option>
+      <option>Fighter</option>
+      <option>Business jet</option>
+    </select>
     <button id="fly" class="travel" aria-pressed="false">Fly</button>
     <select id="junction" aria-label="Go to location">
       <option value="">Go to location</option>
