@@ -45,16 +45,37 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
   uniforms.bias.value = .35;
   uniforms.intensity.value = .23;
 
-  const combine = new FullScreenQuad(new THREE.ShaderMaterial({
-    uniforms: {
-      colour: { value: colour.texture }, shade: { value: shade.texture }, sceneDepth: { value: colour.depthTexture },
-      size: uniforms.size, cameraNear: uniforms.cameraNear, cameraFar: uniforms.cameraFar,
-      unproject: { value: camera.projectionMatrixInverse }, toWorld: { value: camera.matrixWorld },
-      toView: { value: camera.matrixWorldInverse }, project: { value: camera.projectionMatrix }, tide: { value: 0 },
-      occluded: { value: 1 }, hazeNear: { value: 0 }, hazeFar: { value: 1 }, limit: { value: 1 },
-      ...light.sky,
-      haze: { value: 0 }, saturation: { value: 1 }, contrast: { value: 1 }
-    },
+  const spiral = Array.from({ length: 12 }, (_, i) => [Math.cos, Math.sin].map(f => (f(i * 2.39996) * Math.sqrt((i + .5) / 12)).toFixed(5)))
+    .map(p => `vec2(${p})`).join(', ');
+  // Smooth away the grain of a few samples, and let some light into the deepest gaps.
+  const soft = shade.clone();
+  const smooth = new FullScreenQuad(new THREE.ShaderMaterial({
+    uniforms: { shade: { value: shade.texture }, size: uniforms.size },
+    vertexShader: SAOShader.vertexShader,
+    fragmentShader: `
+      uniform sampler2D shade;
+      uniform vec2 size;
+      varying vec2 vUv;
+      const vec2 SPIRAL[12] = vec2[](${spiral});
+      void main() {
+        float ao = 0.0;
+        for (int i = 0; i < 12; i++) ao += texture2D(shade, vUv + SPIRAL[i] * 2.6 / size).r / 12.0;
+        gl_FragColor = vec4(vec3(.28 + .72 * ao), 1.0);
+      }`
+  }));
+  const shared = {
+    colour: { value: colour.texture }, shade: { value: soft.texture }, sceneDepth: { value: colour.depthTexture },
+    size: uniforms.size, cameraNear: uniforms.cameraNear, cameraFar: uniforms.cameraFar,
+    unproject: { value: camera.projectionMatrixInverse }, toWorld: { value: camera.matrixWorld },
+    toView: { value: camera.matrixWorldInverse }, project: { value: camera.projectionMatrix }, tide: { value: 0 },
+    occluded: { value: 1 }, hazeNear: { value: 0 }, hazeFar: { value: 1 }, limit: { value: 1 },
+    ...light.sky,
+    haze: { value: 0 }, saturation: { value: 1 }, contrast: { value: 1 }
+  };
+  // One version leaves out the water. A large shader is slower even where it skips most of its work.
+  const finish = wet => new FullScreenQuad(new THREE.ShaderMaterial({
+    defines: wet ? { WATER: 1 } : {},
+    uniforms: shared,
     vertexShader: SAOShader.vertexShader,
     fragmentShader: `
       #include <packing>
@@ -66,7 +87,9 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
 
       ${skyShader}
       uniform vec3 sunshine;
-      ${waterShader}
+      #ifdef WATER
+        ${waterShader}
+      #endif
       vec3 sky(vec3 dir) {
         // Below the horizon, past the edge of the map, fade to a deeper blue.
         vec3 c = mix(cloudy(dir), horizon * .3 + zenith * .5, 1.0 - exp(min(dir.y, 0.0) * 1.8));
@@ -75,20 +98,14 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       }
 
       void main() {
-        // Smooth away the grain of a few samples, and let some light into the deepest gaps.
-        float ao = 0.0;
-        for (int i = 0; i < 12; i++) {
-          float turn = float(i) * 2.39996;
-          ao += texture2D(shade, vUv + vec2(cos(turn), sin(turn)) * sqrt((float(i) + .5) / 12.0) * 2.6 / size).r / 12.0;
-        }
-        ao = .28 + .72 * ao;
+        float ao = occluded > .5 ? texture2D(shade, vUv).r : 1.0;
         // Partly covered pixels hold colour scaled by coverage. Undo that, then lay them over the sky.
         vec4 drawn = textureLod(colour, vUv, 0.0);
         // The glow under the car adds up to more than full coverage.
         float mark = drawn.a;
         drawn.a = min(drawn.a, 1.0);
         vec3 c = drawn.rgb / max(drawn.a, .001);
-        c *= mix(1.0, ao, occluded) / max(1.0 - max(c.r, max(c.g, c.b)), .01);
+        c *= ao / max(1.0 - max(c.r, max(c.g, c.b)), .01);
         vec4 far = unproject * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
         vec3 ray = normalize(far.xyz / far.w), dir = normalize(mat3(toWorld) * ray);
         float depth = texture2D(sceneDepth, vUv).x;
@@ -100,6 +117,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
         }
         if (depth < 1.0) {
           float distance = perspectiveDepthToViewZ(depth, cameraNear, cameraFar) / ray.z;
+          #ifdef WATER
           float wet = smoothstep(1.7, ${RIVER}.0, mark);
           if (wet > 0.0) {
             vec3 world = toWorld[3].xyz + dir * distance;
@@ -107,11 +125,13 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
             float pixel = distance * unproject[1][1] / size.y / max(-dir.y, .02) * .6;
             c = mix(c, water(c, dir, ray * distance, world, pixel, smoothstep(${RIVER}.5, ${LAKE}.0 - .5, mark)), wet);
           }
+          #endif
           float amount = 1.0 - exp(-pow(max(0.0, distance - hazeNear) / (hazeFar * 1.1), 1.35) * haze * 1.6);
           amount = max(amount, smoothstep(limit * .82, limit, distance));
           c = mix(c, air(normalize(vec3(dir.x, max(dir.y, .015), dir.z))), amount);
         }
-        gl_FragColor = vec4(mix(sky(dir), c, drawn.a), 1.0);
+        // Clouds are slow to draw, so skip them where something covers the sky.
+        gl_FragColor = vec4(drawn.a < 1.0 ? mix(sky(dir), c, drawn.a) : c, 1.0);
         #include <tonemapping_fragment>
         c = mix(vec3(dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722))), gl_FragColor.rgb, saturation);
         c = max(vec3(0), (pow(max(c, 0.0), vec3(1.0 / 2.2)) - .45) * contrast + .45);
@@ -121,10 +141,11 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       }`
   }));
 
+  const dry = finish(false), wet = finish(true);
   let slow = 0, last = 0;
-  // Haze starts at near and thickens towards far. Nothing shows beyond limit.
-  return function render(now, near, far, limit = 1e9) {
-    const blend = combine.material.uniforms, { chosen } = light;
+  // Haze starts at near and thickens towards far. Nothing shows beyond limit. water says whether any is in view.
+  return function render(now, near, far, water, limit = 1e9) {
+    const blend = shared, { chosen } = light;
     for (const key of ['haze', 'saturation', 'contrast']) blend[key].value = chosen[key];
     // Let the water move while the view does, and rest with it.
     blend.tide.value += Math.min(50, now - last) / 1000;
@@ -134,8 +155,11 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
     blend.hazeFar.value = far;
     blend.limit.value = limit;
     const { width, height } = renderer.domElement;
+    // Only water reads the smaller copies, but the texture needs them once at each new size.
+    colour.texture.generateMipmaps = water || colour.width !== width || colour.height !== height;
     colour.setSize(width, height);
     shade.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+    soft.setSize(shade.width, shade.height);
     uniforms.size.value.set(shade.width, shade.height);
     uniforms.cameraNear.value = camera.near;
     // Three's SAO shader expresses its falloff and bias relative to the far
@@ -150,10 +174,12 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       renderer.setRenderTarget(shade);
       renderer.setClearColor(0xffffff, 1);
       sao.render(renderer);
+      renderer.setRenderTarget(soft);
+      smooth.render(renderer);
       renderer.setClearColor(0, 0);
     }
     renderer.setRenderTarget(null);
-    combine.render(renderer);
+    (water ? wet : dry).render(renderer);
 
     // Measure the next frame, excluding idle time between on-demand redraws.
     if (automatic && toggle.checked) requestAnimationFrame(next => {

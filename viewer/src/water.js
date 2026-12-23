@@ -33,10 +33,10 @@ export const waterShader = `
   vec4 mirror(vec3 from, vec3 ray, float rough) {
     float reach = 1.5 + length(from) * .02, behind = 0.0;
     vec3 at = from, last = from;
-    for (int i = 0; i < 28; i++) {
+    for (int i = 0; i < 20; i++) {
       last = at;
       at += ray * reach;
-      reach *= 1.22;
+      reach *= 1.32;
       vec4 q = project * vec4(at, 1.0);
       vec2 uv = q.xy / q.w * .5 + .5;
       if (q.w <= 0.0 || uv.x <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0 || uv.y <= 0.0) return vec4(0);
@@ -91,13 +91,14 @@ export const waterShader = `
     up += (vec3(skyHash(gl_FragCoord.xy), skyHash(gl_FragCoord.yx + 71.0), skyHash(gl_FragCoord.xy + 37.0)) - vec3(.5, .2, .5)) * rough * .5;
     up = normalize(up);
     vec3 seen = pixel < .6 ? cloudy(up) : air(up);
-    vec4 hit = mirror(view, normalize(mat3(toView) * up), rough);
+    // Looking straight down, the mirror image is too faint to be worth the search.
+    vec4 hit = shine < .035 ? vec4(0) : mirror(view, normalize(mat3(toView) * up), rough);
     seen = mix(seen, hit.rgb, hit.a);
     // Mud and weed drift in broad streaks.
     float silt = .6 * skyNoise(world.xz / vec2(140.0, 45.0)) + .4 * skyNoise(world.zx / 23.0 + 4.0);
     body *= .75 + .5 * silt;
     // Shallow water at the bank is paler, calmer and wet at the very edge.
-    float shore = pixel < .5 ? bank(world) * (1.0 - smoothstep(.2, .5, pixel)) : 0.0;
+    float shore = pixel < .25 ? bank(world) * (1.0 - smoothstep(.1, .25, pixel)) : 0.0;
     body = mix(body, body * vec3(1.45, 1.35, 1.15), shore * (1.0 - .9 * smoothstep(.65, 1.0, shore)));
     shine *= 1.0 - .55 * shore;
     // The sun, spread by the waves that are too small to draw.
