@@ -11,6 +11,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 - [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
 - [ ] Add box junctions, give-way lines and advanced stop lines.
+- [ ] Test whether the 1 m LiDAR ground can place kerbs. Requested by Modeller. A slope picture of five City junctions shows clear kerb lines and islands, including at Minories, which has no mapped kerbs. A first automatic test did not confirm it: only 54% of 610 mapped kerb lines have a clear drop nearby, and 28% of those drops are within 1 m of the mapped kerb. The mapped kerbs, the LiDAR or the test could be off. The survey ended in December 2020, so it misses newer schemes such as Bank.
 
 ## 3. Levels
 
