@@ -14,6 +14,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from building_styles import BASES, MATERIALS, TOPS, colour, material, number, shade, year
+from sides import SIZES
 
 NAMES = ("victorian", "terrace", "period", "shop", "outbuilding", "stucco", "office", "cafe", "estate", "mews",
          "mansion", "house", "flats", "pub", "school", "hotel", "church", "glass", "hospital", "corner_shop",
@@ -29,6 +30,8 @@ HEADS = {"square": 0, "arch": 1, "circle": 2, "segment": 3, "point": 4}
 SCANS = {"brick": 1, "stone": 2, "concrete": 3, "stucco": 4, "render": 4}
 WALLS = {"brick;stone": "brick", "limestone": "stone", "sandstone": "stone", "masonry": "stone", "plaster": "stucco"}
 FLOOR = 3.3
+DOORS = ("single", "double", "arch")
+PORCHES = ("none", "hood", "columns")
 
 HOMES = {"house", "residential", "apartments", "terrace", "flats", "detached", "semidetached_house", "dormitory"}
 HOUSES = {"house", "terrace", "detached", "semidetached_house"}
@@ -41,7 +44,9 @@ LOCAL = {"convenience", "newsagent", "laundry", "dry_cleaning", "alcohol", "supe
 
 
 def load():
-    types = json.loads(Path("overrides/building_types.json").read_text())["types"]
+    """The looks of each type, and the colour of a plain back wall."""
+    data = json.loads(Path("overrides/building_types.json").read_text())
+    types = data["types"]
     if set(types) != set(NAMES):
         raise ValueError(f"building_types.json: check the types {', '.join(sorted(set(types) ^ set(NAMES)))}")
     for name, entry in types.items():
@@ -49,7 +54,7 @@ def load():
             if set(look) - SETTINGS:
                 raise ValueError(f"building_types.json: {name} has unknown settings {set(look) - SETTINGS}")
     return {name: [types[look["like"]]["looks"][0] | look if "like" in look else look for look in entry["looks"]]
-            for name, entry in types.items()}
+            for name, entry in types.items()} | {"back": data["back"]}
 
 
 def pick_types(rows, heights, uses, streets, stucco):
@@ -133,7 +138,8 @@ def pick_types(rows, heights, uses, streets, stucco):
             return "station"
         if kind in SMALL and height < 12:
             return "outbuilding"
-        if amenity in ("theatre", "cinema") or places & {"theatre", "cinema"} and size > 300 and not home[k] and kind != "office":
+        if amenity in ("theatre", "cinema") or (
+                places & {"theatre", "cinema"} and size > 300 and not home[k] and kind != "office"):
             return "theatre"
         if "hospital" in (kind, amenity) or size > 200 and not home[k] and hospitals[k]:
             return "hospital"
@@ -141,7 +147,8 @@ def pick_types(rows, heights, uses, streets, stucco):
             return "school"
         if size < 30 or height < 4:
             return "outbuilding"
-        if "pub" in (kind, amenity) or "pub" in places and size < 700 and storeys <= 10 and kind not in ("office", "hotel"):
+        if "pub" in (kind, amenity) or (
+                "pub" in places and size < 700 and storeys <= 10 and kind not in ("office", "hotel")):
             return "pub"
         if kind == "hotel" or t.get("tourism") == "hotel" and size > 250:
             return "hotel"
@@ -212,6 +219,21 @@ def pick_types(rows, heights, uses, streets, stucco):
     return result, district
 
 
+def read_floors(text):
+    """The floors listed in map:floors, as (height, window height, window width, head), with None where left out."""
+    result = []
+    for floor in filter(None, text.split(";")):
+        high, *rest = floor.split("/")
+        window, width, head, *more = (*rest, None, None, None)
+        if any(more) or head and head not in HEADS:
+            raise ValueError("map:floors lists height/window height/window width/head")
+        high, window, width = (float(value) if value else None for value in (high, window, width))
+        if not high or not 1 <= high <= 20 or window and not 0 < window < high or width and not 0 < width <= 20:
+            raise ValueError("map:floors has a size out of range")
+        result.append((high, window, width, head))
+    return result
+
+
 def rises(kind, tags, part, height, body):
     """The type of a tall part that rises well above the body of its building, or None if it keeps the look of the
     rest. A church tower or the tower of a grand old building belongs to the rest."""
@@ -227,6 +249,9 @@ class Look:
     """One look of a type, with everything that a seed decides settled. key names the building."""
     def __init__(self, kind, looks, key, tags, stucco):
         self.kind, self.key = kind, key
+        # Backs of brick, stone and stucco houses are in plain stock brick.
+        self.stock = -int(looks["back"][1:], 16)
+        looks = looks[kind]
         mapped = material(tags, "building")
         mapped = CLASSES.get(tags.get("map:building:class"), (None, None))[1] or WALLS.get(mapped, mapped)
         wanted = mapped or ("stucco" if stucco else None)
@@ -260,10 +285,43 @@ class Look:
         cols, rows = map(int, self.panes(values))
         glass, frame = colour(values.get("window:colour", "")), colour(values.get("window:frame:colour", ""))
         return (wall if painted is None else shade(painted, SCANS.get(scan)), roof,
-                min(float(values.get("map:bay:width", look["bay"])), 7.9), 0, 0, 0, 0, cols, rows, kind, min(height, 2.55), TOPS.index(values.get("map:top:type", top["type"])),
+                min(float(values.get("map:bay:width", look["bay"])), 7.9), 0, 0, 0, 0, cols, rows, kind,
+                min(height, 2.55), TOPS.index(values.get("map:top:type", top["type"])),
                 float(values.get("map:top:height", top["height"])), 0x46545c if glass is None else glass,
                 int(look["frame"][1:], 16) if frame is None else frame, 0, 0, -1, int(mapped == "brick;stone"),
                 SCANS.get(scan, 0), 0)
+
+    def back(self, values, front):
+        """The wall of a side that faces no street. Its windows are smaller, by the two shares after the bay."""
+        mapped = material(values, "map:back")
+        paint, scan = front[0], front[19]
+        if mapped:
+            scan = SCANS.get(WALLS.get(mapped, mapped), 0)
+            paint = shade(-MATERIALS.get(mapped, abs(paint)), scan)
+        elif scan in (1, 2, 4) and self.kind != "church":
+            paint, scan = self.stock, 1
+        painted = colour(values.get("map:back:colour", ""))
+        small = (float(values["map:back:window:ratio"]) if "map:back:window:ratio" in values else .5) ** .5
+        return (paint if painted is None else shade(painted, scan), 0, front[2], round(small, 2), round(small, 2),
+                0, 0, *front[7:9], 0, 0, 0, 0, *front[13:15], 0, 0, -1, 0, scan, 0)
+
+    def door(self, values):
+        """What the main door looks like, or None. house is the width of one house, where an outline can hold a row."""
+        usual = self.look["door"]
+        kind = values.get("map:door", usual["type"])
+        if kind == "no":
+            return None
+        kind = DOORS.index(kind)
+        painted = colour(values.get("map:door:colour", ""))
+        return {"type": kind, "colour": self.one_of("door", usual["colours"]) if painted is None else painted,
+                "steps": int(values.get("map:door:steps", usual["steps"])),
+                "porch": PORCHES.index(values.get("map:door:porch", usual["porch"])),
+                "width": float(values.get("map:door:width", SIZES[kind][0])),
+                "height": float(values.get("map:door:height", SIZES[kind][1])),
+                "bay": int(values.get("map:door:bay", 0)), "corner": bool(self.look.get("corner_door")),
+                "garages": values.get("building") in ("garage", "garages", "carport"),
+                "garage": self.kind != "outbuilding" and self.draw("garage") % 100 < 100 * self.look.get("garage", 0),
+                "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
 
     def panes(self, values):
         mapped = values.get("window:panes", "")
@@ -272,15 +330,20 @@ class Look:
     def facade(self, values, style, floors, tall):
         """The windows of a front of so many floors, and its ground floor. See FACADES.md for the layout."""
         look = self.look
-        names = ["ground", "first", *["middle"] * (floors - 3), "top"][:floors] if floors > 2 else ["ground", "top"][:floors]
+        names = ["ground", "first", *["middle"] * (floors - 3), "top"] if floors > 2 else ["ground", "top"][:floors]
         rows = [look["floors"][name] for name in names]
+        listed = read_floors(values.get("map:floors", ""))
+        if listed:
+            listed = (listed + [listed[-1]] * floors)[:floors]
+            rows = [(high, width or row[1], window / high if window else row[2], head or row[3])
+                    for (high, window, width, head), row in zip(listed, rows)]
         shares = [round(row[0] / sum(row[0] for row in rows), 4) for row in rows]
         shares[-1] = round(1 - sum(shares[:-1]), 4)
         shape = values.get("window:shape") or values.get("window:top:shape")
         arched = shape in ("arc", "semicircular") or not shape and values.get("map:window:pattern") == "arch"
         result = []
         for share, (_, width, part, head) in zip(shares, rows):
-            if look.get("strips"):
+            if look.get("strips") and not listed:
                 width = 99
             if values.get("map:window:pattern"):
                 width = 99 if values["map:window:pattern"] == "ribbon" else min(width, .8 * style[2])
@@ -292,14 +355,43 @@ class Look:
                 width = number(values["window:width"])
             head = 2 if shape == "circle" else 1 if arched else HEADS[head]
             result.append([share, round(width, 2), round(part, 3), round((1 - part) / 2, 3), head])
-        kind, paint, scan = style[9], -1, 0
-        if kind > 1:
-            colours = look.get("shop", {}).get("frames") if kind == 3 else (look.get("base") or {}).get("colours")
+        kind, paint, scan, stall = style[9], -1, 0, 0
+        if kind == 3:
+            stall = float(values.get("map:shop:stall", look.get("shop", {}).get("stall", 0)))
+            paint = colour(values.get("map:shop:frame:colour", ""))
+            if paint is None:
+                paint = self.one_of("base", look["shop"]["frames"]) if "shop" in look else 0x2b3a35
+        elif kind > 1:
+            colours = (look.get("base") or {}).get("colours")
             if colours:
                 paint, scan = self.one_of("base", colours), 2 if kind == 2 else 0
-            elif kind in (3, 4):
-                paint = 0x2b3a35 if kind == 3 else 0x4a4e51
-        return [0, result, [kind, paint, scan, 0, 0], [], [], 0, 0, []]
+            elif kind == 4:
+                paint = 0x4a4e51
+            mapped = material(values, "map:base")
+            if mapped:
+                scan = SCANS.get(WALLS.get(mapped, mapped), 0)
+                paint = shade(MATERIALS.get(mapped, 0xbcb5a9), scan)
+            if (painted := colour(values.get("map:base:colour", ""))) is not None:
+                paint = shade(painted, scan)
+        opening = values.get("map:base:opening", "arch" if result[0][4] == 1 else "square")
+        result[0][4] = int(opening == "arch") if "map:base:opening" in values else result[0][4]
+        return [0, result, [kind, paint, scan, int(opening == "arch"), stall], [], [], 0, 0, []]
+
+    def paint(self, values, style):
+        """The sign and awning of a shop, and the sign of a pub, or 0 where there is none."""
+        if style[9] == 6 and "colours" in self.look.get("base", {}):
+            return [-1, self.one_of("sign", self.look["base"]["colours"]), -1, -1]
+        if style[9] != 3:
+            return 0
+        shop = self.look.get("shop", {"signs": ["#2b3a35"], "awning": 0})
+        sign = colour(values.get("map:shop:sign:colour", ""))
+        awning = values.get("map:shop:awning")
+        if awning is None:
+            shown = self.draw("awning") % 100 < 100 * shop["awning"]
+            awning = self.one_of("awning colour", shop["signs"]) if shown else -1
+        else:
+            awning = -1 if awning == "no" else colour(awning)
+        return [-1, self.one_of("sign", shop["signs"]) if sign is None else sign, awning, -1]
 
 
 def dress(look, plain, tags, parent=None):

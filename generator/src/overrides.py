@@ -11,9 +11,10 @@ from pathlib import Path
 from shapely.geometry import shape
 
 import models
-from building_styles import BASES, BRICK, PATTERNS, PRESETS, TOPS
-from building_types import NAMES
+from building_styles import BASES, BRICK, MATERIALS, PATTERNS, PRESETS, TOPS, colour
+from building_types import DOORS, NAMES, PORCHES, read_floors
 from objects import structure
+from sides import COMPASS
 
 BUILD = Path("data/build")
 LAYERS = {
@@ -25,26 +26,43 @@ LAYERS = {
     "river": ("river", "Polygon", "water"),
 }
 CRS = "urn:ogc:def:crs:EPSG::27700"
-CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK, "map:window:pattern": PATTERNS,
-           "map:base:type": BASES, "map:top:type": TOPS}
+CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK,
+           "map:window:pattern": PATTERNS,
+           "map:base:type": BASES, "map:top:type": TOPS, "map:sides": ("auto", "all"),
+           "map:back:material": MATERIALS, "map:door": ("no", *DOORS), "map:door:porch": PORCHES,
+           "map:base:material": MATERIALS, "map:base:opening": ("square", "arch")}
 RANGES = {"map:bay:width": (.5, 20), "map:storey:height": (1, 20), "map:window:ratio": (0, 1),
-          "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1)}
+          "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1),
+          "map:back:window:ratio": (0, 1), "map:door:bay": (1, 200), "map:door:steps": (0, 6),
+          "map:door:width": (.7, 5), "map:door:height": (1.8, 6), "map:shop:stall": (0, 1.2)}
+WHOLE = ("map:door:bay", "map:door:steps")
+COLOURS = ("map:back:colour", "map:door:colour", "map:base:colour", "map:shop:sign:colour", "map:shop:frame:colour",
+           "map:shop:awning")
 
 
 def check_style(tags):
     for key, value in tags.items():
         if not key.startswith("map:"):
             continue
-        if key not in CHOICES and key not in RANGES:
+        if key not in CHOICES and key not in RANGES and key not in COLOURS and key not in ("map:front", "map:floors"):
             raise ValueError(f"unknown building style key {key}")
         if value is None:
             continue
-        if key in CHOICES:
+        if key in COLOURS:
+            if colour(value) is None and (key, value) != ("map:shop:awning", "no"):
+                raise ValueError(f"{key} must be a colour, such as #aab0b3")
+        elif key == "map:floors":
+            read_floors(value)
+        elif key == "map:front":
+            if set(value.split(";")) - set(COMPASS):
+                raise ValueError(f"{key} must list compass points from {', '.join(COMPASS)}, separated by ;")
+        elif key in CHOICES:
             if value not in CHOICES[key]:
                 raise ValueError(f"{key} must be one of {', '.join(CHOICES[key])}")
         else:
             low, high = RANGES[key]
-            if not re.fullmatch(r"(?:\d+\.)?\d+|\.\d+", value) or not low <= float(value) <= high:
+            if (not re.fullmatch(r"\d+" if key in WHOLE else r"(?:\d+\.)?\d+|\.\d+", value)
+                    or not low <= float(value) <= high):
                 raise ValueError(f"{key} must be between {low} and {high} without units")
 
 
@@ -103,6 +121,11 @@ def apply(feature, patch, kind, required, crs, boundary):
     result = values | tags
     if required == "building":
         check_style(tags)
+        listed = len((result.get("map:floors") or "").split(";"))
+        if listed > float(result.get("building:levels") or listed):
+            raise ValueError("map:floors lists more floors than building:levels")
+        if any(key.startswith("map:shop:") for key in tags) and result.get("map:base:type", "shopfront") != "shopfront":
+            raise ValueError("the map:shop: keys need map:base:type=shopfront")
         result = structure(result)
     if required and not result.get(required) and not (required == "building" and result.get("building:part")):
         raise ValueError(f"missing {required} tag")
