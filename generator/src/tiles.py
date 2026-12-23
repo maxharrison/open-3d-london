@@ -178,7 +178,9 @@ def finish_junctions(layers):
     walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
     paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
     gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
-    layers["pavement"] = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01).simplify(.03)
+    walk = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01)
+    # Simplifying can leave one piece inside another, and the next cut then fails. The buffer merges them.
+    layers["pavement"] = walk.simplify(.03).buffer(0)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
     # Pave the crossings that are marked by a change of surface.
     surfaced = polygonal(roads.intersection(layers["surfaced"], grid_size=.01))
