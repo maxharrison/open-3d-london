@@ -505,7 +505,7 @@
       "properties": {
         "action": "add",
         "file": "models/west-gates.glb",
-        "sha256": "b18f3f324ed3de67d4604d019eb0bdf13fb3c290f371646b0c3aefd70d6c1429",
+        "sha256": "bfff7404a8068b686c74bc3d7d83f57a01cfa49e906dd0a73f677a16338b9ed7",
         "landmark": true,
         "replaces": {
           "way/160628252": 12,
@@ -567,6 +567,7 @@
         ],
         "reason": "The Middle and Byward gatehouses have paired drums and vaults over the service road, with a timber gallery and postern on Byward. Roof and parapet heights follow LiDAR. The Bell Tower lantern and unseen elevations are estimated.",
         "reviewed": false,
+        "ground": "way/369135027",
         "barriers": [
           {
             "line": [
@@ -579,8 +580,8 @@
                 180531.95
               ]
             ],
-            "base": 2.55,
-            "height": 5.2
+            "base": 1.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -593,8 +594,8 @@
                 180532.58
               ]
             ],
-            "base": 3.55,
-            "height": 5.2
+            "base": 2.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -607,8 +608,8 @@
                 180535.17
               ]
             ],
-            "base": 4,
-            "height": 5.2
+            "base": 3.13,
+            "height": 4.33
           },
           {
             "line": [
@@ -621,8 +622,8 @@
                 180535.79
               ]
             ],
-            "base": 3.55,
-            "height": 5.2
+            "base": 2.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -635,8 +636,8 @@
                 180536.47
               ]
             ],
-            "base": 2.55,
-            "height": 5.2
+            "base": 1.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -649,8 +650,8 @@
                 180514.72
               ]
             ],
-            "base": 2.55,
-            "height": 5.2
+            "base": 1.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -663,8 +664,8 @@
                 180515.35
               ]
             ],
-            "base": 3.55,
-            "height": 5.2
+            "base": 2.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -677,8 +678,8 @@
                 180517.97
               ]
             ],
-            "base": 4,
-            "height": 5.2
+            "base": 3.13,
+            "height": 4.33
           },
           {
             "line": [
@@ -691,8 +692,8 @@
                 180518.6
               ]
             ],
-            "base": 3.55,
-            "height": 5.2
+            "base": 2.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -705,8 +706,8 @@
                 180519.28
               ]
             ],
-            "base": 2.55,
-            "height": 5.2
+            "base": 1.68,
+            "height": 4.33
           },
           {
             "line": [
@@ -743,8 +744,8 @@
                 180519.13
               ]
             ],
-            "base": 4.4,
-            "height": 12.95
+            "base": 3.53,
+            "height": 12.08
           },
           {
             "line": [
@@ -761,8 +762,8 @@
                 180528.6
               ]
             ],
-            "base": 0,
-            "height": 5.0
+            "base": -0.87,
+            "height": 4.13
           },
           {
             "line": [
@@ -779,8 +780,8 @@
                 180516.72
               ]
             ],
-            "base": 4.4,
-            "height": 12.9
+            "base": 3.53,
+            "height": 12.03
           },
           {
             "line": [
@@ -801,8 +802,8 @@
                 180528.54
               ]
             ],
-            "base": 0,
-            "height": 4.71
+            "base": -0.87,
+            "height": 3.84
           },
           {
             "line": [
@@ -819,8 +820,8 @@
                 180536.08
               ]
             ],
-            "base": 2.98,
-            "height": 4.12
+            "base": 2.11,
+            "height": 3.25
           },
           {
             "line": [
@@ -837,8 +838,8 @@
                 180514.6
               ]
             ],
-            "base": 2.55,
-            "height": 4.27
+            "base": 1.68,
+            "height": 3.4
           },
           {
             "line": [
@@ -855,8 +856,8 @@
                 180519.3
               ]
             ],
-            "base": 2.55,
-            "height": 4.33
+            "base": 1.68,
+            "height": 3.46
           }
         ]
       }

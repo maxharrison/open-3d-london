@@ -1,5 +1,6 @@
 """Middle and Byward gatehouses and the Bell Tower. Origin 533490, 180515.
-Gate jambs taken from the clipped building rows. Levels relative to Byward (3.68 m OD)."""
+Gate jambs taken from the clipped building rows. Levels in the script are relative to 3.68 m OD.
+The file is relative to the Bell Tower (4.55 m OD), because the ground round the other two is a moat."""
 from pathlib import Path
 
 import numpy as np
@@ -156,4 +157,7 @@ for a in np.arange(8)*np.pi/4:
     f.lathe("oak",.91*np.cos(a),.91*np.sin(a),[(.09,18.36),(.09,20.01)],5)
 f.lathe("iron",0,0,[(.64,18.55),(.38,18.91),(.26,19.5),(.1,19.96)],10)
 f.lathe("slate",0,0,[(1.3,19.94),(.62,20.44),(.25,21.09),(.05,21.7),(0,21.9)],8)
+for tris in m.tris.values():
+    for part in tris:
+        part[..., 1] -= 4.55 - 3.68
 m.save(Path(__file__).with_suffix(".glb"))
