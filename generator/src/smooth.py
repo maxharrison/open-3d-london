@@ -6,7 +6,7 @@ import sys
 import numpy as np
 import rasterio
 from rasterio.features import rasterize
-from scipy.ndimage import gaussian_filter, grey_closing
+from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing
 
 with rasterio.open("out/terrain.tif") as src:
     ground = src.read(1)
@@ -25,7 +25,9 @@ with rasterio.open("out/terrain.tif") as src:
     level = np.divide(total, weight, out=ground.copy(), where=weight > 0.0001)
 
     # Leave a metre of local relief and keep the surveyed road heights.
-    floor = np.minimum(level, ceiling) - 1
+    # A street under a viaduct must not be buried by the height of the one above, so never fill past the nearest.
+    nearest = distance_transform_edt(~(roads & valid), return_distances=False, return_indices=True)
+    floor = np.minimum(np.minimum(level, ceiling) - 1, ground[tuple(nearest)])
     np.maximum(ground, floor, out=ground, where=valid & ~roads)
     with rasterio.open("data/build/display.tif", "w", **src.profile) as dst:
         dst.write(ground, 1)
