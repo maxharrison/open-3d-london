@@ -113,7 +113,7 @@
           }
         ],
         "reason": "The keep has a projecting chapel apse, four dissimilar lead cupolas, Romanesque wall arches and an external timber stair. Roof ridges are 34 m OD and merlons 35.4 m OD. The windows, stairs and vanes use photographic proportions.",
-        "reviewed": false,
+        "reviewed": true,
         "barriers": [
           {
             "line": [
@@ -566,7 +566,7 @@
           }
         ],
         "reason": "The Middle and Byward gatehouses have paired drums and vaults over the service road, with a timber gallery and postern on Byward. Roof and parapet heights follow LiDAR. The Bell Tower lantern and unseen elevations are estimated.",
-        "reviewed": false,
+        "reviewed": true,
         "ground": "way/369135027",
         "barriers": [
           {
@@ -951,7 +951,7 @@
           }
         ],
         "reason": "The Bloody Tower vault spans pedestrian way/369143876. Wakefield has a curved curtain and triple lancet. The bridge above Water Lane and St Thomas's timber gallery sit above the route and basin. The water gate has no mapped route and remains closed.",
-        "reviewed": false,
+        "reviewed": true,
         "barriers": [
           {
             "line": [
@@ -1250,7 +1250,7 @@
           }
         ],
         "reason": "The inner curtain climbs past Lanthorn, Salt, Broad Arrow and Constable to Martin. Two vaulted pedestrian crossings match the generated gaps. Heights follow LiDAR and the tower parts. The east walk, merlon spacing and unseen windows are estimated.",
-        "reviewed": false,
+        "reviewed": true,
         "barriers": [
           {
             "line": [
@@ -1382,7 +1382,7 @@
           }
         ],
         "reason": "The northern wall walk follows the change in ground between Martin and Devereux. The five drums have individual plans, corbels, turrets and openings. The ward elevations and small stairs are estimated. The houses and chapel remain generated.",
-        "reviewed": false,
+        "reviewed": true,
         "barriers": [
           {
             "line": [
@@ -1577,7 +1577,7 @@
           }
         ],
         "reason": "The three moat curtains and two artillery mounts have distinct wall walks, grouped crosslets, gun ports and stepped batteries. The west wall supplies the datum because the north outline sits on the raised bank. LiDAR places the walks near 11 to 12 m OD. Casemate details are estimated.",
-        "reviewed": false,
+        "reviewed": true,
         "ground": "way/936720730",
         "barriers": [
           {
@@ -1737,7 +1737,7 @@
           }
         ],
         "reason": "The river walk rises at Cradle, Well and Develin Towers. The vaulted service route crosses both the gallery and its front wall. The Cradle water gate has no mapped passage, so its doors stay closed. Openings and parapet spacing are estimates.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
