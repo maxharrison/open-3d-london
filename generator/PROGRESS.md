@@ -6,7 +6,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 - [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
-- [ ] Add box junctions, give-way lines and advanced stop lines.
 
 ## 3. Levels
 
@@ -40,6 +39,16 @@ Plan this with the user before writing code. The draft is [LEVELS.md](LEVELS.md)
 ## Done
 
 Newest first.
+
+### 2026-12-23: Give-way and stop lines
+
+Mapped give-way points, stop signs and advanced stop lines are now painted across the lanes that approach them. An advanced stop line gets a second line 5 m behind, and lane lines end there. The estimated stop line at a signal crossing is left out where a mapped one is within 10 m.
+
+- OSM maps 2,363 give-way points, 40 stops and 1,174 advanced stop lines on the central map. The City has 282 points in all, some of them on cycle tracks, which get no line.
+- Box junctions are not drawn. No tag for them was found on the central map, and guessing where they are would invent things.
+- `check.py` on the City goes from 16 to 38 cut dashes, mostly ends of give-way and stop lines trimmed by the kerb. Isolated pieces and strips are unchanged.
+- Looked at about ten places in the City. Central has not been rebuilt.
+- Give-way triangles and cycle symbols are missing.
 
 ### 2026-12-23: Streets that buildings blocked
 

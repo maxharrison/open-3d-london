@@ -187,12 +187,12 @@ def finish_junctions(layers):
             layers[kind] = layers[kind].difference(surfaced, grid_size=.01).buffer(0)
         layers["paved_road"] = layers["paved_road"].union(surfaced, grid_size=.01).buffer(0)
 
-    # Keep paint on the road and off the crossings.
+    # Keep paint on the road and off the painted crossings.
     crossing = layers["crossing"].intersection(roads).buffer(0)
     layers["crossing"] = crossing
     crossings = layers["crossings"]
     for kind in ("marking", "yellow_marking"):
-        layers[kind] = layers[kind].intersection(roads).difference(crossings).buffer(0)
+        layers[kind] = layers[kind].intersection(roads).difference(layers["painted"]).buffer(0)
     # Use the final road edge, including refuge edges, for both marked and unmarked crossings.
     targets = crossings.union(layers["lowered"].buffer(.85)).difference(layers["raised"].buffer(1.5))
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
