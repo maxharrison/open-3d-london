@@ -72,11 +72,12 @@ function builder() {
 // A garage door in five long panels, with a frame round it.
 function garage({ front, box, paint }, left, right, height, colour, frame) {
   paint(frame);
-  box(left - .08, left, 0, height, 0, .06);
-  box(right, right + .08, 0, height, 0, .06);
+  // Reach below the ground, which can slope.
+  box(left - .08, left, -.4, height, 0, .06);
+  box(right, right + .08, -.4, height, 0, .06);
   box(left - .08, right + .08, height, height + .1, 0, .06, true);
   paint(colour);
-  front(left, right, -.3, height, .02, .5);
+  front(left, right, -.4, height, .02, .5);
   for (let i = 0; i < 5; i++) front(left, right, i * height / 5 + .015, (i + 1) * height / 5 - .015, .03);
 }
 
@@ -95,9 +96,9 @@ function door(build, [, along, width, height, type, paint, steps, porch], style,
     box(left - side, right + side, -1, foot - i * STEP, 0, porched + (i + 1) * tread);
   }
   build.paint(frame);
-  const rim = .09, proud = .07;
-  box(left - rim, left, foot, spring, 0, proud);
-  box(right, right + rim, foot, spring, 0, proud);
+  const rim = .09, proud = .07, low = steps ? foot : -.4;
+  box(left - rim, left, low, spring, 0, proud);
+  box(right, right + rim, low, spring, 0, proud);
   if (type === 2) {
     arch(along, spring, width / 2, width / 2 + rim, proud);
     box(left, right, spring - .05, spring + .03, 0, .05, true);
@@ -115,7 +116,7 @@ function door(build, [, along, width, height, type, paint, steps, porch], style,
   for (let i = 0; i < leaves; i++) {
     const s = left + i * leaf;
     build.paint(paint);
-    front(s + .008, s + leaf - .008, foot, top, .02);
+    front(s + .008, s + leaf - .008, low, top, .02);
     if (glazed) {
       build.paint(GLASS);
       front(s + .1, s + leaf - .1, foot + .25, top - .1, .03, 1, 1);
