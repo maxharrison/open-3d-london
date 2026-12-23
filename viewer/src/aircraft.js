@@ -30,7 +30,9 @@ export const aircraft = [
   }
 ];
 
-const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .39, metalness: .18, side: THREE.DoubleSide });
+// The far side casts the shadow, or a thin wing would shade itself.
+const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .39, metalness: .18, side: THREE.DoubleSide,
+  shadowSide: THREE.BackSide });
 const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .08, metalness: .36, side: THREE.DoubleSide });
 const glow = glowTexture('#ffffffff', '#ffffff00');
 const { lerp } = THREE.MathUtils;
@@ -57,7 +59,7 @@ export function buildAircraft(spec) {
   const skin = batch(), windows = batch(), blades = batch();
   function shell(rows, colour, bone = body, into = skin) {
     const { points, colours, indices, joints, weights } = into;
-    const n = rows[0].length, start = points.length / 3;
+    const n = rows[0].length, start = points.length / 3, first = indices.length;
     for (const row of rows) {
       const base = points.length / 3;
       row.forEach((point, i) => {
@@ -72,6 +74,14 @@ export function buildAircraft(spec) {
     }
     const end = points.length / 3 - n;
     for (let i = 1; i < n - 1; i++) indices.push(start, start + i + 1, start + i, end, end + i, end + i + 1);
+    // Mirrored parts come out inside out. Shadows need every face to point outwards.
+    const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+    let volume = 0;
+    for (let i = first; i < indices.length; i += 3) {
+      [a, b, c].forEach((p, j) => p.fromArray(points, 3 * indices[i+j]));
+      volume += a.dot(b.cross(c));
+    }
+    if (volume < 0) for (let i = first; i < indices.length; i += 3) [indices[i], indices[i+1]] = [indices[i+1], indices[i]];
   }
   function ring(n, point) {
     return Array.from({ length: n }, (_, i) => point(Math.cos(i * 2 * Math.PI / n), Math.sin(i * 2 * Math.PI / n)));
@@ -243,7 +253,7 @@ export function buildAircraft(spec) {
     blur.position.copy(prop.position);
     plane.add(blur);
   }
-  const surface = mesh(skin, paint);
+  mesh(skin, paint);
   mesh(windows, glass);
   const [span, rise, lead] = wing.at(-1);
   const lamps = new THREE.BufferGeometry();
@@ -279,5 +289,5 @@ export function buildAircraft(spec) {
     for (const i of [4,5]) colours.setXYZ(i, 6*gear, 6*gear, 5*gear);
     colours.needsUpdate = true;
   }
-  return { plane, animate, surface };
+  return { plane, animate };
 }
