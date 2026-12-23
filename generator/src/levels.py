@@ -17,12 +17,14 @@ from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
 from lidar import DSM, DTM
+from profiles import PATHS, ROADS, way_width
 from scenery import features
-from streets import PATHS, ROADS, way_width
 
 # Metres between samples along a way, and how far along the ground a bridge can lift its approach.
 STEP = 2
 APPROACH = 30
+# How far from a bridge a street can still stand above the bare ground, on arches or a ramp.
+RAMP = 150
 # How strongly heights resist bending and sloping, and are pulled to the usual height of their layer.
 # Tested by hiding parts of the survey.
 STIFFNESS = 1000
@@ -61,10 +63,10 @@ def level(tags):
     return 1.0 if tags.get("bridge", "no") != "no" else 0.0
 
 
-def ways():
+def ways(streets):
     """Yield (line, class, width, layer, raised, tags) for everything above or on the ground."""
-    for source in ("ways", "rails"):
-        for tags, geom in features(source):
+    for source, rows in (("ways", streets), ("rails", features("rails"))):
+        for tags, geom in rows:
             if tags.get("tunnel") not in (None, "no", "building_passage") or tags.get("indoor", "no") != "no":
                 continue
             road = (tags.get("highway") or "").removesuffix("_link")
@@ -115,7 +117,8 @@ def observe(net, dsm, dtm, buildings):
     # A sample at the foot of a wall reads part of the roof.
     hidden[s.STRtree(buildings).query(points, predicate="dwithin", distance=1)[0]] = True
     rows = [i for i, row in enumerate(net.rows) if row[4]]
-    decks = s.STRtree([net.rows[i][0].buffer(net.rows[i][2] / 2 + 1, cap_style="flat") for i in rows])
+    # A deck reaches well past the lanes, with its shoulders and pavements.
+    decks = s.STRtree([net.rows[i][0].buffer(net.rows[i][2] / 2 + 2, cap_style="flat") for i in rows])
     layers = np.array([net.rows[i][3] for i in rows])
     i, k = decks.query(points, predicate="within")
     hidden[i[layers[k] > net.layer[i]]] = True
@@ -134,10 +137,19 @@ def observe(net, dsm, dtm, buildings):
     at = net.xy[np.isin(net.node, joints)]
     if len(at):
         near = cKDTree(at).query(net.xy)[0]
+        # Far above the street, the first return is a flyover or a building.
+        hidden |= ~net.raised & ~net.rail & (deck - ground > 9)
         # There the first return is the better guide to the road, since it still shows the ramp.
-        ramp = ~net.raised & ~net.rail & (near < 2 * APPROACH) & ~hidden & np.isfinite(deck)
+        ramp = ~net.raised & ~net.rail & (near < RAMP) & ~hidden & np.isfinite(deck)
         height = np.where(ramp, deck, height)
         trust = np.where(ramp, .3, trust)
+        # Under a flyover or a building nothing shows the ramp, so the bridge decides until it is well away.
+        blind = np.flatnonzero(~net.raised & ~net.rail & (near < RAMP) & hidden)
+        trust = np.where(~net.raised & ~net.rail & (near < APPROACH) & hidden, .05 + .95 * (near / APPROACH)**2, trust)
+        # Nor does the bare ground, where the streets beside it stand well above it.
+        if ramp.any() and len(blind):
+            away, k = cKDTree(net.xy[ramp]).query(net.xy[blind])
+            trust[blind[(away < 20) & ((deck - ground)[ramp][k] > 1.5)]] = .02
     return np.nan_to_num(height), trust, ground
 
 
@@ -213,19 +225,31 @@ def continuations(net):
     return [tuple(np.array(part) for part in zip(*found))] if found else []
 
 
-def build():
-    rows = list(ways())
+def build(streets):
+    rows = list(ways(streets))
     decks = s.STRtree([row[0] for row in rows if row[4]])
-    # Only the ground near a bridge can change, but any railway can be on a viaduct.
-    rows = [row for row in rows if row[4] or row[1] == "rail" or decks.query(row[0], predicate="dwithin", distance=1).size]
-    return Network(rows)
+    # Any railway can be on a viaduct. Other ground can change only where it leads to a bridge.
+    kept = {i for i, row in enumerate(rows)
+            if row[4] or row[1] == "rail" or decks.query(row[0], predicate="dwithin", distance=1).size}
+    near = [i for i, row in enumerate(rows)
+            if i not in kept and decks.query(row[0], predicate="dwithin", distance=RAMP).size]
+    joined = defaultdict(list)
+    for i in near:
+        for point in rows[i][0].coords:
+            joined[point].append(i)
+    edge = kept
+    while edge:
+        edge = {k for i in edge if rows[i][1] != "rail" for point in rows[i][0].coords for k in joined[point]} - kept
+        kept |= edge
+    return Network([rows[i] for i in sorted(kept)])
 
 
-def survey(net):
+def surveys(net):
+    """The two LiDAR surfaces around the network, and the buildings that hide a deck from them."""
     bounds = np.r_[net.xy.min(axis=0), net.xy.max(axis=0)] + [-20, -20, 20, 20]
     buildings = [geom for tags, geom in features("buildings") if tags.get("building") not in (None, "no")
                  and tags.get("location") != "underground"]
-    return observe(net, Surface(DSM, bounds), Surface(DTM, bounds), buildings)
+    return Surface(DSM, bounds), Surface(DTM, bounds), buildings
 
 
 def hide(net, trust, length, share, seed):
@@ -281,8 +305,8 @@ def test(net, height, trust, ground, kinds):
 
 
 def main():
-    net = build()
-    height, trust, ground = survey(net)
+    net = build(features("ways"))
+    height, trust, ground = observe(net, *surveys(net))
     kinds = np.array([row[1] for row in net.rows])[net.way]
     z = solve(net, height, trust, ground)[net.node]
     if "--test" in sys.argv:

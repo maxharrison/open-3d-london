@@ -154,9 +154,12 @@ def building_class(tags, parent, parent_class):
     kind = building_use(tags)
     if tags.get("map:building:class"):
         return tags["map:building:class"]
+    # What stands on the pier of a bridge is not a pier.
+    if parent.get("bridge:support"):
+        parent_class = None
     if (kind in ("column", "monument") or tags.get("man_made") in ("column", "obelisk", "chimney")
             or tags.get("historic") in ("monument", "memorial", "tomb", "city_gate", "ruins")
-            or tags.get("tower:type") == "monument"):
+            or tags.get("tower:type") == "monument" or tags.get("bridge:support")):
         return "monument"
     if kind == "roof":
         return parent_class or "plain"

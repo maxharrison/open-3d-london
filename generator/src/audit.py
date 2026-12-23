@@ -10,6 +10,7 @@ import numpy as np
 import shapely as s
 
 import grid  # Sets up the conversion.
+from check import read
 from objects import demolished, footprints
 from scenery import features
 from streets import Network, ROADS, surfaces
@@ -98,9 +99,10 @@ def built(name):
 
 def street_states():
     """Yield (ID, state, reason) for the ways and areas that the street build reads."""
-    *_, decks, (left, top), _ = built("index")
-    triangles = np.array([p for mesh in decks.values() for p in mesh]).reshape(-1, 3, 3)
-    decks = s.STRtree(s.polygons(triangles[:, :, [0, 2]] * [1, -1] + [left, top]))
+    *_, tiles, kinds, (left, top), _ = built("index")
+    decks = [group[..., :2] + [x, y] for x, y, *_ in tiles
+             for kind, group in read(f"{x}_{y}", kinds)[1].items() if kind not in ("structure", "kerb")]
+    decks = s.STRtree(s.polygons(np.concatenate(decks or [np.empty((0, 3, 2))]) * [1, -1] + [left, top]))
     blocks = built("buildings")[0][1]
     rings = [[np.reshape(ring, (-1, 2)) for ring in block[0]] for block in blocks]
     buildings = s.STRtree([s.Polygon(shell, holes) for shell, *holes in rings])
