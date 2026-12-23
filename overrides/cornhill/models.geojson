@@ -78,7 +78,7 @@
           }
         ],
         "reason": "Painted stucco front with arches, pilasters, pediments and dormers.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -158,7 +158,7 @@
           }
         ],
         "reason": "Portland stone bank with an arcade and a giant colonnade, and the narrower front of 13 to 14.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -240,7 +240,7 @@
           }
         ],
         "reason": "Carved stone front with wide mullioned windows, and the narrow front of 65.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
