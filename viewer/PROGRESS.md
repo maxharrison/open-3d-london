@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-23: Smooth edges on sunlit metal
+
+Sunlit steel on Broadgate Tower showed jagged white streaks. The colour pass averaged the four samples of each edge pixel before the tone curve, so one glint far brighter than white hid the other three. Each sample is now squeezed below 1 before the average and restored after it. Glints also stop at a brightness that still shows the shape of the metal.
+
+In the view where the fault was seen, near-white pixels fell from 7,277 to 0 and the edges are smooth. The average brightness of two views changed by less than 0.2 of 255. The console had no errors.
+
 ### 2026-12-23: Light menu
 
 A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. The user picked these from a side-by-side comparison, with Clear day as the default.

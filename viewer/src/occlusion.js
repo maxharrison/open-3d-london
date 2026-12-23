@@ -2,6 +2,15 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { SAOShader } from 'three/addons/shaders/SAOShader.js';
 
+// The colour pass averages four samples along each edge, in linear light. One sun glint would outshine
+// the other three and leave a jagged white line, so squeeze every sample below 1 first. The last pass
+// undoes it. Glints also stop at a brightness that still shows the shape of the metal.
+THREE.ShaderChunk.tonemapping_fragment = THREE.ShaderChunk.tonemapping_fragment.replace('#endif', `
+  #else
+    float peak = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+    gl_FragColor.rgb *= min(1.0, GLINT / max(peak, .0001)) / (1.0 + min(peak, GLINT));
+  #endif`.replaceAll('GLINT', '1.4'));
+
 // Finish the picture: ambient occlusion, sky, haze and tone. Reuse the colour pass's depth buffer. The stock SAOPass renders the whole scene again.
 export function setupOcclusion(renderer, scene, camera, light, redraw) {
   const toggle = document.querySelector('#occlusion');
@@ -87,7 +96,8 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
         vec4 drawn = texture2D(colour, vUv);
         // The glow under the car adds up to more than full coverage.
         drawn.a = min(drawn.a, 1.0);
-        vec3 c = drawn.rgb / max(drawn.a, .001) * mix(1.0, ao, occluded);
+        vec3 c = drawn.rgb / max(drawn.a, .001);
+        c *= mix(1.0, ao, occluded) / max(1.0 - max(c.r, max(c.g, c.b)), .01);
         vec4 far = unproject * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
         vec3 ray = normalize(far.xyz / far.w), dir = normalize(mat3(toWorld) * ray);
         float depth = texture2D(sceneDepth, vUv).x;
