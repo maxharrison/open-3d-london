@@ -2,14 +2,14 @@
 
 The next task is first.
 
-- [ ] Reduce memory use. The central map needs about 10 GB across Chrome's page and GPU processes in the whole-city view.
-- [ ] Speed up the whole-city view. A frame takes about 75 ms at 3200 × 1826 pixels on an M5.
 - [ ] Stop the car clipping into buildings, and keep the camera out of them.
 - [ ] Make the steering less twitchy. Ask the user whether they notice it on the keyboard, the controller or both.
 - [ ] Add walking, on the same collision and camera code as driving.
 - [ ] Add flying, on the same code.
 - [ ] Try a few approaches to better visuals. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
+- [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
+- [ ] Shrink the street guide texture. It holds 243 MB for central London and only matters near the camera.
 - [ ] Test driving with a real DualSense. Only a simulated controller has been tried.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
@@ -17,6 +17,31 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Less memory and faster views from afar
+
+The figures are for the central map in Chrome at 3200 × 1826 pixels on an M5, before and after. Memory is the footprint of Chrome's page and GPU processes together.
+
+| Whole-city view | Before | After |
+| --- | --- | --- |
+| Memory | 10.0 GB | 3.4 GB |
+| Frame time | 76 ms | 32 ms |
+| Draw calls | 17,132 | 2,612 |
+| Triangles | 29.0 million | 8.7 million |
+| Load time | 14 s | 8 s |
+
+At Bank a frame went from 21 ms to 8 ms, and at Holborn from 27 ms to 14 ms. Driving held 60 frames a second before and after.
+
+- The minimap decoded all of `map.png`, which took 4.3 GB. `build.py` now cuts it into squares in `out/minimap/`, and the page loads the ones in view.
+- The building layer kept its working arrays, about 1.6 GB. It now builds one mesh per 512 m cell, frees the arrays and skips cells out of view.
+- Ground tiles keep their centimetre coordinates on the GPU, at 16 bytes a vertex instead of 44.
+- Beyond 1.4 km the page merges 16 coarse tiles into one block without kerbs or paint, and draws each tree as one crown.
+- The page no longer casts the ray that finds the ground height on frames where the view centre has not moved.
+- Haze no longer leaves a white line along the edge of the map.
+
+Checked in headless Chrome with the central map: screenshots of eight views before and after, picking, driving into a wall, driving from the whole-city view and zooming between detail levels. The console had no errors. Another build was running for some of the timings, so I repeated them.
+
+Problems left: a block shows for a fraction of a second after a jump from afar to street level, without road markings. If the browser drops the GPU context, the page now reloads at its starting view.
 
 ### 2026-12-23: Open at a fixed view
 
