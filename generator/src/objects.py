@@ -19,12 +19,13 @@ from decks import DEPTH
 from lidar import DSM, Lidar
 from models import write_models
 from profiles import ROADS
+from roofs import Roofs, inset
 from scenery import features
 from sides import place_doors, sort_walls
 
 # The viewer draws these roof shapes. Rarer shapes use the closest one.
 SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "pyramidal",
-          "hipped": "hipped", "half-hipped": "hipped", "mansard": "hipped", "quadruple_saltbox": "hipped",
+          "hipped": "hipped", "half-hipped": "hipped", "mansard": "mansard", "quadruple_saltbox": "hipped",
           "gabled": "gabled", "side_half-hipped": "gabled", "gambrel": "gabled", "saltbox": "gabled",
           "double_saltbox": "gabled", "round": "round", "skillion": "skillion"}
 COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
@@ -293,14 +294,15 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             # Floors inside a roof that is drawn flat are part of the wall.
             floors += 0 if pitched or not floors else number(own.get("roof:levels"))
             values = tags | own
-            fronts.append((max(tall, 1), len(result) - 1, use, storeys(kind, tall, floors, storey, values), values))
+            steep = pitched[1] if pitched and pitched[0] == "mansard" else 0
+            fronts.append((max(tall, 1), len(result) - 1, use, storeys(kind, tall, floors, storey, values), values, steep))
         # The floors of all parts line up, but a church tower does not stretch the floors of the nave.
-        for tall, i, use, count, values in fronts:
+        for tall, i, use, count, values, steep in fronts:
             if kind != "church":
-                tall, _, _, count, _ = max((front for front in fronts if front[2].kind == use.kind),
+                tall, _, _, count, *_ = max((front for front in fronts if front[2].kind == use.kind),
                                            key=lambda front: front[0])
             tall = round(tall, 2)
-            facade = use.facade(values, result[i][2], count, tall)
+            facade = use.facade(values, result[i][2], count, tall, steep)
             facade[0] = styles.setdefault((*use.back(values, result[i][2]), 0, -1), len(styles))
             result[i][4] = facade, tall, use.paint(values, result[i][2])
         return result, zlib.crc32(key.encode()) % 256, look and look.door(tags)
@@ -473,6 +475,15 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         outlines + detached, bodies + [row[3] for row in detached],
         [*features("use_points"), *features("use_areas")], names, [area for _, area in features("districts")])
 
+    # An outline without a mapped roof or parts takes what the survey shows.
+    if lidar:
+        roofs, near = Roofs(lidar), s.STRtree([line for _, line in names])
+        for i, (row, rows, kind) in enumerate(zip(outlines, children, kinds)):
+            if not rows and "roof:shape" not in row[1] and kind != "glass" and names:
+                usual = looks[kind][0]["roof"]["shape"]
+                street = near.geometries[near.nearest(row[0])]
+                outlines[i] = row[0], row[1] | roofs.read(row[0], row[3], usual, street), *row[2:]
+
     for (polygon, tags, floors, height, clearance), rows, mapped, low, kind, plastered in zip(
             outlines, children, mapped_heights, bodies, kinds, stucco):
         base = float(np.median(ground_at(polygon)))
@@ -513,6 +524,14 @@ def write_objects(out, origin, terrain, layers, passages, decks):
              and tags.get("access") not in ("private", "no")]
     walls = sort_walls(blocks, owners, [s.transform(line, local) for _, line in names],
                        [s.transform(walk, local) for walk in walks], owned)
+    for k, row in enumerate(blocks):
+        if "mansard" in row:
+            top = inset(walls[k], row[12]) if k in walls else None
+            if top:
+                row[11:] = ["mansard", row[12], 0, 0, top]
+            else:
+                # It is too narrow for a flat top.
+                row[11] = "gabled" if len(row[0]) > 1 else "hipped"
     styles, facades = list(styles), [json.loads(facade) for facade in facades]
     entrances = [(local(s.get_coordinates(point)[0]), tags["entrance"]) for tags, point in features("entrances")
                  if tags.get("entrance", "no") not in ("no", "garage")]

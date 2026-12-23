@@ -32,6 +32,7 @@ WALLS = {"brick;stone": "brick", "limestone": "stone", "sandstone": "stone", "ma
 FLOOR = 3.3
 DOORS = ("single", "double", "arch")
 PORCHES = ("none", "hood", "columns")
+DORMERS = ("none", "gable", "arc", "flat")
 SURROUNDS = ("none", "flat", "hood", "pediment", "segment", "mixed")
 # The stone of a surround, and how thick a ledge is in metres.
 PALE = 0xd9d2c3
@@ -342,8 +343,9 @@ class Look:
         mapped = values.get("window:panes", "")
         return (mapped if re.fullmatch(r"[1-9]x[1-9]", mapped) else self.look["panes"]).split("x")
 
-    def facade(self, values, style, floors, tall):
-        """The windows of a front of so many floors, and its ground floor. See FACADES.md for the layout."""
+    def facade(self, values, style, floors, tall, steep=0):
+        """The windows of a front of so many floors, and its ground floor. steep is the height of a mansard, where
+        dormers stand. See FACADES.md for the layout."""
         look = self.look
         names = ["ground", "first", *["middle"] * (floors - 3), "top"] if floors > 2 else ["ground", "top"][:floors]
         rows = [look["floors"][name] for name in names]
@@ -391,7 +393,13 @@ class Look:
         opening = values.get("map:base:opening", "arch" if result[0][4] == 1 else "square")
         result[0][4] = int(opening == "arch") if "map:base:opening" in values else result[0][4]
         return [0, result, [kind, paint, scan, int(opening == "arch"), stall], self.ledges(values, style, floors),
-                self.surrounds(values, kind, floors), 0, 0, []]
+                self.surrounds(values, kind, floors), 0, self.dormers(values, steep), []]
+
+    def dormers(self, values, steep):
+        kind = values.get("map:dormer", self.look["roof"].get("dormer") or "none")
+        if kind == "none" or steep < 1.5:
+            return 0
+        return [DORMERS.index(kind), int(values.get("map:dormer:every", 1)), 1.2, round(min(1.4, steep - .4), 1)]
 
     def ledges(self, values, style, floors):
         """The ledges and the cornice of a front. Each sits at the top of its floor, and the last floor has the

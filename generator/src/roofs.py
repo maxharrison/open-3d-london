@@ -1,0 +1,133 @@
+"""Read the shape of a roof from the LiDAR surface, and work out the flat top of a mansard.
+
+A roof is pitched where enough of it is a clean slope. This finds about half of the pitched roofs that OSM maps and is
+wrong on 12% of the flat ones, or 22% of the flat ones on terraces. A mansard shows only as a steep step behind the
+wall, which half as many flat roofs have too, so only a type that usually has a mansard gets one."""
+
+import numpy as np
+import shapely as s
+from scipy.ndimage import correlate, uniform_filter
+
+# Share of the roof that has to be a clean slope, and share of the box around an outline that it has to fill.
+SLOPED = .2
+FILLED = .8
+# How far the steep side of a mansard leans in for each metre that it rises.
+LEAN = .36
+
+
+class Roofs:
+    def __init__(self, lidar):
+        self.lidar = lidar
+        surface = np.nan_to_num(lidar.dsm.astype(float))
+        # Fit a plane to every 3 by 3 m. Rows run south, so y is turned round.
+        step = np.tile([-1., 0, 1], (3, 1))
+        self.east, self.north = correlate(surface, step) / 6, -correlate(surface, step.T) / 6
+        grade = np.hypot(self.east, self.north)
+        spread = uniform_filter(surface**2, 3) - uniform_filter(surface, 3)**2 - grade**2 * 2 / 3
+        clean = spread < .15**2
+        self.sloped, self.flat, self.grade = clean & (grade > .3) & (grade < 1.8), clean & (grade < .12), grade
+
+    def cells(self, area):
+        """Rows and columns of the survey inside an area."""
+        x0, y0, x1, y1 = area.bounds
+        xy = np.stack(np.meshgrid(np.arange(np.floor(x0), x1) + .5, np.arange(np.floor(y0), y1) + .5), axis=-1)
+        xy = xy.reshape(-1, 2)
+        return self.at(xy[s.contains_xy(area, *xy.T)])
+
+    def at(self, xy):
+        col, row = ~self.lidar.transform * tuple(xy.T)
+        limits = np.array(self.grade.shape) - 1
+        return np.clip(row, 0, limits[0]).astype(int), np.clip(col, 0, limits[1]).astype(int)
+
+    def read(self, polygon, height, usual, street):
+        """OSM tags for the roof of an outline, or none where the survey does not tell. usual is the shape that its type
+        has, and street the nearest street."""
+        box = polygon.oriented_envelope
+        inner = polygon.buffer(-1.3)
+        if polygon.area < 30 or polygon.interiors or inner.is_empty or polygon.area < FILLED * box.area:
+            return {}
+        cells = self.cells(inner)
+        if len(cells[0]) < 8:
+            return {}
+        # The survey has to show this building, and not an older one.
+        tall = self.lidar.dsm[cells] - self.lidar.dtm[cells]
+        if not np.isfinite(tall).any() or abs(np.nanpercentile(tall, 90) - height) > 3:
+            return {}
+        sloped = self.sloped[cells]
+        if sloped.mean() > SLOPED and sloped.mean() > self.flat[cells].mean():
+            return self.pitched(cells, sloped, box, height, usual)
+        if usual == "mansard":
+            return self.stepped(polygon, height, street)
+        return {}
+
+    def pitched(self, cells, sloped, box, height, usual):
+        fall = -self.east[cells][sloped], -self.north[cells][sloped]
+        bearing = np.arctan2(*fall)
+        # Both sides of a gabled roof slope along one line, and a lean-to slopes one way.
+        line, way = np.exp(2j * bearing).mean(), np.exp(1j * bearing).mean()
+        if abs(line) < .6:
+            return {}
+        corners = s.get_coordinates(box)
+        sides = sorted(np.diff(corners[:3], axis=0), key=np.linalg.norm)
+        down = np.array([np.sin(np.angle(line) / 2), np.cos(np.angle(line) / 2)])
+        # The ridge runs along the long side where the roof slopes along the short one.
+        across = abs(down @ sides[0]) / np.linalg.norm(sides[0]) < .7
+        span = np.linalg.norm(sides[int(across)])
+        one = abs(way) > .8
+        rise = min(float(np.median(self.grade[cells][sloped])) * span * (1 if one else .5), 6, .45 * height)
+        if rise < .8:
+            return {}
+        tags = {"roof:height": f"{rise:.1f}"}
+        if one:
+            return tags | {"roof:shape": "skillion", "roof:direction": f"{np.degrees(np.angle(way)) % 360:.0f}"}
+        return tags | {"roof:shape": "hipped" if usual == "hipped" else "gabled",
+                       "roof:orientation": "across" if across else "along"}
+
+    def stepped(self, polygon, height, street):
+        """A mansard, where the roof steps up just behind the wall nearest the street and is level behind that."""
+        ring = s.get_coordinates(s.orient_polygons(polygon).exterior)
+        walls = [(a, b) for a, b in zip(ring, ring[1:]) if np.linalg.norm(b - a) >= 4]
+        if not walls:
+            return {}
+        a, b = min(walls, key=lambda wall: street.distance(s.Point((wall[0] + wall[1]) / 2)))
+        length = np.linalg.norm(b - a)
+        along = (b - a) / length
+        into = np.array([-along[1], along[0]])
+        points = a + np.arange(1, length - .9)[:, None] * along + np.arange(.5, 6.6, .5)[:, None, None] * into
+        level = self.lidar.dsm[self.at(points.reshape(-1, 2))].reshape(points.shape[:2])
+        level = np.median(level, axis=1)
+        roof, back = np.median(level[5:9]), np.median(level[8:])
+        step = roof - level[1]
+        if not np.isfinite(step) or not 1.3 <= step <= 3.5 or abs(back - roof) > .6 or height < 8:
+            return {}
+        return {"roof:shape": "mansard", "roof:height": f"{min(max(step, 2), 3.2):.1f}"}
+
+
+def inset(rings, rise):
+    """The rings of the flat top of a mansard, point for point, or None where it would cross itself. rings hold the
+    walls of a row. The roof leans in from every open wall and stands straight up from a shared one."""
+    result = []
+    for ring in rings:
+        points = []
+        for i, wall in enumerate(ring):
+            before = ring[i - 1]
+            ours, theirs = (0 if side.kind == "p" else LEAN * rise for side in (wall, before))
+            turn = before.along[0] * wall.along[1] - before.along[1] * wall.along[0]
+            if abs(turn) < .05:
+                points.append(wall.a - wall.out * min(ours, theirs))
+                continue
+            # Where the two walls meet after each has moved in.
+            p, q = before.a - before.out * theirs, wall.a - wall.out * ours
+            along = ((q - p)[0] * wall.along[1] - (q - p)[1] * wall.along[0]) / turn
+            points.append(p + along * before.along)
+        result.append(np.array(points).round(2))
+    if any(len(ring) < 3 for ring in result):
+        return None
+    top = s.Polygon(result[0], result[1:])
+    whole = s.Polygon([wall.a for wall in rings[0]], [[wall.a for wall in ring] for ring in rings[1:]])
+    if not top.is_valid or top.area < .2 * whole.area or not whole.buffer(.05).covers(top):
+        return None
+    # A top that turned inside out can still be valid.
+    kept = [np.sign(s.Polygon(ring).exterior.is_ccw - .5) == np.sign(
+        s.Polygon([wall.a for wall in walls]).exterior.is_ccw - .5) for ring, walls in zip(result, rings)]
+    return [ring.ravel().tolist() for ring in result] if all(kept) else None
