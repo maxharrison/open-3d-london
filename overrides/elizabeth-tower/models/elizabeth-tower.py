@@ -9,7 +9,7 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-m = Model({"stone": (0xd1b78e, 0, .8), "ashlar": (0xe8d4b3, 0, .8), "recess": (0xac906c, 0, .85),
+m = Model({"stone": (0xbda888, 0, .8), "ashlar": (0xd4c5aa, 0, .8), "recess": (0x927f64, 0, .85),
            "iron": (0x62656c, .14, .58), "shadow": (0x283442, 0, .8), "opal": (0xfffef8, 0, .4),
            "blue": (0x103f73, .1, .55), "gold": (0xffcc62, .32, .36)})
 

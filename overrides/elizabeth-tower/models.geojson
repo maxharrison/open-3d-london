@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/elizabeth-tower.glb",
-        "sha256": "545fefa2e1f9f71aa7510b59dfdea572ff41ee609c6238777c8595a1e893b524",
+        "sha256": "1458e032e314ec9fd5b39611bd4eb0361e51c81f96b94a4a264892d45649c20c",
         "landmark": true,
         "replaces": {
           "way/123557148": 52,
