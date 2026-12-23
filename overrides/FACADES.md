@@ -84,7 +84,7 @@ A `building=yes` counts as a likely home when at least 4 of the 10 nearest build
 16. In an estate and over 120 m²: `estate`.
 17. A home, or a `building=yes` that is a likely home, joined, and up to 260 m² and 22 m tall:
     1. `detached`, or not joined: `house`.
-    2. Under 10 m tall, not tagged `terrace`, and on a street with "Mews", "Yard", "Stables" or "Cottages" in its name: `mews`. The street is `addr:street`, or the nearest named one.
+    2. Under 10 m tall, not tagged `terrace`, and on a street with "Mews", "Yard", "Stables" or "Cottages" in its name: `mews`. The street is `addr:street`, or the nearest named one. Use the measured height first, and the mapped floor count only where there is none.
     3. Stucco by the material rule below: `stucco`.
     4. Built before 1840, or 4 floors or more and at least 12.5 m tall: `terrace`. Otherwise `victorian`. Then give the whole row the more common of the two, so that a terrace matches. A row is every `terrace` and `victorian` joined to the next. A tie is `victorian`.
 18. Built since 1935: `office`.
