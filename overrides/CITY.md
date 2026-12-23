@@ -1,6 +1,6 @@
 # Covering the City
 
-**Draft for the user to choose from.** It has two parts: options to add to the overrides, and an order for working through the City.
+Two parts: options to add to the overrides, and the order for working through the City. The user chose from both on 2026-12-23.
 
 The City has about 1,880 buildings over 40 m². About 1,550 of them face a named street, and those are the ones that matter for driving. More than half of the 1,550 are drawn in the `plain` style, because OSM says little about how they look.
 
@@ -25,9 +25,7 @@ Ranked by how much each would improve the whole City.
 | 11 | Balconies | Rows of balconies on flats. | Few, mostly the Barbican | Both |
 | 12 | Steel bracing | Diagonal frames. | Very few. 23 street-facing buildings are 60 m or taller. | Do not add |
 
-I recommend building options 1 to 5 first, as one change. They cover the most buildings, and driving shows them most. Together with option 6 they would have closed most of the gap at the City of London Club. Leave bracing to small 3D models.
-
-Options 1 to 6 change what Generator writes for each building, so they change the tile format. The user has to agree that. One change to the format is easier than six.
+**Decision:** build options 1 to 5 together, with one change to the tile format. They cover the most buildings, and driving shows them most. The rest stay on the list, except bracing, which suits small 3D models.
 
 ### Gains without any overrides
 
@@ -38,6 +36,8 @@ These suit Generator, because they work everywhere:
 - Report every out-of-date override in one run. The check now stops at the first one, which will be slow after an OSM update once there are hundreds.
 
 ## 2. Order
+
+**Decision:** the user agreed this order.
 
 Each building is counted once, in the first area that reaches it.
 
@@ -77,15 +77,8 @@ Openly licensed photos look plentiful. I sampled 39 street-facing buildings, and
 
 Each area is one batch of 60 to 170 entries. I could draft two or three areas side by side with subagents, one per area, each in its own worktree. I would check their work and send one batch at a time.
 
-The slowest part will be review. Without a quicker way, the user has to approve about 1,150 entries for the first nine areas. I suggest one page per street that shows each building's photo beside its new look. The user approves the street and names any exceptions.
+**Decision:** the user approves a street at a time, from one page that shows each building's photo beside its new look. That approves every building on the page except the ones they name. The user sets the `reviewed` flags with one command per street.
 
-### Try it on one street first
+### Cornhill first
 
-Before a whole area, do Cornhill, which has 26 buildings, 15 of them listed. It would show the real time per building, whether the review page works and which options are missing most. It can start with today's options, but the fronts will need a second pass once the new ones exist.
-
-## Decisions for the user
-
-1. Which options to build. I recommend 1 to 5 together.
-2. Whether this order is right.
-3. Whether approving a street at a time is acceptable.
-4. Whether to try Cornhill now with today's options, or wait for the new ones. I recommend now, because it tests the photos and the review.
+**Decision:** try Cornhill now with today's options. It has 26 buildings, 15 of them listed. It shows the real time per building, whether the review page works and which options are missing most. The fronts will need a second pass once options 1 to 5 exist.
