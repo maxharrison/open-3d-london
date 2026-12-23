@@ -2,20 +2,32 @@
 
 The next task is first.
 
-- [ ] Make the steering less twitchy. Ask the user whether they notice it on the keyboard, the controller or both.
 - [ ] Add walking, on the same collision and camera code as driving.
 - [ ] Add flying, on the same code.
 - [ ] Try a few approaches to better visuals. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
 - [ ] Shrink the street guide texture. It holds 243 MB for central London and only matters near the camera.
-- [ ] Test driving with a real DualSense. Only a simulated controller has been tried.
+- [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Quicker, calmer steering
+
+The user found the old steering twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. The user tried three settings and picked this one.
+
+| Simulated stick | Before | After |
+| --- | --- | --- |
+| Time to reach full turn | 0.48 s | 0.28 s |
+| Time to straighten up | 0.48 s | 0.27 s |
+| Full stick at 45 mph | 2.5 g | 2.5 g |
+| Full stick at 65 mph | 3.9 g | 2.6 g |
+
+The car and camera also ride smoothly over kerbs. The ramming test still found no frame with the car inside a wall.
 
 ### 2026-12-23: Keep the car and the camera out of buildings
 
