@@ -9,7 +9,7 @@ from kit import Model, Wall
 
 DEEP = -2  # The lowest corner of the outline is 0.6 m below the model's ground.
 
-m = Model({"stucco": (0xe3d3ac, 0, .85), "shade": (0xc4b48e, 0, .9), "black": (0x1d1e20, 0, .6), "glass": (0x6f8790, .7, .08),
+m = Model({"stucco": (0xede2c8, 0, .85), "shade": (0xd3c8ac, 0, .9), "black": (0x1d1e20, 0, .6), "glass": (0x6f8790, .7, .08),
            "sash": (0xe6e4dc, 0, .6), "roof": (0x767e83, .2, .7), "terracotta": (0xb08468, 0, .85), "step": (0x8d8a83, 0, .9)})
 foot = [(-11.64, -10.27), (-18.46, -3.04), (-8.8, 6.18), (-7.11, 7.79), (1.42, 15.94), (3.0, 14.96), (10.79, 8.49),
         (8.37, 5.67), (12.81, 2.11), (11.21, .18), (18.77, -6.9), (4.23, -21.09), (3.0, -19.85), (.06, -22.63)]

@@ -1,0 +1,140 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-39-cornhill",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532922,
+          181106
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/39-cornhill.glb",
+        "sha256": "d213afc60a64d7fd621f82d5f87be6826eaa339f93af32434525e891f4e9fdf1",
+        "replaces": {
+          "way/166437375": 7
+        },
+        "barriers": [],
+        "source": "OSM outline, EA LiDAR Composite First Return DSM 1m (2022), and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:39-42_Cornhill_(geograph_2546953).jpg",
+            "author": "Stephen Richards",
+            "date": "2011-05-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Z_in_Cornhill_-_geograph.org.uk_-_1761632.jpg",
+            "author": "Basher Eyre",
+            "date": "2010-02-13",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Painted stucco front with arches, pilasters, pediments and dormers.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-15-cornhill",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532796,
+          181090
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/15-cornhill.glb",
+        "sha256": "f12f6dbdb35ee8c5d67dd8054343c3b4540829e68fe1d3753da6b0ab65134b64",
+        "replaces": {
+          "way/159289637": 14
+        },
+        "barriers": [],
+        "source": "OSM outline, EA LiDAR Composite First Return DSM 1m (2022), and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:15_to_22_Cornhill,_City_of_London_(01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-07-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:15-22_Cornhill_front.jpg",
+            "author": "Wonderwoman72uk",
+            "date": "2019-09-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:13-14_Cornhill,_City_of_London,_July_2022.jpg",
+            "author": "Doyle of London",
+            "date": "2022-07-03",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Portland stone bank with an arcade and a giant colonnade, and the narrower front of 13 to 14.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-66-cornhill",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532999,
+          181142
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/66-cornhill.glb",
+        "sha256": "aaafd5449f18de7a30cbfbe65ef37828d07dfbfe8a6fd4130039ed7dfdc530e1",
+        "replaces": {
+          "way/274709743": 5
+        },
+        "barriers": [],
+        "source": "OSM outline, EA LiDAR Composite First Return DSM 1m (2022), and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London_,_66-67_Cornhill_-_geograph.org.uk_-_7547833.jpg",
+            "author": "Jim Osley",
+            "date": "2023-07-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:66-67_Cornhill_Front_elevation.jpg",
+            "author": "Wonderwoman72uk",
+            "date": "2019-09-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:66-67_Cornhill.jpg",
+            "author": "Wonderwoman72uk",
+            "date": "2019-09-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:65_Cornhill,_City_of_London_(01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-03-26",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Carved stone front with wide mullioned windows, and the narrow front of 65.",
+        "reviewed": false
+      }
+    }
+  ]
+}
