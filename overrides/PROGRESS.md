@@ -2,10 +2,15 @@
 
 The next task is first.
 
-- [ ] Redraw the 22 street layouts in `aldersgate-rotunda/`, `bank/`, `camomile/`, `gresham/` and `minories/` from OSM kerbs, LiDAR and other sources whose terms allow it. Leave those pending and do not approve them. Show the user each new layout. Skip St Paul's, which is for local testing only. Aldersgate has 700 m of mapped kerbs, so it can be redrawn from OSM. Gresham Street, Camomile Street and Minories have few or none, but their kerbs show in a LiDAR slope picture. Bank changed after the LiDAR survey and has 66 m of mapped kerbs, so it needs another source.
-- [ ] Agree how a hand-made model replaces a generated building: file format, position, and which footprint it hides. Use the results of the trial. Generator and Engine both need changes for this.
+- [ ] Get the user's approval of [the 3D model format](MODELS.md). Generator and Engine have checked it. Once it is built, the trial's City of London Club and Broadgate Tower frame become the first entries, with the changes listed at the end of the format.
+- [ ] When Generator's coordinate fix is in `main`, run `heights.py` again on the 9 approved heights and report any that would change by more than 1 m. Do not edit them. Move the trial's model positions too. The 29 pending shapes have already moved.
+- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, after the coordinate fix and Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
+- [ ] Model Cornhill with detailed overrides, using today's options, and make its review page. See [covering the City](CITY.md).
+- [ ] Draft the exact tags and tile format for override options 1 to 5: different sides, floor-by-floor windows, doors with steps and porches, better shopfronts, and cornices with depth. Use what Cornhill shows is missing. Generator and Engine check it.
+- [ ] Cover the rest of the City in the agreed order, a street at a time.
+- [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
+- [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
 - [ ] Model Tower Bridge as the first landmark. Its deck depends on the levels work in Generator.
-- [ ] Agree a priority list of London buildings and areas with the user, to model from mapping data and images.
 
 ## Done
 
