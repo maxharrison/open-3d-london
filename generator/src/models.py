@@ -1,0 +1,130 @@
+"""Hand-made 3D models. overrides/MODELS.md describes the format and the limits checked here."""
+
+import base64
+import gzip
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import shapely as s
+
+ENTRIES = Path("data/build/models.json")
+# Most triangles and bytes for an add-on and for a full model.
+LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000)}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def triangles(path):
+    """Check a GLB against the format and return its triangles as corners in metres."""
+    raw = path.read_bytes()
+    size = int.from_bytes(raw[12:16], "little")
+    require(raw[:8] == b"glTF\2\0\0\0" and raw[24 + size:28 + size] == b"BIN\0", "must be a glTF 2.0 binary")
+    gltf, data = json.loads(raw[20:20 + size]), raw[28 + size:]
+    allowed = {"asset", "scene", "scenes", "nodes", "meshes", "materials", "accessors", "bufferViews", "buffers"}
+    require(set(gltf) <= allowed, f"cannot contain {', '.join(sorted(set(gltf) - allowed))}")
+    require(not any({"translation", "rotation", "scale", "matrix"} & set(node) for node in gltf["nodes"]),
+            "nodes cannot have a position, rotation or scale")
+    materials = gltf.get("materials", [])
+    for material in materials:
+        surface = material.get("pbrMetallicRoughness", {})
+        require(set(material) <= {"name", "pbrMetallicRoughness", "doubleSided"} and not material.get("doubleSided")
+                and set(surface) <= {"baseColorFactor", "metallicFactor", "roughnessFactor"},
+                "materials can set only a name, base colour, metalness and roughness")
+    parts = [part for mesh in gltf["meshes"] for part in mesh["primitives"]]
+    require(len(materials) <= 8 and sorted(part.get("material", -1) for part in parts) == list(range(len(materials))),
+            "needs one mesh part for each of up to 8 materials")
+
+    def read(index, kinds, width):
+        accessor = gltf["accessors"][index]
+        view = gltf["bufferViews"][accessor["bufferView"]]
+        require(accessor["componentType"] in kinds and view.get("byteStride", 0) in (0, 4 * width),
+                "has an unsupported vertex layout")
+        start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        return np.frombuffer(data, kinds[accessor["componentType"]], accessor["count"] * width, start)
+
+    corners = []
+    for part in parts:
+        require(part.get("mode", 4) == 4 and "indices" in part, "needs indexed triangles")
+        points = read(part["attributes"]["POSITION"], {5126: "<f4"}, 3).reshape(-1, 3)
+        corners.append(points[read(part["indices"], {5123: "<u2", 5125: "<u4"}, 1)].reshape(-1, 3, 3))
+    return np.concatenate(corners)
+
+
+def check(patch, folder, crs_ok, current):
+    """Check one entry of models.geojson as far as the OSM extract allows, and return what write_models needs."""
+    props, geometry = patch["properties"], patch["geometry"]
+    require(patch["id"].startswith("local:model-") and props["action"] == "add",
+            "needs a local:model- ID and an add action")
+    require(crs_ok and geometry and geometry["type"] == "Point", "needs a point in British National Grid")
+    require(("replaces" in props) != ("on" in props), "needs either replaces or on")
+    role = "replaces" if "replaces" in props else "on"
+    for key, version in props[role].items():
+        require(key in current, f"{key} is missing from the London OSM extract")
+        require(version == current[key], f"check {key}, current version is {current[key]}")
+    require(props[role] and props.get("ground", next(iter(props[role]))) in props[role], f"ground must be in {role}")
+    require(all(isinstance(photo.get(k), str) and photo[k] for photo in props.get("photos", [])
+                for k in ("page", "author", "date", "licence")), "each photo needs a page, author, date and licence")
+    for barrier in props.get("barriers", []):
+        require(len(barrier["line"]) >= 2 and barrier["height"] > barrier.get("base", 0),
+                "a barrier needs a line, and a height above its base")
+    path = folder / props["file"]
+    require(path.is_file(), f"{path} is missing")
+    require(hashlib.sha256(path.read_bytes()).hexdigest() == props["sha256"], f"{path} does not match sha256")
+    count, size = len(triangles(path)), path.stat().st_size
+    require(count <= LIMITS[role][0] and size <= LIMITS[role][1],
+            f"{path} has {count} triangles and {size} bytes, over the limit of {LIMITS[role]}")
+    return {"id": patch["id"], "file": str(path), "point": geometry["coordinates"], "role": role,
+            "buildings": list(props[role]), "ground": props.get("ground"), "barriers": props.get("barriers", [])}
+
+
+def write_models(out, local, buildings, parts):
+    """Finish the checks against the generated buildings, write each shown model and return the rows of models.js.
+    buildings maps an OSM ID to its (polygon, ground level, lowest ground, rows in buildings.js), and parts maps
+    an outline to the IDs of the parts inside it."""
+    shown, taken = [], {}
+    for entry in json.loads(ENTRIES.read_text()):
+        try:
+            for key in entry["buildings"]:
+                # Parts can cover their outline completely.
+                require(any(piece[3] for k in (key, *parts.get(key, ())) for piece in buildings.get(k, ())),
+                        f"{key} is not drawn")
+            solid = triangles(Path(entry["file"]))
+            pieces = [piece for key in entry["buildings"] for piece in buildings[key]]
+            level = max(buildings[entry["ground"]] if entry["ground"] else pieces, key=lambda piece: piece[0].area)[1]
+            depth = level - min(piece[2] for piece in pieces) + 1
+            print(f"{entry['id']}: walls must reach {depth:.2f} m below ground", file=sys.stderr)
+            require(solid[..., 1].min() <= -depth, f"walls stop {-solid[..., 1].min():.2f} m below ground")
+            if entry["role"] == "replaces":
+                left = {part for key in entry["buildings"] for part in parts.get(key, ())} - set(entry["buildings"])
+                require(not left, f"replaces leaves out {', '.join(sorted(left))}")
+                for key in entry["buildings"]:
+                    require(taken.setdefault(key, entry["id"]) == entry["id"], f"{taken[key]} also replaces {key}")
+                # Leave out front walls and steps.
+                high = solid[solid[..., 1].min(axis=1) > 3][..., [0, 2]] * [1, -1] + entry["point"]
+                model = s.union_all(s.buffer(s.polygons(high), 0), grid_size=.001)
+                outline = s.union_all([piece[0] for piece in pieces])
+                overlap = model.intersection(outline).area / model.union(outline).area
+                print(f"{entry['id']}: overlap {overlap:.3f}", file=sys.stderr)
+                require(overlap >= .9, f"overlaps its buildings by {overlap:.2f}, and needs 0.90")
+        except ValueError as error:
+            raise ValueError(f"{entry['id']}: {error}") from error
+        if not entry["shown"]:
+            continue
+        name = entry["id"].removeprefix("local:model-")
+        x, z = local(np.array(entry["point"], dtype=float))
+        rows = sorted({row for piece in pieces for row in piece[3]}) if entry["role"] == "replaces" else []
+        barriers = [[*a, *b, level + barrier.get("base", 0), level + barrier["height"]]
+                    for barrier in entry["barriers"]
+                    for line in [local(np.array(barrier["line"])).tolist()] for a, b in zip(line, line[1:])]
+        shown.append([name, round(x, 2), round(level, 2), round(z, 2),
+                      round(float(np.linalg.norm(solid, axis=2).max()), 2), rows,
+                      [[round(v, 2) for v in barrier] for barrier in barriers]])
+        encoded = base64.b64encode(gzip.compress(Path(entry["file"]).read_bytes(), mtime=0)).decode()
+        (out / f"model_{name}.js").write_text(f'document.currentScript.model("{encoded}")\n')
+    return shown

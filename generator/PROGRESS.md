@@ -4,7 +4,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
 - [ ] Report every out-of-date override in one run. The check stops at the first one, which is slow with hundreds of entries. Requested by Modeller.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
@@ -43,6 +42,15 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Hand-made 3D models
+
+The build reads `models.geojson`, checks each entry as `overrides/MODELS.md` describes, and writes `models.js` and one `model_<name>.js` per model. `overrides.py` checks the entry and the GLB. The checks that need the generated buildings run when those are written. `models.js` is always written, with an empty list when there are no models.
+
+- Built the City with Modeller's two entries, marked as reviewed in a scratch copy. The club overlaps its building by 0.963 and needs walls 1.57 m deep. The Broadgate Tower frame needs 1.23 m. Modeller had worked out 0.962, 1.58 m and 1.23 m.
+- Tried 15 broken entries. Each one stopped with a message that named the entry and the fault. The four that need the generated buildings ran against made-up ground levels.
+- The other tiles, including `buildings.js`, are the same with and without the models. No model has been drawn yet, which needs Engine's side.
+- A landmark over the full model limit is rejected, because an entry has no field that marks it as agreed. Add one with the first landmark.
 
 ### 2026-12-23: Road edges from LiDAR kerbs
 

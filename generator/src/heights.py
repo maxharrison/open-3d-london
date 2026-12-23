@@ -8,12 +8,8 @@ import re
 import shapely as s
 
 from lidar import DSM, Lidar
-from objects import estimator, footprints
+from objects import element, estimator, footprints
 from scenery import cover, features
-
-
-def element(tags):
-    return f"way/{tags['osm_way_id']}" if tags.get("osm_way_id") else f"relation/{tags['osm_id']}"
 
 
 def entry(row, outline, part, fallback=None):

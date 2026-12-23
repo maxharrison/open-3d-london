@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import zlib
+from collections import defaultdict
 
 import numpy as np
 import shapely as s
@@ -14,6 +15,7 @@ from scipy.spatial import cKDTree
 
 from building_styles import number, resolve, roof_finish, year
 from lidar import DSM, Lidar
+from models import write_models
 from scenery import features
 
 # The viewer draws these roof shapes. Rarer shapes use the closest one.
@@ -33,6 +35,10 @@ def extract_date():
     """End dates are compared with the extract date, so a rebuild of the same download gives the same map."""
     return subprocess.run(["osmium", "fileinfo", "-g", "header.option.timestamp", "data/raw/london.osm.pbf"],
                           capture_output=True, text=True, check=True).stdout.strip()
+
+
+def element(tags):
+    return f"way/{tags['osm_way_id']}" if tags.get("osm_way_id") else f"relation/{tags['osm_id']}"
 
 
 def demolished(tags):
@@ -217,7 +223,7 @@ def write_objects(out, origin, terrain, layers, passages):
     appearances = {}
 
     def appearance(tags, parent=None, parent_class=None):
-        key = "way/" + tags["osm_way_id"] if tags.get("osm_way_id") else "relation/" + tags["osm_id"]
+        key = element(tags)
         if key not in appearances:
             appearances[key] = resolve(tags, parent, parent_class)
         return appearances[key], zlib.crc32(key.encode()) % 256
@@ -320,6 +326,13 @@ def write_objects(out, origin, terrain, layers, passages):
             if len(units):
                 plant[len(blocks) - 1] = local(units).round(1).ravel().tolist()
 
+    # What each OSM building became, for the models that stand in for it.
+    drawn = defaultdict(list)
+    inside = defaultdict(set)
+
+    def record(tags, polygon, base, first):
+        drawn[element(tags)].append((polygon, base, float(ground_at(polygon).min()), list(range(first, len(blocks)))))
+
     for (polygon, tags, floors, height, clearance), rows in zip(outlines, children):
         base = float(np.median(ground_at(polygon)))
         # A small plinth can be mapped separately around a taller monument.
@@ -332,7 +345,11 @@ def write_objects(out, origin, terrain, layers, passages):
         if not height:
             height = missing(polygon)[0]
         for row in rows:
+            first = len(blocks)
             block(row, base, appearance(row[1], tags, look[0])[0], seed, height, parent=tags, siblings=rows, storey=storey)
+            record(row[1], row[0], base, first)
+            inside[element(tags)].add(element(row[1]))
+        outline, first = polygon, len(blocks)
         if rows:
             polygon = polygon.difference(s.union_all([row[0] for row in rows]))
         else:
@@ -340,9 +357,13 @@ def write_objects(out, origin, terrain, layers, passages):
         for remainder in s.get_parts(polygon):
             if remainder.area >= 2:
                 block((remainder, tags, floors, height, clearance), base, look, seed, shaped=not rows)
+        record(tags, outline, base, first)
     for row in detached:
-        block(row, float(np.median(ground_at(row[0]))), *appearance(row[1]), fallback=row[3] or missing(row[0], outline=False)[0])
+        base, first = float(np.median(ground_at(row[0]))), len(blocks)
+        block(row, base, *appearance(row[1]), fallback=row[3] or missing(row[0], outline=False)[0])
+        record(row[1], row[0], base, first)
     save("buildings", [list(styles), blocks, plant], len(blocks))
+    save("models", write_models(out, local, drawn, inside))
 
     occupied = s.STRtree([p for p, *_ in outlines + detached] + layers["road"] + layers["paved_road"] +
                          layers["sett_road"] + layers["river"] + layers["lake"])
