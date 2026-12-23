@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/city-of-london-club.glb",
-        "sha256": "5b05850b40e4f27cb781095ac8d7bc365fd55904051026c2f58c5de290d95d0d",
+        "sha256": "ac68858cdba05e491178c9a292161bb5358d594de50673e9b4175bb06e63ce75",
         "replaces": {
           "way/166431071": 4
         },
