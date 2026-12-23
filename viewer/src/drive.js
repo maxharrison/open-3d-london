@@ -1,123 +1,14 @@
 import * as THREE from 'three';
+import { setupCollision } from './collide.js';
 import { linear } from './materials.js';
 
-// Sample the visible ground triangles, including their smoothed heights. Index only
-// nearby meshes, and let old indices go when the viewer swaps or unloads a tile.
 export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, bridgeTops, busy, button, hud }) {
-  const roads = new Set(['road', 'paved_road', 'sett_road', 'bus_lane', 'cycleway', 'paved_cycleway', 'crossing', 'marking', 'yellow_marking']);
-  const undrivable = new Set(['river', 'lake', 'fountain', 'kerb']);
-  const indices = new WeakMap();
-  let nearby = [], centre = new THREE.Vector3(Infinity, 0, Infinity);
-  function updateGround() {
-    centre.x = Infinity;
-  }
-  function indexRoads(mesh) {
-    const geometry = mesh.geometry;
-    if (indices.has(geometry)) return indices.get(geometry);
-    const cells = new Map();
-    const p = geometry.attributes.position;
-    // Ground tiles hold local coordinates, scaled and placed by their mesh.
-    const xyz = new Float64Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-      xyz[3*i] = p.getX(i) * mesh.scale.x + mesh.position.x;
-      xyz[3*i+1] = p.getY(i) * mesh.scale.y;
-      xyz[3*i+2] = p.getZ(i) * mesh.scale.z + mesh.position.z;
-    }
-    const ids = geometry.index?.array;
-    const groups = ids ? geometry.groups : [{ start: 0, count: p.count }];
-    for (const group of groups) {
-      const kind = mesh.userData.kind ?? geometry.userData.kinds[group.materialIndex];
-      if (undrivable.has(kind)) continue;
-      for (let i = group.start; i < group.start + group.count; i += 3) {
-        const a = 3 * (ids ? ids[i] : i), b = 3 * (ids ? ids[i+1] : i+1), c = 3 * (ids ? ids[i+2] : i+2);
-        const x = xyz[a], z = xyz[a+2], bx = xyz[b] - x, bz = xyz[b+2] - z, cx = xyz[c] - x, cz = xyz[c+2] - z;
-        const det = bx * cz - cx * bz;
-        if (!det) continue;
-        const tri = [x, z, cz / det, -cx / det, -bz / det, bx / det, xyz[a+1], xyz[b+1] - xyz[a+1], xyz[c+1] - xyz[a+1],
-                     roads.has(kind)];
-        const x0 = Math.floor(Math.min(x, xyz[b], xyz[c]) / 4), x1 = Math.floor(Math.max(x, xyz[b], xyz[c]) / 4);
-        const z0 = Math.floor(Math.min(z, xyz[b+2], xyz[c+2]) / 4), z1 = Math.floor(Math.max(z, xyz[b+2], xyz[c+2]) / 4);
-        for (let u = x0; u <= x1; u++) for (let v = z0; v <= z1; v++) {
-          const key = u * 65536 + v;
-          if (!cells.has(key)) cells.set(key, []);
-          cells.get(key).push(tri);
-        }
-      }
-    }
-    indices.set(geometry, cells);
-    return cells;
-  }
-  // Index the bottom edge of each building wall, so visible façades stop the car.
-  // Each wall quad starts with two base corners and then the top of the second.
-  let walls = [];
-  function indexWalls(mesh) {
-    const geometry = mesh.geometry;
-    if (indices.has(geometry)) return indices.get(geometry);
-    const cells = new Map();
-    const xyz = geometry.attributes.position.array;
-    const ids = geometry.index.array;
-    for (let i = 0; i < ids.length; i += 3) {
-      const a = 3 * ids[i], b = 3 * ids[i+2], c = 3 * ids[i+1];
-      if (xyz[a+1] !== xyz[b+1] || xyz[b] !== xyz[c] || xyz[b+2] !== xyz[c+2] || xyz[c+1] <= xyz[b+1]) continue;
-      const wall = [xyz[a], xyz[a+2], xyz[b], xyz[b+2], xyz[a+1], xyz[c+1]];
-      for (let u = Math.floor(Math.min(wall[0], wall[2]) / 4); u <= Math.floor(Math.max(wall[0], wall[2]) / 4); u++) {
-        for (let v = Math.floor(Math.min(wall[1], wall[3]) / 4); v <= Math.floor(Math.max(wall[1], wall[3]) / 4); v++) {
-          const key = u * 65536 + v;
-          if (!cells.has(key)) cells.set(key, []);
-          cells.get(key).push(wall);
-        }
-      }
-    }
-    indices.set(geometry, cells);
-    return cells;
-  }
-  // Check whether a corner moving from a to b passes through a wall at the car's height.
-  function hitsWall(ax, az, bx, bz, y) {
-    const cross = (x0, z0, x1, z1, x, z) => (x1 - x0) * (z - z0) - (z1 - z0) * (x - x0);
-    for (const key of new Set([Math.floor(ax / 4) * 65536 + Math.floor(az / 4), Math.floor(bx / 4) * 65536 + Math.floor(bz / 4)])) {
-      for (const w of walls.flatMap(cells => cells.get(key) ?? [])) {
-        if (w[4] > y + 1.4 || w[5] < y + .3) continue;
-        if (cross(w[0], w[1], w[2], w[3], ax, az) * cross(w[0], w[1], w[2], w[3], bx, bz) < 0 &&
-            cross(ax, az, bx, bz, w[0], w[1]) * cross(ax, az, bx, bz, w[2], w[3]) < 0) return true;
-      }
-    }
-    return false;
-  }
-  function near(mesh, point) {
-    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-    return mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld).distanceToPoint(point) < 100;
-  }
-  function prepare(point) {
-    const buildings = scene.children.find(child => child.userData.kind === 'buildings');
-    walls = (buildings?.children ?? []).filter(mesh => near(mesh, point)).map(indexWalls);
-    if (centre.distanceTo(point) < 30) return;
-    centre.copy(point);
-    nearby = [...groundMeshes(), ...bridgeTops].filter(mesh => near(mesh, point)).map(indexRoads);
-  }
-  // Choose the surface closest to the previous height, so crossing beneath a
-  // viaduct doesn't teleport the car to its deck.
-  function height(x, z, y, limit = .85, roadsOnly = false) {
-    let best;
-    const key = Math.floor(x / 4) * 65536 + Math.floor(z / 4);
-    for (const cells of nearby) {
-      const tris = cells.get(key);
-      if (!tris) continue;
-      for (const t of tris) {
-        if (roadsOnly && !t[9]) continue;
-        const dx = x - t[0], dz = z - t[1];
-        const u = dx*t[2] + dz*t[3], v = dx*t[4] + dz*t[5];
-        if (u < -1e-6 || v < -1e-6 || u + v > 1.000001) continue;
-        const h = t[6] + u*t[7] + v*t[8];
-        if (Math.abs(h - y) < limit) {
-          limit = Math.abs(h - y);
-          best = h;
-        }
-      }
-    }
-    return best;
-  }
+  const world = setupCollision(scene, groundMeshes, bridgeTops);
+  const { near, prepare, updateGround, height, pushOut, sweep } = world;
   const road = (x, z, y, limit) => height(x, z, y, limit, true);
 
+  // Half the car's width and length.
+  const body = [.98, 2.22];
   // Look for a straight run of road near the selected point. Prefer a heading
   // close to the current view when both directions are open.
   function findStart() {
@@ -136,6 +27,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
           const angle = heading + j * Math.PI / 16;
           const dx = Math.sin(angle), dz = Math.cos(angle);
           if ([-1, 1].some(k => road(x + k * dz, z - k * dx, y) === undefined)) continue;
+          if (pushOut(x, z, angle, ...body, y + .3, y + 1.2).hits.length) continue;
           let distance = 0;
           for (const d of [-2, 2, 4, 7, 11, 16, 22]) {
             if (road(x + d * dx, z + d * dz, y, 1 + Math.abs(d) * .15) === undefined) break;
@@ -429,7 +321,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   const velocity = new THREE.Vector2(), turned = new THREE.Vector2(), zero = new THREE.Vector2();
   const eye = new THREE.Vector3(), aim = new THREE.Vector3();
   let active = false;
-  let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, teleporting, puffTime = 0;
+  let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, teleporting, puffTime = 0, resting = 0;
   function follow(dt, pad) {
     const x = Math.sin(yaw), z = Math.cos(yaw);
     const front = height(pos.x + x * 1.3, pos.z + z * 1.3, pos.y) ?? pos.y;
@@ -448,12 +340,18 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     camera.fov += (40 + Math.min(22, speed * .55) - camera.fov) * (1 - Math.exp(-3 * dt));
     const distance = 7.6 + speed * .06;
     eye.set(pos.x - Math.sin(angle) * distance, pos.y + Math.max(1.2, 3.1 + speed * .012 + lift), pos.z - Math.cos(angle) * distance);
+    const last = camera.position.clone();
     camera.position.lerp(eye, 1 - Math.exp(-10 * dt));
     if (shake > .01) {
       camera.position.x += (Math.random() - .5) * shake * .4;
       camera.position.y += (Math.random() - .5) * shake * .4;
       shake *= Math.exp(-10 * dt);
     }
+    // Pull the camera in towards the car where a wall is in the way, and keep it above the ground.
+    camera.position.copy(sweep(aim.set(pos.x, pos.y + 1.1, pos.z), camera.position, .4));
+    const ground = height(camera.position.x, camera.position.z, pos.y, 4);
+    if (ground !== undefined) camera.position.y = Math.max(camera.position.y, ground + .6);
+    resting = last.distanceToSquared(camera.position);
     camera.lookAt(aim.set(pos.x + Math.sin(angle) * 3, pos.y + .95, pos.z + Math.cos(angle) * 3));
     const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ restart · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
       : 'WASD / arrows · Space brake · Shift handbrake · R restart · M ' + (muted ? 'unmute' : 'mute') + ' · Esc exit';
@@ -475,16 +373,53 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     follow(1);
   }
   // Return the ground height at a corner-checked position, or nothing if the
-  // centre or either leading corner is blocked.
+  // centre or either leading corner is over water or off the map.
   function clear(x, z, sign) {
     const y = height(x, z, pos.y);
     if (y === undefined) return;
     const dx = Math.sin(yaw), dz = Math.cos(yaw), nose = sign * 2.1;
     for (const edge of [-.9, .9]) {
       const cx = dx * nose + dz * edge, cz = dz * nose - dx * edge;
-      if (height(x + cx, z + cz, y, 1.5) === undefined || hitsWall(pos.x + cx, pos.z + cz, x + cx, z + cz, y)) return;
+      if (height(x + cx, z + cz, y, 1.5) === undefined) return;
     }
     return y;
+  }
+  // Keep the whole body out of the walls. Each hit pushes back where it lands, so a glancing
+  // one turns the car along the wall. Return the strength of the hardest hit.
+  const inertia = 1.9;
+  const touching = () => pushOut(pos.x, pos.z, yaw, ...body, pos.y + .3, pos.y + 1.2);
+  function collide(from, fromYaw) {
+    const { x, z, hits, free } = touching();
+    if (!hits.length) return 0;
+    let hardest = 0;
+    for (const hit of hits) {
+      const rx = hit.x - pos.x, rz = hit.z - pos.z;
+      const lever = hit.nx * rz - hit.nz * rx;
+      const closing = velocity.x * hit.nx + velocity.y * hit.nz + yawRate * lever;
+      if (closing >= 0) continue;
+      const push = -1.15 * closing / (1 + lever * lever / inertia);
+      const along = velocity.y * hit.nx - velocity.x * hit.nz;
+      const scrape = THREE.MathUtils.clamp(along, -.2 * push, .2 * push);
+      velocity.x += hit.nx * push + hit.nz * scrape;
+      velocity.y += hit.nz * push - hit.nx * scrape;
+      yawRate += lever * push / inertia;
+      hardest = Math.max(hardest, push);
+    }
+    if (free) {
+      pos.x = x;
+      pos.z = z;
+    } else {
+      // Wedged. Go back to the last clear place, unless that was inside a wall too.
+      const stuck = pos.clone(), stuckYaw = yaw;
+      pos.copy(from);
+      yaw = fromYaw;
+      yawRate = 0;
+      if (touching().hits.length) {
+        pos.copy(stuck);
+        yaw = stuckYaw;
+      } else velocity.multiplyScalar(-.1);
+    }
+    return hardest;
   }
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000);
@@ -492,8 +427,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const pad = gamepad();
     if (pad) buttons(pad);
     if (!active) return;
-    if (!pad && !alive && !velocity.lengthSq() && !keys.size && centre.x !== Infinity &&
-        camera.position.distanceToSquared(eye) < .00001) {
+    if (!pad && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001) {
       steer = 0;
       frame = requestAnimationFrame(tick);
       return;
@@ -525,20 +459,20 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const wheel = steer * .5 / (1 + Math.abs(forward) / 9);
     const target = forward * Math.tan(wheel) / 2.6 * (handbrake ? 1.6 : drift ? 1.35 : 1);
     yawRate += (target - yawRate) * (1 - Math.exp(-(drift ? 5 : 8) * dt));
-    yaw += yawRate * dt;
     velocity.set(fx * forward + fz * side, fz * forward - fx * side);
     if (velocity.lengthSq() < 1e-4) velocity.set(0, 0);
     prepare(pos);
     const ground = height(pos.x, pos.z, pos.y, 2);
     if (ground !== undefined) pos.y = ground;
     // Substeps keep tyres from skipping narrow kerbs even at low frame rates.
-    // Kerbs jolt the car. A glancing hit on a wall turns the car along it,
-    // and a head-on hit, water or the map edge stops it.
-    const steps = Math.ceil(velocity.length() * dt / .3);
+    // Kerbs jolt the car, and water or the map edge stops it.
+    const steps = Math.ceil((velocity.length() + Math.abs(yawRate) * 2.4) * dt / .3);
     const sign = Math.sign(forward || 1);
     blocked = false;
-    let bump = 0;
+    let bump = 0, hit = 0;
     for (let i = 0; i < steps && !blocked; i++) {
+      const from = pos.clone(), fromYaw = yaw;
+      yaw += yawRate * dt / steps;
       blocked = true;
       for (const angle of [0, .35, -.35, .7, -.7, 1.1, -1.1]) {
         turned.copy(velocity).rotateAround(zero, angle);
@@ -561,7 +495,10 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
         bump = Math.min(1, velocity.length() / 10);
         velocity.multiplyScalar(-.25);
       }
+      hit = Math.max(hit, collide(from, fromYaw));
     }
+    blocked ||= hit > 0 && velocity.length() < 1;
+    bump = Math.max(bump, Math.min(1, hit / 10));
     for (const w of wheels) {
       if (w.front) w.pivot.rotation.y = wheel;
       if (w.front || !handbrake) w.spin.rotation.x += forward * dt / .34;
