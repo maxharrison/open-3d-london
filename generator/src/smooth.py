@@ -6,7 +6,12 @@ import sys
 import numpy as np
 import rasterio
 from rasterio.features import rasterize
+from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing
+
+from lidar import DSM
+from profiles import ROADS
+from scenery import features
 
 with rasterio.open("out/terrain.tif") as src:
     ground = src.read(1)
@@ -25,9 +30,19 @@ with rasterio.open("out/terrain.tif") as src:
     level = np.divide(total, weight, out=ground.copy(), where=weight > 0.0001)
 
     # Leave a metre of local relief and keep the surveyed road heights.
-    # A street under a viaduct must not be buried by the height of the one above, so never fill past the nearest.
-    nearest = distance_transform_edt(~(roads & valid), return_distances=False, return_indices=True)
-    floor = np.minimum(np.minimum(level, ceiling) - 1, ground[tuple(nearest)])
+    # Near a road bridge, the height of the street above must not bury the one below. Fill no higher than the
+    # nearest street in view of the first return there, and rise from it by 5% beyond 30 m from the bridge.
+    with rasterio.open(DSM) as surface:
+        window = from_bounds(*src.bounds, surface.transform)
+        first = surface.read(1, window=window, out_shape=ground.shape, boundless=True, fill_value=np.inf)
+    seen = roads & valid & (first - ground < 1)
+    spans = [geom for tags, geom in features("ways")
+             if tags.get("bridge", "no") != "no" and (tags.get("highway") or "").removesuffix("_link") in ROADS]
+    floor = np.minimum(level, ceiling) - 1
+    if spans and seen.any():
+        away = distance_transform_edt(~rasterize(spans, out_shape=ground.shape, transform=src.transform).astype(bool))
+        nearest = distance_transform_edt(~seen, return_distances=False, return_indices=True)
+        floor = np.minimum(floor, ground[tuple(nearest)] + .05 * np.maximum(away - 30, 0))
     np.maximum(ground, floor, out=ground, where=valid & ~roads)
     with rasterio.open("data/build/display.tif", "w", **src.profile) as dst:
         dst.write(ground, 1)
