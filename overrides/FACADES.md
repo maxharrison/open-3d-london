@@ -259,7 +259,22 @@ Real columns that stand clear of the wall need a 3D model.
 | `map:dormer` | `none`, `gable`, `arc`, `flat` | The type's, on a mansard only |
 | `map:dormer:every` | Bays between them, 1 to 6 | 1 |
 
-A mapped `roof:shape` always wins. Without one, the type's roof is used only where LiDAR shows the roof rising behind the wall. LiDAR cannot tell a mansard from a set-back floor, so the type chooses between them. This is untested.
+Generator fits small planes of 3 by 3 m to the LiDAR of each roof. Use the first rule that fits:
+
+1. A mapped `roof:shape` wins.
+2. A roof is pitched, whatever its type says, when more than 20% of it is a clean slope and that is more than its clean flat part. It is `hipped` where the type's roof is hipped, and `gabled` for the rest. Its height and the direction of its ridge come from the LiDAR.
+3. A steep step behind the wall gives the type's `mansard`, if it has one.
+4. Everything else is flat behind its parapet. Many London terraces look flat from the street, because their low roofs hide behind it.
+
+About 14% of the Georgian terraces get a mansard this way. Generator tested the rules on roofs that OSM maps in central London:
+
+| Sign in the LiDAR | Shows on | Also shows on |
+| --- | --- | --- |
+| Clean slope, all buildings | 55% of gabled and 59% of hipped roofs | 12% of flat roofs |
+| Clean slope, `victorian`, `terrace` and `stucco` | 54% of pitched roofs | 22% of flat roofs |
+| Steep step | 24% of mansards | 12% of flat roofs |
+
+So many pitched roofs and most mansards are missed. The flat terraces in the test stand in only 123 rows, and only 74 mansards could be tested. Asking the other houses of the row was tried and left out, because it gained little.
 
 A building too narrow for the inset outline gets a `hipped` roof instead, or a flat one if its outline does not allow that.
 
