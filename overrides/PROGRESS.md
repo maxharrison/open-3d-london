@@ -2,18 +2,42 @@
 
 The next task is first.
 
-- [ ] Get the user's approval of [the 3D model format](MODELS.md). Generator and Engine have checked it. Once it is built, the trial's City of London Club and Broadgate Tower frame become the first entries, with the changes listed at the end of the format.
-- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, after the coordinate fix and Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
-- [ ] Get the user's review of Cornhill, 45 pending entries for 25 buildings in `cornhill/`. The review page is `data/archive/cornhill/review.html`, which Git ignores. It needs Generator's LiDAR heights for buildings with a floor count, because the entries leave those heights out.
-- [ ] Get [the facade options draft](FACADES.md) checked by Generator and Engine: different sides, floor-by-floor windows, doors with steps and porches, better shopfronts, and cornices with depth. Then give Cornhill a second pass with them.
-- [ ] Cover the rest of the City in the agreed order, a street at a time.
+- [ ] Get the user's approval of the six detailed models and six Broadgate buildings on the branch `modeller-models`. The page is `data/archive/cornhill/models.html`, which Git ignores. The branch needs Generator's model reader and Engine's loader, so merge the three together.
+
+The user paused everything below on 2026-12-23. Do not start any of it without asking.
+
+- [ ] Decide what to do with the 45 pending entries in `cornhill/`. The user reviewed them and did not approve them, because they look too basic. The detailed models replace `local:cornhill-15-front` and `local:cornhill-65`, so remove those two before previewing `cornhill` on `modeller-models`.
+- [ ] Model the rest of Cornhill to the standard of the three detailed fronts.
+- [ ] Finish [the facade styles draft](FACADES.md) and get it checked by Generator and Engine.
+- [ ] Design a style for each building type: pub, corner shop, café, bank, high street shop, Georgian and Victorian terrace, mansion block, council block, post-war office, glass tower, warehouse, church, school, hospital, hotel, theatre and station. For each, give the OSM tags that identify it, the look, the fallback and the number in central London.
+- [ ] Cover the rest of the City in the agreed order in [the City plan](CITY.md), a street at a time.
+- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, once Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
-- [ ] Model Tower Bridge as the first landmark. Its deck depends on the levels work in Generator.
+- [ ] Model the bridges and landmarks in [the ordered list](LANDMARKS.md). The bridges wait for Generator's new decks and a field for the deck level in `MODELS.md`.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Listed the bridges and landmarks worth modelling
+
+[LANDMARKS.md](LANDMARKS.md) gives 20 entries for bridges and 30 for landmarks in order, each with what it needs and a rough size. Lengths and part counts were measured from the OSM data. The descriptions are from general knowledge and were not checked against photos.
+
+### 2026-12-23: Tried detailed models on Cornhill and improved Broadgate and the club
+
+The work is on the branch `modeller-models`, with every entry pending.
+
+- 39, 13 to 22 and 65 to 67 Cornhill each have a full model. They took 5 to 14 minutes each once the photos were found, and have 12,382 to 14,982 triangles and 187 to 262 KB. `kit.py` holds the shared parts.
+- A photo texture on 65 to 67 Cornhill added 360 KB and doubled the edges close up. The plain model is the better choice.
+- City of London Club has a corrected cream colour. Broadgate Tower has grey panels and greyer glass, and 201 Bishopsgate has its own frame.
+
+Checked with City previews in a scratch branch that also had the Generator and Engine model work, beside openly licensed photos. The four full models overlap their outlines by 96% to 99%, and every file matches its hash. Problems left:
+
+- The branch has not been built on its own, and nobody has driven past the models.
+- The club's last colour change was viewed by swapping its tile, without a full rebuild.
+- Two centimetres of 39 Cornhill's front stick out past the 0.15 m barrier limit at four points. It has no barrier.
+- About a third of the buildings on Cornhill have no open photo good enough for a detailed front.
 
 ### 2026-12-23: Matched the overrides to the coordinate fix
 
