@@ -3,9 +3,9 @@
 The next task is first.
 
 - [ ] Get [the 3D model format](MODELS.md) checked by Generator and Engine, then agree it with the user. The user chose a GLB in Git with the script that makes it. Once it is built, the trial's City of London Club and Broadgate Tower frame become the first entries.
-- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs. Bring in Generator's new road edges first. Show the user before and after pictures.
-- [ ] List the override options to add, ranked by benefit across the City, for the user to choose from.
-- [ ] Agree the order for covering the City with detailed overrides. After the City comes central London.
+- [ ] Move the 29 pending entries that have geometry to match Generator's coordinate fix. OSM data sits 1.79 m too far east and 0.22 m too far north of the LiDAR. Then run `heights.py` again on the 9 approved heights and report any that would change by more than 1 m. Move the trial's model positions too.
+- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, after the coordinate fix and Generator's new road edges are in. Show the user before and after pictures.
+- [ ] Get the user's choices on [covering the City](CITY.md): which override options to add, the order of areas and how to review a street at a time. After the City comes central London.
 - [ ] Redraw Gresham Street, Camomile Street and Minories. Wait for Generator to test finding kerbs in LiDAR. If that fails, trace them from the LiDAR by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
 - [ ] Model Tower Bridge as the first landmark. Its deck depends on the levels work in Generator.
