@@ -34,15 +34,20 @@ export const glassShader = `
   vec3 reflection(vec3 ray, vec3 world, vec3 outward, vec2 at, float seed, float blur) {
     float far = 17.0 / max(ray.z, .06);
     vec2 hit = at + ray.xy * far;
-    float house = floor(hit.x / 13.0), tone = skyHash(vec2(house, seed));
+    float house = floor(hit.x / 13.0);
     float tall = 12.0 + 13.0 * skyHash(vec2(house + 5.0, seed));
-    vec3 light = horizon * .3 + sunshine * max(dot(-outward, sunward), 0.0);
-    vec2 bay = abs(fract(hit / vec2(2.6, 3.5)) - .5);
-    float panes = step(bay.x, .24) * step(bay.y, .3) * (1.0 - smoothstep(.1, .45, blur));
-    vec3 front = mix(vec3(.42, .37, .30), vec3(.30, .16, .11), step(.72, tone)) * (.7 + .5 * tone) * mix(1.0 - .28 * (1.0 - panes), .22, panes);
-    front = hit.y < 0.0 ? vec3(.11) : front;
     float open = smoothstep(-blur * 3.0 - .05, blur * 3.0 + .05, hit.y - tall);
-    return mix(front * light, cloudy(world), open);
+    // Clouds are lost in a window a few pixels wide, so save the work.
+    vec3 seen = open > 0.0 ? (blur < .2 ? cloudy(world) : air(world)) : vec3(0);
+    if (open < 1.0) {
+      float tone = skyHash(vec2(house, seed));
+      vec2 bay = abs(fract(hit / vec2(2.6, 3.5)) - .5);
+      float panes = step(bay.x, .24) * step(bay.y, .3) * (1.0 - smoothstep(.1, .45, blur));
+      vec3 front = mix(vec3(.42, .37, .30), vec3(.30, .16, .11), step(.72, tone)) * (.7 + .5 * tone) * mix(1.0 - .28 * (1.0 - panes), .22, panes);
+      front = hit.y < 0.0 ? vec3(.11) : front;
+      seen = mix(front * (horizon * .3 + sunshine * max(dot(-outward, sunward), 0.0)), seen, open);
+    }
+    return seen;
   }
 
   vec3 room(vec2 at, vec2 slope, vec3 size, float seed, float lights) {

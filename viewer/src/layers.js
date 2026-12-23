@@ -446,31 +446,33 @@ function facadeMaterial() {
             float glow = mix(lit * (curtain ? .25 : .5), step(1.0 - lit * (curtain ? .6 : 1.0), rand) * (.35 + .65 * paneHash(id + 7.0)), fade);
             float paneMask = coverage * glazing * mix(1.0, reveal.x * reveal.y, close);
 
-            // Each pane sits at a slightly different angle, so reflections break from one to the next.
-            vec3 sight = normalize(eye);
-            vec3 ray = vec3(-sight.xy, max(sight.z, .02));
-            ray.xy += (vec2(rand, paneHash(id + 41.0)) - .5) * (curtain ? .035 : .06) * fade;
-            ray = normalize(ray);
-            vec3 outward = inverseTransformDirection(vNormal, viewMatrix);
-            // A block that stands on another starts its own heights at 0, so work from sea level there.
-            float street = surface.w > .5 ? y : cameraPosition.y - eye.y - 13.0;
-            vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
-              outward, vec2(facade.z, street), surface.y, footprint);
-            float shine = curtain ? .28 : .13;
-            shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
-            // Offices share a room behind three bays. Other windows have one each.
-            float bays = curtain ? 3.0 : 1.0, metres = pixel.z / pixel.x;
-            vec2 house = vec2(floor(facade.x / bays), floor(cell.y));
-            float use = paneHash(house + surface.y);
-            vec3 inside = vec3(.05);
-            if (fade > 0.0) inside = mix(inside, room(vec2(mod(facade.x, bays) * metres, fract(cell.y) * pitch), slope,
-              vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.5, use)), fade);
-            // Up close, a lit window shows the shapes in its room.
-            glow *= mix(1.0, clamp(dot(inside, vec3(4.0)), .3, 1.5), close);
-            vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
-            inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
-            mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);
-            totalEmissiveRadiance += paneMask * (mix(inside, mirrored, shine) + vec3(.23,.135,.06) * lamp * glow);
+            if (paneMask > .004) {
+              // Each pane sits at a slightly different angle, so reflections break from one to the next.
+              vec3 sight = normalize(eye);
+              vec3 ray = vec3(-sight.xy, max(sight.z, .02));
+              ray.xy += (vec2(rand, paneHash(id + 41.0)) - .5) * (curtain ? .035 : .06) * fade;
+              ray = normalize(ray);
+              vec3 outward = inverseTransformDirection(vNormal, viewMatrix);
+              // A block that stands on another starts its own heights at 0, so work from sea level there.
+              float street = surface.w > .5 ? y : cameraPosition.y - eye.y - 13.0;
+              vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
+                outward, vec2(facade.z, street), surface.y, footprint);
+              float shine = curtain ? .28 : .13;
+              shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
+              // Offices share a room behind three bays. Other windows have one each.
+              float bays = curtain ? 3.0 : 1.0, metres = pixel.z / pixel.x;
+              vec2 house = vec2(floor(facade.x / bays), floor(cell.y));
+              float use = paneHash(house + surface.y);
+              vec3 inside = vec3(.05);
+              if (fade > 0.0) inside = mix(inside, room(vec2(mod(facade.x, bays) * metres, fract(cell.y) * pitch), slope,
+                vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.5, use)), fade);
+              // Up close, a lit window shows the shapes in its room.
+              glow *= mix(1.0, clamp(dot(inside, vec3(4.0)), .3, 1.5), close);
+              vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
+              inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
+              mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);
+              totalEmissiveRadiance += paneMask * (mix(inside, mirrored, shine) + vec3(.23,.135,.06) * lamp * glow);
+            }
             vec3 window = mix(frame.rgb, vec3(.38,.35,.29) * slats * .7 * blinds * fade, glazing) * mix(1.0, .48 + .52 * shade, close);
             vec3 jamb = diffuseColor.rgb * (back.y < -.5 ? 1.18 : .32);
             diffuseColor.rgb = mix(diffuseColor.rgb, mix(jamb, window, mix(1.0, reveal.x * reveal.y, close)), coverage);
