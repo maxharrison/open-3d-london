@@ -5,7 +5,8 @@ The next task is first.
 - [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
 - [ ] Get the user's approval of the path correction under the Bloody Tower in `tower-of-london/roads.geojson`. Until then an invisible wall blocks the arch.
 - [ ] Merge the seven stucco areas on the branch `modeller-districts` together with the code that reads them. The user has approved them, and sets the flags once Generator can read the file.
-- [ ] Lift the Shard's north entrance by about 8 m. The square outside it is at 12 m in LiDAR, but the map draws its paving at 4 m, under the new deck of London Bridge Street. Wait until Generator raises the paving.
+- [ ] Get the user's approval of Ten Trinity Square in `trinity-square/`, the old Port of London Authority building. It is on the landmarks page.
+- [ ] Get the user's approval of the Shard with its north entrance lifted to the station square, on the branch `modeller-shard-entrance`. Merge it only after the approval, and together with Generator's raised square.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
 The user paused everything below. Do not start any of it without asking.
@@ -21,6 +22,12 @@ The user paused everything below. Do not start any of it without asking.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Modelled Ten Trinity Square and lifted the Shard's entrance
+
+Ten Trinity Square has a full model with 39,958 triangles and 684 KB. A subagent made it from open photos, OSM and LiDAR in 24 minutes over two passes. Its tower top matches LiDAR at 67.4 m. The Shard's north entrance moves up 8.3 m to the station square, and its canopy to the 23.2 m that LiDAR shows.
+
+Checked beside the photos, with previews on the current code and on Generator's raised square, and with plans of the walls and barriers. Problems left: no walking or driving test. Nobody can walk in between the columns of Ten Trinity Square. Its courtyard is a guess from LiDAR, because no open photo shows it.
 
 ### 2026-12-23: Modelled five landmarks
 
