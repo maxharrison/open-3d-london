@@ -22,9 +22,12 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 
 | Tool in `src/` | Purpose |
 | --- | --- |
+| `audit.py` | Lists each OSM feature type as drawn, partly drawn or missing, with counts |
 | `check.py` | Finds impossible street shapes in the built tiles |
 | `heights.py` | Compares building heights with LiDAR |
 | `cid.py` | Compares OSM with TfL cycling data |
+
+Run a tool with `uv run --locked generator/src/audit.py` after a build. The audit covers the area that was built last. A type is partly drawn when some of its features are missing or incomplete, and the reasons follow in brackets. It judges ground areas by their surface alone, so a pitch drawn as plain grass counts as drawn.
 
 ## Changing the area
 
