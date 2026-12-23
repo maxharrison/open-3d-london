@@ -781,6 +781,82 @@
             ],
             "base": 4.4,
             "height": 12.9
+          },
+          {
+            "line": [
+              [
+                533451.99,
+                180528.55
+              ],
+              [
+                533452.1,
+                180528.9
+              ],
+              [
+                533452.3,
+                180528.8
+              ],
+              [
+                533452.2,
+                180528.54
+              ]
+            ],
+            "base": 0,
+            "height": 4.71
+          },
+          {
+            "line": [
+              [
+                533446.29,
+                180536.46
+              ],
+              [
+                533446.38,
+                180536.24
+              ],
+              [
+                533446.41,
+                180536.08
+              ]
+            ],
+            "base": 2.98,
+            "height": 4.12
+          },
+          {
+            "line": [
+              [
+                533482.96,
+                180513.97
+              ],
+              [
+                533483.06,
+                180514.2
+              ],
+              [
+                533483.12,
+                180514.6
+              ]
+            ],
+            "base": 2.55,
+            "height": 4.27
+          },
+          {
+            "line": [
+              [
+                533483.37,
+                180518.56
+              ],
+              [
+                533483.41,
+                180518.92
+              ],
+              [
+                533483.35,
+                180519.3
+              ]
+            ],
+            "base": 2.55,
+            "height": 4.33
           }
         ]
       }
@@ -964,6 +1040,100 @@
               [
                 533566.05,
                 180494.91
+              ]
+            ],
+            "base": 0,
+            "height": 13.8
+          },
+          {
+            "line": [
+              [
+                533546.9,
+                180483.65
+              ],
+              [
+                533546.9,
+                180483.08
+              ],
+              [
+                533547.67,
+                180483.07
+              ]
+            ],
+            "base": -2,
+            "height": 5.05
+          },
+          {
+            "line": [
+              [
+                533565.64,
+                180476.73
+              ],
+              [
+                533565.31,
+                180476.98
+              ],
+              [
+                533565.49,
+                180476.58
+              ]
+            ],
+            "base": -2,
+            "height": 5.05
+          },
+          {
+            "line": [
+              [
+                533566.32,
+                180487.86
+              ],
+              [
+                533566.41,
+                180487.34
+              ],
+              [
+                533568.49,
+                180485.29
+              ],
+              [
+                533569.03,
+                180485.2
+              ]
+            ],
+            "base": 2.24,
+            "height": 8.69
+          },
+          {
+            "line": [
+              [
+                533547.0,
+                180483.54
+              ],
+              [
+                533548.81,
+                180482.91
+              ],
+              [
+                533565.56,
+                180476.78
+              ]
+            ],
+            "base": 4.98,
+            "height": 9.18
+          },
+          {
+            "line": [
+              [
+                533579.29,
+                180494.96
+              ],
+              [
+                533579.91,
+                180493.23
+              ],
+              [
+                533579.97,
+                180492.64
               ]
             ],
             "base": 0,
@@ -1267,6 +1437,42 @@
             ],
             "base": 0,
             "height": 17.6
+          },
+          {
+            "line": [
+              [
+                533580.28,
+                180625.71
+              ],
+              [
+                533580.22,
+                180626.86
+              ],
+              [
+                533580.42,
+                180628.43
+              ]
+            ],
+            "base": 0,
+            "height": 16.6
+          },
+          {
+            "line": [
+              [
+                533660.46,
+                180631.96
+              ],
+              [
+                533661.57,
+                180630.82
+              ],
+              [
+                533662.25,
+                180629.87
+              ]
+            ],
+            "base": 0,
+            "height": 16.4
           }
         ]
       }
@@ -1429,6 +1635,109 @@
             "height": 13
           }
         ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-wharf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533610,
+          180470
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/wharf.glb",
+        "sha256": "d08e1ee01c1df428266409d43b732ee038d6fd2b08cfdd7d460a9c5ded6be935",
+        "landmark": true,
+        "replaces": {
+          "way/370870749": 8,
+          "way/933942623": 1,
+          "way/933942624": 1,
+          "way/370870742": 6,
+          "way/370870743": 4,
+          "way/370870747": 5,
+          "way/370868075": 12,
+          "way/933937187": 5,
+          "way/933937188": 3,
+          "way/370868078": 7,
+          "way/370868091": 7,
+          "way/370868077": 10,
+          "way/933937195": 1,
+          "way/933937196": 3,
+          "way/933937197": 1,
+          "way/370868089": 4,
+          "way/370868092": 4,
+          "way/370865636": 11,
+          "way/933937189": 2
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_seen_from_the_east_2023.jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastern_outer_wall_-_geograph.org.uk_-_4537930.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2014-11-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwest_View_of_the_Byward_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Of_London_Traitors%27_Gate_Seen_From_The_River.jpg",
+            "author": "Onofre_Bouvila.",
+            "date": "2006-08",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wakefield_Tower,_St_Thomas%27s_Tower,_Water_Lane,_Traitors%27_Gate,_and_the_Tower_Bridge.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Water_Lane_and_Wakefield_Tower.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Facing_south_towards_Bloody_Tower_and_Wakefield_Tower,_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Develin_Tower.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "reason": "The river walk rises at Cradle, Well and Develin Towers. The vaulted service route crosses both the gallery and its front wall. The Cradle water gate has no mapped passage, so its doors stay closed. Openings and parapet spacing are estimates.",
+        "reviewed": false
       }
     }
   ]
