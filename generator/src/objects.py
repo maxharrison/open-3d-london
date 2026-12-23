@@ -507,7 +507,12 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         owners += [len(owned)] * (len(blocks) - len(owners))
         owned.append(row[1] | {"map:sides": "all"} if kind == "church" else row[1])
         wanted.append(door)
-    walls = sort_walls(blocks, owners, [s.transform(line, local) for _, line in names], owned)
+    walks = [geom for tags, geom in [*features("ways"), *features("areas")]
+             if (tags.get("area:highway") or tags.get("highway")) in ("pedestrian", "footway", "path", "steps")
+             and tags.get("tunnel", "no") == "no" and tags.get("indoor", "no") == "no" and layer(tags) >= 0
+             and tags.get("access") not in ("private", "no")]
+    walls = sort_walls(blocks, owners, [s.transform(line, local) for _, line in names],
+                       [s.transform(walk, local) for walk in walks], owned)
     styles, facades = list(styles), [json.loads(facade) for facade in facades]
     entrances = [(local(s.get_coordinates(point)[0]), tags["entrance"]) for tags, point in features("entrances")
                  if tags.get("entrance", "no") not in ("no", "garage")]

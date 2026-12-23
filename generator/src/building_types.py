@@ -44,7 +44,9 @@ LOCAL = {"convenience", "newsagent", "laundry", "dry_cleaning", "alcohol", "supe
 
 
 def load():
-    types = json.loads(Path("overrides/building_types.json").read_text())["types"]
+    """The looks of each type, and the colour of a plain back wall."""
+    data = json.loads(Path("overrides/building_types.json").read_text())
+    types = data["types"]
     if set(types) != set(NAMES):
         raise ValueError(f"building_types.json: check the types {', '.join(sorted(set(types) ^ set(NAMES)))}")
     for name, entry in types.items():
@@ -52,7 +54,7 @@ def load():
             if set(look) - SETTINGS:
                 raise ValueError(f"building_types.json: {name} has unknown settings {set(look) - SETTINGS}")
     return {name: [types[look["like"]]["looks"][0] | look if "like" in look else look for look in entry["looks"]]
-            for name, entry in types.items()}
+            for name, entry in types.items()} | {"back": data["back"]}
 
 
 def pick_types(rows, heights, uses, streets, stucco):
@@ -248,7 +250,7 @@ class Look:
     def __init__(self, kind, looks, key, tags, stucco):
         self.kind, self.key = kind, key
         # Backs of brick, stone and stucco houses are in plain stock brick.
-        self.stock = -int(looks["victorian"][0]["wall"]["colours"][1][1:], 16)
+        self.stock = -int(looks["back"][1:], 16)
         looks = looks[kind]
         mapped = material(tags, "building")
         mapped = CLASSES.get(tags.get("map:building:class"), (None, None))[1] or WALLS.get(mapped, mapped)
@@ -317,8 +319,8 @@ class Look:
                 "width": float(values.get("map:door:width", SIZES[kind][0])),
                 "height": float(values.get("map:door:height", SIZES[kind][1])),
                 "bay": int(values.get("map:door:bay", 0)), "corner": bool(self.look.get("corner_door")),
-                "garages": [self.draw(f"garage {bay}") % 100 < 100 * self.look.get("garage", 0) for bay in range(20)],
-                "shed": self.kind == "outbuilding",
+                "garages": values.get("building") in ("garage", "garages", "carport"),
+                "garage": self.kind != "outbuilding" and self.draw("garage") % 100 < 100 * self.look.get("garage", 0),
                 "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
 
     def panes(self, values):

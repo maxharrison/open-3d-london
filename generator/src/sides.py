@@ -6,9 +6,11 @@ from collections import defaultdict
 import numpy as np
 import shapely as s
 
-# A wall this near to a neighbour that is as tall is shared, and a front faces a street within this many metres.
+# A wall this near to a neighbour that is as tall is shared. A front faces a named street within this many metres, or
+# a path or a square where people walk within the last number.
 PARTY = .5
 STREET = 25
+WALK = 12
 # A shorter stretch along a neighbour does not count, nor a shorter gap. A short wall beside a front is part of it.
 SHORT = 1
 SLIVER = .3
@@ -75,7 +77,7 @@ def split(rings, outward, shared):
     return result
 
 
-def sort_walls(blocks, owners, streets, asked):
+def sort_walls(blocks, owners, streets, walks, asked):
     """Give each row of blocks its sides, and cut its walls where they change. owners says which building each row
     belongs to, and asked holds the tags of a building that set its sides. Return the walls of each row, by ring."""
     rows = [k for k, row in enumerate(blocks) if row[7] >= 0]
@@ -107,8 +109,8 @@ def sort_walls(blocks, owners, streets, asked):
     near = (b != belongs[a]) & (tops[b] >= tops[belongs[a]] - 1.5)
     a, b = a[near], b[near]
     shared = defaultdict(lambda: defaultdict(list))
-    # Neighbours can overlap a little, or leave a gap.
-    for away in (-.1, .15, PARTY - .05):
+    # Neighbours can leave a gap. Look only outside the wall, because an outline can be in the data twice.
+    for away in (.05, .2, PARTY - .05):
         lines = s.linestrings(ends[a] + away * outward[a][:, None])
         covered = s.intersection(lines, shapes[b])
         for n in np.flatnonzero(s.length(covered) > SHORT):
@@ -140,11 +142,13 @@ def sort_walls(blocks, owners, streets, asked):
             rays.append((point, point + STREET * out))
             whose.append(i)
     rays, whose = s.linestrings(np.array(rays)), np.array(whose)
-    lines = s.STRtree(streets)
-    ray, street = lines.query(rays, predicate="intersects")
+    places = s.STRtree([*streets, *walks])
+    ray, place = places.query(rays, predicate="intersects")
     reach = np.full(len(rays), np.inf)
     starts = s.points(s.get_coordinates(rays)[::2])
-    np.minimum.at(reach, ray, s.distance(starts[ray], s.intersection(rays[ray], lines.geometries[street])))
+    away = s.distance(starts[ray], s.intersection(rays[ray], places.geometries[place]))
+    near = (place < len(streets)) | (away < WALK)
+    np.minimum.at(reach, ray[near], away[near])
     seen = np.flatnonzero(np.isfinite(reach))
     views = s.linestrings(np.stack([s.get_coordinates(starts[seen]),
                                     s.get_coordinates(s.line_interpolate_point(rays[seen], reach[seen]))], axis=1))
@@ -236,6 +240,11 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
         if garage:
             spec = spec | {"type": GARAGE, "steps": 0, "porch": 0, "height": SIZES[GARAGE][1],
                            "width": round(min(SIZES[GARAGE][0], .9 * length / bays), 2)}
+        # A bay can run on round a shallow bend, but a door stands on one wall.
+        half = (spec["width"] if main else SIZES[0][0]) / 2
+        if ring[i].length < 2 * half:
+            return False
+        at = min(max(at, half), ring[i].length - half)
         return put(k, first + i, ring[i], at, spec, main) and not taken.add((k, first + run[0], bay))
 
     def put(k, index, wall, along, spec, main):
@@ -262,11 +271,6 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
                 at = sum(ring[j].length for j in run[:run.index(wall)]) + s.line_locate_point(edges[edge], points[i])
                 bay = min(bays - 1, int(at / length * bays))
                 mapped[owners[k]].append((entrances[i][1] != "main", places[edge][0], bay))
-    def add_garages(front, spec):
-        for bay in range(min(front[5], len(spec["garages"]))):
-            if spec["garages"][bay]:
-                add(front, bay, spec, garage=True)
-
     for owner, spec in enumerate(wanted):
         if not spec:
             continue
@@ -286,8 +290,10 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
                     for n in range(houses):
                         add(front, int((n + .3) * front[5] / houses), spec)
             continue
-        if spec["shed"]:
-            add_garages(longest, spec)
+        if spec["garages"]:
+            for bay in range(longest[5]):
+                add(longest, bay, spec, garage=True)
+            continue
         k, first, ring, run, _, bays = longest
         if spec["corner"] and not spec["bay"]:
             count = len(ring)
@@ -303,8 +309,10 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
             # Count from the left as seen from the street.
             if wall.along @ (wall.out[::-1] * [1, -1]) < 0:
                 bay = bays - 1 - bay
-        add(longest, bay, spec)
-        add_garages(longest, spec)
+        # Where the door does not fit, take the nearest bay where it does.
+        any(add(longest, i, spec) for i in sorted(range(bays), key=lambda i: abs(i - bay)))
+        if spec["garage"]:
+            any(add(longest, i, spec, garage=True) for i in sorted(range(bays), key=lambda i: abs(i - bay)))
     return {str(k): doors[k] for k in sorted(doors)}
 
 

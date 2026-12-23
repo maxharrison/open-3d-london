@@ -45,7 +45,7 @@ Newest first.
 Every wall is now a front, a back or a party wall, and buildings have doors, shop signs, awnings and garage doors. `sides.py` sorts the walls and places the doors. The layout is the one in FACADES.md, with three changes agreed with Engine: a ninth value `foot` on each door, garage doors as door type 3, and the shop's frame colour in the facade.
 
 - On central 34% of the wall length is front, 32% back and 30% party wall. There are 97,226 doors, of which 12,482 are garage doors. `buildings.js` grows from 14 MB to 19.5 MB, and the work takes about 35 s.
-- Three rules are not in FACADES.md. A wall that stands less than 1.5 m above its neighbour is a party wall, because no window fits. An open wall under 2.5 m beside a front belongs to the front. A building at least half as tall blocks the view of a street, so that a terrace does not get a second front towards the mews behind it.
+- Three rules are not in FACADES.md. A wall that stands less than 1.5 m above its neighbour is a party wall, because no window fits. An open wall under 2.5 m beside a front belongs to the front. A building at least half as tall blocks the view of a street, so that a terrace does not get a second front towards the mews behind it. A wall within 12 m of a mapped footpath or pedestrian square is a front too, such as in the courts of the Temple.
 - A long outline of houses ignores its mapped entrances where fewer than half of the houses have one.
 - A door is shortened to fit its ground floor, and left out under 1.8 m.
 - Overrides can use `map:sides`, `map:front`, `map:floors`, and the `map:back:`, `map:door`, `map:base:` and `map:shop:` keys of tags 1 to 4 in FACADES.md. No override uses them yet. The checks were tried with a few good and bad values.
