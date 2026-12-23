@@ -112,7 +112,7 @@
         },
         "source": "Drawn round these OSM streets: Belgrave Square, Eaton Square, Eaton Place, Chester Square, Chesham Place, Chesham Street, Upper Belgrave Street, Belgrave Place, Lyall Street, South Eaton Place, Halkin Street, Grosvenor Crescent, Lower Belgrave Street, Eccleston Street, Hobart Place, West Halkin Street, Lowndes Street, Lowndes Place, Wilton Street. Checked against https://commons.wikimedia.org/wiki/File:63-65_Eaton_Square_London.jpg",
         "reason": "Mostly cream stucco terraces, which OSM rarely tags",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -206,7 +206,7 @@
         },
         "source": "Drawn round these OSM streets: St George's Drive, Belgrave Road, Warwick Square, Eccleston Square, Gloucester Street, Cambridge Street, Denbigh Street, Denbigh Place, Charlwood Street, Moreton Place, Moreton Street, Moreton Terrace, Winchester Street, Sussex Street, Clarendon Street, Cumberland Street, Westmoreland Terrace, Westmoreland Place, St George's Square, Churton Street, Hugh Street, Upper Tachbrook Street, Lupus Street. Checked against https://commons.wikimedia.org/wiki/File:78-130_Belgrave_Road,_Pimlico,_October_2022.jpg",
         "reason": "Mostly cream stucco terraces, which OSM rarely tags",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -399,7 +399,7 @@
         },
         "source": "Drawn round these OSM streets: Gloucester Terrace, Westbourne Terrace, Lancaster Gate, Cleveland Square, Cleveland Terrace, Cleveland Gardens, Queen's Gardens, Leinster Gardens, Leinster Square, Leinster Terrace, Prince's Square, Porchester Terrace, Craven Hill, Craven Hill Gardens, Craven Terrace, Devonshire Terrace, Inverness Terrace, Queensborough Terrace, Kensington Gardens Square, Porchester Square, Hyde Park Gardens, Stanhope Terrace, Sussex Square, Talbot Square, Norfolk Square, Westbourne Crescent, Westbourne Street, Gloucester Square, Hyde Park Square, Chilworth Street. Checked against https://commons.wikimedia.org/wiki/File:105-123_Gloucester_Terrace,_Bayswater,_September_2022.jpg",
         "reason": "Mostly cream stucco terraces, which OSM rarely tags",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -495,7 +495,7 @@
         },
         "source": "Drawn round these OSM streets: Pembridge Square, Pembridge Villas, Pembridge Crescent, Pembridge Gardens, Pembridge Place, Pembridge Road, Chepstow Villas, Chepstow Place, Chepstow Crescent, Ledbury Road, Dawson Place, Uxbridge Street, Hillgate Street, Hillgate Place, Farmer Street, Jameson Street, Callcott Street, Ladbroke Road, Lonsdale Road, Colville Terrace, Moscow Road. Checked against https://commons.wikimedia.org/wiki/File:15_Pembridge_Square,_Bayswater,_June_2024.jpg",
         "reason": "Mostly cream stucco terraces, which OSM rarely tags",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -811,7 +811,7 @@
         },
         "source": "Drawn round these OSM streets: Queen's Gate, Queen's Gate Terrace, Queen's Gate Gardens, Queen's Gate Place, Onslow Square, Onslow Gardens, Sumner Place, Cranley Gardens, Cranley Place, Stanhope Gardens, Cornwall Gardens, Elvaston Place, Thurloe Square, Thurloe Street, Princes Gate, Ennismore Gardens, Rutland Gate, Grenville Place, Pelham Crescent, Pelham Place, Egerton Crescent, The Boltons, Gilston Road, Tregunter Road, Neville Street, Hyde Park Gate, De Vere Gardens, Harrington Road, Manson Place, Cromwell Place, Alexander Square, Roland Gardens. Checked against https://commons.wikimedia.org/wiki/File:127-134_Queen%27s_Gate,_South_Kensington,_July_2023.jpg",
         "reason": "Mostly cream stucco terraces, which OSM rarely tags",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -925,7 +925,7 @@
         },
         "source": "Drawn round these OSM streets: Blomfield Road, Blomfield Villas, Maida Avenue, Warwick Avenue, Clifton Gardens, Clifton Villas, Warrington Crescent, Randolph Road, Randolph Crescent, Westbourne Terrace Road, Bristol Gardens, Delamere Terrace, Warwick Place, Howley Place, Park Place Villas, Warwick Crescent. Checked against https://commons.wikimedia.org/wiki/File:23_Maida_Avenue,_Maida_Vale,_April_2021.jpg",
         "reason": "Mostly cream stucco terraces, which OSM rarely tags",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -1113,7 +1113,7 @@
         },
         "source": "Drawn round these OSM streets: Chester Terrace, Cumberland Terrace, York Terrace East, York Terrace West, Park Square East, Park Square West, Park Crescent, Ulster Terrace, Hanover Terrace, Kent Terrace, Sussex Place, Cambridge Terrace, Gloucester Gate, St Andrew's Place, Clarence Terrace, Chester Gate, Park Village West, Park Village East, York Gate. Checked against https://commons.wikimedia.org/wiki/File:Chester_Terrace_2026-04-27.jpg",
         "reason": "Mostly cream stucco terraces, which OSM rarely tags",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
