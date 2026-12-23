@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // Sample the visible ground triangles, including their smoothed heights, and the building walls.
 // Index only nearby meshes, and let old indices go when the viewer swaps or unloads a tile.
-export function setupCollision(scene, groundMeshes, bridgeTops) {
+export function setupCollision(scene, groundMeshes) {
   const roads = new Set(['road', 'paved_road', 'sett_road', 'bus_lane', 'cycleway', 'paved_cycleway', 'crossing', 'marking', 'yellow_marking']);
   const water = new Set(['river', 'lake', 'fountain']);
   const indices = new WeakMap();
@@ -24,10 +24,20 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
       cells.get(key).push(tri);
     }
   }
-  function indexRoads(mesh) {
+  // Split an upright face of a parapet or pier into level walls, half a metre of slope at a time.
+  function addFace(cells, xyz, [a, b, c, , , d]) {
+    const at = (from, to, i, t) => xyz[from+i] + (xyz[to+i] - xyz[from+i]) * t;
+    const parts = Math.max(1, Math.ceil(2 * Math.max(Math.abs(xyz[a+1] - xyz[b+1]), Math.abs(xyz[c+1] - xyz[d+1]))));
+    for (let i = 0; i < parts; i++) {
+      const from = i / parts, to = (i + 1) / parts;
+      addWall(cells, [at(a, b, 0, from), at(a, b, 2, from), at(a, b, 0, to), at(a, b, 2, to),
+        Math.min(at(a, b, 1, from), at(a, b, 1, to)), Math.max(at(d, c, 1, from), at(d, c, 1, to))]);
+    }
+  }
+  function indexGround(mesh) {
     const geometry = mesh.geometry;
     if (indices.has(geometry)) return indices.get(geometry);
-    const cells = new Map();
+    const index = { surfaces: new Map(), walls: new Map(), ceilings: new Map() };
     const p = geometry.attributes.position;
     // Ground tiles hold local coordinates, scaled and placed by their mesh.
     const xyz = new Float64Array(p.count * 3);
@@ -36,22 +46,28 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
       xyz[3*i+1] = p.getY(i) * mesh.scale.y;
       xyz[3*i+2] = p.getZ(i) * mesh.scale.z + mesh.position.z;
     }
-    const ids = geometry.index?.array;
-    const groups = ids ? geometry.groups : [{ start: 0, count: p.count }];
-    for (const group of groups) {
-      const kind = mesh.userData.kind ?? geometry.userData.kinds[group.materialIndex];
+    for (const { geometry } of [mesh, ...mesh.children]) for (const group of geometry.groups) {
+      const kind = geometry.userData.kinds[group.materialIndex], ids = geometry.index.array;
       if (kind === 'kerb') continue;
       for (let i = group.start; i < group.start + group.count; i += 3) {
-        const [a, b, c] = [i, i + 1, i + 2].map(j => 3 * (ids ? ids[j] : j));
-        addTriangle(cells, xyz, a, b, c, roads.has(kind), water.has(kind));
+        const [a, b, c] = [3 * ids[i], 3 * ids[i+1], 3 * ids[i+2]];
+        if (kind !== 'structure') addTriangle(index.surfaces, xyz, a, b, c, roads.has(kind), water.has(kind));
+        else if (xyz[b] === xyz[c] && xyz[b+2] === xyz[c+2]) {
+          // Upright faces take two triangles: two bottom corners, then the top of the second and of the first.
+          addFace(index.walls, xyz, [...ids.subarray(i, i + 6)].map(id => 3 * id));
+          i += 3;
+        } else if ((xyz[b] - xyz[a]) * (xyz[c+2] - xyz[a+2]) > (xyz[c] - xyz[a]) * (xyz[b+2] - xyz[a+2])) {
+          // The undersides of decks face down.
+          addTriangle(index.ceilings, xyz, a, b, c, false, false);
+        }
       }
     }
-    indices.set(geometry, cells);
-    return cells;
+    indices.set(geometry, index);
+    return index;
   }
   // Index the bottom edge of each building wall, so visible façades stop the car.
   // Each wall quad starts with two base corners and then the top of the second.
-  let walls = [], roofs = [];
+  let walls = [], roofs = [], ceilings = [];
   // A wall is a straight line on the plan and two heights: [x, z, x, z, bottom, top].
   function addWall(cells, wall) {
     for (let u = Math.floor(Math.min(wall[0], wall[2]) / 4); u <= Math.floor(Math.max(wall[0], wall[2]) / 4); u++) {
@@ -139,7 +155,7 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
     }
     return { x, z, hits, free: false };
   }
-  // Move a ball from one point towards another and stop before it touches a wall.
+  // Move a ball from one point towards another and stop before it touches a wall or a deck overhead.
   function sweep(from, to, radius) {
     const steps = Math.ceil(from.distanceTo(to) / .15);
     const middle = from.clone().lerp(to, .5);
@@ -148,6 +164,7 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
     const p = new THREE.Vector3(), last = from.clone();
     for (let i = 1; i <= steps; i++) {
       p.lerpVectors(from, to, i / steps);
+      if (ceiling(p.x, p.z, from.y) < p.y + radius) return last;
       for (const w of near) {
         if (w[4] > p.y + radius || w[5] < p.y - radius) continue;
         const dx = w[2] - w[0], dz = w[3] - w[1];
@@ -167,8 +184,16 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
   function prepare(point, ground = true) {
     const buildings = scene.children.find(child => child.userData.kind === 'buildings');
     const blocks = (buildings?.children ?? []).filter(mesh => mesh.geometry && near(mesh, point)).map(indexBuildings);
-    walls = blocks.map(block => block.walls);
+    if (!ground) {
+      nearby = [];
+      centre.x = Infinity;
+    } else if (centre.distanceTo(point) >= 30) {
+      centre.copy(point);
+      nearby = groundMeshes().filter(mesh => near(mesh, point)).map(indexGround);
+    }
+    walls = [...blocks, ...nearby].map(block => block.walls);
     roofs = blocks.map(block => block.roofs);
+    ceilings = [...roofs, ...nearby.map(tile => tile.ceilings)];
     // Hand-made models add their own walls, such as a railing in front of the building.
     if (barriers !== buildings?.userData.barriers) {
       barriers = buildings?.userData.barriers;
@@ -177,14 +202,6 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
     }
     if (barriers) walls.push(fences);
     walls.push(parked);
-    if (!ground) {
-      nearby = [];
-      centre.x = Infinity;
-      return;
-    }
-    if (centre.distanceTo(point) < 30) return;
-    centre.copy(point);
-    nearby = [...groundMeshes(), ...bridgeTops].filter(mesh => near(mesh, point)).map(indexRoads);
   }
   // Read a triangle's height at a point, or nothing if the point is outside it.
   function heightOn(t, x, z) {
@@ -197,8 +214,8 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
   function height(x, z, y, limit = .85, roadsOnly = false) {
     let best;
     const key = Math.floor(x / 4) * 65536 + Math.floor(z / 4);
-    for (const cells of nearby) {
-      const tris = cells.get(key);
+    for (const { surfaces } of nearby) {
+      const tris = surfaces.get(key);
       if (!tris) continue;
       for (const t of tris) {
         if (t[10] || (roadsOnly && !t[9])) continue;
@@ -215,9 +232,19 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
   function floor(x, z, limit) {
     let best;
     const key = Math.floor(x / 4) * 65536 + Math.floor(z / 4);
-    for (const cells of [...nearby, ...roofs]) for (const t of cells.get(key) ?? []) {
+    for (const cells of [...nearby.map(tile => tile.surfaces), ...roofs]) for (const t of cells.get(key) ?? []) {
       const h = heightOn(t, x, z);
       if (h <= limit && !(h <= best?.height)) best = { height: h, wet: t[10] };
+    }
+    return best;
+  }
+  // Find the lowest deck or roof overhead that is higher than a limit.
+  function ceiling(x, z, limit) {
+    let best;
+    const key = Math.floor(x / 4) * 65536 + Math.floor(z / 4);
+    for (const cells of ceilings) for (const t of cells.get(key) ?? []) {
+      const h = heightOn(t, x, z);
+      if (h > limit && !(h >= best)) best = h;
     }
     return best;
   }
@@ -225,5 +252,5 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
   function updateGround() {
     centre.x = Infinity;
   }
-  return { near, prepare, updateGround, height, floor, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
+  return { near, prepare, updateGround, height, floor, ceiling, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
 }

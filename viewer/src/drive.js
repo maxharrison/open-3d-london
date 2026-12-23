@@ -16,10 +16,9 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   function touching({ x, y, z }, angle, vehicle = spec) {
     return pushOut(x, z, angle, ...vehicle.body, y + .3, y + vehicle.height);
   }
-  // Inside a passage the entrance wall can be behind us. Check the deck overhead too.
+  // Under a bridge or in a passage no wall is ahead. Check the deck overhead too.
   function headroom(x, z, y, vehicle) {
-    const above = world.floor(x, z, y + vehicle.height - .001);
-    return !above || above.height < y + 1;
+    return !(world.ceiling(x, z, y + 1) < y + vehicle.height);
   }
   function fits(p, angle, vehicle) {
     if (touching(p, angle, vehicle).hits.length || !headroom(p.x, p.z, p.y, vehicle)) return false;
@@ -324,16 +323,13 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       camera.position.y += (Math.random() - .5) * shake * .4;
       shake *= Math.exp(-10 * dt);
     }
+    // Keep a high chase camera below a bridge or the roof of a covered road.
+    const roof = world.ceiling(camera.position.x, camera.position.z, pos.y + 1.5);
+    if (roof < camera.position.y + .6) camera.position.y = roof - .6;
     // Pull the camera in towards the car where a wall is in the way, and keep it above the ground.
     camera.position.copy(sweep(aim.set(pos.x, pos.y + 1.1, pos.z), camera.position, .4));
     const ground = height(camera.position.x, camera.position.z, pos.y, 4);
     if (ground !== undefined) camera.position.y = Math.max(camera.position.y, ground + .6);
-    // Keep a high chase camera below the roof of a covered road.
-    const ceiling = world.floor(camera.position.x, camera.position.z, camera.position.y + .6)?.height;
-    if (ceiling > pos.y + 1.5) {
-      camera.position.y = ceiling - .6;
-      camera.position.copy(sweep(aim, camera.position, .4));
-    }
     resting = last.distanceToSquared(camera.position);
     camera.lookAt(aim.set(pos.x + Math.sin(angle) * spec.ahead, level + spec.aim, pos.z + Math.cos(angle) * spec.ahead));
     const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ get out · ▶ vehicle · ▲ restart · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
