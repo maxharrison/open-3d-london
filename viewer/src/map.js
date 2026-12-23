@@ -12,7 +12,7 @@ import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupRoaming } from './roam.js';
 
-export function showMap(width, height, bounds, kinds, decks, origin, area) {
+export function showMap(width, height, bounds, kinds, origin, area) {
   document.title = area.name + ' · 3D terrain';
   document.querySelector('h1').textContent = area.name;
   // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
@@ -46,57 +46,51 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
   const materials = kinds.map(kind => surfaces[kind]);
   // Reload if the browser drops the GPU context, because release() empties the arrays to restore it from.
   renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
-  const bridgeTops = [];
-  for (const [kind, vertices] of Object.entries(decks)) {
-    const geometry = new THREE.BufferGeometry();
-    const colour = new Uint8Array(vertices.length / 3 * 4).fill(255);
-    for (let i = 0; i < colour.length; i += 4) colour[i] = 0;
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
-    geometry.computeVertexNormals();
-    geometry.attributes.normal.onUpload(release);
-    const mesh = new THREE.Mesh(geometry, surfaces[kind] ?? new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0x897c70),
-      side: THREE.DoubleSide, flatShading: true
-    }));
-    mesh.userData.kind = kind;
-    mesh.castShadow = mesh.receiveShadow = true;
-    if (surfaces[kind]) bridgeTops.push(mesh);
-    scene.add(mesh);
-  }
 
-  // Each tile stores material counts, local centimetre coordinates and triangle indices.
+  // Each tile stores its vertex count, the index count of each material on the ground and then on decks,
+  // local centimetre coordinates and triangle indices.
   async function decode(encoded) {
     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const buffer = await new Response(stream).arrayBuffer();
-    const [count, ...sizes] = new Uint32Array(buffer, 0, kinds.length + 1);
-    const start = 4 * (kinds.length + 1);
+    const [count, ...sizes] = new Uint32Array(buffer, 0, 2 * kinds.length + 1);
+    const start = 4 * (2 * kinds.length + 1);
     const coords = new Int16Array(buffer, start, count * 3);
     const Index = count < 65536 ? Uint16Array : Uint32Array;
     return { sizes, coords, index: new Index(buffer.slice(start + coords.byteLength)) };
   }
   // Positions are whole steps of a metre fraction, padded to the four bytes that GPUs align to.
-  // Smooth the first triangles and leave the vertical kerb faces after them sharp.
-  function groundMesh(positions, step, colour, index, sizes, smooth, x, z) {
+  // Smooth the surfaces. Bridge structure and kerbs come last in both sets and stay sharp.
+  const sum = list => list.reduce((total, size) => total + size, 0);
+  const flat = kinds.indexOf('structure');
+  function groundMesh(positions, step, colour, index, sizes, x, z) {
     const geometry = new THREE.BufferGeometry();
+    const levels = [sizes.slice(0, kinds.length), sizes.slice(kinds.length)], split = sum(levels[0]);
+    const smooth = levels.map((level, i) => index.subarray(i * split, i * split + sum(level.slice(0, flat))));
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
     geometry.setAttribute('color', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
-    geometry.setIndex(new THREE.BufferAttribute(index.subarray(0, smooth), 1));
+    geometry.setIndex([...smooth[0], ...smooth[1]]);
     geometry.computeVertexNormals();
     const normals = new Int8Array(positions.length);
     geometry.attributes.normal.array.forEach((n, i) => {
       normals[Math.floor(i / 3) * 4 + i % 3] = Math.round(n * 127);
     });
     geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 4, true).onUpload(release));
-    geometry.setIndex(new THREE.BufferAttribute(index, 1));
-    geometry.userData.kinds = kinds;
-    let start = 0;
-    sizes.forEach((size, kind) => {
-      if (size) geometry.addGroup(start, size, kind);
-      start += size;
+    // Only decks cast shadows, so give them their own mesh over the same vertices.
+    const [mesh, decks] = levels.map((level, i) => {
+      const part = new THREE.BufferGeometry();
+      Object.assign(part.attributes, geometry.attributes);
+      part.setIndex(new THREE.BufferAttribute(i ? index.subarray(split) : index.subarray(0, split), 1));
+      part.userData.kinds = kinds;
+      let start = 0;
+      level.forEach((size, kind) => {
+        if (size) part.addGroup(start, size, kind);
+        start += size;
+      });
+      return new THREE.Mesh(part, materials);
     });
-    const mesh = new THREE.Mesh(geometry, materials);
+    if (split < index.length) mesh.add(decks);
+    decks.castShadow = decks.receiveShadow = true;
     mesh.userData.water = ['river', 'lake', 'fountain'].some(kind => sizes[kinds.indexOf(kind)]);
     mesh.position.set(x, 0, z);
     mesh.scale.setScalar(32767 * step);
@@ -115,44 +109,45 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
       positions[4*i+2] = coords[3*i+1];
       colour[4*i] = 0;
     }
-    const smooth = index.length - sizes.at(-1);
-    for (let i = smooth; i < index.length; i += 6) {
+    const split = sum(sizes.slice(0, kinds.length));
+    for (const [end, size] of [[split, sizes[kinds.length-1]], [index.length, sizes.at(-1)]]) for (let i = end - size; i < end; i += 6) {
       for (const v of [index[i+2], index[i+5]]) {
         colour[4*v] = 191;
         colour[4*v+1] = 140;
       }
       colour[4*index[i]] = colour[4*index[i+1]] = 89;
     }
-    return groundMesh(positions, .01, colour, index, sizes, smooth, tile.x, tile.z);
+    return groundMesh(positions, .01, colour, index, sizes, tile.x, tile.z);
   }
   // Merge a block of coarse tiles for views from afar. Leave out kerbs, draw paint as road, snap vertices to
   // whole metres and drop the triangles that this flattens. Only vertices on a tile's edge snap to it,
   // at their highest point, so that both sides of the edge match and no cracks show.
+  // Decks keep their own vertices, away from the ground under them. Their structure keeps its shape.
   const paint = new Set(['marking', 'yellow_marking', 'crossing']);
   function blockMesh(block, parts) {
     const x = block.x + SPAN / 2, z = block.z + SPAN / 2;
-    const positions = [], faces = kinds.map(() => []);
+    const positions = [], faces = [...kinds, ...kinds].map(() => []);
     parts.forEach(({ sizes, coords, index }, k) => {
-      const tile = block.tiles[k], ids = new Map(), remap = new Map();
+      const tile = block.tiles[k], ids = new Map();
       const snap = (c, size) => c % (size * 100) ? THREE.MathUtils.clamp(Math.round(c / 100), 1, size - 1) : c / 100;
-      function vertex(i) {
-        if (remap.has(i)) return remap.get(i);
-        const east = snap(coords[3*i], tile.box.max.x - tile.x), south = snap(coords[3*i+1], tile.box.max.z - tile.z);
-        const height = coords[3*i+2] / 2, key = east * 1000 + south;
+      function vertex(i, level, exact) {
+        const east = exact ? coords[3*i] / 100 : snap(coords[3*i], tile.box.max.x - tile.x);
+        const south = exact ? coords[3*i+1] / 100 : snap(coords[3*i+1], tile.box.max.z - tile.z);
+        const height = coords[3*i+2] / 2, key = exact ? -1 - i : (east * 1000 + south) * 2 + level;
         if (!ids.has(key)) {
           ids.set(key, positions.length / 4);
           positions.push((tile.x + east - x) * 50, height, (tile.z + south - z) * 50, 0);
         }
         const id = ids.get(key);
         positions[4*id+1] = Math.max(positions[4*id+1], height);
-        remap.set(i, id);
         return id;
       }
       let start = 0;
       sizes.forEach((size, kind) => {
-        const list = faces[paint.has(kinds[kind]) ? kinds.indexOf('road') : kind];
-        if (kinds[kind] !== 'kerb') for (let i = start; i < start + size; i += 3) {
-          const a = vertex(index[i]), b = vertex(index[i+1]), c = vertex(index[i+2]);
+        const level = Math.floor(kind / kinds.length), name = kinds[kind % kinds.length];
+        const list = faces[paint.has(name) ? kinds.indexOf('road') + level * kinds.length : kind];
+        if (name !== 'kerb') for (let i = start; i < start + size; i += 3) {
+          const [a, b, c] = [0, 1, 2].map(j => vertex(index[i+j], level, name === 'structure'));
           if (a !== b && b !== c && a !== c) list.push(a, b, c);
         }
         start += size;
@@ -162,10 +157,10 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     const colour = new Uint8Array(count * 4).fill(255);
     for (let i = 0; i < count; i++) colour[4*i] = 0;
     return groundMesh(new Int16Array(positions), .02, colour, new (count < 65536 ? Uint16Array : Uint32Array)(index),
-      faces.map(f => f.length), index.length, x, z);
+      faces.map(f => f.length), x, z);
   }
 
-  const box = (x, z, right, bottom) => new THREE.Box3(new THREE.Vector3(x, -40, z), new THREE.Vector3(right, 40, bottom));
+  const box = (x, z, right, bottom) => new THREE.Box3(new THREE.Vector3(x, -40, z), new THREE.Vector3(right, 60, bottom));
   const tiles = bounds.map(([x, z, right, bottom]) => ({ x, z, name: x + '_' + z, box: box(x, z, right, bottom) }));
   const SPAN = 768, blocks = [];
   for (const tile of tiles) {
@@ -185,10 +180,11 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
   }
+  const dispose = mesh => mesh.traverse(part => part.geometry.dispose());
   function unload(tile) {
     if (!tile.mesh) return;
     scene.remove(tile.mesh);
-    tile.mesh.geometry.dispose();
+    dispose(tile.mesh);
     tile.mesh = null;
     world.updateGround();
   }
@@ -221,7 +217,7 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
         item.step = step;
         scene.add(mesh);
         world.updateGround();
-      } else mesh.geometry.dispose();
+      } else dispose(mesh);
     } catch (error) {
       console.error(error);
       item.failed = true;
@@ -253,10 +249,9 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     buttons.drive.disabled = buttons.walk.disabled = !travel.active && !ground.some(t => t.box.distanceToPoint(target) < 60);
     if (focus && !travel.active && !(focus.mesh === settled.mesh && target.equals(settled.target))) {
       ray.ray.origin.set(target.x, 100, target.z);
-      let hit = ray.intersectObject(focus.mesh, false)[0];
-      for (const deck of ray.intersectObjects(bridgeTops, false)) {
-        if (!hit || Math.abs(deck.point.y - target.y) < Math.abs(hit.point.y - target.y)) hit = deck;
-      }
+      // Choose the level nearest the target, so that it can rest on a street under a bridge.
+      const away = hit => Math.abs(hit.point.y - target.y);
+      const [hit] = ray.intersectObject(focus.mesh).filter(hit => hit.face.materialIndex < flat).sort((a, b) => away(a) - away(b));
       if (hit) {
         camera.position.y += hit.point.y - target.y;
         target.y = hit.point.y;
@@ -356,7 +351,7 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     return layer;
   });
   const groundMeshes = () => tiles.filter(t => t.mesh).map(t => t.mesh);
-  const world = setupCollision(scene, groundMeshes, bridgeTops);
+  const world = setupCollision(scene, groundMeshes);
   const buttons = Object.fromEntries(['drive', 'walk', 'fly'].map(name => [name, document.getElementById(name)]));
   const hud = document.querySelector('#travelHud');
   // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
