@@ -4,7 +4,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Test whether the 1 m LiDAR ground can place kerbs. Requested by Modeller. A slope picture of five City junctions shows clear kerb lines and islands, including at Minories, which has no mapped kerbs. A first automatic test did not confirm it: only 54% of 610 mapped kerb lines have a clear drop nearby, and 28% of those drops are within 1 m of the mapped kerb. The mapped kerbs, the LiDAR or the test could be off. The survey ended in December 2020, so it misses newer schemes such as Bank. Gresham Street, Camomile Street and Minories wait for a yes or no.
+- [ ] Set road edges from kerbs found in the LiDAR, where no kerb line is mapped. The test in **Done** says it works. Ignore a find where a newer kerb point on that side is over 1 m away.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Keep buildings whose outline crosses itself, such as OSM `8307061`, which the clip drops.
 - [ ] Paint signal-controlled crossings that lack `crossing:markings`, about 195 of them. Nearly all the tagged ones have `dots`.
@@ -43,6 +43,17 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Test of kerbs in the LiDAR
+
+Yes, the 1 m LiDAR can place kerbs better than the generator's guess, but not as well as a careful trace. Nothing is built into the generator yet. A test program looks for a rise of at least 4 cm along each road side, close to the edge the generator draws. Its settings were chosen on the west of the central map, then used unchanged on the east.
+
+- It finds a kerb on 68% of the road sides that have a mapped kerb line (89,074 samples a metre apart). Where it finds one, 85% are within 1 m of the mapped kerb, 58% within 0.5 m and 7% over 1.5 m away. The generator, with those kerb lines withheld and its kerb points in, has 68%, 44% and 17% at the same places.
+- When the two differ by over 1 m, the LiDAR is nearer the mapped kerb 78% of the time.
+- Searching only the carriageway, where there is no kerb to find, it reports one on 11% of samples. On the pavement behind a kerb it reports one on 38%, so the search has to stay near the expected edge.
+- At Aldersgate it finds 58%, with 80% within 1 m, against 43% for the generator. Part of the mapped kerb there does not match the survey, which looks like a layout built since.
+- It places kerbs 0.32 m too far out, and the figures above correct for that.
+- The survey ended in December 2020. A mapped kerb line or an override wins over it, and a newer kerb point can veto it. A change that nobody has mapped would still be drawn as it was.
 
 ### 2026-12-23: OSM lined up with the LiDAR
 
