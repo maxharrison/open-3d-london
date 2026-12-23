@@ -4,7 +4,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Use the 10,766 kerb points, mostly dropped kerbs. Only kerb lines are read now.
 - [ ] Give steps treads. They are drawn as a slope.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Keep buildings whose outline crosses itself, such as OSM `8307061`, which the clip drops.
@@ -44,6 +43,17 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Kerb points
+
+Kerb points mapped where crossings meet the road now set the road edge there. They also correct the edge between crossings where no kerb line is mapped. Points tagged `kerb=raised` keep a full kerb, and dropped kerbs away from crossings get a ramp.
+
+- Before, guessed edges on the central map missed the points by 1.25 m on average, and roads were mostly too narrow. Predicting one crossing from the nearest other one on the same road cut the average miss from 1.18 to 0.94 m. That test chose the 100 m fade, so it is not an independent check.
+- In the City, points within 0.2 m of the built road edge go from 32% to 57%, and within 1 m from 65% to 82%. The points set these edges, so this shows they are used, not that the roads are right in between.
+- The City has 4% more road. Road under buildings goes from 22,510 to 23,007 m².
+- `check.py` on the City goes from 8 to 10 isolated pieces and from 3 to 4 strips, all the new ones under 0.07 m². Cut dashes stay at 11.
+- Compared before and after with `shots.py`, at eight City places from above and at three raised kerbs. Central has not been rebuilt.
+- Points are read straight from OSM, so overrides cannot change them yet.
 
 ### 2026-12-23: Repeatable screenshots
 

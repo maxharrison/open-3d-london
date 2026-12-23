@@ -173,7 +173,7 @@ def finish_junctions(layers):
     for kind in ("marking", "yellow_marking"):
         layers[kind] = layers[kind].intersection(roads).difference(crossings).buffer(0)
     # Use the final road edge, including refuge edges, for both marked and unmarked crossings.
-    targets = crossings.union(layers["lowered"].buffer(.85))
+    targets = crossings.union(layers["lowered"].buffer(.85)).difference(layers["raised"].buffer(1.5))
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
 
 

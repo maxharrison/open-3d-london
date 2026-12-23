@@ -60,7 +60,8 @@ class Network:
         self.fronted = []
         self.sidewalks = []
         self.borders = []
-        self.constraints = {"islands": [], "crossings": [], "surfaced": [], "lowered": [], "junctions": []}
+        self.constraints = {"islands": [], "crossings": [], "surfaced": [], "lowered": [], "raised": [],
+                            "junctions": []}
         # Signal-controlled crossings as (centreline, width), for stop lines.
         self.signals = []
         # Ways through buildings as (centreline, width, clear height).
@@ -592,8 +593,8 @@ def add_surfaces(net, geom, props, polygons, out=sys.stdout):
                   ',"geometry":' + to_geojson(polygon) + '}', file=out)
 
 
-def build_network(ways, areas, kerbs, buildings, out=sys.stdout):
-    """Build street surfaces from (tags, geometry) pairs of the ways, areas, kerbs and buildings layers."""
+def build_network(ways, areas, kerbs, kerb_points, buildings, out=sys.stdout):
+    """Build street surfaces from (tags, geometry) pairs of each OSM layer."""
     ways = list(ways)
     vertices = defaultdict(list)
     for tags, geom in ways:
@@ -625,13 +626,19 @@ def build_network(ways, areas, kerbs, buildings, out=sys.stdout):
         else:
             kerb_lines.extend(get_parts(geom))
 
+    kerb_points = [(tags.get("kerb"), geom) for tags, geom in kerb_points]
+    net.constraints["lowered"].extend(p for kerb, p in kerb_points if kerb in ("flush", "lowered"))
+    net.constraints["raised"].extend(p for kerb, p in kerb_points if kerb == "raised")
+
     ground = [line for line, tags, _ in net.roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
     neighbours = kerb_samples(net.sidewalks + net.borders + ground)
     joins = defaultdict(list)
     signals = (STRtree([line for line, _ in net.signals]), [width for _, width in net.signals])
     # Settle the carriageway first. Tracks, medians and paint then fit to it.
     profiles = []
-    for line, tags, xy, normal, left, right, *rest in road_profiles(net.roads, kerb_samples(kerb_lines), joins, net.constraints):
+    tracks = [line for line, *_ in net.tracks]
+    for line, tags, xy, normal, left, right, *rest in road_profiles(
+            net.roads, kerb_samples(kerb_lines), [p for _, p in kerb_points], tracks, joins, net.constraints):
         profiles.append((line, tags, strip(xy, normal, -right, left), (xy, normal, left, right, *rest)))
     ribbons = [ribbon for _, tags, ribbon, _ in profiles if not tags.get("bridge") and tags.get("layer", "0") == "0"]
 
@@ -714,7 +721,8 @@ def paint_map(net, shade):
 
 
 def main():
-    net = build_network(features("ways"), features("areas"), features("kerbs"), features("buildings"))
+    net = build_network(features("ways"), features("areas"), features("kerbs"), features("kerb_points"),
+                        features("buildings"))
     with open("data/build/river.geojson") as file:
         for feature in json.load(file)["features"]:
             net.layers["river"].extend(p for p in get_parts(shape(feature["geometry"])) if p.area > 0)
