@@ -23,6 +23,8 @@ from scenery import features
 # Metres between samples along a way, and how far along the ground a bridge can lift its approach.
 STEP = 2
 APPROACH = 30
+# How far from a bridge a street can still stand above the bare ground, on arches or a ramp.
+RAMP = 150
 # How strongly heights resist bending and sloping, and are pulled to the usual height of their layer.
 # Tested by hiding parts of the survey.
 STIFFNESS = 1000
@@ -135,7 +137,7 @@ def observe(net, dsm, dtm, buildings):
     if len(at):
         near = cKDTree(at).query(net.xy)[0]
         # There the first return is the better guide to the road, since it still shows the ramp.
-        ramp = ~net.raised & ~net.rail & (near < 2 * APPROACH) & ~hidden & np.isfinite(deck)
+        ramp = ~net.raised & ~net.rail & (near < RAMP) & ~hidden & np.isfinite(deck)
         height = np.where(ramp, deck, height)
         trust = np.where(ramp, .3, trust)
         # Under a flyover or a building nothing shows the ramp, so the bridge decides until it is well away.
@@ -218,9 +220,20 @@ def continuations(net):
 def build(streets):
     rows = list(ways(streets))
     decks = s.STRtree([row[0] for row in rows if row[4]])
-    # Only the ground near a bridge can change, but any railway can be on a viaduct.
-    rows = [row for row in rows if row[4] or row[1] == "rail" or decks.query(row[0], predicate="dwithin", distance=1).size]
-    return Network(rows)
+    # Any railway can be on a viaduct. Other ground can change only where it leads to a bridge.
+    kept = {i for i, row in enumerate(rows)
+            if row[4] or row[1] == "rail" or decks.query(row[0], predicate="dwithin", distance=1).size}
+    near = [i for i, row in enumerate(rows)
+            if i not in kept and decks.query(row[0], predicate="dwithin", distance=RAMP).size]
+    joined = defaultdict(list)
+    for i in near:
+        for point in rows[i][0].coords:
+            joined[point].append(i)
+    edge = kept
+    while edge:
+        edge = {k for i in edge if rows[i][1] != "rail" for point in rows[i][0].coords for k in joined[point]} - kept
+        kept |= edge
+    return Network([rows[i] for i in sorted(kept)])
 
 
 def surveys(net):

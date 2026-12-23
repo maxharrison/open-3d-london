@@ -53,7 +53,7 @@ def groups(net, mask):
 def raised(net, z, ground):
     """Which road samples stand on a deck."""
     road = np.array([row[1] == "road" for row in net.rows])[net.way]
-    up = road & (z - ground > RISE)
+    up = road & (net.layer >= 0) & (z - ground > RISE)
     # Close short gaps, such as a mound of ground kept in the survey.
     gap = road & net.raised & ~up
     label, length = groups(net, gap)
