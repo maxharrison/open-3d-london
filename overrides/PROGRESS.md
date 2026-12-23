@@ -4,9 +4,9 @@ The next task is first.
 
 - [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
 - [ ] Get the user's approval of the path correction under the Bloody Tower in `tower-of-london/roads.geojson`. Until then an invisible wall blocks the arch.
-- [ ] Check and commit the flags of the seven stucco areas in `districts.geojson` and of the bank in `fleet-street/`, once the user has set them. Merge this together with Generator's code that reads the areas.
+- [ ] Check and commit the flags of the seven stucco areas in `districts.geojson` and of the bank in `fleet-street/`, once the user has set them.
 - [ ] Get the user's approval of Ten Trinity Square in `trinity-square/`, the old Port of London Authority building. It is on the landmarks page.
-- [ ] Get the user's approval of the Shard with its north entrance lifted to the station square, on the branch `modeller-shard-entrance`. Merge it only after the approval, and together with Generator's raised square.
+- [ ] Get the user's approval of the Shard with its north entrance lifted to the station square.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
 The user paused everything below. Do not start any of it without asking.
