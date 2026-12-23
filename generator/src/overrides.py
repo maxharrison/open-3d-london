@@ -166,6 +166,9 @@ def main(root, check):
     if any(p["geometry"] is not None for _, p, _ in changes.values()):
         geojson = subprocess.check_output(["ogr2ogr", "-f", "GeoJSON", "/vsistdout/", str(BUILD / "city.gpkg")])
         boundary = shape(json.loads(geojson)["features"][0]["geometry"]).buffer(.01)
+    # A small test area leaves out most overrides. The full areas hold them all, so there a missing target is an error.
+    partial = os.environ.get("AREA", "city") not in ("city", "central")
+    outside = 0
     outputs = {}
     approved = 0
     preview = os.environ.get("MAP_PREVIEW")
@@ -183,6 +186,10 @@ def main(root, check):
         changed = False
         for key, path, patch, crs in selected:
             props = patch["properties"]
+            if partial and (key not in rows if patch["geometry"] is None
+                            else not boundary.covers(shape(patch["geometry"]))):
+                outside += 1
+                continue
             try:
                 if props["action"] != "add":
                     if key not in current:
@@ -210,7 +217,8 @@ def main(root, check):
                 shutil.copyfile(src, dst)
             else:
                 dst.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
-    print(f"Overrides: {approved} approved, {len(changes) - approved} pending")
+    print(f"Overrides: {approved} approved, {len(changes) - approved - outside} pending"
+          + (f", {outside} outside the area" if partial else ""))
     if previewed:
         print(f"Preview: {previewed} pending changes from {preview}")
 

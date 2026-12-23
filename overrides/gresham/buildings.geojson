@@ -20,11 +20,11 @@
           "building:levels": "20"
         },
         "tags": {
-          "height": "77"
+          "height": "71"
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0. CTBUH Skyscraper Center, https://www.skyscrapercenter.com/building/5-aldermanbury-square/23607",
-        "reason": "Tagged height 45 with building:levels 20, which is too low for 20 storeys. LiDAR reads median 71.0, p90 76.4, p98 76.8, max 76.9 m above ground 14.5 m ODN (1873 pixels). CTBUH Skyscraper Center gives 71 m and 19 floors (completed 2007), which matches the LiDAR median; the p98 includes roof plant. Set to the p98, rounded, like the other LiDAR overrides. Use 71 if the reviewer prefers the published architectural height.",
-        "reviewed": false
+        "reason": "Tagged height 45 with building:levels 20, which is too low for 20 storeys. LiDAR reads median 71.0, p90 76.4, p98 76.8, max 76.9 m above ground 14.5 m ODN (1873 pixels). The main roof reads 70 to 71 m and the plant in the middle reads up to 77 m. CTBUH Skyscraper Center gives 71 m and 19 floors (completed 2007). Set to the main roof.",
+        "reviewed": true
       }
     },
     {
@@ -40,11 +40,12 @@
           "building:levels": "5"
         },
         "tags": {
-          "height": "41.5"
+          "height": "34.5",
+          "building:levels": null
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite; City flown Dec 2017 to Jan 2018 and Dec 2020) minus DTM, via generator/heights.py. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
-        "reason": "30 Gresham Street (Commerzbank, completed 2003) is tagged building:levels 5 and no height, so it draws at 17 m. LiDAR reads median 34.4, p90 39.6, p98 41.4, max 41.6 m above ground 15.4 m ODN (5048 pixels); 5 levels would mean 8 m per storey, so the level count is wrong. The roof steps (median 34.4 m), so building:part polygons would model it better. Set to the p98, rounded.",
-        "reviewed": false
+        "reason": "30 Gresham Street (Commerzbank, completed 2003) is tagged building:levels 5 and no height, so it draws at 17 m. LiDAR reads median 34.4, p90 39.6, p98 41.4, max 41.6 m above ground 15.4 m ODN (5048 pixels). The main roof reads 34 to 35 m, the roof over the middle reads 38 to 41 m and the north end reads 23 to 24 m, so building:part polygons would model it better. Set to the main roof. The level count is removed because 5 storeys would be about 7 m each and stretch the windows.",
+        "reviewed": true
       }
     }
   ]

@@ -1,6 +1,7 @@
 """Build street surfaces in British National Grid metres and paint the static map."""
 
 import json
+import re
 import sys
 from collections import defaultdict
 
@@ -22,6 +23,8 @@ from scenery import cover, features
 ROADS = {"trunk": 12, "primary": 11, "secondary": 10, "tertiary": 8.5,
          "unclassified": 7, "residential": 7, "living_street": 6, "service": 4.5, "busway": 7}
 PATHS = {"pedestrian": 6, "footway": 2.2, "path": 2, "steps": 2.5, "cycleway": 2}
+# Clear height in metres of a passage through a building. Other roads get 4.5.
+HEADROOM = {"service": 3.2, "residential": 4, "unclassified": 4, "living_street": 4} | dict.fromkeys(PATHS, 2.6)
 # Paint order keeps pavements under intersections and crossings over the road.
 COLOURS = {"river": (74, 109, 115),
            "garden": (108, 130, 73), "construction": (165, 135, 99), "plaza": (185, 174, 156),
@@ -57,9 +60,11 @@ class Network:
         self.fronted = []
         self.sidewalks = []
         self.borders = []
-        self.constraints = {"islands": [], "crossings": [], "lowered": [], "junctions": []}
+        self.constraints = {"islands": [], "crossings": [], "surfaced": [], "lowered": [], "junctions": []}
         # Signal-controlled crossings as (centreline, width), for stop lines.
         self.signals = []
+        # Ways through buildings as (centreline, width, clear height).
+        self.passages = []
 
 
 def metres(value, default):
@@ -75,6 +80,14 @@ def way_width(tags):
         fallback = min(ROADS[road], 4.5) if tags.get("oneway") in ("yes", "-1") else ROADS[road]
         return metres(tags.get("width"), max(4, lanes * 3.3) if lanes else fallback)
     return metres(tags.get("width"), PATHS.get(road, 0))
+
+
+def headroom(tags):
+    """Mapped or default clear height of a passage through a building in metres."""
+    feet = re.fullmatch(r"""(\d+)'(?:(\d+)")?""", tags.get("maxheight", "").replace(" ", ""))
+    if feet:
+        return int(feet[1]) * .3048 + int(feet[2] or 0) * .0254
+    return metres(tags.get("maxheight"), HEADROOM.get(tags["highway"], 4.5))
 
 
 def side_tag(tags, key, side, default=None):
@@ -361,6 +374,8 @@ def surfaces(net, geom, tags):
         return
     for line in get_parts(geom):
         road = hw.removesuffix("_link")
+        if tags.get("tunnel") == "building_passage" and (road in ROADS or hw in PATHS):
+            net.passages.append((line, way_width(tags), headroom(tags)))
         if road in ROADS:
             width = way_width(tags)
             net.carriageways.append((line, int(metres(tags.get("lanes"), 0)) or max(1, round(width / 3.3))))
@@ -377,25 +392,34 @@ def surfaces(net, geom, tags):
                     net.signals.append((line, width))
                 # Join each end to the kerb even where the crossing has no paint.
                 yield "pavement", line.buffer(width / 2)
-                if tags.get("crossing") in ("unmarked", "informal") or tags.get("crossing:markings") == "no":
+                markings = tags.get("crossing:markings", "")
+                if tags.get("crossing") in ("unmarked", "informal") or markings == "no":
                     continue
-                if "zebra" in tags.get("crossing:markings", "") or tags.get("crossing") == "zebra":
+                # Several markings can share a crossing. Draw a variant such as ladder:paired as its plain form.
+                styles = {style.split(":")[0].strip() for style in markings.split(";") if style}
+                if tags.get("crossing") == "zebra":
+                    styles.add("zebra")
+                if "surface" in styles:
+                    constraints["surfaced"].append(line.buffer(width / 2, cap_style="flat"))
+                if styles & {"zebra", "ladder"}:
                     for start in np.arange(0, line.length, 1.2):
                         yield "crossing", substring(line, start, start + .6).buffer(width / 2, cap_style="flat")
-                elif tags.get("crossing:markings") == "dashes":
-                    # A crossing that doubles back can offset into several pieces.
-                    for edge in get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)]):
+                # Studs sit just outside zebra stripes. A crossing that doubles back can offset into several pieces.
+                edges = get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)])
+                if "dashes" in styles:
+                    for edge in edges:
                         for d in np.arange(0, edge.length, 1.2):
                             yield "crossing", substring(edge, d, d + .6).buffer(.075, cap_style="flat")
-                elif tags.get("crossing:markings") == "dots":
-                    studs = []
-                    for edge in get_parts([line.offset_curve(side * width / 2) for side in (-1, 1)]):
-                        studs.extend(edge.interpolate(d).buffer(.105, cap_style="square")
-                                     for d in np.arange(.4, edge.length, .8))
+                if "dots" in styles:
+                    if "zebra" in styles:
+                        edges = get_parts([line.offset_curve(side * (width / 2 + .2)) for side in (-1, 1)])
+                    studs = [edge.interpolate(d).buffer(.105, cap_style="square")
+                             for edge in edges for d in np.arange(.4, edge.length, .8)]
                     yield "crossing", union_all(studs)
-                elif tags.get("crossing:markings") in ("lines", "yes"):
-                    for side in (-1, 1):
-                        yield "crossing", line.offset_curve(side * width / 2).buffer(.075)
+                # Outline a ladder, and a crossing whose markings are mapped as yes or something rarer.
+                if styles - {"zebra", "dashes", "dots", "surface", "pictograms"}:
+                    for edge in edges:
+                        yield "crossing", edge.buffer(.075)
             else:
                 if tags.get("footway") == "sidewalk":
                     net.sidewalks.append(line)
@@ -661,8 +685,9 @@ def build_network(ways, areas, kerbs, buildings, out=sys.stdout):
 
     # Pave small pockets that streets enclose, such as gore areas and slivers between strips.
     surface = union_all([p for kind, layer in net.layers.items() if kind != "river" for p in layer])
-    net.layers["pavement"].extend(Polygon(ring) for p in get_parts(surface) for ring in p.interiors
-                                  if Polygon(ring).area < 100)
+    pockets = [Polygon(ring) for p in get_parts(surface) for ring in p.interiors]
+    # Skip hairline gaps. Simplifying a long one for the tiles can turn it into a patch.
+    net.layers["pavement"].extend(p for p in pockets if p.area < 100 and not p.buffer(-.02).is_empty)
     return net
 
 
@@ -672,6 +697,8 @@ def paint_map(net, shade):
     size = (shade.height * 2, shade.width * 2)
     transform = shade.transform * shade.transform.scale(.5)
     paint = [(poly, i) for i, layer in enumerate(net.layers.values(), 1) for poly in layer]
+    paint.extend((p, list(COLOURS).index("paved_road") + 1) for p in net.constraints["surfaced"])
+    paint.sort(key=lambda row: row[1])
     paint.extend((p, list(COLOURS).index("pavement") + 1) for p in net.constraints["islands"])
     classes = rasterize(paint,
                         out_shape=size, transform=transform, dtype="uint8")
@@ -694,7 +721,7 @@ def main():
     # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
     with rasterio.open("data/build/shade.tif") as shade:
         paint_map(net, shade)
-    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints)
+    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints, net.passages)
 
 
 if __name__ == "__main__":
