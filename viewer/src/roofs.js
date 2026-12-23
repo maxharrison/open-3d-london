@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { release } from './materials.js';
 
 // A second batch keeps all rooftop faces out of the driving wall index.
 export function roofDetails() {
@@ -48,35 +49,40 @@ export function roofDetails() {
       quad(cap[0], cap[3], cap[2], cap[1], tint, kind ? 0 : 4);
     }
   }
-  function mesh() {
+  function mesh(material) {
     const geometry = new THREE.BufferGeometry();
     geometry.setIndex(indices);
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geometry.computeVertexNormals();
-    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78,
-      envMapIntensity: .36, shadowSide: THREE.BackSide });
-    material.onBeforeCompile = shader => {
-      shader.defines.USE_UV = 1;
-      shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
-        #include <color_fragment>
-        vec2 fw = fwidth(vUv);
-        float close = 1.0 - smoothstep(.04, .22, max(fw.x, fw.y));
-        if (vUv.x > 3.5) {
-          vec2 p = (vUv - vec2(4.5, .5)) * vec2(1.5, 1.0);
-          float r = length(p);
-          diffuseColor.rgb *= 1.0 - close * .8 * (1.0 - smoothstep(.31, .36, r)) * smoothstep(.05, .09, r);
-        } else if (vUv.x > 1.5) {
-          vec2 edge = abs(vUv - vec2(2.5, .5));
-          float grille = 1.0 - smoothstep(.38, .43, max(edge.x, edge.y));
-          diffuseColor.rgb *= 1.0 - close * grille * (.5 + .2 * sin(vUv.y * 80.0));
-        }
-      `);
-    };
+    for (const name of ['color', 'uv', 'normal']) geometry.attributes[name].onUpload(release);
     return new THREE.Mesh(geometry, material);
   }
   return { parapet, units, mesh };
+}
+
+export function roofMaterial() {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78,
+    envMapIntensity: .36, shadowSide: THREE.BackSide });
+  material.onBeforeCompile = shader => {
+    shader.defines.USE_UV = 1;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec2 fw = fwidth(vUv);
+      float close = 1.0 - smoothstep(.04, .22, max(fw.x, fw.y));
+      if (vUv.x > 3.5) {
+        vec2 p = (vUv - vec2(4.5, .5)) * vec2(1.5, 1.0);
+        float r = length(p);
+        diffuseColor.rgb *= 1.0 - close * .8 * (1.0 - smoothstep(.31, .36, r)) * smoothstep(.05, .09, r);
+      } else if (vUv.x > 1.5) {
+        vec2 edge = abs(vUv - vec2(2.5, .5));
+        float grille = 1.0 - smoothstep(.38, .43, max(edge.x, edge.y));
+        diffuseColor.rgb *= 1.0 - close * grille * (.5 + .2 * sin(vUv.y * 80.0));
+      }
+    `);
+  };
+  return material;
 }
 
 // ROOF_FINISHES order. Modulate mapped colour around each scan's mean brightness.

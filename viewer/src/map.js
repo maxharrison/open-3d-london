@@ -4,7 +4,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { setupControls } from './controls.js';
 import { setupDriving } from './drive.js';
 import { buildingLayer, treeLayer } from './layers.js';
-import { createSurfaces, linear } from './materials.js';
+import { createSurfaces, linear, release } from './materials.js';
 import { setupMinimap } from './minimap.js';
 import { setupOcclusion } from './occlusion.js';
 
@@ -40,21 +40,17 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
 
   const surfaces = createSurfaces(renderer, width, height, redraw);
   const materials = kinds.map(kind => surfaces[kind]);
+  // Reload if the browser drops the GPU context, because release() empties the arrays to restore it from.
+  renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
   const bridgeTops = [];
   for (const [kind, vertices] of Object.entries(decks)) {
     const geometry = new THREE.BufferGeometry();
-    const count = vertices.length / 3;
-    const uv = new Float32Array(count * 2);
-    const colour = new Float32Array(vertices.length).fill(1);
-    for (let i = 0; i < count; i++) {
-      uv[2*i] = vertices[3*i];
-      uv[2*i+1] = -vertices[3*i+2];
-      colour[3*i] = 0;
-    }
+    const colour = new Uint8Array(vertices.length / 3 * 4).fill(255);
+    for (let i = 0; i < colour.length; i += 4) colour[i] = 0;
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
     geometry.computeVertexNormals();
+    geometry.attributes.normal.onUpload(release);
     const mesh = new THREE.Mesh(geometry, surfaces[kind] ?? new THREE.MeshStandardMaterial({
       color: new THREE.Color(0x897c70),
       side: THREE.DoubleSide, flatShading: true
@@ -81,32 +77,33 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     const coords = new Int16Array(buffer, header.byteLength, count * 3);
     const Index = count < 65536 ? Uint16Array : Uint32Array;
     const index = new Index(buffer.slice(header.byteLength + coords.byteLength));
-    const positions = new Float32Array(count * 3);
-    const uv = new Float32Array(count * 2);
-    const colour = new Float32Array(count * 3).fill(1);
+    // Keep the centimetres, padded to the four bytes that GPUs align to. The mesh scales them to metres.
+    const positions = new Int16Array(count * 4);
+    const colour = new Uint8Array(count * 4).fill(255);
     for (let i = 0; i < count; i++) {
-      const x = tile.x + coords[3*i] / 100, z = tile.z + coords[3*i+1] / 100;
-      positions[3*i] = x;
-      positions[3*i+1] = coords[3*i+2] / 100;
-      positions[3*i+2] = z;
-      uv[2*i] = x;
-      uv[2*i+1] = -z;
-      colour[3*i] = 0;
+      positions[4*i] = coords[3*i];
+      positions[4*i+1] = coords[3*i+2];
+      positions[4*i+2] = coords[3*i+1];
+      colour[4*i] = 0;
     }
     for (let i = index.length - sizes.at(-1); i < index.length; i += 6) {
       for (const v of [index[i+2], index[i+5]]) {
-        colour[3*v] = .75;
-        colour[3*v+1] = .55;
+        colour[4*v] = 191;
+        colour[4*v+1] = 140;
       }
-      colour[3*index[i]] = colour[3*index[i+1]] = .35;
+      colour[4*index[i]] = colour[4*index[i+1]] = 89;
     }
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
     // Keep the pavement top smooth and the vertical kerb face sharp.
     geometry.setIndex(new THREE.BufferAttribute(index.subarray(0, index.length - sizes.at(-1)), 1));
     geometry.computeVertexNormals();
+    const normals = new Int8Array(count * 4);
+    geometry.attributes.normal.array.forEach((n, i) => {
+      normals[Math.floor(i / 3) * 4 + i % 3] = Math.round(n * 127);
+    });
+    geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 4, true).onUpload(release));
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
     geometry.userData.kinds = kinds;
     let start = 0;
@@ -115,6 +112,10 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
       start += size;
     });
     const mesh = new THREE.Mesh(geometry, materials);
+    mesh.position.set(tile.x, 0, tile.z);
+    mesh.scale.setScalar(327.67);
+    mesh.updateMatrixWorld();
+    mesh.matrixAutoUpdate = false;
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
   }
@@ -284,6 +285,6 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     busy: () => pending > 0 || queue.length > 0,
     button: driveButton, hud: document.querySelector('#driveHud')
   });
-  const minimap = setupMinimap({ camera, controls, driving });
+  const minimap = setupMinimap({ camera, controls, driving, width, height });
   setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving });
 }

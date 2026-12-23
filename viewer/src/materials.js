@@ -7,6 +7,12 @@ export function linear(hex) {
   return new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
 }
 
+// Clicks and driving only read positions and indices, so empty the other arrays once they are on the GPU.
+// Pass this to onUpload. A closure there would keep its whole scope in memory.
+export function release() {
+  this.array = new this.array.constructor();
+}
+
 // Balance the blue sky fill separately from the HDR reflections in glass.
 export const daylight = `
   #include <lights_fragment_maps>
@@ -16,6 +22,15 @@ export const daylight = `
     radiance *= 1.0 - .55 * material.roughness;
   #endif
 `;
+
+// Map the ground scans by world position, so the tiles need no texture coordinates.
+function worldUv(shader) {
+  shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', `
+    vec2 worldUv = (modelMatrix * vec4(position, 1.0)).xz * vec2(1, -1);
+    #define uv worldUv
+    #include <uv_vertex>
+  `);
+}
 
 export function createSurfaces(renderer, width, height, redraw) {
   // Use the same world coordinates across tile boundaries, at each scan's scale.
@@ -69,6 +84,7 @@ export function createSurfaces(renderer, width, height, redraw) {
     });
     // Anchor weathering to metres across the whole city, independent of tile LOD.
     material.onBeforeCompile = shader => {
+      worldUv(shader);
       shader.uniforms.dirt = { value: soil.map };
       shader.uniforms.streetGuide = { value: guide };
       shader.uniforms.citySize = { value: new THREE.Vector2(width, height) };
@@ -176,12 +192,15 @@ export function createSurfaces(renderer, width, height, redraw) {
     normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
     side: THREE.DoubleSide, shadowSide: THREE.BackSide
   });
+  const yellow = paint.clone();
+  yellow.color.setHex(0xd8a92c);
+  paint.onBeforeCompile = yellow.onBeforeCompile = worldUv;
   const river = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0x374f49), roughness: .38, side: THREE.DoubleSide
   });
   river.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec2 riverPos;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n riverPos = position.xz;');
+      '#include <begin_vertex>', '#include <begin_vertex>\n riverPos = (modelMatrix * vec4(position, 1.0)).xz;');
     shader.fragmentShader = 'varying vec2 riverPos;\n' + shader.fragmentShader.replace(
       '#include <normal_fragment_begin>', `
         #include <normal_fragment_begin>
@@ -216,11 +235,7 @@ export function createSurfaces(renderer, width, height, redraw) {
     road, cycleway: surface(asphalt, [1.04, 1.03, 1], .45),
     bus_lane: surface(asphalt, [1.45, .52, .44], .48, 'ROAD'),
     marking: paint, crossing: paint,
-    yellow_marking: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xd8a92c), roughness: .86,
-      normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
-      side: THREE.DoubleSide, shadowSide: THREE.BackSide
-    }),
+    yellow_marking: yellow,
     kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83),
       flatShading: true, side: THREE.DoubleSide })
   };

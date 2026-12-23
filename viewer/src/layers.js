@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { buildingScans, daylight } from './materials.js';
-import { roofDetails, roofShader } from './roofs.js';
+import { buildingScans, daylight, release } from './materials.js';
+import { roofDetails, roofMaterial, roofShader } from './roofs.js';
 
 // Add a vertex wherever a ring edge crosses a roof crease.
 function creaseRing(path, coordinate, creases) {
@@ -60,9 +60,9 @@ function wallRuns(path, bay) {
 
 // Merge the footprints into one mesh and keep the roof holes for courtyards.
 // Pitched roofs rise from top - rise, along an axis chosen by the generator.
-export function buildingLayer([styles, rows, plant]) {
+function buildingCell(styles, blocks, plant, facade, rooftop) {
   const details = roofDetails();
-  const positions = [], colours = [], uv = [];
+  const positions = [], colours = [], uv = [], indices = [];
   const levels = [], openings = [], trims = [], glazing = [], frames = [], finishes = [];
   const colour = new THREE.Color();
   const tint = hex => new THREE.Color(Math.abs(hex));
@@ -79,7 +79,7 @@ export function buildingLayer([styles, rows, plant]) {
     frames.push(...frame);
     finishes.push(...surface);
   }
-  for (const [id, block] of rows.entries()) {
+  for (const [id, block] of blocks) {
     const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0, glazed] = block;
     const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
       glassColour, frameColour, width, height, breast, stoneTrim, scan, curtain, roofScan] = styles[style];
@@ -125,7 +125,7 @@ export function buildingLayer([styles, rows, plant]) {
     paths = paths.map(path => creaseRing(path, coordinate, creases));
     const lift = p => eaves + field(p);
     const finish = hex => colour.copy(tint(hex)).multiplyScalar(hex < 0 ? .87 + seed / 1000 : 1);
-    glass = bytes(glassColour);
+    glass = [...bytes(glassColour), 255];
     frame = [...bytes(frameColour), stoneTrim * 255];
     surface = [scan, seed, curtain, Number(bottom <= base)];
     finish(wall);
@@ -165,8 +165,10 @@ export function buildingLayer([styles, rows, plant]) {
         setPane(scale);
         const va = ya - origin, vb = yb - origin;
         if (Math.max(ya, yb) > bottom + .01) {
-          vertex(a, bottom, u, v0); vertex(b, bottom, next, v0); vertex(b, yb, next, vb);
-          vertex(a, bottom, u, v0); vertex(b, yb, next, vb); vertex(a, ya, u, va);
+          // Face walls outwards for shadow casting. Driving reads this corner order.
+          const n = positions.length / 3;
+          vertex(a, bottom, u, v0); vertex(b, bottom, next, v0); vertex(b, yb, next, vb); vertex(a, ya, u, va);
+          indices.push(n, n+2, n+1, n, n+3, n+2);
         }
       }
     });
@@ -181,7 +183,9 @@ export function buildingLayer([styles, rows, plant]) {
     // Glazed roofs keep the facade, with bays in -1 - u so roof UVs stay negative.
     const roofVertex = (p, y, u = 0) => glazed ? vertex(p, y, -1 - u, y - origin) : vertex(p, y, -1, -1);
     const roof = (a, b, c, ya, yb, yc, ua, ub, uc) => {
+      const n = positions.length / 3;
       roofVertex(a, ya, ua); roofVertex(c, yc, uc); roofVertex(b, yb, ub);
+      indices.push(n, n+1, n+2);
     };
     if (shape === 'dome') {
       // Shrink the outline towards its centre along a quarter circle.
@@ -226,6 +230,8 @@ export function buildingLayer([styles, rows, plant]) {
           distances[i][k] = distances[j][k] = 0;
           distances[k][k] = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / a.distanceTo(b);
         }
+        const n = positions.length / 3;
+        indices.push(n, n+1, n+2);
         for (const i of [0, 2, 1]) {
           layout = distances[i];
           vertex(face[i], lift(face[i]), -1, -1);
@@ -234,26 +240,26 @@ export function buildingLayer([styles, rows, plant]) {
     }
   }
   const geometry = new THREE.BufferGeometry();
-  // Face walls outwards for shadow casting. Driving reads the original corner order
-  // from position, including the second corner's height under sloping eaves.
-  const indices = new Uint32Array(positions.length / 3);
-  for (let i = 0; i < indices.length; i += 3) {
-    const roof = uv[2*i] < 0;
-    indices[i] = i;
-    indices[i+1] = roof ? i+1 : i+2;
-    indices[i+2] = roof ? i+2 : i+1;
-  }
-  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+  geometry.setIndex(indices);
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geometry.setAttribute('levels', new THREE.Float32BufferAttribute(levels, 4));
   geometry.setAttribute('opening', new THREE.Uint8BufferAttribute(openings, 4));
   geometry.setAttribute('trim', new THREE.Uint8BufferAttribute(trims, 4));
-  geometry.setAttribute('glazing', new THREE.Uint8BufferAttribute(glazing, 3, true));
+  geometry.setAttribute('glazing', new THREE.Uint8BufferAttribute(glazing, 4, true));
   geometry.setAttribute('frameTint', new THREE.Uint8BufferAttribute(frames, 4, true));
   geometry.setAttribute('finish', new THREE.Uint8BufferAttribute(finishes, 4));
   geometry.computeVertexNormals();
+  for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    if (name !== 'position') attribute.onUpload(release);
+  }
+  const buildings = new THREE.Mesh(geometry, facade);
+  buildings.add(details.mesh(rooftop));
+  return buildings;
+}
+
+function facadeMaterial() {
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
@@ -432,9 +438,22 @@ export function buildingLayer([styles, rows, plant]) {
       }
     `);
   };
-  const buildings = new THREE.Mesh(geometry, material);
-  buildings.add(details.mesh());
-  return buildings;
+  return material;
+}
+
+// One mesh per 512 m cell, so that buildings out of view are skipped.
+export function buildingLayer([styles, rows, plant]) {
+  const size = 512;
+  const cells = new Map();
+  for (const [id, block] of rows.entries()) {
+    const [x, z] = block[0][0];
+    const key = `${Math.floor(x / size)},${Math.floor(z / size)}`;
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push([id, block]);
+  }
+  const group = new THREE.Group(), facade = facadeMaterial(), rooftop = roofMaterial();
+  for (const blocks of cells.values()) group.add(buildingCell(styles, blocks, plant, facade, rooftop));
+  return group;
 }
 
 // An irregular crown. The displaced position is a smooth normal for the corners that faces repeat.
