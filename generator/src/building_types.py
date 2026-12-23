@@ -13,7 +13,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-from building_styles import BASES, BRICK, MATERIALS, TOPS, colour, material, number, shade, year
+from building_styles import BASES, MATERIALS, TOPS, colour, material, number, shade, year
 from sides import SIZES
 
 NAMES = ("victorian", "terrace", "period", "shop", "outbuilding", "stucco", "office", "cafe", "estate", "mews",
@@ -212,6 +212,9 @@ class Look:
     """One look of a type, with everything that a seed decides settled. key names the building."""
     def __init__(self, kind, looks, key, tags, stucco):
         self.kind, self.key = kind, key
+        # Backs of brick, stone and stucco houses are in plain stock brick.
+        self.stock = -int(looks["victorian"][0]["wall"]["colours"][1][1:], 16)
+        looks = looks[kind]
         mapped = material(tags, "building")
         mapped = CLASSES.get(tags.get("map:building:class"), (None, None))[1] or WALLS.get(mapped, mapped)
         wanted = mapped or ("stucco" if stucco else None)
@@ -258,7 +261,7 @@ class Look:
             scan = SCANS.get(WALLS.get(mapped, mapped), 0)
             paint = shade(-MATERIALS.get(mapped, abs(paint)), scan)
         elif scan in (1, 2, 4):
-            paint, scan = shade(-BRICK["stock"], 1), 1
+            paint, scan = self.stock, 1
         painted = colour(values.get("map:back:colour", ""))
         small = (float(values["map:back:window:ratio"]) if "map:back:window:ratio" in values else .5) ** .5
         return (paint if painted is None else shade(painted, scan), 0, front[2], round(small, 2), round(small, 2),

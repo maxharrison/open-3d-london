@@ -255,13 +255,13 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         shown = tags | {"map:building:class": kind} if kind in ("church", "glass", "station", "warehouse") and (
             "map:building:class" not in tags) else tags
         whole = resolve(shown)
-        look = None if kind == "glass" else Look(kind, looks[kind], key, tags, stucco)
+        look = None if kind == "glass" else Look(kind, looks, key, tags, stucco)
         result, fronts = [], []
         for (polygon, own, floors, height, _), shaped in members:
             part = own is not tags
             plain = resolve(own, tags, whole[0]) if part else whole
             mapped = part and kind == "glass" and material(own, "building")
-            use = Look("office", looks["office"], key, own, False) if mapped and mapped != "glass" else look
+            use = Look("office", looks, key, own, False) if mapped and mapped != "glass" else look
             style = use and dress(use, plain, own, tags if part else None)
             if not style:
                 result.append([*plain, None, None])

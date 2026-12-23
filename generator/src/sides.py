@@ -9,8 +9,10 @@ import shapely as s
 # A wall this near to a neighbour that is as tall is shared, and a front faces a street within this many metres.
 PARTY = .5
 STREET = 25
-# A shorter stretch of wall does not get a kind of its own.
+# A shorter stretch along a neighbour does not count, nor a shorter gap. A short wall beside a front is part of it.
 SHORT = 1
+SLIVER = .3
+RETURN = 2.5
 # Width and height of a single, a double and an arched door.
 SIZES = ((1.0, 2.1), (1.7, 2.3), (1.1, 2.5))
 COMPASS = {name: np.radians(45 * i) for i, name in enumerate("N NE E SE S SW W NW".split())}
@@ -18,8 +20,8 @@ COMPASS = {name: np.radians(45 * i) for i, name in enumerate("N NE E SE S SW W N
 
 class Wall:
     """One straight wall of a row, going round the building."""
-    def __init__(self, a, b, kind):
-        self.a, self.b, self.kind = a, b, kind
+    def __init__(self, a, b, out, kind):
+        self.a, self.b, self.out, self.kind = a, b, out, kind
         self.length = float(np.linalg.norm(b - a))
         self.along = (b - a) / max(self.length, 1e-9)
 
@@ -46,8 +48,9 @@ def runs(walls):
     return found
 
 
-def split(rings, shared):
-    """The walls of each ring, cut where a neighbour starts or ends. shared holds the stretches, by wall."""
+def split(rings, outward, shared):
+    """The walls of each ring, cut where a neighbour starts or ends. outward holds the direction that each wall faces,
+    and shared the stretches with a neighbour."""
     result, index = [], 0
     for ring in rings:
         walls = []
@@ -55,17 +58,17 @@ def split(rings, shared):
             length = np.linalg.norm(b - a)
             cuts, kinds = [0], []
             for low, high in shared.get(index, ()):
-                if low - cuts[-1] > SHORT:
+                if low > cuts[-1]:
                     cuts.append(low)
                     kinds.append("")
-                high = length if length - high < SHORT else high
+                high = length if length - high < SLIVER else high
                 cuts.append(high)
                 kinds.append("p")
             if cuts[-1] < length:
                 cuts.append(length)
                 kinds.append("")
             points = [a, *((a + (b - a) * cut / max(length, 1e-9)).round(2) for cut in cuts[1:-1]), b]
-            walls += [Wall(p, q, kind) for p, q, kind in zip(points, points[1:], kinds)]
+            walls += [Wall(p, q, outward[index], kind) for p, q, kind in zip(points, points[1:], kinds)]
             index += 1
         result.append(walls)
     return result
@@ -81,56 +84,54 @@ def sort_walls(blocks, owners, streets, asked):
     tree = s.STRtree(shapes)
     tops, bases, owners = np.array([row[2] for row in blocks]), np.array([row[3] for row in blocks]), np.array(owners)
 
-    ends, belongs, number = [], [], []
+    ends, outward, belongs, number = [], [], [], []
     for k in rows:
         index = 0
-        for ring in blocks[k][0]:
+        for hole, ring in enumerate(blocks[k][0]):
             ring = np.reshape(ring, (-1, 2))
             ends.append(np.stack([ring, np.roll(ring, -1, axis=0)], axis=1))
+            step = ends[-1][:, 1] - ends[-1][:, 0]
+            # The building is on one side of the outer ring, and on the other side of its courtyards.
+            turn = np.sign(np.sum(ring[:, 0] * step[:, 1] - ring[:, 1] * step[:, 0])) * (-1 if hole else 1)
+            outward.append(turn * step[:, ::-1] * [1, -1] / np.maximum(np.linalg.norm(step, axis=1, keepdims=True), 1e-9))
             belongs += [k] * len(ring)
             number += range(index, index + len(ring))
             index += len(ring)
-    edges, belongs = s.linestrings(np.concatenate(ends)), np.array(belongs)
+    ends, outward, belongs = np.concatenate(ends), np.concatenate(outward), np.array(belongs)
+    edges = s.linestrings(ends)
     a, b = tree.query(edges, predicate="dwithin", distance=PARTY)
     # A wall that stands less than a window above its neighbour has no room for one.
     near = (b != belongs[a]) & (tops[b] >= tops[belongs[a]] - 1.5)
     a, b = a[near], b[near]
-    # A neighbour that only touches the end of a wall covers half a metre of it.
-    around = s.buffer(shapes, PARTY, quad_segs=1)
-    covered = s.intersection(edges[a], around[b])
     shared = defaultdict(lambda: defaultdict(list))
-    for i, line in zip(a, covered):
-        if line.length > SHORT:
-            start = s.Point(ends_of(edges[i])[0])
-            for part in s.get_parts(line):
-                low, high = sorted(start.distance(s.Point(p)) for p in ends_of(part)) if part.length else (0, 0)
-                if high - low > SHORT:
-                    shared[belongs[i]][number[i]].append((low, high))
+    # Neighbours can overlap a little, or leave a gap.
+    for away in (-.1, .15, PARTY - .05):
+        lines = s.linestrings(ends[a] + away * outward[a][:, None])
+        covered = s.intersection(lines, shapes[b])
+        for n in np.flatnonzero(s.length(covered) > SHORT):
+            i, start = a[n], s.Point(ends[a[n], 0] + away * outward[a[n]])
+            for part in s.get_parts(covered[n]):
+                if part.length:
+                    shared[belongs[i]][number[i]].append(sorted(start.distance(s.Point(p)) for p in ends_of(part)))
 
-    walls = {}
+    walls, first = {}, dict(zip(*np.unique(belongs, return_index=True)))
     for k in rows:
         joined = {}
         for index, stretches in shared.get(k, {}).items():
             merged = []
             for low, high in sorted(stretches):
-                low = 0 if low < SHORT else low
-                if merged and low - merged[-1][1] < SHORT:
+                if merged and low - merged[-1][1] < SLIVER:
                     merged[-1][1] = max(merged[-1][1], high)
                 else:
-                    merged.append([low, high])
-            joined[index] = merged
-        walls[k] = split([np.reshape(ring, (-1, 2)) for ring in blocks[k][0]], joined)
+                    merged.append([0 if low < SLIVER else low, high])
+            joined[index] = [stretch for stretch in merged if stretch[1] - stretch[0] > SHORT]
+        walls[k] = split([np.reshape(ring, (-1, 2)) for ring in blocks[k][0]], outward[first[k]:], joined)
 
     # Look straight out from each open wall for a street, past anything much lower.
     open_walls = [(k, wall) for k in rows for ring in walls[k] for wall in ring if not wall.kind]
     rays, whose = [], []
     for i, (k, wall) in enumerate(open_walls):
-        # The rings go round with the building on the same side, whichever way that is.
-        out = wall.along[::-1] * [1, -1]
-        middle = (wall.a + wall.b) / 2
-        if s.contains_xy(shapes[k], *(middle + .05 * out)):
-            out = -out
-        wall.out = out
+        out = wall.out
         for share in (.2, .5, .8):
             point = wall.a + (wall.b - wall.a) * share + .05 * out
             rays.append((point, point + STREET * out))
@@ -174,6 +175,11 @@ def sort_walls(blocks, owners, streets, asked):
                     front = sum(wall.length if wall.kind == "f" else -wall.length for wall in curve) > 0
                     for wall in curve:
                         wall.kind = "f" if front else "b"
+            # The return of a front that stands forward of its neighbour belongs to the front.
+            kinds = [wall.kind for wall in ring]
+            for i in range(count):
+                if kinds[i] == "b" and ring[i].length < RETURN and "f" in (kinds[i - 1], kinds[(i + 1) % count]):
+                    ring[i].kind = "f"
     # A building without any front gets one on every open wall.
     fronted = {owners[k] for k in rows for ring in walls[k] for wall in ring if wall.kind == "f"}
     for k in rows:
