@@ -36,6 +36,9 @@ ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/ci
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf points -where "barrier = 'kerb'" > data/build/kerb_points.geojson
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+  /vsistdout/ data/build/centre.osm.pbf lines \
+  -where "railway IN ('rail','light_rail','subway','narrow_gauge')" > data/build/rails.geojson
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf points \
   -where "highway IN ('give_way','stop') OR other_tags LIKE '%\"cycleway\":\"asl\"%'" > data/build/stop_points.geojson
 ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
