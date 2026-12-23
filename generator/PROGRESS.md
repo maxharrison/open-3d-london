@@ -29,6 +29,7 @@ Plan this with the user before writing code.
 
 ## 5. Buildings
 
+- [ ] Use LiDAR for the height of buildings that have a floor count but no `height`, and keep the count for the windows. Requested by Modeller. The City has 782 such buildings without parts. Drawn at 3.4 m per floor, they are a median 3.8 m lower than the LiDAR 90th percentile, and 40% are more than 5 m too low. The median from LiDAR is 4.2 m per floor.
 - [ ] Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
 - [ ] Estimate roof shapes from LiDAR where OSM has none.
 
