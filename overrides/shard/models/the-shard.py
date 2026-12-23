@@ -7,9 +7,9 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-m = Model({"glass": (0xcbe6f2, .7, .08), "glass:shade": (0x607f90, .7, .08),
-           "glass:blind": (0xfaffff, .7, .08), "rail": (0x334453, .48, .39),
-           "spandrel": (0x708997, .38, .38), "steel": (0xe3e6e6, .23, .42),
+m = Model({"glass": (0xf7fbfc, .7, .08), "glass:shade": (0x788e99, .7, .08),
+           "glass:blind": (0xd5e2e6, .7, .08), "rail": (0x334453, .48, .39),
+           "spandrel": (0x8b9da7, .38, .38), "steel": (0xe3e6e6, .23, .42),
            "aluminium": (0xaab9c2, .56, .32), "red": (0x9d4341, .4, .38)})
 DEEP = -2.1
 BASE, DECK = 14, 244
@@ -72,13 +72,13 @@ blades = [
           [(207, (15, 3), (8.6, 8.8)), (234, (13, 2.3), (3.7, 10.1)), (286, (8.6, .5), (1.65, 6.4))]),
     Blade((17.94, 24.77), (-.15, 33.48), (1.08, 9.07), 252,
           [(207, (7, 10.9), (1, 13.4)), (233, (2.6, 10.2), (1.3, 11))]),
-    Blade((-3.8, 32.79), (-25.16, 13.05), (-1.7, .4), 310,
+    Blade((-3.8, 32.79), (-25.16, 13.05), (-1.7, .4), 309.6,
           [(222, (-.6, 11.5), (-9.6, 3.7)), (260, (1, 8), (-7.4, .4)), (288, (1.1, 5.6), (-5.4, -.3))]),
     Blade((-23.59, 10.24), (-33.12, -12.59), (-8.1, -4.6), 260,
           [(220, (-9, 2), (-12.3, -6.7)), (240, (-8.3, .6), (-10.8, -6.3))]),
     Blade((-33.55, -13.62), (-15.8, -24.8), (-9, -8.4), 235,
           [(202, (-14, -7.9), (-10, -10.4))]),
-    Blade((-14.91, -25.36), (4.9, -37.85), (-2, -6.3), 310,
+    Blade((-14.91, -25.36), (4.9, -37.85), (-2, -6.3), 309.1,
           [(210, (-8.5, -11.7), (3, -18.9)), (246, (-7.4, -8.6), (3, -15.1)),
            (284, (-7.1, -5.1), (3.7, -11.8))]),
     Blade((5.69, -38.35), (22.52, -26.94), (3.98, -13.95), 254,
@@ -89,17 +89,17 @@ blades = [
 
 
 def facade(f, index):
-    body = f.shape.intersection(s.box(-50, BASE, 50, DECK))
-    f.relief("glass", body, 0, 0, "none")
-    # Floor edges, deeper service floors with louvres, and occasional lowered blinds.
+    # The outer sheet continues across the observation deck to the point.
+    f.relief("glass", f.shape, 0, 0, "none")
+    # Floor edges, fine service-floor louvres and a few lowered blinds.
     for i, h in enumerate(floors[:-1]):
         if h >= f.height:
             break
         a, b = f.bounds(h)
         if i in (17, 37, 53):
-            f.panel("glass:shade", s.box(-50, h, 50, floors[i + 1] - .55), .025)
-            for y in np.arange(h + .5, floors[i + 1], .48):
-                f.panel("spandrel", s.box(-50, y, 50, y + .2), .05)
+            f.panel("glass:blind", s.box(-50, h, 50, h + 1.9), .025)
+            for y in np.arange(h + .45, h + 1.9, .3):
+                f.panel("spandrel", s.box(-50, y, 50, y + .048), .05)
         else:
             for j in range(int(np.ceil(a / 1.5)), int(b / 1.5)):
                 k = (i * 41 + j * 23 + i * j * 7 + index * 17) % 29
@@ -108,13 +108,13 @@ def facade(f, index):
         f.panel("spandrel", s.box(-50, h, 50, h + .33), .065)
         f.panel("rail", s.box(-50, h, 50, h + .14), .09)
     for x in np.arange(-12, 39, 1.5):
-        f.panel("rail", s.box(x - .032, BASE, x + .032, DECK), .105)
+        f.panel("rail", s.box(x - .032, BASE, x + .032, f.height), .105)
     for side in (0, 1):
         for h, y in zip(f.levels, f.levels[1:]):
             m.beam("aluminium", f.edge(side, h), f.edge(side, y), .17, .23, f.normal)
 
 
-def fracture(f, g):
+def fracture(f, g, top):
     # Glazed returns and a recessed winter garden behind the projecting glass edges.
     def section(h):
         a, b = f.edge(1, h), g.edge(0, h)
@@ -125,17 +125,17 @@ def fracture(f, g):
 
         return [a, back(a), back(b), b]
 
-    heights = sorted({BASE, DECK, *[h for h in f.levels + g.levels if h < DECK]})
+    heights = sorted({BASE, top, *[h for h in f.levels + g.levels if h < top]})
     for lo, hi in zip(heights, heights[1:]):
         p, q = section(lo), section(hi)
         for i in range(3):
-            if (i == 0 and lo >= f.height) or (i == 2 and lo >= g.height):
-                continue
             quad("glass:shade", p[i], p[i + 1], q[i + 1], q[i])
         for t in (.28, .72):
             a, b = [(1 - t) * r[1] + t * r[2] for r in (p, q)]
             m.beam("rail", a, b, .09, .12, f.normal)
     for h in floors[1:]:
+        if h >= top:
+            break
         a, b, c, d = section(h)
         setback = .84 if f is blades[1] else .12
         front = [a + (b - a) * setback, d + (c - d) * setback]
@@ -143,12 +143,14 @@ def fracture(f, g):
         quad("rail", front[0] + rise, front[1] + rise, c + rise, b + rise)
         quad("spandrel", b, c, front[1], front[0])
         quad("spandrel", front[0], front[1], front[1] + rise, front[0] + rise)
-    return section
+    return section(BASE), section(top)
 
 
 for i, f in enumerate(blades):
     facade(f, i)
-joints = [fracture(f, g) for f, g in zip(blades, blades[1:] + blades[:1])]
+# The winter gardens stop at different levels behind the eight leaves.
+sills = (241, 248, 239, 232, 234, 246, 240, 251)
+joints = [fracture(f, g, h) for f, g, h in zip(blades, blades[1:] + blades[:1], sills)]
 
 # Ventilation screens beside the northern fracture, and the guide rails
 # held off the arrises by short red brackets.
@@ -162,48 +164,66 @@ for f, side in [(blades[1], 1), (blades[2], 0)]:
     for h in floors[:20]:
         m.beam("red", f.edge(side, h), f.edge(side, h, .59), .065, .085, [0, 1, 0])
 
-for h in (BASE, DECK):
-    ring = []
-    for i, joint in enumerate(joints):
-        a, b, c, d = joint(h)
-        if h < blades[i].height:
-            ring.extend([a, b])
-        ring.append(c)
-        if h < blades[(i + 1) % 8].height:
-            ring.append(d)
-    slab("rail", [(p[0], -p[2]) for p in ring], h, h == BASE)
+# Close the occupied volume with a folded roof following those sills.
+slab("rail", [(p[0], -p[2]) for bottom, _ in joints for p in bottom], BASE, True)
+roof = {(p[0], -p[2]): p for _, top in joints for p in top}
+for t in s.get_parts(s.constrained_delaunay_triangles(s.Polygon(roof.keys()))):
+    m.add("rail", [[roof[p] for p in list(s.geometry.polygon.orient(t).exterior.coords)[:3]]])
 
 
-# On the open spire the glazing is almost clear. Leave the centres open to
-# see the decks through the frame, with glass at the edges and the sill.
-def crown(f):
-    for h in np.arange(DECK, f.height - .5, 2.85):
+# Above the gallery, glass also faces into the open spire. The setback
+# steelwork can be seen through the gaps and past the edges of the blades.
+def crown(f, starts):
+    # Both edges start at the roof of the adjoining winter garden.
+    edges = []
+    for side, start in enumerate(starts):
+        levels = [start] + [h for h in f.levels if h > start]
+        edges.append([(f.bounds(h)[side], h) for h in levels])
+    inner = s.Polygon(edges[0] + edges[1][-2::-1])
+    for tri in s.get_parts(s.constrained_delaunay_triangles(inner)):
+        points = list(s.geometry.polygon.orient(tri).exterior.coords)[:3]
+        m.add("glass", [f.map(points, -.085)[::-1]])
+    for h in np.arange(DECK, f.height - .9, 2.85):
         a, b = f.bounds(h)
-        m.beam("rail", f.at(a, h, -.11), f.at(b, h, -.11), .23, .38, f.normal)
-        f.panel("red", s.box(-50, h - .065, 50, h + .025), .11)
-        f.panel("glass", s.box(-50, h + .13, 50, h + (1.12 if h < 285 else .46)), .015)
-    for x in np.arange(-12, 36, 1.5):
-        line = f.shape.intersection(s.LineString([(x, DECK), (x, f.height)]))
-        if line.length > .1:
-            a, b = line.bounds[1::2]
-            m.beam("aluminium", f.at(x, a), f.at(x, b), .07, .1, f.normal)
-            f.panel("glass:blind", s.box(x, DECK, x + .31, f.height), -.02)
-    for side in (0, 1):
-        levels = [DECK, *[h for h in f.levels if h > DECK]]
-        for h, y in zip(levels, levels[1:]):
-            a, b = f.edge(side, h, -.24), f.edge(side, y, -.24)
-            m.beam("steel", a, b, .13, .16, f.normal)
+        # The flush red gasket and a muted reflection of the frame on the glass.
+        f.panel("glass:blind", s.box(-50, h, 50, h + .4), .025)
+        f.panel("rail", s.box(-50, h, 50, h + .135), .075)
+        f.panel("red", s.box(-50, h, 50, h + .032), .095)
+        m.beam("aluminium", f.at(a, h, -.21), f.at(b, h, -.21), .19, .25, f.normal)
+        for x, start in zip((a, b), starts):
+            if h >= start:
+                m.beam("steel", f.at(x, h, -.08), f.at(x, h, -.68), .135, .13, [0, 1, 0])
+    # The framing behind the opaque map glass is picked out in the tint.
+    for h in np.arange(DECK, f.height - 1, 8.55):
+        y = min(h + 8.55, f.height)
+        a, b = f.bounds(h)
+        c, d = f.bounds(y)
+        for t in (.28, .72):
+            x0, x1 = a + t * (b - a), c + t * (d - c)
+            f.panel("glass:blind", s.LineString([(x0, h), (x1, y)]).buffer(.115, cap_style="flat"), .04)
+            if h < 286:
+                f.panel("glass:blind", s.LineString([(x0, h), ((c + d) / 2, y)]).buffer(.09, cap_style="flat"), .055)
+    for edge in edges:
+        x, h = edge[0]
+        m.beam("steel", f.at(x, h, -.08), f.at(x, h, -.68), .135, .13, [0, 1, 0])
+        for (x, h), (z, y) in zip(edge, edge[1:]):
+            m.beam("steel", f.at(x, h, -.61), f.at(z, y, -.61), .22, .22, f.normal)
 
 
-for f in blades:
-    if f.height > DECK:
-        crown(f)
+for i, f in enumerate(blades):
+    crown(f, (sills[i - 1], sills[i]))
 
-# Stepped maintenance platforms above the public gallery. Each successive tier
-# loses a strip of deck. The white posts and diagonals show through the panes.
+
+# The lift and plant enclosures step back inside the narrowing galleries.
 def platform(h):
-    w = 1 - (h - DECK) / 85
+    level = (h - DECK) / 2.85
+    w = 1 - .021 * level - .04 * (round(level) // 3)
     return [np.array(centre) + np.array(p) * w for p in [(8, 2), (0, 10), (-7.5, 3), (-8, -2), (2, -9), (6, -6)]]
+
+
+for i, j, width in [(0, 3, .81), (3, 6, .67), (6, 10, .48), (10, 13, .34)]:
+    ring = [centre + (p - centre) * width for p in platform(DECK + j * 2.85)]
+    m.prism("glass:shade", ring, DECK + i * 2.85 if i else 229, DECK + j * 2.85, "aluminium")
 
 
 for i in range(16):
@@ -269,15 +289,38 @@ for j in range(4):
 
 # The double-height lobby follows the stand-in wall. Transoms and post caps
 # project just beyond the glass. Door leaves sit in pairs under deep headers.
-m.prism("glass:shade", foot, DEEP, BASE, "spandrel")
+# The upper lobby cuts across the north corner. The dark soffit rises
+# from the head of that inset wall to the lip under the winter garden.
+mezz = 6.7
+north = Front(m, foot[10], foot[11], centre)
+west = Front(m, foot[11], foot[12], centre)
+left, right = north.b - 9 * north.along, west.a + 7 * west.along
+m.prism("glass:shade", foot, DEEP, mezz, "spandrel")
+upper = [*foot[:11], left, right, *foot[12:]]
+m.prism("glass:shade", upper, mezz, BASE, "spandrel")
+a, b, c, d = joints[1][0]
+head_l, head_r = xyz(left, 12.4), xyz(right, 12.4)
+quad("spandrel", head_l, head_r, c, b)
+m.add("spandrel", [[head_l, b, a], [head_r, d, c], [head_l, a, xyz(left, BASE)], [head_r, xyz(right, BASE), d]])
+for u, v in ((head_l, a), (a, b), (b, c), (c, d), (d, head_r)):
+    m.beam("rail", u, v, .16, .23, [0, 1, 0])
+inset = Front(m, left, right, centre)
+for x in np.linspace(0, inset.width, 9):
+    inset.box("aluminium", x - .04, x + .04, mezz, 12.4, -.02, .1)
+for h in (7, 9.4, 12.26):
+    inset.box("rail", 0, inset.width, h, h + .14, -.03, .13)
+
 for i, (a, b) in enumerate(zip(foot, foot[1:] + foot[:1])):
     w = Front(m, a, b, centre)
+    x0, x1 = (7 if i == 11 else 0), (w.width - 9 if i == 10 else w.width)
     n = max(1, round(w.width / 1.55))
     for x in np.linspace(0, w.width, n, endpoint=False):
-        w.relief("aluminium", s.box(x, DEEP, x + .082, BASE), 0, .105, "none")
+        top = BASE if x0 <= x < x1 else mezz
+        w.relief("aluminium", s.box(x, DEEP, x + .082, top), 0, .105, "none")
     for h in (3.5, 5.9, 9.4, 12.8):
-        w.box("aluminium", 0, w.width, h, h + .13, 0, .12, (3, 4, 5))
-    w.relief("spandrel", s.box(0, 6.2, w.width, 6.9), 0, .1, "none")
+        lo, hi = (0, w.width) if h < mezz else (x0, x1)
+        w.box("aluminium", lo, hi, h, h + .13, 0, .12, (3, 4, 5))
+    w.relief("spandrel", s.box(0, 6.2, w.width, mezz), 0, .1, "none")
     if i in (10, 11, 13, 14, 15, 16):
         x = w.width * .5
         w.box("rail", x - 2.7, x + 2.7, 3.16, 3.52, 0, .14)
@@ -323,10 +366,14 @@ def canopy(i, width, depth, h, bays):
         for x in np.linspace(a + 1.5, b - 1.5, 7):
             w.lathe("steel", x, 1.1, [(.012, 6.08), (.125, 6.08), (.05, 6.28), (.018, 6.74)], 6)
     for x in np.linspace(a + .55, b - .55, bays + 1):
-        w.box("steel", x - .13, x + .13, h - .48, h - .16, 0, depth - .2)
+        # Take the north canopy beams and ties back to the diagonal lobby wall.
+        back = 0
+        if i == 10:
+            back = min(0, np.dot(inset.a - w.a - x * w.along, inset.out) / np.dot(w.out, inset.out))
+        w.box("steel", x - .13, x + .13, h - .48, h - .16, back, depth - .2)
         w.box("aluminium", x - .21, x + .21, h - .51, h - .44, 0, depth - .2)
         if i != 11:
-            m.beam("steel", w.at(x, h + 1.75, .02), w.at(x, h + .13, depth - .68), .065, .065, w.at(1, 0, 0) - w.at(0, 0, 0))
+            m.beam("steel", w.at(x, h + 1.75, back), w.at(x, h + .13, depth - .68), .065, .065, w.at(1, 0, 0) - w.at(0, 0, 0))
             continue
         d = depth - 1.4
         rake = 1.85 if x < w.width / 2 else .25

@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/the-shard.glb",
-        "sha256": "d2df45c310da7095f2c03221d7b48cfaae4294cebb139374d0317fd07eb0fc19",
+        "sha256": "94c04b95f6d79da521221a49807dcbcd659dd711d6dcc3601923594b7306a640",
         "landmark": true,
         "replaces": {
           "way/31110737": 45,
