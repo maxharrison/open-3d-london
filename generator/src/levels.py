@@ -141,7 +141,12 @@ def observe(net, dsm, dtm, buildings):
         height = np.where(ramp, deck, height)
         trust = np.where(ramp, .3, trust)
         # Under a flyover or a building nothing shows the ramp, so the bridge decides until it is well away.
+        blind = np.flatnonzero(~net.raised & ~net.rail & (near < RAMP) & hidden)
         trust = np.where(~net.raised & ~net.rail & (near < APPROACH) & hidden, .05 + .95 * (near / APPROACH)**2, trust)
+        # Nor does the bare ground, where the streets beside it stand well above it.
+        if ramp.any() and len(blind):
+            away, k = cKDTree(net.xy[ramp]).query(net.xy[blind])
+            trust[blind[(away < 20) & ((deck - ground)[ramp][k] > 1.5)]] = .02
     return np.nan_to_num(height), trust, ground
 
 

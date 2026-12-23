@@ -90,7 +90,7 @@ def number(net, z, up, layer):
     label = np.full(len(up), -1)
     size = net.node.max() + 1
     i = np.flatnonzero(up)
-    near = cKDTree(net.xy[i]).query_pairs(2 * net.half[i].max() + 5, output_type="ndarray")
+    near = cKDTree(net.xy[i]).query_pairs(2 * net.half[i].max() + 2 * VERGE, output_type="ndarray")
     a, b = i[near[:, 0]], i[near[:, 1]]
     away, drop = np.linalg.norm(net.xy[a] - net.xy[b], axis=1), abs(z[a] - z[b])
     level = layer[a] == layer[b]
@@ -98,15 +98,17 @@ def number(net, z, up, layer):
     for value in np.unique(layer[up]):
         on = up & (layer == value)
         whole[on] = groups(net, on)[0][on]
-    # A slip road that climbs or falls beside its main road leaves the shared deck.
+    # A slip road that climbs or falls beside its main road leaves the shared deck. So does a street that ends up
+    # well below the one beside it.
     link = np.array([row[5].get("highway", "").endswith("_link") for row in net.rows])[net.way]
     across = abs(((net.xy[a] - net.xy[b]) * net.normal[a, ::-1] * [-1, 1]).sum(axis=1)) < 1.5
-    apart = level & across & (away < net.half[a] + net.half[b] + 5) & (drop > .15) & (net.way[a] != net.way[b])
+    apart = level & across & (away < net.half[a] + net.half[b] + 2 * VERGE) & (net.way[a] != net.way[b])
+    apart &= drop > np.where(link[a] | link[b], .15, .8)
     apart &= whole[a] == whole[b]
     slip = np.zeros(len(up), dtype=bool)
-    slip[np.where(link[a] & ~(link[b] & (z[b] < z[a])), a, b)[apart & (link[a] | link[b])]] = True
+    slip[np.where((link[a] > link[b]) | (link[a] == link[b]) & (z[a] < z[b]), a, b)[apart]] = True
     # Leave out runs of a few metres.
-    for part in (up & link & ~slip, up & slip):
+    for part in (up & ~slip, up & slip):
         run, length = groups(net, part)
         slip[part & (length[run] < 12)] ^= True
     for value in np.unique(layer[up]):
@@ -401,7 +403,9 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 wedge = polygonal(wedge.intersection(s.Point(point).buffer(20)))
                 deck.area = polygonal(deck.area.union(wedge, grid_size=.01))
     for deck in decks:
-        fit_ground(deck, local, heights, smoothed)
+        raise_streets(deck, local, heights, smoothed)
+    for deck in decks:
+        fit_ground(deck, heights, smoothed)
         # Run the surfaces of the deck a little way onto the ground, or a hairline of soil can show at the joint.
         for mouth, (*_, other) in zip(deck.mouths, deck.joints):
             if other < 0:
@@ -410,14 +414,16 @@ def lay_out(decks, layers, origin, heights, smoothed):
                     layers[kind].extend(p.intersection(zone) for p in deck.level.layers[kind] if p.intersects(zone))
 
 
-def fit_ground(deck, local, heights, smoothed):
+def fit_ground(deck, heights, smoothed):
     """Bring the ground up to the deck where they meet, and keep it below the deck everywhere else."""
     field = deck.field
     rows, cols = (field.corner[1], field.corner[1] + field.grid.shape[0]), (field.corner[0], field.corner[0] + field.grid.shape[1])
     ends = s.union_all([mouth for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0])
     points = s.points(field.x, field.y)
     away = s.distance(points, ends) if not ends.is_empty else np.full(points.shape, np.inf)
-    under = s.contains_xy(deck.area.buffer(1), field.x, field.y)
+    # Clear a metre beside the deck too, but not in the street at its end.
+    under = s.contains_xy(deck.area, field.x, field.y)
+    under |= s.contains_xy(deck.area.buffer(1), field.x, field.y) & (away > 3.5)
     limit = field.grid - np.clip(away - .8, 0, 1)
     grids = []
     for grid in (heights, smoothed):
@@ -427,7 +433,6 @@ def fit_ground(deck, local, heights, smoothed):
     for ground, inner in grids:
         low = under[inner] & (away[inner] > .8)
         ground[low] = np.minimum(ground[low], limit[inner][low])
-    raise_streets(deck, local, heights, smoothed)
     for ground, inner in grids:
         # Meet the deck exactly at the joint.
         meet = (away[inner] <= 2.5) & (~under[inner] | (away[inner] <= .8))
@@ -511,7 +516,10 @@ def structure(deck, decks, ground, below):
         apart = ~(level[:-1] | level[1:])
         # Where the ground beside it is at the level of the road, a deck has an edge but no wall.
         beyond = inner + 2 * (outer - inner) / np.linalg.norm(outer - inner, axis=1, keepdims=True)
-        rail = np.where(z - ground(beyond) > .4, PARAPET, 0)
+        drop = z - ground(beyond)
+        street = np.zeros(len(inner), dtype=bool)
+        street[below.query(s.points(beyond), predicate="within")[0]] = True
+        rail = np.where(drop > np.where(street, 1, .4), PARAPET, 0)
         # At its ends a deck stands on solid sides.
         solid = (z - ground(outer) < 1.5) | s.dwithin(s.points(outer), abutments, 1)
         foot = np.where(solid, np.minimum(ground(outer) - .5, z - DEPTH), z - DEPTH)

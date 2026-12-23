@@ -292,7 +292,6 @@ def build_tiles(layers, constraints, decks, passages, flights):
         origin = [src.bounds.left, src.bounds.top]
     # Filter before tiling so both detail levels agree at every seam.
     smoothed = gaussian_filter(heights, SMOOTHING, mode="nearest")
-    lay_out(decks, layers, origin, heights, smoothed)
     # The tide is a single level in this view. Include the bilinear sampling
     # footprint at the bank so shared edge vertices stay flat at every LOD.
     # The outline of a canal can take in its banks and bridges, so its level is near the lowest of the ground there.
@@ -307,6 +306,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
         level = np.percentile(heights[region][mask & valid[region]], share)
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
+    lay_out(decks, layers, origin, heights, smoothed)
     write_objects(OUT, origin, smoothed, layers, passages, decks)
 
     def index(layers, constraints):
