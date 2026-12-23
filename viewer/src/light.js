@@ -20,8 +20,8 @@ const lights = {
 export function setupLight(renderer, scene, redraw) {
   const sun = new THREE.DirectionalLight(), fill = new THREE.HemisphereLight();
   sun.shadow.mapSize.set(4096, 4096);
-  sun.shadow.normalBias = .16;
-  sun.shadow.bias = -.0002;
+  sun.shadow.normalBias = .1;
+  sun.shadow.bias = -.00008;
   scene.add(sun, sun.target, fill);
   const light = { sun, direction: new THREE.Vector3() };
   const menu = document.querySelector('#light');
