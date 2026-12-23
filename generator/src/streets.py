@@ -65,7 +65,8 @@ class Network:
                             "junctions": []}
         # Signal-controlled crossings as (centreline, width), for stop lines.
         self.signals = []
-        # Ways through buildings as (centreline, width, clear height).
+        # Ways that open the buildings they run through, as (centreline, width, clear height, whether it opens
+        # every building or only those on a higher layer).
         self.passages = []
         # Ground-level steps as (centreline, width, number of treads).
         self.flights = []
@@ -378,8 +379,11 @@ def surfaces(net, geom, tags):
         return
     for line in get_parts(geom):
         road = hw.removesuffix("_link")
-        if tags.get("tunnel") == "building_passage" and (road in ROADS or hw in PATHS):
-            net.passages.append((line, way_width(tags), headroom(tags)))
+        if (road in ROADS or hw in PATHS) and tags.get("bridge", "no") == "no":
+            # A road has to get through any building. A path without a tag for it only passes under a raised one.
+            anywhere = (road in ROADS or tags.get("tunnel") == "building_passage"
+                        or tags.get("covered", "no") != "no")
+            net.passages.append((line, way_width(tags), headroom(tags), anywhere))
         if road in ROADS:
             width = way_width(tags)
             net.carriageways.append((line, int(metres(tags.get("lanes"), 0)) or max(1, round(width / 3.3))))

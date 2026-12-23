@@ -6,7 +6,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 - [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
-- [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
 - [ ] Add box junctions, give-way lines and advanced stop lines.
 
 ## 3. Levels
@@ -41,6 +40,15 @@ Plan this with the user before writing code. The draft is [LEVELS.md](LEVELS.md)
 ## Done
 
 Newest first.
+
+### 2026-12-23: Streets that buildings blocked
+
+Buildings now open for every road that runs through them, for paths tagged `covered`, and for paths under a building mapped on a higher `layer`. Before, only ways tagged `tunnel=building_passage` got an opening.
+
+- In the City the audit's count of blocked ways goes from 191 to 63. The rest looked at so far are footways and steps with no tag to say they pass through. Some are indoor routes in stations and offices.
+- A road that only clips a corner also cuts it. On central 156 untagged crossings of a road and a building were found, 28 of them under 3 m long.
+- Compared Cooper's Row, Upper Thames Street and Doby Court before and after from the street. `check.py` counts on the City are unchanged. Central has not been rebuilt.
+- Ceilings are the same estimates as for passages, so covered markets such as Leadenhall come out too low.
 
 ### 2026-12-23: Cycle tracks along the road edge
 

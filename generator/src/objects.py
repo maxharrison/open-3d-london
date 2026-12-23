@@ -35,6 +35,11 @@ def extract_date():
                           capture_output=True, text=True, check=True).stdout.strip()
 
 
+def layer(tags):
+    value = tags.get("layer", "0")
+    return int(value) if value.lstrip("-").isdigit() else 0
+
+
 def demolished(tags):
     """Buildings tagged demolished, or whose end date precedes the extract, such as
     1 Undershaft (end_date=2025). Compare only as precisely as the date is mapped."""
@@ -239,10 +244,10 @@ def write_objects(out, origin, terrain, layers, passages):
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
 
-    def openings(polygon):
+    def openings(polygon, raised):
         """The passages through a footprint, as (area, ceiling). The areas run on past its walls."""
         through = [i for i in tunnels.query(polygon, predicate="intersects")
-                   if s.length(s.intersection(polygon, passages[i][0])) > .5]
+                   if (raised or passages[i][3]) and s.length(s.intersection(polygon, passages[i][0])) > .5]
         # Square caps reach past a wall that the way only touches. Ways side by side share one opening.
         cut = s.union_all([passages[i][0].buffer(passages[i][1] / 2 + .3, cap_style="square") for i in through])
         for area in s.get_parts(cut):
@@ -291,7 +296,7 @@ def write_objects(out, origin, terrain, layers, passages):
 
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
         # in one piece.
-        holes = [] if clearance else list(openings(polygon))
+        holes = [] if clearance else list(openings(polygon, layer(parent) > 0 or layer(tags) > 0))
         if holes:
             # The viewer spaces storeys evenly up to the band at the top of the wall.
             storeys = abs(count)
