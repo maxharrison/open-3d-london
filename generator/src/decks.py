@@ -446,6 +446,7 @@ def fit_ground(deck, heights, smoothed):
     rows, cols = (field.corner[1], field.corner[1] + field.grid.shape[0]), (field.corner[0], field.corner[0] + field.grid.shape[1])
     ends = s.union_all([mouth for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0])
     points = s.points(field.x, field.y)
+    front = s.contains_xy(ends.buffer(2.5, cap_style="flat"), field.x, field.y)
     away = s.distance(points, ends) if not ends.is_empty else np.full(points.shape, np.inf)
     # Nothing beside the deck stands above it either, but leave the street at its end alone.
     under = s.contains_xy(deck.area, field.x, field.y)
@@ -461,8 +462,8 @@ def fit_ground(deck, heights, smoothed):
         low = under[inner] & (away[inner] > .8)
         ground[low] = np.minimum(ground[low], limit[inner][low])
     for ground, inner in grids:
-        # Meet the deck exactly at the joint.
-        meet = (away[inner] <= 2.5) & (~under[inner] | (away[inner] <= .8))
+        # Meet the deck exactly at the joint, but only in front of it.
+        meet = front[inner] & (~under[inner] | (away[inner] <= .8))
         ground[meet] = field.grid[inner][meet]
 
 
