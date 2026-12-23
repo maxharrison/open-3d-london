@@ -243,6 +243,8 @@ export function createSurfaces(renderer, width, height, redraw) {
     bus_lane: surface(asphalt, [1.45, .52, .44], .48, 'ROAD'),
     marking: paint, crossing: paint,
     yellow_marking: yellow,
+    // Both sides cast, or light leaks in where parapets meet the underside.
+    structure: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x897c70), flatShading: true, shadowSide: THREE.DoubleSide }),
     kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83),
       flatShading: true, side: THREE.DoubleSide })
   };

@@ -7,11 +7,36 @@ import shapely as s
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from scipy.spatial import cKDTree
 
+# Default widths in metres.
+ROADS = {"trunk": 12, "primary": 11, "secondary": 10, "tertiary": 8.5,
+         "unclassified": 7, "residential": 7, "living_street": 6, "service": 4.5, "busway": 7}
+PATHS = {"pedestrian": 6, "footway": 2.2, "path": 2, "steps": 2.5, "cycleway": 2}
+
+
+def metres(value, default):
+    value = (value or "").removesuffix("m").strip()
+    return float(value) if value.replace(".", "", 1).isdigit() and float(value) > 0 else default
+
+
+def way_width(tags):
+    """Mapped or default width of a road or path in metres, or 0 for anything else."""
+    road = tags["highway"].removesuffix("_link")
+    if road in ROADS:
+        lanes = metres(tags.get("lanes"), 0)
+        fallback = min(ROADS[road], 4.5) if tags.get("oneway") in ("yes", "-1") else ROADS[road]
+        return metres(tags.get("width"), max(4, lanes * 3.3) if lanes else fallback)
+    return metres(tags.get("width"), PATHS.get(road, 0))
+
+
+def on_ground(tags):
+    """Whether a way lies on the ground, and not on a bridge or another layer. decks.py sets deck."""
+    return "deck" not in tags and not tags.get("bridge") and tags.get("layer", "0") == "0"
+
 
 def road_profiles(roads, kerbs, points, tracks, survey, junctions, constraints):
     """points are mapped kerb points, mostly where a crossing meets the edge of the road.
     tracks are the separately mapped cycle tracks. survey finds kerbs in the LiDAR."""
-    ground = [line for line, tags, _ in roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+    ground = [line for line, tags, _ in roads if on_ground(tags)]
     corridors = s.buffer(constraints["crossings"] + constraints["islands"], 1.5)
     points = cKDTree(np.reshape(s.get_coordinates(points), (-1, 2)))
     evidence = points, s.STRtree(corridors), s.STRtree(ground + tracks), survey
@@ -22,7 +47,7 @@ def road_profiles(roads, kerbs, points, tracks, survey, junctions, constraints):
         coords = list(line.coords)
         for a, b in zip(coords, coords[1:]):
             degree.update((a, b))
-        group = (tags.get("name") or tags["highway"], tags.get("layer", "0"), tags.get("bridge"))
+        group = tags.get("name") or tags["highway"]
         for side in (0, -1):
             ends[group, coords[side]].append((i, side))
 
@@ -34,16 +59,16 @@ def road_profiles(roads, kerbs, points, tracks, survey, junctions, constraints):
             links[a], links[b] = b, a
 
     # A street can change name across a junction. Continue only when there is
-    # one straight exit on the same level, in both directions.
+    # one straight exit in both directions.
     free = defaultdict(dict)
-    for ((_, layer, bridge), node), arms in ends.items():
+    for (_, node), arms in ends.items():
         for i, side in arms:
             if (i, side) in links:
                 continue
             line = roads[i][0]
             p = line.interpolate(-5 if side else 5)
             direction = np.array(p.coords[0]) - node
-            free[node, layer, bridge][i, side] = direction / max(np.linalg.norm(direction), 1e-9)
+            free[node][i, side] = direction / max(np.linalg.norm(direction), 1e-9)
     for arms in free.values():
         straight = {}
         for arm, direction in arms.items():
@@ -104,8 +129,12 @@ def sample_chain(chain, degree, kerbs, evidence, joins, obstacles):
     for j in junctions:
         clear &= abs(distance - distance[j]) >= max(3, half[j])
     left, right = half, half
-    if not chain[0][1].get("bridge") and chain[0][1].get("layer", "0") == "0":
-        eligible = clear.copy()
+    ground = np.ones(len(points), dtype=bool)
+    for (_, tags, _, _), a, b in zip(chain, breaks, breaks[1:]):
+        if not on_ground(tags):
+            ground[a:b + 1] = False
+    if ground.any():
+        eligible = clear & ground
         # One-way and lane-count widths are minimums, so their kerbs can lie further out.
         loose = np.zeros(len(points), dtype=bool)
         for (_, tags, _, _), a, b in zip(chain, breaks, breaks[1:]):
@@ -114,12 +143,12 @@ def sample_chain(chain, degree, kerbs, evidence, joins, obstacles):
             elif tags.get("oneway") in ("yes", "-1") or tags.get("lanes"):
                 loose[a:b + 1] = True
         pair = paired_edges(smooth, normal, half, kerbs, eligible, obstacles, loose)
-        guess = [measured(smooth, side, half, distance, evidence) for side in (normal, -normal)]
-        left = fit_edge(smooth, normal, half, guess[0], kerbs, mode, pair[0], loose)
-        right = fit_edge(smooth, -normal, half, guess[1], kerbs, mode, pair[1], loose)
+        guess = [measured(smooth, side, half, distance, evidence, ground) for side in (normal, -normal)]
+        left = fit_edge(smooth, normal, half, guess[0], kerbs, mode, pair[0], loose, ground)
+        right = fit_edge(smooth, -normal, half, guess[1], kerbs, mode, pair[1], loose, ground)
     for j in {0, len(points) - 1, *junctions}:
         node = tuple(xy[j])
-        if degree[node] >= 2 and not chain[0][1].get("bridge"):
+        if degree[node] >= 2:
             joins[node, degree[node]].extend([smooth[j] + normal[j] * left[j], smooth[j] - normal[j] * right[j]])
     for (line, tags, width, reverse), a, b in zip(chain, breaks, breaks[1:]):
         idx = np.arange(a, b + 1)
@@ -168,11 +197,12 @@ def paired_edges(xy, normal, half, kerbs, eligible, obstacles, loose):
     return offsets
 
 
-def measured(xy, normal, half, along, evidence):
+def measured(xy, normal, half, along, evidence, ground):
     """Correct a guessed edge from the kerb points and LiDAR kerbs on that side. The correction runs straight
-    between them, and fades away beyond."""
+    between them, and fades away beyond. Neither is there for a deck, but it keeps the width of the road it joins."""
     points, corridors, centrelines, survey = evidence
     edges = crossing_edges(xy, normal, half, points, corridors, centrelines)
+    edges = {i: edge for i, edge in edges.items() if ground[i]}
 
     def corrected(edges):
         if not edges:
@@ -189,6 +219,7 @@ def measured(xy, normal, half, along, evidence):
     # crossing where the two disagree made the edges worse.
     for i in edges:
         found[max(0, i - 10):i + 11] = np.nan
+    found[~ground] = np.nan
     return corrected(edges | {i: found[i] for i in np.flatnonzero(np.isfinite(found))})
 
 
@@ -215,7 +246,7 @@ def crossing_edges(xy, normal, half, points, corridors, centrelines):
     return edges
 
 
-def fit_edge(xy, normal, half, guess, kerbs, mode, paired, loose):
+def fit_edge(xy, normal, half, guess, kerbs, mode, paired, loose, ground):
     tree, direction = kerbs
     if not tree.n:
         return guess
@@ -223,7 +254,7 @@ def fit_edge(xy, normal, half, guess, kerbs, mode, paired, loose):
     offset = ((tree.data[i] - xy) * normal).sum(axis=1)
     # Reject perpendicular returns, islands near the centre and unrelated parallel streets.
     reach = np.where(loose & (offset > half), 4, 1.8)
-    match = (distance < reach) & (offset > 1.5) & (abs((direction[i] * normal).sum(axis=1)) < .45)
+    match = ground & (distance < reach) & (offset > 1.5) & (abs((direction[i] * normal).sum(axis=1)) < .45)
     edge = np.where(np.isfinite(paired), paired, np.where(match, offset, np.nan))
     # Bridge short gaps between fitted kerbs instead of dropping back to the guess.
     known = np.flatnonzero(np.isfinite(edge))

@@ -173,6 +173,13 @@ export function setupPlane({ world, camera, width, height }) {
           nose.set(Math.sin(yaw), 0, Math.cos(yaw));
         }
       }
+      // Scrape along the underside of a bridge, with room for the camera's line of sight.
+      const roof = world.ceiling(pos.x, pos.z, before);
+      if (roof < pos.y + 1.8) {
+        pos.y = roof - 1.8;
+        pitch = Math.min(pitch, 0);
+        nose.y = Math.min(nose.y, 0);
+      }
       const floor = world.floor(pos.x, pos.z, before + .5 - (landed ? 0 : WHEELS));
       above = pos.y - WHEELS - (floor?.height ?? 5);
       if (landed) {

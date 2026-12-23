@@ -67,7 +67,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const grip = 1 - Math.exp(-(grounded ? 12 : 2) * dt);
     velocity.x += (wish.x - velocity.x) * grip;
     velocity.z += (wish.z - velocity.z) * grip;
-    advance(dt, .3, .5, EYE, (x, z) => falling || world.floor(x, z, pos.y + .5)?.wet === false);
+    advance(dt, .3, .5, EYE, (x, z) => falling ||
+      (world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
     const floor = world.floor(pos.x, pos.z, pos.y + .5), ground = floor?.height;
     if (grounded && input.up > 0) {
       velocity.y = 4.5;
@@ -152,7 +153,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     // pos is at the feet. Keep the eye clear of the ground and roofs under it.
     advance(dt, .6, EYE - .6, EYE + .6, () => true);
     const below = world.floor(pos.x, pos.z, pos.y + .5)?.height;
-    pos.y = Math.min(3000, Math.max(pos.y + velocity.y * dt, below ?? -5));
+    const roof = world.ceiling(pos.x, pos.z, pos.y + .5) ?? 3000;
+    pos.y = Math.min(roof - EYE - .5, Math.max(pos.y + velocity.y * dt, below ?? -5));
     altitude = pos.y - (below ?? 10);
     camera.position.set(pos.x, pos.y + EYE, pos.z);
     hud.textContent = 'Looking around · WASD move · E up · Q down · Shift faster · C go back · Esc exit';
