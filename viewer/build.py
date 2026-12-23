@@ -3,8 +3,14 @@
 import base64
 import json
 import os
+import shutil
 import subprocess
+import warnings
 from pathlib import Path
+
+import rasterio
+from rasterio.enums import Resampling
+from rasterio.windows import Window
 
 viewer = Path(__file__).parent / "src"
 three = Path(os.environ["THREE"])
@@ -25,6 +31,27 @@ for path in sorted(Path("data/materials").glob("*_1k.jpg")):
     scans[path.stem.removesuffix("_1k")] = image(path, "jpeg")
 for path in sorted(Path("data/materials").glob("*_512.jpg")):
     scans[path.stem.removesuffix("_512")] = image(path, "jpeg")
+
+# Browsers decode a whole image at once, which takes 1 GB for central London. Cut the minimap
+# into 512-pixel squares and add an overview at a quarter of a pixel per metre.
+warnings.simplefilter("ignore", rasterio.errors.NotGeoreferencedWarning)
+squares = Path("out/minimap")
+shutil.rmtree(squares, ignore_errors=True)
+squares.mkdir()
+
+
+def save(name, pixels):
+    with rasterio.open(squares / f"{name}.webp", "w", driver="WEBP", count=3, dtype="uint8",
+                       width=pixels.shape[2], height=pixels.shape[1], QUALITY=85) as image:
+        image.write(pixels)
+
+
+with rasterio.open("out/map.png") as src:
+    save("overview", src.read(out_shape=(3, src.height // 8, src.width // 8), resampling=Resampling.average))
+    for y in range(0, src.height, 512):
+        row = src.read(window=Window(0, y, src.width, min(512, src.height - y)))
+        for x in range(0, src.width, 512):
+            save(f"{x // 512}_{y // 512}", row[:, :, x:x+512])
 
 # Browsers refuse ES modules on file:// pages, so bundle the modules into one classic script.
 # Resolve 'three' and 'three/addons/...' to the pinned package through a node_modules folder.

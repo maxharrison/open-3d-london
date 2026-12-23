@@ -15,9 +15,16 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const geometry = mesh.geometry;
     if (indices.has(geometry)) return indices.get(geometry);
     const cells = new Map();
-    const xyz = geometry.attributes.position.array;
+    const p = geometry.attributes.position;
+    // Ground tiles hold local coordinates, scaled and placed by their mesh.
+    const xyz = new Float64Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      xyz[3*i] = p.getX(i) * mesh.scale.x + mesh.position.x;
+      xyz[3*i+1] = p.getY(i) * mesh.scale.y;
+      xyz[3*i+2] = p.getZ(i) * mesh.scale.z + mesh.position.z;
+    }
     const ids = geometry.index?.array;
-    const groups = ids ? geometry.groups : [{ start: 0, count: xyz.length / 3 }];
+    const groups = ids ? geometry.groups : [{ start: 0, count: p.count }];
     for (const group of groups) {
       const kind = mesh.userData.kind ?? geometry.userData.kinds[group.materialIndex];
       if (undrivable.has(kind)) continue;
@@ -42,15 +49,17 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   }
   // Index the bottom edge of each building wall, so visible façades stop the car.
   // Each wall quad starts with two base corners and then the top of the second.
-  let walls;
+  let walls = [];
   function indexWalls(mesh) {
     const geometry = mesh.geometry;
     if (indices.has(geometry)) return indices.get(geometry);
     const cells = new Map();
     const xyz = geometry.attributes.position.array;
-    for (let i = 0; i < xyz.length; i += 9) {
-      if (xyz[i+1] !== xyz[i+4] || xyz[i+3] !== xyz[i+6] || xyz[i+5] !== xyz[i+8] || xyz[i+7] <= xyz[i+4]) continue;
-      const wall = [xyz[i], xyz[i+2], xyz[i+3], xyz[i+5], xyz[i+1], xyz[i+7]];
+    const ids = geometry.index.array;
+    for (let i = 0; i < ids.length; i += 3) {
+      const a = 3 * ids[i], b = 3 * ids[i+2], c = 3 * ids[i+1];
+      if (xyz[a+1] !== xyz[b+1] || xyz[b] !== xyz[c] || xyz[b+2] !== xyz[c+2] || xyz[c+1] <= xyz[b+1]) continue;
+      const wall = [xyz[a], xyz[a+2], xyz[b], xyz[b+2], xyz[a+1], xyz[c+1]];
       for (let u = Math.floor(Math.min(wall[0], wall[2]) / 4); u <= Math.floor(Math.max(wall[0], wall[2]) / 4); u++) {
         for (let v = Math.floor(Math.min(wall[1], wall[3]) / 4); v <= Math.floor(Math.max(wall[1], wall[3]) / 4); v++) {
           const key = u * 65536 + v;
@@ -64,10 +73,9 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   }
   // Check whether a corner moving from a to b passes through a wall at the car's height.
   function hitsWall(ax, az, bx, bz, y) {
-    if (!walls) return false;
     const cross = (x0, z0, x1, z1, x, z) => (x1 - x0) * (z - z0) - (z1 - z0) * (x - x0);
     for (const key of new Set([Math.floor(ax / 4) * 65536 + Math.floor(az / 4), Math.floor(bx / 4) * 65536 + Math.floor(bz / 4)])) {
-      for (const w of walls.get(key) ?? []) {
+      for (const w of walls.flatMap(cells => cells.get(key) ?? [])) {
         if (w[4] > y + 1.4 || w[5] < y + .3) continue;
         if (cross(w[0], w[1], w[2], w[3], ax, az) * cross(w[0], w[1], w[2], w[3], bx, bz) < 0 &&
             cross(ax, az, bx, bz, w[0], w[1]) * cross(ax, az, bx, bz, w[2], w[3]) < 0) return true;
@@ -75,15 +83,16 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     }
     return false;
   }
+  function near(mesh, point) {
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    return mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld).distanceToPoint(point) < 100;
+  }
   function prepare(point) {
     const buildings = scene.children.find(child => child.userData.kind === 'buildings');
-    walls = buildings && indexWalls(buildings);
+    walls = (buildings?.children ?? []).filter(mesh => near(mesh, point)).map(indexWalls);
     if (centre.distanceTo(point) < 30) return;
     centre.copy(point);
-    nearby = [...groundMeshes(), ...bridgeTops].filter(mesh => {
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      return mesh.geometry.boundingBox.distanceToPoint(point) < 100;
-    }).map(indexRoads);
+    nearby = [...groundMeshes(), ...bridgeTops].filter(mesh => near(mesh, point)).map(indexRoads);
   }
   // Choose the surface closest to the previous height, so crossing beneath a
   // viaduct doesn't teleport the car to its deck.
@@ -610,7 +619,12 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
-  button.onclick = () => active ? stop() : begin();
+  // From afar only simplified ground is loaded, so move closer before starting.
+  button.onclick = () => {
+    if (active) stop();
+    else if (groundMeshes().some(mesh => near(mesh, controls.target))) begin();
+    else teleport(controls.target.x, controls.target.z);
+  };
   // Move the view to a point, wait for its detailed tiles, then start on the
   // nearest road. Keep the current height so a viaduct click prefers the same level.
   function teleport(x, z) {

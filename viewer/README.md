@@ -20,6 +20,10 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `layers.js`, `roofs.js` | Buildings, roofs and trees |
 | `occlusion.js` | Ambient occlusion |
 
+## Levels of detail
+
+The page draws three levels of ground. Within about 350 m of the camera it uses the detailed tiles, and out to 1.4 km the coarse ones. Beyond that it merges each 4 × 4 group of coarse tiles into one simplified block. Trees also have three levels. Buildings have one, in 512 m cells.
+
 ## Open at a fixed view
 
 Add a camera position to the address to open the page there, such as `map.html#532705,181116,14,-28,60,42`. The numbers are the target's easting, northing and height, then the camera's offset from it in metres to the east, up and to the south. The view settles onto the ground or bridge nearest that height. A location name also works, such as `map.html#bank`.
@@ -47,4 +51,4 @@ A game controller also works, including a PS5 DualSense connected to a Mac by US
 
 ## Minimap
 
-The minimap in the lower-right corner shows the static map around the view or the car, with an arrow for the heading. Scroll over it or use **+** and **−** to zoom. Click it to drive from the nearest road to that point. It needs `out/map.png` beside `out/map.html`.
+The minimap in the lower-right corner shows the static map around the view or the car, with an arrow for the heading. Scroll over it or use **+** and **−** to zoom. Click it to drive from the nearest road to that point. `build.py` cuts `out/map.png` into the squares in `out/minimap/`. Keep that folder beside `out/map.html`.
