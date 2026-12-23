@@ -42,6 +42,14 @@ Plan this with the user before writing code.
 
 Newest first.
 
+### 2026-12-23: Cycle tracks along the road edge
+
+A separately mapped cycle track that runs along the edge of a road and then joins it now keeps its own surface for the part beside the edge. Before, the whole track lost its surface or was painted as a crossing.
+
+- St Martin's Le Grand at E532138 N181400: the track is drawn as a lane beside the kerb. The painted squares south of it stay. OSM maps that stretch as a marked cycle crossing over the mouth of Angel Street.
+- The same fault painted about 35 m of squares along Farringdon Street at E531608 N181368. They are gone.
+- Three City tiles change visibly, and `check.py` counts do not. Compared both places before and after. Central has not been rebuilt.
+
 ### 2026-12-23: Heights of buildings with only a floor count
 
 A building with a floor count but no `height` now takes its height from the LiDAR, if that comes to 2 to 8 m per floor. Its window rows still follow the count. Otherwise it keeps 3.4 m per floor, as before.
@@ -79,7 +87,7 @@ Where no kerb line is mapped, the road edge now follows a kerb found in the LiDA
 - The first plan for changes since 2020 failed its test. It ignored the LiDAR as far as the next crossing when a kerb point disagreed by over 1 m. Where that changed the edge, only 61% were within 1 m, against 70% without the rule. It was also worse beside kerb lines mapped since 2021. So points now win only near themselves. That choice used the same samples, and the versions tried differ by about 1 point.
 - In the City, road under buildings falls from 23,007 to 20,381 m², which the test did not use. 6 more trees are drawn. Road area falls by 0.6%.
 - `check.py` on the City goes from 8 to 10 isolated pieces, all new ones under 0.02 m², and from 12 to 16 cut dashes. Strips stay at 1. Central has not been rebuilt.
-- At E532138 N181400 a cycle track now runs inside the wider road, so its crossing squares are painted along the road. This is on Modeller's Gresham Street list.
+- At E532138 N181400 a cycle track now runs inside the wider road, so its crossing squares are painted along the road. Fixed in the entry on cycle tracks above.
 - The street part of a central build took about 40 s longer in the test.
 
 ### 2026-12-23: Studs at signal-controlled crossings

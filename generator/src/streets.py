@@ -534,11 +534,16 @@ def track_surfaces(net, roads):
         for part in get_parts(line.intersection(carriageway)):
             if part.length < 1:
                 continue
-            depth = max(carriageway.boundary.distance(Point(p)) for p in segmentize(part, 1).coords)
-            if depth < width + 1 and part.length > 4 * depth:
-                track.append(part.buffer(width / 2, cap_style="flat"))
-            elif tags.get("cycleway") == "crossing" or max(
-                    carriageway.boundary.distance(Point(part.coords[i])) for i in (0, -1)) < .1:
+            xy = segmentize(part, 1).coords
+            depth = distance(carriageway.boundary, points(xy))
+            crossing = tags.get("cycleway") == "crossing"
+            # A track can hug the edge for part of its length before it joins the road.
+            beside = [(0, len(xy))] if crossing else runs(depth < width + 1)
+            hugging = [LineString(xy[a:b]) for a, b in beside
+                       if depth[a:b].max() < min(width + 1, LineString(xy[a:b]).length / 4)]
+            if hugging:
+                track.extend(run.buffer(width / 2, cap_style="flat") for run in hugging)
+            elif crossing or max(depth[0], depth[-1]) < .1:
                 net.constraints["crossings"].append(part.buffer(width / 2))
                 for edge in get_parts([part.offset_curve(side * width / 2) for side in (-1, 1)]):
                     paint.extend(("crossing", substring(edge, d, d + .4).buffer(.2, cap_style="flat"))
