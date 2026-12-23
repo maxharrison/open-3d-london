@@ -2,20 +2,53 @@
 
 The next task is first.
 
-- [ ] Make the steering less twitchy. Ask the user whether they notice it on the keyboard, the controller or both.
 - [ ] Add walking, on the same collision and camera code as driving.
 - [ ] Add flying, on the same code.
-- [ ] Try a few approaches to better visuals. Show the user the same views side by side.
+- [ ] Improve materials, trees and water. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
 - [ ] Shrink the street guide texture. It holds 243 MB for central London and only matters near the camera.
-- [ ] Test driving with a real DualSense. Only a simulated controller has been tried.
+- [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Smooth edges on sunlit metal
+
+Sunlit steel on Broadgate Tower showed jagged white streaks. The colour pass averaged the four samples of each edge pixel before the tone curve, so one glint far brighter than white hid the other three. Each sample is now squeezed below 1 before the average and restored after it. Glints also stop at a brightness that still shows the shape of the metal.
+
+In the view where the fault was seen, near-white pixels fell from 7,277 to 0 and the edges are smooth. The average brightness of two views changed by less than 0.2 of 255. The console had no errors.
+
+### 2026-12-23: Light menu
+
+A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. The user picked these from a side-by-side comparison, with Clear day as the default.
+
+| Central map, two runs each | Before | After |
+| --- | --- | --- |
+| Whole-city frame | 35 ms | 37 ms |
+| Bank frame | 10 ms | 10 to 11 ms |
+| Southwark river frame | 17 to 18 ms | 19 to 20 ms |
+| Graphics memory, whole city | 2.68 GB | 2.49 GB |
+
+The extra time is the wider shadows. Checked by eye at Bank, on the river, over the whole city and while driving, in each light. The console had no errors.
+
+Problems left: there are no street lamps or headlights at dusk.
+
+### 2026-12-23: Quicker, calmer steering
+
+The user found the old steering twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. The user tried three settings and picked this one.
+
+| Simulated stick | Before | After |
+| --- | --- | --- |
+| Time to reach full turn | 0.48 s | 0.28 s |
+| Time to straighten up | 0.48 s | 0.27 s |
+| Full stick at 45 mph | 2.5 g | 2.5 g |
+| Full stick at 65 mph | 3.9 g | 2.6 g |
+
+The car and camera also ride smoothly over kerbs. The ramming test still found no frame with the car inside a wall.
 
 ### 2026-12-23: Keep the car and the camera out of buildings
 

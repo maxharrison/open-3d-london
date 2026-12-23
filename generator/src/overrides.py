@@ -169,6 +169,7 @@ def main(root, check):
     # A small test area leaves out most overrides. The full areas hold them all, so there a missing target is an error.
     partial = os.environ.get("AREA", "city") not in ("city", "central")
     outside = 0
+    problems = []
     outputs = {}
     approved = 0
     preview = os.environ.get("MAP_PREVIEW")
@@ -198,7 +199,8 @@ def main(root, check):
                         raise ValueError(f"check source version, current version is {current[key]}")
                 updated = apply(rows.get(key), patch, kind, required, crs, boundary)
             except (ValueError, KeyError, TypeError) as error:
-                raise ValueError(f"{path}: {key}: {error}") from error
+                problems.append(f"{path}: {key}: {error}")
+                continue
             testing = preview and path.parent == root / preview and not props["reviewed"]
             if props["reviewed"] or testing:
                 rows[key] = updated
@@ -208,6 +210,8 @@ def main(root, check):
         data["features"] = [f for f in rows.values() if f is not None]
         outputs[src] = data if changed else None
 
+    if problems:
+        raise ValueError(f"{len(problems)} overrides need attention\n" + "\n".join(problems))
     if preview and not previewed:
         raise ValueError(f"No pending overrides to preview in {preview}")
     if not check:

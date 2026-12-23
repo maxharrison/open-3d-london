@@ -4,16 +4,12 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Set road edges from kerbs found in the LiDAR, where no kerb line is mapped. The test in **Done** says it works. Ignore a find where a newer kerb point on that side is over 1 m away.
-- [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
+- [ ] Read hand-made 3D models from `models.geojson` and write them beside the tiles. The user has approved the format. It lands together with Modeller's first entries and Engine's drawing code.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
-- [ ] Clear the walls that still cross the road in 41 of 649 drivable building passages (from Engine). They stop the car. Named ones, by easting and northing, include Golden Lane `25247771` at 532333,181954; Beech Street `25247811` at 532135,181860; Magdalen Street `27611465` at 533146,180054; Bishopsgate Churchyard `39658108` at 533091,181500; Bulleid Way `205144805` at 528799,178739; Station Approach Road `318359967` at 530990,179633; Rainsford Street `351534309` at 527115,181444; Mews Yard `374835686` at 530131,181241; Hatton Place `570440724` at 531393,181911; Portman Mews South `665756831` at 528165,181167; Cheyne Mews `723363794` at 527397,177683; Moreton Street `755255296` at 529547,178425; Bermondsey Street `775659504` at 533172,179957; Beech Street `1068013034` at 532140,181855; Albion Way `1167138780` at 532075,181583; Bermondsey Street `1379393495` at 533145,180055; The Royal Porch `1425628054` at 530257,179372. The other OSM ways are `86440010`, `102730452`, `139726514`, `193460046`, `193460071`, `252613092`, `252613324`, `318835982`, `516984455`, `675395931`, `809951107`, `828179019`, `845712783`, `853331527`, `1019034131`, `1188811284`, `1276244743`, `1376788633`, `1376788634`, `1425628052`, `1425628055`, `1457510283`, `1536188846`, `1593838752`.
-- [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
-- [ ] Add box junctions, give-way lines and advanced stop lines.
 
 ## 3. Levels
 
-Plan this with the user before writing code.
+The user agreed the plan in [LEVELS.md](LEVELS.md). Stage 1 is next.
 
 - [ ] Replace the bridge code with one system for road bridges, footbridges, highwalks, viaducts and underpasses. Now 78 of 181 road bridge ways and 715 of 811 path bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge, the Westway, the Millennium Bridge and the Golden Jubilee Bridges.
 
@@ -26,7 +22,7 @@ Plan this with the user before writing code.
 
 ## 5. Buildings
 
-- [ ] Use LiDAR for the height of buildings that have a floor count but no `height`, and keep the count for the windows. Requested by Modeller. The City has 782 such buildings without parts. Drawn at 3.4 m per floor, they are a median 3.8 m lower than the LiDAR 90th percentile, and 40% are more than 5 m too low. The median from LiDAR is 4.2 m per floor.
+- [ ] Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
 - [ ] Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
 - [ ] Estimate roof shapes from LiDAR where OSM has none.
 
@@ -43,6 +39,82 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Central build failure, odd shapes, trees and towers
+
+- **Build failure.** Central stopped at E530658 N180771 because simplifying the pavement left one piece nested inside another, and the next cut rejects that. The pieces are now merged afterwards. Any tile could have hit this, and nothing in the latest changes was wrong. The failing tile was reproduced exactly from central's data and now builds. City tiles are identical with and without the fix.
+- **Odd shapes near 0.9 m².** Slivers cleared from medians were always filled with asphalt, even between two paved roads. They, junction patches and rounded corners now take the surface beside them. Dark triangles and arrowheads in paved and cobbled streets are gone.
+- **Trees.** 2,728 trees on the central map fell inside a drawn road, 56% of them within 1 m of the edge. A tree up to 1.5 m inside now moves to just outside the edge. The LiDAR kerb is beyond the tree for 92% of the trees where one was found, so the roads are not generally too wide. Either the trees are mapped a little off, or they stand in the road. The City draws 1,036 trees instead of 1,024.
+- **Towers inside an outline.** An outline with no height or floor count is now measured without the parts that have their own height. In the City 55 blocks change, and an office at E532824 N181300 drops from 101 to 32 m. Buildings with no mapped parts, such as the Cornhill churches, still read too high. Using the median instead made the test buildings worse, so they need an override.
+
+`check.py` on the City reports 38 cut dashes, 9 isolated pieces and 1 strip. Central has not been rebuilt yet.
+
+### 2026-12-23: Give-way and stop lines
+
+Mapped give-way points, stop signs and advanced stop lines are now painted across the lanes that approach them. An advanced stop line gets a second line 5 m behind, and lane lines end there. The estimated stop line at a signal crossing is left out where a mapped one is within 10 m.
+
+- OSM maps 2,363 give-way points, 40 stops and 1,174 advanced stop lines on the central map. The City has 282 points in all, some of them on cycle tracks, which get no line.
+- Box junctions are not drawn. No tag for them was found on the central map, and guessing where they are would invent things.
+- `check.py` on the City goes from 16 to 38 cut dashes, mostly ends of give-way and stop lines trimmed by the kerb. Isolated pieces and strips are unchanged.
+- Looked at about ten places in the City. Central has not been rebuilt.
+- Give-way triangles and cycle symbols are missing.
+
+### 2026-12-23: Streets that buildings blocked
+
+Buildings now open for every road that runs through them, for paths tagged `covered`, and for paths under a building mapped on a higher `layer`. Before, only ways tagged `tunnel=building_passage` got an opening.
+
+- In the City the audit's count of blocked ways goes from 191 to 63. The rest looked at so far are footways and steps with no tag to say they pass through. Some are indoor routes in stations and offices.
+- A road that only clips a corner also cuts it. On central 156 untagged crossings of a road and a building were found, 28 of them under 3 m long.
+- Compared Cooper's Row, Upper Thames Street and Doby Court before and after from the street. `check.py` counts on the City are unchanged. Central has not been rebuilt.
+- Ceilings are the same estimates as for passages, so covered markets such as Leadenhall come out too low.
+
+### 2026-12-23: Cycle tracks along the road edge
+
+A separately mapped cycle track that runs along the edge of a road and then joins it now keeps its own surface for the part beside the edge. Before, the whole track lost its surface or was painted as a crossing.
+
+- St Martin's Le Grand at E532138 N181400: the track is drawn as a lane beside the kerb. The painted squares south of it stay. OSM maps that stretch as a marked cycle crossing over the mouth of Angel Street.
+- The same fault painted about 35 m of squares along Farringdon Street at E531608 N181368. They are gone.
+- Three City tiles change visibly, and `check.py` counts do not. Compared both places before and after. Central has not been rebuilt.
+
+### 2026-12-23: Heights of buildings with only a floor count
+
+A building with a floor count but no `height` now takes its height from the LiDAR, if that comes to 2 to 8 m per floor. Its window rows still follow the count. Otherwise it keeps 3.4 m per floor, as before.
+
+- Tested on 411 central buildings and parts that have both tags, leaving out 177 whose height is exactly 3, 3.5 or 4 m per floor and so probably comes from the count. The median error falls from 4.8 to 2.2 m, and errors over 5 m from 45% to 20%. Three quarters of the 411 are parts, which this change does not touch. On the 98 whole buildings the median error falls from 3.6 to 1.9 m.
+- The check for construction sites is not enough on its own. Of the 411, 14 read under 2 m per floor, and LiDAR was worse than the count for all of them. Of the 53 that read over 8 m per floor, it was worse for 89%. The limits were chosen on these same buildings.
+- In the City 824 of 870 such buildings now use the LiDAR. The construction check stops 7 and the floor count stops 39, including 101 Moorgate (11 floors, 9 m in the LiDAR) and 10 King William Street (8 floors, 16 m).
+- A building finished since the survey, on the site of one with a similar height per floor, still gets the old height. Only one of the test buildings has a start date from 2018, so this was not measured.
+- In the City 296 blocks rise by over 5 m and 24 drop by over 5 m. Only `buildings.js` changes. Looked at Cornhill and Gracechurch Street before and after. Central has not been rebuilt.
+
+### 2026-12-23: Smooth pedestrian streets
+
+Edges of pedestrian streets and sidewalks are now worked out along the whole street instead of one OSM way at a time. A pedestrian street also keeps near its usual width, and the wedges where several meet are filled. This removes the spikes and the notch along Oxford Street and the lumps at Oxford Circus.
+
+- Compared four places before and after from above, three on Oxford Street in a temporary test area and one at Copthall Avenue. `check.py` counts on the City are unchanged. Central has not been rebuilt.
+- Copthall Avenue has a small square stub on the outside of its bend, at E532769 N181371. It is a separate 5.6 m way in OSM.
+- A small gap opened beside John Prince's Street, just north of Oxford Street, and shows as plain paving in the asphalt.
+
+### 2026-12-23: Walls across building passages
+
+Openings are now cut with the full shape of the passage. Before, the cut stopped exactly at the building's outline, and rounding left a wall with no thickness across the mouth of some passages. Engine found this from the driving side.
+
+- Looked for walls in a 1.8 m wide path along each of the 116 drivable City passages. 47 had one before and 3 do now: `4255346` and `1341060500` meet another building at one end, and a building part runs along the side of `703446319`. This test is stricter than Engine's, which counted 41 of 649 on central.
+- Compared Golden Lane, Albion Way and Bishopsgate Churchyard from the street. `check.py` counts on the City are unchanged. Nobody has driven through them again, and central has not been rebuilt.
+
+### 2026-12-23: All out-of-date overrides in one report
+
+The override check now lists every entry whose version, expected tags or target no longer match, and then stops. Nothing is written to `data/build/` in that case. Tested in a scratch copy with four broken entries, which were all listed, and on the real entries, which pass. A file with a broken structure, such as a missing ID, still stops the check straight away.
+
+### 2026-12-23: Road edges from LiDAR kerbs
+
+Where no kerb line is mapped, the road edge now follows a kerb found in the LiDAR ground. Mapped kerb lines still win, and so does a kerb point within 10 m of it along the road.
+
+- Tested as built, with the mapped kerb lines withheld, on 91,318 samples in the east of the central map. Edges within 1 m of the mapped kerb go from 62% to 76%, within 0.5 m from 40% to 51%, and over 1.5 m away from 24% to 15%. Where a kerb was found, 86% are within 1 m, up from 69%.
+- The first plan for changes since 2020 failed its test. It ignored the LiDAR as far as the next crossing when a kerb point disagreed by over 1 m. Where that changed the edge, only 61% were within 1 m, against 70% without the rule. It was also worse beside kerb lines mapped since 2021. So points now win only near themselves. That choice used the same samples, and the versions tried differ by about 1 point.
+- In the City, road under buildings falls from 23,007 to 20,381 m², which the test did not use. 6 more trees are drawn. Road area falls by 0.6%.
+- `check.py` on the City goes from 8 to 10 isolated pieces, all new ones under 0.02 m², and from 12 to 16 cut dashes. Strips stay at 1. Central has not been rebuilt.
+- At E532138 N181400 a cycle track now runs inside the wider road, so its crossing squares are painted along the road. Fixed in the entry on cycle tracks above.
+- The street part of a central build took about 40 s longer in the test.
 
 ### 2026-12-23: Studs at signal-controlled crossings
 
