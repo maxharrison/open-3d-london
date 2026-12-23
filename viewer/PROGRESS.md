@@ -2,7 +2,8 @@
 
 The next task is first.
 
-- [ ] Draw step 2 of the building styles in `overrides/FACADES.md`: fronts, backs, party walls, doors and shopfronts. Generator sends the tiles from `generator-sides`. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera.
+- [ ] Finish step 2 of the building styles in `overrides/FACADES.md`, on `engine-doors`. Fronts, backs, party walls, doors, porches and shopfronts are drawn on trial data. Check them on Generator's tiles from `generator-sides`, then time them.
+- [ ] Draw steps 3 to 5 of the building styles. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, as `doors.js` does.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.

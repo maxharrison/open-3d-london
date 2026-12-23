@@ -457,6 +457,8 @@ function facadeMaterial(facades) {
           level = more.z + above;
           pitch = run.y * bands.x;
           from = (run.x + above * run.y) * bands.x;
+          // A low wing squeezes the ground floor under its own roof.
+          if (level < .5) pitch = min(pitch, bands.y);
           float bay = pane.x * 7.96875, foot = (pane.z * 65280.0 + pane.w) * .05;
           // Leave out a window that the wall's own foot or top would cut.
           bool complete = from + pitch * more.x > foot && from + pitch * (more.x + run.w) < bands.y;

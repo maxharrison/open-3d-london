@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { daylight, release, windows } from './materials.js';
 
-// Doors are built in squares of this size near the camera, and dropped behind it.
+// Doors and shopfronts are built in squares of this size near the camera, and dropped behind it.
 const SIZE = 96, NEAR = 260, FAR = 320;
 const STONE = 0xcfc6b4, GLASS = 0x2a3a42, BRASS = 0xb9975a, STEP = .17;
 
@@ -133,6 +133,40 @@ function door(build, [, along, width, height, type, paint, steps, porch], style,
   }
 }
 
+// A sign board across the top of the ground floor, an awning under it, and the low wall under the windows.
+// gaps are the stretches of wall that doors take.
+function shopfront({ face, box, paint }, length, height, [, sign, awning], frame, stall, gaps) {
+  const s0 = .12, s1 = length - .12, under = height - .68;
+  if (sign >= 0) {
+    paint(sign);
+    box(s0, s1, under, height - .08, 0, .12, true);
+    paint(frame);
+    box(s0 - .06, s1 + .06, height - .08, height, 0, .2, true);
+  }
+  if (awning >= 0 && under > 2.6) {
+    paint(awning);
+    const out = 1, low = Math.max(2.3, under - .5), hem = low - .18;
+    face([[s0, low, out], [s1, low, out], [s1, under, .02], [s0, under, .02]]);
+    face([[s0, under, .02], [s1, under, .02], [s1, low, out], [s0, low, out]].map(([s, y, o]) => [s, y - .02, o]), .6);
+    face([[s0, hem, out], [s1, hem, out], [s1, low, out], [s0, low, out]], .9);
+    face([[s1, hem, out], [s0, hem, out], [s0, low, out], [s1, low, out]].map(([s, y, o]) => [s, y, o - .01]), .6);
+    for (const [s, turn] of [[s0, 0], [s1, 1]]) {
+      // The cheeks show from both sides.
+      const cheek = [[s, low, .02], [s, low, out], [s, under, .02]];
+      face(cheek, turn ? .6 : .8);
+      face([...cheek].reverse(), turn ? .8 : .6);
+    }
+  }
+  if (stall > 0) {
+    paint(frame);
+    let from = s0;
+    for (const [a, b] of [...gaps.sort((x, y) => x[0] - y[0]), [s1, s1]]) {
+      if (a - from > .1) box(from, a, -.6, stall, 0, .06);
+      from = Math.max(from, b);
+    }
+  }
+}
+
 export function setupDoors([styles, rows, , facades, doors], redraw) {
   const group = new THREE.Group(), squares = new Map(), hidden = new Set();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, polygonOffset: true,
@@ -151,28 +185,38 @@ export function setupDoors([styles, rows, , facades, doors], redraw) {
         }
       `);
   };
-  for (const [id, list] of Object.entries(doors)) {
-    const [x, z] = rows[id][0][0], key = Math.floor(x / SIZE) + ',' + Math.floor(z / SIZE);
+  rows.forEach((row, id) => {
+    if (!doors[id] && !row[10]) return;
+    const [x, z] = row[0][0], key = Math.floor(x / SIZE) + ',' + Math.floor(z / SIZE);
     if (!squares.has(key)) squares.set(key, { x: (Math.floor(x / SIZE) + .5) * SIZE, z: (Math.floor(z / SIZE) + .5) * SIZE, rows: [] });
-    squares.get(key).rows.push([+id, list]);
-  }
+    squares.get(key).rows.push(id);
+  });
   function build(square) {
     const parts = builder();
-    for (const [id, list] of square.rows) {
+    for (const id of square.rows) {
       if (hidden.has(id)) continue;
-      const [rings, , , base, , style, , look] = rows[id];
-      const kind = facades[look]?.[2]?.[0], glazed = kind === 3 || kind === 4;
+      const [rings, bottom, top, base, , style, , look, sides, tall, paint, , rise = 0] = rows[id];
+      const [, floors, ground] = facades[look], [kind, colour, , , stall] = ground || [];
+      // Where each wall starts and ends, with all rings joined.
+      const walls = rings.flatMap(ring => {
+        const points = [];
+        for (let i = 0; i < ring.length; i += 2) points.push(new THREE.Vector2(ring[i], ring[i+1]));
+        return points.map((point, i) => [point, points[(i + 1) % points.length]]);
+      });
+      const list = doors[id] ?? [], eaves = top - rise - base, [, , , , , , , , , , , band, upper] = styles[style];
+      // The shader fits the ground floor below the parapet of a low wing too.
+      const height = Math.min(floors[0][0] * tall, eaves - (band ? Math.min(upper, eaves * .3) : 0));
       for (const item of list) {
-        let wall = item[0], ring = rings[0];
-        for (const next of rings) {
-          ring = next;
-          if (wall < next.length / 2) break;
-          wall -= next.length / 2;
-        }
-        const n = ring.length / 2, j = (wall + 1) % n;
-        parts.on(new THREE.Vector2(ring[2 * wall], ring[2 * wall + 1]), new THREE.Vector2(ring[2 * j], ring[2 * j + 1]), base + item[8]);
-        door(parts, item, styles[style], glazed);
+        parts.on(...walls[item[0]], base + item[8]);
+        door(parts, item, styles[style], kind === 3 || kind === 4);
       }
+      if (paint && bottom <= base && height > 2.4) walls.forEach(([a, b], wall) => {
+        const length = a.distanceTo(b);
+        if (length < 1.5 || (sides[wall] ?? 'f') !== 'f') return;
+        parts.on(a, b, base);
+        const gaps = list.filter(item => item[0] === wall).map(([, along, width]) => [along - width / 2 - .1, along + width / 2 + .1]);
+        shopfront(parts, length, height, paint, colour, stall, gaps);
+      });
     }
     const mesh = square.mesh = parts.mesh(material);
     mesh.userData.kind = 'buildings';
