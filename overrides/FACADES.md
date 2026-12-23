@@ -5,9 +5,9 @@
 | Part | State |
 | --- | --- |
 | The 24 styles and the seven glass types | Approved by the user on 2026-12-23 |
-| The seven stucco areas | Waiting for the user's approval |
-| Drawing and tile format | Engine has answered, and its answers are in |
-| Picking rules, tags and tile format | Waiting for Generator's answers |
+| The seven stucco areas | Approved by the user on 2026-12-23. The flags wait until Generator can read the file. |
+| Drawing and tile format | Engine's answers are in |
+| Picking rules, tags and tile format | Generator's answers are in |
 
 Every ordinary building gets a type, such as a pub or a Victorian terrace. The type decides its windows, doors, shopfront, roof and colours. [building_types.json](building_types.json) holds the look of each type. This page says how the type is picked, what each setting means, how to correct one building, and the tile format.
 
@@ -21,23 +21,23 @@ Modeller owns `building_types.json` and can tune a look without a change to the 
 
 ## Types
 
-The counts come from a trial of the rules below on 67,634 mapped buildings in the central area, with OSM tags and LiDAR heights. The real build will differ a little, because it draws parts and leaves some buildings out.
+The counts come from a trial of the rules below, with the stucco areas, on 67,634 mapped buildings in the central area. It used OSM tags and LiDAR heights, taking the height that 90% of a roof is below. The real build will differ a little, because it draws parts and leaves some buildings out.
 
 | # | Type | Name | Buildings | Share |
 | --- | --- | --- | --- | --- |
-| 1 | `victorian` | Victorian terrace | 18,845 | 27.9% |
-| 2 | `terrace` | Georgian terrace | 12,389 | 18.3% |
-| 3 | `period` | Older commercial building | 5,447 | 8.1% |
+| 1 | `victorian` | Victorian terrace | 18,120 | 26.8% |
+| 2 | `terrace` | Georgian terrace | 9,329 | 13.8% |
+| 3 | `period` | Older commercial building | 7,015 | 10.4% |
 | 4 | `shop` | Shop with flats above | 4,805 | 7.1% |
 | 5 | `outbuilding` | Garage, shed or other small building | 4,329 | 6.4% |
-| 6 | `office` | Post-war office | 4,125 | 6.1% |
-| 7 | `cafe` | Café or restaurant | 3,230 | 4.8% |
-| 8 | `mews` | Mews or low house | 3,196 | 4.7% |
-| 9 | `estate` | Council estate block | 2,872 | 4.2% |
-| 10 | `mansion` | Mansion block | 1,772 | 2.6% |
-| 11 | `house` | Detached house or villa | 1,139 | 1.7% |
-| 12 | `stucco` | Stucco terrace | 1,118 | 1.7% |
-| 13 | `flats` | New flats | 973 | 1.4% |
+| 6 | `stucco` | Stucco terrace | 4,200 | 6.2% |
+| 7 | `office` | Post-war office | 4,064 | 6.0% |
+| 8 | `cafe` | Café or restaurant | 3,230 | 4.8% |
+| 9 | `estate` | Council estate block | 2,852 | 4.2% |
+| 10 | `mews` | Mews house | 2,460 | 3.6% |
+| 11 | `mansion` | Mansion block | 1,744 | 2.6% |
+| 12 | `house` | Detached house or villa | 1,139 | 1.7% |
+| 13 | `flats` | New flats | 953 | 1.4% |
 | 14 | `pub` | Pub | 794 | 1.2% |
 | 15 | `school` | School | 559 | 0.8% |
 | 16 | `hotel` | Hotel | 489 | 0.7% |
@@ -56,6 +56,8 @@ The counts come from a trial of the rules below on 67,634 mapped buildings in th
 ## Picking the type
 
 Use the first rule that fits. A use "inside" is a mapped point or area within the outline, on the ground floor or with no `level`. "Joined" means within 0.4 m of another building of more than 25 m². Floors are `building:levels`, or the height less 1 m, divided by 3.3. "Home" means `building` is `house`, `residential`, `apartments`, `terrace`, `flats`, `detached`, `semidetached_house` or `dormitory`.
+
+A `building=yes` counts as a likely home when at least 4 of the 10 nearest buildings with a clear tag are homes. A clear tag says what the building is, so `yes`, garages, sheds, roofs and the like do not count. Generator tested this on tagged buildings. Among workplaces, wrong homes fall from 46% to 23%. Real homes still found fall only from 95% to 94%.
 
 1. `church`: `building` is `church`, `cathedral`, `chapel`, `synagogue`, `mosque`, `temple` or `bell_tower`, or it is `yes` with `amenity=place_of_worship`.
 2. `station`: `building=train_station` or `railway=station`.
@@ -80,11 +82,11 @@ Use the first rule that fits. A use "inside" is a mapped point or area within th
     6. Joined with 5 floors or more, or a name ending in "Court", "Gardens" or "Lodge": `mansion`.
     7. Joined on one side at most with 4 floors or more: `estate`. Otherwise `flats`.
 16. In an estate and over 120 m²: `estate`.
-17. A home, or a joined `building=yes` of up to 260 m² and 22 m:
+17. A home, or a `building=yes` that is a likely home, joined, and up to 260 m² and 22 m tall:
     1. `detached`, or not joined: `house`.
-    2. Under 7.6 m tall, unless tagged `terrace`: `mews`.
+    2. Under 10 m tall, not tagged `terrace`, and on a street with "Mews", "Yard", "Stables" or "Cottages" in its name: `mews`. The street is `addr:street`, or the nearest named one.
     3. Stucco by the material rule below: `stucco`.
-    4. Built before 1840, or 4 floors or more and at least 12.5 m tall: `terrace`. Otherwise `victorian`.
+    4. Built before 1840, or 4 floors or more and at least 12.5 m tall: `terrace`. Otherwise `victorian`. Then give the whole row the more common of the two, so that a terrace matches. A row is every `terrace` and `victorian` joined to the next. A tie is `victorian`.
 18. Built since 1935: `office`.
 19. Listed, tagged as stone, dated before 1935, or joined and up to 30 m tall and 1,200 m²: `period`.
 20. Under 150 m² and 6 m tall: `outbuilding`. Otherwise `office`.
@@ -111,7 +113,7 @@ Steps 1 to 3 find a material for only 16% of terraces. The user agreed to mark t
 - Some whole blocks of houses are mapped as one outline, and the rules above call them `period`, `office`, `flats`, `mansion` or `estate`. In an area, such a block also becomes `stucco` when it is tagged only `yes` or `residential`, has no name, material or date, and is 7.6 to 24 m tall. Its front is split into houses of 6.5 m.
 - Other types in an area stay as they are, but use a stucco look where they have one.
 
-About 4,500 buildings turn to stucco this way. The file is on the branch `modeller-districts`, because the build stops on a layer that it does not know. It must reach `main` together with the code that reads it.
+About 3,200 buildings turn to stucco this way. The review page said 4,500, from before the rules for homes and mews changed. The file is on the branch `modeller-districts`, because the build stops on a layer that it does not know. It must reach `main` together with the code that reads it.
 
 ### Choosing a look
 
@@ -244,7 +246,9 @@ Real columns that stand clear of the wall need a 3D model.
 | `map:dormer` | `none`, `gable`, `arc`, `flat` | The type's, on a mansard only |
 | `map:dormer:every` | Bays between them, 1 to 6 | 1 |
 
-A mapped `roof:shape` always wins. Without one, the type's roof is used only where LiDAR shows the roof rising behind the wall.
+A mapped `roof:shape` always wins. Without one, the type's roof is used only where LiDAR shows the roof rising behind the wall. LiDAR cannot tell a mansard from a set-back floor, so the type chooses between them. This is untested.
+
+A building too narrow for the inset outline gets a `hipped` roof instead.
 
 ### 9. Bay windows, balconies and canopies
 
@@ -386,7 +390,7 @@ A facade holds shares and floor numbers instead of heights in metres. This is a 
 
 ### Size
 
-I have not measured it. `sides` is the largest addition, at about one character per wall. Facades stay few, because each look has only a handful of floor counts and options.
+Generator expects the central `buildings.js` to grow from 12.5 MB to between 18 and 20 MB. `sides` is the largest addition, at about one character per wall. Facades stay few, because each look has only a handful of floor counts and options.
 
 ## Drawing and collisions
 
@@ -402,7 +406,7 @@ I have not measured it. `sides` is the largest addition, at about one character 
 
 ## Order to build
 
-1. The types and their rules, with today's drawing. Colours, materials, bays and window sizes improve at once.
+1. The types and their rules, with today's drawing. This changes only colours, materials, bays and window sizes, so it can merge alone. Roof shapes wait for step 3.
 2. Sides, floors, doors and shopfronts.
 3. Ledges, surrounds, mansards, dormers and chimneys.
 4. Glass types.
@@ -412,8 +416,6 @@ I have not measured it. `sides` is the largest addition, at about one character 
 
 `overrides.py` stops on an unknown key, a value outside its range, a `map:floors` list that does not parse or is longer than `building:levels`, and a `map:shop:` key without a shopfront. Generator checks `map:door:bay` when it writes the building, because only then are the bays known. It also stops if `building_types.json` has an unknown setting or a type is missing.
 
-## Questions for Generator
+## Later
 
-1. Can LiDAR tell a mansard from a flat roof with a set-back floor? Both rise within 1 to 3 m of the wall. On Cornhill, a mansard rises over 2 to 3 m and a set-back jumps in 1 m.
-2. Is the Historic England list something you would add to the download? It is open data, and I matched 463 City buildings to it by position. OSM marks only 661 listed buildings in the central area, so rule 19 misses most of them.
-3. Do the picking rules fit what you already know about each building, or do any need data you do not have?
+- The Historic England list, after a check of its licence. OSM marks only 661 listed buildings in the central area, so rule 19 misses most of them. I matched 463 City buildings to the list by position.

@@ -5,16 +5,16 @@
 | Part | State |
 | --- | --- |
 | The design, the mix of stages and the heights | Approved by the user on 2026-12-23 |
-| Drawing and tile format | Engine has answered, and its answers are in |
-| Sorting and placing rules, heights and pits | Waiting for Generator's answers |
+| Drawing and tile format | Engine's answers are in |
+| Sorting and placing rules, heights and pits | Generator's answers are in |
 
-Construction sites are empty ground today. This design fills each one with buildings at different stages, cranes, diggers and hoardings. OSM rarely says what is being built, so most of it is invented from a fixed seed. It must look right and be the same on every build. It does not claim to show the real building.
+Construction sites are empty ground today. This design fills each one with buildings at different stages, cranes, diggers and hoardings. OSM rarely says what is being built, so most of it is invented from a fixed seed. It must look right and be the same on every build of the same area. It does not claim to show the real building.
 
 Generator picks the kind of site, places the buildings and chooses their stage. Engine draws the parts.
 
 ## What OSM has
 
-The central area has 222 `landuse=construction` sites, 90 ha in all. Only 7 have an `opening_date` and 5 a floor count. A trial of the rules below sorts them like this:
+The central area has 222 `landuse=construction` sites, 90 ha in all. Only 7 have an `opening_date` and 5 a floor count. A trial of the rules below sorts them like this. The trial cut out buildings but not roads, so the build can differ:
 
 | Kind | Sites | Area | What is drawn |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ That makes about 263 invented buildings. `brownfield` areas stay as they are, be
 
 ## Sorting a site
 
-Take the site's outline. Cut out every mapped building with 3 m round it, and every mapped road and path with 1.5 m. Drop pieces that become separate and are under 60 m². The largest piece left is the free area. Use the first rule that fits:
+Take the site's outline. Cut out every mapped building with 3 m round it, and every mapped road and path at its real width plus 1.5 m on each side. Tunnels and bridges do not cut a site. Drop pieces that become separate and are under 60 m². The largest piece left is the free area. Use the first rule that fits:
 
 1. **Works.** The name, operator, description or website contains HS2, High Speed, Tideway, Crossrail, Network Rail, Transport for London, TfL, Underground, Thames Water, sewer or substation. Or `construction` is `industrial`, `widening`, `road`, `rail` or `railway`, or starts with `HS2`.
 2. **Already built.** The free area is under 35% of the site.
@@ -124,10 +124,12 @@ Every `y` and `base` is a height above sea level. Generator reads each one from 
 
 A finished stage 5 building could be a normal row in `buildings.js`. Keep it here instead, so that one layer switch and one rule cover all of a site.
 
+Generator writes `buildings.js` and `sites.js` together, because they share `styles`.
+
 ## Drawing and collisions
 
 - Hoardings, gates, buildings, cabins, lorries, diggers and crane masts are solid. Nobody can walk or drive onto a site. A plane also hits crane masts, but not jibs.
-- Generator lowers the terrain by 4 m inside a pit. Engine cuts no hole, and draws only the sheet walls round it.
+- Generator lowers the terrain by 4 m inside a pit. Engine cuts no hole, and draws only the sheet walls round it. The slope at the edge is about 1 m wide, and the walls hide it. Far away the terrain uses 8 m cells, so the slope can show there.
 - Far away, draw only the slabs as one block, the walls and the crane as a few thin boxes. Close up, add columns, scaffolding, screens and props.
 - Repeated parts suit instancing. The drawings on the review page use 200 to 1,000 simple shapes per building, and 2,800 for a large site with 7 buildings.
 - The **Buildings** switch also controls sites.
@@ -142,7 +144,7 @@ A finished stage 5 building could be a normal row in `buildings.js`. Keep it her
 | `map:site:stage` | 1 to 5, or a list such as `5;4;4;2` in order along the site |
 | `map:site:floors` | Floors, or a list in the same order |
 
-## Questions for Generator
+## Limits
 
-1. Can you lower the terrain by 4 m inside a pit, with the slope at its edge hidden by the sheet walls?
-2. Do the LiDAR heights within 100 m come cheaply at this point in the build?
+- The map's edge clips a site, so its layout and buildings can differ between a City build and a central build.
+- The slope round a pit can show from far away.

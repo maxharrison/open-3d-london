@@ -2,7 +2,7 @@
  "types": {
   "victorian": {
    "name": "Victorian terrace",
-   "count": 18845,
+   "count": 18120,
    "looks": [
     {
      "weight": 3,
@@ -164,7 +164,7 @@
   },
   "terrace": {
    "name": "Georgian terrace",
-   "count": 12389,
+   "count": 9329,
    "looks": [
     {
      "weight": 3,
@@ -318,7 +318,7 @@
   },
   "period": {
    "name": "Older commercial building",
-   "count": 5447,
+   "count": 7015,
    "looks": [
     {
      "weight": 3,
@@ -745,7 +745,7 @@
   },
   "office": {
    "name": "Post-war office",
-   "count": 4125,
+   "count": 4064,
    "looks": [
     {
      "weight": 3,
@@ -982,8 +982,8 @@
    ]
   },
   "mews": {
-   "name": "Mews or low house",
-   "count": 3196,
+   "name": "Mews house",
+   "count": 2460,
    "looks": [
     {
      "weight": 2,
@@ -1121,7 +1121,7 @@
   },
   "estate": {
    "name": "Council estate block",
-   "count": 2872,
+   "count": 2852,
    "looks": [
     {
      "weight": 3,
@@ -1272,7 +1272,7 @@
   },
   "mansion": {
    "name": "Mansion block",
-   "count": 1772,
+   "count": 1744,
    "looks": [
     {
      "weight": 1,
@@ -1510,7 +1510,7 @@
   },
   "stucco": {
    "name": "Stucco terrace",
-   "count": 1118,
+   "count": 4200,
    "looks": [
     {
      "weight": 1,
@@ -1585,7 +1585,7 @@
   },
   "flats": {
    "name": "New flats",
-   "count": 973,
+   "count": 953,
    "looks": [
     {
      "weight": 2,

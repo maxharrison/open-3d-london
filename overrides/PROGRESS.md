@@ -2,10 +2,9 @@
 
 The next task is first.
 
-- [ ] Get the user's approval of Elizabeth Tower and the Royal Exchange. The user has approved the Shard, the Tower of London and 30 St Mary Axe, and sets the flags. The page is `data/archive/landmarks/landmarks.html`, which Git ignores.
+- [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
 - [ ] Put back the path correction under the Bloody Tower, `way/369143876` with `tunnel=building_passage`, once Generator can skip edits outside the City. Until then an invisible wall blocks the arch.
-- [ ] Put Generator's answers into [the building styles](FACADES.md) and [construction sites](SITES.md). The user has approved both, and Engine's answers are in.
-- [ ] Get the user's approval of the seven stucco areas on the branch `modeller-districts`. The page is `data/archive/districts/districts.html`. Merge it together with the code that reads it.
+- [ ] Merge the seven stucco areas on the branch `modeller-districts` together with the code that reads them. The user has approved them, and sets the flags once Generator can read the file.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
 The user paused everything below. Do not start any of it without asking.
@@ -31,7 +30,7 @@ Checked beside the photos from the street and the air, with a preview build of e
 ### 2026-12-23: Designed the building styles, stucco areas and construction sites
 
 - [FACADES.md](FACADES.md) gives every building one of 25 types, with rules to pick it, and [building_types.json](building_types.json) holds the looks. The rules were run on 67,634 mapped buildings in the central area. The types were not checked against streets.
-- Seven stucco areas are drawn round named streets, for about 4,500 buildings. One open photo was checked in each.
+- Seven stucco areas are drawn round named streets, for about 3,200 buildings. One open photo was checked in each.
 - [SITES.md](SITES.md) fills construction sites with buildings at five stages. The rules were run on all 222 sites, and a prototype drew two of them.
 
 ### 2026-12-23: Blocked closed passages in the Cornhill models
