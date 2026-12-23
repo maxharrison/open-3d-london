@@ -491,6 +491,263 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-west-gates",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533490,
+          180515
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/west-gates.glb",
+        "sha256": "b18f3f324ed3de67d4604d019eb0bdf13fb3c290f371646b0c3aefd70d6c1429",
+        "landmark": true,
+        "replaces": {
+          "way/160628252": 12,
+          "way/933458087": 2,
+          "way/933458088": 2,
+          "way/933458089": 2,
+          "way/59213567": 17,
+          "way/933458082": 2,
+          "way/933458083": 2,
+          "way/933458084": 2,
+          "way/933458085": 3,
+          "way/369135027": 14,
+          "way/933043544": 3
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_west.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_wall_of_the_Tower_of_London.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwest_View_of_the_Byward_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_Face_of_the_Byward_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwest_View_of_the_Middle_Tower_at_the_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_Face_of_the_Middle_Tower_at_the_Tower_of_London.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:With_Causeway_to_Byward_Tower_and_Remains_of_Causeway_to_Lion_Tower_to_West,_2012.JPG",
+            "author": "Elisa.rolle",
+            "date": "2012-09-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "The Middle and Byward gatehouses have paired drums and vaults over the service road, with a timber gallery and postern on Byward. Roof and parapet heights follow LiDAR. The Bell Tower lantern and unseen elevations are estimated.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533445.45,
+                180531.28
+              ],
+              [
+                533445.55,
+                180531.95
+              ]
+            ],
+            "base": 2.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533445.55,
+                180531.95
+              ],
+              [
+                533445.64,
+                180532.58
+              ]
+            ],
+            "base": 3.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533445.64,
+                180532.58
+              ],
+              [
+                533446.03,
+                180535.17
+              ]
+            ],
+            "base": 4,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533446.03,
+                180535.17
+              ],
+              [
+                533446.12,
+                180535.79
+              ]
+            ],
+            "base": 3.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533446.12,
+                180535.79
+              ],
+              [
+                533446.22,
+                180536.47
+              ]
+            ],
+            "base": 2.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533482.92,
+                180514.04
+              ],
+              [
+                533482.97,
+                180514.72
+              ]
+            ],
+            "base": 2.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533482.97,
+                180514.72
+              ],
+              [
+                533483.02,
+                180515.35
+              ]
+            ],
+            "base": 3.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533483.02,
+                180515.35
+              ],
+              [
+                533483.21,
+                180517.97
+              ]
+            ],
+            "base": 4,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533483.21,
+                180517.97
+              ],
+              [
+                533483.25,
+                180518.6
+              ]
+            ],
+            "base": 3.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533483.25,
+                180518.6
+              ],
+              [
+                533483.3,
+                180519.28
+              ]
+            ],
+            "base": 2.55,
+            "height": 5.2
+          },
+          {
+            "line": [
+              [
+                533489.78,
+                180508.96
+              ],
+              [
+                533490.95,
+                180508.53
+              ],
+              [
+                533491.98,
+                180511.35
+              ],
+              [
+                533491.46,
+                180511.54
+              ],
+              [
+                533493.34,
+                180516.66
+              ],
+              [
+                533493.86,
+                180516.47
+              ],
+              [
+                533494.68,
+                180518.7
+              ],
+              [
+                533493.52,
+                180519.13
+              ]
+            ],
+            "base": 4.4,
+            "height": 12.95
+          }
+        ]
+      }
     }
   ]
 }
