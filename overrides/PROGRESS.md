@@ -3,7 +3,7 @@
 The next task is first.
 
 - [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
-- [ ] Put back the path correction under the Bloody Tower, `way/369143876` with `tunnel=building_passage`, once Generator can skip edits outside the City. Until then an invisible wall blocks the arch.
+- [ ] Get the user's approval of the path correction under the Bloody Tower in `tower-of-london/roads.geojson`. Until then an invisible wall blocks the arch.
 - [ ] Merge the seven stucco areas on the branch `modeller-districts` together with the code that reads them. The user has approved them, and sets the flags once Generator can read the file.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
