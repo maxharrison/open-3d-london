@@ -199,6 +199,8 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
     return { impact, warning, rolling: landed ? Math.min(1, speed / 40) : 0 };
   }
   function place(dt, look, lift) {
+    // High up the shadows are too coarse for a wing, and draw stripes on it.
+    model.surface.receiveShadow = above < 250;
     plane.rotation.set(-pitch, yaw, -roll);
     model.animate(dt, { roll: stick * .38, pitch: pull * .4, rudder: -rudder * .45, flaps: -flap * .61, steer },
       gear, landed ? speed * dt : 0, landed && !speed ? 0 : .42 + throttle * .58);

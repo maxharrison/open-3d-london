@@ -243,7 +243,7 @@ export function buildAircraft(spec) {
     blur.position.copy(prop.position);
     plane.add(blur);
   }
-  mesh(skin, paint);
+  const surface = mesh(skin, paint);
   mesh(windows, glass);
   const [span, rise, lead] = wing.at(-1);
   const lamps = new THREE.BufferGeometry();
@@ -279,5 +279,5 @@ export function buildAircraft(spec) {
     for (const i of [4,5]) colours.setXYZ(i, 6*gear, 6*gear, 5*gear);
     colours.needsUpdate = true;
   }
-  return { plane, animate };
+  return { plane, animate, surface };
 }
