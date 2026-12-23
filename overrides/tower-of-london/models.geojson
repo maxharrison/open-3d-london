@@ -748,6 +748,123 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-river-gates",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533560,
+          180490
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/river-gates.glb",
+        "sha256": "dc911ec8f7e2eb5259110c094b5fb9618a796b119bde8e5713dd6f6b9811ae96",
+        "landmark": true,
+        "replaces": {
+          "way/369135025": 14,
+          "way/933937202": 1,
+          "way/933937203": 1,
+          "way/369135029": 16,
+          "way/370870740": 9,
+          "way/933458078": 3,
+          "way/933458079": 2,
+          "way/933458080": 2,
+          "way/370870746": 6
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Traitors%27_Gate_2023-09-16.jpg",
+            "author": "Matt Brown",
+            "date": "2023-09-16",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_Side_of_St_Thomas%27s_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Of_London_Traitors%27_Gate_Seen_From_The_River.jpg",
+            "author": "Onofre_Bouvila.",
+            "date": "2006-08",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_Wakefield_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wakefield_Tower,_St_Thomas%27s_Tower,_Water_Lane,_Traitors%27_Gate,_and_the_Tower_Bridge.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Water_Lane_and_Wakefield_Tower.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Facing_south_towards_Bloody_Tower_and_Wakefield_Tower,_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_lanthorn_tower_08.03.2013_13-39-01.JPG",
+            "author": "Dirk Ingo Franke",
+            "date": "2013-03-08",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "The Bloody Tower vault spans pedestrian way/369143876. Wakefield has a curved curtain and triple lancet. The bridge above Water Lane and St Thomas's timber gallery sit above the route and basin. The water gate has no mapped route and remains closed.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533566.31,
+                180487.86
+              ],
+              [
+                533565.97,
+                180487.51
+              ],
+              [
+                533568.69,
+                180484.86
+              ],
+              [
+                533569.03,
+                180485.21
+              ]
+            ],
+            "base": 2.25,
+            "height": 8.66
+          }
+        ]
+      }
     }
   ]
 }
