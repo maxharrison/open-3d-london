@@ -1,0 +1,496 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-white-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533614,
+          180548
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/white-tower.glb",
+        "sha256": "2b710fc48aff58fd3f11a3caa71f0f6f7c4cb3f08eb7fe8a708dc6ec5391d8f2",
+        "landmark": true,
+        "replaces": {
+          "way/369135772": 41,
+          "way/717251841": 4,
+          "way/717251842": 4,
+          "way/717251843": 4,
+          "way/717251844": 4,
+          "way/932808903": 3,
+          "way/932980667": 2,
+          "way/932980668": 3,
+          "way/932980669": 3,
+          "way/932980670": 3,
+          "way/932980671": 1,
+          "way/932980672": 1,
+          "way/369135775": 9,
+          "way/932980673": 2,
+          "way/932980674": 1,
+          "way/932980675": 1,
+          "way/932980676": 1,
+          "way/932980677": 1,
+          "way/932980678": 1
+        },
+        "source": "OpenStreetMap outlines and parts listed above. EA LiDAR Composite First Return DSM and DTM 1 m (2022) for roof and ground levels. Details estimated from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_the_Tower_of_London.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_south_bank.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_London_from_City_Hall_-_geograph.org.uk_-_4412756.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Tower_of_London_from_Tower_Bridge_-_geograph.org.uk_-_4072183.jpg",
+            "author": "Robert Lamb",
+            "date": "2014-07-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_-_2026-02-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-02-22",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North-facing_facade_of_the_White_Tower_at_the_Tower_of_London.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southeast_View_of_the_White_Tower,_Tower_of_London_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:White_Tower_and_the_ruins_of_the_Wardrobe_Tower_at_the_Tower_of_London.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_White_Tower_-_2026-01-30.jpg",
+            "author": "jacquemart",
+            "date": "2026-01-30",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_at_the_Tower_of_London_-_geograph.org.uk_-_7987859.jpg",
+            "author": "Gareth James",
+            "date": "2025-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_White_Tower_in_Tower_of_London.jpg",
+            "author": "SkyRose18",
+            "date": "2019-06-29",
+            "licence": "CC0"
+          }
+        ],
+        "reason": "The keep has a projecting chapel apse, four dissimilar lead cupolas, Romanesque wall arches and an external timber stair. Roof ridges are 34 m OD and merlons 35.4 m OD. The windows, stairs and vanes use photographic proportions.",
+        "reviewed": false,
+        "barriers": [
+          {
+            "line": [
+              [
+                533605.03,
+                180531.19
+              ],
+              [
+                533605.01,
+                180530.8
+              ],
+              [
+                533606.06,
+                180530.73
+              ],
+              [
+                533606.09,
+                180531.12
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533609.6,
+                180530.89
+              ],
+              [
+                533609.58,
+                180530.5
+              ],
+              [
+                533610.63,
+                180530.43
+              ],
+              [
+                533610.66,
+                180530.82
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533614.17,
+                180530.59
+              ],
+              [
+                533614.15,
+                180530.2
+              ],
+              [
+                533615.2,
+                180530.13
+              ],
+              [
+                533615.23,
+                180530.52
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533618.74,
+                180530.29
+              ],
+              [
+                533618.72,
+                180529.9
+              ],
+              [
+                533619.78,
+                180529.83
+              ],
+              [
+                533619.8,
+                180530.22
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533598.75,
+                180558.02
+              ],
+              [
+                533598.36,
+                180558.06
+              ],
+              [
+                533598.28,
+                180557.0
+              ],
+              [
+                533598.67,
+                180556.97
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533598.31,
+                180552.67
+              ],
+              [
+                533597.92,
+                180552.7
+              ],
+              [
+                533597.84,
+                180551.65
+              ],
+              [
+                533598.23,
+                180551.61
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533597.87,
+                180547.32
+              ],
+              [
+                533597.48,
+                180547.35
+              ],
+              [
+                533597.4,
+                180546.29
+              ],
+              [
+                533597.79,
+                180546.26
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533597.43,
+                180541.96
+              ],
+              [
+                533597.04,
+                180541.99
+              ],
+              [
+                533596.96,
+                180540.94
+              ],
+              [
+                533597.35,
+                180540.91
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533620.46,
+                180565.66
+              ],
+              [
+                533620.49,
+                180566.05
+              ],
+              [
+                533619.43,
+                180566.12
+              ],
+              [
+                533619.4,
+                180565.73
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533615.14,
+                180566.01
+              ],
+              [
+                533615.16,
+                180566.4
+              ],
+              [
+                533614.1,
+                180566.47
+              ],
+              [
+                533614.08,
+                180566.08
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533609.81,
+                180566.36
+              ],
+              [
+                533609.84,
+                180566.75
+              ],
+              [
+                533608.78,
+                180566.82
+              ],
+              [
+                533608.75,
+                180566.43
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533628.58,
+                180547.7
+              ],
+              [
+                533628.97,
+                180547.67
+              ],
+              [
+                533629.04,
+                180548.73
+              ],
+              [
+                533628.65,
+                180548.76
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533628.96,
+                180553.41
+              ],
+              [
+                533629.35,
+                180553.38
+              ],
+              [
+                533629.42,
+                180554.44
+              ],
+              [
+                533629.03,
+                180554.46
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533628.1,
+                180530.01
+              ],
+              [
+                533628.27,
+                180529.66
+              ],
+              [
+                533628.97,
+                180530.0
+              ],
+              [
+                533628.8,
+                180530.35
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533631.11,
+                180531.19
+              ],
+              [
+                533631.46,
+                180531.02
+              ],
+              [
+                533631.81,
+                180531.71
+              ],
+              [
+                533631.47,
+                180531.89
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533633.61,
+                180535.48
+              ],
+              [
+                533633.98,
+                180535.6
+              ],
+              [
+                533633.74,
+                180536.34
+              ],
+              [
+                533633.37,
+                180536.22
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          },
+          {
+            "line": [
+              [
+                533632.34,
+                180540.25
+              ],
+              [
+                533632.53,
+                180540.59
+              ],
+              [
+                533631.85,
+                180540.97
+              ],
+              [
+                533631.66,
+                180540.63
+              ]
+            ],
+            "base": 0,
+            "height": 22
+          }
+        ]
+      }
+    }
+  ]
+}
