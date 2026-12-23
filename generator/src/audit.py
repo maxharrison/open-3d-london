@@ -100,6 +100,18 @@ def street_states():
     *_, decks, (left, top), _ = built("index")
     triangles = np.array([p for mesh in decks.values() for p in mesh]).reshape(-1, 3, 3)
     decks = s.STRtree(s.polygons(triangles[:, :, [0, 2]] * [1, -1] + [left, top]))
+    blocks = built("buildings")[0][1]
+    rings = [[np.reshape(ring, (-1, 2)) for ring in block[0]] for block in blocks]
+    buildings = s.STRtree([s.Polygon(shell, holes) for shell, *holes in rings])
+    ground = np.load("data/build/smoothed.npy", mmap_mode="r")
+
+    def blocked(point):
+        """Whether a wall or a low ceiling fills the space above a point on a street."""
+        x, y = point.x - left, top - point.y
+        level = ground[min(int(y), len(ground) - 1), min(int(x), ground.shape[1] - 1)]
+        above = buildings.query(s.Point(x, y), predicate="within")
+        return any(blocks[i][1] < level + 1.5 < blocks[i][2] for i in above)
+
     net = Network(defaultdict(list), s.STRtree([]))
     for tags, geom in chain(features("areas"), features("ways")):
         kinds = {kind for kind, _ in surfaces(net, geom, tags)}
@@ -117,8 +129,8 @@ def street_states():
         elif not drawn:
             level = tags.get("level", "0") not in ("0", "0.0") or tags.get("layer", "0") != "0"
             state, reason = "missing", "on another level" if level else ""
-        elif tags.get("tunnel") == "building_passage":
-            state, reason = "partly drawn", "blocked by the building above"
+        elif geom.length and not geom.area and blocked(middle):
+            state, reason = "partly drawn", "blocked by a building"
         elif tags.get("highway") == "steps":
             state, reason = "partly drawn", "no treads"
         elif (tags.get("footway") == "crossing" and not painted

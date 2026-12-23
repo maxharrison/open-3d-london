@@ -197,7 +197,7 @@ def build_tile(bounds, remaining, nearby, kinds):
         write_tile(f"{bounds[0]}_{bounds[1]}_{step}", areas, bounds, heights, step, drops)
 
 
-def build_tiles(layers, bridges, bridge_islands, constraints):
+def build_tiles(layers, bridges, bridge_islands, constraints, passages):
     OUT.mkdir(exist_ok=True)
     # Another area can have left tiles that this one does not overwrite.
     for old in OUT.glob("*.js"):
@@ -223,7 +223,7 @@ def build_tiles(layers, bridges, bridge_islands, constraints):
         level = np.median(heights[region][mask & valid[region]])
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
-    write_objects(OUT, origin, smoothed, layers)
+    write_objects(OUT, origin, smoothed, layers, passages)
     trees = {}
     for kind, polygons in (layers | constraints).items():
         local = s.get_parts(s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1]))

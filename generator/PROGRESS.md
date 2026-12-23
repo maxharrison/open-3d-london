@@ -8,13 +8,13 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## 2. Fix what is already drawn
 
-- [ ] Open the 1,591 `tunnel=building_passage` ways, which buildings currently block.
 - [ ] Use the 10,766 kerb points, mostly dropped kerbs. Only kerb lines are read now.
 - [ ] Give steps treads. They are drawn as a slope.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
 - [ ] Keep buildings whose outline crosses itself, such as OSM `8307061`, which the clip drops.
 - [ ] Paint signal-controlled crossings that lack `crossing:markings`, about 195 of them. Nearly all the tagged ones have `dots`.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
+- [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
 - [ ] Add box junctions, give-way lines and advanced stop lines.
 
 ## 3. Levels
@@ -48,6 +48,16 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Building passages
+
+Ways tagged `tunnel=building_passage` now run through an opening in the building. The lowest storeys are cut, and the storeys above keep the whole footprint and roof. Ceiling heights follow `maxheight`, or a default for the class of way. The tile format is unchanged.
+
+- The audit now tests whether a building fills the space over the middle of each street. In the City that count goes from 477 to 191. None of the 191 is a tagged passage.
+- Sampled every half metre, 366 of 376 City passages at ground level are clear for at least 97% of their length. Nine others are clipped by a neighbour or a wall at one end. The last, The Arcade, is `highway=road`, which the generator does not draw.
+- `check.py` counts are unchanged in the City, `viaduct`, `terrace` and `bank`. Compared about ten passages before and after from street level, and the roofs around St Paul's from above.
+- Central has not been rebuilt, and nobody has driven through a passage yet.
+- Passage walls get the same windows as the street front. Window rows move slightly on a building with a passage. The City has 4,800 building blocks instead of 3,949.
 
 ### 2026-12-23: Crossing markings
 

@@ -193,7 +193,7 @@ def rooftop_plant(polygon, top, seed, lidar):
     return centres[np.argsort(-score)[:count]]
 
 
-def write_objects(out, origin, terrain, layers):
+def write_objects(out, origin, terrain, layers, passages):
     def local(xy):
         return (xy - origin) * [1, -1]
 
@@ -210,6 +210,7 @@ def write_objects(out, origin, terrain, layers):
     index = s.STRtree([row[0] for row in outlines])
     lidar = Lidar() if os.path.exists(DSM) else None
     missing = estimator(outlines, layers["garden"], layers["construction"], lidar)
+    tunnels = s.STRtree([line for line, *_ in passages])
     blocks = []
     plant = {}
     styles = {}
@@ -221,8 +222,29 @@ def write_objects(out, origin, terrain, layers):
             appearances[key] = resolve(tags, parent, parent_class)
         return appearances[key], zlib.crc32(key.encode()) % 256
 
+    def flat_rings(polygon):
+        return [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
+
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
+
+    def openings(polygon):
+        """The passages through a footprint, as (area, ceiling)."""
+        through = [i for i in tunnels.query(polygon, predicate="intersects")
+                   if s.length(s.intersection(polygon, passages[i][0])) > .5]
+        # Square caps reach past a wall that the way only touches. Ways side by side share one opening.
+        cut = s.union_all([passages[i][0].buffer(passages[i][1] / 2 + .3, cap_style="square") for i in through])
+        for area in s.get_parts(polygon.intersection(cut)):
+            if area.area < .5:
+                continue
+            ceilings = []
+            for i in through:
+                line = s.intersection(area, passages[i][0])
+                if not line.is_empty:
+                    ground = sample(local(s.get_coordinates(s.segmentize(line, 2))))
+                    ceilings.append(float(ground.max()) + passages[i][2])
+            if ceilings:
+                yield area, max(ceilings)
 
     def block(row, base, look, seed, fallback=0, shaped=True, parent=None, siblings=(), storey=0):
         polygon, tags, floors, height, clearance = row
@@ -230,7 +252,7 @@ def write_objects(out, origin, terrain, layers):
         if tags.get("height", "").startswith("-"):
             return
         height = height or fallback
-        rings = [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
+        rings = flat_rings(polygon)
         bottom = base + clearance if clearance else float(ground_at(polygon).min()) - 1
         top = base + height
         if top <= bottom:
@@ -254,8 +276,33 @@ def write_objects(out, origin, terrain, layers):
             count = 1
         elif clearance and not (skipped and floors > skipped):
             count = -max(1, int(floors) or round(wall / pitch))
-        blocks.append([[r.ravel().tolist() for r in rings], round(bottom, 2), round(top, 2),
-                       round(base, 2), count, styles.setdefault(style, len(styles)), seed])
+
+        def add(rings, bottom, top, count):
+            blocks.append([[r.ravel().tolist() for r in rings], round(bottom, 2), round(top, 2),
+                           round(base, 2), count, styles.setdefault(style, len(styles)), seed])
+
+        # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
+        # in one piece.
+        holes = [] if clearance else list(openings(polygon))
+        if holes:
+            # The viewer spaces storeys evenly up to the band at the top of the wall.
+            storeys = abs(count)
+            band = min(style[12], .3 * wall) if style[11] else 0
+            pitch = (wall - band) / storeys
+            lowest = max(1, int(np.ceil((max(ceiling for _, ceiling in holes) - base) / pitch - .02)))
+            floor = min(base + lowest * pitch - .02, top - rise - (0 if rise > .1 else .3))
+            solid = polygon.difference(s.union_all([area for area, _ in holes]))
+            for part in s.get_parts(solid):
+                if part.area >= 2:
+                    add(flat_rings(part), bottom, floor, min(lowest, storeys))
+            for area, ceiling in holes:
+                ceiling = min(ceiling, floor - .1)
+                # The viewer draws no underside, so a thin slab makes the ceiling.
+                add(flat_rings(area), ceiling, ceiling + .1, -lowest)
+                if floor - ceiling > .15:
+                    add(flat_rings(area), ceiling + .1, floor, -lowest)
+            bottom, count = floor, -storeys
+        add(rings, bottom, top, count)
         if rise > .1:
             blocks[-1] += [pitched[0], round(rise, 2), round(pitched[2], 3)] + [1] * glazed
         elif (height >= 13 and polygon.area >= 350 and mat in ("gravel", "bitumen", "concrete")

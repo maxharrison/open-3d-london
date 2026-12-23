@@ -1,6 +1,7 @@
 """Build street surfaces in British National Grid metres and paint the static map."""
 
 import json
+import re
 import sys
 from collections import defaultdict
 
@@ -22,6 +23,8 @@ from scenery import cover, features
 ROADS = {"trunk": 12, "primary": 11, "secondary": 10, "tertiary": 8.5,
          "unclassified": 7, "residential": 7, "living_street": 6, "service": 4.5, "busway": 7}
 PATHS = {"pedestrian": 6, "footway": 2.2, "path": 2, "steps": 2.5, "cycleway": 2}
+# Clear height in metres of a passage through a building. Other roads get 4.5.
+HEADROOM = {"service": 3.2, "residential": 4, "unclassified": 4, "living_street": 4} | dict.fromkeys(PATHS, 2.6)
 # Paint order keeps pavements under intersections and crossings over the road.
 COLOURS = {"river": (74, 109, 115),
            "garden": (108, 130, 73), "construction": (165, 135, 99), "plaza": (185, 174, 156),
@@ -60,6 +63,8 @@ class Network:
         self.constraints = {"islands": [], "crossings": [], "surfaced": [], "lowered": [], "junctions": []}
         # Signal-controlled crossings as (centreline, width), for stop lines.
         self.signals = []
+        # Ways through buildings as (centreline, width, clear height).
+        self.passages = []
 
 
 def metres(value, default):
@@ -75,6 +80,14 @@ def way_width(tags):
         fallback = min(ROADS[road], 4.5) if tags.get("oneway") in ("yes", "-1") else ROADS[road]
         return metres(tags.get("width"), max(4, lanes * 3.3) if lanes else fallback)
     return metres(tags.get("width"), PATHS.get(road, 0))
+
+
+def headroom(tags):
+    """Mapped or default clear height of a passage through a building in metres."""
+    feet = re.fullmatch(r"""(\d+)'(?:(\d+)")?""", tags.get("maxheight", "").replace(" ", ""))
+    if feet:
+        return int(feet[1]) * .3048 + int(feet[2] or 0) * .0254
+    return metres(tags.get("maxheight"), HEADROOM.get(tags["highway"], 4.5))
 
 
 def side_tag(tags, key, side, default=None):
@@ -361,6 +374,8 @@ def surfaces(net, geom, tags):
         return
     for line in get_parts(geom):
         road = hw.removesuffix("_link")
+        if tags.get("tunnel") == "building_passage" and (road in ROADS or hw in PATHS):
+            net.passages.append((line, way_width(tags), headroom(tags)))
         if road in ROADS:
             width = way_width(tags)
             net.carriageways.append((line, int(metres(tags.get("lanes"), 0)) or max(1, round(width / 3.3))))
@@ -705,7 +720,7 @@ def main():
     # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
     with rasterio.open("data/build/shade.tif") as shade:
         paint_map(net, shade)
-    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints)
+    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints, net.passages)
 
 
 if __name__ == "__main__":
