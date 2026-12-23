@@ -459,7 +459,7 @@
           }
         ],
         "reason": "The generated block omits the open Bank portico, colonnades, clock tower and vaulted roof. The footprint and piers follow OSM. Heights follow LiDAR sections, with ornament and tower finial estimated from the photos.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
