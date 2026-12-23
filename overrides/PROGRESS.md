@@ -4,7 +4,7 @@ The next task is first.
 
 - [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
 - [ ] Get the user's approval of the path correction under the Bloody Tower in `tower-of-london/roads.geojson`. Until then an invisible wall blocks the arch.
-- [ ] Merge the seven stucco areas on the branch `modeller-districts` together with the code that reads them. The user has approved them, and sets the flags once Generator can read the file.
+- [ ] Check and commit the flags of the seven stucco areas in `districts.geojson` and of the bank in `fleet-street/`, once the user has set them. Merge this together with Generator's code that reads the areas.
 - [ ] Get the user's approval of Ten Trinity Square in `trinity-square/`, the old Port of London Authority building. It is on the landmarks page.
 - [ ] Get the user's approval of the Shard with its north entrance lifted to the station square, on the branch `modeller-shard-entrance`. Merge it only after the approval, and together with Generator's raised square.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
@@ -22,6 +22,12 @@ The user paused everything below. Do not start any of it without asking.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Tuned the brick and concrete colours in the viewer
+
+Sunlit brick showed brighter and more orange than the approved styles page, and concrete 18 to 30 levels brighter. All 19 brick and 8 concrete wall colours in `building_types.json` are now darker, so that a wall in the sun shows within 2 levels of the page. A pending entry in `fleet-street/` removes a lemon colour from C. Hoare and Company, which drew as lime yellow. The seven stucco areas are here too, all pending.
+
+Checked with colours measured in one City view, before and after pictures of the City and Pimlico, and builds of both with the pending entries. Stone was already within 12 levels of the page. Problems left: colours mapped in OSM and Generator's own brick colours still show too bright, and Generator has to change those. Shaded brick is very dark. No central build.
 
 ### 2026-12-23: Modelled Ten Trinity Square and lifted the Shard's entrance
 
