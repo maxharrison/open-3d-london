@@ -74,6 +74,14 @@ def colour(value):
     return sum(round(c * scale) << shift for c, shift in zip(rgb, (16, 8, 0)))
 
 
+def shade(paint, scan):
+    """Sunlight makes these scans brighter than a mapped colour, so darken it. building_types.json has this already."""
+    factors = {1: (.84, .87, .92), 3: (.84, .84, .84)}.get(scan, (1, 1, 1))
+    rgb = (abs(paint) >> 16, abs(paint) >> 8 & 255, abs(paint) & 255)
+    dark = sum(round(c * factor) << shift for c, factor, shift in zip(rgb, factors, (16, 8, 0)))
+    return dark if paint > 0 else -dark
+
+
 def material(tags, surface):
     value = tags.get(surface + ":material")
     if not value:
@@ -255,8 +263,8 @@ def resolve(tags, parent=None, parent_class=None):
     scan = {"brick": 1, "brick;stone": 1, "stone": 2, "limestone": 2, "sandstone": 2,
             "masonry": 2, "concrete": 3, "plaster": 4, "render": 4}.get(mat, 0)
     # Pooled numeric record read by buildingLayer. Heights and widths are in metres.
-    style = (wall, roof, float(values.get("map:bay:width", defaults["map:bay:width"])), ratio,
-             fraction, int(pattern == "clerestory"), head, cols, rows,
+    style = (wall if kind == "roof" else shade(wall, scan), roof,
+             float(values.get("map:bay:width", defaults["map:bay:width"])), ratio, fraction, int(pattern == "clerestory"), head, cols, rows,
              BASES.index(values.get("map:base:type", base)), float(values.get("map:base:height", base_height)),
              TOPS.index(values.get("map:top:type", top)), float(values.get("map:top:height", defaults["map:top:height"])),
              glass, frame, number(values.get("window:width")), number(values.get("window:height")),

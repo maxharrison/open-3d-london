@@ -13,7 +13,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-from building_styles import BASES, BRICK, MATERIALS, TOPS, colour, material, number, year
+from building_styles import BASES, BRICK, MATERIALS, TOPS, colour, material, number, shade, year
 from sides import SIZES
 
 NAMES = ("victorian", "terrace", "period", "shop", "outbuilding", "stucco", "office", "cafe", "estate", "mews",
@@ -237,14 +237,15 @@ class Look:
         mapped = material(tags, "building") or material(parent, "building")
         wall, scan = -self.one_of("wall", look["wall"]["colours"]), look["wall"]["material"]
         if mapped and WALLS.get(mapped, mapped) != scan:
-            wall, scan = -MATERIALS.get(mapped, -wall), WALLS.get(mapped, mapped)
+            scan = WALLS.get(mapped, mapped)
+            wall = shade(-MATERIALS[mapped], SCANS.get(scan)) if mapped in MATERIALS else wall
         base, top = look.get("base") or {"type": "plain"}, look["top"]
         kind = BASES.index(values.get("map:base:type", base["type"]))
         height = float(values.get("map:base:height", base.get("height", 0))) if kind < 2 else 0
         cols, rows = map(int, self.panes(values))
         glass, frame = colour(values.get("window:colour", "")), colour(values.get("window:frame:colour", ""))
-        return (wall if painted is None else painted, roof, min(float(values.get("map:bay:width", look["bay"])), 7.9),
-                0, 0, 0, 0, cols, rows, kind, min(height, 2.55), TOPS.index(values.get("map:top:type", top["type"])),
+        return (wall if painted is None else shade(painted, SCANS.get(scan)), roof,
+                min(float(values.get("map:bay:width", look["bay"])), 7.9), 0, 0, 0, 0, cols, rows, kind, min(height, 2.55), TOPS.index(values.get("map:top:type", top["type"])),
                 float(values.get("map:top:height", top["height"])), 0x46545c if glass is None else glass,
                 int(look["frame"][1:], 16) if frame is None else frame, 0, 0, -1, int(mapped == "brick;stone"),
                 SCANS.get(scan, 0), 0)
@@ -254,13 +255,14 @@ class Look:
         mapped = material(values, "map:back")
         paint, scan = front[0], front[19]
         if mapped:
-            paint, scan = -MATERIALS.get(mapped, abs(paint)), SCANS.get(WALLS.get(mapped, mapped), 0)
+            scan = SCANS.get(WALLS.get(mapped, mapped), 0)
+            paint = shade(-MATERIALS.get(mapped, abs(paint)), scan)
         elif scan in (1, 2, 4):
-            paint, scan = -BRICK["stock"], 1
+            paint, scan = shade(-BRICK["stock"], 1), 1
         painted = colour(values.get("map:back:colour", ""))
         small = (float(values["map:back:window:ratio"]) if "map:back:window:ratio" in values else .5) ** .5
-        return (paint if painted is None else painted, 0, front[2], round(small, 2), round(small, 2), 0, 0, *front[7:9],
-                0, 0, 0, 0, *front[13:15], 0, 0, -1, 0, scan, 0)
+        return (paint if painted is None else shade(painted, scan), 0, front[2], round(small, 2), round(small, 2),
+                0, 0, *front[7:9], 0, 0, 0, 0, *front[13:15], 0, 0, -1, 0, scan, 0)
 
     def door(self, values):
         """What the main door looks like, or None. house is the width of one house, where an outline can hold a row."""
