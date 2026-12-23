@@ -13,8 +13,8 @@ import shapely as s
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
-from building_styles import material, number, resolve, roof_finish, year
-from building_types import Look, dress, load, pick_types, storeys
+from building_styles import building_class, material, number, resolve, roof_finish, year
+from building_types import Look, dress, load, pick_types, rises, storeys
 from decks import DEPTH
 from lidar import DSM, Lidar
 from models import write_models
@@ -223,6 +223,21 @@ def rooftop_plant(polygon, top, seed, lidar):
     return centres[np.argsort(-score)[:count]]
 
 
+def body(polygon, height, parts):
+    """The height that half of a building's ground area stays below, going by its parts and what they leave free."""
+    rows, free = [], polygon
+    for part in sorted(parts, key=lambda row: -(row[3] or height)):
+        if part[1].get("height", "").startswith("-"):
+            continue
+        rows.append((part[3] or height, free.intersection(part[0]).area))
+        free = free.difference(part[0])
+    rows.append((height, free.area))
+    # A low deck or yard between the blocks says nothing about them.
+    rows = [row for row in rows if row[0] >= 4 and row[1]] or [(height, 1)]
+    heights, areas = map(np.array, zip(*sorted(rows)))
+    return float(heights[np.searchsorted(areas.cumsum(), areas.sum() / 2)])
+
+
 def write_objects(out, origin, terrain, layers, passages, decks):
     def local(xy):
         return (xy - origin) * [1, -1]
@@ -247,13 +262,13 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     facades = {}
     looks = load()
 
-    def wear(kind, stucco, tags, members, storey=0):
+    def wear(kind, stucco, tags, members, storey=0, low=0):
         """The look of each member of a building, which are rows with whether they carry the mapped roof. The first
-        tags are those of the outline."""
+        tags are those of the outline, and low is the height of most of the building."""
         key = element(tags)
         # The old class still decides the roof, the plant and every wall without floors of windows.
         shown = tags | {"map:building:class": kind} if kind in ("church", "glass", "station", "warehouse") and (
-            "map:building:class" not in tags) else tags
+            "map:building:class" not in tags and building_class(tags, {}, None) != "monument") else tags
         whole = resolve(shown)
         look = None if kind == "glass" else Look(kind, looks, key, tags, stucco)
         result, fronts = [], []
@@ -262,6 +277,11 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             plain = resolve(own, tags, whole[0]) if part else whole
             mapped = part and kind == "glass" and material(own, "building")
             use = Look("office", looks, key, own, False) if mapped and mapped != "glass" else look
+            tower = rises(kind, tags, own, height, low) if part and low else None
+            if tower == "glass":
+                plain, use = resolve(own | {"map:building:class": "glass"}, tags), None
+            elif tower:
+                use = Look(tower, looks, key, own, False)
             style = use and dress(use, plain, own, tags if part else None)
             if not style:
                 result.append([*plain, None, None])
@@ -272,11 +292,13 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             result.append([plain[0], plain[1], style, use.look["roof"]["finish"], None])
             # Floors inside a roof that is drawn flat are part of the wall.
             floors += 0 if pitched or not floors else number(own.get("roof:levels"))
-            fronts.append((max(tall, 1), len(result) - 1, use, storeys(kind, tall, floors, storey, tags | own), tags | own))
+            values = tags | own
+            fronts.append((max(tall, 1), len(result) - 1, use, storeys(kind, tall, floors, storey, values), values))
         # The floors of all parts line up, but a church tower does not stretch the floors of the nave.
         for tall, i, use, count, values in fronts:
             if kind != "church":
-                tall, _, _, count, _ = max(fronts, key=lambda front: front[0])
+                tall, _, _, count, _ = max((front for front in fronts if front[2].kind == use.kind),
+                                           key=lambda front: front[0])
             tall = round(tall, 2)
             facade = use.facade(values, result[i][2], count, tall)
             facade[0] = styles.setdefault((*use.back(values, result[i][2]), 0, -1), len(styles))
@@ -446,18 +468,18 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     detached = [(*row[:3], row[3] or missing(row[0], outline=False)[0], row[4]) for row in detached]
     names = [(tags["name"], line) for tags, line in features("ways")
              if tags.get("name") and (tags["highway"] in ROADS or tags["highway"] in ("pedestrian", "footway"))]
+    bodies = [body(row[0], row[3], rows) if rows else row[3] for row, rows in zip(outlines, children)]
     kinds, stucco = pick_types(
-        outlines + detached, [max(row[3], *(part[3] for part in rows), 0) for row, rows in zip(outlines, children)]
-        + [row[3] for row in detached], [*features("use_points"), *features("use_areas")], names,
-        [area for _, area in features("districts")])
+        outlines + detached, bodies + [row[3] for row in detached],
+        [*features("use_points"), *features("use_areas")], names, [area for _, area in features("districts")])
 
-    for (polygon, tags, floors, height, clearance), rows, mapped, kind, plastered in zip(
-            outlines, children, mapped_heights, kinds, stucco):
+    for (polygon, tags, floors, height, clearance), rows, mapped, low, kind, plastered in zip(
+            outlines, children, mapped_heights, bodies, kinds, stucco):
         base = float(np.median(ground_at(polygon)))
         storey = mapped / (floors + number(tags.get("roof:levels"))) if floors else 0
         whole = polygon, tags, floors, height, clearance
         worn, seed, door = wear(kind, plastered, tags, [((*row[:3], row[3] or height, row[4]), True) for row in rows]
-                          + [(whole, not rows)], storey)
+                          + [(whole, not rows)], storey, low)
         for row, look in zip(rows, worn):
             first = len(blocks)
             block(row, base, look, seed, height, parent=tags, siblings=rows, storey=storey)

@@ -44,7 +44,7 @@ Newest first.
 
 Every wall is now a front, a back or a party wall, and buildings have doors, shop signs, awnings and garage doors. `sides.py` sorts the walls and places the doors. The layout is the one in FACADES.md, with three changes agreed with Engine: a ninth value `foot` on each door, garage doors as door type 3, and the shop's frame colour in the facade.
 
-- On central 34% of the wall length is front, 32% back and 30% party wall. There are 97,487 doors, of which 12,846 are garage doors. `buildings.js` grows from 14 MB to 19.4 MB, and the work takes about 35 s.
+- On central 34% of the wall length is front, 32% back and 30% party wall. There are 97,226 doors, of which 12,482 are garage doors. `buildings.js` grows from 14 MB to 19.5 MB, and the work takes about 35 s.
 - Three rules are not in FACADES.md. A wall that stands less than 1.5 m above its neighbour is a party wall, because no window fits. An open wall under 2.5 m beside a front belongs to the front. A building at least half as tall blocks the view of a street, so that a terrace does not get a second front towards the mews behind it.
 - A long outline of houses ignores its mapped entrances where fewer than half of the houses have one.
 - A door is shortened to fit its ground floor, and left out under 1.8 m.
@@ -57,10 +57,13 @@ Every wall is now a front, a back or a party wall, and buildings have doors, sho
 
 Every building has one of the 25 types in `overrides/FACADES.md`, with the wall, colours, windows, bays and ground floor of its look. `building_types.py` picks them. The tile layout is the final one from FACADES.md, with the later parts empty, and Engine's branch `engine-styles` draws it. Both sides have to merge together, with Modeller's `building_types.json` and `districts.geojson`.
 
-- Central gives 68,108 buildings a type in about a second, and the counts are close to the trial in FACADES.md: 17,622 Victorian terraces, 9,168 Georgian ones and 4,031 in stucco. `buildings.js` grows from 12.5 MB to 14 MB.
+- Central gives 68,108 buildings a type in about a second, and the counts are close to the trial in FACADES.md: 17,639 Victorian terraces, 9,151 Georgian ones and 4,032 in stucco. `buildings.js` grows from 12.5 MB to 14 MB.
 - The stucco areas count only once they are reviewed. `MAP_PREVIEW=.` shows them before that.
 - Floor counts that give floors under 2.2 m or over 5.5 m are ignored. Floors in a roof that is drawn flat count as floors of the wall.
-- Glass buildings, monuments, columns, shafts and walls tagged without windows are drawn as before. That is 3,932 of 83,429 rows on central.
+- Glass buildings, monuments, columns, shafts and walls tagged without windows are drawn as before. That is 3,162 of 83,437 rows on central.
+- The type goes by the height that half of a building's ground area stays below, not by its tallest part. Before that, the Palace of Westminster, the Royal Courts of Justice and the Old Bailey became glass towers.
+- A part of 25 m or more that rises to 1.5 times that height gets `tower_flats`, `office` or `glass` of its own. Churches, stations, theatres, hospitals, schools, hotels, warehouses and `period` buildings keep one look. On central 209 parts take a type this way.
+- Flats over 10 floors or from 36 m are `tower_flats` and not `mansion`, unless they are named "Mansions" or "Chambers". 96 tall blocks were mansions before, such as Ingestre Court in Soho.
 - Pitched roofs take the slate or tile of their type. Mansards and gables that OSM does not map wait for step 3, so those roofs are flat and dark.
 - Checked the layout of every row on central, the City and Pimlico, and looked at Pimlico and parts of the City in Engine's viewer. `check.py` gives the same City counts as before, and the six models need the same wall depths. A full central build has not run.
 - An area without any bridge, such as Pimlico, stopped the build since the road bridges. That is fixed.

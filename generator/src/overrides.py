@@ -26,7 +26,8 @@ LAYERS = {
     "river": ("river", "Polygon", "water"),
 }
 CRS = "urn:ogc:def:crs:EPSG::27700"
-CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK, "map:window:pattern": PATTERNS,
+CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK,
+           "map:window:pattern": PATTERNS,
            "map:base:type": BASES, "map:top:type": TOPS, "map:sides": ("auto", "all"),
            "map:back:material": MATERIALS, "map:door": ("no", *DOORS), "map:door:porch": PORCHES,
            "map:base:material": MATERIALS, "map:base:opening": ("square", "arch")}

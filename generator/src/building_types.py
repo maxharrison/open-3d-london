@@ -134,9 +134,10 @@ def pick_types(rows, heights, uses, streets, stucco):
             return "church"
         if kind == "train_station" or t.get("railway") == "station":
             return "station"
-        if kind in SMALL:
+        if kind in SMALL and height < 12:
             return "outbuilding"
-        if amenity in ("theatre", "cinema") or places & {"theatre", "cinema"} and size > 300 and not home[k] and kind != "office":
+        if amenity in ("theatre", "cinema") or (
+                places & {"theatre", "cinema"} and size > 300 and not home[k] and kind != "office"):
             return "theatre"
         if "hospital" in (kind, amenity) or size > 200 and not home[k] and hospitals[k]:
             return "hospital"
@@ -144,16 +145,21 @@ def pick_types(rows, heights, uses, streets, stucco):
             return "school"
         if size < 30 or height < 4:
             return "outbuilding"
-        if "pub" in (kind, amenity) or "pub" in places and size < 700 and kind not in ("office", "hotel"):
+        if "pub" in (kind, amenity) or (
+                "pub" in places and size < 700 and storeys <= 10 and kind not in ("office", "hotel")):
             return "pub"
         if kind == "hotel" or t.get("tourism") == "hotel" and size > 250:
             return "hotel"
-        if amenity == "bank" or "bank" in places and size < 900:
+        if amenity == "bank" or "bank" in places and size < 900 and storeys <= 10:
             return "bank"
         if kind in ("warehouse", "industrial"):
             return "warehouse"
         if height >= 60 or storeys >= 18:
-            return "tower_flats" if home[k] or estates[k] else "glass"
+            if home[k] or estates[k]:
+                return "tower_flats"
+            if built and built < 1935 or not built and (t.get("heritage") or t.get("listed_status")):
+                return "period"
+            return "office" if own[k] in ("brick", "stone") else "glass"
         if own[k] == "glass":
             return "glass"
         if size < 600 and storeys <= 7 and (kind == "retail" or shops or meals):
@@ -170,6 +176,9 @@ def pick_types(rows, heights, uses, streets, stucco):
             if re.search("(House|Tower|Point|Heights|Walk)$", name) and storeys >= 3 and joined[k] <= 1:
                 return "estate"
             if size >= 200 or not joined[k]:
+                # Mansion blocks are older than the first towers.
+                if height >= 36 or storeys > 10:
+                    return "tower_flats"
                 if joined[k] and storeys >= 5 or re.search("(Court|Gardens|Lodge)$", name):
                     return "mansion"
                 return "estate" if joined[k] <= 1 and storeys >= 4 else "flats"
@@ -223,6 +232,17 @@ def read_floors(text):
     return result
 
 
+def rises(kind, tags, part, height, body):
+    """The type of a tall part that rises well above the body of its building, or None if it keeps the look of the
+    rest. A church tower or the tower of a grand old building belongs to the rest."""
+    if (kind in ("church", "station", "theatre", "hospital", "school", "hotel", "warehouse", "period", "glass")
+            or "map:building:class" in tags or height < 25 or height < 1.5 * body):
+        return None
+    if kind in ("estate", "tower_flats") or {tags.get("building"), part.get("building:part")} & HOMES:
+        return "tower_flats"
+    return "office" if height < 60 or material(part, "building") else "glass"
+
+
 class Look:
     """One look of a type, with everything that a seed decides settled. key names the building."""
     def __init__(self, kind, looks, key, tags, stucco):
@@ -263,7 +283,8 @@ class Look:
         cols, rows = map(int, self.panes(values))
         glass, frame = colour(values.get("window:colour", "")), colour(values.get("window:frame:colour", ""))
         return (wall if painted is None else shade(painted, SCANS.get(scan)), roof,
-                min(float(values.get("map:bay:width", look["bay"])), 7.9), 0, 0, 0, 0, cols, rows, kind, min(height, 2.55), TOPS.index(values.get("map:top:type", top["type"])),
+                min(float(values.get("map:bay:width", look["bay"])), 7.9), 0, 0, 0, 0, cols, rows, kind,
+                min(height, 2.55), TOPS.index(values.get("map:top:type", top["type"])),
                 float(values.get("map:top:height", top["height"])), 0x46545c if glass is None else glass,
                 int(look["frame"][1:], 16) if frame is None else frame, 0, 0, -1, int(mapped == "brick;stone"),
                 SCANS.get(scan, 0), 0)
@@ -297,7 +318,8 @@ class Look:
                 "height": float(values.get("map:door:height", SIZES[kind][1])),
                 "bay": int(values.get("map:door:bay", 0)), "corner": bool(self.look.get("corner_door")),
                 "garages": [self.draw(f"garage {bay}") % 100 < 100 * self.look.get("garage", 0) for bay in range(20)],
-                "shed": self.kind == "outbuilding", "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
+                "shed": self.kind == "outbuilding",
+                "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
 
     def panes(self, values):
         mapped = values.get("window:panes", "")
@@ -306,7 +328,7 @@ class Look:
     def facade(self, values, style, floors, tall):
         """The windows of a front of so many floors, and its ground floor. See FACADES.md for the layout."""
         look = self.look
-        names = ["ground", "first", *["middle"] * (floors - 3), "top"][:floors] if floors > 2 else ["ground", "top"][:floors]
+        names = ["ground", "first", *["middle"] * (floors - 3), "top"] if floors > 2 else ["ground", "top"][:floors]
         rows = [look["floors"][name] for name in names]
         listed = read_floors(values.get("map:floors", ""))
         if listed:

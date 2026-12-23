@@ -95,7 +95,8 @@ def sort_walls(blocks, owners, streets, asked):
             step = ends[-1][:, 1] - ends[-1][:, 0]
             # The building is on one side of the outer ring, and on the other side of its courtyards.
             turn = np.sign(np.sum(ring[:, 0] * step[:, 1] - ring[:, 1] * step[:, 0])) * (-1 if hole else 1)
-            outward.append(turn * step[:, ::-1] * [1, -1] / np.maximum(np.linalg.norm(step, axis=1, keepdims=True), 1e-9))
+            outward.append(turn * step[:, ::-1] * [1, -1] / np.maximum(
+                np.linalg.norm(step, axis=1, keepdims=True), 1e-9))
             belongs += [k] * len(ring)
             number += range(index, index + len(ring))
             index += len(ring)
@@ -151,7 +152,8 @@ def sort_walls(blocks, owners, streets, asked):
     v, other = tree.query(views, predicate="intersects")
     same = owners[other] == owners[row_of[v]]
     share = np.where(same, 1, .5)
-    blocking = (other != row_of[v]) & (tops[other] - bases[row_of[v]] >= share * (tops[row_of[v]] - bases[row_of[v]]) - .3)
+    wall_base, wall_top = bases[row_of[v]], tops[row_of[v]]
+    blocking = (other != row_of[v]) & (tops[other] - wall_base >= share * (wall_top - wall_base) - .3)
     clear = np.ones(len(seen), dtype=bool)
     clear[v[blocking]] = False
     faces = np.bincount(whose[seen][clear], minlength=len(open_walls)) >= 2
@@ -258,7 +260,8 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
             (k, first, ring, run, length, bays), wall = places[edge]
             if bays:
                 at = sum(ring[j].length for j in run[:run.index(wall)]) + s.line_locate_point(edges[edge], points[i])
-                mapped[owners[k]].append((entrances[i][1] != "main", places[edge][0], min(bays - 1, int(at / length * bays))))
+                bay = min(bays - 1, int(at / length * bays))
+                mapped[owners[k]].append((entrances[i][1] != "main", places[edge][0], bay))
     def add_garages(front, spec):
         for bay in range(min(front[5], len(spec["garages"]))):
             if spec["garages"][bay]:
