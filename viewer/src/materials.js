@@ -34,6 +34,15 @@ function worldUv(shader) {
   `);
 }
 
+// Return a wall scan's brightness relative to its mean, and the two slopes of its surface.
+export const masonry = `
+  vec3 masonry(sampler2D paint, sampler2D relief, vec2 uv, float mean, float contrast) {
+    float value = dot(texture2D(paint, uv).rgb, vec3(.33333));
+    vec2 slope = texture2D(relief, uv).rg * 2.0 - 1.0;
+    return vec3(clamp(1.0 + (value - mean) * contrast, .4, 1.6), slope);
+  }
+`;
+
 export function createSurfaces(renderer, width, height, redraw) {
   // Use the same world coordinates across tile boundaries, at each scan's scale.
   const loader = new THREE.TextureLoader();

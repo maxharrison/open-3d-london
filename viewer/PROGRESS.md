@@ -37,6 +37,14 @@ The extra time is the wider shadows. Checked by eye at Bank, on the river, over 
 
 Problems left: there are no street lamps or headlights at dusk.
 
+### 2026-12-23: Hand-made 3D models
+
+`models.js` loads the GLB models that Generator writes, near the camera only, and hides the buildings they replace. It merges each model into one mesh, so a model is one draw call and one more for its shadow. A material named `glass` looks like the map's windows, and `stucco`, `brick` and `stone` use the map's wall scans. Model barriers stop the car.
+
+Checked with a City build and two models, the City of London Club and the steel frame on Broadgate Tower. Both line up with their buildings, and all 978 parts of the two models face outwards. The car stopped with its nose at the club's front wall in two runs. Clicking names the model, the **Buildings** switch hides it, and both models go away in the whole-city view. The console had no errors. With one model file broken and the other missing, the generated buildings stayed and the page logged both files.
+
+Problems left: each hidden building splits its cell into more draw calls, up to four with shadows. Hundreds of models in view need the simpler middle version discussed for the format.
+
 ### 2026-12-23: Quicker, calmer steering
 
 The user found the old steering twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. The user tried three settings and picked this one.

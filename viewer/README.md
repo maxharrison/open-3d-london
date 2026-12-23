@@ -16,6 +16,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `controls.js` | Navigation |
 | `drive.js` | Driving |
 | `collide.js` | Ground heights, walls and the camera's line of sight |
+| `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Buildings, roofs and trees |
@@ -25,6 +26,8 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 ## Levels of detail
 
 The page draws three levels of ground. Within about 350 m of the camera it uses the detailed tiles, and out to 1.4 km the coarse ones. Beyond that it merges each 4 × 4 group of coarse tiles into one simplified block. Trees also have three levels. Buildings have one, in 512 m cells.
+
+A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. The format is in [`overrides/MODELS.md`](../overrides/MODELS.md).
 
 ## Open at a fixed view
 

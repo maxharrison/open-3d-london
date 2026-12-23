@@ -6,6 +6,7 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
   const roads = new Set(['road', 'paved_road', 'sett_road', 'bus_lane', 'cycleway', 'paved_cycleway', 'crossing', 'marking', 'yellow_marking']);
   const undrivable = new Set(['river', 'lake', 'fountain', 'kerb']);
   const indices = new WeakMap();
+  let barriers, fences;
   let nearby = [], centre = new THREE.Vector3(Infinity, 0, Infinity);
   function indexRoads(mesh) {
     const geometry = mesh.geometry;
@@ -148,7 +149,14 @@ export function setupCollision(scene, groundMeshes, bridgeTops) {
   }
   function prepare(point) {
     const buildings = scene.children.find(child => child.userData.kind === 'buildings');
-    walls = (buildings?.children ?? []).filter(mesh => near(mesh, point)).map(indexWalls);
+    walls = (buildings?.children ?? []).filter(mesh => mesh.geometry && near(mesh, point)).map(indexWalls);
+    // Hand-made models add their own walls, such as a railing in front of the building.
+    if (barriers !== buildings?.userData.barriers) {
+      barriers = buildings?.userData.barriers;
+      fences = new Map();
+      for (const wall of barriers ?? []) addWall(fences, wall);
+    }
+    if (barriers) walls.push(fences);
     if (centre.distanceTo(point) < 30) return;
     centre.copy(point);
     nearby = [...groundMeshes(), ...bridgeTops].filter(mesh => near(mesh, point)).map(indexRoads);

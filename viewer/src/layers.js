@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildingScans, daylight, release, windows } from './materials.js';
+import { buildingScans, daylight, masonry, release, windows } from './materials.js';
 import { roofDetails, roofMaterial, roofShader } from './roofs.js';
 
 // Add a vertex wherever a ring edge crosses a roof crease.
@@ -80,7 +80,10 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     frames.push(...frame);
     finishes.push(...surface);
   }
+  // Where each building starts in the two index lists, so that hideRows() can skip it.
+  const starts = [];
   for (const [id, block] of blocks) {
+    starts.push([indices.length, details.count()]);
     const [rings, bottom, top, base, floors, style, seed, shape, rise = 0, angle = 0, glazed] = block;
     const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
       glassColour, frameColour, width, height, breast, stoneTrim, scan, curtain, roofScan] = styles[style];
@@ -256,8 +259,28 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     if (name !== 'position') attribute.onUpload(release);
   }
   const buildings = new THREE.Mesh(geometry, facade);
+  starts.push([indices.length, details.count()]);
+  buildings.userData.rows = Uint32Array.from(blocks, ([id]) => id);
+  buildings.userData.starts = starts;
   buildings.add(details.mesh(rooftop));
   return buildings;
+}
+
+// Draw a cell without some of its buildings. Their walls still stop the car.
+export function hideRows(cell, hidden) {
+  const { rows, starts } = cell.userData;
+  [cell, cell.children[0]].forEach((mesh, k) => {
+    const material = [mesh.material].flat()[0];
+    mesh.geometry.clearGroups();
+    let from = 0;
+    rows.forEach((id, i) => {
+      if (!hidden.has(id)) return;
+      if (starts[i][k] > from) mesh.geometry.addGroup(from, starts[i][k] - from, 0);
+      from = starts[i+1][k];
+    });
+    if (from) mesh.geometry.addGroup(from, starts.at(-1)[k] - from, 0);
+    mesh.material = from ? [material] : material;
+  });
 }
 
 function facadeMaterial() {
@@ -309,12 +332,7 @@ function facadeMaterial() {
         return fract((q.x + q.y) * q.z);
       }
 
-      // Return albedo relative to the scan mean and the two tangent-space slopes.
-      vec3 masonry(sampler2D paint, sampler2D relief, vec2 uv, float mean, float contrast) {
-        float value = dot(texture2D(paint, uv).rgb, vec3(.33333));
-        vec2 slope = texture2D(relief, uv).rg * 2.0 - 1.0;
-        return vec3(clamp(1.0 + (value - mean) * contrast, .4, 1.6), slope);
-      }
+      ${masonry}
 
       vec2 openingEdge(vec2 p, float head) {
         vec2 d = abs(p);
