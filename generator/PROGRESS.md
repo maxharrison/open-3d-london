@@ -6,8 +6,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 - [ ] Set road edges from kerbs found in the LiDAR, where no kerb line is mapped. The test in **Done** says it works. Ignore a find where a newer kerb point on that side is over 1 m away.
 - [ ] Remove the thin spikes and the notch along Oxford Street, and the lumpy corners at Oxford Circus.
-- [ ] Keep buildings whose outline crosses itself, such as OSM `8307061`, which the clip drops.
-- [ ] Paint signal-controlled crossings that lack `crossing:markings`, about 195 of them. Nearly all the tagged ones have `dots`.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 - [ ] Open the streets that buildings still block, 191 in the City. About half are tagged `covered` and the rest have no tag for it.
 - [ ] Add box junctions, give-way lines and advanced stop lines.
@@ -43,6 +41,14 @@ Plan this with the user before writing code.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Studs at signal-controlled crossings
+
+A signal-controlled crossing without `crossing:markings` now gets two rows of studs. On the central map 195 crossings lack the tag, and 96% of the tagged ones have studs. In the City, 7 tiles changed visibly and `check.py` counts did not. Compared two crossings before and after in a browser.
+
+### 2026-12-23: Buildings that cross themselves
+
+No change made. GDAL drops a building with a crossed outline only when it also touches the edge of the map. On the central map that is one building, OSM `8307061`, on the northern edge. The GDAL option that repairs shapes runs after the clip, so it does not help. The build prints a `TopologyException` when this happens.
 
 ### 2026-12-23: Test of kerbs in the LiDAR
 

@@ -391,7 +391,8 @@ def surfaces(net, geom, tags):
                 yield "pavement", refuge
             elif tags.get("footway") == "crossing":
                 constraints["crossings"].append(line.buffer(width / 2))
-                if tags.get("crossing") == "traffic_signals" or tags.get("crossing:signals") == "yes":
+                signals = tags.get("crossing") == "traffic_signals" or tags.get("crossing:signals") == "yes"
+                if signals:
                     net.signals.append((line, width))
                 # Join each end to the kerb even where the crossing has no paint.
                 yield "pavement", line.buffer(width / 2)
@@ -402,6 +403,9 @@ def surfaces(net, geom, tags):
                 styles = {style.split(":")[0].strip() for style in markings.split(";") if style}
                 if tags.get("crossing") == "zebra":
                     styles.add("zebra")
+                # Nearly every signal-controlled crossing with mapped markings has studs.
+                if signals and not styles:
+                    styles.add("dots")
                 if "surface" in styles:
                     constraints["surfaced"].append(line.buffer(width / 2, cap_style="flat"))
                 if styles & {"zebra", "ladder"}:
