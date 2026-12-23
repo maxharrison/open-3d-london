@@ -20,7 +20,8 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `decks.py` | Road bridges and flyovers: where each deck starts and ends, its outline, walls and piers |
 | `objects.py` | Buildings and trees |
 | `models.py` | Checks and writes hand-made 3D models |
-| `building_styles.py` | Walls, windows and roof finishes |
+| `building_types.py` | The type of each building, its colours, ground floor and windows |
+| `building_styles.py` | Material, colour and roof tags, and walls without floors of windows |
 | `lidar.py` | LiDAR heights |
 | `tiles.py` | Writes the 3D tiles |
 
@@ -50,6 +51,7 @@ Six small areas are for testing. Each builds in under 25 seconds from a central 
 | --- | --- |
 | `bank` | A dense junction and the streets around it |
 | `tower-bridge` | A long road bridge, the river and its banks |
+| `pimlico` | Stucco and brick terraces, mews, shops and pubs |
 | `westway` | An elevated road beside a railway |
 | `viaduct` | Railway viaducts through Borough Market |
 | `terrace` | Terraced streets in Kennington |
@@ -82,7 +84,8 @@ Use OSM for what exists and where, and LiDAR for ground heights and for building
 - Unclassified ground is paved at pavement height, since open ground in the City is almost all hard standing. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides.
 - Buildings use mapped `building:part` polygons with heights or floor counts. `roof:levels` add storeys above `building:levels`. Parts without either take the height of the building below. Stacked parts share a ground height and use `min_height` or `building:min_level` for clearance. Parts with a negative `height` cover the outline but are not drawn. Uncovered areas use the outline height. An outline with a floor count, no `height` and no parts uses the 90th percentile of the LiDAR surface when that gives 2 to 8 m per floor, counting roof levels. Otherwise, and on construction sites, each floor is 3.4 m. An outline without a height or floor count is skipped when measured outlines inside it cover it. Outlines without a height or floor count use the 90th percentile of the LiDAR surface. Parts with their own height are left out of that measurement. The survey dates from 2017 to 2020, so it can show an earlier building. They fall back to the median of the 7 nearest outlines with heights if the outline is on a construction site, if LiDAR reads under 3 m, or if `data/raw/lidar-dsm/dsm.tif` is missing. Buildings under construction appear once they have a height, floor count or `construction` type. Buildings tagged `building=demolished`, or with an `end_date` or `demolished:date` before the OSM extract timestamp, are skipped. Using the extract date keeps rebuilds of one download identical.
 - Buildings open where a way runs through them at ground level, as wide as the way plus 0.3 m on each side. This covers every road, paths tagged `tunnel=building_passage` or `covered`, and paths under a building with a `layer` above 0. Other paths stay blocked, since the path or the outline can be mapped wrongly. The clear height is `maxheight` where mapped. Otherwise it is 2.6 m for paths, 3.2 m for service roads, 4 m for residential and unclassified roads and 4.5 m for the rest. A low building can reduce it.
-- Window rows follow `building:levels`. A part without levels inside an outline with them takes the outline's storey height, its height divided by its levels and roof levels, kept between 3 and 5 m. Other parts use the building class storey height.
+- Every building gets one of 25 types, such as a pub or a Victorian terrace, from its tags, size, neighbours and what is mapped inside it. `overrides/FACADES.md` has the rules and `overrides/building_types.json` the looks. The look is a guess unless colours or materials are mapped.
+- Window rows follow `building:levels` where that gives floors of 2.2 to 5.5 m. A part without levels inside an outline with them takes the outline's storey height, its height divided by its levels and roof levels, kept between 3 and 5 m. Other parts use the building class storey height.
 - Columns, monuments and towers mapped without `building` are drawn like buildings when they have a `height` or `building:levels`. This covers `man_made=tower`, `chimney`, `obelisk` and `column`, and `historic=monument` and `memorial`.
 - Roofs follow `roof:shape` with `roof:height` or `roof:levels`. Dome, pyramidal, hipped, gabled, round and skillion shapes are drawn, and rarer shapes use the closest of these. Domes, pyramids and hips on irregular footprints converge towards the centre. Other roofs are flat. On curtain walls, a `roof:material=glass` roof that rises at least three storeys keeps the facade glazing.
 - Roof finishes use `roof:material` and `roof:colour` where mapped. Other finishes depend on building class and roof shape. Parapets and rooftop equipment are illustrative. Placement favours LiDAR samples 0.8 to 4 m above large flat roofs and falls back to seeded positions.
