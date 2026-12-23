@@ -117,7 +117,8 @@ def observe(net, dsm, dtm, buildings):
     # A sample at the foot of a wall reads part of the roof.
     hidden[s.STRtree(buildings).query(points, predicate="dwithin", distance=1)[0]] = True
     rows = [i for i, row in enumerate(net.rows) if row[4]]
-    decks = s.STRtree([net.rows[i][0].buffer(net.rows[i][2] / 2 + 1, cap_style="flat") for i in rows])
+    # A deck reaches well past the lanes, with its shoulders and pavements.
+    decks = s.STRtree([net.rows[i][0].buffer(net.rows[i][2] / 2 + 2, cap_style="flat") for i in rows])
     layers = np.array([net.rows[i][3] for i in rows])
     i, k = decks.query(points, predicate="within")
     hidden[i[layers[k] > net.layer[i]]] = True
@@ -136,6 +137,8 @@ def observe(net, dsm, dtm, buildings):
     at = net.xy[np.isin(net.node, joints)]
     if len(at):
         near = cKDTree(at).query(net.xy)[0]
+        # Far above the street, the first return is a flyover or a building.
+        hidden |= ~net.raised & ~net.rail & (deck - ground > 9)
         # There the first return is the better guide to the road, since it still shows the ramp.
         ramp = ~net.raised & ~net.rail & (near < RAMP) & ~hidden & np.isfinite(deck)
         height = np.where(ramp, deck, height)

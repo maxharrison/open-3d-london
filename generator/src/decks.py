@@ -376,6 +376,17 @@ def lay_out(decks, layers, origin, heights, smoothed):
         walks = s.area([p for kind in ("pavement", "asphalt_path", "setts", "cobbles") for p in deck.level.layers[kind]])
         deck.fill = "pavement" if walks.sum() > .05 * deck.area.area else "road"
 
+        # A street that turns off at the end of the deck keeps its own ground.
+        lanes = [s.LineString(xy).buffer(half, cap_style="flat") for (xy, _), (_, _, half, _) in
+                 zip(deck.lines, deck.roads)]
+        streets = []
+        for xy, z, half, _ in deck.ramps:
+            xy = local(xy)
+            on = s.contains_xy(deck.area, *xy.T)
+            if on.any() and np.median(abs(deck.field(xy[on]) - z[on])) < 1.5:
+                streets.append(s.LineString(xy).buffer(half, cap_style="flat"))
+        deck.area = polygonal(deck.area.difference(s.union_all(streets).difference(s.union_all(lanes))))
+
     for i, deck in enumerate(decks):
         deck.mouths = []
         for point, out, half, _ in deck.joints:
