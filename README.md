@@ -111,6 +111,8 @@ Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf
 
 [Environment Agency 1 m LiDAR composite](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc) and [first return DSM](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb) © Environment Agency copyright and/or database right 2022. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
+Coordinates are converted with the [Ordnance Survey's OSTN15 grid](https://www.ordnancesurvey.co.uk/business-and-government/help-and-support/navigation-technology/os-net/formats-for-developers.html), converted by the [PROJ data collection](https://cdn.proj.org/uk_os_README.txt). Derived from work by Ordnance Survey. [2-Clause BSD licence](https://opensource.org/licenses/bsd-license.php).
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under the ODbL. [Greater London extract from Geofabrik](https://download.geofabrik.de/europe/united-kingdom/england/greater-london.html).
 
 Textures from [Poly Haven under CC0](https://polyhaven.com/license) include [Clean Asphalt](https://polyhaven.com/a/clean_asphalt), [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02), [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry), [Grass Ground](https://polyhaven.com/a/grass_ground), [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01) and [Square Cobblestone](https://polyhaven.com/a/square_cobblestone).

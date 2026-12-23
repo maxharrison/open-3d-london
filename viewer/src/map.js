@@ -4,19 +4,20 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { setupControls } from './controls.js';
 import { setupDriving } from './drive.js';
 import { buildingLayer, treeLayer } from './layers.js';
-import { createSurfaces, linear, release } from './materials.js';
+import { setupLight } from './light.js';
+import { createSurfaces, release } from './materials.js';
 import { setupMinimap } from './minimap.js';
 import { setupOcclusion } from './occlusion.js';
 
 export function showMap(width, height, bounds, kinds, decks, origin, area) {
   document.title = area.name + ' · 3D terrain';
   document.querySelector('h1').textContent = area.name;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
+  const renderer = new THREE.WebGLRenderer({ depth: false });
   let ratio = Math.min(devicePixelRatio, 2), slow = 0, previous;
   renderer.setPixelRatio(ratio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .46;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   document.body.append(renderer.domElement);
@@ -30,8 +31,8 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     redraw();
   });
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 18000);
-  scene.fog = new THREE.Fog(linear(0xdeddd4));
-  const render = setupOcclusion(renderer, scene, camera, redraw);
+  const light = setupLight(renderer, scene, () => redraw());
+  const render = setupOcclusion(renderer, scene, camera, light, redraw);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.screenSpacePanning = false;
   controls.maxPolarAngle = Math.PI * .47;
@@ -60,12 +61,6 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     if (surfaces[kind]) bridgeTops.push(mesh);
     scene.add(mesh);
   }
-  scene.add(new THREE.HemisphereLight(linear(0xfff8ee), linear(0xc1ac92), .07 * Math.PI));
-  const sun = new THREE.DirectionalLight(linear(0xffe1be), 1.85 * Math.PI);
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.normalBias = .055;
-  sun.shadow.bias = -.00004;
-  scene.add(sun, sun.target);
 
   // Each tile stores material counts, local centimetre coordinates and triangle indices.
   async function decode(encoded) {
@@ -296,18 +291,19 @@ export function showMap(width, height, bounds, kinds, decks, origin, area) {
     pump();
     if (![...tiles, ...blocks].some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
     const distance = controls.getDistance();
-    // Move the haze back with the camera so the whole map stays legible from above.
-    scene.fog.near = driving.active ? 350 : Math.max(0, distance - 400);
-    scene.fog.far = driving.active ? 1500 : distance + 2800;
+    const { sun } = light;
     sun.castShadow = distance < 3200;
-    const extent = Math.max(85, distance * .8);
+    const extent = Math.max(240, distance * .8);
     Object.assign(sun.shadow.camera, {
       left: -extent, right: extent, top: extent, bottom: -extent, near: 1, far: 400 + 2 * extent
     });
     sun.shadow.camera.updateProjectionMatrix();
     sun.target.position.copy(target);
-    sun.position.set(70, 115, 95).setLength(350 + extent).add(target);
-    render(now);
+    sun.position.copy(light.direction).setLength(350 + extent).add(target);
+    // Move the haze back with the camera so the whole map stays legible from above.
+    // At street level it hides the edge of what is drawn.
+    if (driving.active) render(now, 100, 1500, 1500);
+    else render(now, Math.max(0, distance - 400) * .3, distance + 2800);
     minimap.draw();
   }
   const feature = document.querySelector('#feature');

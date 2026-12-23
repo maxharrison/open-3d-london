@@ -3,10 +3,9 @@
 The next task is first.
 
 - [ ] Get the user's approval of [the 3D model format](MODELS.md). Generator and Engine have checked it. Once it is built, the trial's City of London Club and Broadgate Tower frame become the first entries, with the changes listed at the end of the format.
-- [ ] When Generator's coordinate fix is in `main`, run `heights.py` again on the 9 approved heights and report any that would change by more than 1 m. Do not edit them. Move the trial's model positions too. The 29 pending shapes have already moved.
 - [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, after the coordinate fix and Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
-- [ ] Model Cornhill with detailed overrides, using today's options, and make its review page. See [covering the City](CITY.md).
-- [ ] Draft the exact tags and tile format for override options 1 to 5: different sides, floor-by-floor windows, doors with steps and porches, better shopfronts, and cornices with depth. Use what Cornhill shows is missing. Generator and Engine check it.
+- [ ] Get the user's review of Cornhill, 45 pending entries for 25 buildings in `cornhill/`. The review page is `data/archive/cornhill/review.html`, which Git ignores. It needs Generator's LiDAR heights for buildings with a floor count, because the entries leave those heights out.
+- [ ] Get [the facade options draft](FACADES.md) checked by Generator and Engine: different sides, floor-by-floor windows, doors with steps and porches, better shopfronts, and cornices with depth. Then give Cornhill a second pass with them.
 - [ ] Cover the rest of the City in the agreed order, a street at a time.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
@@ -15,6 +14,10 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Matched the overrides to the coordinate fix
+
+The 29 pending shapes moved 1.79 m west and 0.22 m south with Generator's coordinate fix. The 9 approved heights were then measured again with `heights.py`. The LiDAR figure behind each one changed by 0.5 m at most, so none was edited. Checked with a City build, which reports 10 approved and 36 pending.
 
 ### 2026-12-23: Compared overrides with 3D models
 

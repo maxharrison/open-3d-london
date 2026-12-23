@@ -8,9 +8,14 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from scipy.spatial import cKDTree
 
 
-def road_profiles(roads, kerbs, junctions, constraints):
-    obstacles = s.STRtree(constraints["islands"] + constraints["crossings"] + constraints["lowered"] +
-                          [line for line, tags, _ in roads if not tags.get("bridge") and tags.get("layer", "0") == "0"])
+def road_profiles(roads, kerbs, points, tracks, survey, junctions, constraints):
+    """points are mapped kerb points, mostly where a crossing meets the edge of the road.
+    tracks are the separately mapped cycle tracks. survey finds kerbs in the LiDAR."""
+    ground = [line for line, tags, _ in roads if not tags.get("bridge") and tags.get("layer", "0") == "0"]
+    corridors = s.buffer(constraints["crossings"] + constraints["islands"], 1.5)
+    points = cKDTree(np.reshape(s.get_coordinates(points), (-1, 2)))
+    evidence = points, s.STRtree(corridors), s.STRtree(ground + tracks), survey
+    obstacles = s.STRtree(constraints["islands"] + constraints["crossings"] + constraints["lowered"] + ground)
     ends = defaultdict(list)
     degree = Counter()
     for i, (line, tags, width) in enumerate(roads):
@@ -65,10 +70,10 @@ def road_profiles(roads, kerbs, junctions, constraints):
             if other not in links:
                 break
             i, side = links[other]
-        yield from sample_chain(chain, degree, kerbs, junctions, obstacles)
+        yield from sample_chain(chain, degree, kerbs, evidence, junctions, obstacles)
 
 
-def sample_chain(chain, degree, kerbs, joins, obstacles):
+def sample_chain(chain, degree, kerbs, evidence, joins, obstacles):
     points, widths, junctions = [], [], []
     breaks = [0]
     for line, tags, width, side in chain:
@@ -109,8 +114,9 @@ def sample_chain(chain, degree, kerbs, joins, obstacles):
             elif tags.get("oneway") in ("yes", "-1") or tags.get("lanes"):
                 loose[a:b + 1] = True
         pair = paired_edges(smooth, normal, half, kerbs, eligible, obstacles, loose)
-        left = fit_edge(smooth, normal, half, kerbs, mode, pair[0], loose)
-        right = fit_edge(smooth, -normal, half, kerbs, mode, pair[1], loose)
+        guess = [measured(smooth, side, half, distance, evidence) for side in (normal, -normal)]
+        left = fit_edge(smooth, normal, half, guess[0], kerbs, mode, pair[0], loose)
+        right = fit_edge(smooth, -normal, half, guess[1], kerbs, mode, pair[1], loose)
     for j in {0, len(points) - 1, *junctions}:
         node = tuple(xy[j])
         if degree[node] >= 2 and not chain[0][1].get("bridge"):
@@ -162,10 +168,57 @@ def paired_edges(xy, normal, half, kerbs, eligible, obstacles, loose):
     return offsets
 
 
-def fit_edge(xy, normal, half, kerbs, mode, paired, loose):
+def measured(xy, normal, half, along, evidence):
+    """Correct a guessed edge from the kerb points and LiDAR kerbs on that side. The correction runs straight
+    between them, and fades away beyond."""
+    points, corridors, centrelines, survey = evidence
+    edges = crossing_edges(xy, normal, half, points, corridors, centrelines)
+
+    def corrected(edges):
+        if not edges:
+            return half
+        at = np.array(sorted(edges))
+        error = np.array([edges[i] for i in at]) - half[at]
+        # On central London's crossings, a fade of 100 m best predicts one crossing from the next.
+        away = cKDTree(along[at, None]).query(along[:, None])[0]
+        return half + np.interp(along, along[at], error) * np.exp(-away / 100)
+
+    guess = corrected(edges)
+    found = survey.edge(xy, normal, guess, centrelines)
+    # The survey ended in 2020, so the newer points win around a crossing. Ignoring the survey as far as the next
+    # crossing where the two disagree made the edges worse.
+    for i in edges:
+        found[max(0, i - 10):i + 11] = np.nan
+    return corrected(edges | {i: found[i] for i in np.flatnonzero(np.isfinite(found))})
+
+
+def crossing_edges(xy, normal, half, points, corridors, centrelines):
+    """Offsets of the kerb points on one side, by sample."""
+    best = {}
+    for i, row in enumerate(points.query_ball_point(xy, 14)):
+        for k in row:
+            delta = points.data[k] - xy[i]
+            off = abs(delta @ (normal[i, ::-1] * [-1, 1]))
+            if delta @ normal[i] > 1.5 and off < min(.75, best.get(k, (0, .75))[1]):
+                best[k] = i, off, delta @ normal[i]
+    edges = {}
+    for i, _, offset in best.values():
+        # The point must lie across a crossing from this centreline, with no other road or cycle track between.
+        ray = s.linestrings([xy[i] + .5 * normal[i], xy[i] + (offset - .3) * normal[i]])
+        beside = corridors.geometries[corridors.query(ray, predicate="intersects")]
+        if (centrelines.query(ray, predicate="intersects").size
+                or s.length(s.intersection(ray, s.union_all(beside))) < .85 * s.length(ray)):
+            continue
+        # A crossing can have a second point on the far side of a median.
+        if abs(offset - half[i]) < 4:
+            edges[i] = min(offset, edges.get(i, np.inf))
+    return edges
+
+
+def fit_edge(xy, normal, half, guess, kerbs, mode, paired, loose):
     tree, direction = kerbs
     if not tree.n:
-        return half
+        return guess
     distance, i = tree.query(xy + normal * half[:, None])
     offset = ((tree.data[i] - xy) * normal).sum(axis=1)
     # Reject perpendicular returns, islands near the centre and unrelated parallel streets.
@@ -175,7 +228,7 @@ def fit_edge(xy, normal, half, kerbs, mode, paired, loose):
     # Bridge short gaps between fitted kerbs instead of dropping back to the guess.
     known = np.flatnonzero(np.isfinite(edge))
     if not known.size:
-        return half
+        return guess
     near = distance_transform_edt(np.isnan(edge)) <= 4
-    edge = np.where(near, np.interp(np.arange(len(edge)), known, edge[known]), half)
+    edge = np.where(near, np.interp(np.arange(len(edge)), known, edge[known]), guess)
     return half + gaussian_filter1d(edge - half, 3, mode=mode)

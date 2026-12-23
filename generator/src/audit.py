@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 
+import grid  # Sets up the conversion.
 from objects import demolished, footprints
 from scenery import features
 from streets import Network, ROADS, surfaces
@@ -131,8 +132,6 @@ def street_states():
             state, reason = "missing", "on another level" if level else ""
         elif geom.length and not geom.area and blocked(middle):
             state, reason = "partly drawn", "blocked by a building"
-        elif tags.get("highway") == "steps":
-            state, reason = "partly drawn", "no treads"
         elif (tags.get("footway") == "crossing" and not painted
               and tags.get("crossing") not in ("unmarked", "informal") and tags.get("crossing:markings", "no") != "no"):
             state, reason = "partly drawn", "markings not painted"
@@ -159,7 +158,8 @@ def object_states():
             drawn = tags["osm_id"] in trees
             state, reason = ("drawn", "") if drawn else ("missing", "inside a building, road or water")
             yield osm_id(tags, geom), state, reason
-    for tags, geom in chain(features("kerbs"), features("river")):
+    for tags, geom in chain(features("kerbs"), features("kerb_points"), features("stop_points"),
+                            features("river")):
         yield osm_id(tags, geom), "drawn", ""
 
 

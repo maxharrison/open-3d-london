@@ -11,6 +11,7 @@ import rasterio
 import shapely as s
 from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from shapely.ops import substring
 
 from bridges import build_bridges
 from objects import write_objects
@@ -59,13 +60,21 @@ def triangulate(area, bounds, step):
     return s.get_coordinates(tris).reshape(-1, 4, 2)[:, :3]
 
 
-def kerb_faces(xyz, bounds, heights):
+def kerb_faces(xyz, bounds, heights, treads):
     # Only exposed edges need vertical faces. Skip artificial tile cuts.
     edges = np.concatenate([xyz[:, [i, (i + 1) % 3]] for i in range(3)])
     keys = np.round(edges[:, :, :2] * 1000).astype(np.int64)
     keys = np.sort(keys[:, :, 0] * 10000000 + keys[:, :, 1], axis=1)
-    _, idx, n = np.unique(keys, axis=0, return_index=True, return_counts=True)
-    edges = edges[idx[n == 1]]
+    order = np.lexsort(keys.T)
+    _, idx, n = np.unique(keys[order], axis=0, return_index=True, return_counts=True)
+    # Two steps meet at different heights along one edge. Join them with a riser.
+    low, high = edges[order[idx[n == 2]]], edges[order[idx[n == 2] + 1]]
+    turned = (abs(low[:, 0, :2] - high[:, 0, :2]) > .0005).any(axis=1)
+    high[turned] = high[turned, ::-1]
+    apart = abs(low[..., 2] - high[..., 2]).max(axis=1) > .005
+    low, high = low[apart], high[apart]
+    risers = np.stack([low[:, 0], low[:, 1], high[:, 1], low[:, 0], high[:, 1], high[:, 0]], axis=1)
+    edges = edges[order[idx[n == 1]]]
     for axis in (0, 1):
         a, b = edges[:, 0, axis], edges[:, 1, axis]
         edges = edges[~((a == b) & np.isin(a, bounds[axis::2]))]
@@ -73,10 +82,13 @@ def kerb_faces(xyz, bounds, heights):
     base = walls[:, [2, 3, 5]]
     walls[:, [2, 3, 5], 2] = map_coordinates(
         heights, (base[..., 1] - .5, base[..., 0] - .5), order=1, mode="nearest")
-    return walls.reshape(-1, 3, 3)
+    # Steps can stand above or below the ground beside them. Carry those faces down far enough to meet it.
+    beside = s.dwithin(s.points(edges[..., :2].mean(axis=1)), s.union_all([area for area, _ in treads]), .05)
+    walls[np.ix_(beside, [2, 3, 5], [2])] -= 3
+    return np.concatenate([walls, risers]).reshape(-1, 3, 3)
 
 
-def write_tile(name, areas, bounds, heights, step, drops):
+def write_tile(name, areas, bounds, heights, step, drops, treads):
     # Split at both ends of each ramp so coarse tiles retain the same dropped kerbs.
     outer = drops.buffer(1.5, quad_segs=3)
     ramps = s.STRtree(s.get_parts(drops))
@@ -86,6 +98,15 @@ def write_tile(name, areas, bounds, heights, step, drops):
         if area.area == 0:
             groups.append(np.empty((0, 3, 3)))
             continue
+        flat = []
+        if kind == "steps":
+            for tread, level in treads:
+                part = polygonal(area.intersection(tread, grid_size=.01))
+                if part.area:
+                    xy = triangulate(part, bounds, step)
+                    flat.append(np.dstack((xy, np.full(xy.shape[:2], level))))
+                    area = polygonal(area.difference(tread, grid_size=.01))
+            raised.extend(flat)
         walk = kind in ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
         if walk and area.intersects(outer):
             ramp = area.intersection(outer, grid_size=.01).buffer(0)
@@ -107,8 +128,8 @@ def write_tile(name, areas, bounds, heights, step, drops):
                 rise = .14 * np.clip(distances[ids].reshape(rise.shape) / 1.5, 0, 1)
             xyz[:, :, 2] += rise
             raised.append(xyz)
-        groups.append(xyz)
-    groups.append(kerb_faces(np.concatenate(raised), bounds, heights) if raised else np.empty((0, 3, 3)))
+        groups.append(np.concatenate([*flat, xyz]))
+    groups.append(kerb_faces(np.concatenate(raised), bounds, heights, treads) if raised else np.empty((0, 3, 3)))
     # Local centimetres fit in signed 16-bit coordinates. Index shared vertices.
     pts = np.concatenate(groups).reshape(-1, 3) - [*bounds[:2], 0]
     vertices, faces = np.unique(np.rint(pts * 100).astype("<i2"), axis=0, return_inverse=True)
@@ -124,6 +145,18 @@ def polygonal(geometry):
     return s.union_all(parts[s.get_type_id(parts) == 3])
 
 
+def widen(layers, pieces):
+    """Add small pieces to the road, in the surface each one touches most."""
+    kinds = ("road", "paved_road", "sett_road")
+    added = {kind: [] for kind in kinds}
+    for piece in s.get_parts(pieces):
+        beside = piece.buffer(.05)
+        added[max(kinds, key=lambda kind: layers[kind].intersection(beside).area)].append(piece)
+    for kind in kinds:
+        if added[kind]:
+            layers[kind] = s.union_all([layers[kind], *added[kind]], grid_size=.01).buffer(0)
+
+
 def finish_junctions(layers):
     # Round only junction mouths. Keep narrow medians along divided roads intact.
     junctions = layers["junctions"]
@@ -134,7 +167,7 @@ def finish_junctions(layers):
         # Work on the 1 cm grid of the other operands, or the union can fail on near-coincident edges.
         corners = polygonal(rounded.difference(roads, grid_size=.01))
         corners = polygonal(corners.intersection(junctions.buffer(5), grid_size=.01))
-        layers["road"] = layers["road"].union(corners, grid_size=.01).buffer(0)
+        widen(layers, corners)
         roads = roads.union(corners, grid_size=.01).buffer(0)
     # A buffered stair landing can overlap the end of a refuge.
     for kind in ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway", "steps"):
@@ -144,7 +177,7 @@ def finish_junctions(layers):
     # Close slits in the road that are under half a metre wide and are not mapped islands.
     closed = driven.buffer(.25, join_style="mitre").buffer(-.25, join_style="mitre").buffer(0)
     slits = polygonal(closed.difference(polygonal(driven.union(islands, grid_size=.01)), grid_size=.01))
-    layers["road"] = layers["road"].union(slits, grid_size=.01).buffer(0)
+    widen(layers, slits)
     roads = roads.union(slits, grid_size=.01).buffer(0)
     # A scrap of road that an island cuts off from the rest is pavement.
     parts = s.get_parts(polygonal(driven.union(slits, grid_size=.01)))
@@ -157,7 +190,9 @@ def finish_junctions(layers):
     walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
     paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
     gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
-    layers["pavement"] = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01).simplify(.03)
+    walk = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01)
+    # Simplifying can leave one piece inside another, and the next cut then fails. The buffer merges them.
+    layers["pavement"] = walk.simplify(.03).buffer(0)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
     # Pave the crossings that are marked by a change of surface.
     surfaced = polygonal(roads.intersection(layers["surfaced"], grid_size=.01))
@@ -166,18 +201,18 @@ def finish_junctions(layers):
             layers[kind] = layers[kind].difference(surfaced, grid_size=.01).buffer(0)
         layers["paved_road"] = layers["paved_road"].union(surfaced, grid_size=.01).buffer(0)
 
-    # Keep paint on the road and off the crossings.
+    # Keep paint on the road and off the painted crossings.
     crossing = layers["crossing"].intersection(roads).buffer(0)
     layers["crossing"] = crossing
     crossings = layers["crossings"]
     for kind in ("marking", "yellow_marking"):
-        layers[kind] = layers[kind].intersection(roads).difference(crossings).buffer(0)
+        layers[kind] = layers[kind].intersection(roads).difference(layers["painted"]).buffer(0)
     # Use the final road edge, including refuge edges, for both marked and unmarked crossings.
-    targets = crossings.union(layers["lowered"].buffer(.85))
+    targets = crossings.union(layers["lowered"].buffer(.85)).difference(layers["raised"].buffer(1.5))
     return roads.boundary.intersection(targets).buffer(.25, quad_segs=3)
 
 
-def build_tile(bounds, remaining, nearby, kinds):
+def build_tile(bounds, remaining, nearby, kinds, treads):
     """Write both detail levels of one tile. This runs in a worker process."""
     heights = np.load(HEIGHTS, mmap_mode="r")
     layers = {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
@@ -194,10 +229,10 @@ def build_tile(bounds, remaining, nearby, kinds):
         remaining = s.buffer(s.difference(remaining, layer, grid_size=.01), 0)
     areas["ground"] = remaining
     for step in (8, 1):
-        write_tile(f"{bounds[0]}_{bounds[1]}_{step}", areas, bounds, heights, step, drops)
+        write_tile(f"{bounds[0]}_{bounds[1]}_{step}", areas, bounds, heights, step, drops, treads)
 
 
-def build_tiles(layers, bridges, bridge_islands, constraints, passages):
+def build_tiles(layers, bridges, bridge_islands, constraints, passages, flights):
     OUT.mkdir(exist_ok=True)
     # Another area can have left tiles that this one does not overwrite.
     for old in OUT.glob("*.js"):
@@ -235,6 +270,17 @@ def build_tiles(layers, bridges, bridge_islands, constraints, passages):
         polygons = s.get_type_id(local) == 3
         local[polygons] = s.buffer(local[polygons], 0)
         trees[kind] = s.STRtree(local)
+    # Climb evenly between the ground at each end of a flight. Each tread is level.
+    treads, levels = [], []
+    for line, width, count in flights:
+        line = s.transform(line, lambda xy: (xy - origin) * [1, -1])
+        x, y = s.get_coordinates(line)[[0, -1]].T
+        foot, top = map_coordinates(smoothed, (y - .5, x - .5), order=1, mode="nearest")
+        for i in range(count):
+            part = substring(line, line.length * i / count, line.length * (i + 1) / count)
+            treads.append(part.buffer(width / 2, cap_style="flat"))
+            levels.append(foot + (top - foot) * (i + .5) / count + .14)
+    flat = s.STRtree(treads)
     # Worker processes share one copy of the heights through this file.
     np.save(HEIGHTS, smoothed)
     tiles, jobs = [], []
@@ -247,7 +293,8 @@ def build_tiles(layers, bridges, bridge_islands, constraints, passages):
                 if remaining.area == 0:
                     continue
                 nearby = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in trees.items()}
-                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers)))
+                steps = [(treads[i], levels[i]) for i in np.sort(flat.query(box))]
+                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers), steps))
                 tiles.append(bounds)
         for job in jobs:
             job.result()
