@@ -383,7 +383,10 @@ function facadeMaterial(facades) {
         else if (head > .5) d.y = max(d.y, length(vec2(p.x, max(0.0, p.y - .5 + .5 * rise) / rise)));
         return .5 - d;
       }
-    ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <normal_fragment_maps>', `
+    ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight + `
+      // Blue skylight turns pale paint grey in the shade. Warm it, as the street opposite would.
+      if (surface.x > 3.5 && facade.x >= 0.0) iblIrradiance *= vec3(1.18, 1.05, .93);
+    `).replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
       // eye.x also runs along the wall, but stays small near the camera. facade.z is too large to be exact.
       vec3 pixel = max(fwidth(vec3(facade.xy, eye.x)), vec3(.0001));
@@ -437,18 +440,20 @@ function facadeMaterial(facades) {
           if (scan < 1.5) finish = masonry(brick, metres / 2.25, .529, 3.6);
           else if (scan < 2.5) finish = masonry(stone, metres / 3.0, .559, 4.7);
           else if (scan < 3.5) finish = masonry(concrete, metres / 2.0, .434, 3.8);
-          else finish = masonry(render, metres, .494, 1.4);
+          else finish = masonry(render, metres, .494, .3) * vec3(1, .15, .15);
           finish = mix(vec3(1, 0, 0), finish, nearWall);
           // Broad stains keep one wall from looking the same all over.
-          finish.x *= 1.0 + 1.3 * nearWall * (texture2D(render, vec2(facade.z + seed * 71.0, y) / 8.7).r - .494);
+          finish.x *= 1.0 + (scan < 3.5 ? 1.3 : .35) * nearWall * (texture2D(render, vec2(facade.z + seed * 71.0, y) / 8.7).r - .494);
         }
         if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);
         diffuseColor.rgb *= finish.x;
         roughnessFactor += (seed - .5) * .12;
+        // Painted plaster stays smooth and clean.
+        float grime = scan > 3.5 ? .4 : 1.0;
         float dirt = .32 * surface.w * (1.0 - smoothstep(0.0, 2.3, y));
         float streak = nearWall * paneHash(vec2(floor(facade.z * 7.0), surface.y));
         if (top > .5 && y < bands.y) dirt += (.08 + .14 * streak) * (1.0 - smoothstep(0.0, .85, bands.y - y));
-        diffuseColor.rgb *= 1.0 - dirt;
+        diffuseColor.rgb *= 1.0 - dirt * grime;
         if (y >= bands.y && y < bands.z) {
           // Parapet, cornice, fascia or cap.
           float t = (y - bands.y) / (bands.z - bands.y);
@@ -486,7 +491,7 @@ function facadeMaterial(facades) {
               float below = -(p.y + .5) * span.y;
               float ledge = smoothstep(-.09 - aa.x, -.09 + aa.x, edge.x) * close;
               float drip = step(0.0, below) * (1.0 - smoothstep(.0, .55, below));
-              diffuseColor.rgb *= 1.0 - ledge * drip * (.1 + .24 * streak);
+              diffuseColor.rgb *= 1.0 - ledge * drip * grime * (.1 + .24 * streak);
               float lip = smoothstep(-aa.y, aa.y, below) - smoothstep(.095 - aa.y, .095 + aa.y, below);
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.57,.53,.45) * finish.x, ledge * lip);
             }
