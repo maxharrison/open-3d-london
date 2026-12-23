@@ -87,6 +87,19 @@ def raised(net, z, ground):
             k = k[(net.way[k] != net.way[i]) & (abs(z[k] - z[i]) < 1.5)
                   & (abs(net.normal[k] @ net.normal[i]) < .8)]
             up[i] &= not (np.linalg.norm(net.xy[k] - net.xy[i], axis=1) < net.half[k] + net.half[i] + 2).any()
+    # Where a bridge forks just before the ground, it ends at the fork, so that no wall stands between the streets.
+    forks = defaultdict(list)
+    starts = np.flatnonzero(np.r_[True, np.diff(net.way) > 0, True])
+    for a, b in zip(starts, starts[1:]):
+        for run in (np.arange(a, b), np.arange(b - 1, a - 1, -1)):
+            if up[run[0]] and not up[run].all():
+                arm = run[:up[run].argmin()]
+                if len(arm) * levels.STEP < 15:
+                    forks[net.node[arm[0]]].append(arm)
+    for node, arms in forks.items():
+        if len(arms) > 1:
+            up[np.concatenate(arms)] = False
+            up[net.node == node] = False
     return bridges(up)
 
 
@@ -204,6 +217,7 @@ def split(ways, areas, outlines, water):
         deck.roads = [(xy, heights, half, sides) for (xy, heights, half, _), sides in
                       zip(deck.roads, edges(net, [row[3] for row in deck.roads], z, dsm, trust))]
         deck.reach, deck.run = reach(deck, outlines)
+    join_squares(decks, areas, dsm, buildings)
     attach(net, z, up, label, decks, pieces)
     result = []
     for tags, geom in ways:
@@ -231,6 +245,39 @@ def on_deck(tags, geom, decks, water):
             rest = geom.difference(deck.reach.buffer(2)).difference(water)
             return [(plain | {"deck": i}, on), *((plain, part) for part in s.get_parts(rest) if part.area > 1)]
     return [(tags, geom)]
+
+
+def join_squares(decks, areas, dsm, buildings):
+    """Widen each deck by the squares beside it and the ground between its roads, where the survey shows that
+    nothing there lies below the deck."""
+    tree = s.STRtree(buildings)
+    taken = s.union_all([deck.reach for deck in decks], grid_size=.01)
+    for deck in decks:
+        closed = deck.reach.buffer(3).buffer(-3)
+        shapes = [s.Polygon(ring) for part in s.get_parts(closed) for ring in part.interiors]
+        shapes += [geom.buffer(0) for tags, geom in areas if geom.area and levels.level(tags) == deck.layer
+                   and (tags.get("highway") or tags.get("area:highway")) and geom.dwithin(deck.reach, 2)]
+        for shape in shapes:
+            shape = polygonal(shape.difference(taken))
+            if shape.area < 20:
+                continue
+            x0, y0, x1, y1 = shape.bounds
+            xy = np.stack(np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5), axis=-1).reshape(-1, 2)
+            xy = xy[s.contains_xy(shape, *xy.T)]
+            xy = np.delete(xy, tree.query(s.points(xy), predicate="dwithin", distance=1)[0], axis=0)
+            # Shelters, trees and people stand on it, so the lower part of the survey shows the surface.
+            if len(xy) > 15:
+                off = dsm(xy) - heights_at(xy, [(row[0], row[1]) for row in deck.roads])
+                if abs(np.percentile(off, [10, 30])).max() < 1:
+                    # It runs on a little way into the buildings that rise from its edge, which hide its walls there.
+                    for i in tree.query(shape, predicate="dwithin", distance=1.5):
+                        edge = s.get_coordinates(s.segmentize(buildings[i].buffer(-1).boundary, 2))
+                        edge = edge[s.dwithin(shape, s.points(edge), 5)]
+                        if len(edge) and np.median(dsm(edge)) > np.median(dsm(xy)) + 2:
+                            shape = shape.union(shape.buffer(3).intersection(buildings[i].buffer(1.5)))
+                    shape = polygonal(shape.difference(taken))
+                    deck.reach = s.union_all([deck.reach, shape], grid_size=.01)
+                    taken = taken.union(shape, grid_size=.01)
 
 
 def reach(deck, outlines):
