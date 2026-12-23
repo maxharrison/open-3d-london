@@ -1,6 +1,12 @@
-# London map
+# Open 3D London
 
-Build an offline 3D map of the [City of London](https://www.openstreetmap.org/relation/51800) or central London from OpenStreetMap (OSM) and 1 m LiDAR. Explore streets, junctions and bridges at true vertical scale, with optional trees and buildings. The build also produces a static map and GIS files.
+**An open 3D model of London, built with AI and open data. Drive around it in your browser.**
+
+The aim is to recreate London in as much detail as possible, down to your street, your local pub and the park around the corner. So far the model covers 61 km² of central London and around 77,000 buildings. It runs offline, and walking and flying are planned next.
+
+Soon, we want anyone to be able to donate their leftover AI tokens to help build the city. Contributions aren't open yet.
+
+The model is generated from [OpenStreetMap](https://www.openstreetmap.org) (OSM) and 1 m LiDAR, at true scale. By default it builds the [City of London](https://www.openstreetmap.org/relation/51800), and it can also build all of central London. The build also produces a static map and GIS files.
 
 ## Build and open the map
 
