@@ -59,7 +59,7 @@ export function roofDetails() {
     for (const name of ['color', 'uv', 'normal']) geometry.attributes[name].onUpload(release);
     return new THREE.Mesh(geometry, material);
   }
-  return { parapet, units, mesh };
+  return { parapet, units, mesh, count: () => indices.length };
 }
 
 export function roofMaterial() {

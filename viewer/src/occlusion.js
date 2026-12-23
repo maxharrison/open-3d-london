@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { skyShader } from './glass.js';
 import { SAOShader } from 'three/addons/shaders/SAOShader.js';
 
 // The colour pass averages four samples along each edge, in linear light. One sun glint would outshine
@@ -43,15 +44,14 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
   uniforms.bias.value = .35;
   uniforms.intensity.value = .23;
 
-  const vector = () => ({ value: new THREE.Vector3() });
   const combine = new FullScreenQuad(new THREE.ShaderMaterial({
     uniforms: {
       colour: { value: colour.texture }, shade: { value: shade.texture }, sceneDepth: { value: colour.depthTexture },
       size: uniforms.size, cameraNear: uniforms.cameraNear, cameraFar: uniforms.cameraFar,
       unproject: { value: camera.projectionMatrixInverse }, toWorld: { value: camera.matrixWorld },
       occluded: { value: 1 }, hazeNear: { value: 0 }, hazeFar: { value: 1 }, limit: { value: 1 },
-      sunward: { value: light.direction }, zenith: vector(), horizon: vector(), glow: vector(),
-      cloud: { value: 0 }, haze: { value: 0 }, saturation: { value: 1 }, contrast: { value: 1 }
+      ...light.sky,
+      haze: { value: 0 }, saturation: { value: 1 }, contrast: { value: 1 }
     },
     vertexShader: SAOShader.vertexShader,
     fragmentShader: `
@@ -59,39 +59,25 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       uniform sampler2D colour, shade, sceneDepth;
       uniform vec2 size;
       uniform mat4 unproject, toWorld;
-      uniform float cameraNear, cameraFar, occluded, hazeNear, hazeFar, limit, cloud, haze, saturation, contrast;
-      uniform vec3 sunward, zenith, horizon, glow;
+      uniform float cameraNear, cameraFar, occluded, hazeNear, hazeFar, limit, haze, saturation, contrast;
       varying vec2 vUv;
 
-      float hash(vec2 p) {
-        vec3 q = fract(p.xyx * vec3(.1031, .1030, .0973));
-        q += dot(q, q.yzx + 33.33);
-        return fract((q.x + q.y) * q.z);
-      }
-      float noise(vec2 p) {
-        vec2 c = floor(p), f = smoothstep(0.0, 1.0, fract(p));
-        return mix(mix(hash(c), hash(c + vec2(1,0)), f.x), mix(hash(c + vec2(0,1)), hash(c + 1.0), f.x), f.y);
-      }
-      // The clear sky, brighter towards the sun. Haze takes its colour from here too.
-      vec3 air(vec3 dir) {
-        float up = max(dir.y, 0.0), s = max(dot(dir, sunward), 0.0);
-        return mix(horizon, zenith, 1.0 - exp(-up * 4.2)) + glow * (.22 * pow(s, 6.0) + .5 * pow(s, 48.0)) * (1.0 - .6 * up);
-      }
+      ${skyShader}
       vec3 sky(vec3 dir) {
         // Below the horizon, past the edge of the map, fade to a deeper blue.
-        vec3 c = mix(air(dir), horizon * .3 + zenith * .5, 1.0 - exp(min(dir.y, 0.0) * 1.8));
+        vec3 c = mix(cloudy(dir), horizon * .3 + zenith * .5, 1.0 - exp(min(dir.y, 0.0) * 1.8));
         float s = max(dot(dir, sunward), 0.0);
-        vec2 p = dir.xz / (max(dir.y, 0.0) + .12) * 1.6;
-        float n = .5 * noise(p) + .27 * noise(p * 2.3 + 7.0) + .15 * noise(p * 5.1 + 3.0) + .08 * noise(p * 11.0);
-        vec3 lining = (horizon * .9 + zenith * .4 + glow * (.28 + .9 * pow(s, 5.0))) * (1.15 - .5 * smoothstep(.6, .9, n));
-        c = mix(c, lining, smoothstep(.5, .78, n) * cloud * smoothstep(.01, .16, dir.y));
         return c + glow * 14.0 * smoothstep(.99985, .99995, s);
       }
 
       void main() {
-        vec2 d = .75 / size;
-        float ao = .25 * (texture2D(shade, vUv + d).r + texture2D(shade, vUv - d).r
-                        + texture2D(shade, vUv + vec2(d.x, -d.y)).r + texture2D(shade, vUv + vec2(-d.x, d.y)).r);
+        // Smooth away the grain of a few samples, and let some light into the deepest gaps.
+        float ao = 0.0;
+        for (int i = 0; i < 12; i++) {
+          float turn = float(i) * 2.39996;
+          ao += texture2D(shade, vUv + vec2(cos(turn), sin(turn)) * sqrt((float(i) + .5) / 12.0) * 2.6 / size).r / 12.0;
+        }
+        ao = .28 + .72 * ao;
         // Partly covered pixels hold colour scaled by coverage. Undo that, then lay them over the sky.
         vec4 drawn = texture2D(colour, vUv);
         // The glow under the car adds up to more than full coverage.
@@ -118,7 +104,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
         c = mix(vec3(dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722))), gl_FragColor.rgb, saturation);
         c = max(vec3(0), (pow(max(c, 0.0), vec3(1.0 / 2.2)) - .45) * contrast + .45);
         // A little noise hides the bands in a smooth sky.
-        gl_FragColor.rgb = pow(c, vec3(2.2)) + (hash(vUv * 4000.0) - .5) / 400.0;
+        gl_FragColor.rgb = pow(c, vec3(2.2)) + (skyHash(vUv * 4000.0) - .5) / 400.0;
         #include <colorspace_fragment>
       }`
   }));
@@ -127,8 +113,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
   // Haze starts at near and thickens towards far. Nothing shows beyond limit.
   return function render(now, near, far, limit = 1e9) {
     const blend = combine.material.uniforms, { chosen } = light;
-    for (const key of ['zenith', 'horizon', 'glow']) blend[key].value.fromArray(chosen[key]);
-    for (const key of ['cloud', 'haze', 'saturation', 'contrast']) blend[key].value = chosen[key];
+    for (const key of ['haze', 'saturation', 'contrast']) blend[key].value = chosen[key];
     blend.occluded.value = Number(toggle.checked);
     blend.hazeNear.value = near;
     blend.hazeFar.value = far;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 export function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, driving }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
+    model: 'Building · hand-made model',
     river: 'River Thames · estimated water level',
     lake: 'Mapped water · lake or pond', fountain: 'Fountain basin',
     grass: 'Mapped grass', garden: 'Park or garden · inferred grass',

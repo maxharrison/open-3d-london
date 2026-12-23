@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { linear, windows } from './materials.js';
+import { linear, sky, windows } from './materials.js';
 
 // Each light sets the sun, as a colour, strength, compass bearing and height in degrees, the fill
 // from the sky and ground, and the sky itself. lit is the share of windows with a lamp on.
@@ -23,7 +23,7 @@ export function setupLight(renderer, scene, redraw) {
   sun.shadow.normalBias = .1;
   sun.shadow.bias = -.00008;
   scene.add(sun, sun.target, fill);
-  const light = { sun, direction: new THREE.Vector3() };
+  const light = { sun, sky, direction: sky.sunward.value };
   const menu = document.querySelector('#light');
   function apply() {
     const chosen = light.chosen = lights[menu.value];
@@ -36,6 +36,9 @@ export function setupLight(renderer, scene, redraw) {
     fill.intensity = share;
     renderer.toneMappingExposure = chosen.exposure;
     scene.environmentIntensity = chosen.reflection;
+    for (const key of ['zenith', 'horizon', 'glow']) sky[key].value.fromArray(chosen[key]);
+    sky.cloud.value = chosen.cloud;
+    sky.sunshine.value.fromArray(sun.color.toArray()).multiplyScalar(strength / Math.PI);
     windows.lit.value = chosen.lit;
     windows.lamp.value = chosen.lamp;
   }
