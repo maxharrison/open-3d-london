@@ -69,10 +69,23 @@ function builder() {
   };
 }
 
-// Types are single, double and arched. A shop or a lobby has glass in its doors.
+// A garage door in five long panels, with a frame round it.
+function garage({ front, box, paint }, left, right, height, colour, frame) {
+  paint(frame);
+  box(left - .08, left, 0, height, 0, .06);
+  box(right, right + .08, 0, height, 0, .06);
+  box(left - .08, right + .08, height, height + .1, 0, .06, true);
+  paint(colour);
+  front(left, right, -.3, height, .02, .5);
+  for (let i = 0; i < 5; i++) front(left, right, i * height / 5 + .015, (i + 1) * height / 5 - .015, .03);
+}
+
+// Types are single, double, arched and garage. A shop or a lobby has glass in its doors.
 function door(build, [, along, width, height, type, paint, steps, porch], style, glazed) {
   const { face, front, box, arch, column } = build, [wall, , , , , , , , , , , , , , frame] = style;
-  const left = along - width / 2, right = along + width / 2, foot = steps * STEP, head = foot + height;
+  const left = along - width / 2, right = along + width / 2;
+  if (type === 3) return garage(build, left, right, height, paint, frame);
+  const foot = steps * STEP, head = foot + height;
   const trim = Math.abs(style[19] === 4 ? wall : STONE);
   const spring = type === 2 ? head - width / 2 : head, porched = porch === 2 ? Math.min(.95, .6 + .1 * steps) : 0;
   build.paint(STONE);
@@ -115,9 +128,9 @@ function door(build, [, along, width, height, type, paint, steps, porch], style,
       front(edge, edge + wide, foot + low, foot + high, .026, .4);
       front(edge + .03, edge + wide - .03, foot + low + .03, foot + high - .03, .032, 1.3);
     }
-    // A brass letter box.
+    // A house door has a brass letter box.
     build.paint(BRASS);
-    front(s + leaf / 2 - .13, s + leaf / 2 + .13, foot + .895, foot + .955, .032);
+    if (leaves === 1) front(s + leaf / 2 - .13, s + leaf / 2 + .13, foot + .895, foot + .955, .032);
   }
   build.paint(trim);
   if (porch === 1) {

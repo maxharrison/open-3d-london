@@ -616,6 +616,8 @@ function facadeMaterial(facades) {
 // One mesh per 512 m cell, so that buildings out of view are skipped.
 export function buildingLayer([styles, rows, plant, facades, doors]) {
   const size = 512;
+  // A door on a corner has no distance along its wall. Stand it just beside the corner.
+  for (const door of Object.values(doors).flat()) door[1] ||= door[2] / 2 + .3;
   const cells = new Map();
   for (const [id, block] of rows.entries()) {
     const [x, z] = block[0][0];
