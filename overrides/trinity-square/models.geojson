@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/ten-trinity-square.glb",
-        "sha256": "5ecd7c243d45cf92874cacd8647dbe738c8d2c35e33cdae688c7988120aba048",
+        "sha256": "43972d3fb16d34d7fb070a3de7361b30d8792afff40ae46de4bd362a2f917d7f",
         "landmark": true,
         "replaces": {
           "relation/1020011": 23
