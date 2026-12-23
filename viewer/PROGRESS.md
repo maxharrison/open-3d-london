@@ -2,7 +2,6 @@
 
 The next task is first.
 
-- [ ] Finish step 2 of the building styles in `overrides/FACADES.md`, on `engine-doors`. Fronts, backs, party walls, doors, porches and shopfronts are drawn on trial data. Check them on Generator's tiles from `generator-sides`, then time them.
 - [ ] Draw steps 3 to 5 of the building styles. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, as `doors.js` does.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
@@ -16,6 +15,25 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Building styles, step 2
+
+- Fronts keep their full look, backs are plain with smaller windows, and party walls are blank.
+- `doors.js` builds doors, steps, porches, garage doors, shop signs, awnings and stall walls in squares of 96 m, within 260 m of the camera.
+- Porch columns are solid. Steps and awnings are not.
+- A window behind a door is left out. A ground floor under a low roof shrinks to fit.
+
+Checked on Generator's Pimlico tiles and its `buildings.js` for all of central, close up, from the air and at dusk. In 24 drives at up to 78 mph past porches and shops, neither the car nor the camera went through a wall. The same held for 42 runs on foot.
+
+| Best of 4 runs, 3200 × 1826 | Step 1 | Step 2 |
+| --- | --- | --- |
+| Bank | 13.8 ms | 14.7 ms |
+| Terraced streets | 20.9 ms | 21.3 ms |
+| Shopping street | 20.0 ms | 20.4 ms |
+| Soho from above | 10.2 ms | 11.4 ms |
+| From the air | 25.0 ms | 25.5 ms |
+
+Problem left: a person's feet sink into steps.
 
 ### 2026-12-23: Building styles, step 1
 

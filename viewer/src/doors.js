@@ -150,16 +150,16 @@ function door(build, [, along, width, height, type, paint, steps, porch], style,
 // A sign board across the top of the ground floor, an awning under it, and the low wall under the windows.
 // gaps are the stretches of wall that doors take.
 function shopfront({ face, box, paint }, length, height, [, sign, awning], frame, stall, gaps) {
-  const s0 = .12, s1 = length - .12, under = height - .68;
+  const under = height - .68;
   if (sign >= 0) {
     paint(sign);
-    box(s0, s1, under, height - .08, 0, .12, true);
+    box(0, length, under, height - .08, 0, .12, true);
     paint(frame);
-    box(s0 - .06, s1 + .06, height - .08, height, 0, .2, true);
+    box(-.06, length + .06, height - .08, height, 0, .2, true);
   }
   if (awning >= 0 && under > 2.6) {
     paint(awning);
-    const out = 1, low = Math.max(2.3, under - .5), hem = low - .18;
+    const s0 = .12, s1 = length - .12, out = 1, low = Math.max(2.3, under - .5), hem = low - .18;
     face([[s0, low, out], [s1, low, out], [s1, under, .02], [s0, under, .02]]);
     face([[s0, under, .02], [s1, under, .02], [s1, low, out], [s0, low, out]].map(([s, y, o]) => [s, y - .02, o]), .6);
     face([[s0, hem, out], [s1, hem, out], [s1, low, out], [s0, low, out]], .9);
@@ -173,8 +173,8 @@ function shopfront({ face, box, paint }, length, height, [, sign, awning], frame
   }
   if (stall > 0) {
     paint(frame);
-    let from = s0;
-    for (const [a, b] of [...gaps.sort((x, y) => x[0] - y[0]), [s1, s1]]) {
+    let from = 0;
+    for (const [a, b] of [...gaps.sort((x, y) => x[0] - y[0]), [length, length]]) {
       if (a - from > .1) box(from, a, -.6, stall, 0, .06);
       from = Math.max(from, b);
     }
