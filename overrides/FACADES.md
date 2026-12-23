@@ -1,33 +1,129 @@
-# Facade options
+# Building styles
 
-**Unfinished draft, paused by the user on 2026-12-23. Nothing here is built.**
+**Draft for the user to choose from, and for Generator and Engine to check. Nothing here is built.**
 
-Where it stopped:
-
-- Generator and Engine answered the first version, and their answers are in.
-- The glass types and the richer defaults are new. Nobody has checked them, and Engine is still finding out what the shader can vary. Three rows of the glass table are from memory and need a photo.
-- Not started: the building types for the whole map, such as pubs, corner shops, terraces, mansion blocks, council estates, churches, schools and stations. Each needs its OSM tags, what makes it recognisable, what it falls back to and how many buildings in central London it covers.
-
-The user chose five options in [CITY.md](CITY.md) and agreed to one change to `buildings.js` for all of them. After seeing Cornhill they asked for much more detail, so this version adds window surrounds, pilasters, dormers and glass types, and gives ordinary buildings a richer look with no override.
-
-Generator works out a default for every building. The tags below only correct it from a photo. Every key follows the rules in the [README](README.md#building-appearance): strings, metres without units, and `null` to remove a value.
-
-## What this is for
+Every ordinary building gets a type, such as a pub or a Victorian terrace. The type decides its windows, doors, shopfront, roof and colours. [building_types.json](building_types.json) holds the look of each type. This page says how the type is picked, what each setting means, how to correct one building, and the tile format.
 
 | Building | How it is made |
 | --- | --- |
-| An ordinary building | These defaults, with no override |
-| A named building or one on a main street | These tags, set from a photo |
+| An ordinary building | Its type, with no override |
+| A named building or one on a main street | Its type, corrected with the tags below from a photo |
 | An ornate front, a landmark or a tower known for its frame | A [3D model](MODELS.md) |
 
-On Cornhill, 25 buildings modelled with the old options lacked these:
+Modeller owns `building_types.json` and can tune a look without a change to the code. Generator reads it and Engine never sees it.
 
-| Missing | Buildings | Covered by |
-| --- | --- | --- |
-| Arched openings on the ground floor | 8 | Option 4 |
-| Pilasters or giant columns | 7 | Option 7 |
-| A ground floor in another material or colour | 5 | Option 4 |
-| Dormers in the roof | 4 | Option 8 |
+## Types
+
+The counts come from a trial of the rules below on 67,634 mapped buildings in the central area, with OSM tags and LiDAR heights. The real build will differ a little, because it draws parts and leaves some buildings out.
+
+| # | Type | Name | Buildings | Share |
+| --- | --- | --- | --- | --- |
+| 1 | `victorian` | Victorian terrace | 18,845 | 27.9% |
+| 2 | `terrace` | Georgian terrace | 12,389 | 18.3% |
+| 3 | `period` | Older commercial building | 5,447 | 8.1% |
+| 4 | `shop` | Shop with flats above | 4,805 | 7.1% |
+| 5 | `outbuilding` | Garage, shed or other small building | 4,329 | 6.4% |
+| 6 | `office` | Post-war office | 4,125 | 6.1% |
+| 7 | `cafe` | Café or restaurant | 3,230 | 4.8% |
+| 8 | `mews` | Mews or low house | 3,196 | 4.7% |
+| 9 | `estate` | Council estate block | 2,872 | 4.2% |
+| 10 | `mansion` | Mansion block | 1,772 | 2.6% |
+| 11 | `house` | Detached house or villa | 1,139 | 1.7% |
+| 12 | `stucco` | Stucco terrace | 1,118 | 1.7% |
+| 13 | `flats` | New flats | 973 | 1.4% |
+| 14 | `pub` | Pub | 794 | 1.2% |
+| 15 | `school` | School | 559 | 0.8% |
+| 16 | `hotel` | Hotel | 489 | 0.7% |
+| 17 | `church` | Church | 368 | 0.5% |
+| 18 | `glass` | Glass building | 212 | 0.3% |
+| 19 | `hospital` | Hospital | 181 | 0.3% |
+| 20 | `corner_shop` | Corner shop | 180 | 0.3% |
+| 21 | `tower_flats` | Tower block | 151 | 0.2% |
+| 22 | `theatre` | Theatre or cinema | 132 | 0.2% |
+| 23 | `bank` | Bank | 118 | 0.2% |
+| 24 | `warehouse` | Warehouse | 117 | 0.2% |
+| 25 | `station` | Station | 93 | 0.1% |
+
+`map:building:class` accepts these names and overrides the rules. The old classes stay valid: `brick` and `stone` become the two looks of `period`, `mixed` becomes `office`, `plain` goes through the rules, and `monument` stays as it is.
+
+## Picking the type
+
+Use the first rule that fits. A use "inside" is a mapped point or area within the outline, on the ground floor or with no `level`. "Joined" means within 0.4 m of another building of more than 25 m². Floors are `building:levels`, or the height less 1 m, divided by 3.3. "Home" means `building` is `house`, `residential`, `apartments`, `terrace`, `flats`, `detached`, `semidetached_house` or `dormitory`.
+
+1. `church`: `building` is `church`, `cathedral`, `chapel`, `synagogue`, `mosque`, `temple` or `bell_tower`, or it is `yes` with `amenity=place_of_worship`.
+2. `station`: `building=train_station` or `railway=station`.
+3. `outbuilding`: `building` is `garage`, `garages`, `shed`, `hut`, `kiosk`, `greenhouse`, `carport`, `roof`, `service`, `toilets`, `air_shaft` or something that floats.
+4. `theatre`: tagged as a theatre or cinema, or one is inside a building over 300 m² that is not a home or an office.
+5. `hospital`: tagged as one, or over 200 m², not a home and inside an `amenity=hospital` area.
+6. `school`: `building` is `school` or `kindergarten`, or it is `yes`, over 80 m² and inside an `amenity=school` area.
+7. `outbuilding`: under 30 m² or under 4 m tall.
+8. `pub`: tagged as one, or a pub is inside a building under 700 m² that is not an office or a hotel.
+9. `hotel`: `building=hotel`, or `tourism=hotel` on a building over 250 m².
+10. `bank`: tagged as one, or a bank is inside a building under 900 m².
+11. `warehouse`: `building` is `warehouse` or `industrial`.
+12. 60 m or taller, or 18 floors or more: `tower_flats` for a home or in an estate, and `glass` for the rest.
+13. `glass`: `building:material=glass`.
+14. Under 600 m² and up to 7 floors, with `building=retail` or with a shop, café, restaurant, bar or takeaway inside: `corner_shop` for a food shop, newsagent, launderette or off-licence joined on one side at most, `cafe` for food and no shop, `shop` for the rest.
+15. Flats, which means a home that is not `house`, `terrace`, `detached` or `semidetached_house`, and is over 280 m² if tagged `residential`:
+    1. In an estate: `estate`. An estate is a `landuse=residential` area with "Estate" in its name or `residential=estate`.
+    2. Named "Mansions" or "Chambers": `mansion`.
+    3. Built since 1980: `flats`.
+    4. A name ending in "House", "Tower", "Point", "Heights" or "Walk", with 3 floors or more and joined on one side at most: `estate`.
+    5. Under 200 m² and joined: go on to rule 17.
+    6. Joined with 5 floors or more, or a name ending in "Court", "Gardens" or "Lodge": `mansion`.
+    7. Joined on one side at most with 4 floors or more: `estate`. Otherwise `flats`.
+16. In an estate and over 120 m²: `estate`.
+17. A home, or a joined `building=yes` of up to 260 m² and 22 m:
+    1. `detached`, or not joined: `house`.
+    2. Under 7.6 m tall, unless tagged `terrace`: `mews`.
+    3. Stucco by the material rule below: `stucco`.
+    4. Built before 1840, or 4 floors or more and at least 12.5 m tall: `terrace`. Otherwise `victorian`.
+18. Built since 1935: `office`.
+19. Listed, tagged as stone, dated before 1935, or joined and up to 30 m tall and 1,200 m²: `period`.
+20. Under 150 m² and 6 m tall: `outbuilding`. Otherwise `office`.
+
+One outline tagged `terrace` holds several houses. Split its front into houses of 5.5 m for `victorian` and 6.5 m for `terrace` and `stucco`, and give each its own door and chimney.
+
+### Material
+
+Only 5,797 buildings have `building:material`. For a terrace, use the first of these that gives an answer:
+
+1. Its own tag.
+2. The most common tag among the buildings joined to it, up to 4 houses along the row.
+3. The most common tag of the 3 nearest tagged houses within 60 m.
+4. Brick.
+
+This finds a material for only 16% of terraces, so stucco districts such as Belgravia and Pimlico mostly come out as brick. If the user agrees, a new file `overrides/districts.geojson` will hold a hand-drawn area for each district, with step 4 giving `stucco` inside it.
+
+### Choosing a look
+
+A type has one or more `looks`, each with a `weight`. Pick the look, and every colour and optional part, from the building's seed, so that neighbours differ and rebuilds stay the same. A mapped colour or material wins over the look's, and prefers a look with that material. A look with `like` copies the first look of another type and changes only the listed settings.
+
+| Setting | Meaning |
+| --- | --- |
+| `wall` | Material, and the colours to pick from |
+| `floors` | For the `ground`, `first`, `middle` and `top` floors: share of height, window width in metres, window height as a share of the floor, and head. Two floors use `ground` and `top`. One floor uses `ground`. |
+| `bay` | Target bay width in metres |
+| `panes`, `frame` | Glazing bars as columns by rows, and the frame colour |
+| `surround`, `first_surround` | Window surround, and the one for the floor above the ground |
+| `base` | Ground floor type, with colours and height. `pubfront` is a painted wooden front with arched windows. |
+| `shop` | Frame and sign colours, share with an awning, and stall height |
+| `door` | Type, colours, steps and porch |
+| `ledges` | As `map:ledges`. A negative floor counts from the top, so `-1` is below the top floor. |
+| `top` | Type, depth and height |
+| `roof` | Shape, finish and dormer type |
+| `bay_windows`, `balcony`, `pilasters`, `gables` | As the tags below. `share` is the part of buildings that have them, and `every` is the bays between them. |
+| `chimneys`, `corner_door`, `loading_bay` | On when `true`. A corner door goes on the corner of two fronts. A loading bay is a column of doors, one per floor. |
+| `canopy` | Depth and colours. `board` adds a blank board on top. |
+| `bands` | Colour of thin stone bands across the wall |
+| `panels` | Colours of panels under the windows, one per building |
+| `strips` | Windows run in unbroken bands |
+| `garage` | Share of ground-floor bays with a garage door |
+| `reveal` | Depth of the window in the wall, in metres |
+| `set_back_top` | Adds the look of a glazed top floor, set back 1.2 m, inside the measured height |
+| `wall_piers`, `buttresses` | Flat strips up the wall at each bay |
+
+A type never changes the outline, the measured height or a mapped tower. Set-back floors, gables and chimneys are the only parts that go above the wall.
 
 ## Tags
 
@@ -45,7 +141,7 @@ Generator sorts each wall into one of three kinds:
 | --- | --- | --- |
 | `map:sides` | `auto`, or `all` to use the front on every open wall | `auto` |
 | `map:front` | Compass points separated by `;`, such as `N;W`. Open walls facing within 45° of one are fronts. | Worked out from the streets |
-| `map:back:colour`, `map:back:material` | As `building:colour` and `building:material` | Stock brick for traditional classes, the front's material for the rest |
+| `map:back:colour`, `map:back:material` | As `building:colour` and `building:material` | Stock brick for brick, stone and stucco fronts, the front's material for the rest |
 | `map:back:window:ratio` | 0 to 1 | Half of the front's |
 
 Churches and monuments use `all`. If no wall of a building is a front, all its open walls are. Neighbouring walls in a curve always get the same kind.
@@ -60,7 +156,7 @@ Churches and monuments use `all`. If no wall of a building is a front, all its o
 
 - The last entry repeats until `building:levels` is reached.
 - Heights are proportions. Generator scales them to fit the wall below the cornice.
-- `head` is `square`, `arch` or `circle`.
+- `head` is `square`, `arch`, `segment` for a shallow arch, `point` or `circle`.
 - A window size left out comes from the building's own `window:width` and `window:height`.
 - A list longer than `building:levels` stops the check.
 
@@ -68,12 +164,12 @@ Churches and monuments use `all`. If no wall of a building is a front, all its o
 
 | Key | Values | Default |
 | --- | --- | --- |
-| `map:door` | `no`, `single`, `double`, `arch` | `double` for shops and offices, `single` for houses |
+| `map:door` | `no`, `single`, `double`, `arch` | The type's |
 | `map:door:bay` | Bay number, counted from the left as seen from the street | A mapped entrance on that wall. Otherwise the middle bay of the longest front. |
-| `map:door:colour` | A colour | Dark wood |
-| `map:door:width`, `map:door:height` | 0.7 to 5 m, 1.8 to 6 m | By type |
-| `map:door:steps` | 0 to 6 | 0 |
-| `map:door:porch` | `none`, `hood`, `columns` | `none` |
+| `map:door:colour` | A colour | The type's |
+| `map:door:width`, `map:door:height` | 0.7 to 5 m, 1.8 to 6 m | By door type |
+| `map:door:steps` | 0 to 6 | The type's |
+| `map:door:porch` | `none`, `hood`, `columns` | The type's |
 
 One main door per building is enough. Other mapped entrances get a plain door. Generator places doors on the whole building, then gives each to the piece it falls on.
 
@@ -82,21 +178,21 @@ One main door per building is enough. Other mapped entrances get a plain door. G
 | Key | Values | Default |
 | --- | --- | --- |
 | `map:base:colour`, `map:base:material` | As for the building | The building's own |
-| `map:base:opening` | `square`, `arch` | `square` |
-| `map:shop:sign:colour` | A colour. Signs are blank, with no names or logos. | Dark |
-| `map:shop:frame:colour` | A colour | The window frame colour |
-| `map:shop:awning` | `no` or a colour | `no` |
-| `map:shop:stall` | Height of the wall under the shop window, 0 to 1.2 m | 0.5 |
+| `map:base:opening` | `square`, `arch` | The type's |
+| `map:shop:sign:colour` | A colour. Signs are blank, with no names or logos. | The type's |
+| `map:shop:frame:colour` | A colour | The type's |
+| `map:shop:awning` | `no` or a colour | The type's |
+| `map:shop:stall` | Height of the wall under the shop window, 0 to 1.2 m | The type's |
 
-The `map:shop:` keys need `map:base:type=shopfront`. Generator uses that type by default when OSM has a shop, bank, pub, café or restaurant inside the building on the ground floor.
+The `map:shop:` keys need `map:base:type=shopfront`. The type sets it for `shop`, `cafe` and `corner_shop`. `map:base:type` also accepts `pubfront`.
 
 ### 5. Cornices and ledges
 
 | Key | Values | Default |
 | --- | --- | --- |
-| `map:top:depth` | How far the cornice sticks out, 0 to 1.5 m | 0.6 for `cornice`, 0.15 for `fascia` and `cap`, 0 for `parapet` |
+| `map:top:depth` | How far the cornice sticks out, 0 to 1.5 m | The type's |
 | `map:top:brackets` | `yes`, `no` | `no` |
-| `map:ledges` | Floor and depth pairs separated by `;`, such as `1:0.3;4:0.2`. Each ledge sits at the top of that floor. | One ledge of 0.2 m above the ground floor for `stone` and `brick` |
+| `map:ledges` | Floor and depth pairs separated by `;`, such as `1:0.3;4:0.2`. Each ledge sits at the top of that floor. | The type's |
 
 Cornices and ledges follow the front walls only. They meet neatly at a corner between two fronts and end flat elsewhere.
 
@@ -104,7 +200,7 @@ Cornices and ledges follow the front walls only. They meet neatly at a corner be
 
 | Key | Values | Default |
 | --- | --- | --- |
-| `map:window:surround` | `none`, `flat`, `hood`, `pediment`, `segment`, `mixed` | `flat` for `stone`, `hood` for `brick` built before 1914, `none` for the rest |
+| `map:window:surround` | `none`, `flat`, `hood`, `pediment`, `segment`, `mixed` | The type's |
 | `map:window:surround:floors` | Floors with the surround, separated by `;`. The others get `flat`. | The first floor above the ground |
 | `map:window:surround:colour` | A colour | Pale stone |
 
@@ -114,7 +210,7 @@ Cornices and ledges follow the front walls only. They meet neatly at a corner be
 
 | Key | Values | Default |
 | --- | --- | --- |
-| `map:pilaster` | `none`, `flat`, `half` for a half-round column | `none` |
+| `map:pilaster` | `none`, `flat`, `half` for a half-round column | The type's |
 | `map:pilaster:floors` | First and last floor, such as `2;4` | From the first floor to the cornice |
 | `map:pilaster:every` | Bays between them, 1 to 6 | 1 |
 | `map:pilaster:width` | 0.2 to 2 m | 0.6 |
@@ -127,63 +223,69 @@ Real columns that stand clear of the wall need a 3D model.
 | Key | Values | Default |
 | --- | --- | --- |
 | `roof:shape=mansard` with `roof:height` | A steep slope behind the parapet on every open wall, then a flat top. It now draws as `hipped`. | As mapped |
-| `map:dormer` | `none`, `gable`, `arc`, `flat` | `gable` on a mapped mansard, `none` for the rest |
+| `map:dormer` | `none`, `gable`, `arc`, `flat` | The type's, on a mansard only |
 | `map:dormer:every` | Bays between them, 1 to 6 | 1 |
+
+A mapped `roof:shape` always wins. Without one, the type's roof is used only where LiDAR shows the roof rising behind the wall.
+
+### 9. Bay windows, balconies and canopies
+
+| Key | Values | Default |
+| --- | --- | --- |
+| `map:baywindow` | `none`, `canted`, `square` | The type's |
+| `map:baywindow:floors` | First and last floor, such as `1;2`. A negative number counts from the top. | The type's |
+| `map:balcony` | `none`, `iron` for a thin rail along the front, `slab` for a balcony per flat, `deck` for a walkway along the block | The type's |
+| `map:balcony:floors` | As for bay windows | The type's |
+| `map:canopy` | `no`, or its depth from 0.5 to 4 m | The type's |
+
+- A bay window sticks out 0.6 m. Leave it out where the wall is within 1.5 m of a pavement or road, or where the outline already has the bay.
+- Balconies stick out 0.4 m for `iron` and 1.2 m for `slab` and `deck`. They start above the ground floor and never hang over a road.
+- A canopy is at least 2.6 m above the ground.
+
+### 10. Gables and chimneys
+
+| Key | Values | Default |
+| --- | --- | --- |
+| `map:gable:every` | Bays between gables along the top, 0 to 12. 0 means none. | The type's |
+| `map:chimneys` | `yes`, `no` | The type's |
+
+In a terrace, each house has one chimney stack on a party wall. A chimney that is mapped or already found in LiDAR replaces it.
+
 
 ## Glass types
 
-`map:glass` picks the look of a glass building. I read these from openly licensed photos. The colours are a first guess, to tune once Engine can show them.
+`map:glass` picks the look of a `glass` building. Lengths are in metres. The rest are 0 to 1.
 
-| Type | Tint | Reflects | Frame | Between floors | Seen on |
-| --- | --- | --- | --- | --- | --- |
-| `silver` | Pale grey, `#a9b6bc` | Strongly | Hairline, 1.5 m apart | Thin pale line, with a dark louvred floor now and then | 22 Bishopsgate, 100 Bishopsgate |
-| `mirror` | Sky blue, `#7fa0b4` | Almost a mirror | None visible | None visible | The Scalpel, the upper part of 1 Leadenhall Street |
-| `clear` | Blue-green, `#627f8b` | Some | Thin steel, 1.5 m apart | Pale blind or slab, 0.6 m | Broadgate Tower, 201 Bishopsgate, the Leadenhall Building |
-| `fins` | Dark, `#39434a` | Little | Bright upright fins 0.3 m deep, 1 to 1.5 m apart | Dark band | Tower 42, 20 Fenchurch Street |
-| `bronze` | Brown, `#4a3f36` | Some | Dark frame, 1.5 m apart | Dark band, 1 m | Offices of the 1970s and 1980s, such as 99 Bishopsgate |
-| `grid` | Blue-grey, `#5a7480` | Some | Stone or white metal, 0.4 m wide and 0.3 m deep, 3 m apart | The same frame | The lower part of 1 Leadenhall Street, 8 Bishopsgate, much of London Wall |
-| `diamond` | Two tones, `#6f8790` and `#33434c` | Some | White steel in diamonds, 4 floors high | None | 30 St Mary Axe |
+| Type | Tint | Mirror | See in | Pane width | Frame | Depth | Floor band | Blinds | Lit | Fins | Print |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `silver` | #a9b6bc | 0.75 | 0.3 | 1.5 | 0.05, #c9ced0 | 0.05 | 0.35, #c9d0d2 | 0.1 | 0.05 | 0 | 0 |
+| `mirror` | #7fa0b4 | 0.95 | 0.05 | 1.5 | 0.02, #7f97a5 | 0 | 0 | 0 | 0.02 | 0 | 0 |
+| `clear` | #627f8b | 0.4 | 0.8 | 1.5 | 0.08, #8b9396 | 0.1 | 0.6, #cfd3d0 | 0.35 | 0.25 | 0 | 0 |
+| `fins` | #4d5f6b | 0.45 | 0.4 | 1.4 | 0.12, #d9dcdb | 0.1 | 0.9, #5a666d | 0.15 | 0.12 | 0.3 | 0 |
+| `bronze` | #4a3f36 | 0.55 | 0.25 | 1.5 | 0.12, #3a322b | 0.1 | 1.0, #3a322b | 0.2 | 0.1 | 0 | 0 |
+| `grid` | #5a7480 | 0.45 | 0.5 | 3.0 | 0.4, #cfc8ba | 0.3 | 0.5, #cfc8ba | 0.25 | 0.15 | 0 | 0 |
+| `dotted` | #8fa3a6 | 0.45 | 0.35 | 1.5 | 0.06, #aab2b3 | 0.05 | 0.8, #c5ccca | 0.1 | 0.1 | 0 | 0.45 |
 
-`diamond` is for one building, so a 3D model of the frame is better value. I list it for completeness.
+- Mirror is how much it reflects, and see in is how far you see into the room.
+- Depth is how far the glass sits behind the frame. Fins are how far upright fins stick out, up to 0.3.
+- Blinds and lit are the share of panes. Print is the strength of pale lines on the glass.
+- Examples: `silver` is 22 Bishopsgate, 100 Bishopsgate; `mirror` is The Scalpel; `clear` is Broadgate Tower, Heron Tower; `fins` is 99 Bishopsgate, Tower 42; `bronze` is 140 London Wall; `grid` is America Square, 8 Bishopsgate; `dotted` is 20 Fenchurch Street.
 
-I still need a photo of 20 Fenchurch Street, 99 Bishopsgate and Heron Tower close up. Their rows above are from memory.
+I read the look of each from open photos of these buildings. The numbers are a first guess, to tune once Engine can show them. Deeper fins and diagonal frames need a 3D model.
 
 | Key | Values | Default |
 | --- | --- | --- |
 | `map:glass` | A type from the table | See below |
 | `window:colour`, `window:frame:colour` | A colour, to adjust the type | The type's |
 
-**Default type**, using the first rule that fits:
+Use the first rule that fits. Where a rule lists several, pick from the seed.
 
-1. `building:material` of `stone`, `concrete` or `metal` on the outline, with a glass class: `grid`.
-2. Built before 1970: `grid`. From 1970 to 1994: `bronze`.
-3. 120 m or taller and built since 2010, or with no date: `silver` or `mirror`.
-4. Anything else: `clear`, `silver` or `grid`.
+1. `building:material` is `stone`, `concrete` or `metal`: `grid`.
+2. Built before 1970: `grid`. From 1970 to 1994: `bronze` or `fins`.
+3. 120 m or taller: `silver`, `mirror`, `fins` or `dotted`.
+4. Anything else: `clear`, `silver`, `grid` or `dotted`.
 
-Where a rule offers a choice, Generator picks from the building's ID, so rebuilds stay the same and neighbours differ. Only 8 of the 23 City buildings over 90 m have a date in OSM, so rules 3 and 4 will decide most of them.
-
-## Richer defaults
-
-These apply to street fronts with no override. Values in a range vary with the building's ID, so a terrace does not look copied.
-
-| | `stone` | `brick` | `terrace` | `mixed` and `plain` |
-| --- | --- | --- | --- | --- |
-| Floors, compared with an even split | Ground 1.3, first 1.15, top 0.8 | Ground 1.25, first 1.1, top 0.85 | Ground 1.1, first 1.2, top 0.75 | Ground 1.3, others even |
-| Ground floor | Rusticated, with arches on 1 in 3 | Shop if mapped, or a painted stone base | Painted stone base | Shop if mapped, or large plain windows |
-| Windows | Sashes, 2 panes wide | Sashes, 2 by 2 | Sashes, 3 by 4 | Large single panes |
-| Surrounds | `flat`, and `mixed` on the first floor on 1 in 3 | `hood` in stone | None, with a flat brick arch | None |
-| Ledges | Above the ground floor and below the top floor | Above the ground floor | Above the ground floor | Above the ground floor, 0.1 m |
-| Top | Cornice, 0.5 to 0.8 m | Cornice, 0.3 to 0.5 m | Parapet | Parapet with a thin cap |
-| Door | Double, with a hood | Single or double | Single, with 2 steps | Double, glazed |
-| Roof | Flat, or the mapped shape | Mansard with dormers when LiDAR shows a steep edge | Mansard with dormers when LiDAR shows a steep edge | Flat |
-
-Buildings with no useful tags fall into `plain`, which covers more than half of those on City streets. Better guesses there matter most:
-
-- A building on the Historic England list that would be `plain` becomes `stone`.
-- An unlisted one of up to 5 floors and under 400 m², between two neighbours, becomes `brick`.
-- The rest stay `plain` with the richer look above.
-
-
+Few towers have a date in OSM, so rules 3 and 4 decide most of them.
 
 ## Example
 
@@ -210,45 +312,46 @@ Buildings with no useful tags fall into `plain`, which covers more than half of 
 `buildings.js` now holds `[styles, rows, plant]`. It becomes:
 
 ```js
-[styles, rows, plant, facades, doors]
+[styles, rows, plant, facades, doors, glass]
 ```
 
-`plant` does not change. `styles` gains one value at the end, the glass type as a number, with 0 for none.
+`plant` does not change. `styles` gains one value at the end, an index into `glass`, or `-1` for none. `glass` holds the used rows of the glass table as numbers, in its column order, with the frame and band colours after their widths and `-1` for no band colour.
 
 ### Rows
 
-Two values go in after `seed`, before the optional roof values:
+Four values go in after `seed`, before the optional roof values:
 
 ```js
-[rings, bottom, top, base, count, style, seed, facade, sides, shape, rise, angle, glazed]
+[rings, bottom, top, base, count, style, seed, facade, sides, tall, paint, shape, rise, angle, glazed]
 ```
 
 | Value | Meaning |
 | --- | --- |
 | `facade` | Index into `facades`, or `-1` to draw the wall as it is drawn today |
 | `sides` | One letter per wall, `f`, `b` or `p`, with all rings joined in order. Wall `i` runs from point `i` to the next point of its ring. An empty string means every wall is a front. |
+| `tall` | Height in metres of the whole front above `base`. Floors are shares of it, so a part that starts higher up still lines up. |
+| `paint` | `[frame, sign, awning, panel]` as colour numbers, with `-1` for none, or `0` when it has none of them |
 
 `mansard` becomes a value of `shape`, with `rise` as the height of the slope.
 
 ### Facades
 
-Rows with the same look share one record:
+A facade holds shares and floor numbers instead of heights in metres. This is a change from the first draft. Buildings of the same look and floor count then share one record, whatever their height.
 
 ```js
-[backStyle, floors, ground, ledges, surrounds, pilasters, dormers]
+[backStyle, floors, ground, ledges, surrounds, pilasters, dormers, extras]
 ```
 
 | Value | Meaning |
 | --- | --- |
 | `backStyle` | Index into `styles` for back walls. Party walls use its colour and material without windows. |
-| `floors` | One `[top, windowWidth, windowHeight, sill, head]` per floor, in metres. `top` is above the shared `base`, and `sill` is above that floor's bottom. Engine draws only the floors between a row's bottom and top. An empty list keeps the even spacing. |
-| `ground` | `[colour, scan, arch, sign, frame, awning, stall]`, or `0` for none. Colours are numbers, with `-1` for no awning. `scan` uses the same wall texture numbers as `styles`. |
-| `ledges` | `[height, depth, thickness, brackets]` for each ledge and the cornice. `height` is above `base`. A negative one is below the top of the wall, so buildings of different heights can share a record. |
+| `floors` | One `[share, windowWidth, windowHeight, sill, head]` per floor. `share` is of `tall`, and all add up to 1. `windowWidth` is in metres. `windowHeight` and `sill` are shares of the floor. Engine draws only the floors between a row's bottom and top. `head` is 0 for square, 1 arch, 2 circle, 3 segment and 4 point. |
+| `ground` | `[kind, colour, scan, arch, stall]`, or `0` for none. `kind` is the base type's number. `scan` uses the same wall texture numbers as `styles`. |
+| `ledges` | `[floor, depth, thickness, brackets]` for each ledge and the cornice. A ledge sits at the top of its floor. The number of floors is the top of the wall. |
 | `surrounds` | One `[kind, colour]` per floor, or an empty list. `kind` is 0 for none, 1 flat, 2 hood, 3 pediment, 4 segment and 5 mixed. |
-| `pilasters` | `[bottom, top, width, depth, every, colour, round]`, or `0` for none. A negative `top` is below the top of the wall. |
+| `pilasters` | `[firstFloor, lastFloor, width, depth, every, colour, round]`, or `0` for none |
 | `dormers` | `[kind, every, width, height]`, or `0` for none. `kind` is 1 for gable, 2 arc and 3 flat. |
-
-Generator does all the scaling, so Engine draws the numbers as they are.
+| `extras` | A list of `[kind, firstFloor, lastFloor, every, depth, colour]`. `kind` is 1 for a canted bay window, 2 square bay window, 3 iron balcony, 4 slab balcony, 5 deck, 6 gable, 7 chimneys, 8 canopy, 9 canopy with a board, 10 stone bands, 11 panels, 12 window strips, 13 garage doors, 14 loading doors, 15 piers and 16 set-back top floor. |
 
 ### Doors
 
@@ -258,33 +361,42 @@ Generator does all the scaling, so Engine draws the numbers as they are.
 { "1204": [[wall, along, width, height, type, colour, steps, porch]] }
 ```
 
-`wall` counts like `sides`. `along` is the distance in metres from the wall's first point to the middle of the door. `type` is 0 for single, 1 for double and 2 for arch. `porch` is 0 for none, 1 for a hood and 2 for columns.
+`wall` counts like `sides`. `along` is the distance in metres from the wall's first point to the middle of the door. `type` is 0 for single, 1 for double and 2 for arch. `porch` is 0 for none, 1 for a hood and 2 for columns. A corner door sits at the end of a wall, with `along` as 0.
 
 ### Size
 
-The City has 4,873 rows and 47,186 walls, and its `buildings.js` is 945 KB. I estimate about 130 KB more: 47 KB for `sides`, and the rest for facades and doors on 1,550 street-facing buildings. This is before compression, and it is not measured.
+I have not measured it. `sides` is the largest addition, at about one character per wall. Facades stay few, because each look has only a handful of floor counts and options.
 
 ## Drawing and collisions
 
-- Nothing here moves a wall, so the car hits the same walls as today.
-- Ledges, doors, surrounds, pilasters and dormers go in a separate mesh for each cell, drawn only near the camera. From afar the wall still shows windows and colour.
+- Nothing here moves a wall, so the car hits the same walls as today, with two exceptions. Bay windows on the ground floor and porches are solid.
+- Steps, awnings, balconies and canopies are not solid. Steps stay within 1 m of the wall.
+- Ledges, doors, surrounds, pilasters, dormers and the extras go in a separate mesh for each cell, drawn only near the camera. From afar the wall still shows windows, colour, bands and panels.
 - Each front floor with its own height is one more piece of wall.
-- Porches are solid. Steps and awnings are not. Steps stay within 1 m of the wall.
 - Brackets are off unless a tag turns them on.
 - A 3D model that replaces a building hides all of these too.
 
+## Order to build
+
+1. The types and their rules, with today's drawing. Colours, materials, bays and window sizes improve at once.
+2. Sides, floors, doors and shopfronts.
+3. Ledges, surrounds, mansards, dormers and chimneys.
+4. Glass types.
+5. Bay windows, balconies, gables, canopies and pilasters.
+
 ## Checks
 
-`overrides.py` stops on an unknown key, a value outside its range, a `map:floors` list that does not parse or is longer than `building:levels`, and a `map:shop:` key without a shopfront. Generator checks `map:door:bay` when it writes the building, because only then are the bays known.
+`overrides.py` stops on an unknown key, a value outside its range, a `map:floors` list that does not parse or is longer than `building:levels`, and a `map:shop:` key without a shopfront. Generator checks `map:door:bay` when it writes the building, because only then are the bays known. It also stops if `building_types.json` has an unknown setting or a type is missing.
 
 ## Questions
 
 For Generator:
 
 1. Can LiDAR tell a mansard from a flat roof with a set-back floor? Both rise within 1 to 3 m of the wall. On Cornhill, a mansard rises over 2 to 3 m and a set-back jumps in 1 m.
-2. Is the Historic England list something you would add to the download? It is open data, and I matched 463 City buildings to it by position.
+2. Is the Historic England list something you would add to the download? It is open data, and I matched 463 City buildings to it by position. OSM marks only 661 listed buildings in the central area, so rule 19 misses most of them.
+3. Do the picking rules fit what you already know about each building, or do any need data you do not have?
 
 For Engine:
 
-1. Which parts of a glass type can the shader vary cheaply? I listed tint, reflection, frame spacing, frame width and depth, and the band between floors.
+1. Is one more level of detail near the camera affordable with bay windows, balconies and gables in it? They appear on tens of thousands of buildings.
 2. Are fins better as real shapes near the camera, like pilasters, and painted lines far away?
