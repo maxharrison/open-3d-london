@@ -1,0 +1,2061 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/209349341",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "height": null,
+          "building:levels": "5",
+          "window:panes": null
+        },
+        "tags": {
+          "height": "24.5",
+          "building:levels": "6",
+          "map:bay:width": "3.8",
+          "window:panes": "1x2",
+          "map:window:ratio": ".3",
+          "map:base:type": "rusticated",
+          "map:base:height": "5",
+          "map:top:type": "cornice",
+          "map:top:height": "1.6"
+        },
+        "source": "Wikimedia Commons \"1 Cornhill, City of London (01).jpg\"; Wikimedia Commons \"1 Cornhill, London.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Stone front with 6 rows of windows, a rusticated ground floor and a heavy cornice. OSM has 5 levels. LiDAR reads 24 to 25 m behind the parapet. Its 90th percentile, 29.6 m, comes from the corner dome.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-1-dome",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532740.4,
+              181098.29
+            ],
+            [
+              532740.1,
+              181097.31
+            ],
+            [
+              532739.62,
+              181096.41
+            ],
+            [
+              532738.98,
+              181095.62
+            ],
+            [
+              532738.19,
+              181094.98
+            ],
+            [
+              532737.29,
+              181094.5
+            ],
+            [
+              532736.31,
+              181094.2
+            ],
+            [
+              532735.3,
+              181094.1
+            ],
+            [
+              532734.29,
+              181094.2
+            ],
+            [
+              532733.31,
+              181094.5
+            ],
+            [
+              532732.41,
+              181094.98
+            ],
+            [
+              532731.62,
+              181095.62
+            ],
+            [
+              532730.98,
+              181096.41
+            ],
+            [
+              532730.5,
+              181097.31
+            ],
+            [
+              532730.2,
+              181098.29
+            ],
+            [
+              532730.1,
+              181099.3
+            ],
+            [
+              532730.2,
+              181100.31
+            ],
+            [
+              532730.5,
+              181101.29
+            ],
+            [
+              532730.98,
+              181102.19
+            ],
+            [
+              532731.62,
+              181102.98
+            ],
+            [
+              532732.41,
+              181103.62
+            ],
+            [
+              532733.31,
+              181104.1
+            ],
+            [
+              532734.29,
+              181104.4
+            ],
+            [
+              532735.3,
+              181104.5
+            ],
+            [
+              532736.31,
+              181104.4
+            ],
+            [
+              532737.29,
+              181104.1
+            ],
+            [
+              532738.19,
+              181103.62
+            ],
+            [
+              532738.98,
+              181102.98
+            ],
+            [
+              532739.62,
+              181102.19
+            ],
+            [
+              532740.1,
+              181101.29
+            ],
+            [
+              532740.4,
+              181100.31
+            ],
+            [
+              532740.5,
+              181099.3
+            ],
+            [
+              532740.4,
+              181098.29
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "height": "33",
+          "roof:shape": "dome",
+          "roof:height": "6.5",
+          "roof:material": "lead",
+          "building:levels": "7",
+          "map:window:pattern": "arch"
+        },
+        "source": "Wikimedia Commons \"1 Cornhill, City of London (01).jpg\"; Wikimedia Commons \"1 Cornhill, London.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Corner tower with a lead dome over the Bank junction. LiDAR reads 32 m at the top of the dome and misses the thin finial.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/159289637",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 14,
+        "expect": {
+          "height": null,
+          "building:levels": null,
+          "building:material": null,
+          "window:panes": null
+        },
+        "tags": {
+          "height": "41.5",
+          "building:levels": "9",
+          "building:material": "stone",
+          "map:bay:width": "3.4",
+          "window:panes": "2x3",
+          "map:base:type": "rusticated",
+          "map:base:height": "7.5",
+          "map:top:type": "cornice",
+          "map:top:height": "1.5"
+        },
+        "source": "Wikimedia Commons \"15 to 22 Cornhill, City of London (01).jpg\"; Wikimedia Commons \"15-22 Cornhill front.jpg\"; Wikimedia Commons \"13-14 Cornhill, City of London, July 2022.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Portland stone bank of 1930 with a tall arcaded ground floor and a colonnade above. The floors behind the street front rise to 41 to 42 m in LiDAR. OSM merges 13 and 14 Cornhill into it, which is a separate front of similar height.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/258986251",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building:levels": null,
+          "building:material": null,
+          "window:panes": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:levels": "6",
+          "building:material": "stone",
+          "map:bay:width": "5.5",
+          "map:window:pattern": "multi",
+          "window:panes": "5x4",
+          "map:window:ratio": ".48",
+          "window:frame:colour": "#a08a55",
+          "map:base:type": "rusticated",
+          "map:base:height": "6",
+          "map:top:type": "cornice",
+          "map:top:height": "2"
+        },
+        "source": "Wikimedia Commons \"24 Cornhill (geograph 2546894).jpg\"",
+        "reason": "Stone front with wide bronze-framed windows between giant pilasters, a rusticated ground floor and a pediment. The pediment and pilasters cannot be drawn yet.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/258986252",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building:material": null,
+          "window:width": null,
+          "window:height": null,
+          "window:panes": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:material": "stone",
+          "map:bay:width": "4.4",
+          "window:width": "1.9",
+          "window:height": "2.4",
+          "window:panes": "4x5",
+          "window:frame:colour": "white",
+          "map:base:type": "rusticated",
+          "map:base:height": "6",
+          "map:top:type": "cornice",
+          "map:top:height": "1.4"
+        },
+        "source": "Wikimedia Commons \"Former Scottish Widows Office, Cornhill - directly opposite.jpg\"; Wikimedia Commons \"Former Scottish Widows Office, Cornhill.jpg\"",
+        "reason": "Plain Portland stone front with 7 rows of small-paned windows above a rusticated ground floor. OSM already has 7 levels.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/958540955",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:levels": "6",
+          "building:material": null,
+          "window:panes": null
+        },
+        "tags": {
+          "building:levels": "7",
+          "building:material": "stone",
+          "map:bay:width": "3.4",
+          "window:panes": "2x2",
+          "map:window:ratio": ".38",
+          "map:base:type": "shopfront",
+          "map:base:height": "4.6",
+          "map:top:type": "cornice",
+          "map:top:height": "1"
+        },
+        "source": "Wikimedia Commons \"32 Cornhill, London, May 2024 01.jpg\"; Wikimedia Commons \"32 Cornhill - geograph.org.uk - 1761363.jpg\"",
+        "reason": "Stone front of the former Cornhill Insurance office. The photo shows 7 rows including the top storey behind columns. OSM has 6.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/258986255",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building:material": null,
+          "building:colour": null,
+          "window:panes": null,
+          "window:width": null,
+          "window:height": null,
+          "roof:shape": null,
+          "roof:height": null,
+          "roof:material": null
+        },
+        "tags": {
+          "building:material": "stone",
+          "building:colour": "#c4bba6",
+          "map:bay:width": "3.1",
+          "map:window:pattern": "sash",
+          "window:panes": "2x2",
+          "window:width": "1.3",
+          "window:height": "2.8",
+          "roof:shape": "mansard",
+          "roof:height": "5.5",
+          "roof:material": "slate",
+          "map:base:type": "rusticated",
+          "map:base:height": "5",
+          "map:top:type": "cornice",
+          "map:top:height": "1.3"
+        },
+        "source": "Wikimedia Commons \"33-35 Cornhill (geograph 2546915).jpg\"",
+        "reason": "Italianate front in warm yellow stone with 4 rows of windows and a slate mansard roof with dormers. The dormers and window pediments cannot be drawn yet.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166437375",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building:levels": "4",
+          "building:material": "brick",
+          "building:colour": "brown",
+          "window:panes": null,
+          "window:frame:colour": null,
+          "window:width": null,
+          "window:height": null,
+          "roof:shape": null,
+          "roof:height": null
+        },
+        "tags": {
+          "building:levels": "3",
+          "building:material": "plaster",
+          "building:colour": "#b5a09a",
+          "map:bay:width": "3.4",
+          "map:window:pattern": "sash",
+          "window:panes": "3x4",
+          "window:frame:colour": "white",
+          "window:width": "1.5",
+          "window:height": "2.9",
+          "roof:shape": "mansard",
+          "roof:height": "5",
+          "map:base:type": "rusticated",
+          "map:base:height": "6",
+          "map:top:type": "cornice",
+          "map:top:height": "1.4"
+        },
+        "source": "Wikimedia Commons \"39-42 Cornhill (geograph 2546953).jpg\"; Wikimedia Commons \"Z in Cornhill - geograph.org.uk - 1761632.jpg\"",
+        "reason": "Painted stucco in dusky pink and cream, not brown brick as OSM says. The photo shows an arched ground floor, 2 tall storeys and dormers in the roof. OSM has 4 levels and 1 in the roof.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166437382",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building:material": "brick"
+        },
+        "tags": {
+          "building:material": "brick;stone",
+          "map:window:pattern": "arch",
+          "map:base:type": "shopfront",
+          "map:base:height": "4"
+        },
+        "source": "Wikimedia Commons \"39-42 Cornhill (geograph 2546953).jpg\"",
+        "reason": "Narrow corner building in brick with stone bands and arched windows, at the left edge of the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166437383",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 9,
+        "expect": {
+          "window:panes": null
+        },
+        "tags": {
+          "map:bay:width": "3.6",
+          "map:window:pattern": "punched",
+          "window:panes": "2x3",
+          "map:window:ratio": ".2",
+          "map:base:type": "rusticated",
+          "map:base:height": "4.5",
+          "map:top:type": "cornice",
+          "map:top:height": "1.6"
+        },
+        "source": "Wikimedia Commons \"48 Cornhill (01).jpg\"; Wikimedia Commons \"48 Cornhill.jpg\"",
+        "reason": "Limestone front with small paired windows and a deep cornice, at the right edge of the photos.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/274708124",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building:material": null,
+          "building:colour": null,
+          "window:panes": null,
+          "window:width": null,
+          "window:height": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:material": "brick",
+          "building:colour": "#5f4c45",
+          "map:building:class": "brick",
+          "map:bay:width": "1.75",
+          "map:window:pattern": "sash",
+          "window:panes": "4x4",
+          "window:width": "1.05",
+          "window:height": "1.9",
+          "window:frame:colour": "white",
+          "map:base:type": "shopfront",
+          "map:base:height": "3.6",
+          "map:top:type": "parapet",
+          "map:top:height": ".6"
+        },
+        "source": "Wikimedia Commons \"48 Cornhill (01).jpg\"; Wikimedia Commons \"48 Cornhill.jpg\"",
+        "reason": "Narrow Georgian house in dark red brick, 3 windows wide, with white sashes and a shop. OSM already has 5 levels.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/274708128",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 17,
+        "expect": {
+          "height": null,
+          "building:colour": null,
+          "window:panes": null,
+          "window:width": null,
+          "window:height": null
+        },
+        "tags": {
+          "height": "22",
+          "building:colour": "#85675c",
+          "map:bay:width": "3.3",
+          "map:window:pattern": "sash",
+          "window:panes": "4x4",
+          "window:width": "1.5",
+          "window:height": "2.7",
+          "map:base:type": "rusticated",
+          "map:base:height": "7",
+          "map:top:type": "cornice",
+          "map:top:height": "1.6"
+        },
+        "source": "Wikimedia Commons \"50 Cornhill (01).jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Red brick with stone dressings above a tall stone ground floor with arches. LiDAR reads 21 to 23 m at the front. Its 90th percentile, 29.8 m, comes from the taller building next door.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166437386",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building:levels": "6",
+          "building:material": null,
+          "building:colour": null,
+          "window:panes": null,
+          "window:width": null,
+          "window:height": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:levels": "8",
+          "building:material": "brick",
+          "building:colour": "#8f8c88",
+          "map:building:class": "mixed",
+          "map:bay:width": "2.7",
+          "map:window:pattern": "punched",
+          "window:panes": "2x3",
+          "window:width": "1.4",
+          "window:height": "1.7",
+          "window:frame:colour": "#c9c6bd",
+          "map:base:type": "lobby",
+          "map:base:height": "6",
+          "map:top:type": "parapet",
+          "map:top:height": "1"
+        },
+        "source": "Wikimedia Commons \"54 and 55 Cornhill (01).jpg\"; Wikimedia Commons \"52 Cornhill (01).jpg\"",
+        "reason": "Number 52 to 53, a plain grey brick office of the 1930s with a black stone ground floor. The photos show 6 rows of windows above a double-height base. OSM has 6 levels.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-54-55",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              533001.9,
+              181119.1
+            ],
+            [
+              533001.5,
+              181116.8
+            ],
+            [
+              533001.0,
+              181114.1
+            ],
+            [
+              532994.2,
+              181114.8
+            ],
+            [
+              532995.0,
+              181118.7
+            ],
+            [
+              533001.9,
+              181119.1
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": null,
+          "building": "commercial",
+          "name": "54 and 55 Cornhill",
+          "height": "18.4",
+          "building:levels": "4",
+          "building:material": "stone",
+          "building:colour": "#b7978a",
+          "map:bay:width": "3.2",
+          "map:window:pattern": "multi",
+          "window:panes": "4x3",
+          "map:window:ratio": ".5",
+          "window:frame:colour": "#b7978a",
+          "map:base:type": "shopfront",
+          "map:base:height": "4",
+          "map:top:type": "cornice",
+          "map:top:height": ".8"
+        },
+        "source": "Wikimedia Commons \"54 and 55 Cornhill (01).jpg\"; Wikimedia Commons \"54-55 Cornhill - geograph.org.uk - 1786181.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Grade II listed building in pink terracotta, missing from OSM. The outline fills the gap between the mapped buildings on each side, and LiDAR reads a flat 18 m there. The gable and corner turret cannot be drawn yet.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/289164912",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 9,
+        "expect": {
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#3b433f",
+          "map:base:type": "shopfront",
+          "map:base:height": "4"
+        },
+        "source": "Wikimedia Commons \"North Face of the Church of Saint Peter, Cornhill (01).jpg\"",
+        "reason": "Low dark green shop with one floor above, in front of St Peter upon Cornhill. OSM already has 2 levels.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166436974",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 15,
+        "expect": {
+          "height": null,
+          "building:levels": null,
+          "building:material": null
+        },
+        "tags": {
+          "height": "14.8",
+          "building:levels": null,
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"Spire of St. Michael's Cornhill - geograph.org.uk - 2506828.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "The body of the church reads 14 to 15 m in LiDAR. It was drawn at 35 m because the tower raises the 90th percentile.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-st-michael-tower",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532934.4,
+              181096.6
+            ],
+            [
+              532934.4,
+              181105.1
+            ],
+            [
+              532942.8,
+              181105.1
+            ],
+            [
+              532942.8,
+              181096.6
+            ],
+            [
+              532934.4,
+              181096.6
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "height": "40",
+          "building:levels": "4",
+          "building:material": "stone",
+          "map:window:pattern": "arch",
+          "map:top:type": "cornice",
+          "map:top:height": "1.2",
+          "roof:shape": "flat"
+        },
+        "source": "Wikimedia Commons \"Spire of St. Michael's Cornhill - geograph.org.uk - 2506828.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Hawksmoor's tower. Wikipedia (https://en.wikipedia.org/wiki/St_Michael,_Cornhill) gives 130 feet (39.6 m), and LiDAR reads 39 to 41 m on the tower roof.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-st-michael-pinnacle-1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532934.3,
+              181096.5
+            ],
+            [
+              532934.3,
+              181098.3
+            ],
+            [
+              532936.1,
+              181098.3
+            ],
+            [
+              532936.1,
+              181096.5
+            ],
+            [
+              532934.3,
+              181096.5
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "min_height": "39",
+          "height": "49",
+          "roof:shape": "pyramidal",
+          "roof:height": "6",
+          "window": "no",
+          "building:material": "stone",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"Spire of St. Michael's Cornhill - geograph.org.uk - 2506828.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "One of 4 corner pinnacles. The highest LiDAR return on them is 50 m.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-st-michael-pinnacle-2",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532941.1,
+              181096.5
+            ],
+            [
+              532941.1,
+              181098.3
+            ],
+            [
+              532942.9,
+              181098.3
+            ],
+            [
+              532942.9,
+              181096.5
+            ],
+            [
+              532941.1,
+              181096.5
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "min_height": "39",
+          "height": "49",
+          "roof:shape": "pyramidal",
+          "roof:height": "6",
+          "window": "no",
+          "building:material": "stone",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"Spire of St. Michael's Cornhill - geograph.org.uk - 2506828.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "One of 4 corner pinnacles. The highest LiDAR return on them is 50 m.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-st-michael-pinnacle-3",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532934.3,
+              181103.4
+            ],
+            [
+              532934.3,
+              181105.2
+            ],
+            [
+              532936.1,
+              181105.2
+            ],
+            [
+              532936.1,
+              181103.4
+            ],
+            [
+              532934.3,
+              181103.4
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "min_height": "39",
+          "height": "49",
+          "roof:shape": "pyramidal",
+          "roof:height": "6",
+          "window": "no",
+          "building:material": "stone",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"Spire of St. Michael's Cornhill - geograph.org.uk - 2506828.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "One of 4 corner pinnacles. The highest LiDAR return on them is 50 m.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-st-michael-pinnacle-4",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532941.1,
+              181103.4
+            ],
+            [
+              532941.1,
+              181105.2
+            ],
+            [
+              532942.9,
+              181105.2
+            ],
+            [
+              532942.9,
+              181103.4
+            ],
+            [
+              532941.1,
+              181103.4
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "min_height": "39",
+          "height": "49",
+          "roof:shape": "pyramidal",
+          "roof:height": "6",
+          "window": "no",
+          "building:material": "stone",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"Spire of St. Michael's Cornhill - geograph.org.uk - 2506828.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "One of 4 corner pinnacles. The highest LiDAR return on them is 50 m.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166437431",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 18,
+        "expect": {
+          "height": null,
+          "building:material": null
+        },
+        "tags": {
+          "height": "15.5",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"North Face of the Church of Saint Peter, Cornhill (01).jpg\"; Wikimedia Commons \"54 and 55 Cornhill (01).jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "The body of the church reads 14 to 16 m in LiDAR. The Cornhill front is pale stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-st-peter-tower",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532992.89,
+              181103.1
+            ],
+            [
+              532994.0,
+              181109.41
+            ],
+            [
+              533000.31,
+              181108.3
+            ],
+            [
+              532999.2,
+              181101.99
+            ],
+            [
+              532992.89,
+              181103.1
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "height": "34",
+          "building:levels": "3",
+          "building:material": "brick",
+          "building:colour": "#8a6f66",
+          "map:window:pattern": "arch",
+          "roof:shape": "dome",
+          "roof:height": "5",
+          "roof:material": "lead",
+          "map:top:type": "cornice",
+          "map:top:height": ".8"
+        },
+        "source": "Wikimedia Commons \"North Face of the Church of Saint Peter, Cornhill (01).jpg\"; Wikimedia Commons \"54 and 55 Cornhill (01).jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Red brick tower with arched openings and a lead dome. LiDAR misses most of it. The height is estimated from the photo and the 140 feet (42.7 m) that https://www.thehistoryoflondon.co.uk/st-peter-upon-cornhill/ gives for the tower, taken here to include the spire.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-st-peter-spire",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532995.56,
+              181104.97
+            ],
+            [
+              532995.87,
+              181106.74
+            ],
+            [
+              532997.64,
+              181106.43
+            ],
+            [
+              532997.33,
+              181104.66
+            ],
+            [
+              532995.56,
+              181104.97
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "min_height": "32",
+          "height": "42.7",
+          "roof:shape": "pyramidal",
+          "roof:height": "6",
+          "window": "no",
+          "building:material": "copper",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"North Face of the Church of Saint Peter, Cornhill (01).jpg\"; Wikimedia Commons \"54 and 55 Cornhill (01).jpg\"",
+        "reason": "Small green copper spire above the dome. The top is set at 140 feet (42.7 m), as for the tower.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/367646970",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 42,
+        "expect": {
+          "height": null,
+          "building:levels": null,
+          "building:material": null,
+          "window:panes": null
+        },
+        "tags": {
+          "height": "25.6",
+          "building:levels": "2",
+          "building:material": "stone",
+          "map:window:pattern": "arch",
+          "map:bay:width": "6.4",
+          "window:panes": "3x4",
+          "map:window:ratio": ".3",
+          "map:base:type": "plinth",
+          "map:base:height": "1.5",
+          "map:top:type": "cornice",
+          "map:top:height": "2.4"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Portland stone with tall arched openings between pilasters. LiDAR reads 25 to 26 m over most of the roof. A full 3D model would suit it better, because it is Grade I and stands on the Bank junction.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-portico",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532776.1,
+              181146.5
+            ],
+            [
+              532784.0,
+              181148.2
+            ],
+            [
+              532789.0,
+              181124.3
+            ],
+            [
+              532781.2,
+              181122.6
+            ],
+            [
+              532776.1,
+              181146.5
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "min_height": "15.5",
+          "height": "23",
+          "roof:shape": "gabled",
+          "roof:orientation": "across",
+          "roof:height": "4",
+          "window": "no",
+          "building:material": "stone",
+          "roof:material": "lead",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Roof and pediment of the portico. LiDAR reads 19 m at the edges and 23 m on the ridge. OSM maps the portico as a roof, which is not drawn.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532782.55,
+              181123.9
+            ],
+            [
+              532782.26,
+              181123.61
+            ],
+            [
+              532781.86,
+              181123.5
+            ],
+            [
+              532781.46,
+              181123.61
+            ],
+            [
+              532781.17,
+              181123.9
+            ],
+            [
+              532781.06,
+              181124.3
+            ],
+            [
+              532781.17,
+              181124.7
+            ],
+            [
+              532781.46,
+              181125.0
+            ],
+            [
+              532781.86,
+              181125.1
+            ],
+            [
+              532782.26,
+              181125.0
+            ],
+            [
+              532782.55,
+              181124.7
+            ],
+            [
+              532782.66,
+              181124.3
+            ],
+            [
+              532782.55,
+              181123.9
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-2",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532781.91,
+              181126.89
+            ],
+            [
+              532781.62,
+              181126.6
+            ],
+            [
+              532781.22,
+              181126.49
+            ],
+            [
+              532780.82,
+              181126.6
+            ],
+            [
+              532780.53,
+              181126.89
+            ],
+            [
+              532780.42,
+              181127.29
+            ],
+            [
+              532780.53,
+              181127.69
+            ],
+            [
+              532780.82,
+              181127.98
+            ],
+            [
+              532781.22,
+              181128.09
+            ],
+            [
+              532781.62,
+              181127.98
+            ],
+            [
+              532781.91,
+              181127.69
+            ],
+            [
+              532782.02,
+              181127.29
+            ],
+            [
+              532781.91,
+              181126.89
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-3",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532781.28,
+              181129.88
+            ],
+            [
+              532780.98,
+              181129.58
+            ],
+            [
+              532780.58,
+              181129.48
+            ],
+            [
+              532780.18,
+              181129.58
+            ],
+            [
+              532779.89,
+              181129.88
+            ],
+            [
+              532779.78,
+              181130.28
+            ],
+            [
+              532779.89,
+              181130.68
+            ],
+            [
+              532780.18,
+              181130.97
+            ],
+            [
+              532780.58,
+              181131.08
+            ],
+            [
+              532780.98,
+              181130.97
+            ],
+            [
+              532781.28,
+              181130.68
+            ],
+            [
+              532781.38,
+              181130.28
+            ],
+            [
+              532781.28,
+              181129.88
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-4",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532780.64,
+              181132.87
+            ],
+            [
+              532780.35,
+              181132.57
+            ],
+            [
+              532779.95,
+              181132.47
+            ],
+            [
+              532779.55,
+              181132.57
+            ],
+            [
+              532779.25,
+              181132.87
+            ],
+            [
+              532779.15,
+              181133.27
+            ],
+            [
+              532779.25,
+              181133.67
+            ],
+            [
+              532779.55,
+              181133.96
+            ],
+            [
+              532779.95,
+              181134.07
+            ],
+            [
+              532780.35,
+              181133.96
+            ],
+            [
+              532780.64,
+              181133.67
+            ],
+            [
+              532780.75,
+              181133.27
+            ],
+            [
+              532780.64,
+              181132.87
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-5",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532780.0,
+              181135.85
+            ],
+            [
+              532779.71,
+              181135.56
+            ],
+            [
+              532779.31,
+              181135.45
+            ],
+            [
+              532778.91,
+              181135.56
+            ],
+            [
+              532778.62,
+              181135.85
+            ],
+            [
+              532778.51,
+              181136.25
+            ],
+            [
+              532778.62,
+              181136.65
+            ],
+            [
+              532778.91,
+              181136.95
+            ],
+            [
+              532779.31,
+              181137.05
+            ],
+            [
+              532779.71,
+              181136.95
+            ],
+            [
+              532780.0,
+              181136.65
+            ],
+            [
+              532780.11,
+              181136.25
+            ],
+            [
+              532780.0,
+              181135.85
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-6",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532779.36,
+              181138.84
+            ],
+            [
+              532779.07,
+              181138.55
+            ],
+            [
+              532778.67,
+              181138.44
+            ],
+            [
+              532778.27,
+              181138.55
+            ],
+            [
+              532777.98,
+              181138.84
+            ],
+            [
+              532777.87,
+              181139.24
+            ],
+            [
+              532777.98,
+              181139.64
+            ],
+            [
+              532778.27,
+              181139.93
+            ],
+            [
+              532778.67,
+              181140.04
+            ],
+            [
+              532779.07,
+              181139.93
+            ],
+            [
+              532779.36,
+              181139.64
+            ],
+            [
+              532779.47,
+              181139.24
+            ],
+            [
+              532779.36,
+              181138.84
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-7",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532778.73,
+              181141.83
+            ],
+            [
+              532778.43,
+              181141.53
+            ],
+            [
+              532778.03,
+              181141.43
+            ],
+            [
+              532777.63,
+              181141.53
+            ],
+            [
+              532777.34,
+              181141.83
+            ],
+            [
+              532777.23,
+              181142.23
+            ],
+            [
+              532777.34,
+              181142.63
+            ],
+            [
+              532777.63,
+              181142.92
+            ],
+            [
+              532778.03,
+              181143.03
+            ],
+            [
+              532778.43,
+              181142.92
+            ],
+            [
+              532778.73,
+              181142.63
+            ],
+            [
+              532778.83,
+              181142.23
+            ],
+            [
+              532778.73,
+              181141.83
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-column-8",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532778.09,
+              181144.82
+            ],
+            [
+              532777.8,
+              181144.52
+            ],
+            [
+              532777.4,
+              181144.42
+            ],
+            [
+              532777.0,
+              181144.52
+            ],
+            [
+              532776.7,
+              181144.82
+            ],
+            [
+              532776.6,
+              181145.22
+            ],
+            [
+              532776.7,
+              181145.62
+            ],
+            [
+              532777.0,
+              181145.91
+            ],
+            [
+              532777.4,
+              181146.02
+            ],
+            [
+              532777.8,
+              181145.91
+            ],
+            [
+              532778.09,
+              181145.62
+            ],
+            [
+              532778.2,
+              181145.22
+            ],
+            [
+              532778.09,
+              181144.82
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "column",
+          "height": "15.6",
+          "building:material": "stone"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"",
+        "reason": "One of the 8 columns across the front of the portico.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-tower-base",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532855.67,
+              181149.14
+            ],
+            [
+              532857.64,
+              181158.43
+            ],
+            [
+              532866.93,
+              181156.46
+            ],
+            [
+              532864.96,
+              181147.17
+            ],
+            [
+              532855.67,
+              181149.14
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "height": "30",
+          "building:levels": "3",
+          "building:material": "stone",
+          "map:window:pattern": "none",
+          "map:top:type": "cornice",
+          "map:top:height": "1"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Lower stage of the clock tower at the east end. LiDAR reads about 30 m around its shoulders.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-exchange-tower-top",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532864.72,
+              181151.38
+            ],
+            [
+              532863.92,
+              181150.18
+            ],
+            [
+              532862.72,
+              181149.38
+            ],
+            [
+              532861.3,
+              181149.1
+            ],
+            [
+              532859.88,
+              181149.38
+            ],
+            [
+              532858.68,
+              181150.18
+            ],
+            [
+              532857.88,
+              181151.38
+            ],
+            [
+              532857.6,
+              181152.8
+            ],
+            [
+              532857.88,
+              181154.22
+            ],
+            [
+              532858.68,
+              181155.42
+            ],
+            [
+              532859.88,
+              181156.22
+            ],
+            [
+              532861.3,
+              181156.5
+            ],
+            [
+              532862.72,
+              181156.22
+            ],
+            [
+              532863.92,
+              181155.42
+            ],
+            [
+              532864.72,
+              181154.22
+            ],
+            [
+              532865.0,
+              181152.8
+            ],
+            [
+              532864.72,
+              181151.38
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "min_height": "30",
+          "height": "50.5",
+          "roof:shape": "dome",
+          "roof:height": "5",
+          "building:material": "stone",
+          "roof:material": "lead",
+          "map:window:pattern": "arch",
+          "building:levels": "3",
+          "map:top:type": "none"
+        },
+        "source": "Wikimedia Commons \"2017 London Royal Exchange 01.jpg\"; Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Upper stage of the clock tower. The highest LiDAR return is 50.6 m. The weather vane above it is left out.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166437361",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building:material": null,
+          "window:panes": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:material": "stone",
+          "map:bay:width": "3.6",
+          "map:window:pattern": "punched",
+          "window:panes": "3x5",
+          "map:window:ratio": ".36",
+          "window:frame:colour": "#4a4d4f",
+          "map:base:type": "rusticated",
+          "map:base:height": "5",
+          "map:top:type": "cornice",
+          "map:top:height": "1.2"
+        },
+        "source": "Wikimedia Commons \"39-42 Cornhill (geograph 2546953).jpg\"; Wikimedia Commons \"Entrance to Ball Court, off Cornhill - geograph.org.uk - 6799025.jpg\"",
+        "reason": "Pale stone front with tall dark metal windows, seen at the right edge of the first photo. No photo shows the whole front.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/230013858",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building:levels": null,
+          "building:material": null,
+          "window:panes": null,
+          "window:width": null,
+          "window:height": null,
+          "window:frame:colour": null,
+          "roof:shape": null,
+          "roof:colour": null
+        },
+        "tags": {
+          "building:levels": "5",
+          "building:material": "stone",
+          "map:bay:width": "3.8",
+          "map:window:pattern": "punched",
+          "window:panes": "4x4",
+          "window:width": "1.5",
+          "window:height": "2.4",
+          "window:frame:colour": "#4a4d4f",
+          "roof:shape": "flat",
+          "roof:colour": "#86a596",
+          "map:base:type": "rusticated",
+          "map:base:height": "5.5",
+          "map:top:type": "cornice",
+          "map:top:height": "2.4"
+        },
+        "source": "Wikimedia Commons \"Royal Exchange Buildings, Cornhill, EC3 - geograph.org.uk - 1096123.jpg\"; Wikimedia Commons \"London - Cornhill - View East II.jpg\"",
+        "reason": "White stone block with a curved corner, an arched and rusticated ground floor and a green copper roof with dormers. The dormers cannot be drawn yet, so the roof stays flat.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/274709736",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building:levels": null,
+          "building:material": null,
+          "window:panes": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:levels": "7",
+          "building:material": "stone",
+          "map:bay:width": "3.3",
+          "map:window:pattern": "multi",
+          "window:panes": "2x4",
+          "map:window:ratio": ".42",
+          "window:frame:colour": "#4a4d4f",
+          "map:base:type": "lobby",
+          "map:base:height": "8",
+          "map:top:type": "cornice",
+          "map:top:height": "2"
+        },
+        "source": "Wikimedia Commons \"London - Cornhill - View East II.jpg\"; Wikimedia Commons \"London - Cornhill - View West.jpg\"",
+        "reason": "Stone front with giant columns above 2 floors of black granite, and an attic behind a parapet. The columns cannot be drawn yet.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/274709744",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "building:levels": null,
+          "building:material": null,
+          "window:panes": null,
+          "window:width": null,
+          "window:height": null
+        },
+        "tags": {
+          "building:levels": "7",
+          "building:material": "stone",
+          "map:bay:width": "3.4",
+          "map:window:pattern": "sash",
+          "window:panes": "3x4",
+          "window:width": "1.2",
+          "window:height": "2.3",
+          "map:base:type": "rusticated",
+          "map:base:height": "6",
+          "map:top:type": "cornice",
+          "map:top:height": "1.2"
+        },
+        "source": "Wikimedia Commons \"London - Cornhill - View West.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "Plain stone front with small-paned windows above a rusticated ground floor with large arches. The photo shows it at an angle, so the number of floors is estimated from it and the 32 m LiDAR height.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:cornhill-73-front",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              532952.94,
+              181127.62
+            ],
+            [
+              532952.22,
+              181127.51
+            ],
+            [
+              532951.6,
+              181137.5
+            ],
+            [
+              532974.14,
+              181137.5
+            ],
+            [
+              532975.02,
+              181131.22
+            ],
+            [
+              532952.94,
+              181127.62
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "tags": {
+          "building:part": "yes",
+          "height": "18.8",
+          "building:levels": "3",
+          "building:material": "stone",
+          "building:colour": "#ddd8cb",
+          "map:bay:width": "3.7",
+          "map:window:pattern": "punched",
+          "window:panes": "2x2",
+          "window:width": "1.6",
+          "window:height": "2.6",
+          "map:base:type": "lobby",
+          "map:base:height": "7",
+          "map:top:type": "cornice",
+          "map:top:height": "1.6"
+        },
+        "source": "Wikimedia Commons \"Former Union Bank of Australia, Cornhill, London EC3 - geograph.org.uk - 5048178.jpg\"; Wikimedia Commons \"Former Union Bank of Australia, Cornhill, London EC3 - geograph.org.uk - 5048180.jpg\"; Wikimedia Commons \"London - Cornhill - View North.jpg\"; EA LiDAR Composite First Return DSM 1m (2022)",
+        "reason": "White front of the former Union Bank of Australia, with a dark ground floor, 2 rows of windows and carved figures. LiDAR reads 19 m for the first 4 m or so, then steps up to 24 m.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/274709743",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building:levels": null,
+          "building:material": null,
+          "building:colour": null,
+          "window:panes": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:levels": "6",
+          "building:material": "stone",
+          "building:colour": "#cfc6b2",
+          "map:bay:width": "4.1",
+          "map:window:pattern": "multi",
+          "window:panes": "3x2",
+          "map:window:ratio": ".46",
+          "window:frame:colour": "#cfc6b2",
+          "map:base:type": "shopfront",
+          "map:base:height": "5.5",
+          "map:top:type": "cornice",
+          "map:top:height": "1.4"
+        },
+        "source": "Wikimedia Commons \"66-67 Cornhill Front elevation.jpg\"; Wikimedia Commons \"66-67 Cornhill.jpg\"; Wikimedia Commons \"65 Cornhill, City of London (01).jpg\"",
+        "reason": "Number 66 to 67, a richly carved stone front with wide mullioned windows, a shop and dormers. OSM merges it with number 65, which is added as a part.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/166436740",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building:material": null,
+          "window:panes": null,
+          "window:frame:colour": null
+        },
+        "tags": {
+          "building:material": "stone",
+          "map:bay:width": "3.5",
+          "map:window:pattern": "punched",
+          "window:panes": "2x3",
+          "map:window:ratio": ".36",
+          "window:frame:colour": "#3f4a55",
+          "map:base:type": "rusticated",
+          "map:base:height": "5",
+          "map:top:type": "cornice",
+          "map:top:height": "1.4"
+        },
+        "source": "Wikimedia Commons \"65 Cornhill, City of London (01).jpg\"; Wikimedia Commons \"London - Cornhill - View East I.jpg\"",
+        "reason": "Modern stone block on the corner of Bishopsgate with tall dark window bays, at the right edge of the first photo. OSM already has 7 levels.",
+        "reviewed": false
+      }
+    }
+  ]
+}
