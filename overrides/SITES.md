@@ -116,11 +116,15 @@ document.currentScript.loadLayer([
 | --- | --- |
 | `hoardings` | Open lines as `[x, y, z, x, y, z, ...]` |
 | `gate` | `[x, y, z, angle]`, or `0` |
-| `buildings` | `[ring, core, base, stage, floors, built, clad, style, seed]`. `ring` and `core` are outlines. At stage 1, `ring` is the edge of the pit and `core` is empty. `base` is the ground level round the building. `built` and `clad` are the floors that have a slab and walls. `style` is an index into `styles` in `buildings.js`. |
+| `buildings` | `[ring, core, base, stage, floors, built, clad, style, seed]`. `ring` and `core` are outlines. At stage 1, `ring` is the edge of the pit and `core` is empty. `base` is the ground level round the building, and at stage 1 the level before the pit is lowered. `built` and `clad` are the floors that have a slab and walls. `style` is an index into `styles` in `buildings.js`. |
 | `cranes` | `[x, y, z, height, jib, angle, colour]`. `height` is from the crane's foot to its jib. |
 | `props` | `[kind, x, y, z, angle, seed]`. `kind` is 0 for cabins, 1 digger, 2 lorry, 3 materials and 4 spoil heap. |
 
 Every `y` and `base` is a height above sea level. Generator reads each one from the terrain, because a site can slope and the viewer does not load distant terrain. In a pit, `y` is the pit's floor.
+
+`angle` is in radians and means the same as in `buildings.js`: the direction is `(cos, sin)` in `x` and `z`. It is the way a crane's jib points, the way a digger or lorry faces, and the line that a gate stands along.
+
+An infill site at stage 1 with no pit has no entry in `buildings`.
 
 A finished stage 5 building could be a normal row in `buildings.js`. Keep it here instead, so that one layer switch and one rule cover all of a site.
 

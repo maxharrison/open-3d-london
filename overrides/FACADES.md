@@ -248,7 +248,7 @@ Real columns that stand clear of the wall need a 3D model.
 
 A mapped `roof:shape` always wins. Without one, the type's roof is used only where LiDAR shows the roof rising behind the wall. LiDAR cannot tell a mansard from a set-back floor, so the type chooses between them. This is untested.
 
-A building too narrow for the inset outline gets a `hipped` roof instead.
+A building too narrow for the inset outline gets a `hipped` roof instead, or a flat one if its outline does not allow that.
 
 ### 9. Bay windows, balconies and canopies
 
@@ -357,7 +357,12 @@ Four values go in after `seed`, before the optional roof values. `inset` goes at
 
 `mansard` becomes a value of `shape`, with `rise` as the height of the slope. Generator works out `inset`, so Engine only joins the two outlines.
 
-A set-back top floor is a second row. Its `rings` are the inset outline and its `bottom` is the top of the floor below. The main row stops there, so the total height does not change.
+- `inset` is always the last value. Write `0` for any optional value before it that a row does not use, such as `glazed`.
+- `inset` has the same number of rings as `rings`, in the same order.
+- It stays at least 0.1 m inside `rings` on every side, party walls included.
+- When the inset does not work, because the building is too narrow, the roof splits in two or a ring closes, write a `hipped` roof if the outline allows one. Otherwise write a flat roof.
+
+A set-back top floor is a second row. Its `rings` are the inset outline and its `bottom` is the top of the floor below. The main row stops there, so the total height does not change. When a 3D model replaces the building, its `rows` in `models.js` include this row too.
 
 ### Facades
 
