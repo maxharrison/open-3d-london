@@ -37,6 +37,17 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-23: Streets under viaducts, and steep patches
+
+Three faults on the road bridges are fixed.
+
+- Low streets beside a higher one were buried, because the terrain between them was filled to the level of the higher one. The fill now stops at the surveyed height of the nearest street. Farringdon Street under Holborn Viaduct stood up to 1.6 m too high and fell 1.5 m within 8 m at E531582 N181496. It now falls gently from 8.9 m to 7.3 m over 64 m. On central the ground drops by more than 1 m over 0.58 km², most of all beside the Tower of London, at up to 6.7 m.
+- Roads hidden under a flyover are no longer pulled down to the low ground beneath. The Harrow Road roundabout at E526298 N181702 stands at 33.0 to 33.5 m instead of dipping to 26.5 m, and Circus Road South at E528961 N177396 is level at 8 m instead of falling into a building pit. The steep patch at E526696 N180843 is a real car ramp of 14 to 16%.
+- A bridge that forks just before the ground now ends at the fork. This clears the wall where Belgrave Road leaves Eccleston Bridge.
+- Driven on central over 45,024 positions. Two places on a deck have a wall in the way or a step over 0.3 m, both hidden under the Westway: the split of the Harrow Road exits at E526313 N181693, and the mapped end of Harrow Road at E525984 N181623. Two steps of 0.21 and 0.22 m remain, and four places with a low ceiling on the ground.
+- Deck checks on central give 55 steep patches, 35 low ones and 7 open edges of up to 1 m². The City, `tower-bridge` and `westway` are clear to drive, and the six models need the same wall depths as before.
+- Central was tested from the last central data, building only the tiles with a deck. A full central build has not run.
+
 ### 2026-12-23: Road bridges and flyovers
 
 Every raised road now stands on a deck at its surveyed height, with walls, an underside and piers. `decks.py` replaces `bridges.py`, and decks are in the ordinary tiles. [LEVELS.md](LEVELS.md#stage-2-result) describes the result and the tile layout.
