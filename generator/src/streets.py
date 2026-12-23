@@ -66,6 +66,8 @@ class Network:
         self.signals = []
         # Ways through buildings as (centreline, width, clear height).
         self.passages = []
+        # Ground-level steps as (centreline, width, number of treads).
+        self.flights = []
 
 
 def metres(value, default):
@@ -435,6 +437,10 @@ def surfaces(net, geom, tags):
                 if kind == "asphalt_path" and hw != "pedestrian" and net.scraps.query(line, predicate="intersects").size:
                     kind = "pavement"
                 polygon = union_all([line.buffer(width / 2, cap_style="flat"), *joints])
+                if hw == "steps":
+                    # Mapped flights have about 2.7 treads per metre.
+                    count = min(metres(tags.get("step_count"), line.length * 2.7), line.length / .22)
+                    net.flights.append((line, width, max(1, round(count))))
                 if hw == "cycleway":
                     net.tracks.append((line, tags, width, kind, polygon))
                 elif (hw == "pedestrian" or tags.get("footway") == "sidewalk") and not tags.get("width"):
@@ -729,7 +735,7 @@ def main():
     # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
     with rasterio.open("data/build/shade.tif") as shade:
         paint_map(net, shade)
-    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints, net.passages)
+    build_tiles(net.layers, net.bridges, net.bridge_islands, net.constraints, net.passages, net.flights)
 
 
 if __name__ == "__main__":
