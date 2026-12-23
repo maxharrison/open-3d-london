@@ -1,0 +1,466 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-royal-exchange",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532825,
+          181145
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/royal-exchange.glb",
+        "sha256": "e2cfaa1a01ddf7231fd15508f8d99c6712707f0366cf6da9d49f13429b24c620",
+        "landmark": true,
+        "replaces": {
+          "way/367646970": 42
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                532788.91,
+                181122.92
+              ],
+              [
+                532777.67,
+                181120.56
+              ],
+              [
+                532777.27,
+                181122.46
+              ],
+              [
+                532788.51,
+                181124.81
+              ]
+            ],
+            "base": -1,
+            "height": 1.36
+          },
+          {
+            "line": [
+              [
+                532783.4,
+                181149.22
+              ],
+              [
+                532772.15,
+                181146.87
+              ],
+              [
+                532772.55,
+                181144.97
+              ],
+              [
+                532783.8,
+                181147.33
+              ]
+            ],
+            "base": -1,
+            "height": 1.36
+          },
+          {
+            "line": [
+              [
+                532775.35,
+                181145.59
+              ],
+              [
+                532777.19,
+                181145.97
+              ],
+              [
+                532776.81,
+                181147.81
+              ],
+              [
+                532774.97,
+                181147.43
+              ],
+              [
+                532775.35,
+                181145.59
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532776.08,
+                181142.1
+              ],
+              [
+                532777.92,
+                181142.49
+              ],
+              [
+                532777.54,
+                181144.33
+              ],
+              [
+                532775.7,
+                181143.94
+              ],
+              [
+                532776.08,
+                181142.1
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532776.81,
+                181138.61
+              ],
+              [
+                532778.66,
+                181139.0
+              ],
+              [
+                532778.27,
+                181140.84
+              ],
+              [
+                532776.43,
+                181140.45
+              ],
+              [
+                532776.81,
+                181138.61
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532777.55,
+                181135.13
+              ],
+              [
+                532779.39,
+                181135.51
+              ],
+              [
+                532779.0,
+                181137.35
+              ],
+              [
+                532777.16,
+                181136.97
+              ],
+              [
+                532777.55,
+                181135.13
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532778.28,
+                181131.64
+              ],
+              [
+                532780.12,
+                181132.02
+              ],
+              [
+                532779.73,
+                181133.86
+              ],
+              [
+                532777.89,
+                181133.48
+              ],
+              [
+                532778.28,
+                181131.64
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532779.01,
+                181128.15
+              ],
+              [
+                532780.85,
+                181128.54
+              ],
+              [
+                532780.46,
+                181130.38
+              ],
+              [
+                532778.62,
+                181129.99
+              ],
+              [
+                532779.01,
+                181128.15
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532779.74,
+                181124.66
+              ],
+              [
+                532781.58,
+                181125.05
+              ],
+              [
+                532781.19,
+                181126.89
+              ],
+              [
+                532779.35,
+                181126.5
+              ],
+              [
+                532779.74,
+                181124.66
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532780.47,
+                181121.18
+              ],
+              [
+                532782.31,
+                181121.56
+              ],
+              [
+                532781.92,
+                181123.4
+              ],
+              [
+                532780.08,
+                181123.02
+              ],
+              [
+                532780.47,
+                181121.18
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532779.49,
+                181146.45
+              ],
+              [
+                532781.33,
+                181146.84
+              ],
+              [
+                532780.95,
+                181148.68
+              ],
+              [
+                532779.11,
+                181148.29
+              ],
+              [
+                532779.49,
+                181146.45
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532781.23,
+                181138.16
+              ],
+              [
+                532783.07,
+                181138.55
+              ],
+              [
+                532782.69,
+                181140.39
+              ],
+              [
+                532780.85,
+                181140.0
+              ],
+              [
+                532781.23,
+                181138.16
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532782.87,
+                181130.33
+              ],
+              [
+                532784.71,
+                181130.72
+              ],
+              [
+                532784.33,
+                181132.56
+              ],
+              [
+                532782.49,
+                181132.17
+              ],
+              [
+                532782.87,
+                181130.33
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          },
+          {
+            "line": [
+              [
+                532784.61,
+                181122.04
+              ],
+              [
+                532786.45,
+                181122.43
+              ],
+              [
+                532786.06,
+                181124.27
+              ],
+              [
+                532784.22,
+                181123.88
+              ],
+              [
+                532784.61,
+                181122.04
+              ]
+            ],
+            "base": -1,
+            "height": 15.2
+          }
+        ],
+        "source": "OSM way/367646970 v42 and steps 357204434 to 357204437, EA LiDAR Composite First Return DSM and DTM 1 m (2022), and the Wikimedia Commons photos listed below.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange,_London_2026-03-14.jpg",
+            "author": "Bex Walton",
+            "date": "2026-03-14",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange_building_2025-07-12.jpg",
+            "author": "Donnchadh H",
+            "date": "2025-07-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange_from_above.jpg",
+            "author": "Reguiieee (talk)",
+            "date": "Unknown (date truncated in supplied metadata)",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clock_on_the_Royal_Exchange,_Cornhill,_June_2022.jpg",
+            "author": "No Swan So Fine",
+            "date": "2022-06-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Threadneedle_Street_-_Royal_Exchange_-_Equestrian_Statue_of_the_Duke_of_Wellington_1844.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1064713_Royal_Exchange_01.jpg",
+            "author": "Katie Chan",
+            "date": "2013-09-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange_London_Bank_Junction_2020_03.jpg",
+            "author": "Julian Herzog (Website)",
+            "date": "2020-08-13",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange_from_Bank_Junction_-_2023-10-26.jpg",
+            "author": "Ben Salter",
+            "date": "2023-10-26",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange_-_geograph.org.uk_-_7049193.jpg",
+            "author": "N Chadwick",
+            "date": "2021-11-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange_-_geograph.org.uk_-_7049217.jpg",
+            "author": "N Chadwick",
+            "date": "2021-11-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Exchange_-_geograph.org.uk_-_7917454.jpg",
+            "author": "Peter McDermott",
+            "date": "2024-11-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_The_Royal_Exchange.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-03-24",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "The generated block omits the open Bank portico, colonnades, clock tower and vaulted roof. The footprint and piers follow OSM. Heights follow LiDAR sections, with ornament and tower finial estimated from the photos.",
+        "reviewed": false
+      }
+    }
+  ]
+}
