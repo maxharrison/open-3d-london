@@ -435,7 +435,8 @@ def surfaces(net, geom, tags):
         return
     for line in get_parts(geom):
         road = hw.removesuffix("_link")
-        if (road in ROADS or hw in PATHS) and tags.get("bridge", "no") == "no":
+        if (road in ROADS or hw in PATHS) and (tags.get("bridge", "no") == "no"
+                                             or road in ROADS and tags.get("tunnel") == "building_passage"):
             # A road has to get through any building. A path without a tag for it only passes under a raised one.
             anywhere = (road in ROADS or tags.get("tunnel") == "building_passage"
                         or tags.get("covered", "no") != "no")

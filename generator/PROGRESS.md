@@ -2,42 +2,59 @@
 
 The next task is first. Counts are for the central London rectangle, from the December 2026 audit.
 
-## 2. Fix what is already drawn
+## Now: the milestone
+
+All three streams finish a short list, then stop so the user can test everything together. Do not start anything below this section until they have.
+
+- [ ] Levels stage 1: the heights of bridges and railways, with an accuracy report. Nothing is drawn. See [LEVELS.md](LEVELS.md).
+- [ ] Hand-made 3D models. The reader is built on `generator-models` and is waiting to merge.
+
+## Next, in order
+
+1. [ ] Richer facades and glass types, once Modeller's format is final. The user paused this.
+2. [ ] Road bridges and flyovers, stage 2 of [LEVELS.md](LEVELS.md). It replaces the bridge code. Now 78 of 181 road bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge and the Westway.
+3. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models. Send the coordinator a short draft.
+4. [ ] River and water. Start with a short note on what the data supports. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
+   - River walls: a vertical embankment with a parapet where OSM or the LiDAR shows one. Today the bank is mostly a beige strip that slopes into the water.
+   - Foreshore: mud and shingle only where it is mapped or the survey shows it.
+   - Piers, pontoons, slipways and steps down to the water.
+   - The Thames level: check the estimate against the LiDAR, and say which state of the tide it stands for.
+   - Lakes, canals and docks: clean edges and the right level for each.
+5. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
+6. [ ] Walls, fences, hedges and railings, including retaining walls.
+7. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
+8. [ ] Buildings.
+   - Estimate roof shapes from LiDAR where OSM has none.
+   - Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
+   - Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
+9. [ ] Station roofs, canopies and piers.
+
+Not in the order yet:
 
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
-
-## 3. Levels
-
-The user agreed the plan in [LEVELS.md](LEVELS.md). Stage 1 is next.
-
-- [ ] Replace the bridge code with one system for road bridges, footbridges, highwalks, viaducts and underpasses. Now 78 of 181 road bridge ways and 715 of 811 path bridge ways are not on a raised deck. They include Tower Bridge, Albert Bridge, the Westway, the Millennium Bridge and the Golden Jubilee Bridges.
-
-## 4. Missing large features
-
-- [ ] Railway tracks, viaducts and platforms. Needs levels.
-- [ ] Walls, fences, hedges and retaining walls.
-- [ ] Woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
-- [ ] Standalone roofs, canopies and piers.
-
-## 5. Buildings
-
-- [ ] Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
-- [ ] Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
-- [ ] Estimate roof shapes from LiDAR where OSM has none.
-
-## 6. Street objects
-
-- [ ] Agree a format with Engine: position, type and direction. Generator writes the list and Engine draws the models.
-- [ ] Write traffic signals, lamps, bus shelters, benches, bollards and signs.
-
-## 7. Anywhere in England
-
-- [ ] Accept any boundary, not just `city` and `central`.
-- [ ] Move UK assumptions into one settings file: driving side, markings, lane widths, coordinates and LiDAR source.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Clipped paint and the last blocked passages
+
+**Paint.** White lines are now cut where yellow lines or crossings lie on top, and any piece of paint under 0.08 m² is dropped. Cut dashes in the City go from 38 to 9. I did not find out why the other 9 remain. They are slim pieces, up to 1.1 m long.
+
+**Passages.** My stricter test, a 1.8 m wide path along 683 drivable passages in central, goes from 16 with a wall to 13. Three were our fault and are fixed:
+
+- Bulleid Way (`205144805`) was crossed by a sliver of wall 0.1 m wide and 35 m tall, where two mapped parts do not quite meet. Slivers under 0.5 m wide between parts are no longer drawn. This removes 14 on central, including one the full height of the Shard.
+- `732443266` at Paddington is mapped as a bridge as well as a passage, and bridges were never given an opening.
+- `195406730` runs under a dome whose roof started at the ground. A roof over a passage now starts at least 2.8 m up.
+
+The other 13 stay:
+
+- `4255346`, `79505558` and `1366277931` end at a building in OSM, so the wall is where the way stops.
+- Montague Close (`204273105`), `744956081` and `703446319` have openings mapped 1.7, 1.8 and 1.3 m wide.
+- Marylebone Mews, Mews Yard, Wells Mews, Green Mews and `1341060500` have at least 2.8 m free. The mapped line only runs close to one wall.
+- The two Tower Bridge towers wait for road bridges.
+
+Checked with a City build, and by rebuilding all central buildings and 60 random central tiles from the last central data. No central build has run with this yet. At Paddington the road climbs through the low roof above it, because the bridge is not raised.
 
 ### 2026-12-23: Central build failure, odd shapes, trees and towers
 
