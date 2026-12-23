@@ -27,7 +27,7 @@ PRESETS = {
 # Opening height as a fraction of one storey and default divisions for a pattern override.
 PATTERNS = {"none": (0, "1x1"), "punched": (.6, "1x1"), "curtain": (.9, "1x1"), "sash": (.7, "2x2"),
             "arch": (.68, "2x3"), "ribbon": (.65, "2x1"), "multi": (.62, "4x3"), "clerestory": (.42, "4x2")}
-BASES = ("plain", "plinth", "rusticated", "shopfront", "lobby", "loading")
+BASES = ("plain", "plinth", "rusticated", "shopfront", "lobby", "loading", "pubfront")
 TOPS = ("none", "parapet", "cornice", "fascia", "cap")
 BRICK = {"red": 0xa35d48, "stock": 0xac9066, "brown": 0x88614d}
 MATERIALS = {
@@ -74,6 +74,14 @@ def colour(value):
     return sum(round(c * scale) << shift for c, shift in zip(rgb, (16, 8, 0)))
 
 
+def shade(paint, scan):
+    """Sunlight makes these scans brighter than a mapped colour, so darken it. building_types.json has this already."""
+    factors = {1: (.84, .87, .92), 3: (.84, .84, .84)}.get(scan, (1, 1, 1))
+    rgb = (abs(paint) >> 16, abs(paint) >> 8 & 255, abs(paint) & 255)
+    dark = sum(round(c * factor) << shift for c, factor, shift in zip(rgb, factors, (16, 8, 0)))
+    return dark if paint > 0 else -dark
+
+
 def material(tags, surface):
     value = tags.get(surface + ":material")
     if not value:
@@ -82,11 +90,14 @@ def material(tags, surface):
     return ROOF_ALIASES.get(value, value) if surface == "roof" else value
 
 
-def roof_finish(tags, parent, name, style, pitched, seed):
-    """Keep explicit paint and choose the scan once the actual roof shape is known."""
+def roof_finish(tags, parent, name, style, pitched, seed, usual=None):
+    """Keep explicit paint and choose the scan once the actual roof shape is known. usual is the finish of a
+    pitched roof on this type of building."""
     mat = material(tags, "roof") or material(parent, "roof")
     if not mat and name != "monument":
-        if name in ("church", "stone"):
+        if usual:
+            mat = usual if pitched else "bitumen"
+        elif name in ("church", "stone"):
             mat = "lead"
         elif pitched and name in ("glass", "warehouse", "station"):
             mat = "zinc"
@@ -152,7 +163,7 @@ def building_use(tags):
 
 def building_class(tags, parent, parent_class):
     kind = building_use(tags)
-    if tags.get("map:building:class"):
+    if tags.get("map:building:class") in PRESETS:
         return tags["map:building:class"]
     # What stands on the pier of a bridge is not a pier.
     if parent.get("bridge:support"):
@@ -165,7 +176,7 @@ def building_class(tags, parent, parent_class):
         return parent_class or "plain"
     if kind in ("air_shaft", "elevator"):
         return "plain"
-    if parent.get("map:building:class") or parent_class in ("church", "monument", "station", "warehouse"):
+    if parent.get("map:building:class") in PRESETS or parent_class in ("church", "monument", "station", "warehouse"):
         return parent_class
     if (kind in ("church", "cathedral", "chapel", "synagogue", "bell_tower", "churchtower")
             or tags.get("tower:type") in ("bell_tower", "churchtower") or tags.get("historic") == "church"
@@ -252,8 +263,8 @@ def resolve(tags, parent=None, parent_class=None):
     scan = {"brick": 1, "brick;stone": 1, "stone": 2, "limestone": 2, "sandstone": 2,
             "masonry": 2, "concrete": 3, "plaster": 4, "render": 4}.get(mat, 0)
     # Pooled numeric record read by buildingLayer. Heights and widths are in metres.
-    style = (wall, roof, float(values.get("map:bay:width", defaults["map:bay:width"])), ratio,
-             fraction, int(pattern == "clerestory"), head, cols, rows,
+    style = (wall if kind == "roof" else shade(wall, scan), roof,
+             float(values.get("map:bay:width", defaults["map:bay:width"])), ratio, fraction, int(pattern == "clerestory"), head, cols, rows,
              BASES.index(values.get("map:base:type", base)), float(values.get("map:base:height", base_height)),
              TOPS.index(values.get("map:top:type", top)), float(values.get("map:top:height", defaults["map:top:height"])),
              glass, frame, number(values.get("window:width")), number(values.get("window:height")),

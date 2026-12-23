@@ -73,7 +73,7 @@ function modelMaterial() {
       wall = abs(normal.y) < .7 ? vec2(dot(position.xz, along), position.y) : position.xz;
     `);
     shader.fragmentShader = varyings + `
-      uniform sampler2D brick, stone, render, brickNormal, stoneNormal, concreteNormal;
+      uniform sampler2D brick, stone, render;
       ${masonry}
       ${skyShader}
       ${glassShader}
@@ -84,8 +84,8 @@ function modelMaterial() {
         float scan = modelFinish.w * 255.0;
         float nearWall = 1.0 - smoothstep(.12, .65, max(fwidth(wall.x), fwidth(wall.y)));
         if (scan > .5 && nearWall > 0.0) {
-          vec3 grain = scan < 1.5 ? masonry(brick, brickNormal, wall / 2.25, .529, 3.6)
-            : scan < 2.5 ? masonry(stone, stoneNormal, wall / 3.0, .559, 4.7) : masonry(render, concreteNormal, wall, .494, 1.4);
+          vec3 grain = scan < 1.5 ? masonry(brick, wall / 2.25, .529, 3.6)
+            : scan < 2.5 ? masonry(stone, wall / 3.0, .559, 4.7) : masonry(render, wall, .494, 1.4);
           diffuseColor.rgb *= mix(1.0, grain.x, nearWall);
           vec3 up = viewMatrix[1].xyz;
           normal = normalize(normal + .55 * nearWall * (cross(vNormal, up) * grain.y + up * grain.z) * faceDirection);

@@ -6,7 +6,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 Both start once the road bridges are merged with Engine's side.
 
-- [ ] Building styles and glass types. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
+- [ ] Building styles and glass types. Step 1 of 5 is done, and waits for the user to look at it. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
 - [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/SITES.md`.
 
 Then stop, so the user can test.
@@ -31,11 +31,50 @@ Then stop, so the user can test.
 
 Not in the order yet:
 
+- [ ] A brown piece of deck wall sticks out of the Shard's glass at its cut corner, near E532898 N180161.
+- [ ] A slot half a metre wide and 1.9 m deep beside the deck at E529080 N177417, and a building pit drawn too deep at E528907 N177405, both by Circus Road South.
+- [ ] Real low ground away from bridges is still filled, such as the Tower moat, which is drawn up to 7 m too high at E533665 N180686. The bare ground also has false pits, so a fix has to test it against the first return.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 
 ## Done
 
 Newest first.
+
+### 2026-12-23: Building styles, step 1
+
+Every building has one of the 25 types in `overrides/FACADES.md`, with the wall, colours, windows, bays and ground floor of its look. `building_types.py` picks them. The tile layout is the final one from FACADES.md, with the later parts empty, and Engine's branch `engine-styles` draws it. Both sides have to merge together, with Modeller's `building_types.json` and `districts.geojson`.
+
+- Central gives 68,108 buildings a type in about a second, and the counts are close to the trial in FACADES.md: 17,639 Victorian terraces, 9,151 Georgian ones and 4,032 in stucco. `buildings.js` grows from 12.5 MB to 14 MB.
+- The stucco areas count only once they are reviewed. `MAP_PREVIEW=.` shows them before that.
+- Floor counts that give floors under 2.2 m or over 5.5 m are ignored. Floors in a roof that is drawn flat count as floors of the wall.
+- Glass buildings, monuments, columns, shafts and walls tagged without windows are drawn as before. That is 3,162 of 83,437 rows on central.
+- The type goes by the height that half of a building's ground area stays below, not by its tallest part. Before that, the Palace of Westminster, the Royal Courts of Justice and the Old Bailey became glass towers.
+- A part of 25 m or more that rises to 1.5 times that height gets `tower_flats`, `office` or `glass` of its own. Churches, stations, theatres, hospitals, schools, hotels, warehouses and `period` buildings keep one look. On central 209 parts take a type this way.
+- Flats over 10 floors or from 36 m are `tower_flats` and not `mansion`, unless they are named "Mansions" or "Chambers". 96 tall blocks were mansions before, such as Ingestre Court in Soho.
+- Pitched roofs take the slate or tile of their type. Mansards and gables that OSM does not map wait for step 3, so those roofs are flat and dark.
+- Checked the layout of every row on central, the City and Pimlico, and looked at Pimlico and parts of the City in Engine's viewer. `check.py` gives the same City counts as before, and the six models need the same wall depths. A full central build has not run.
+- An area without any bridge, such as Pimlico, stopped the build since the road bridges. That is fixed.
+
+### 2026-12-23: London Bridge station square
+
+Paved squares beside a road deck, and the ground that its roads enclose, now belong to the deck where the survey shows nothing below it. `join_squares` in `decks.py` does this.
+
+- The station square and the bus station at London Bridge stand at the level of the busways, not at 4 m. The square is drawn at 12.2 to 12.3 m, and the bus station at 10.6 to 11.0 m beside E532840. The square runs into the buildings beside it, so no parapet stands in front of the Shard.
+- Two trees and a small kiosk in the bus station are no longer drawn, because they stood on the old ground under the deck.
+- On central the rule also joins a few islands at the ends of Blackfriars Bridge, a 35 m² gap in the bus station and a 700 m² pocket at E532004 N180095. It leaves out the lower square at E530873 N180274.
+
+### 2026-12-23: Streets under viaducts, and steep patches
+
+Three faults on the road bridges are fixed.
+
+- The terrain filled low ground up to the streets around it, so a street under a viaduct was buried by the one above. Farringdon Street under Holborn Viaduct stood up to 2 m too high and fell 1.5 m within 8 m at E531582 N181496. Near a road bridge the fill now stops at the height of the nearest street that the first return can see. The street falls gently from 9.3 m to 7.6 m. On central the ground drops by more than 1 m over 2.1 hectares, all of it near road bridges.
+- The commit named "WIP covered ramps" fixes streets hidden from the survey. Where a flyover or building hides a street from the survey, `levels.py` used to trust the bare ground below it, which can be a pit or a lower road. It now gives such samples very little weight and carries the height on from the parts in view. Weight returns over the last 100 m to where the road meets the ground. A first return more than 9 m above the ground is normally taken for a flyover overhead. It now counts as the road itself where it is within 3 m of the height of the nearest bridge end.
+- The Harrow Road roundabout at E526298 N181702 stands at 33.0 to 33.5 m instead of dipping to 26.5 m. Circus Road South at E528961 N177396 is level at 8 m instead of falling into a building pit. The steep patch at E526696 N180843 is a real car ramp of 14 to 16%.
+- A bridge that forks just before the ground now ends at the fork. This clears the wall where Belgrave Road leaves Eccleston Bridge.
+- Driven on central over 45,024 positions. On a deck, a wall and a 0.35 m step remain where two Harrow Road exits split at E526313 N181693, hidden under the Westway. The 0.76 m step at E525984 N181623 is the mouth of a road tunnel that is not drawn, so it waits for the underpasses. Two steps of 0.21 and 0.22 m and four low ceilings also remain.
+- Deck checks on central give 55 steep patches, 35 low ones and 7 open edges of up to 2.5 m long. All have ground beside them. The deepest is a slot about half a metre wide and 1.9 m deep at E529080 N177417. The City, `tower-bridge` and `westway` are clear to drive, and the six models need the same wall depths as before.
+- A first version stopped the fill at the nearest street everywhere. It lowered 0.58 km², opened false pits in streets such as the one by the Shard, and cut a bank across the Tower moat, so it was dropped.
+- Central was tested from the last central data, building only the tiles with a deck. A full central build has not run.
 
 ### 2026-12-23: Road bridges and flyovers
 

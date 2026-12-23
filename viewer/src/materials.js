@@ -40,10 +40,9 @@ function worldUv(shader) {
 
 // Return a wall scan's brightness relative to its mean, and the two slopes of its surface.
 export const masonry = `
-  vec3 masonry(sampler2D paint, sampler2D relief, vec2 uv, float mean, float contrast) {
-    float value = dot(texture2D(paint, uv).rgb, vec3(.33333));
-    vec2 slope = texture2D(relief, uv).rg * 2.0 - 1.0;
-    return vec3(clamp(1.0 + (value - mean) * contrast, .4, 1.6), slope);
+  vec3 masonry(sampler2D scan, vec2 uv, float mean, float contrast) {
+    vec3 grain = texture2D(scan, uv).rgb;
+    return vec3(clamp(1.0 + (grain.r - mean) * contrast, .4, 1.6), grain.gb * 2.0 - 1.0);
   }
 `;
 
@@ -57,13 +56,37 @@ export function createSurfaces(renderer, width, height, redraw) {
     texture.anisotropy = Math.min(samples, renderer.capabilities.getMaxAnisotropy());
     return texture;
   }
-  // The building shader reads relative brightness, so leave these scans unconverted.
-  for (const [name, source] of Object.entries({
-    brick: 'brick_wall_09', stone: 'sandstone_blocks_08', concrete: 'concrete_wall_004', render: 'grey_plaster_02'
-  })) {
-    buildingScans[name] = { value: repeat(source + '_diff') };
-    if (name !== 'render') buildingScans[name + 'Normal'] = { value: repeat(source + '_nor_gl') };
+  // Pack a wall scan's brightness and the two slopes of its surface into one texture. A shader can read only 16.
+  function pack(paint, relief) {
+    const canvas = document.createElement('canvas'), texture = new THREE.Texture(canvas);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+    const image = key => Object.assign(new Image(), { src: scans[key] });
+    const sources = [image(paint), image(relief)];
+    Promise.all(sources.map(source => source.decode())).then(() => {
+      canvas.width = sources[0].width;
+      canvas.height = sources[0].height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      const [value, slope] = sources.map(source => {
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        return context.getImageData(0, 0, canvas.width, canvas.height);
+      });
+      for (let i = 0; i < value.data.length; i += 4) {
+        value.data[i] = (value.data[i] + value.data[i+1] + value.data[i+2]) / 3;
+        value.data[i+1] = slope.data[i];
+        value.data[i+2] = slope.data[i+1];
+      }
+      context.putImageData(value, 0, 0);
+      texture.needsUpdate = true;
+      redraw();
+    });
+    return texture;
   }
+  // The building shader reads relative brightness, so leave these scans unconverted. Plaster borrows the concrete relief.
+  for (const [name, paint, relief] of [
+    ['brick', 'brick_wall_09', 'brick_wall_09'], ['stone', 'sandstone_blocks_08', 'sandstone_blocks_08'],
+    ['concrete', 'concrete_wall_004', 'concrete_wall_004'], ['render', 'grey_plaster_02', 'concrete_wall_004']
+  ]) buildingScans[name] = { value: pack(paint + '_diff', relief + '_nor_gl') };
   for (const [name, source] of Object.entries({
     ballast: 'gravel_stones', felt: 'bitumen', slate: 'roof_slates_02', clay: 'clay_roof_tiles_02'
   })) {
