@@ -931,6 +931,292 @@
         ],
         "reviewed": false
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-canada-gate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529101, 179814]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/canada-gate.glb",
+        "sha256": "f3b8218000e99f4d427745422f869b4b8e906293b8c4b448546cf29275a6449b",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529098.491, 179811.825],
+              [529097.988, 179812.619],
+              [529098.782, 179813.123],
+              [529099.285, 179812.329],
+              [529098.491, 179811.825]
+            ],
+            "base": -2,
+            "height": 5.8
+          },
+          {
+            "line": [
+              [529098.324, 179812.276],
+              [529096.078, 179810.851]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529098.983, 179812.693],
+              [529097.802, 179814.313]
+            ],
+            "base": -2,
+            "height": 4.5
+          },
+          {
+            "line": [
+              [529102.578, 179814.417],
+              [529102.075, 179815.211],
+              [529102.869, 179815.715],
+              [529103.372, 179814.921],
+              [529102.578, 179814.417]
+            ],
+            "base": -2,
+            "height": 5.8
+          },
+          {
+            "line": [
+              [529103.036, 179815.264],
+              [529105.282, 179816.689]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529102.377, 179814.847],
+              [529101.416, 179816.605]
+            ],
+            "base": -2,
+            "height": 4.5
+          }
+        ],
+        "source": "OSM way/1167745986 v1, node/2921635478 v4 and way/570086237. Gate widths and profiles from frontal views scaled to the OSM span. Levels from the built terrain.",
+        "reason": "The service road reaches the centre opening. The adjacent pair of gates stays closed.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate,_Green_Park.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_001.jpg",
+            "author": "MrsEllacott",
+            "date": "2016-09-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_002.jpg",
+            "author": "MrsEllacott",
+            "date": "2016-09-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_Green_Park,_London_England.jpg",
+            "author": "Jordan 1972 (talk)",
+            "date": "2007-10",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_-_Canada_Gate_2025-09-04.jpg",
+            "author": "jacquemart",
+            "date": "2025-09-04",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_partial_view,_2010.jpg",
+            "author": "Eric-Wester",
+            "date": "2010-01-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Constitution_Hill_01.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_geograph.org.uk_-_6363501.jpg",
+            "author": "Eirian Evans",
+            "date": "2019-10-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058473.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ornate_gates_-_geograph.org.uk_-_7852060.jpg",
+            "author": "Alan Hughes",
+            "date": "2024-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:DSC5548_-_Flickr_-_dconvertini.jpg",
+            "author": "dconvertini",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-canada-wings",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529101, 179814]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/canada-wings.glb",
+        "sha256": "af1f00f04577d38d0a6524e4a8b5a80012a4a27546d69e52d2b26023018b4403",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529095.457, 179809.731],
+              [529094.8, 179810.768],
+              [529095.837, 179811.425],
+              [529096.494, 179810.388],
+              [529095.457, 179809.731]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529091.781, 179807.001],
+              [529090.764, 179808.606],
+              [529092.368, 179809.623],
+              [529093.386, 179808.019],
+              [529091.781, 179807.001]
+            ],
+            "base": -2,
+            "height": 7.6
+          },
+          {
+            "line": [
+              [529095.216, 179810.305],
+              [529092.767, 179808.752]
+            ],
+            "base": -2,
+            "height": 3.77
+          },
+          {
+            "line": [
+              [529105.523, 179816.115],
+              [529104.866, 179817.152],
+              [529105.903, 179817.809],
+              [529106.56, 179816.772],
+              [529105.523, 179816.115]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529108.992, 179817.917],
+              [529107.974, 179819.521],
+              [529109.579, 179820.539],
+              [529110.596, 179818.934],
+              [529108.992, 179817.917]
+            ],
+            "base": -2,
+            "height": 7.6
+          },
+          {
+            "line": [
+              [529106.144, 179817.235],
+              [529108.593, 179818.788]
+            ],
+            "base": -2,
+            "height": 3.77
+          }
+        ],
+        "source": "OSM way/1167745986 v1 and EA 1 m LiDAR. Pier proportions and sculpted silhouettes from the supplied photographs.",
+        "reason": "Keep the two outer gates closed between the stone lamp piers and end statues.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate,_Green_Park.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_Green_Park,_London_England.jpg",
+            "author": "Jordan 1972 (talk)",
+            "date": "2007-10",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate,_London.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-02-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Boy_and_Seal_(Canada_Gate).jpg",
+            "author": "Phlizz",
+            "date": "2019-11-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_-_Canada_Gate_2025-09-04.jpg",
+            "author": "jacquemart",
+            "date": "2025-09-04",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Constitution_Hill_01.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_geograph.org.uk_-_6363501.jpg",
+            "author": "Eirian Evans",
+            "date": "2019-10-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058756.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen_Victoria_Memorial_Garden_-_geograph.org.uk_-_7852055.jpg",
+            "author": "Alan Hughes",
+            "date": "2024-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:DSC5548_-_Flickr_-_dconvertini.jpg",
+            "author": "dconvertini",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reviewed": false
+      }
     }
   ]
 }

@@ -230,3 +230,71 @@ def return_gate(m, a, b):
         spear(f, x, z)
     for h in (3.48, 3.72):
         ribbon(f, "iron", [(.48+t*w, a[2]+h+.49*np.sin(t*np.pi)) for t in np.linspace(0, 1, 9)], .077, .037)
+
+
+def state_lamp(f, x, y):
+    """The larger, crowned lanterns on the park and garden gates."""
+    f.lathe("iron", x, 0, [(.315, y), (.145, y+.16), (.12, y+.39), (.28, y+.52)], 8)
+    f.lathe("gold", x, 0, [(.25, y+.49), (.29, y+.56)], 8)
+    f.lathe("pane", x, 0, [(.26, y+.55), (.39, y+1.03), (.36, y+1.21)], 6)
+    for a in np.arange(6)*np.pi/3:
+        c, s = np.cos(a), np.sin(a)
+        f.m.beam("iron", f.at(x+.25*c, y+.52, .25*s), f.at(x+.405*c, y+1.21, .405*s),
+                 .058, .068, f.normal*c + np.array([f.along[0], 0, -f.along[1]])*s)
+        f.lathe("gold", x+.39*c, .39*s, [(.07, y+1.16), (.084, y+1.26), (.018, y+1.36)], 4)
+    f.lathe("iron", x, 0, [(.417, y+1.17), (.429, y+1.25), (.13, y+1.39), (.065, y+1.54)], 6)
+    f.lathe("gold", x, 0, [(.11, y+1.48), (.155, y+1.62), (.018, y+1.73)], 6)
+
+
+def gilt_gate(f, a, b, y, rise=.35):
+    """Gilded double ogee, pierced frieze, skirt and rows of studs on the stiles."""
+    a, b = sorted((a, b))
+    w, c = b-a, (a+b)/2
+    for h in (.15, .82, .96):
+        f.box("iron", a, b, y+h-.043, y+h+.043, -.068, .068)
+    for t in np.linspace(0, 1, round(w/.155)+1):
+        x = a+w*t
+        ribbon(f, "iron", [(x, y+.13), (x, y+3.89+rise*np.sin(t*np.pi)**4)], .053)
+        ribbon(f, "iron", [(x+.062, y+.13), (x+.062, y+.83)], .035, -.015)
+    for x in (a+.06, c, b-.06):
+        f.box("iron", x-.082, x+.082, y+.06, y+3.91+(rise if x==c else 0), -.089, .089)
+        for h in np.arange(.29, 3.91, .205):
+            foil(f, "gold", [(x-.052, y+h), (x, y+h+.065), (x+.052, y+h), (x, y+h-.065)], .094)
+    for h, amp in [(2.82, .205), (3.86, rise)]:
+        points = [(a+w*t, y+h+amp*np.sin(t*np.pi)**4) for t in np.linspace(0, 1, 13)]
+        ribbon(f, "iron", points, .18, .062)
+        ribbon(f, "gold", [(x, z+.075) for x, z in points], .046, .074)
+        for x, z in points[1:-1]:
+            foil(f, "gold", [(x-.048, z-.04), (x+.048, z-.04), (x+.048, z+.031), (x-.048, z+.031)], .079)
+    # Pierced brass rings over the lower rail.
+    for x in np.linspace(a+.15, b-.15, 14):
+        ring = [(x+.077*np.cos(t), y+.895+.079*np.sin(t)) for t in np.linspace(0, 2*np.pi, 7)]
+        ribbon(f, "gold", ring, .03, .075)
+    for q in (-1, 1):
+        for k in range(6):
+            x = c+q*(.3+.056*k)
+            h = y+3.28+.122*k
+            ribbon(f, "gold", [(x, h), (x+q*.37, h-.13), (x+q*.49, h+.035)], .032, .084)
+    crest(f, c, y+3.55, .64)
+
+
+def statue(f, x, y, q):
+    """Seated figure with a draped leg, shield and an animal at its side."""
+    f.lathe("stone", x, 0, [(.72, y), (.64, y+.19), (.52, y+.42), (.33, y+.85)], 8)
+    f.lathe("carving", x, .04, [(.38, y+.64), (.24, y+1.08), (.34, y+1.44), (.14, y+1.56),
+                              (.145, y+1.64), (.23, y+1.76), (.217, y+1.98), (.045, y+2.09)], 7)
+    for side in (-1, 1):
+        arm = [(x+side*.22, y+1.41, .03), (x+side*.39, y+1.19, .135), (x+side*.52, y+1.11, .43)]
+        leg = [(x+side*.12, y+.77, .125), (x+side*.22, y+.68, .46), (x+side*.25, y+.14, .58)]
+        for points, r in [(arm, .167), (leg, .25)]:
+            for a, b in zip(points, points[1:]):
+                f.m.beam("carving", f.at(*a), f.at(*b), r, r, f.normal)
+        f.bump("carving", x+side*.515, y+1.09, .11, .405, .14)
+    f.lathe("stone", x-.51*q, .11, [(.25, y+.22), (.29, y+.64), (.155, y+1.13),
+                                    (.19, y+1.27), (.03, y+1.41)], 6)
+    f.bump("carving", x-.51*q, y+1.25, .14, .205, .23)
+    c = x+q*.5
+    f.box("stone", c-.22, c+.22, y+.425, y+1.06, .28, .49)
+    for z, w, d in [(0, .31, .506), (.055, .25, .524)]:
+        foil(f, "carving" if not z else "stone", [(c-w, y+1.08-z), (c+w, y+1.08-z),
+             (c+.84*w, y+.48), (c, y+.21+z), (c-.84*w, y+.48)], d)
