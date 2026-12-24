@@ -16,8 +16,6 @@ LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000), "landmark": (4000
           "bridge": (40000, 800_000), "far": (2000, 100_000)}
 # The piers of a bridge reach at least this far down, in metres above sea level.
 RIVERBED = -6
-# An outline drawn lower than this can be a flight of steps or the base of a statue.
-LOW = 5
 
 
 def require(ok, message):
@@ -129,8 +127,8 @@ def check(patch, folder, crs_ok, current):
 
 def write_models(out, local, buildings, parts):
     """Finish the checks against the generated buildings, write each shown model and return the rows of models.js.
-    buildings maps an OSM ID to its (polygon, ground level, lowest ground, rows in buildings.js, height), and parts
-    maps an outline to the IDs of the parts inside it."""
+    buildings maps an OSM ID to its (polygon, ground level, lowest ground, rows in buildings.js, whether it is a
+    monument), and parts maps an outline to the IDs of the parts inside it."""
     shown, taken = [], {}
     for entry in json.loads(ENTRIES.read_text()):
         if entry["role"] == "bridge":
@@ -157,11 +155,14 @@ def write_models(out, local, buildings, parts):
                     kept = solid[solid[..., 1].min(axis=1) > height][..., [0, 2]] * [1, -1] + entry["point"]
                     return s.union_all(s.buffer(s.polygons(kept), 0), grid_size=.001)
 
-                # Leave out front walls and steps, but not on top of an outline that is itself as low as they are.
-                low = s.union_all([piece[0] for piece in pieces if piece[4] < LOW])
-                model = above(3).union(above(.3).intersection(low), grid_size=.001)
-                outline = s.union_all([piece[0] for piece in pieces])
+                # Leave out front walls and steps.
+                model, outline = above(3), s.union_all([piece[0] for piece in pieces])
                 overlap = model.intersection(outline).area / model.union(outline).area
+                if all(piece[4] for piece in pieces):
+                    # A monument gets narrower as it rises from its steps. The steps have to cover the outline, and
+                    # what rises above them has to stay inside it.
+                    overlap = min(above(.3).intersection(outline).area / outline.area,
+                                  model.intersection(outline).area / model.area)
                 print(f"{entry['id']}: overlap {overlap:.3f}", file=sys.stderr)
                 require(overlap >= .9, f"overlaps its buildings by {overlap:.2f}, and needs 0.90")
         except ValueError as error:

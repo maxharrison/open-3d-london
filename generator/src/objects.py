@@ -459,9 +459,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     inside = defaultdict(set)
 
     def record(tags, polygon, base, first):
-        rows = list(range(first, len(blocks)))
-        drawn[element(tags)].append((polygon, base, float(ground_at(polygon).min()), rows,
-                                     max((blocks[row][2] for row in rows), default=base) - base))
+        drawn[element(tags)].append((polygon, base, float(ground_at(polygon).min()), list(range(first, len(blocks))),
+                                     building_class(tags, {}, None) == "monument"))
 
     mapped_heights = [row[3] for row in outlines]
     for i, (row, rows) in enumerate(zip(outlines, children)):
