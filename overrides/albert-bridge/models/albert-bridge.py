@@ -17,9 +17,9 @@ PAINT = {"ivory": (0xF4F1E6, .09, .57), "pink": (0xE5BCB2, .06, .65),
          "iron": (0x54595B, .18, .68), "stone": (0x999384, 0, .88),
          "gold": (0xE6B950, .35, .4), "lead": (0x757775, .14, .67)}
 
-# From a distance the pale ribs blend with the pink and the column
-# clusters read as blue-green. Keep the white collar lines separate.
-DISTANT = PAINT | {"pink": (0xEACEC3, .06, .65), "blue": (0xAEBDAF, .11, .61)}
+# At 700 m the white ribs and gilt flowers blend into the pink panels.
+# The column clusters read as blue-green between the white collars.
+DISTANT = PAINT | {"pink": (0xE3C1B3, .06, .65), "blue": (0xAEBDAF, .11, .61)}
 
 # Generated edges of way/378295023 v13, in bridge axes. Keep the widenings
 # around the drums and the returns at the four booths. Third ordinate is road.
@@ -183,20 +183,18 @@ def cables(m, q, bank, far):
     # hangs from the lantern above their common saddle.
     for direction, count, spacing in ((bank, 4, 11.2), (-bank, 5, 11.0)):
         for i in range(1, count+1):
-            if far and i == 3 and count == 5:
-                continue
             end = y + direction*i*spacing
             a, h = edge(q, end)
             pin = (a+q*.36, h-.55, -end)
-            m.beam("ivory", (x, 27.74, -y), pin, .51 if far else .28, .51 if far else .25, (1, 0, 0))
+            m.beam("ivory", (x, 27.74, -y), pin, .28, .25, (1, 0, 0))
             if not far:
                 f = front(m, a, end, 0, -q)
                 f.lathe("ivory", 0, .32, [(.12, h-.86), (.12, h-.23)], 6)
                 f.relief("ivory", s.Point(0, h-.55).buffer(.445, quad_segs=4), .17, .32)
                 f.relief("lead", s.Point(0, h-.55).buffer(.16, quad_segs=2), .31, .51)
-    for outside, n in ((True, 4), (False, 5)):
-        for i in range(0 if outside else 1, n*(1 if far else 2)+1):
-            t = i/n if far else i/(2*n)
+    for outside, n in ((True, 8), (False, 10)):
+        for i in range(0 if outside else 1, n+1):
+            t = i/n
             if outside:
                 end = y + bank*44.5*t
                 a, h = edge(q, end)
@@ -211,7 +209,7 @@ def cables(m, q, bank, far):
                 a, h = edge(q, end)
                 m.beam("ivory", (cx, high, -end), (a+q*.18, h+1.25, -end), .105, .105, (0, 0, 1))
                 front(m, cx, end, 1, 0).box("ivory", -.21, .21, high-.26, high+.15, -.27, .27)
-    w = .28 if far else .125
+    w = .125
     girder(m, "ivory", [(x-w, x+w, y, h-w, h+w) for y, x, h in sorted(set(chain))])
 
 
