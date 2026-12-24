@@ -1217,6 +1217,240 @@
         ],
         "reviewed": false
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-memorial-piers",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529211, 179686]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/memorial-piers.glb",
+        "sha256": "d077d627ced7725185a531c0957d5ee94a114fb28c38a6a5073e3b83bcd4f2fe",
+        "replaces": {
+          "way/374947921": 5,
+          "way/374947922": 5,
+          "way/374947923": 3,
+          "way/374947924": 2,
+          "way/374947925": 2,
+          "way/374947926": 2,
+          "way/374950461": 4
+        },
+        "landmark": true,
+        "source": "OSM outlined piers, EA 1 m DSM peaks and built terrain. Heights and mouldings estimated from the Spur Road photographs and the aerial view.",
+        "reason": "Replace the six generated roadside blocks and the West Africa pier south of The Mall. Their outlines remain solid.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate1.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate2.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058756.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false,
+        "ground": "way/374947926"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-south-africa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529222, 179804]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/south-africa.glb",
+        "sha256": "535b05b539b81a1cff00f3e87dc4948520c0ffe2db4be8edd928a6c557ccb419",
+        "on": {
+          "way/374950461": 4
+        },
+        "barriers": [
+          {
+            "line": [
+              [529223.34, 179803.671],
+              [529221.639, 179802.369],
+              [529219.74, 179804.849],
+              [529221.441, 179806.151],
+              [529223.34, 179803.671]
+            ],
+            "base": -2,
+            "height": 9.2
+          }
+        ],
+        "source": "EA 1 m DSM peak at the end of OSM wall way/288607286. Match the opposite pier way/374950461 across The Mall. Figure and shield inferred from the supplied views.",
+        "reason": "The unmapped South Africa pier marks the north side of the open road.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058756.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-australia-gates",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529204, 179662]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/australia-gates.glb",
+        "sha256": "66aa10140c2d5c53394781c6cc5b4fb5ee03523c9a577a687cfa0320050580f7",
+        "on": {
+          "way/374947926": 2
+        },
+        "barriers": [
+          {
+            "line": [
+              [529195.79, 179656.06],
+              [529196.441, 179656.523]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529196.441, 179656.523],
+              [529195.829, 179657.383]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529198.81, 179658.21],
+              [529198.159, 179657.747]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529198.159, 179657.747],
+              [529197.548, 179658.606]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529214.58, 179669.56],
+              [529215.182, 179670.028]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529215.182, 179670.028],
+              [529214.535, 179670.861]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529217.45, 179671.79],
+              [529216.848, 179671.322]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529216.848, 179671.322],
+              [529216.201, 179672.155]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529175.12, 179641.65],
+              [529176.92, 179642.83]
+            ],
+            "base": -2,
+            "height": 2.25
+          },
+          {
+            "line": [
+              [529178.04, 179644.07],
+              [529191.43, 179653.7],
+              [529191.76, 179653.24],
+              [529193.6, 179654.74]
+            ],
+            "base": -2,
+            "height": 2.25
+          }
+        ],
+        "source": "OSM ways 374947914 v2, 374947915 v2, 374947913 v1 and 374947920 v1. EA 1 m DSM and built terrain. Ironwork proportions estimated from photographs 10 to 12.",
+        "reason": "Both Spur Road footways pass between fixed side screens, under the arched heads. The leaves fold back towards the memorial.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate1.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate2.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false
+      }
     }
   ]
 }

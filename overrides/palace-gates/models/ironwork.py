@@ -5,6 +5,7 @@ Work in one frame per stretch, then move the finished mesh to its entry's origin
 from pathlib import Path
 
 import numpy as np
+import shapely as s
 from kit import Front, Model
 
 PALETTE = {"iron": (0x20232a, .32, .46), "gold": (0xffcc58, .38, .32), "bronze": (0x47554f, .45, .55),
@@ -298,3 +299,73 @@ def statue(f, x, y, q):
     for z, w, d in [(0, .31, .506), (.055, .25, .524)]:
         foil(f, "carving" if not z else "stone", [(c-w, y+1.08-z), (c+w, y+1.08-z),
              (c+.84*w, y+.48), (c, y+.21+z), (c-.84*w, y+.48)], d)
+
+
+def trophy(f, y):
+    """A draped, lobed urn. Four projecting rolls below the domed lid."""
+    f.lathe("stone", 0, 0, [(.82, y), (.83, y+.15), (.64, y+.23), (.54, y+.35), (.77, y+.62),
+                           (.87, y+1.07), (.74, y+1.36), (.5, y+1.53), (.57, y+1.69), (.36, y+1.88),
+                           (.275, y+1.96), (.26, y+2.11), (.04, y+2.24)], 12)
+    for t in np.arange(12)*np.pi/6:
+        x, d = np.cos(t), np.sin(t)
+        f.lathe("carving", x*.75, d*.75, [(.045, y+.44), (.175, y+.78), (.19, y+1.08),
+                                          (.045, y+1.35)], 6)
+        if round(t*6/np.pi)%3 == 0:
+            f.lathe("carving", x*.81, d*.81, [(.09, y+.62), (.26, y+1.23), (.31, y+1.47),
+                                               (.23, y+1.64), (.04, y+1.68)], 8)
+    f.garland("carving", -.69, .69, y+1.32, .43, .83, .125, 9)
+    for side in (-1, 1):
+        f.bump("carving", side*.39, y+1.34, .33, .64, .31, 8)
+        f.bump("stone", side*.195, y+1, .21, .89, .19, 7)
+
+
+def panel(f, half, depth, y, h, badge):
+    # Raised frame with stepped ears and a shadow below its projecting lintel.
+    r = half*.56
+    z = y+h-.96
+    for q in (-1, 1):
+        x = q*r
+        f.box("carving", x-.059, x+.059, y+.91, z, depth, depth+.083)
+        f.box("stone", x-.108, x+.108, z-.4, z, depth, depth+.115)
+        f.box("carving", x-.091, x+.091, y+.9, y+1.2, depth, depth+.101)
+    f.box("carving", -r-.06, r+.06, y+.87, y+.96, depth, depth+.09)
+    f.box("course", -r-.12, r+.12, z-.13, z, depth, depth+.119)
+    f.box("carving", -r-.16, r+.16, z, z+.105, depth, depth+.16)
+    if badge:
+        h = z-.99
+        f.garland("carving", -.49, .49, h, .5, depth, .113, 11)
+        f.garland("carving", -.47, .47, h+.22, -.36, depth, .101, 9)
+        f.box("stone", -.58, .58, h-.06, h+.21, depth, depth+.185)
+        for a in (-1, 1):
+            f.bump("carving", a*.135, h+.53, .157, depth+.07, .165, 7)
+            f.beam("carving", (a*.07, h+.49), (a*.38, h+.34), .095, .156, depth+.125)
+        f.bump("carving", 0, h+.62, .133, depth+.12, .115)
+
+
+def memorial_pier(m, c, axis, a, b, y, h, kind, side=-1):
+    f = frame(m, c, axis)
+    # Recess the shaft between the plinth and the full-width cornice.
+    for name, d, lo, hi in [
+            ("course", 0, -3, .32), ("stone", .055, .32, .67), ("carving", .037, .67, .78),
+            ("stone", .137, .78, h-.64), ("carving", .102, h-.64, h-.55),
+            ("stone", .08, h-.55, h-.34), ("course", .046, h-.34, h-.24),
+            ("carving", 0, h-.24, h-.11), ("stone", .012, h-.11, h)]:
+        f.box(name, d-a, a-d, y+lo, y+hi, d-b, b-d)
+    for v, w, depth in [(f.along, a, b), (-f.along, a, b), (f.out, b, a), (-f.out, b, a)]:
+        face = frame(m, c, v)
+        panel(face, w, depth-.137, y, h, kind in ("trophy", "figure") and w==a)
+        for z in np.arange(1.36, h-.8, .68):
+            for q in (-1, 1):
+                face.relief("course", s.box(min(q*(w-.14), q*w*.56), z+y, max(q*(w-.14), q*w*.56), z+y+.016),
+                            0, depth-.133, "none")
+    if kind in ("trophy", "figure"):
+        f.box("stone", .19-a, a-.19, y+h, y+h+.225, .19-b, b-.19)
+        f.box("carving", .25-a, a-.25, y+h+.225, y+h+.315, .25-b, b-.25)
+        if kind == "trophy":
+            trophy(f, y+h+.315)
+        else:
+            statue(f, 0, y+h+.315, side)
+    elif kind == "lamp":
+        state_lamp(f, 0, y+h)
+    else:
+        f.lathe("stone", 0, 0, [(.42, y+h), (.35, y+h+.115), (.43, y+h+.41), (.25, y+h+.7), (.015, y+h+.8)], 9)
