@@ -48,7 +48,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `geometry` | The model's origin in British National Grid. Use whole metres, in or beside the building. The file needs the same `crs` as other files with geometry. |
 | `action` | Always `add` |
 | `file` | Path from the area folder |
-| `sha256` | Hash of the GLB. The build stops if it differs, so an approved model cannot change without a new review. |
+| `sha256` | Hash of the GLB. The build stops if it differs. |
 | `replaces` | OSM IDs and versions of the buildings to hide. List an outline and all its parts. It hides buildings only, never a bridge deck. |
 | `on` | OSM IDs and versions of the buildings an add-on sits on. Use `replaces` or `on`, never both. |
 | `ground` | Optional. The OSM ID that sets the ground level, from `replaces` or `on`. Without it, the largest outline does. |
@@ -93,13 +93,15 @@ Generator sets the height. It uses the level it already works out for a generate
 
 A model with no building, such as a statue, is not covered yet. Bridges have [their own rules](#bridges).
 
-## Review and preview
+## Finish and preview
+
+A model needs no approval by the user. It is finished when it matches its photos, builds and has passed Engine's test.
 
 - `reviewed: true` puts the model in the map and hides what it replaces.
 - `reviewed: false` leaves the generated building in place.
 - `MAP_PREVIEW=<folder>` includes that folder's pending models, as it does for other overrides.
 - Every entry is checked in every City or central build, including pending ones.
-- Any change to the GLB needs a new `sha256` and sets `reviewed` back to `false`.
+- Any change to the GLB needs a new `sha256`.
 
 ## Checks
 
@@ -116,7 +118,7 @@ The overlap is the area the two footprints share, divided by the area they cover
 
 A monument gets narrower as it rises, so the rule is different where Generator draws every building that the model replaces as a plain monument. The part of the model more than 0.3 m above ground covers at least 90% of the outlines, and at least 90% of the part above 3 m is inside them. The Victoria Memorial scores 0.917. Moved by 2 m, it scores 0.77.
 
-After an OSM update, compare the new outline with the model. If it still fits, update the version. If not, change the script, make the GLB again and ask for a new review. An OSM node can move without changing the way's version. The overlap check catches a large move but not a small one.
+After an OSM update, compare the new outline with the model. If it still fits, update the version. If not, change the script, make the GLB again. An OSM node can move without changing the way's version. The overlap check catches a large move but not a small one.
 
 Small test areas skip a model when its origin or any building it names is outside the area. The City and central builds do not skip any inside their boundary.
 
@@ -244,7 +246,7 @@ They have no generated deck. The top of the simple file is the floor. It meets t
 The build stops, and gives the place, when:
 
 - something in either file is between 0.1 m below the road and 2.4 m above it, inside the edge of the deck. The face of a parapet may lean in by 0.15 m. Leave at least 4.8 m over the road itself for buses, which is not checked.
-- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out. The approved models also have to pass without the pending ones, so approve all the models of a bridge together.
+- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out. The models at `reviewed: true` also have to pass without the pending ones, so set all the models of a bridge together.
 - either file stops above -6 m
 - the simple file has more than 2,000 triangles or 100 KB.
 
