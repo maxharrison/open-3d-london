@@ -52,6 +52,12 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-24: Models without a review
+
+- Every valid entry in `models.geojson` is shown. The user dropped the review of models. Files that still have `reviewed` are accepted, and its value has no effect there. Roads, areas, buildings and districts need it as before.
+- `MAP_PREVIEW` only counts pending changes to those layers, so it stops with an error for a folder that has only models.
+- Checked with the overrides step on the City: all eight files that it writes are the same as before, also with `reviewed` removed from the models or set to `false`. No full build was run.
+
 ### 2026-12-24: The deck edge at Blackfriars, and two falls at stairs
 
 - The loop that joins the mouths of staggered roads overwrote the number of the deck. Where two decks share an area, the wrong one could take it. At Blackfriars, 56 m² went to the slip road and the edge moved by some metres. This was in 7af70d0 to 152e730. All 87 decks on central have the same area as in 139b5b3 again, and the edges of all 38 bridges in `decks.json` are the same within 5 cm.
