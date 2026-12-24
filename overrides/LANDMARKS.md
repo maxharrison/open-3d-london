@@ -1,6 +1,6 @@
 # Bridges and landmarks worth modelling
 
-This is a list only. Nothing on it is started, and the user paused this work on 2026-12-23. The order is a proposal: the best known and most visible first, then those the generator gets most wrong.
+The Thames bridges and the palace area are modelled. The user paused the rest on 2026-12-23. The order is a proposal: the best known and most visible first, then those the generator gets most wrong.
 
 | Need | Meaning |
 | --- | --- |

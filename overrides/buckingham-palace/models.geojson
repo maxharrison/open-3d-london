@@ -1,0 +1,325 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-buckingham-palace",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529024,
+          179618
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/buckingham-palace.glb",
+        "sha256": "60ebf3b038bd918341d44de1cc9ef6f9d9cf3b0d0b7dd638d681daf8a3019148",
+        "landmark": true,
+        "replaces": {
+          "relation/5208404": 70,
+          "way/1037796041": 6,
+          "way/1213040567": 3,
+          "way/1226754887": 2,
+          "way/1226754888": 2,
+          "way/1226754889": 1,
+          "way/1226754890": 1,
+          "way/1226754891": 1,
+          "way/1226754892": 2,
+          "way/1226754893": 1,
+          "way/1226754894": 1,
+          "way/1226754895": 1,
+          "way/1226754896": 1,
+          "way/1226754897": 1,
+          "way/1226754898": 1,
+          "way/1226754899": 4,
+          "way/1226754900": 1,
+          "way/1226754901": 2,
+          "way/1226754902": 1,
+          "way/1226905189": 1
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                528989.21,
+                179559.94
+              ],
+              [
+                528963.57,
+                179596.56
+              ],
+              [
+                528961.03,
+                179594.78
+              ],
+              [
+                528951.85,
+                179607.89
+              ],
+              [
+                528954.39,
+                179609.67
+              ],
+              [
+                528927.93,
+                179647.46
+              ]
+            ],
+            "base": -1,
+            "height": 3.95
+          },
+          {
+            "line": [
+              [
+                528961.03,
+                179594.78
+              ],
+              [
+                528958.74,
+                179593.18
+              ],
+              [
+                528949.56,
+                179606.28
+              ],
+              [
+                528951.85,
+                179607.89
+              ]
+            ],
+            "base": -1,
+            "height": 2.11
+          },
+          {
+            "line": [
+              [
+                528995.58,
+                179548.94
+              ],
+              [
+                528994.93,
+                179548.49
+              ],
+              [
+                528987.64,
+                179558.9
+              ],
+              [
+                528988.29,
+                179559.35
+              ]
+            ],
+            "base": -1,
+            "height": 7.85
+          },
+          {
+            "line": [
+              [
+                528926.65,
+                179646.57
+              ],
+              [
+                528926.0,
+                179646.11
+              ],
+              [
+                528918.34,
+                179657.05
+              ],
+              [
+                528919.17,
+                179657.63
+              ]
+            ],
+            "base": -1,
+            "height": 7.85
+          },
+          {
+            "line": [
+              [
+                529027.36,
+                179500.49
+              ],
+              [
+                529027.57,
+                179500.19
+              ],
+              [
+                529033.47,
+                179504.32
+              ],
+              [
+                529033.29,
+                179504.57
+              ]
+            ],
+            "base": 4.27,
+            "height": 6.99
+          }
+        ],
+        "source": "OSM relation/5208404 v70 and its building parts, garden walls and steps. EA LiDAR Composite First Return DSM and DTM 1 m (2022). Elevations from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace;_the_palace_fa%C3%A7ade.jpg",
+            "author": "Fatih Renkligil",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_12.09.22.jpg",
+            "author": "Ricardalovesmonuments",
+            "date": "2022-09-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_in_2025.01.jpg",
+            "author": "CAPTAIN RAJU",
+            "date": "2025-05-18",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:06_2023_East_Front_of_Buckingham_Palace_IMG_7525.jpg",
+            "author": "Alexander-93",
+            "date": "2023-06-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_The_famous_balcony_at_the_front_of_the_palace_-_geograph.org.uk_-_8158006.jpg",
+            "author": "Chris Gorringe",
+            "date": "2010-08-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_The_front_of_the_palace_-_geograph.org.uk_-_8158005.jpg",
+            "author": "Chris Gorringe",
+            "date": "2010-08-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_(1)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Buckingham_Palace_structure_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_view_from_above.jpg",
+            "author": "Senseiich",
+            "date": "2011-11-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_rear.jpg",
+            "author": "amandabhslater",
+            "date": "2021-08-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rear_of_Buckingham_Palace_in_2025.jpg",
+            "author": "Dgp4004",
+            "date": "2025-08-29",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rear_of_Buckingham_Palace_2025-09-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-09-28",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_(29000810520).jpg",
+            "author": "Amanda Slater from Coventry, West Midlands, UK",
+            "date": "2016-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham.Palace-west.facade.jpg",
+            "author": "Tony H. Dang",
+            "date": "2008-09-14",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_West_Facade_of_Buckingham_Palace,_seen_from_The_Palace_Gardens.jpg",
+            "author": "Ray in Manila",
+            "date": "2008-07-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_as_viewed_from_the_garden.jpg",
+            "author": "Tony kang peppy",
+            "date": "30 July 20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_side_of_Buckingham_Palace_from_Buckingham_Palace_Gardens_-_geograph.org.uk_-_6931069.jpg",
+            "author": "Robert Lamb",
+            "date": "2021-08-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_seen_from_Green_Park_(20365453373).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_Green_Park.JPG",
+            "author": "Dhowes9",
+            "date": "2013-08-14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_Gardens_-_One_of_the_carvings_on_the_side_of_Buckingham_Palace_-_geograph.org.uk_-_8157994.jpg",
+            "author": "Chris Gorringe",
+            "date": "2010-08-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_King%27s_Gallery_in_2025.01.jpg",
+            "author": "CAPTAIN RAJU",
+            "date": "2025-05-18",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_King%27s_Gallery_2024-06-27.jpg",
+            "author": "Matt Brown",
+            "date": "2024-06-27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_(20608752789).jpg",
+            "author": "Laika ac from UK",
+            "date": "2015-08-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_forecourt,_North_screen.JPG",
+            "author": "Ham",
+            "date": "2014-05-16",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Replace the flat roofs and uniform generated walls with the surveyed ranges, projecting east front, garden bow and terrace, Grand Entrance and colonnaded screens. The central driveway is tagged tunnel=yes, so the gate stays closed to match the solid stand-in.",
+        "reviewed": true
+      }
+    }
+  ]
+}

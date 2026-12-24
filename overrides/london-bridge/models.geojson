@@ -1,0 +1,133 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532809,
+          180520
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378493707": 16
+        },
+        "file": "models/london-bridge.glb",
+        "sha256": "940fedd45179a846bab4c8aed7979c0bbf797f18ad9ba4249ccc0849c8c8e39d",
+        "far": "models/london-bridge-far.glb",
+        "far_sha256": "020d05a6baec52b8572452e2010464ff0c00ecc16d6d1b42425fbc913288359d",
+        "source": "OSM way/378493707 v16, supports 431275461, 431275462, 431275463 and 431297632, generated road sections and EA LiDAR Composite First Return DSM 1 m (2022). Dimensions of the girder haunches, pier courses and parapet panels estimated from the listed photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_looking_north_toward_the_City_of_London_financial_district.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_London_Bridge_from_Grant%27s_Quay_Wharf_City_of_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_panorama.jpg",
+            "author": "kallerna",
+            "date": "2023-02-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_6_July_2023.jpg",
+            "author": "Matt Brown",
+            "date": "2023-07-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_-_London,_England_2023-10-27_(01).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_(1).jpg",
+            "author": "Radosław Botev",
+            "date": "2023-08-16",
+            "licence": "CC BY 3.0 pl"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_-_51440308023.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_2021-09-07.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_-_51440804719.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_from_Cannon_Street_Railway_Bridge.jpg",
+            "author": "Hammersfan",
+            "date": "2019-08-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_and_the_Shard_-_geograph.org.uk_-_6343337.jpg",
+            "author": "Christine Matthews",
+            "date": "2019-12-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_Closed_(34988770351).jpg",
+            "author": "DAVID HOLT from London, England",
+            "date": "2017-06-05",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_Closed_(34988775201).jpg",
+            "author": "DAVID HOLT from London, England",
+            "date": "2017-06-05",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_from_St_Olaf_Stairs.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_security_barriers.jpg",
+            "author": "ChiralJon",
+            "date": "2017-06-09",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_facing_south_2016.jpg",
+            "author": "Wikipeggar",
+            "date": "2016-12-27",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Three shallow concrete spans on two pointed river piers, with four box girders, granite parapets and a steel handrail.",
+        "reviewed": true
+      }
+    }
+  ]
+}

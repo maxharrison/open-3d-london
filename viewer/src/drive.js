@@ -1,13 +1,11 @@
 import * as THREE from 'three';
 import { linear } from './materials.js';
+import { gamepad, names, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
 import { vehicles, buildVehicle, glowTexture } from './vehicles.js';
 
-export function gamepad() {
-  for (const pad of navigator.getGamepads?.() ?? []) if (pad?.connected) return pad;
-}
-
 export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut, button, hud }) {
-  const { near, prepare, height, pushOut, sweep } = world;
+  const { near, prepare, height, pushOut } = world;
+  const look = setupLook(-.95, .5), boom = setupBoom(world);
   const road = (x, z, y, limit) => height(x, z, y, limit, true);
 
   const menu = document.querySelector('#vehicle');
@@ -207,30 +205,23 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     audio.out.setTargetAtTime(0, audio.ctx.currentTime, .025);
   }
 
-  // Read the keyboard and the first connected gamepad. A PS5 controller uses the
-  // standard layout: left stick steers, R2 accelerates, L2 brakes and reverses,
-  // Cross or Square is the handbrake.
+  // Read the keyboard and the first connected gamepad. The left stick steers, R2 accelerates,
+  // L2 brakes and then reverses, and R1 is the handbrake.
   const keys = new Set();
   const held = (...codes) => codes.some(code => keys.has(code));
   function read(pad) {
     let throttle = Number(held('KeyW', 'ArrowUp')), brake = Number(held('KeyS', 'ArrowDown'));
     let turn = Number(held('KeyA', 'ArrowLeft')) - Number(held('KeyD', 'ArrowRight'));
-    let handbrake = held('ShiftLeft', 'ShiftRight');
-    if (pad) {
-      const button = i => pad.buttons[i]?.value ?? 0;
-      throttle = Math.max(throttle, button(7));
-      brake = Math.max(brake, button(6));
-      const x = pad.axes[0] ?? 0;
-      const stick = Math.abs(x) < .08 ? 0 : Math.sign(x) * ((Math.abs(x) - .08) / .92) ** 1.6;
-      if (Math.abs(stick) > Math.abs(turn)) turn = -stick;
-      handbrake ||= button(0) > .5 || button(2) > .5;
-    }
-    return { throttle, brake, turn, handbrake };
+    throttle = Math.max(throttle, squeeze(pad, 7));
+    brake = Math.max(brake, squeeze(pad, 6));
+    const { x } = stick(pad, 0, .08, 1.6);
+    if (Math.abs(x) > Math.abs(turn)) turn = -x;
+    return { throttle, brake, turn, handbrake: held('Space') || press(pad, 5) };
   }
   let previous = [], nextRumble = 0;
   function buttons(pad) {
     pad.buttons.forEach((button, i) => {
-      if (button.pressed && !previous[i]) command({ 3: 'out', 8: 'mute', 9: 'exit', 12: 'restart', 15: 'next' }[i]);
+      if (button.pressed && !previous[i]) command({ 3: 'out', 8: 'camera', 9: 'exit', 12: 'restart', 14: 'mute', 15: 'next', 17: 'camera' }[i]);
     });
     previous = pad.buttons.map(button => button.pressed);
   }
@@ -246,6 +237,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     else if (name === 'out') getOut();
     else if (name === 'restart') reset();
     else if (name === 'next') change((menu.selectedIndex + 1) % vehicles.length);
+    else if (name === 'camera') look.next();
     else if (name === 'mute') {
       muted = !muted;
       startSound();
@@ -256,9 +248,9 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   // Where the car is. What you see rides a little behind it in height and pitch, to soften kerbs.
   const pos = new THREE.Vector3();
   const velocity = new THREE.Vector2(), turned = new THREE.Vector2(), zero = new THREE.Vector2();
-  const eye = new THREE.Vector3(), aim = new THREE.Vector3();
+  const eye = new THREE.Vector3(), aim = new THREE.Vector3(), before = new THREE.Vector3();
   let active = false;
-  let start, frame, last, yaw, yawRate, view, look = 0, lift = 0, steer, drift, forward, shake, blocked, puffTime = 0, resting = 0, level = 0, pitch = 0;
+  let start, frame, last, yaw, yawRate, view, distance, steer, drift, forward, shake, blocked, puffTime = 0, resting = 0, level = 0, pitch = 0;
   function change(index) {
     const next = vehicles[index];
     if (active) {
@@ -304,36 +296,37 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     car.position.set(pos.x, level, pos.z);
     car.rotation.set(pitch, yaw, 0, 'YXZ');
     controls.target.copy(pos);
-    // Let the camera trail the car's heading, so a slide or spin stays readable.
-    // Pull back and widen the view with speed, and shake it on impacts. The
-    // right stick swings the camera round the car and springs back on release.
+    // Let the camera trail the car's heading, so a slide or spin stays readable. Pull back and widen
+    // the view with speed, and shake it on impacts.
     const speed = Math.abs(forward);
+    look.behind = press(pad, 11) || held('KeyC');
+    look.follow(dt, pad);
     view += Math.atan2(Math.sin(yaw - view), Math.cos(yaw - view)) * (1 - Math.exp(-4 * dt));
-    const stick = i => Math.abs(pad?.axes[i] ?? 0) < .12 ? 0 : pad.axes[i];
-    look += (-stick(2) * Math.PI - look) * (1 - Math.exp(-8 * dt));
-    lift += (stick(3) * 2.5 - lift) * (1 - Math.exp(-8 * dt));
-    const angle = view + look;
+    const angle = view + (look.behind ? Math.PI : look.yaw), tilt = look.behind ? 0 : look.pitch;
     camera.fov += (40 + Math.min(22, speed * .55) - camera.fov) * (1 - Math.exp(-3 * dt));
-    const distance = spec.distance + speed * .06;
-    eye.set(pos.x - Math.sin(angle) * distance, level + Math.max(1.2, spec.eye + speed * .012 + lift), pos.z - Math.cos(angle) * distance);
-    const last = camera.position.clone();
-    camera.position.lerp(eye, 1 - Math.exp(-10 * dt));
+    const reach = (spec.distance + speed * .15) * look.zoom;
+    distance = dt ? THREE.MathUtils.damp(distance, reach, 5, dt) : reach;
+    const high = (spec.eye + speed * .012) * look.zoom, rise = Math.atan2(high, distance) - tilt, far = Math.hypot(high, distance);
+    eye.set(pos.x - Math.sin(angle) * Math.cos(rise) * far, level + Math.max(.6, Math.sin(rise) * far),
+      pos.z - Math.cos(angle) * Math.cos(rise) * far);
+    before.copy(camera.position);
     if (shake > .01) {
-      camera.position.x += (Math.random() - .5) * shake * .4;
-      camera.position.y += (Math.random() - .5) * shake * .4;
+      eye.x += (Math.random() - .5) * shake * .4;
+      eye.y += (Math.random() - .5) * shake * .4;
       shake *= Math.exp(-10 * dt);
     }
     // Keep a high chase camera below a bridge or the roof of a covered road.
-    const roof = world.ceiling(camera.position.x, camera.position.z, pos.y + 1.5);
-    if (roof < camera.position.y + .6) camera.position.y = roof - .6;
+    const roof = world.ceiling(eye.x, eye.z, pos.y + 1.5);
+    if (roof < eye.y + .6) eye.y = roof - .6;
     // Pull the camera in towards the car where a wall is in the way, and keep it above the ground.
-    camera.position.copy(sweep(aim.set(pos.x, pos.y + 1.1, pos.z), camera.position, .4));
+    camera.position.copy(boom(aim.set(pos.x, pos.y + 1.1, pos.z), eye, .4, dt));
     const ground = height(camera.position.x, camera.position.z, pos.y, 4);
     if (ground !== undefined) camera.position.y = Math.max(camera.position.y, ground + .6);
-    resting = last.distanceToSquared(camera.position);
-    camera.lookAt(aim.set(pos.x + Math.sin(angle) * spec.ahead, level + spec.aim, pos.z + Math.cos(angle) * spec.ahead));
-    const help = pad ? 'R2 accelerate · L2 brake · ✕ handbrake · △ get out · ▶ vehicle · ▲ restart · Create ' + (muted ? 'unmute' : 'mute') + ' · Options exit'
-      : 'WASD / arrows · Space brake · Shift handbrake · F get out · V vehicle · R restart · M ' + (muted ? 'unmute' : 'mute') + ' · Esc exit';
+    resting = before.distanceToSquared(camera.position);
+    camera.lookAt(aim.set(pos.x + Math.sin(angle) * spec.ahead, level + spec.aim + Math.max(0, tilt) * far, pos.z + Math.cos(angle) * spec.ahead));
+    const n = pad && names(pad), sound = muted ? 'unmute' : 'mute';
+    const help = pad ? `${n.r2} accelerate · ${n.l2} brake · ${n.r1} handbrake · ${n.r3} look behind · ${n.y} get out · ${n.view} camera · ▶ vehicle · ▲ restart · ◀ ${sound} · ${n.menu} exit`
+      : `WASD drive · Space handbrake · F get out · V camera · C look behind · N vehicle · R restart · M ${sound} · Esc exit`;
     if (until && performance.now() >= until) until = 0;
     hud.textContent = (until ? message + ' · ' : '') + Math.round(speed * 2.237) + ' mph' + (forward < -.3 ? ' · Reverse' : '') +
       (blocked ? ' · Blocked' : '') + ' · ' + help;
@@ -343,7 +336,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     pos.copy(start.position);
     yaw = view = start.angle;
     velocity.set(0, 0);
-    yawRate = steer = drift = forward = shake = look = lift = 0;
+    yawRate = steer = drift = forward = shake = 0;
+    look.reset();
     blocked = false;
     until = 0;
     prepare(pos);
@@ -352,7 +346,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     level = pos.y;
     audio.gear = audio.shift = audio.nextBump = 0;
     updateSound(0, 0, false, false, 0);
-    follow(1);
+    follow(0);
   }
   // Return the ground height at a corner-checked position, or nothing if the
   // centre or either leading corner is over water or off the map.
@@ -407,7 +401,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const pad = gamepad();
     if (pad) buttons(pad);
     if (!active) return;
-    if (!pad && !until && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001) {
+    if (!pad && !until && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001 && !look.yaw && !look.pitch) {
       steer = 0;
       frame = requestAnimationFrame(tick);
       return;
@@ -420,9 +414,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     forward = velocity.x * fx + velocity.y * fz;
     let side = velocity.x * fz - velocity.y * fx;
     const slow = (rate) => { forward -= Math.sign(forward) * Math.min(Math.abs(forward), rate * dt); };
-    const braking = held('Space') || (brake > .05 && forward > .5) || (throttle > .05 && forward < -.5);
+    const braking = (brake > .05 && forward > .5) || (throttle > .05 && forward < -.5);
     model.tail.color.setHex(braking || handbrake ? 0xff5141 : 0xc72825, THREE.LinearSRGBColorSpace);
-    if (held('Space')) slow(spec.brake);
     if (brake > .05 && forward > .5) slow(spec.brake * brake);
     else if (brake > .05) forward -= Math.min(9, spec.acceleration) * brake * dt * Math.max(0, 1 + forward / spec.reverse);
     if (throttle > .05 && forward < -.5) slow(spec.brake * throttle);
@@ -570,9 +563,9 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     stop();
     arrive(x, z, begin);
   }
-  const commands = { Escape: 'exit', KeyF: 'out', KeyR: 'restart', KeyM: 'mute', KeyV: 'next' };
+  const commands = { Escape: 'exit', KeyF: 'out', KeyR: 'restart', KeyM: 'mute', KeyN: 'next', KeyV: 'camera' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
-    'Space', 'ShiftLeft', 'ShiftRight']);
+    'Space', 'KeyC']);
   addEventListener('keydown', e => {
     if (!active || !(e.code in commands || controlKeys.has(e.code))) return;
     e.preventDefault();
@@ -584,5 +577,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
+  });
   return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart };
 }

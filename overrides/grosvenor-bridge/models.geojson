@@ -1,0 +1,140 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-grosvenor-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528736,
+          177813
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/536483831": 8,
+          "way/536483840": 4
+        },
+        "file": "models/grosvenor-bridge.glb",
+        "sha256": "e6bc4bc1b9c1da22e7f65fe209a87e7dfeca6f2c63d6444aa373b1710f51c6d0",
+        "far": "models/grosvenor-bridge-far.glb",
+        "far_sha256": "9ff093f036ac3e953d95190d377b28706d4e41c617b7f020831b9a79ecd2329c",
+        "source": "OSM way/536483831 v8, its north approach way/536483840 v4, piers way/799101024 to way/799101026 v1, rail centrelines, EA LiDAR Composite First Return DSM 1m (2022) and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Battersea_-_Grosvenor_bridge,_seen_from_the_pier.jpg",
+            "author": "Romainbehar",
+            "date": "2019-07-29",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_-_geograph.org.uk_-_8276441.jpg",
+            "author": "Stephen McKay",
+            "date": "2026-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_Victoria_Railway_Bridge_Cormorant_River_Thames_Wandsworth_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_Victoria_Railway_Bridge_River_Thames_Wandsworth_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_Victoria_Railway_Bridge_River_Thames_Wandsworth_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_and_Chelsea_Bridges_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Pimlico_,_Grosvenor_Bridge_-_geograph.org.uk_-_7964132.jpg",
+            "author": "Jim Osley",
+            "date": "2025-01-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_,_Grosvenor_Railway_Bridge_and_beyond_-_geograph.org.uk_-_7966481.jpg",
+            "author": "Jim Osley",
+            "date": "2025-01-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_-_London_(53954433686).jpg",
+            "author": "Mark from Brighton",
+            "date": "2024-05-22",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_-_Grosvenor_Bridge_-_geograph.org.uk_-_7762686.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_-_geograph.org.uk_-_7853004.jpg",
+            "author": "Chris Morgan",
+            "date": "2024-08-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_-_51436386216.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_-_51437127994.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_railway_bridge_-_geograph.org.uk_-_7016867.jpg",
+            "author": "Mark Percy",
+            "date": "2021-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Battersea_-_Grosvenor_bridge,_with_trains.jpg",
+            "author": "Romainbehar",
+            "date": "2019-07-29",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Grosvenor_Bridge_from_the_Thames_Path_National_Trail_-_geograph.org.uk_-_5896618.jpg",
+            "author": "Dave Kelly",
+            "date": "2018-05-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Battersea_-_Grosvenor_Bridge_-_geograph.org.uk_-_2409783.jpg",
+            "author": "Lewis Clarke",
+            "date": "2011-05-13",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The railway has no generated deck. Four shallow steel arches carry the lines to Victoria. The end spans cover the Battersea riverside walk and Grosvenor Road.",
+        "reviewed": true
+      }
+    }
+  ]
+}

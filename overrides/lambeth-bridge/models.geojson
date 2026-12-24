@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-lambeth-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530396,
+          178960
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378460900": 22
+        },
+        "replaces": {
+          "way/256598687": 2,
+          "way/1184547774": 1,
+          "way/1184547775": 1,
+          "way/1184547776": 1
+        },
+        "file": "models/lambeth-bridge.glb",
+        "sha256": "43145d726102c691404b27011d4a8a76990ee09067bb86fec7adfeb1e0d42801",
+        "far": "models/lambeth-bridge-far.glb",
+        "far_sha256": "0514d201080d1a87480082f5b0e473648d9b6ebcd887ead4f6c7c593debd8154",
+        "source": "OSM bridge way/378460900 v22, pier outlines 256594814 and 256594816 to 256594818, the four mapped obelisks, EA LiDAR Composite First Return DSM 1m (2022), the generated road deck and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Duck_under_Lambeth_Bridge.jpg",
+            "author": "ϢereSpielChequers",
+            "date": "2009-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:River_traffic_crossing_under_the_Lambeth_Bridge,_London,_England_(U.K.)_(53327033440).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-09-01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_lit_up_at_twilight_2026-11-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-11-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Eye_through_Lambeth_Bridge_-_geograph.org.uk_-_7854164.jpg",
+            "author": "Chris Morgan",
+            "date": "2024-08-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge,_London,_England_(U.K.)_(53335858452).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-08-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_London.jpg",
+            "author": "acediscovery",
+            "date": "2022-03-17",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_Sign.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_-_geograph.org.uk_-_7124602.jpg",
+            "author": "Bartolo Creations",
+            "date": "2021-06-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_from_the_Thames.jpg",
+            "author": "Fæ",
+            "date": "2017-09-01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_bridge.jpg",
+            "author": "Amalster",
+            "date": "2017-09-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_(33522345834).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2017-04-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_-_north-west_view.jpg",
+            "author": "DeFacto",
+            "date": "2015-04-28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Lambeth_Bridge_-_geograph.org.uk_-_5250818.jpg",
+            "author": "Colin Smith",
+            "date": "2015-03-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Inspecting_Lambeth_Bridge_-_geograph.org.uk_-_4727276.jpg",
+            "author": "Hugh Venables",
+            "date": "2015-03-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lambeth_Bridge_(9333549851).jpg",
+            "author": "oatsy40",
+            "date": "2013-07-11",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London,_Lambeth_Bridge_-_geograph.org.uk_-_3675157.jpg",
+            "author": "Dr Neil Clifton",
+            "date": "2013-09-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flags_flying_on_Lambeth_Bridge_-_geograph.org.uk_-_2973905.jpg",
+            "author": "PAUL FARMER",
+            "date": "2012-06-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Five steel arches carry the rising deck between granite piers. Pierced iron parapets, paired lanterns and four pine cone obelisks mark the crossing.",
+        "reviewed": true
+      }
+    }
+  ]
+}

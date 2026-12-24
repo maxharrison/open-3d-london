@@ -1,0 +1,133 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-southwark-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532363,
+          180603
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378492763": 10
+        },
+        "file": "models/southwark-bridge.glb",
+        "sha256": "ad7b19c6fd31a0871c45fa31816ceac4a916d1863e18e9f800bfc4e07e2f1a87",
+        "far": "models/southwark-bridge-far.glb",
+        "far_sha256": "459c328d23b17542910524a5f257491a12355d86d222eee126e7b87d4b57d252",
+        "source": "OSM way/378492763 v10 and pier ways 166458269, 166458271, 166458272 and 166458273. EA LiDAR Composite First Return DSM 1m (2022) for turret levels. Arch profiles, masonry and castings from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_One_Southwark_Bridge_Riverside_House_Southwark_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_St_Paul%27s_Cathedral_River_Thames_London_England_01_darker.jpg",
+            "author": "Acabashi",
+            "date": "2025-09-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Silver_Bonito_London_Eye_River_Cruise_Southwark_Bridge_Walbrook_Wharf_City_of_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_from_Vintners%27_Hall_Thames_Walk_City_of_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_-_2024-11-23.jpg",
+            "author": "Rosmarie Voegtli",
+            "date": "2024-11-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_-_2024-08-13.jpg",
+            "author": "Till Westermayer",
+            "date": "2024-08-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Southwark_Bridge_-_geograph.org.uk_-_7457153.jpg",
+            "author": "Jim Osley",
+            "date": "2023-04-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_Face_of_Southwark_Bridge_(02).jpg",
+            "author": "Doyle of London",
+            "date": "2022-03-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_Face_of_Southwark_Bridge_(01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-03-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_-_51440246728.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_-_51439995471.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_-_day.jpg",
+            "author": "Matthias Baas",
+            "date": "2017-09-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_-_geograph.org.uk_-_2940311.jpg",
+            "author": "Colin Smith",
+            "date": "2012-05-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Southwark_Bridge_-_geograph.org.uk_-_2586016.jpg",
+            "author": "Colin Smith",
+            "date": "2011-09-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Southwark_Bridge_-_Cannon_Street_Railway_Bridge_-_London_Bridge.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Southwark_Bridge_-_St._Paul_Cathedral.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "The five open steel arches, granite cutwaters and lamp standards distinguish Southwark Bridge from the other Thames crossings.",
+        "reviewed": true
+      }
+    }
+  ]
+}

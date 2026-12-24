@@ -151,7 +151,8 @@ def deck_problems(ground, decks):
 
     # Every edge with a drop needs a wall that stands above the road.
     outline = s.union_all(s.polygons(deck[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)
-    upright, rails = standing(decks["structure"])
+    built = decks.get("structure", np.empty((0, 6, 3)))
+    upright, rails = standing(built)
     open_edges = []
     for middle, out in sides(outline):
         level = heights(deck, middle - .1 * out)
@@ -163,7 +164,7 @@ def deck_problems(ground, decks):
             open_edges.append(s.linestrings(middle[a:b]).buffer(.2))
 
     # Where no wall stands along its edge, a deck has to meet another surface at the same height.
-    walls = s.union_all(s.linestrings(decks["structure"][:, :2, :2])).buffer(.5)
+    walls = s.union_all(s.linestrings(built[:, :2, :2])).buffer(.5)
     steps = []
     for line in s.get_parts(outline.boundary.difference(walls)):
         if line.length < 1:

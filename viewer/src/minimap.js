@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { landingStrips } from './landing.js';
 
 // Draw a north-up crop of the static overhead map around the car or the orbit target.
 // build.py cuts it into 256 m squares, plus one small image of the whole area. Click to drive from the nearest road.
-export function setupMinimap({ camera, controls, travel, width, height }) {
+export function setupMinimap({ camera, controls, travel, width, height, origin }) {
   const canvas = document.querySelector('#minimap canvas');
   const context = canvas.getContext('2d');
   let scale = 1.5, squares = new Map();
@@ -12,7 +13,7 @@ export function setupMinimap({ camera, controls, travel, width, height }) {
     image.src = 'minimap/' + name + '.webp';
     return image;
   }
-  const overview = load('overview');
+  const overview = load('overview'), strips = landingStrips(origin, width, height);
   function centre() {
     const { x, z } = controls.target;
     const heading = travel.heading ?? Math.atan2(x - camera.position.x, z - camera.position.z);
@@ -45,6 +46,7 @@ export function setupMinimap({ camera, controls, travel, width, height }) {
       }
     }
     squares = shown;
+    if (travel.flying) drawStrips(x, z, size, ratio);
     const dx = Math.sin(heading), dz = Math.cos(heading), r = 9 * devicePixelRatio;
     context.beginPath();
     context.moveTo(size / 2 + dx * r, size / 2 + dz * r);
@@ -57,6 +59,48 @@ export function setupMinimap({ camera, controls, travel, width, height }) {
     context.lineWidth = 1.5 * devicePixelRatio;
     context.fill();
     context.stroke();
+  }
+  // While flying, mark the places to land, and point to the nearest one from the edge of the map.
+  function drawStrips(x, z, size, ratio) {
+    const dot = devicePixelRatio;
+    let nearest, least = Infinity;
+    context.lineCap = 'butt';
+    for (const strip of strips) {
+      const [ax, az, bx, bz] = strip.ends.map((v, i) => size / 2 + (v - (i % 2 ? z : x)) * ratio);
+      for (const [colour, wide, dash] of [['#12212b', 9, []], ['#a7d8b6', 6, []], ['#12212b', 1.5, [6 * dot, 5 * dot]]]) {
+        context.beginPath();
+        context.moveTo(ax, az);
+        context.lineTo(bx, bz);
+        context.strokeStyle = colour;
+        context.lineWidth = wide * dot;
+        context.setLineDash(dash);
+        context.stroke();
+      }
+      context.setLineDash([]);
+      const far = Math.hypot((ax + bx) / 2 - size / 2, (az + bz) / 2 - size / 2);
+      if (far < least) {
+        least = far;
+        nearest = { name: strip.name, x: (ax + bx) / 2 - size / 2, z: (az + bz) / 2 - size / 2 };
+      }
+    }
+    if (!nearest) return;
+    const edge = size / 2 - 7 * dot, out = Math.max(Math.abs(nearest.x), Math.abs(nearest.z));
+    if (out > edge) {
+      context.beginPath();
+      context.arc(size / 2 + nearest.x * edge / out, size / 2 + nearest.z * edge / out, 5 * dot, 0, Math.PI * 2);
+      context.fillStyle = '#a7d8b6';
+      context.strokeStyle = '#12212b';
+      context.lineWidth = 2 * dot;
+      context.fill();
+      context.stroke();
+    }
+    const text = nearest.name + ' ' + (least / ratio / 1000).toFixed(1) + ' km';
+    context.font = `600 ${12 * dot}px system-ui`;
+    context.lineWidth = 3 * dot;
+    context.strokeStyle = '#12212b';
+    context.fillStyle = '#c7efd3';
+    context.strokeText(text, 8 * dot, size - 9 * dot);
+    context.fillText(text, 8 * dot, size - 9 * dot);
   }
   function zoom(factor) {
     scale = THREE.MathUtils.clamp(scale * factor, .15, 8);

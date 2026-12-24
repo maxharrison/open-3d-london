@@ -13,7 +13,7 @@ Use this directory to correct geographic data for the local map. Keep rendering 
 3. Search this directory for the ID. Keep one correction per element across all files. Put related features in `overrides/<area>/<layer>.geojson`, for example `overrides/bank/roads.geojson`. Assign a feature crossing an area boundary to one area only.
 4. Record the evidence and set `reviewed` to `false`. Agents must leave their own proposals pending. If the evidence is inconclusive, report the issue without making up a value.
 5. Run `uv run --locked generator/src/overrides.py --check`. Report the ID, previous and proposed values, source, uncertainty and validation result.
-6. A human reviewer checks the evidence and sets `reviewed` to `true` to include the change. Run `./scripts/build.sh` and inspect the affected area in the viewer. Revert the entry and rebuild to undo a correction.
+6. A human reviewer checks the evidence and sets `reviewed` to `true` to include the change. [Models](MODELS.md) do not need this step. Run `./scripts/build.sh` and inspect the affected area in the viewer. Revert the entry and rebuild to undo a correction.
 
 ## Preview a layout
 

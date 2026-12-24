@@ -1,0 +1,133 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-blackfriars-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531646,
+          180700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/123464163": 46
+        },
+        "file": "models/blackfriars-bridge.glb",
+        "sha256": "d5e4492440cbd3983f13dee88679dfd13befa558a0dd9aebcd0d2e96d4e2b53e",
+        "far": "models/blackfriars-bridge-far.glb",
+        "far_sha256": "e483795c038c01a6a0ee9ef7da97ac084cc62fafd70b3a244e1d9cc976e9686b",
+        "source": "OSM way/123464163 v46, generated deck edges and heights, EA 1 m LiDAR composite DSM and DTM (2022), and the listed photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_detail_2026-03-05.jpg",
+            "author": "The wub",
+            "date": "2026-03-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_2026-03-19.jpg",
+            "author": "Tom Page",
+            "date": "2026-03-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_2026-03-05.jpg",
+            "author": "The wub",
+            "date": "2026-03-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_-_London.jpg",
+            "author": "APK",
+            "date": "2026-05-09",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_pillar_2026-03-05_(1).jpg",
+            "author": "The wub",
+            "date": "2026-03-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_pillar_2026-03-05_(2).jpg",
+            "author": "The wub",
+            "date": "2026-03-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_south_side_-_geograph.org.uk_-_8421408.jpg",
+            "author": "David Howard",
+            "date": "2026-10-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_from_the_Thames_-_geograph.org.uk_-_8207529.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_2024-12-03.jpg",
+            "author": "Matt Brown",
+            "date": "2024-12-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_-_London,_England_2023-10-27_(01).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_-_51439103237.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_repainted.jpg",
+            "author": "Matt Brown",
+            "date": "2017-06-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_-_steps_from_Paul%27s_Walk.jpg",
+            "author": "Paul the Archivist",
+            "date": "2016-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_-_geograph.org.uk_-_3880340.jpg",
+            "author": "Peter Trimming",
+            "date": "2014-03-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_over_the_River_Thames_-_geograph.org.uk_-_6031680.jpg",
+            "author": "Steve Daniels",
+            "date": "2014-06-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_over_the_River_Thames_-_geograph.org.uk_-_6090868.jpg",
+            "author": "Steve Daniels",
+            "date": "2014-06-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The road bridge has five shallow iron arches, a pierced balustrade and granite columns under projecting stone pulpits. The parapets follow the generated deck, including the four pairs of projecting refuges.",
+        "reviewed": true
+      }
+    }
+  ]
+}

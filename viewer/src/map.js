@@ -418,6 +418,7 @@ export function showMap(width, height, bounds, kinds, origin, area) {
   buttons.drive.addEventListener('click', () => roaming.stop(), { capture: true });
   const travel = {
     get active() { return driving.active || roaming.active; },
+    get flying() { return roaming.flying; },
     get heading() { return driving.heading ?? roaming.heading; },
     stop() {
       driving.stop();
@@ -428,6 +429,6 @@ export function showMap(width, height, bounds, kinds, origin, area) {
       driving.teleport(x, z);
     }
   };
-  const minimap = setupMinimap({ camera, controls, travel, width, height });
+  const minimap = setupMinimap({ camera, controls, travel, width, height, origin });
   setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel });
 }
