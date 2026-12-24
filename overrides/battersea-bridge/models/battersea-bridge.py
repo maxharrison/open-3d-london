@@ -14,7 +14,7 @@ from bridge import SIDES, loft, solid
 MATERIALS = {"iron": (0x4B504C, .16, .62), "black": (0x25292A, .18, .55),
              "gold": (0xE6BD67, .23, .48), "stone": (0xA59C91, 0, .86),
              "tidal": (0x736F59, 0, .94), "rib": (0x938B79, .1, .75),
-             "blue": (0x516475, .12, .6), "ivory": (0xCDC7B1, .08, .45)}
+             "ivory": (0xCDC7B1, .08, .45)}
 
 # Breakpoints of the two deck edges of way/378295022 v12. The first
 # cross-section clips the corner of the approach, so use the rims instead.
@@ -44,12 +44,12 @@ def side(m, q):
     return Front(m, (0, 0), (0, 1), (-q, 0))
 
 
-def strip(f, name, stations, section):
-    """Closed sweep through (back, front, bottom, top) sections."""
+def strip(f, name, stations, section, hidden=()):
+    """Sweep through (back, front, bottom, top) sections."""
     rows = [section(t) for t in stations]
     for i, (a, b) in enumerate(zip(stations, stations[1:])):
         left, right = rows[i:i+2]
-        skip = ([2] if i else []) + ([4] if i < len(rows)-2 else [])
+        skip = list(hidden) + ([2] if i else []) + ([4] if i < len(rows)-2 else [])
         f.m.hexa(name, [f.at(t, r[j], r[k]) for j in (2, 3)
                         for t, r, k in ((a, left, 0), (a, left, 1), (b, right, 1), (b, right, 0))], skip)
 
@@ -137,70 +137,101 @@ def standard(f, t, d, h, triple):
             f.beam("black", (x+k*.14, y+.21), (x+k*.203, y+.74), .1, .1, d)
 
 
-def arcade(f, q, a, b):
-    # Photo 00: the pitch is 0.36 of the height. The head wraps below
-    # a semicircle to sit on a shared capital above two small shafts.
-    n = round((b-a)/.444)
+def arcade(f, q, a, b, n):
+    """One panel between the square posts. All its iron has the same paint."""
     step = (b-a)/n
-    angle = np.linspace(-.33, np.pi+.33, 9)
-    r = step*.368
-    head = s.Polygon([(-step/2, 1.25), (step/2, 1.25), (step/2, .779),
-                      *zip(r*np.cos(angle), .833+r*np.sin(angle)), (-step/2, .779)])
+    # In photo 00 the centres are 220 pixels apart, the arch 155 across.
+    # The arc returns below its spring line and rises to a shallow cusp.
+    angle = np.linspace(-.39, np.pi+.39, 11)
+    r = step*.347
+    curve = np.c_[r*np.cos(angle), .862+.163*np.sin(angle)]
+    curve[:, 1] += .007*(1-abs(np.cos(angle)))**3
+    head = s.Polygon([(-step/2, 1.19), (step/2, 1.19), (step/2, .8),
+                      *curve, (-step/2, .8)])
     tris = np.array([s.get_coordinates(s.geometry.polygon.orient(p))[:3]
                      for p in s.get_parts(s.constrained_delaunay_triangles(head))])
+
+    def casting(points, depth):
+        v = f.map(points, 0)
+        v[..., 0] = q*(edge(q, points[..., 0])+depth)
+        v[..., 1] += road(points[..., 0])
+        return v
+
+    def sheet(xs, low, high):
+        lo = casting(np.c_[xs, low], .22)
+        hi = casting(np.c_[xs, high], .22)
+        panel = np.concatenate([np.stack([lo[:-1], lo[1:], hi[1:]], 1),
+                                np.stack([lo[:-1], hi[1:], hi[:-1]], 1)])
+        f.m.add("iron", np.concatenate([panel, panel[:, ::-1]]))
+
     for i in range(n):
         t = a+(i+.5)*step
-        h, d = road(t), edge(q, t)
-
-        # Follow the edge even within each casting so adjacent heads meet.
-        def casting(sh, offset):
-            v = f.map(sh, 0)
-            v[..., 0] = q*(edge(q, sh[..., 0])+offset)
-            v[..., 1] += road(sh[..., 0])-h
-            return v
-
+        post = i == n-1
+        # Both faces of the arcade have a deep reveal. The last
+        # arch is blind and its square surround steps out towards the road.
+        depth = .198 if post else .1
         for k in SIDES:
-            points = tris+[t, h]
-            v = casting(points, .22+k*.094)
+            v = casting(tris+[t, 0], .22+k*depth)
             f.m.add("iron", v[:, ::-1] if f.flip == (k > 0) else v)
-        curve = np.stack([t+r*np.cos(angle), h+.833+r*np.sin(angle)], axis=1)
-        back, face = casting(curve[::-1], .126), casting(curve[::-1], .314)
+        arch = curve[::-1]+[t, 0]
+        back, face = casting(arch, .22-depth), casting(arch, .22+depth)
         reveal = np.concatenate([np.stack([back[:-1], back[1:], face[1:]], 1),
                                  np.stack([back[:-1], face[1:], face[:-1]], 1)])
         f.m.add("iron", reveal[:, ::-1] if f.flip else reveal)
-        # A pointed hood over the curved soffit, facing the pavement.
-        hood = np.array([[-r, .916], [-r, .939], [0, 1.084], [r, .939], [r, .916], [0, 1.055]])
-        v = casting(hood[[[0, 1, 2], [0, 2, 5], [5, 2, 3], [5, 3, 4]]]+[t, h], .116)
-        f.m.add("rib", v[:, ::-1] if f.flip else v)
+
         x = t-step/2
+        h, d = road(x), edge(q, x)+.22
         for k in SIDES:
-            f.lathe("iron", x+k*.051, d+.22, [(.052, h+.305), (.05, h+.72)], 5)
-        for y in (.26, .707):
-            f.box("iron", x-.111, x+.111, h+y, h+y+.08, d+.087, d+.353, (0,) if y == .26 else (1,))
-        # Two ranks of diamonds set back between the shafts.
-        for j in range(6):
-            y = h+.103+.153*j
-            for k in SIDES:
-                left, right = t-k*step/2, t+k*step/2
-                p = np.array([[left, y], [right, y+.36], [right, y+.391], [left, y+.031]])
-                panel = f.map(p[[[0, 1, 2], [0, 2, 3]]], d+.22+k*.007)
-                f.m.add("blue" if i%2 else "rib", np.concatenate([panel, panel[:, ::-1]]))
+            f.lathe("iron", x+k*.052, d, [(.052, h+.287), (.05, h+.736)], 6)
+        f.box("iron", x-.099, x+.099, h+.225, h+.303, d-.112, d+.112, (0,))
+        f.box("iron", x-.112, x+.112, h+.724, h+.808, d-.128, d+.128, (1,))
+
+        if post or i%2:
+            sheet([x, x+step], [.21]*2, [1.09]*2)
+            if post:
+                for u in (x+.023, x+step-.023):
+                    f.box("iron", u-.026, u+.026, road(u)+.22, road(u)+1.16,
+                          edge(q, u)+.011, edge(q, u)+.429, (0, 1))
+                f.box("iron", x, x+step, road(t)+1.115, road(t)+1.432,
+                      edge(q, t)-.023, edge(q, t)+.463)
+            else:
+                # The tiny floral casting reads as paired leaves at this scale.
+                leaves = np.array([[[t+k*.005, y], [t+k*.053, y+.023], [t+k*.031, y+.041]][::k]
+                                   for y in (.36, .523, .686, .849) for k in SIDES])
+                for k in SIDES:
+                    v = casting(leaves, .22+k*np.array([.002, .014, .002]))
+                    f.m.add("iron", v[:, ::-1] if f.flip == (k > 0) else v)
+        else:
+            # A shared honeycomb set behind the two faces. Alternating
+            # rows interlock, with the outside cells clipped by the shafts.
+            pitch = (step-.155)/4
+            xs = t+np.arange(-2, 3)*pitch
+            for j in range(5):
+                y = .349+j*.154
+                for u in ([t] if j%2 == 0 else [t-pitch, t+pitch]):
+                    sheet([u-.016, u+.016], [y-.069]*2, [y+.074]*2)
+                if j != 4:
+                    mid = y+.077+(-1)**j*np.array([-.026, .026, -.026, .026, -.026])
+                    sheet(xs, mid-.016, mid+.016)
 
 
 def railing(f, q, a, b, stations):
-    for name, back, front, lo, hi in (
-            ("iron", -.025, .5, -.46, .29), ("black", -.04, .51, -.54, -.42),
-            ("iron", .01, .44, 1.19, 1.36), ("black", -.01, .46, 1.32, 1.4)):
-        strip(f, name, stations, lambda t: (edge(q, t)+back, edge(q, t)+front, road(t)+lo, road(t)+hi))
-    panels = 20 if b-a > 50 else 16
-    ends = np.linspace(a, b, panels+1)
-    for x, y in zip(ends, ends[1:]):
-        arcade(f, q, x+.105, y-.105)
-    for i, t in enumerate(ends):
-        d, h = edge(q, t), road(t)
-        f.box("iron", t-.137, t+.137, h+.225, h+1.419, d-.002, d+.464)
-        if i in (panels//4, panels//2, 3*panels//4):
-            standard(f, t, d+.22, h, False)
+    # Wide coping, stepped mouldings and a continuous foot casting.
+    for back, front, lo, hi in ((-.025, .5, -.46, .234), (-.04, .51, -.54, -.42),
+                                (.15, .29, .226, .299), (.067, .373, 1.122, 1.237),
+                                (.029, .411, 1.186, 1.273), (.005, .435, 1.245, 1.361),
+                                (-.023, .463, 1.33, 1.4)):
+        strip(f, "iron", stations, lambda t: (edge(q, t)+back, edge(q, t)+front, road(t)+lo, road(t)+hi))
+    # Photos 02 and 29 show twelve arches between broad posts, with a
+    # lantern on alternate posts. The shorter spans have fewer castings.
+    n = min(13, round((b-a)/8/.447))
+    step = (b-a)/(8*n)
+    posts = np.linspace(a, b, 9)
+    for i, (x, y) in enumerate(zip(posts, posts[1:])):
+        arcade(f, q, x, y, n)
+        if i in (1, 3, 5):
+            t = y-step/2
+            standard(f, t, edge(q, t)+.22, road(t), False)
 
 
 def ornament(f, q, start, sign, length, far):
@@ -272,18 +303,20 @@ def ribs(m, a, b, soffit):
     f = side(m, 1)
     ts = np.linspace(a, b, 25)
     strip(f, "black", ts, lambda t: (-edge(-1, t), edge(1, t), road(t)-.84, road(t)-.2))
+    # The six inner ribs follow alternate arch stations. Their webs
+    # terminate inside the slab and the lower flange.
     for i in range(6):
         def web(t):
             x = -edge(-1, t)+1.55+(edge(-1, t)+edge(1, t)-3.1)*i/5
             return x-.118, x+.118, soffit(t), road(t)-.73
-        strip(f, "rib", ts, web)
-        strip(f, "stone", ts, lambda t: (web(t)[0]-.08, web(t)[1]+.08, soffit(t)-.06, soffit(t)+.105))
+        strip(f, "rib", ts[::2], web, (0, 1))
+        strip(f, "stone", ts[::2], lambda t: (web(t)[0]-.08, web(t)[1]+.08, soffit(t)-.06, soffit(t)+.105))
     for t in ts[1:-1:2]:
         h = soffit(t)
         f.box("rib", t-.105, t+.105, h+.2, h+.4, -edge(-1, t)+1.53, edge(1, t)-1.53)
     for q in SIDES:
         face = side(m, q)
-        strip(face, "iron", ts, lambda t: (edge(q, t)-1.45, edge(q, t)+.25, soffit(t), road(t)-.34))
+        strip(face, "iron", ts, lambda t: (edge(q, t)-1.45, edge(q, t)+.25, soffit(t), road(t)-.34), (0, 1))
         strip(face, "black", ts, lambda t: (edge(q, t)-1.48, edge(q, t)+.32, soffit(t)-.064, soffit(t)+.066))
         for t in np.linspace(a+1.45, b-1.45, round((b-a)/.58)):
             h, d = soffit(t), edge(q, t)
@@ -320,7 +353,9 @@ def span(m, a, b, far):
         if far:
             strip(f, "iron", stations,
                   lambda t: (edge(q, t)-.025, edge(q, t)+.5, road(t)-.55, road(t)+1.4))
-            strip(f, "screen", stations,
+            # The sunlit upstream face loses the shadows inside the arches
+            # at the switch. Keep its solid band only a little paler than the iron.
+            strip(f, "screen:upstream" if q > 0 else "screen", stations,
                   lambda t: (edge(q, t)-.037, edge(q, t)+.512, road(t)+.31, road(t)+1.15))
             for t in np.linspace(left, right, 5)[1:-1]:
                 distant_lamp(f, t, edge(q, t)+.22, road(t), False)
@@ -333,7 +368,7 @@ def span(m, a, b, far):
 def build(i, far):
     suffix, (east, north) = PARTS[i]
     m = Model(MATERIALS | {"brass": (0x867048, .12, .55), "post": (0x62686C, .07, .66),
-                           "screen": (0x606461, .1, .62)})
+                           "screen": (0x606461, .1, .62), "screen:upstream": (0x525853, .16, .62)})
     a, b = SUPPORTS[i:i+2]
     if i == 0:
         approach(m, True, far)
