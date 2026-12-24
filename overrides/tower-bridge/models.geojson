@@ -226,6 +226,158 @@
         "reason": "The twin towers carry the roadway through lined arches between granite cutwaters.",
         "reviewed": false
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tower-bridge-middle",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533671,
+          180265
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378541210": 38
+        },
+        "file": "models/tower-bridge-middle.glb",
+        "sha256": "7c59e80a3add85e619a22c4457976f6db311c818d612cac0ecff9eea45a726f5",
+        "far": "models/tower-bridge-middle-far.glb",
+        "far_sha256": "98ab9f670adeebef7cd7b0fb03807f2b5360fbc91d6d3e689cc0b25f4f2af372",
+        "replaces": {
+          "way/367652753": 12,
+          "way/367653917": 9,
+          "way/934056844": 1,
+          "way/934056845": 4
+        },
+        "source": "OSM bridge way/378541210 v38 and the listed buildings, EA LiDAR Composite First Return DSM 1m (2022), generated deck edges and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_Thames_-_geograph.org.uk_-_8207375.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2011_009.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2011-08-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2011_011.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2011-08-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2011_013.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2011-08-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_Passageway.jpg",
+            "author": "-JvL-",
+            "date": "2015-05-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4902798983).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4902672755).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_bascules_from_Pool_of_London_River_Thames_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_Pool_of_London_River_Thames_London_England_lighter.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_02.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Base_of_Tower_Bridge.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-11-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Tower_Hamlets_-_Tower_Bridge_-_geograph.org.uk_-_4068221.jpg",
+            "author": "Lewis Clarke",
+            "date": "2014-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Tower_Hamlets_-_Tower_Bridge_-_geograph.org.uk_-_4068227.jpg",
+            "author": "Lewis Clarke",
+            "date": "2014-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Detail_on_the_West_Walkway_of_Tower_Bridge_(01).jpg",
+            "author": "Doyle of London",
+            "date": "2021-06-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Pedestrians_crossing_Tower_Bridge.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_northwest_-_geograph.org.uk_-_8347222.jpg",
+            "author": "Dylan Moore",
+            "date": "2026-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2011_008.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2011-08-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_seen_from_above.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_Southwark_Riverside_-_geograph.org.uk_-_7807095.jpg",
+            "author": "Marathon",
+            "date": "2024-06-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fake_lamp_of_Tower_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-11-10",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reason": "The bascules meet under the carriageway. Two separate lattice walkways span the opening above it.",
+        "reviewed": false
+      }
     }
   ]
 }

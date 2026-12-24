@@ -11,7 +11,8 @@ from kit import Front, Model
 MATERIALS = {"stone:granite": (0xB4AA9B, 0, .85), "stone": (0xDCD2BC, 0, .8),
              "slate": (0x636973, .12, .72), "lead": (0x35444F, .15, .36),
              "gold": (0xEDB951, .38, .38), "blue": (0x268DBB, .23, .5),
-             "navy": (0x1C4875, .2, .5), "white": (0xECECE3, .12, .6)}
+             "navy": (0x1C4875, .2, .5), "white": (0xECECE3, .12, .6),
+             "glass": (0x7796A0, .15, .48), "pale": (0x81B8CA, .15, .48)}
 SIDES = (-1, 1)
 
 
@@ -107,3 +108,66 @@ def wall(m, name, line, width, bottom, top):
     bottom_faces = m.tris[name][-1][:, ::-1].copy()
     bottom_faces[..., 1] = bottom
     m.add(name, bottom_faces)
+
+
+def edge(m, a, b):
+    """Rim endpoints are (across, along, pavement level) from the deck survey."""
+    f = Front(m, a[:2], b[:2], (0, a[1]))
+    return f, f.length
+
+
+def lamp(f, x, h):
+    f.box("blue", x-.29, x+.29, h+.1, h+1.53, -.04, .49)
+    for w, y in ((.35, 1.45), (.27, 2.15)):
+        f.box("blue", x-w, x+w, h+y, h+y+.16, .23-w, .23+w)
+    f.lathe("blue", x, .22, [(.29, h+1.6), (.22, h+2.16), (.13, h+2.38),
+                              (.105, h+3.53), (.2, h+3.61)], 6)
+    f.lathe("lead", x, .22, [(.17, h+3.56), (.14, h+3.82), (.21, h+3.89)], 6)
+    f.lathe("white", x, .22, [(.14, h+3.88), (.29, h+4.55)], 6)
+    f.lathe("lead", x, .22, [(.33, h+4.51), (.34, h+4.62), (.16, h+4.78), (.04, h+5.04)], 6)
+
+
+def parapet(m, a, b, far, lamps=()):
+    f, length = edge(m, a, b)
+    slope = (b[2]-a[2])/length
+
+    def level(x):
+        return a[2]+slope*x
+
+    def band(name, lo, hi, d, t):
+        f.m.hexa(name, [f.at(x, level(x)+h, z) for h in (lo, hi)
+                        for x, z in ((-.06, d), (length+.06, d), (length+.06, t), (-.06, t))])
+
+    if far:
+        band("navy", -.72, 1.32, 0, .34)
+        return
+    band("navy", -.66, .22, 0, .35)
+    band("blue", -.48, -.35, .34, .42)
+    band("navy", 1.13, 1.36, -.02, .37)
+    band("blue", 1.3, 1.37, -.045, .395)
+    n = round(length/2.14)
+    step = length/n
+    # Each white casting has two pierced quatrefoils. Repeat the front and
+    # back of a single cut sheet, so the openings stay clear from both sides.
+    cross = np.array([(.053, .108), (.14, .23), (0, .345), (-.14, .23), (-.053, .108)])
+    leaf = np.concatenate([cross @ np.linalg.matrix_power([[0, 1], [-1, 0]], i) for i in range(4)])
+    holes = [s.Polygon(leaf)]
+    for q in SIDES:
+        for t in SIDES:
+            holes.append(s.Polygon([(q*.41, t*.4), (q*.15, t*.4), (q*.41, t*.15)]))
+    panel = s.box(-.5, -.48, .5, .48).difference(s.union_all(holes))
+    tris = np.array([np.asarray(s.geometry.polygon.orient(p).exterior.coords)[:3]
+                     for p in s.get_parts(s.constrained_delaunay_triangles(panel))])
+    for i in range(n):
+        for q in SIDES:
+            x = step*(i+.5) + q*(step-.19)/4
+            points = tris*[(step-.19)/2, 1] + [x, level(x)+.68]
+            points[..., 1] += (points[..., 0]-x)*slope
+            outer, inner = f.map(points, .22), f.map(points, .15)
+            m.add("white", outer[:, ::-1] if f.flip else outer)
+            m.add("white", inner if f.flip else inner[:, ::-1])
+    for x in np.linspace(0, length, n+1):
+        h = level(x)
+        f.box("navy", x-.11, x+.11, h+.16, h+1.19, -.01, .36, (0, 1))
+    for x in lamps:
+        lamp(f, x, level(x))
