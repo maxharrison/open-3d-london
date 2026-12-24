@@ -186,7 +186,7 @@ def main(root, check):
                 raise ValueError(f"{path}: expected typed OSM id, got {key}")
             changes[key] = path, patch, crs
 
-    named = {key for _, patch, _ in changes.values() for role in ("replaces", "on")
+    named = {key for _, patch, _ in changes.values() for role in ("replaces", "on", "bridge")
              for key in patch["properties"].get(role, {})}
     current = versions({k for k in changes if not k.startswith("local:")} | named)
     boundary = None
@@ -203,6 +203,8 @@ def main(root, check):
     previewed = 0
     entries = []
     buildings = {}
+    outlines = {element(f["properties"], "Polygon"): shape(f["geometry"])
+                for f in json.loads((BUILD / "bridges.geojson").read_text())["features"]}
     if partial and named:
         rows = json.loads((BUILD / "osm/buildings.geojson").read_text())["features"]
         buildings = {element(f["properties"], "Polygon"): shape(f["geometry"]) for f in rows}
@@ -216,7 +218,8 @@ def main(root, check):
             continue
         # The clip cuts a building at the edge of a test area, so its outline no longer fits the model.
         if not boundary.covers(shape(patch["geometry"])) or partial and not all(
-                k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]):
+                k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]) or not all(
+                k in outlines and boundary.buffer(-.1).covers(outlines[k]) for k in entry.get("bridge", ())):
             outside += 1
             continue
         reviewed = patch["properties"]["reviewed"]

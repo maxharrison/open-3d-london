@@ -17,7 +17,7 @@ from building_styles import building_class, material, number, resolve, roof_fini
 from building_types import Look, dress, grand, load, pick_types, rises, storeys
 from decks import DEPTH
 from lidar import DSM, Lidar
-from models import write_models
+from models import replaced, write_models
 from profiles import ROADS
 from scenery import features
 from sides import place_doors, sort_walls
@@ -258,7 +258,9 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         print(f"{len(data) if count is None else count} {name}", file=sys.stderr)
 
     # Stacked parts share the outline's ground datum, even on sloping streets.
-    outlines, children, detached = footprints(features("buildings"))
+    gone = replaced()
+    outlines, children, detached = footprints([(tags, geom) for tags, geom in features("buildings")
+                                               if element(tags) not in gone])
     index = s.STRtree([row[0] for row in outlines])
     lidar = Lidar() if os.path.exists(DSM) else None
     missing, counted = estimator(outlines, layers["garden"], layers["construction"], lidar)
