@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from bridge import SIDES, drum, front, lights, save
+from bridge import SIDES, drum, front, lights, panes, save
 from suspension import gate, girder, span
 
 
@@ -40,6 +40,8 @@ def stair(m, x, q, far):
     y = -139.04
     if far:
         drum(m, "stone:granite", x, y, [(2.16, 13.7), (2.16, 28.21)], 8)
+        for a in (-np.pi/4, 0, np.pi/4):
+            panes(front(m, x, y, np.sin(a), -q*np.cos(a)), 0, .62, 19.11, 21.02, 1, 2.16*np.cos(np.pi/8))
         return
     drum(m, "stone:granite", x, y, [(1.54, 13.61), (2.16, 16.94), (2.16, 23.1),
                                      (2.4, 23.79), (2.4, 27.12)], 8)
@@ -65,18 +67,23 @@ def rooms(m, far):
                                  (14.83, 16.86, -4.9, 1.07, 14.91)):
         f.box("stone:granite", a, b, -6, top, back, face)
         if far:
+            panes(f, (a+b)/2, 1.14, 10.98, 13.31, 2, face)
             continue
         for h, w in ((4.91, .08), (9.91, .19), (top-.42, .13)):
             f.box("stone", a-w, b+w, h, h+.27, back-w, face+w)
         f.box("slate", a-.05, b+.05, top-.16, top+.07, back-.05, face+.05)
         lights(f, (a+b)/2, 1.14, 10.98, 13.31, 2, face, False)
-    if far:
-        return
     for x, y, q, width in ((16.86, -141.42, 1, 5.97), (-12.81, -139.38, -1, 9.09)):
         side = front(m, x, y, 0, -q)
         for u in np.linspace(-width/2+1, width/2-1, 3 if q > 0 else 4):
+            if far:
+                panes(side, u, 1.24, 6.09, 8.86, 2, 0)
+                panes(side, u, 1.15, 10.91, 13.32, 2, 0)
+                continue
             lights(side, u, 1.24, 6.09, 8.86, 2, 0)
             lights(side, u, 1.15, 10.91, 13.32, 2, 0, False)
+        if far:
+            continue
         for u in (-width/2+.21, width/2-.21):
             side.box("stone", u-.21, u+.21, 2.04, 9.94, -.06, .18)
 

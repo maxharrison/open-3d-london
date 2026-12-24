@@ -5,7 +5,7 @@ import numpy as np
 import shapely as s
 
 from bridge import (SIDES, arch, block, drum, edge, finial, flat, front, hip, lights,
-                    parapet, solid, wall)
+                    panes, parapet, solid, wall)
 
 
 def girder(m, material, sections):
@@ -42,6 +42,11 @@ def gate(m, sign, centre, y, half, level, far):
         for q in SIDES:
             x = q*(half+1.29)
             f.box("stone", x-1.27, x+1.27, level+13.53, level+15.38, -4.32, 4.32)
+            face = front(m, centre, sign*y, q, 0)
+            side = front(m, centre, sign*y, 0, -q)
+            for k in SIDES:
+                panes(face, k*5.14, .83, level+10.03, level+11.76, 1, 4.25)
+                panes(side, k*2.66, .94, level+6.65, level+9.12, 1, half+2.55)
     else:
         gate_details(m, centre, sign*y, half, level, opening)
     # The river wall carries the gate and the bearings of the side span.
@@ -64,6 +69,14 @@ def span(m, sign, sections, pin, approach, far):
                 x, y, h = section[k], *section[2:]
                 blocks.append((min(x, x+q*.53), max(x, x+q*.53), sign*y, h-1.55, h+1.42))
             girder(m, "navy", blocks)
+            # A single pale band stands in for the pierced castings on each face.
+            a, b = [(row[k], sign*row[2], row[3]) for row in rails[:2]]
+            if sign == q:
+                a, b = b, a
+            for u, v, d in ((a, b, .54), (b, a, .01)):
+                face = front(m, *u[:2], v[0]-u[0], v[1]-u[1])
+                flat(face, "pale", s.Polygon([(0, u[2]+.31), (face.length, v[2]+.31),
+                                               (face.length, v[2]+1.03), (0, u[2]+1.03)]), d)
             chain(m, sign, q*9.72, sections[2][k]+q*.34, pin)
         else:
             suspension(m, sign, q, k, rails, pin)

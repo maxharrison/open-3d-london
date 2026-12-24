@@ -5,14 +5,17 @@ The bridge faces are nearly twice as wide as the river faces. LiDAR gives
 import numpy as np
 import shapely as s
 
-from bridge import SIDES, arch, block, drum, finial, flat, front, hip, lights, loft, save, solid, wall
+from bridge import SIDES, arch, block, drum, finial, flat, front, hip, lights, loft, panes, save, solid, wall
 
 
 def cabin(m, x, y, w, d, top, far):
     f = front(m, x, y, 1, 0)
-    f.box("stone:granite", -w, w, 12.5, top, -d, d)
     if far:
+        f.box("stone:granite", -w, w, 12.5, 14, -d, d)
+        f.box("lead", -w, w, 14, top-.36, -d, d)
+        f.box("slate", -w-.36, w+.36, top-.36, top+.14, -d-.36, d+.36)
         return
+    f.box("stone:granite", -w, w, 12.5, top, -d, d)
     f.box("slate", -w-.36, w+.36, top-.14, top+.14, -d-.36, d+.36)
     for q in SIDES:
         for face, r, t in ((front(m, x, y, q, 0), w, d), (front(m, x, y, 0, q), d, w)):
@@ -208,13 +211,47 @@ def facade(f, road, outer):
                 f.box("navy", x-.53, x+.53, h, h+.11, d+.99, d+1.1, (4,))
 
 
+def distant_faces(m, y, shape, hole):
+    # The existing soffit is visible edge-on from the bank. Give the faces
+    # inside the opening the colour of the steel ribs without adding a shell.
+    f = front(m, 0, y, 1, 0)
+    f.relief("stone:granite", shape, -5.1, 5.1, face=False)
+    sides = m.tris["stone:granite"].pop()
+    inside = np.max(abs(sides[..., 0]), axis=1) <= hole.bounds[2]
+    m.add("navy", sides[inside])
+    m.add("stone:granite", sides[~inside])
+    lining = hole.buffer(.36, join_style="mitre").difference(hole).intersection(s.box(-7, 15.92, 7, 24))
+    for q in SIDES:
+        road = front(m, 0, y, q, 0)
+        river = front(m, 0, y, 0, q)
+        flat(road, "stone:granite", shape, 5.1)
+        flat(road, "blue", lining, 5.11)
+        panes(road, 0, 4.61, 29, 33.3, 5, 5.1)
+        panes(road, 0, 4.3, 39, 42.6, 4, 5.1)
+        panes(road, 0, 5.34, 49, 52.8, 4, 5.1)
+        panes(river, 0, 2.1, 16.8, 25, 2, 9.8)
+        panes(river, 0, 5.43, 29.36, 33.2, 4, 9.8)
+        panes(river, 0, 5.43, 39.04, 41.9, 4, 9.8)
+        panes(river, 0, 3.76, 49, 52.8, 3, 9.8)
+        for k in SIDES:
+            panes(road, k*4.13, 2.6, 29, 32.3, 3, 5.1)
+            panes(road, k*4.98, 2.28, 39, 42, 2, 5.1)
+            panes(road, k*4.29, 2.21, 49, 52.6, 2, 5.1)
+            if q*y < 0:
+                x = k*6.56
+                flat(road, "blue", s.box(x-.78, 23.4, x+.78, 26.1), 5.11)
+            for lo, hi in ((16.82, 19.7), (20.34, 22.47), (23, 25.18)):
+                panes(river, k*2.19, 1.05, lo, hi, 1, 9.8)
+
+
 def passage(m, y, far):
     f = front(m, 0, y, 1, 0)
     hole = arch(5.95, 18.32, 4.87, 6) if far else arch(6.26, 18.32, 5.18, 14)
     shape = s.box(-9.8, 15.92, 9.8, 55.16).difference(hole)
-    solid(f, "stone:granite", shape, -5.1, 5.1)
     if far:
+        distant_faces(m, y, shape, hole)
         return
+    solid(f, "stone:granite", shape, -5.1, 5.1)
     lining = hole.difference(hole.buffer(-.12)).intersection(s.box(-7, 15.92, 7, 24))
     solid(f, "lead", lining, -5.08, 5.08)
     rib = hole.difference(hole.buffer(-.31)).intersection(s.box(-7, 15.92, 7, 24))
@@ -237,8 +274,11 @@ def roof(m, y, far):
     hip(m, 0, y, [(9.79, 5.09, 54.89), (1.71, .79, 68.99)])
     if far:
         for q in SIDES:
-            solid(front(m, 0, y, q, 0), "stone", s.Polygon([(-3, 54), (3, 54), (3, 59),
-                                                          (0, 62.35), (-3, 59)]), 2.1, 5.5)
+            # Both pairs of gable windows need vertical stone behind them.
+            for face, w, d in ((front(m, 0, y, q, 0), 3, 5.5), (front(m, 0, y, 0, q), 2.16, 10.24)):
+                solid(face, "stone", s.Polygon([(-w, 54), (w, 54), (w, 59),
+                                                (0, 62.35), (-w, 59)]), d-3.4, d)
+                panes(face, 0, w*1.55, 55.1, 58.3, 4, d)
         return
     f = front(m, 0, y, 1, 0)
     f.box("lead", -1.91, 1.91, 68.78, 69.18, -.92, .92)
