@@ -150,8 +150,7 @@
             "date": "2008-10-09",
             "licence": "CC BY 2.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -279,8 +278,7 @@
             "date": "2016-06-11",
             "licence": "OGL v1.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -408,8 +406,7 @@
             "date": "2016-06-11",
             "licence": "OGL v1.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -581,8 +578,7 @@
             "date": "2008-10-09",
             "licence": "CC BY 2.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -742,8 +738,7 @@
             "date": "2008-10-09",
             "licence": "CC BY 2.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -928,8 +923,7 @@
             "date": "2006-04",
             "licence": "Public domain"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -1071,8 +1065,7 @@
             "date": "Taken on 1",
             "licence": "CC BY-SA 2.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -1214,8 +1207,7 @@
             "date": "Taken on 1",
             "licence": "CC BY-SA 2.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -1273,7 +1265,6 @@
             "licence": "OGL v1.0"
           }
         ],
-        "reviewed": true,
         "ground": "way/374947926"
       }
     },
@@ -1319,8 +1310,7 @@
             "date": "2016-06-11",
             "licence": "OGL v1.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     },
     {
@@ -1460,8 +1450,7 @@
             "date": "2016-06-11",
             "licence": "OGL v1.0"
           }
-        ],
-        "reviewed": true
+        ]
       }
     }
   ]

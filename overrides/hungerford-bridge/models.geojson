@@ -89,8 +89,7 @@
             "licence": "CC BY-SA 2.0"
           }
         ],
-        "reason": "The railway needs open lattice girders, cast iron supports and Brunel’s masonry piers.",
-        "reviewed": true
+        "reason": "The railway needs open lattice girders, cast iron supports and Brunel’s masonry piers."
       }
     },
     {
@@ -211,8 +210,7 @@
             "licence": "CC BY-SA 2.0"
           }
         ],
-        "reason": "The upstream footbridge needs its own walkable deck, stairs and leaning cable fans. Both decks share one OSM multipolygon.",
-        "reviewed": true
+        "reason": "The upstream footbridge needs its own walkable deck, stairs and leaning cable fans. Both decks share one OSM multipolygon."
       }
     },
     {
@@ -333,8 +331,7 @@
             "licence": "CC BY-SA 2.0"
           }
         ],
-        "reason": "The downstream footbridge needs its own walkable deck, stairs and leaning cable fans. Both decks share one OSM multipolygon.",
-        "reviewed": true
+        "reason": "The downstream footbridge needs its own walkable deck, stairs and leaning cable fans. Both decks share one OSM multipolygon."
       }
     }
   ]
