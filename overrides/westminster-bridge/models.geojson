@@ -1,0 +1,865 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-bridge-span-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530356,
+          179664
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/19306462": 1
+        },
+        "file": "models/westminster-bridge-span-1.glb",
+        "sha256": "90a91e6f9c08de4518e1a274ac05ac3554c21ee2234175596a0aa982864221aa",
+        "far": "models/westminster-bridge-span-1-far.glb",
+        "far_sha256": "824d43fa87d91f79b3f99c48775ab104cd1bf698e298cea6d0089569ccfcf3c1",
+        "source": "OSM relation/19306462 v1, generated deck survey, EA LiDAR Composite First Return DSM 1 m (2022) and the listed Wikimedia Commons photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lampstandard,_Westminster_Bridge_-_geograph.org.uk_-_7968134.jpg",
+            "author": "Martin Jeffries",
+            "date": "2015-01-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_(detail).jpg",
+            "author": "Stacey Meadwell",
+            "date": "2009-02-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_detail_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lamps_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_lamp_post_2009-07-16.jpg",
+            "author": "nikoretro",
+            "date": "2009-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_rickshaws_on_Westminster_Bridge_2026-05-04.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_and_Westminster_Bridge_-_May_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lanterns_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_8033202.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shadows_on_Westminster_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Westminster_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_the_River_Thames.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_6924637.jpg",
+            "author": "Jim Osley",
+            "date": "2021-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_superhighway,_Westminster_Bridge.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2018-07-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Span 1 of seven from Westminster to Lambeth. Use the pier projections in LiDAR and the river views for the arch and cutwater, and close photographs for the castings and lamps.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-bridge-span-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530387,
+          179663
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/19306462": 1
+        },
+        "file": "models/westminster-bridge-span-2.glb",
+        "sha256": "6d000581e0ec1dd646c17f5c8cb523b3688493d467ec3bc265dd54d750c38dd7",
+        "far": "models/westminster-bridge-span-2-far.glb",
+        "far_sha256": "a7997d3a01658b05317009fd564f435c70f59d0b0d123c00965a11394d28079a",
+        "source": "OSM relation/19306462 v1, generated deck survey, EA LiDAR Composite First Return DSM 1 m (2022) and the listed Wikimedia Commons photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lampstandard,_Westminster_Bridge_-_geograph.org.uk_-_7968134.jpg",
+            "author": "Martin Jeffries",
+            "date": "2015-01-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_(detail).jpg",
+            "author": "Stacey Meadwell",
+            "date": "2009-02-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_detail_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lamps_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_lamp_post_2009-07-16.jpg",
+            "author": "nikoretro",
+            "date": "2009-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_rickshaws_on_Westminster_Bridge_2026-05-04.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_and_Westminster_Bridge_-_May_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lanterns_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_8033202.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shadows_on_Westminster_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Westminster_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_the_River_Thames.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_6924637.jpg",
+            "author": "Jim Osley",
+            "date": "2021-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_superhighway,_Westminster_Bridge.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2018-07-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Span 2 of seven from Westminster to Lambeth. Use the pier projections in LiDAR and the river views for the arch and cutwater, and close photographs for the castings and lamps.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-bridge-span-3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530424,
+          179663
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/19306462": 1
+        },
+        "file": "models/westminster-bridge-span-3.glb",
+        "sha256": "4981cca0ac36ea82aec7e47b63049f6e32419845756eab9cfd7b37bc0777101d",
+        "far": "models/westminster-bridge-span-3-far.glb",
+        "far_sha256": "4925630fd80748a52af7504080ecf019fca07dd5ef1e45065e11f3ed7c207ac0",
+        "source": "OSM relation/19306462 v1, generated deck survey, EA LiDAR Composite First Return DSM 1 m (2022) and the listed Wikimedia Commons photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lampstandard,_Westminster_Bridge_-_geograph.org.uk_-_7968134.jpg",
+            "author": "Martin Jeffries",
+            "date": "2015-01-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_(detail).jpg",
+            "author": "Stacey Meadwell",
+            "date": "2009-02-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_detail_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lamps_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_lamp_post_2009-07-16.jpg",
+            "author": "nikoretro",
+            "date": "2009-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_rickshaws_on_Westminster_Bridge_2026-05-04.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_and_Westminster_Bridge_-_May_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lanterns_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_8033202.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shadows_on_Westminster_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Westminster_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_the_River_Thames.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_6924637.jpg",
+            "author": "Jim Osley",
+            "date": "2021-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_superhighway,_Westminster_Bridge.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2018-07-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Span 3 of seven from Westminster to Lambeth. Use the pier projections in LiDAR and the river views for the arch and cutwater, and close photographs for the castings and lamps.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-bridge-span-4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530463,
+          179662
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/19306462": 1
+        },
+        "file": "models/westminster-bridge-span-4.glb",
+        "sha256": "cb82cc98618e232661bed05be6e1784837ec511b0180ed1ca7dbafca32f14326",
+        "far": "models/westminster-bridge-span-4-far.glb",
+        "far_sha256": "6fc55b1a11da93c1a0d628cd96c61032a18f67e7f96a02975a4e3ddf0bdb8b98",
+        "source": "OSM relation/19306462 v1, generated deck survey, EA LiDAR Composite First Return DSM 1 m (2022) and the listed Wikimedia Commons photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lampstandard,_Westminster_Bridge_-_geograph.org.uk_-_7968134.jpg",
+            "author": "Martin Jeffries",
+            "date": "2015-01-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_(detail).jpg",
+            "author": "Stacey Meadwell",
+            "date": "2009-02-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_detail_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lamps_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_lamp_post_2009-07-16.jpg",
+            "author": "nikoretro",
+            "date": "2009-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_rickshaws_on_Westminster_Bridge_2026-05-04.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_and_Westminster_Bridge_-_May_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lanterns_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_8033202.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shadows_on_Westminster_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Westminster_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_the_River_Thames.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_6924637.jpg",
+            "author": "Jim Osley",
+            "date": "2021-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_superhighway,_Westminster_Bridge.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2018-07-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Span 4 of seven from Westminster to Lambeth. Use the pier projections in LiDAR and the river views for the arch and cutwater, and close photographs for the castings and lamps.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-bridge-span-5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530502,
+          179661
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/19306462": 1
+        },
+        "file": "models/westminster-bridge-span-5.glb",
+        "sha256": "bc8d1be81beb7e1671188ef0bf29743f3bd1ede9b2f7b06c2d13b4045bfd1563",
+        "far": "models/westminster-bridge-span-5-far.glb",
+        "far_sha256": "feadc43e1cfd748782a1222fa3671cae0b00f8a9b4eb8ca6304210b770648bf3",
+        "source": "OSM relation/19306462 v1, generated deck survey, EA LiDAR Composite First Return DSM 1 m (2022) and the listed Wikimedia Commons photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lampstandard,_Westminster_Bridge_-_geograph.org.uk_-_7968134.jpg",
+            "author": "Martin Jeffries",
+            "date": "2015-01-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_(detail).jpg",
+            "author": "Stacey Meadwell",
+            "date": "2009-02-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_detail_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lamps_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_lamp_post_2009-07-16.jpg",
+            "author": "nikoretro",
+            "date": "2009-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_rickshaws_on_Westminster_Bridge_2026-05-04.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_and_Westminster_Bridge_-_May_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lanterns_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_8033202.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shadows_on_Westminster_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Westminster_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_the_River_Thames.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_6924637.jpg",
+            "author": "Jim Osley",
+            "date": "2021-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_superhighway,_Westminster_Bridge.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2018-07-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Span 5 of seven from Westminster to Lambeth. Use the pier projections in LiDAR and the river views for the arch and cutwater, and close photographs for the castings and lamps.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-bridge-span-6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530538,
+          179661
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/19306462": 1
+        },
+        "file": "models/westminster-bridge-span-6.glb",
+        "sha256": "9cc552e9348e7397b06144f2102d9030525996c2b272ba0bcdb57df70e9bec5e",
+        "far": "models/westminster-bridge-span-6-far.glb",
+        "far_sha256": "e97378ed31dbf6ec4f4d45325a659ceb3c34128db30bca5971b97415bd4d0e9b",
+        "source": "OSM relation/19306462 v1, generated deck survey, EA LiDAR Composite First Return DSM 1 m (2022) and the listed Wikimedia Commons photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lampstandard,_Westminster_Bridge_-_geograph.org.uk_-_7968134.jpg",
+            "author": "Martin Jeffries",
+            "date": "2015-01-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_(detail).jpg",
+            "author": "Stacey Meadwell",
+            "date": "2009-02-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_detail_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lamps_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_lamp_post_2009-07-16.jpg",
+            "author": "nikoretro",
+            "date": "2009-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_rickshaws_on_Westminster_Bridge_2026-05-04.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_and_Westminster_Bridge_-_May_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lanterns_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_8033202.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shadows_on_Westminster_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Westminster_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_the_River_Thames.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_6924637.jpg",
+            "author": "Jim Osley",
+            "date": "2021-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_superhighway,_Westminster_Bridge.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2018-07-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Span 6 of seven from Westminster to Lambeth. Use the pier projections in LiDAR and the river views for the arch and cutwater, and close photographs for the castings and lamps.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-bridge-span-7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530570,
+          179660
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/19306462": 1
+        },
+        "file": "models/westminster-bridge-span-7.glb",
+        "sha256": "4b5be7f7ff79f876bdb17fe6343d7c56a081c25d83ab90ff4688643f79cc875c",
+        "far": "models/westminster-bridge-span-7-far.glb",
+        "far_sha256": "bdf3a961d7ed9b6b8d63c04cd1316de9ab08a6ce271fe4784d93cb1f4b572e9f",
+        "source": "OSM relation/19306462 v1, generated deck survey, EA LiDAR Composite First Return DSM 1 m (2022) and the listed Wikimedia Commons photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lampstandard,_Westminster_Bridge_-_geograph.org.uk_-_7968134.jpg",
+            "author": "Martin Jeffries",
+            "date": "2015-01-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_(detail).jpg",
+            "author": "Stacey Meadwell",
+            "date": "2009-02-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_detail_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lamps_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_lamp_post_2009-07-16.jpg",
+            "author": "nikoretro",
+            "date": "2009-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_rickshaws_on_Westminster_Bridge_2026-05-04.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Big_Ben_and_Westminster_Bridge_-_May_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_lanterns_-_2025-08-05.jpg",
+            "author": "Jeremy Oakley",
+            "date": "2025-08-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_8033202.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shadows_on_Westminster_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Westminster_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_and_the_River_Thames.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_-_geograph.org.uk_-_6924637.jpg",
+            "author": "Jim Osley",
+            "date": "2021-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cycle_superhighway,_Westminster_Bridge.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2018-07-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Bridge_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "Span 7 of seven from Westminster to Lambeth. Use the pier projections in LiDAR and the river views for the arch and cutwater, and close photographs for the castings and lamps.",
+        "reviewed": false
+      }
+    }
+  ]
+}
