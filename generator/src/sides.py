@@ -6,11 +6,13 @@ from collections import defaultdict
 import numpy as np
 import shapely as s
 
-# A wall this near to a neighbour that is as tall is shared. A front faces a named street within this many metres, or
-# a path or a square where people walk within the last number.
+# A wall this near to a neighbour that is as tall is shared.
 PARTY = .5
+# How far a front can stand from the named street that it faces, from a path or square where people walk, and from
+# a river, lake or park.
 STREET = 25
 WALK = 12
+OPEN = 40
 # A shorter stretch along a neighbour does not count, nor a shorter gap. A short wall beside a front is part of it.
 SHORT = 1
 SLIVER = .3
@@ -85,9 +87,10 @@ def outlines(blocks):
     return np.where(s.is_valid(shapes), shapes, s.buffer(shapes, 0))
 
 
-def sort_walls(blocks, owners, streets, walks, asked):
+def sort_walls(blocks, owners, streets, walks, spaces, asked):
     """Give each row of blocks its sides, and cut its walls where they change. owners says which building each row
-    belongs to, and asked holds the tags of a building that set its sides. Return the walls of each row, by ring."""
+    belongs to, and asked holds the tags of a building that set its sides. There map:sides can also be clear, for a
+    front on every side with nothing near it. Return the walls of each row, by ring."""
     rows = [k for k, row in enumerate(blocks) if row[7] >= 0]
     shapes = outlines(blocks)
     tree = s.STRtree(shapes)
@@ -146,16 +149,20 @@ def sort_walls(blocks, owners, streets, walks, asked):
         out = wall.out
         for share in (.2, .5, .8):
             point = wall.a + (wall.b - wall.a) * share + .05 * out
-            rays.append((point, point + STREET * out))
+            rays.append((point, point + OPEN * out))
             whose.append(i)
     rays, whose = s.linestrings(np.array(rays)), np.array(whose)
-    places = s.STRtree([*streets, *walks])
+    places = s.STRtree([*streets, *walks, *spaces])
+    limits = np.repeat([STREET, WALK, OPEN], [len(streets), len(walks), len(spaces)])
     ray, place = places.query(rays, predicate="intersects")
     reach = np.full(len(rays), np.inf)
     starts = s.points(s.get_coordinates(rays)[::2])
     away = s.distance(starts[ray], s.intersection(rays[ray], places.geometries[place]))
-    near = (place < len(streets)) | (away < WALK)
+    near = away < limits[place]
     np.minimum.at(reach, ray[near], away[near])
+    # A palace also has a front on its forecourt, and on any other side with a clear view.
+    stately = np.array([asked[owners[k]].get("map:sides") == "clear" for k, _ in open_walls])[whose]
+    reach[stately & np.isinf(reach)] = OPEN
     seen = np.flatnonzero(np.isfinite(reach))
     views = s.linestrings(np.stack([s.get_coordinates(starts[seen]),
                                     s.get_coordinates(s.line_interpolate_point(rays[seen], reach[seen]))], axis=1))

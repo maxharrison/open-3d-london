@@ -14,7 +14,7 @@ from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
 from building_styles import building_class, material, number, resolve, roof_finish, year
-from building_types import Look, dress, load, pick_types, rises, storeys
+from building_types import Look, dress, grand, load, pick_types, rises, storeys
 from decks import DEPTH
 from lidar import DSM, Lidar
 from models import write_models
@@ -223,6 +223,13 @@ def rooftop_plant(polygon, top, seed, lidar):
     return centres[np.argsort(-score)[:count]]
 
 
+def sided(kind, tags, stately):
+    """The tags of a building, with the sides on which it has a front."""
+    if "map:sides" in tags or not stately:
+        return tags
+    return tags | {"map:sides": "all" if kind == "church" else "clear"}
+
+
 def body(polygon, height, parts):
     """The height that half of a building's ground area stays below, going by its parts and what they leave free."""
     rows, free = [], polygon
@@ -262,7 +269,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     facades = {}
     looks = load()
 
-    def wear(kind, stucco, tags, members, storey=0, low=0):
+    def wear(kind, likely, stately, tags, members, storey=0, low=0):
         """The look of each member of a building, which are rows with whether they carry the mapped roof. The first
         tags are those of the outline, and low is the height of most of the building."""
         key = element(tags)
@@ -270,18 +277,18 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         shown = tags | {"map:building:class": kind} if kind in ("church", "glass", "station", "warehouse") and (
             "map:building:class" not in tags and building_class(tags, {}, None) != "monument") else tags
         whole = resolve(shown)
-        look = None if kind == "glass" else Look(kind, looks, key, tags, stucco)
+        look = None if kind == "glass" else Look(kind, looks, key, tags, likely)
         result, fronts = [], []
         for (polygon, own, floors, height, _), shaped in members:
             part = own is not tags
             plain = resolve(own, tags, whole[0]) if part else whole
             mapped = part and kind == "glass" and material(own, "building")
-            use = Look("office", looks, key, own, False) if mapped and mapped != "glass" else look
+            use = Look("office", looks, key, own, None) if mapped and mapped != "glass" else look
             tower = rises(kind, tags, own, height, low) if part and low else None
             if tower == "glass":
                 plain, use = resolve(own | {"map:building:class": "glass"}, tags), None
             elif tower:
-                use = Look(tower, looks, key, own, False)
+                use = Look(tower, looks, key, own, None)
             style = use and dress(use, plain, own, tags if part else None)
             if not style:
                 result.append([*plain, None, None])
@@ -301,7 +308,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
                                            key=lambda front: front[0])
             tall = round(tall, 2)
             facade = use.facade(values, result[i][2], count, tall)
-            facade[0] = styles.setdefault((*use.back(values, result[i][2]), 0, -1), len(styles))
+            facade[0] = styles.setdefault((*use.back(values, result[i][2], stately), 0, -1), len(styles))
             result[i][4] = facade, tall, use.paint(values, result[i][2])
         return result, zlib.crc32(key.encode()) % 256, look and look.door(tags)
 
@@ -460,6 +467,12 @@ def write_objects(out, origin, terrain, layers, passages, decks):
                 outlines[i][1].get("historic") == "monument" and outlines[i][3] > height
                 for i in index.query(polygon, predicate="contains")):
             tags = tags | {"historic": "monument"}
+        # So can a gate pier or the base of a statue. A tiny outline that says no more and touches no house is not one.
+        if tags.get("building") == "yes" and polygon.area < 12 and not rows and not any(
+                key in ("shop", "amenity", "name", "office") or key.startswith("addr:") for key, value in tags.items()
+                if value) and all(outlines[i][0].area < 30 for i in
+                                  index.query(polygon, predicate="dwithin", distance=.4)):
+            tags = tags | {"historic": "monument"}
         if not height:
             height = missing(polygon, parts=rows)[0]
         elif only_floors(tags) and not rows:
@@ -473,13 +486,24 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         outlines + detached, bodies + [row[3] for row in detached],
         [*features("use_points"), *features("use_areas")], names, [area for _, area in features("districts")])
 
+    minsters = s.STRtree([row[0] for row, kind in zip(outlines, kinds) if kind == "church" and row[0].area > 2000])
+
+    def standing(kind, polygon, tags, plastered):
+        """What the walls are probably made of where OSM does not say, and whether the building is a grand one."""
+        precinct = kind in ("period", "office", "school") and len(
+            minsters.query(polygon, predicate="dwithin", distance=.4)) > 0
+        listed = kind == "church" and (tags.get("heritage") or tags.get("listed_status"))
+        return "stucco" if plastered else "stone" if precinct or listed else None, grand(
+            kind, tags, polygon.area, precinct)
+
     for (polygon, tags, floors, height, clearance), rows, mapped, low, kind, plastered in zip(
             outlines, children, mapped_heights, bodies, kinds, stucco):
         base = float(np.median(ground_at(polygon)))
         storey = mapped / (floors + number(tags.get("roof:levels"))) if floors else 0
         whole = polygon, tags, floors, height, clearance
-        worn, seed, door = wear(kind, plastered, tags, [((*row[:3], row[3] or height, row[4]), True) for row in rows]
-                          + [(whole, not rows)], storey, low)
+        likely, stately = standing(kind, polygon, tags, plastered)
+        members = [((*row[:3], row[3] or height, row[4]), True) for row in rows] + [(whole, not rows)]
+        worn, seed, door = wear(kind, likely, stately, tags, members, storey, low)
         for row, look in zip(rows, worn):
             first = len(blocks)
             block(row, base, look, seed, height, parent=tags, siblings=rows, storey=storey)
@@ -497,22 +521,28 @@ def write_objects(out, origin, terrain, layers, passages, decks):
                 block((remainder, tags, floors, height, clearance), base, worn[-1], seed, shaped=not rows)
         record(tags, outline, base, first)
         owners += [len(owned)] * (len(blocks) - len(owners))
-        owned.append(tags | {"map:sides": "all"} if kind == "church" else tags)
+        owned.append(sided(kind, tags, stately))
         wanted.append(door)
     for row, kind, plastered in zip(detached, kinds[len(outlines):], stucco[len(outlines):]):
         base, first = float(np.median(ground_at(row[0]))), len(blocks)
-        worn, seed, door = wear(kind, plastered, row[1], [(row, True)])
+        likely, stately = standing(kind, row[0], row[1], plastered)
+        worn, seed, door = wear(kind, likely, stately, row[1], [(row, True)])
         block(row, base, worn[0], seed)
         record(row[1], row[0], base, first)
         owners += [len(owned)] * (len(blocks) - len(owners))
-        owned.append(row[1] | {"map:sides": "all"} if kind == "church" else row[1])
+        owned.append(sided(kind, row[1], stately))
         wanted.append(door)
     walks = [geom for tags, geom in [*features("ways"), *features("areas")]
              if (tags.get("area:highway") or tags.get("highway")) in ("pedestrian", "footway", "path", "steps")
              and tags.get("tunnel", "no") == "no" and tags.get("indoor", "no") == "no" and layer(tags) >= 0
              and tags.get("access") not in ("private", "no")]
-    walls = sort_walls(blocks, owners, [s.transform(line, local) for _, line in names],
-                       [s.transform(walk, local) for walk in walks], owned)
+    # Big buildings turn a front to the water and to a park.
+    spaces = [geom for _, geom in features("river")] + [
+        geom for tags, geom in features("areas") if geom.area > 5000 and tags.get("access") not in ("private", "no")
+        and (tags.get("leisure") in ("park", "garden") or tags.get("landuse") == "recreation_ground"
+             or tags.get("natural") == "water" and tags.get("water") not in ("canal", "lock"))]
+    walls = sort_walls(blocks, owners, *([s.transform(geom, local) for geom in group]
+                                         for group in ([line for _, line in names], walks, spaces)), owned)
     styles, facades = list(styles), [json.loads(facade) for facade in facades]
     entrances = [(local(s.get_coordinates(point)[0]), tags["entrance"]) for tags, point in features("entrances")
                  if tags.get("entrance", "no") not in ("no", "garage")]
