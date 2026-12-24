@@ -10,8 +10,8 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-m = Model({"brick": (0xa67c50, 0, .86), "brick:dark": (0x664930, 0, .9),
-           "stone": (0x927c60, 0, .85), "stone:light": (0xc3a476, 0, .8),
+m = Model({"brick": (0x9a7c5f, 0, .86), "brick:dark": (0x614b38, 0, .9),
+           "stone": (0x8c7c66, 0, .85), "stone:light": (0xb8a17c, 0, .8),
            "lead": (0x9fa2a7, .22, .54), "iron": (0x403b39, .38, .55),
            "paint": (0xb96761, .15, .64), "glass": (0x49535a, .7, .08)})
 

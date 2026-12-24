@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/cannon-street-towers.glb",
-        "sha256": "d371d5acacc2615836d6949e9821afe5faf49bc288b94e5b97ffaf5b702ce36c",
+        "sha256": "95a3b86f104bd2f2256731e4d9bddfbe66b857a2073d4c6266b5bd97e7ddf9c0",
         "landmark": true,
         "replaces": {
           "way/1393217148": 1,
@@ -103,8 +103,7 @@
             "licence": "CC BY-SA 2.0"
           }
         ],
-        "reason": "The open arches, corner piers, ribbed lead domes and lanterns distinguish the two river towers of Cannon Street station.",
-        "reviewed": false
+        "reason": "The open arches, corner piers, ribbed lead domes and lanterns distinguish the two river towers of Cannon Street station."
       }
     }
   ]
