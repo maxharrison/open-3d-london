@@ -58,7 +58,7 @@ These work everywhere:
 | Get in, get out, jump from a plane | **F** | Triangle | Y |
 | Exit | **Esc** | Options | Menu |
 
-The right stick sets how fast the camera turns, up to 126° a second. The camera swings back behind you after two seconds without input.
+The right stick sets how fast the camera turns, up to 126° a second. The camera slides back behind you after three seconds without input. On foot it does so only while you walk.
 
 ## Drive
 
