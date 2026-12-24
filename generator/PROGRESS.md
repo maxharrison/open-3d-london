@@ -46,9 +46,18 @@ Newest first.
 
 Fronts have ledges, cornices and window surrounds. Roofs are read from the survey, mansards have dormers, and houses have chimneys. `roofs.py` does the roofs and chimneys. Engine's branch `engine-roofs` draws them.
 
-- A roof without a mapped shape is pitched where more than 20% of it is a clean slope and that is more than its clean flat part, in planes of 3 by 3 m. Tested on mapped roofs, this finds 55% of the gabled and 59% of the hipped ones, and is wrong on 12% of the flat ones. On terraces it is wrong on 22%.
-- A mansard shows only as a step behind the front wall. That finds 24% of the mapped mansards and is wrong on 12% of the flat roofs, so only a type that usually has a mansard gets one.
-- In a row, a roof that falls towards the houses beside it stays flat, because it hides behind a level parapet. Only outlines that fill 80% of the box around them get a roof from the survey, and only where the survey shows a building of the same height.
+- A roof without a mapped shape is pitched where more than 20% of it is a clean slope and that is more than its clean flat part, in planes of 3 by 3 m. A steep step behind the front wall makes a mansard, on a type that usually has one.
+- The outline has to fill 80% of the box around it, and the survey has to show a building within 3 m of the same height. In a row, a roof that falls towards the houses beside it stays flat, because it hides behind a level parapet.
+- Measured with all of these rules on outlines on central whose roof OSM maps. The rule seldom draws a pitched roof that is not there, but it misses most of the real ones.
+
+| Mapped roof | Outlines | Drawn pitched | Drawn as a mansard | Drawn flat |
+| --- | --- | --- | --- | --- |
+| Gabled | 1,477 | 33% | 2% | 65% |
+| Hipped | 228 | 22% | 4% | 75% |
+| Mansard or gambrel | 311 | 11% | 9% | 80% |
+| Flat | 858 | 2% | 3% | 95% |
+
+- On the three types of terrace it finds 34% of the 1,135 gabled roofs, and 4% of the 208 flat ones get a slope. The slope test alone finds 55% of the gabled roofs and is wrong on 12% of the flat ones, and the other rules cut both. The two tests used slightly different samples.
 - On central 13,250 of 83,438 rows have a pitched roof, a mansard or a dome, mapped ones included. There are 49,385 chimney stacks.
 - The flat top of a mansard is `inset`, point for point with the walls. All 2,635 on central are valid shapes. A house too narrow for it gets a hipped roof.
 - A house has its stack on a shared wall, on the higher side. A long outline of houses has one between every two houses. Chimneys are guesses, and none is read from the survey.
@@ -63,6 +72,7 @@ A bridge with a hand-made model keeps only its road, pavements, kerbs and markin
 - The build stops when a model comes within 0.1 m of the road from below, stands in the 2.4 m above it, or leaves a gap in the parapet of its simple file.
 - Every build writes `data/build/decks.json`, with the edges and heights of each road bridge for the modellers.
 - Tested on `tower-bridge` with a crude model of two walls, and with two faulty ones that stop the build.
+- One bridge can have several models. The parapet check looks at all of them together, and again at only those that are shown, so a bridge cannot be approved in part and lose a parapet. The four models of Tower Bridge pass together, and stop the build without the middle one.
 - The overlap check judges a monument by its steps, because it gets narrower as it rises.
 
 ### 2026-12-23: Building styles, step 2

@@ -1,8 +1,8 @@
 """Read the shape of a roof from the LiDAR surface, and work out the flat top of a mansard.
 
-A roof is pitched where enough of it is a clean slope. This finds about half of the pitched roofs that OSM maps and is
-wrong on 12% of the flat ones, or 22% of the flat ones on terraces. A mansard shows only as a steep step behind the
-wall, which half as many flat roofs have too, so only a type that usually has a mansard gets one."""
+A roof is pitched where enough of it is a clean slope. With the other rules here, that finds a third of the gabled roofs
+that OSM maps and puts a slope on 5% of the flat ones. A mansard shows only as a steep step behind the front wall, so
+only a type that usually has a mansard gets one."""
 
 import numpy as np
 import shapely as s
