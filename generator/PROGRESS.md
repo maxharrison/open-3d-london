@@ -44,6 +44,13 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-24: Parts of a bridge model on the deck
+
+The entry of a bridge model takes an optional `on_deck`, a list of strips such as `{"line": [[528571.3, 177692.9], [528543.5, 177889.9]], "width": 1.2}`. The model can stand on the deck there at any height, as the towers and cables of Chelsea Bridge do between the road and the footway.
+
+- The build stops where a strip touches the road or a cycle track, leaves less than 1.5 m to the edge of the deck, or is wider than 3 m. The edge still needs its own parapet.
+- Tested on Chelsea Bridge with a post in its strip, which passes, and with four faulty ones, which stop the build.
+
 ### 2026-12-24: No paved islands under a bridge model
 
 A small island at the foot of a bridge kept a low paved top, which showed around the piers of a bridge model. An island is now left out where a shown model stands on it. Tested with the models of Waterloo Bridge and Tower Bridge.

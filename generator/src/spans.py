@@ -22,6 +22,8 @@ INSIDE = .15
 # A parapet stands within this distance of the edge of the deck, and rises this high above the road.
 REACH = .8
 PARAPET = .8
+# A model can stand on the deck between the road and the footway, and leaves this much room to walk.
+WALK = 1.5
 
 
 def outlines(origin):
@@ -121,9 +123,27 @@ def feet(origin, level):
                       s.convex_hull(s.multipoints(solid[solid[..., 2].min(axis=1) < level][..., :2]))])
 
 
+def strips(entry, span, origin):
+    """Where a model can stand on the deck, such as the towers between a road and its footway."""
+    def local(xy):
+        return (np.asarray(xy) - origin) * [1, -1]
+
+    road = [p for deck in span.decks for kind in ("road", "paved_road", "sett_road", "bus_lane", "cycleway")
+            for p in deck.level.layers[kind]]
+    road, edge = s.transform(s.union_all(road), local), s.union_all(rim(span))
+    shapes = [s.LineString(local(strip["line"])).buffer(strip["width"] / 2, cap_style="flat")
+              for strip in entry["on_deck"]]
+    for shape in shapes:
+        at = place(np.array(shape.centroid.coords[0]), origin)
+        require(not shape.intersects(road), f"the on_deck strip at {at} stands on the road")
+        require(shape.distance(edge) >= WALK, f"the on_deck strip at {at} leaves {shape.distance(edge):.2f} m to the "
+                                              f"edge of the deck, and has to leave {WALK} m")
+    return s.union_all(shapes)
+
+
 def fits(entry, span, origin):
     """Check that both files of a model leave the road free, and return the triangles of the simple one."""
-    inside = span.on.buffer(-INSIDE)
+    inside = span.on.buffer(-INSIDE).difference(strips(entry, span, origin))
     for key in ("file", "far"):
         solid = placed(entry, key, origin)
         # Look at points about every 0.5 m on each triangle.
