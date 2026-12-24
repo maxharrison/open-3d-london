@@ -183,7 +183,7 @@
           }
         ],
         "reason": "Replace the station, including the adjoining halls on both banks, and the eight mapped pier ends with the five iron spans, cutwaters, glazed platforms and solar roof. The underpass and riverside paths run beneath the model.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -280,7 +280,7 @@
           }
         ],
         "reason": "The four rows of disconnected cast iron columns and the old southern abutment share the railway crossing. OSM maps the individual feet but no separate bridge outline.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

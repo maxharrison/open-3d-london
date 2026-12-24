@@ -142,7 +142,7 @@
           }
         ],
         "reason": "The five railway spans, iron columns and approach to Cannon Street station are missing from the generated map. The two equipment huts stand on the deck.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

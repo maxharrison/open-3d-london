@@ -148,7 +148,7 @@
           }
         ],
         "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -292,7 +292,7 @@
           }
         ],
         "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

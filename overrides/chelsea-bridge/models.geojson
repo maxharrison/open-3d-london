@@ -138,7 +138,7 @@
           }
         ],
         "reason": "Model the west half of Chelsea Bridge, including its suspension line, stiffening girder and separate outer footway.",
-        "reviewed": false,
+        "reviewed": true,
         "on_deck": [
           {
             "line": [
@@ -313,7 +313,7 @@
           }
         ],
         "reason": "Model the east half of Chelsea Bridge, including its suspension line, stiffening girder and separate outer footway. Move the east suspension 0.9 m out from its LiDAR position to clear the generated cycle track.",
-        "reviewed": false,
+        "reviewed": true,
         "on_deck": [
           {
             "line": [
