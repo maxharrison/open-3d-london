@@ -22,9 +22,27 @@ export function stick(pad, first, dead, curve) {
 }
 
 // Turn the camera round what it follows. The right stick sets how fast it turns, not where it points.
-const TURN = 2.2, TILT = 1.25, SETTLE = 20, WAIT = 2;
+// It waits this many seconds without input, and then slides back to the middle in about as many.
+export const WAIT = 3;
+const SLIDE = 3;
+const TURN = 2.2, TILT = 1.25, SETTLE = 20;
+// Slide an angle to zero. Start gently and settle softly, alike at any frame rate.
+export function setupSlide() {
+  const pull = 4.7 / SLIDE;
+  let speed = 0;
+  return (angle, dt, active) => {
+    if (!active) {
+      speed = 0;
+      return angle;
+    }
+    const push = speed + pull * angle, left = Math.exp(-pull * dt), next = (angle + push * dt) * left;
+    speed = (speed - pull * push * dt) * left;
+    return Math.abs(next) < .0005 ? 0 : next;
+  };
+}
 export function setupLook(low, high) {
   let across = 0, up = 0, idle = 0, zoom = 0;
+  const slideYaw = setupSlide(), slidePitch = setupSlide();
   // How far a speed that settles on a new value goes in one frame. The result is the same at any frame rate.
   const travel = (speed, wanted, dt) => wanted * dt + (speed - wanted) * (1 - Math.exp(-SETTLE * dt)) / SETTLE;
   const look = {
@@ -40,21 +58,21 @@ export function setupLook(low, high) {
     },
     // Return the turn and tilt of the stick in this frame.
     step(dt, pad) {
-      const { x, y } = stick(pad, 2, .15, 1.8), turn = -x * TURN, tilt = -y * TILT;
+      // A worn stick can rest a fifth of the way out.
+      const { x, y } = stick(pad, 2, .24, 1.8), turn = -x * TURN, tilt = -y * TILT;
       const moved = [travel(across, turn, dt), travel(up, tilt, dt)];
       across = damp(across, turn, SETTLE, dt);
       up = damp(up, tilt, SETTLE, dt);
       idle = x || y ? 0 : idle + dt;
       return moved;
     },
-    // Follow the stick. Swing back behind after a while without it, slowly at first.
+    // Follow the stick. Slide back behind after a while without it.
     follow(dt, pad) {
       const [yaw, pitch] = look.step(dt, pad), rest = idle;
       look.add(yaw, pitch);
       idle = rest;
-      const back = 1.5 * clamp((idle - WAIT) / 1.2, 0, 1);
-      look.yaw = damp(look.yaw, 0, back, dt);
-      look.pitch = damp(look.pitch, 0, back, dt);
+      look.yaw = slideYaw(look.yaw, dt, idle > WAIT);
+      look.pitch = slidePitch(look.pitch, dt, idle > WAIT);
     }
   };
   return look;
