@@ -114,6 +114,8 @@ The build stops, and names the entry, when:
 
 The overlap is the area the two footprints share, divided by the area they cover together. It uses only the part of the GLB more than 3 m above ground, so front walls and steps do not count. The trial models score 0.96 and 0.945. Moved by 1.8 m, they score 0.81 and 0.88. Turning them by 10 degrees gives 0.85 or less. An add-on has no overlap check, so look at its position in the preview.
 
+A monument gets narrower as it rises, so the rule is different where Generator draws every building that the model replaces as a plain monument. The part of the model more than 0.3 m above ground covers at least 90% of the outlines, and at least 90% of the part above 3 m is inside them. The Victoria Memorial scores 0.917. Moved by 2 m, it scores 0.77.
+
 After an OSM update, compare the new outline with the model. If it still fits, update the version. If not, change the script, make the GLB again and ask for a new review. An OSM node can move without changing the way's version. The overlap check catches a large move but not a small one.
 
 Small test areas skip a model when its origin or any building it names is outside the area. The City and central builds do not skip any inside their boundary.
@@ -231,7 +233,7 @@ They have no generated deck. The top of the simple file is the floor. It meets t
 The build stops, and gives the place, when:
 
 - something in either file is between 0.1 m below the road and 2.4 m above it, inside the edge of the deck. The face of a parapet may lean in by 0.15 m. Leave at least 4.8 m over the road itself for buses, which is not checked.
-- the simple file has no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out.
+- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out.
 - either file stops above -6 m
 - the simple file has more than 2,000 triangles or 100 KB.
 
