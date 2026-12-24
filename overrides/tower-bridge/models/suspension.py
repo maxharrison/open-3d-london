@@ -53,9 +53,10 @@ def gate(m, sign, centre, y, half, level, far):
     f.box("stone:granite", -half-2.58, half+2.58, -6, level-.45, -4.34, 4.34)
 
 
-def span(m, sign, sections, pin, approach, far):
+def span(m, sign, sections, pin, approach, far, stairs=None):
     # The steel deck ends at the river face of each abutment. Behind it
     # masonry follows the parapets, including the curved returns at the road.
+    # The west parapet is open between the two stations in stairs.
     depth = 1.52 if far else .61
     girder(m, "navy", [(a, b, sign*y, h-depth, h-.27) for a, b, y, h in sections[:3]])
     if not far:
@@ -82,11 +83,18 @@ def span(m, sign, sections, pin, approach, far):
             suspension(m, sign, q, k, rails, pin)
         bank = [(row[k], sign*row[2], row[3]) for row in rails[1:]]
         width = .53 if far else .49
-        girder(m, "stone:granite", [(min(x, x+q*width), max(x, x+q*width), y, 0,
-                                     h+(1.42 if far else 1.23)) for x, y, h in bank])
-        if not far:
-            girder(m, "stone", [(min(x, x+q*.56), max(x, x+q*.56), y, h+1.22, h+1.43)
-                                for x, y, h in bank])
+        parts = [bank]
+        if stairs and q < 0:
+            x, y, h = zip(*bank)
+            a, b = [(np.interp(t, np.abs(y), x), sign*t, np.interp(t, np.abs(y), h)) for t in stairs]
+            parts = [[p for p in bank if abs(p[1]) < stairs[0]] + [a],
+                     [b] + [p for p in bank if abs(p[1]) > stairs[1]]]
+        for part in parts:
+            girder(m, "stone:granite", [(min(x, x+q*width), max(x, x+q*width), y, 0,
+                                         h+(1.42 if far else 1.23)) for x, y, h in part])
+            if not far:
+                girder(m, "stone", [(min(x, x+q*.56), max(x, x+q*.56), y, h+1.22, h+1.43)
+                                    for x, y, h in part])
         path = s.LineString([(x, sign*y) for x, y in approach[k]])
         outer = path.offset_curve(-q*sign*.29, join_style="mitre")
         wall(m, "stone:granite", list(outer.coords), .55, 0, sections[-1][3]+1.44)
