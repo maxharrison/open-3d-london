@@ -49,7 +49,7 @@ Fronts have ledges, cornices and window surrounds. Roofs are read from the surve
 - A roof without a mapped shape is pitched where more than 20% of it is a clean slope and that is more than its clean flat part, in planes of 3 by 3 m. Tested on mapped roofs, this finds 55% of the gabled and 59% of the hipped ones, and is wrong on 12% of the flat ones. On terraces it is wrong on 22%.
 - A mansard shows only as a step behind the front wall. That finds 24% of the mapped mansards and is wrong on 12% of the flat roofs, so only a type that usually has a mansard gets one.
 - In a row, a roof that falls towards the houses beside it stays flat, because it hides behind a level parapet. Only outlines that fill 80% of the box around them get a roof from the survey, and only where the survey shows a building of the same height.
-- On central 12,600 roofs of 83,000 rows are pitched or mansards, mapped ones included. There are 49,385 chimney stacks.
+- On central 13,250 of 83,438 rows have a pitched roof, a mansard or a dome, mapped ones included. There are 49,385 chimney stacks.
 - The flat top of a mansard is `inset`, point for point with the walls. All 2,635 on central are valid shapes. A house too narrow for it gets a hipped roof.
 - A house has its stack on a shared wall, on the higher side. A long outline of houses has one between every two houses. Chimneys are guesses, and none is read from the survey.
 - `stacks` is the seventh value of `buildings.js`, which is now 21.5 MB on central.
