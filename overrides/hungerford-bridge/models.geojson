@@ -1,0 +1,341 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-hungerford-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530552,
+          180259
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/184107136": 15
+        },
+        "file": "models/hungerford-bridge.glb",
+        "sha256": "d939e17f8b92231a37c7691d4278a07a7f4d035ce5d83d0debb26a21bac2c26f",
+        "far": "models/hungerford-bridge-far.glb",
+        "far_sha256": "102f0fb22feda109a235c35da8bfc827d4391aaf724ca8a7f36cff9dac9a1e95",
+        "source": "OSM bridge outlines, tracks and paths projected with OSTN15. EA LiDAR Composite First Return DSM 1 m (2022) for deck and pier heights. Proportions and colours from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_-_from_under_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_Pier_02.jpg",
+            "author": "ImagePerson",
+            "date": "2007-08-19",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_(3)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_(2)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_and_Golden_Jubilee_Bridges_-_London,_England_2023-10-27_(03).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_Brunel_section_2023-12-04.jpg",
+            "author": "Matt Brown",
+            "date": "2023-12-04",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_-_51439432863.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_-_51440151680.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_2021-09-07.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridge_-_geograph.org.uk_-_5974539.jpg",
+            "author": "Peter Trimming",
+            "date": "2018-11-11",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The railway needs open lattice girders, cast iron supports and Brunel’s masonry piers.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-golden-jubilee-upstream",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530552,
+          180259
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/5640782": 4
+        },
+        "file": "models/golden-jubilee-upstream.glb",
+        "sha256": "699691f50c592214548892b8db5c439e5219d3e9608c78656676ad473f78232d",
+        "far": "models/golden-jubilee-upstream-far.glb",
+        "far_sha256": "f34e5eb5cd9618833d480abb2190615b9c399e37c56fe7f69506480b5af80c9a",
+        "source": "OSM bridge outlines, tracks and paths projected with OSTN15. EA LiDAR Composite First Return DSM 1 m (2022) for deck and pier heights. Proportions and colours from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_-_from_under_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_Pier_02.jpg",
+            "author": "ImagePerson",
+            "date": "2007-08-19",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_(2)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_Golden_Jubilee_Bridges_Hungerford_Bridge_River_Thames_City_of_Westminster_London_01.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_and_Golden_Jubilee_Bridges_in_2025.01.jpg",
+            "author": "CAPTAIN RAJU",
+            "date": "2025-01-18",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_and_Golden_Jubilee_Bridges_-_London,_England_2023-10-27_(03).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Black-headed_Gull_(Chroicocephalus_ridibundus)_and_Hungerford_Bridge_and_Golden_Jubilee_Bridges_-_London,_England_2023-10-27.jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_-_51440151680.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridges.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridges_-_51439432663.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridges_-_51438434262.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridge_-_geograph.org.uk_-_5974539.jpg",
+            "author": "Peter Trimming",
+            "date": "2018-11-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Golden_Jubilee_Bridge_from_the_South_Bank_-_geograph.org.uk_-_5515116.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Golden_Jubilee_Bridge_from_Victoria_Embankment_-_geograph.org.uk_-_5515090.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridge_2_(35402961311).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2017-06-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Golden_Jubilee_Bridge_from_Northumberland_Avenue_-_geograph.org.uk_-_5073031.jpg",
+            "author": "Robert Lamb",
+            "date": "2016-08-13",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The upstream footbridge needs its own walkable deck, stairs and leaning cable fans. Both decks share one OSM multipolygon.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-golden-jubilee-downstream",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530552,
+          180259
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "relation/5640782": 4
+        },
+        "file": "models/golden-jubilee-downstream.glb",
+        "sha256": "a204239dec31e8e5a55d5dafafd5ddb5407e97e1f99fa96067df1df795e1408d",
+        "far": "models/golden-jubilee-downstream-far.glb",
+        "far_sha256": "53ae960609628e6d7458292f3d46dc9bddfc5c4f51595c8ee78684c1ab6bc056",
+        "source": "OSM bridge outlines, tracks and paths projected with OSTN15. EA LiDAR Composite First Return DSM 1 m (2022) for deck and pier heights. Proportions and colours from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_-_from_under_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_Pier_02.jpg",
+            "author": "ImagePerson",
+            "date": "2007-08-19",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_(2)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_Golden_Jubilee_Bridges_Hungerford_Bridge_River_Thames_City_of_Westminster_London_01.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_and_Golden_Jubilee_Bridges_in_2025.01.jpg",
+            "author": "CAPTAIN RAJU",
+            "date": "2025-01-18",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_and_Golden_Jubilee_Bridges_-_London,_England_2023-10-27_(03).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Black-headed_Gull_(Chroicocephalus_ridibundus)_and_Hungerford_Bridge_and_Golden_Jubilee_Bridges_-_London,_England_2023-10-27.jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hungerford_Bridge_-_51440151680.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridges.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridges_-_51439432663.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridges_-_51438434262.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridge_-_geograph.org.uk_-_5974539.jpg",
+            "author": "Peter Trimming",
+            "date": "2018-11-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Golden_Jubilee_Bridge_from_the_South_Bank_-_geograph.org.uk_-_5515116.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Golden_Jubilee_Bridge_from_Victoria_Embankment_-_geograph.org.uk_-_5515090.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Golden_Jubilee_Bridge_2_(35402961311).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2017-06-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Golden_Jubilee_Bridge_from_Northumberland_Avenue_-_geograph.org.uk_-_5073031.jpg",
+            "author": "Robert Lamb",
+            "date": "2016-08-13",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The downstream footbridge needs its own walkable deck, stairs and leaning cable fans. Both decks share one OSM multipolygon.",
+        "reviewed": false
+      }
+    }
+  ]
+}
