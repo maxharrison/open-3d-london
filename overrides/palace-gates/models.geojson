@@ -1,0 +1,1468 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-palace-centre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529106, 179706]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/palace-centre.glb",
+        "sha256": "797368901d38ba049c1c60132bf9aabd06d99244863d88e7bacdca44f47a5c0f",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529109.833, 179701.992],
+              [529108.133, 179700.794],
+              [529106.935, 179702.494],
+              [529108.635, 179703.692],
+              [529109.833, 179701.992]
+            ],
+            "base": -2,
+            "height": 10.6
+          },
+          {
+            "line": [
+              [529111.379, 179699.314],
+              [529110.137, 179698.438],
+              [529109.261, 179699.68],
+              [529110.503, 179700.556],
+              [529111.379, 179699.314]
+            ],
+            "base": -2,
+            "height": 7.4
+          },
+          {
+            "line": [
+              [529108.897, 179701.516],
+              [529109.951, 179700.02]
+            ],
+            "base": -2,
+            "height": 4.6
+          },
+          {
+            "line": [
+              [529107.825, 179703.036],
+              [529104.824, 179701.158]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529104.705, 179709.266],
+              [529103.005, 179708.068],
+              [529101.807, 179709.768],
+              [529103.507, 179710.966],
+              [529104.705, 179709.266]
+            ],
+            "base": -2,
+            "height": 10.6
+          },
+          {
+            "line": [
+              [529102.379, 179712.08],
+              [529101.137, 179711.204],
+              [529100.261, 179712.446],
+              [529101.503, 179713.322],
+              [529102.379, 179712.08]
+            ],
+            "base": -2,
+            "height": 7.4
+          },
+          {
+            "line": [
+              [529102.743, 179710.244],
+              [529101.689, 179711.74]
+            ],
+            "base": -2,
+            "height": 4.6
+          },
+          {
+            "line": [
+              [529103.815, 179708.724],
+              [529101.038, 179706.529]
+            ],
+            "base": -2,
+            "height": 5.7
+          }
+        ],
+        "source": "OSM way/153405712 v13, way/620098903, EA 1 m DSM and built terrain. Dimensions from the supplied views and the spacing of the gate piers.",
+        "reason": "The carriage leaves fold into the court along the service road. Both pedestrian wickets stay shut.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_gates_of_Buckingham_Palace_-_August_2021.jpg",
+            "author": "Captain Galaxy",
+            "date": "2021-08-09",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_front_gate.jpg",
+            "author": "APK",
+            "date": "2026-05-10",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_gates_-_2026-03-31.jpg",
+            "author": "Andrew Bone",
+            "date": "2026-03-31",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_gates_2026-03-31.jpg",
+            "author": "Andrew Bone",
+            "date": "2026-03-31",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Gates_of_Buckingham_Palace_London_2022.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_gates_(20799778419).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Always_at_the_gates_-_geograph.org.uk_-_7561468.jpg",
+            "author": "Neil Owen",
+            "date": "2023-05-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:UK_-_01_-_Buckingham_Palace_Forecourt_(2996687959).jpg",
+            "author": "McKay Savage from London, UK",
+            "date": "2008-10-09",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-palace-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529079, 179744]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/palace-north.glb",
+        "sha256": "c9b294308224615f74f09e119736a9effe92f1d459852d6e1f39a615239d7c84",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529082.562, 179740.302],
+              [529080.863, 179739.102],
+              [529079.663, 179740.801],
+              [529081.362, 179742.001],
+              [529082.562, 179740.302]
+            ],
+            "base": -2,
+            "height": 9.4
+          },
+          {
+            "line": [
+              [529084.11, 179737.625],
+              [529082.869, 179736.748],
+              [529081.992, 179737.99],
+              [529083.234, 179738.866],
+              [529084.11, 179737.625]
+            ],
+            "base": -2,
+            "height": 6.2
+          },
+          {
+            "line": [
+              [529081.626, 179739.825],
+              [529082.682, 179738.33]
+            ],
+            "base": -2,
+            "height": 4.6
+          },
+          {
+            "line": [
+              [529080.553, 179741.344],
+              [529077.986, 179739.735]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529078.017, 179746.739],
+              [529076.318, 179745.539],
+              [529075.118, 179747.238],
+              [529076.817, 179748.438],
+              [529078.017, 179746.739]
+            ],
+            "base": -2,
+            "height": 9.4
+          },
+          {
+            "line": [
+              [529075.688, 179749.55],
+              [529074.446, 179748.674],
+              [529073.57, 179749.915],
+              [529074.811, 179750.792],
+              [529075.688, 179749.55]
+            ],
+            "base": -2,
+            "height": 6.2
+          },
+          {
+            "line": [
+              [529076.054, 179747.715],
+              [529074.998, 179749.21]
+            ],
+            "base": -2,
+            "height": 4.6
+          },
+          {
+            "line": [
+              [529077.127, 179746.196],
+              [529074.751, 179744.315]
+            ],
+            "base": -2,
+            "height": 5.7
+          }
+        ],
+        "source": "OSM way/153405712 v13, way/87079596, EA 1 m DSM and built terrain. Dimensions from the supplied views and the spacing of the gate piers.",
+        "reason": "The carriage leaves fold into the court along the service road. Both pedestrian wickets stay shut.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_2022.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_gates_(20976771222).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_01.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_lion_sculptures_(20365553643).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-palace-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529133, 179666]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/palace-south.glb",
+        "sha256": "ba7b4105b0ee11f76d0dcc6140857d4de3c4d78ca0ecbddd074a3b09871ffd96",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529136.394, 179662.911],
+              [529134.672, 179661.744],
+              [529133.506, 179663.466],
+              [529135.228, 179664.633],
+              [529136.394, 179662.911]
+            ],
+            "base": -2,
+            "height": 9.4
+          },
+          {
+            "line": [
+              [529137.89, 179660.204],
+              [529136.632, 179659.351],
+              [529135.779, 179660.609],
+              [529137.038, 179661.462],
+              [529137.89, 179660.204]
+            ],
+            "base": -2,
+            "height": 6.2
+          },
+          {
+            "line": [
+              [529135.449, 179662.451],
+              [529136.476, 179660.936]
+            ],
+            "base": -2,
+            "height": 4.6
+          },
+          {
+            "line": [
+              [529134.406, 179663.991],
+              [529131.808, 179662.432]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529131.974, 179669.434],
+              [529130.252, 179668.267],
+              [529129.086, 179669.989],
+              [529130.808, 179671.156],
+              [529131.974, 179669.434]
+            ],
+            "base": -2,
+            "height": 9.4
+          },
+          {
+            "line": [
+              [529129.701, 179672.291],
+              [529128.442, 179671.438],
+              [529127.59, 179672.696],
+              [529128.848, 179673.549],
+              [529129.701, 179672.291]
+            ],
+            "base": -2,
+            "height": 6.2
+          },
+          {
+            "line": [
+              [529130.031, 179670.449],
+              [529129.004, 179671.964]
+            ],
+            "base": -2,
+            "height": 4.6
+          },
+          {
+            "line": [
+              [529131.074, 179668.909],
+              [529128.663, 179667.074]
+            ],
+            "base": -2,
+            "height": 5.7
+          }
+        ],
+        "source": "OSM way/153405712 v13, way/167059087, EA 1 m DSM and built terrain. Dimensions from the supplied views and the spacing of the gate piers.",
+        "reason": "The carriage leaves fold into the court along the service road. Both pedestrian wickets stay shut.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_2022.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_gates_(20976771222).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_01.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_lion_sculptures_(20365553643).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-railings-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529055, 179749]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/railings-north.glb",
+        "sha256": "b7f3c6e4af6eb49351a7d726d6c82ec48781ccf2dde4e46bc1d9a0659fb250f2",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529100.97, 179712.76],
+              [529083.4, 179737.31]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529074.28, 179750.23],
+              [529064.2, 179764.55],
+              [529059.29, 179761.05],
+              [529055.7, 179762.99],
+              [529051.09, 179764.37],
+              [529047.86, 179764.61]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529043.0, 179764.39],
+              [529039.81, 179763.64],
+              [529037.18, 179762.47],
+              [529033.83, 179760.16],
+              [529030.46, 179764.91],
+              [529020.18, 179758.05],
+              [529011.04, 179751.94],
+              [529003.19, 179746.7]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529063.99, 179763.467],
+              [529063.117, 179764.76],
+              [529064.41, 179765.633],
+              [529065.283, 179764.34],
+              [529063.99, 179763.467]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529030.25, 179763.827],
+              [529029.377, 179765.12],
+              [529030.67, 179765.993],
+              [529031.543, 179764.7],
+              [529030.25, 179763.827]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529019.97, 179756.967],
+              [529019.097, 179758.26],
+              [529020.39, 179759.133],
+              [529021.263, 179757.84],
+              [529019.97, 179756.967]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529010.83, 179750.857],
+              [529009.957, 179752.15],
+              [529011.25, 179753.023],
+              [529012.123, 179751.73],
+              [529010.83, 179750.857]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529048.385, 179765.184],
+              [529048.434, 179764.085],
+              [529047.335, 179764.036],
+              [529047.286, 179765.135],
+              [529048.385, 179765.184]
+            ],
+            "base": -2,
+            "height": 4.5
+          },
+          {
+            "line": [
+              [529043.525, 179764.964],
+              [529043.574, 179763.865],
+              [529042.475, 179763.816],
+              [529042.426, 179764.915],
+              [529043.525, 179764.964]
+            ],
+            "base": -2,
+            "height": 4.5
+          },
+          {
+            "line": [
+              [529047.86, 179764.61],
+              [529043.0, 179764.39]
+            ],
+            "base": -2,
+            "height": 4.2
+          }
+        ],
+        "source": "OSM way/153405712 v13, EA 1 m DSM and built terrain. Finial spacing follows the LiDAR peaks and the aerial view.",
+        "reason": "Follow the forecourt wall, including the closed gate on the curved return.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_2022.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_01.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_12.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_26.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fence,_Buckingham_Palace_London_April_2006_077.jpg",
+            "author": "Gryffindor",
+            "date": "2006-04",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:UK_-_01_-_Buckingham_Palace_Forecourt_(2996687959).jpg",
+            "author": "McKay Savage from London, UK",
+            "date": "2008-10-09",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-railings-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529132, 179645]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/railings-south.glb",
+        "sha256": "57f0b96a01305a7672e699ba27a7297aaec842db286a11298cf22defd111214a",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529108.57, 179596.06],
+              [529128.06, 179609.09],
+              [529138.46, 179616.05],
+              [529135.63, 179620.09],
+              [529139.39, 179623.67],
+              [529141.87, 179628.09],
+              [529142.14, 179628.79]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529143.37, 179633.46],
+              [529143.87, 179638.61],
+              [529143.2, 179641.2],
+              [529142.11, 179643.31],
+              [529146.58, 179646.09],
+              [529137.18, 179659.9]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529128.3, 179673.0],
+              [529110.67, 179699.0]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529127.85, 179608.007],
+              [529126.977, 179609.3],
+              [529128.27, 179610.173],
+              [529129.143, 179608.88],
+              [529127.85, 179608.007]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529138.25, 179614.967],
+              [529137.377, 179616.26],
+              [529138.67, 179617.133],
+              [529139.543, 179615.84],
+              [529138.25, 179614.967]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529146.37, 179645.007],
+              [529145.497, 179646.3],
+              [529146.79, 179647.173],
+              [529147.663, 179645.88],
+              [529146.37, 179645.007]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529142.532, 179628.118],
+              [529141.468, 179628.398],
+              [529141.748, 179629.462],
+              [529142.812, 179629.182],
+              [529142.532, 179628.118]
+            ],
+            "base": -2,
+            "height": 4.5
+          },
+          {
+            "line": [
+              [529143.762, 179632.788],
+              [529142.698, 179633.068],
+              [529142.978, 179634.132],
+              [529144.042, 179633.852],
+              [529143.762, 179632.788]
+            ],
+            "base": -2,
+            "height": 4.5
+          },
+          {
+            "line": [
+              [529142.14, 179628.79],
+              [529143.37, 179633.46]
+            ],
+            "base": -2,
+            "height": 4.2
+          }
+        ],
+        "source": "OSM way/153405712 v13, EA 1 m DSM and built terrain. Finial spacing follows the LiDAR peaks and the aerial view.",
+        "reason": "Follow the forecourt wall, including the closed gate on the curved return.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_2022.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_01.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_12.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_December_2012_26.jpg",
+            "author": "Man vyi",
+            "date": "2012-12-29",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fence,_Buckingham_Palace_London_April_2006_077.jpg",
+            "author": "Gryffindor",
+            "date": "2006-04",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:UK_-_01_-_Buckingham_Palace_Forecourt_(2996687959).jpg",
+            "author": "McKay Savage from London, UK",
+            "date": "2008-10-09",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-ambassadors-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529095, 179558]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ambassadors-court.glb",
+        "sha256": "22bff65826c90b59048984e17f71381328693f3c98a875be3fdfa916c781d9ed",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529138.46, 179616.05],
+              [529138.76, 179614.89],
+              [529127.17, 179572.7],
+              [529124.89, 179567.07],
+              [529112.36, 179558.37]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529107.41, 179555.03],
+              [529095.67, 179547.33]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529090.73, 179543.93],
+              [529079.89, 179536.09]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529075.0, 179532.62],
+              [529069.61, 179528.89],
+              [529062.11, 179538.45],
+              [529027.62, 179515.3]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529112.917, 179558.27],
+              [529112.26, 179557.813],
+              [529111.803, 179558.47],
+              [529112.46, 179558.927],
+              [529112.917, 179558.27]
+            ],
+            "base": -2,
+            "height": 2.2
+          },
+          {
+            "line": [
+              [529112.36, 179558.37],
+              [529110.661, 179560.814]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529107.967, 179554.93],
+              [529107.31, 179554.473],
+              [529106.853, 179555.13],
+              [529107.51, 179555.587],
+              [529107.967, 179554.93]
+            ],
+            "base": -2,
+            "height": 2.2
+          },
+          {
+            "line": [
+              [529107.41, 179555.03],
+              [529105.711, 179557.474]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529096.227, 179547.23],
+              [529095.57, 179546.773],
+              [529095.113, 179547.43],
+              [529095.77, 179547.887],
+              [529096.227, 179547.23]
+            ],
+            "base": -2,
+            "height": 2.2
+          },
+          {
+            "line": [
+              [529095.67, 179547.33],
+              [529093.971, 179549.774]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529091.287, 179543.83],
+              [529090.63, 179543.373],
+              [529090.173, 179544.03],
+              [529090.83, 179544.487],
+              [529091.287, 179543.83]
+            ],
+            "base": -2,
+            "height": 2.2
+          },
+          {
+            "line": [
+              [529090.73, 179543.93],
+              [529089.031, 179546.374]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529080.447, 179535.99],
+              [529079.79, 179535.533],
+              [529079.333, 179536.19],
+              [529079.99, 179536.647],
+              [529080.447, 179535.99]
+            ],
+            "base": -2,
+            "height": 2.2
+          },
+          {
+            "line": [
+              [529079.89, 179536.09],
+              [529078.191, 179538.534]
+            ],
+            "base": -2,
+            "height": 2.1
+          },
+          {
+            "line": [
+              [529075.557, 179532.52],
+              [529074.9, 179532.063],
+              [529074.443, 179532.72],
+              [529075.1, 179533.177],
+              [529075.557, 179532.52]
+            ],
+            "base": -2,
+            "height": 2.2
+          },
+          {
+            "line": [
+              [529075.0, 179532.62],
+              [529073.301, 179535.064]
+            ],
+            "base": -2,
+            "height": 2.1
+          }
+        ],
+        "source": "OSM way/990872228 v2 and built terrain. The south fence is inferred from the distant aerial view and adjacent ironwork.",
+        "reason": "Keep service access through the three mapped gates into the palace grounds.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fence,_Buckingham_Palace_London_April_2006_077.jpg",
+            "author": "Gryffindor",
+            "date": "2006-04",
+            "licence": "Public domain"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-canada-gate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529101, 179814]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/canada-gate.glb",
+        "sha256": "f3b8218000e99f4d427745422f869b4b8e906293b8c4b448546cf29275a6449b",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529098.491, 179811.825],
+              [529097.988, 179812.619],
+              [529098.782, 179813.123],
+              [529099.285, 179812.329],
+              [529098.491, 179811.825]
+            ],
+            "base": -2,
+            "height": 5.8
+          },
+          {
+            "line": [
+              [529098.324, 179812.276],
+              [529096.078, 179810.851]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529098.983, 179812.693],
+              [529097.802, 179814.313]
+            ],
+            "base": -2,
+            "height": 4.5
+          },
+          {
+            "line": [
+              [529102.578, 179814.417],
+              [529102.075, 179815.211],
+              [529102.869, 179815.715],
+              [529103.372, 179814.921],
+              [529102.578, 179814.417]
+            ],
+            "base": -2,
+            "height": 5.8
+          },
+          {
+            "line": [
+              [529103.036, 179815.264],
+              [529105.282, 179816.689]
+            ],
+            "base": -2,
+            "height": 3.9
+          },
+          {
+            "line": [
+              [529102.377, 179814.847],
+              [529101.416, 179816.605]
+            ],
+            "base": -2,
+            "height": 4.5
+          }
+        ],
+        "source": "OSM way/1167745986 v1, node/2921635478 v4 and way/570086237. Gate widths and profiles from frontal views scaled to the OSM span. Levels from the built terrain.",
+        "reason": "The service road reaches the centre opening. The adjacent pair of gates stays closed.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate,_Green_Park.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_001.jpg",
+            "author": "MrsEllacott",
+            "date": "2016-09-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_002.jpg",
+            "author": "MrsEllacott",
+            "date": "2016-09-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_Green_Park,_London_England.jpg",
+            "author": "Jordan 1972 (talk)",
+            "date": "2007-10",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_-_Canada_Gate_2025-09-04.jpg",
+            "author": "jacquemart",
+            "date": "2025-09-04",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_partial_view,_2010.jpg",
+            "author": "Eric-Wester",
+            "date": "2010-01-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Constitution_Hill_01.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_geograph.org.uk_-_6363501.jpg",
+            "author": "Eirian Evans",
+            "date": "2019-10-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058473.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ornate_gates_-_geograph.org.uk_-_7852060.jpg",
+            "author": "Alan Hughes",
+            "date": "2024-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:DSC5548_-_Flickr_-_dconvertini.jpg",
+            "author": "dconvertini",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-canada-wings",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529101, 179814]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/canada-wings.glb",
+        "sha256": "af1f00f04577d38d0a6524e4a8b5a80012a4a27546d69e52d2b26023018b4403",
+        "on": {
+          "relation/5208404": 70
+        },
+        "barriers": [
+          {
+            "line": [
+              [529095.457, 179809.731],
+              [529094.8, 179810.768],
+              [529095.837, 179811.425],
+              [529096.494, 179810.388],
+              [529095.457, 179809.731]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529091.781, 179807.001],
+              [529090.764, 179808.606],
+              [529092.368, 179809.623],
+              [529093.386, 179808.019],
+              [529091.781, 179807.001]
+            ],
+            "base": -2,
+            "height": 7.6
+          },
+          {
+            "line": [
+              [529095.216, 179810.305],
+              [529092.767, 179808.752]
+            ],
+            "base": -2,
+            "height": 3.77
+          },
+          {
+            "line": [
+              [529105.523, 179816.115],
+              [529104.866, 179817.152],
+              [529105.903, 179817.809],
+              [529106.56, 179816.772],
+              [529105.523, 179816.115]
+            ],
+            "base": -2,
+            "height": 5.7
+          },
+          {
+            "line": [
+              [529108.992, 179817.917],
+              [529107.974, 179819.521],
+              [529109.579, 179820.539],
+              [529110.596, 179818.934],
+              [529108.992, 179817.917]
+            ],
+            "base": -2,
+            "height": 7.6
+          },
+          {
+            "line": [
+              [529106.144, 179817.235],
+              [529108.593, 179818.788]
+            ],
+            "base": -2,
+            "height": 3.77
+          }
+        ],
+        "source": "OSM way/1167745986 v1 and EA 1 m LiDAR. Pier proportions and sculpted silhouettes from the supplied photographs.",
+        "reason": "Keep the two outer gates closed between the stone lamp piers and end statues.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate,_Green_Park.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_Green_Park,_London_England.jpg",
+            "author": "Jordan 1972 (talk)",
+            "date": "2007-10",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate,_London.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-02-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Boy_and_Seal_(Canada_Gate).jpg",
+            "author": "Phlizz",
+            "date": "2019-11-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_-_Canada_Gate_2025-09-04.jpg",
+            "author": "jacquemart",
+            "date": "2025-09-04",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Constitution_Hill_01.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Gate_-_geograph.org.uk_-_6363501.jpg",
+            "author": "Eirian Evans",
+            "date": "2019-10-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058756.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen_Victoria_Memorial_Garden_-_geograph.org.uk_-_7852055.jpg",
+            "author": "Alan Hughes",
+            "date": "2024-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:DSC5548_-_Flickr_-_dconvertini.jpg",
+            "author": "dconvertini",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-memorial-piers",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529211, 179686]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/memorial-piers.glb",
+        "sha256": "d077d627ced7725185a531c0957d5ee94a114fb28c38a6a5073e3b83bcd4f2fe",
+        "replaces": {
+          "way/374947921": 5,
+          "way/374947922": 5,
+          "way/374947923": 3,
+          "way/374947924": 2,
+          "way/374947925": 2,
+          "way/374947926": 2,
+          "way/374950461": 4
+        },
+        "landmark": true,
+        "source": "OSM outlined piers, EA 1 m DSM peaks and built terrain. Heights and mouldings estimated from the Spur Road photographs and the aerial view.",
+        "reason": "Replace the six generated roadside blocks and the West Africa pier south of The Mall. Their outlines remain solid.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate1.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate2.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058756.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false,
+        "ground": "way/374947926"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-south-africa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529222, 179804]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/south-africa.glb",
+        "sha256": "535b05b539b81a1cff00f3e87dc4948520c0ffe2db4be8edd928a6c557ccb419",
+        "on": {
+          "way/374950461": 4
+        },
+        "barriers": [
+          {
+            "line": [
+              [529223.34, 179803.671],
+              [529221.639, 179802.369],
+              [529219.74, 179804.849],
+              [529221.441, 179806.151],
+              [529223.34, 179803.671]
+            ],
+            "base": -2,
+            "height": 9.2
+          }
+        ],
+        "source": "EA 1 m DSM peak at the end of OSM wall way/288607286. Match the opposite pier way/374950461 across The Mall. Figure and shield inferred from the supplied views.",
+        "reason": "The unmapped South Africa pier marks the north side of the open road.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_Gate_-_geograph.org.uk_-_5058756.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-australia-gates",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529204, 179662]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/australia-gates.glb",
+        "sha256": "66aa10140c2d5c53394781c6cc5b4fb5ee03523c9a577a687cfa0320050580f7",
+        "on": {
+          "way/374947926": 2
+        },
+        "barriers": [
+          {
+            "line": [
+              [529195.79, 179656.06],
+              [529196.441, 179656.523]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529196.441, 179656.523],
+              [529195.829, 179657.383]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529198.81, 179658.21],
+              [529198.159, 179657.747]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529198.159, 179657.747],
+              [529197.548, 179658.606]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529214.58, 179669.56],
+              [529215.182, 179670.028]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529215.182, 179670.028],
+              [529214.535, 179670.861]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529217.45, 179671.79],
+              [529216.848, 179671.322]
+            ],
+            "base": -2,
+            "height": 5.1
+          },
+          {
+            "line": [
+              [529216.848, 179671.322],
+              [529216.201, 179672.155]
+            ],
+            "base": -2,
+            "height": 3.45
+          },
+          {
+            "line": [
+              [529176.717, 179643.139],
+              [529177.027, 179643.342],
+              [529177.432, 179642.723],
+              [529175.323, 179641.341],
+              [529175.013, 179641.138],
+              [529174.608, 179641.757],
+              [529176.717, 179643.139]
+            ],
+            "base": -2,
+            "height": 2.25
+          },
+          {
+            "line": [
+              [529191.515, 179654.217],
+              [529191.831, 179653.775],
+              [529193.366, 179655.027],
+              [529193.653, 179655.261],
+              [529194.121, 179654.687],
+              [529191.689, 179652.705],
+              [529191.345, 179653.183],
+              [529178.256, 179643.77],
+              [529177.956, 179643.554],
+              [529177.524, 179644.154],
+              [529191.515, 179654.217]
+            ],
+            "base": -2,
+            "height": 2.25
+          }
+        ],
+        "source": "OSM ways 374947914 v2, 374947915 v2, 374947913 v1 and 374947920 v1. EA 1 m DSM and built terrain. Ironwork proportions estimated from photographs 10 to 12.",
+        "reason": "Both Spur Road footways pass between fixed side screens, under the arched heads. The leaves fold back towards the memorial.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate1.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Australia_Gate2.jpg",
+            "author": "1geel0ng1",
+            "date": "2024-06-15",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          }
+        ],
+        "reviewed": false
+      }
+    }
+  ]
+}
