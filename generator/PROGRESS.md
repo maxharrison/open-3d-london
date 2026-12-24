@@ -20,14 +20,18 @@ Then stop, so the user can test.
    - Agree surface kinds for river stone and for mud with Engine. The walls look like bridge concrete, and a click calls them "Bridge structure".
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
    - Lakes, canals and docks: clean edges and the right level for each.
-3. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
-4. [ ] Walls, fences, hedges and railings, including retaining walls.
-5. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
-6. [ ] Buildings.
+3. [ ] Stairs and edges of road bridges. Modeller found these on Waterloo Bridge and London Bridge.
+   - A flight of steps that ends on a deck climbs to the ground under it. It has to climb to the deck, and the wall, the listed edge and the parapet check need an opening there. Seven flights end on the 11 road bridges over the Thames.
+   - A deck beside a building at its own height is too narrow, because `edges` looks for a drop. The pavement at the north-east end of London Bridge is cut by 2.8 m at E532849 N180657.
+   - Thin grey spikes stand beside the steps at E530697 N180700.
+4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
+5. [ ] Walls, fences, hedges and railings, including retaining walls.
+6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
+7. [ ] Buildings.
    - Estimate roof shapes from LiDAR where OSM has none.
    - Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
    - Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
-7. [ ] Station roofs, canopies and piers.
+8. [ ] Station roofs, canopies and piers.
 
 Not in the order yet:
 
@@ -52,11 +56,11 @@ The Thames has upright walls with a parapet, beaches, stairs down to them, and p
 - Beaches come from OSM, which maps one along 63% of the bank. The survey saw high water, and reads the same 2.3 to 3.8 m on the beaches as on the open river, so it shows no beach.
 - Tested on `tower-bridge`, `embankment` and the City. `check.py` finds nothing new on `tower-bridge`. On `embankment` it adds one patch of 3 m² under the end of Westminster Bridge, where the ground is now at street level. On the City it adds two specks of road and 1 m² of open edge on Sugar Quay Jetty at E533273 N180533. `park`, which has no river, is unchanged. A second build of `embankment` is identical.
 - A walk through the tiles with the viewer's rules reaches the feet of the Queen's Steps, Horsleydown Old Stairs and three flights at Westminster, the beaches, and six piers. That test leaves out the walls of buildings, and the viewer itself was not walked.
-- Tried with the Tower of London models and with the four parts of the Tower Bridge model from `modeller-bridges`. The walls meet both. The parapet check in `spans.py` had to be skipped, because it judges each part of that model alone.
+- Tried with the Tower of London models and with the four finished parts of the Tower Bridge model from `modeller-bridges`. The walls meet both, and all bridge checks pass.
 - `check.py` now reads the highest ground at a point, because the river runs on under its banks.
 - The one slipway on central without a road class, at E532511 N180440, was looked at in a small area made for it. One with a road class, such as at E530502 N178690, is not drawn as a slipway.
 - Gangways to ships, such as the Tattershall Castle, are still missing. Short stubs of parapet stand between the bays of buildings on the edge, such as at Queenhithe.
-- A full central build has not run.
+- On central only this step ran, on data from the last central test. It takes 20 seconds more, with a peak of 11 GB of memory. A full central build has not run.
 
 ### 2026-12-24: Building styles, step 3
 
