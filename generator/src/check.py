@@ -62,6 +62,8 @@ def problems(tile, kinds):
             and p.boundary.intersection(road.buffer(.02)).length > .8 * p.length],
         "cut lane dash": [p for p in s.get_parts(layers.get("marking", s.Polygon())) if p.area < .08],
     }
+    if "river" in ground:
+        found["river bank with no wall"] = open_banks(ground, decks.get("structure", np.empty((0, 6, 3))))
     if decks:
         found |= deck_problems(ground, decks)
     for problem, shapes in found.items():
@@ -79,6 +81,55 @@ def heights(triangles, points):
     area = u[:, 0] * v[:, 1] - v[:, 0] * u[:, 1]
     p, q = (d[:, 0] * v[:, 1] - v[:, 0] * d[:, 1]) / area, (u[:, 0] * d[:, 1] - d[:, 0] * u[:, 1]) / area
     np.fmax.at(found, i, a[k, 2] + p * u[:, 2] + q * v[:, 2])
+    return found
+
+
+def sides(shape):
+    """Points every 25 cm along the edges of a shape, with half a metre out from it, one line at a time."""
+    for line in s.get_parts(shape.boundary):
+        at = np.arange(.125, line.length, .25)
+        if len(at):
+            p, q = (s.get_coordinates(line.interpolate(at + d)) for d in (-.05, .05))
+            middle, out = (p + q) / 2, (q - p)[:, ::-1] * [-1, 1]
+            out *= .5 / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
+            out[s.contains_xy(shape, *(middle + out).T)] *= -1
+            yield middle, out
+
+
+def standing(built):
+    """The upright faces among the walls, as lines."""
+    level = abs(built[:, 1, :2] - built[:, 2, :2]).max(axis=1) < .005
+    upright = built[level & (abs(built[:, 0] - built[:, 1]).max(axis=1) > .01)]
+    return upright, s.STRtree(s.linestrings(upright[:, :2, :2]))
+
+
+def runs(mask):
+    """The first and last place of each run of at least three in a mask."""
+    ends = np.flatnonzero(np.diff(np.r_[False, mask, False])).reshape(-1, 2)
+    return ends[ends[:, 1] - ends[:, 0] >= 3]
+
+
+def open_banks(ground, built):
+    """Where the land ends above the river or a beach, and no wall stands there. The river runs on below its banks.
+    River stairs are open at the sides."""
+    wet = np.concatenate([ground[kind] for kind in ("river", "gravel") if kind in ground])
+    dry = [group for kind, group in ground.items() if kind not in ("river", "gravel", "lake", "steps", "kerb")]
+    if not dry:
+        return []
+    dry = np.concatenate(dry)
+    river = s.union_all(s.polygons(ground["river"][..., :2]), grid_size=.01).buffer(-.2)
+    upright, rails = standing(built)
+    found = []
+    for middle, out in sides(s.union_all(s.polygons(dry[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)):
+        over = s.contains_xy(river, *middle.T)
+        if not over.any():
+            continue
+        level, below = heights(dry, middle - .1 * out), heights(wet, middle + out)
+        i, k = rails.query(s.points(middle), predicate="dwithin", distance=.6)
+        walled = np.zeros(len(middle), dtype=bool)
+        walled[i[upright[k, 2, 2] > level[i] - .3]] = True
+        for a, b in runs(over & ~walled & (level - below > .7)):
+            found.append(s.linestrings(middle[a:b]).buffer(.2))
     return found
 
 
@@ -100,26 +151,16 @@ def deck_problems(ground, decks):
 
     # Every edge with a drop needs a wall that stands above the road.
     outline = s.union_all(s.polygons(deck[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)
-    built = decks["structure"]
-    upright = (abs(built[:, 1, :2] - built[:, 2, :2]).max(axis=1) < .005) & (abs(built[:, 0] - built[:, 1]).max(axis=1) > .01)
-    rails = s.STRtree(s.linestrings(built[upright][:, :2, :2]))
+    upright, rails = standing(decks["structure"])
     open_edges = []
-    for line in s.get_parts(outline.boundary):
-        at = np.arange(.125, line.length, .25)
-        if not len(at):
-            continue
-        p, q = (s.get_coordinates(line.interpolate(at + d)) for d in (-.05, .05))
-        middle, out = (p + q) / 2, (q - p)[:, ::-1] * [-1, 1]
-        out *= .5 / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9)
-        out[s.contains_xy(outline, *(middle + out).T)] *= -1
+    for middle, out in sides(outline):
         level = heights(deck, middle - .1 * out)
         beside = np.fmax(*(heights(group, middle + out) for group in (deck, soil)))
         i, k = rails.query(s.points(middle), predicate="dwithin", distance=.45)
-        guarded = np.zeros(len(at), dtype=bool)
-        guarded[i[built[upright][k, 2, 2] > level[i] + .5]] = True
-        for a, b in np.flatnonzero(np.diff(np.r_[False, ~guarded & (level - beside > 1), False])).reshape(-1, 2):
-            if b - a >= 3:
-                open_edges.append(s.linestrings(middle[a:b]).buffer(.2))
+        guarded = np.zeros(len(middle), dtype=bool)
+        guarded[i[upright[k, 2, 2] > level[i] + .5]] = True
+        for a, b in runs(~guarded & (level - beside > 1)):
+            open_edges.append(s.linestrings(middle[a:b]).buffer(.2))
 
     # Where no wall stands along its edge, a deck has to meet another surface at the same height.
     walls = s.union_all(s.linestrings(decks["structure"][:, :2, :2])).buffer(.5)
