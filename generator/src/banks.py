@@ -91,6 +91,10 @@ class Banks:
                 # Low treads pass for a ramp, and a car can drive over them.
                 flights.append((line, width, round(line.length / .25)))
                 layers["steps"].append(line.buffer(width / 2, cap_style="flat"))
+        # The static map shows the beaches as gravel. Here they lie below the street.
+        flats = s.union_all([shape.buffer(0) for tags, shape in features("areas") if tidal(tags)])
+        layers["gravel"][:] = [p for p in layers["gravel"] if not flats.covers(p)]
+        self.tidal = s.transform(flats, self.local)
         self.find_stairs(flights)
         docks = self.find_piers()
         self.open = self.river.difference(self.find_quays(layers, docks)).buffer(0)
@@ -113,7 +117,8 @@ class Banks:
             point = s.Point(point)
             return point.distance(self.bank) * (1 if self.river.contains(point) else -1)
 
-        self.flights, landings = {}, []
+        # above is what else has to cut through the wall at the top of the stairs.
+        self.flights, self.above, landings = {}, [], []
         lines = [s.transform(line, self.local) for line, *_ in flights]
         for i, line in enumerate(lines):
             if line.geom_type != "LineString" or not line.dwithin(self.river, .1):
@@ -125,8 +130,13 @@ class Banks:
                 continue
             width = flights[i][1]
             self.flights[i] = line, foot
+            # The way on from the top goes through the wall.
+            if depths[1 - foot] <= 0:
+                xy = s.get_coordinates(line)[::1 if foot else -1][:2]
+                on = xy[0] - (xy[1] - xy[0]) / np.linalg.norm(xy[1] - xy[0]) * 2 * THICK
+                self.above.append(s.LineString([xy[0], on]).buffer(width / 2, cap_style="flat"))
             # Stairs along the outside of the wall start from a landing.
-            if depths[1 - foot] > 0:
+            else:
                 top = s.Point(ends[1 - foot])
                 reach = s.get_coordinates(s.shortest_line(top, self.bank))
                 on = reach[1] + (reach[1] - reach[0]) / max(np.linalg.norm(reach[1] - reach[0]), .01) * THICK * 1.1
@@ -135,7 +145,7 @@ class Banks:
         self.stairs = s.union_all([area for i, (line, _) in self.flights.items()
                                    for area in tread_areas(line, *flights[i][1:])], grid_size=.01)
         # A flight can be mapped in two parts, one above the other.
-        self.upper, self.above = {}, []
+        self.upper = {}
         for i, (line, foot) in self.flights.items():
             top = s.get_coordinates(line)[-1 if foot == 0 else 0]
             for j, other in enumerate(lines):
@@ -195,8 +205,12 @@ class Banks:
         behind = behind[tuple(nearest)]
         # Some of the slope can lie behind the outline.
         slope = (away <= EDGE) & (heights < self.level + .6 * (behind - self.level))
-        weight, level = spread(valid & (away > BLUR) & ~slope, 2)
-        level = np.where(weight > .05, level, behind)
+        seen = valid & (away > BLUR) & ~slope
+        # A wall has a more even top than the ground, so smooth more towards the edge.
+        (fine, level), (broad, even) = spread(seen, 2), spread(seen, 5)
+        even = np.where(broad > .05, even, behind)
+        share = np.clip((away - 4) / 5, 0, 1)
+        level = np.where(fine > .05, share * level + (1 - share) * even, even)
         edge = ~wet & (away <= 2 * EDGE)
         smoothed[edge] = level[edge]
         # Land by the river is never under water.
@@ -231,8 +245,7 @@ class Banks:
     def lay_beach(self, out, away):
         """Beaches slope from the foot of the wall to below the water. The survey saw only high tide, so the height
         is a guess."""
-        self.beach = s.union_all([s.transform(shape, self.local) for tags, shape in features("areas") if tidal(tags)])
-        self.beach = self.beach.intersection(self.open)
+        self.beach = self.tidal.intersection(self.open)
         self.shore = np.full(self.shape, self.level - .5, dtype="float32")
         if self.beach.is_empty:
             return
@@ -337,7 +350,8 @@ class Banks:
         ring = ring.difference(self.open).intersection(self.map).difference(self.islets.buffer(1))
         ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(.02, join_style="mitre"))
         edge = self.open.boundary
-        flush = [area.buffer(.3) for area, _ in self.piers]
+        flush = [line.buffer(THICK + .1, cap_style="flat") for area, _ in self.piers
+                 for line in s.get_parts(s.line_merge(edge.intersection(area.buffer(.3)))) if line.length > .5]
         self.wet_buildings = []
         for tags, shape in features("buildings"):
             if (tags.get("building") in (None, "no", "roof") or tags.get("location") == "underground"
