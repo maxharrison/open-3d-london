@@ -53,6 +53,11 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-24: Towers beside the edge of a deck
+
+- An `on_deck` strip passes when 1.5 m stay free on one side of it, towards the edge of the deck or towards the road. Before, only the side of the edge counted. Albert Bridge needs this, because its towers stand on the outer part of the pavement.
+- All 26 road bridge models pass the fit check on central, with the new towers of Albert Bridge from a158a98. Strips that leave less than 1.5 m on both sides or touch the road still stop the build.
+
 ### 2026-12-24: The river wall across the street at Lambeth Bridge
 
 - The mapped river bank crosses the street in front of some decks. The river wall stood 1.1 m high across both footways and a cycle track at the west end of Lambeth Bridge. Within 2 m of the end of a deck, the wall now stays just below the street. On central this changes 7 pieces, 7.5 m together: 6.4 m at Lambeth Bridge, 0.9 m at the north end of Albert Bridge and 0.2 m at Vauxhall Bridge.
