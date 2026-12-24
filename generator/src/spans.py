@@ -38,20 +38,35 @@ def stretch(deck, outline):
     return deck.area.intersection(lines.buffer(20, cap_style="flat").union(outline.buffer(1.5)))
 
 
-def section(deck, on, point, across):
-    """The left edge, the middle and the right edge of a deck where a line crosses it, each with the road's height."""
+class Span:
+    """All the decks on one bridge, because each side of a wide road can have its own."""
+    def __init__(self, decks, outline):
+        found = [(deck, on) for deck in decks if (on := stretch(deck, outline)).area]
+        self.decks, self.parts = [deck for deck, _ in found], [on for _, on in found]
+        # Two decks side by side can leave a slit between them.
+        self.on = s.union_all(self.parts, grid_size=.01).buffer(.5, join_style="mitre").buffer(-.5, join_style="mitre")
+        self.mouths = [mouth for deck in self.decks for mouth in deck.mouths]
+
+    def field(self, xy):
+        """The height of the road, on the nearest deck."""
+        away = [s.distance(part, s.points(xy)) for part in self.parts]
+        return np.choose(np.argmin(away, axis=0), [deck.field(xy) for deck in self.decks])
+
+
+def section(span, point, across):
+    """The left edge, the middle and the right edge of a bridge where a line crosses it, with the road's height."""
     line = s.LineString([point - 40 * across, point + 40 * across])
-    parts = [part for part in s.get_parts(line.intersection(on)) if part.length > 2]
+    parts = [part for part in s.get_parts(line.intersection(span.on)) if part.length > 2]
     if not parts:
         return None
     part = min(parts, key=lambda part: part.distance(s.Point(point)))
     ends = s.get_coordinates(part)[[0, -1]]
     ends = ends[np.argsort(ends @ across)]
     xy = np.array([ends[0], ends.mean(axis=0), ends[1]])
-    return np.column_stack((xy, deck.field(xy)))
+    return np.column_stack((xy, span.field(xy)))
 
 
-def sections(deck, on, outline, origin):
+def sections(span, outline, origin):
     """Sections every few metres along a bridge, in British National Grid."""
     box = s.get_coordinates(outline.oriented_envelope)
     sides = sorted(np.diff(box[:3], axis=0), key=np.linalg.norm)
@@ -61,33 +76,34 @@ def sections(deck, on, outline, origin):
     along = along if (along[0], -along[1]) > (0, 0) else -along
     across = np.array([-along[1], along[0]])
     centre = np.array(outline.oriented_envelope.centroid.coords[0])
-    rows = [section(deck, on, centre + d * along, across) for d in np.arange(-length / 2, length / 2 + STEP, STEP)]
+    rows = [section(span, centre + d * along, across) for d in np.arange(-length / 2, length / 2 + STEP, STEP)]
     return [(row * [1, -1, 1] + [*origin, 0]).round(3).tolist() for row in rows if row is not None]
 
 
-def rim(deck, on):
-    """The edges of a deck on a bridge, without the ends where the road runs on."""
-    openings = s.union_all([mouth.buffer(1) for mouth in deck.mouths])
-    edge = deck.area.boundary.intersection(on.boundary.buffer(.02)).difference(openings)
+def rim(span):
+    """The edges of a bridge, without the ends where the road runs on."""
+    openings = s.union_all([mouth.buffer(1) for mouth in span.mouths])
+    outside = s.union_all([deck.area for deck in span.decks]).buffer(.5).buffer(-.5)
+    edge = span.on.boundary.intersection(outside.boundary.buffer(.05)).difference(openings)
     return [line for line in s.get_parts(s.line_merge(edge)) if line.length > 1]
 
 
-def edges(deck, on, origin):
+def edges(span, origin):
     """The edges as lines with the road's height, in British National Grid. A parapet stands on them."""
     result = []
-    for line in rim(deck, on):
+    for line in rim(span):
         xy = s.get_coordinates(s.segmentize(line.simplify(.02), 5))
-        result.append((np.column_stack((xy, deck.field(xy))) * [1, -1, 1] + [*origin, 0]).round(3).tolist())
+        result.append((np.column_stack((xy, span.field(xy))) * [1, -1, 1] + [*origin, 0]).round(3).tolist())
     return result
 
 
-def fits(entry, deck, on, origin):
+def fits(entry, span, origin):
     """Check that both files of a model leave the road free, and that a parapet stands along the whole edge."""
     def place(xy):
         return "E{:.0f} N{:.0f}".format(*(xy * [1, -1] + origin))
 
     x, y = (np.array(entry["point"]) - origin) * [1, -1]
-    inside = on.buffer(-INSIDE)
+    inside = span.on.buffer(-INSIDE)
     for key in ("file", "far"):
         solid = triangles(Path(entry[key]))[..., [0, 2, 1]] + [x, y, 0]
         # Look at points about every 0.5 m on each triangle.
@@ -101,7 +117,7 @@ def fits(entry, deck, on, origin):
                           + j[:, None] * (group[:, None, 2] - group[:, None, 0])).reshape(-1, 3))
         points = np.concatenate(found)
         points = points[s.contains_xy(inside, points[:, 0], points[:, 1])]
-        over = points[:, 2] - deck.field(points[:, :2])
+        over = points[:, 2] - span.field(points[:, :2])
         bad = (over > -BELOW + .005) & (over < ROOM)
         if bad.any():
             worst = points[bad][over[bad].argmax()]
@@ -113,9 +129,9 @@ def fits(entry, deck, on, origin):
     walls = steep[np.ptp(steep[..., 2], axis=1) > .5]
     tree = s.STRtree(s.buffer(s.convex_hull(s.multipoints(walls[..., :2])), .01))
     gaps = []
-    for line in rim(deck, on):
+    for line in rim(span):
         xy = s.get_coordinates(line.interpolate(np.arange(.5, line.length, 1)))
-        level = deck.field(xy)
+        level = span.field(xy)
         p, k = tree.query(s.points(xy), predicate="dwithin", distance=REACH)
         good = (walls[k, :, 2].min(axis=1) < level[p] + .05) & (walls[k, :, 2].max(axis=1) > level[p] + PARAPET)
         closed = np.zeros(len(xy), dtype=bool)
@@ -128,25 +144,20 @@ def fits(entry, deck, on, origin):
 def join_models(decks, origin):
     """Strip each deck under a model down to its surfaces, and write the sections that a model is made from."""
     origin = np.array(origin)
-    mapped, listed = outlines(origin), {}
-    for key, outline in mapped.items():
-        found = [(deck, on) for deck in decks if (on := stretch(deck, outline)).area]
-        if found:
-            deck, on = max(found, key=lambda pair: pair[1].area)
-            listed[key] = {"layer": deck.layer, "sections": sections(deck, on, outline, origin),
-                           "edges": edges(deck, on, origin)}
-    SECTIONS.write_text(json.dumps(listed))
+    mapped = outlines(origin)
+    spans = {key: span for key, outline in mapped.items() if (span := Span(decks, outline)).decks}
+    SECTIONS.write_text(json.dumps({key: {"sections": sections(span, mapped[key], origin), "edges": edges(span, origin)}
+                                    for key, span in spans.items()}))
     for entry in json.loads(ENTRIES.read_text()):
-        if entry["role"] != "bridge":
-            continue
-        for key in entry["bridge"]:
-            for deck in decks:
-                on = stretch(deck, mapped[key])
-                if on.area:
-                    try:
-                        fits(entry, deck, on, origin)
-                    except ValueError as error:
-                        raise ValueError(f"{entry['id']}: {error}") from error
-                    print(f"{entry['id']}: fits the deck", file=sys.stderr)
-                    if entry["shown"]:
-                        deck.bare = deck.bare.union(on.buffer(1))
+        for key in entry.get("bridge", ()):
+            # A foot or railway bridge has no deck.
+            if key not in spans:
+                continue
+            try:
+                fits(entry, spans[key], origin)
+            except ValueError as error:
+                raise ValueError(f"{entry['id']}: {error}") from error
+            print(f"{entry['id']}: fits the deck", file=sys.stderr)
+            if entry["shown"]:
+                for deck, part in zip(spans[key].decks, spans[key].parts):
+                    deck.bare = deck.bare.union(part.buffer(1))
