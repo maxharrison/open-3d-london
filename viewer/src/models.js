@@ -111,53 +111,69 @@ function modelMaterial() {
 }
 
 // Swap generated buildings for hand-made models near the camera, and back again far away.
+// A bridge has no building to swap with. Its simple model shows from afar, and is always its solid shape.
 export function setupModels(buildings, hideRows, redraw) {
   const group = new THREE.Group(), material = modelMaterial();
+  const solids = buildings.userData.solids = [];
   let models = [], pending = 0;
   buildings.add(group);
   const script = document.createElement('script');
   script.src = 'tiles/models.js';
   script.loadLayer = rows => {
     script.remove();
-    models = rows.map(([name, x, y, z, radius, replaced]) => ({ name, position: new THREE.Vector3(x, y, z), radius, rows: replaced }));
+    models = rows.map(([name, x, y, z, radius, replaced, , bridge]) =>
+      ({ name, position: new THREE.Vector3(x, y, z), radius, rows: replaced, bridge }));
     // Driving reads these as walls.
     buildings.userData.barriers = rows.flatMap(row => row[6]);
+    for (const model of models) if (model.bridge) read(model, '_far').then(mesh => {
+      mesh.updateMatrixWorld();
+      solids.push(model.far = mesh);
+      show(model, model.mesh);
+      redraw();
+    }, console.error);
     redraw();
   };
   document.head.append(script);
   function show(model, mesh) {
     model.mesh = mesh;
     if (mesh) group.add(mesh);
+    if (model.far) {
+      if (mesh) group.remove(model.far);
+      else group.add(model.far);
+    }
     if (model.rows.length) hideRows(new Set(models.filter(m => m.mesh).flatMap(m => m.rows)));
   }
-  function load(model) {
+  function read(model, suffix = '') {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'tiles/model_' + model.name + suffix + '.js';
+      script.onerror = () => reject(new Error('Unable to load ' + script.src));
+      script.model = async encoded => {
+        script.remove();
+        try {
+          const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          const mesh = modelMesh(await new Response(stream).arrayBuffer(), material);
+          mesh.position.copy(model.position);
+          resolve(mesh);
+        } catch (error) { reject(error); }
+      };
+      document.head.append(script);
+    });
+  }
+  async function load(model) {
     model.loading = true;
     pending++;
-    const script = document.createElement('script');
-    script.src = 'tiles/model_' + model.name + '.js';
-    function finish(error) {
-      if (error) {
-        // The generated building stays in place.
-        console.error(script.src, error);
-        model.failed = true;
-      }
-      script.remove();
-      model.loading = false;
-      pending--;
-      redraw();
+    try {
+      show(model, await read(model));
+    } catch (error) {
+      // The generated building or the simple bridge stays in place.
+      console.error(error);
+      model.failed = true;
     }
-    script.onerror = finish;
-    script.model = async encoded => {
-      try {
-        const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-        const mesh = modelMesh(await new Response(stream).arrayBuffer(), material);
-        mesh.position.copy(model.position);
-        show(model, mesh);
-        finish();
-      } catch (error) { finish(error); }
-    };
-    document.head.append(script);
+    model.loading = false;
+    pending--;
+    redraw();
   }
   return function update(eye) {
     const wanted = [];
