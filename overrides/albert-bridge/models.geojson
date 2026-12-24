@@ -23,9 +23,9 @@
           "way/378295023": 13
         },
         "file": "models/albert-bridge.glb",
-        "sha256": "1fc8618614341acf4456742ccda3026b3edf1999036690012f1a6759d2be5335",
+        "sha256": "5d47bd1da9bdf9ef68aaee13a9f295f4c2603b2f1e2b4353c71b41f54b633755",
         "far": "models/albert-bridge-far.glb",
-        "far_sha256": "9b97b1a57222e5f7167c9bc91fb94dc650827023bdeb387b76708b9679c71d4d",
+        "far_sha256": "4540ef6bdbfb75aa0f545bd084092c1ae1499e30482839d2df61ca7f0b40616e",
         "replaces": {
           "way/250356517": 3,
           "way/250356518": 3
@@ -147,7 +147,35 @@
             "licence": "CC BY 2.0"
           }
         ],
-        "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end."
+        "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end.",
+        "on_deck": [
+          {
+            "line": [
+              [
+                527409.571,
+                177453.63
+              ],
+              [
+                527408.635,
+                177456.438
+              ]
+            ],
+            "width": 2.96
+          },
+          {
+            "line": [
+              [
+                527426.011,
+                177459.11
+              ],
+              [
+                527425.075,
+                177461.918
+              ]
+            ],
+            "width": 2.96
+          }
+        ]
       }
     },
     {
@@ -166,9 +194,9 @@
           "way/378295023": 13
         },
         "file": "models/albert-bridge-north.glb",
-        "sha256": "2f15a8c6b0c4ad22a3048024cded1934bb23e80d66748f5525ba39d04e2b9ab8",
+        "sha256": "316766a835c51720325efe7ae56c9c2eb5351b6c7e556fcd0be8182c486a9ac4",
         "far": "models/albert-bridge-north-far.glb",
-        "far_sha256": "3c7432048f86c5c0a754c70d52ff0b515fd655f36f1d6e391dcc144853d92e20",
+        "far_sha256": "221d58627a99cd929fdb41c46b9a16459a3ccefb8cda72b469fe577d70789066",
         "replaces": {
           "way/378295025": 3,
           "way/378295026": 3
@@ -290,7 +318,35 @@
             "licence": "CC BY 2.0"
           }
         ],
-        "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end."
+        "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end.",
+        "on_deck": [
+          {
+            "line": [
+              [
+                527370.956,
+                177569.094
+              ],
+              [
+                527370.02,
+                177571.902
+              ]
+            ],
+            "width": 2.96
+          },
+          {
+            "line": [
+              [
+                527387.036,
+                177574.454
+              ],
+              [
+                527386.1,
+                177577.262
+              ]
+            ],
+            "width": 2.96
+          }
+        ]
       }
     }
   ]

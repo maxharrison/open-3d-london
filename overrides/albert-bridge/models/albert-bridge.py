@@ -57,9 +57,9 @@ EAST = [
     (6.74, 105.19, 7.63), (6.89, 106.13, 7.59), (7.28, 106.86, 7.56),
     (9.02, 108.28, 7.5), (9.067, 108.673, 7.482)]
 
-# The mapped drums are about 4.4 m across. Centre the shafts just outside
-# the deck flares so that neither the columns nor the bases cut the footway.
-PORTALS = [(-60.4, -11.9, 12.72), (61.35, -12.38, 12.09)]
+# The mapped drums are about 4.4 m across. LiDAR has the shafts about 2 m inside
+# the deck flares. They stand on the pavement, in the on_deck strips of the entries.
+PORTALS = [(-60.4, -8.43, 8.9), (61.35, -8.55, 8.4)]
 
 
 def edge(q, y):
@@ -118,8 +118,8 @@ def tower(m, x, y, far):
     if far:
         drum(m, "stone", x, y, [(2.3, -6.2), (2.3, 6.28)], 8)
         drum(m, "ivory", x, y, [(2.32, 6.25), (2.32, 8.32)], 8)
-        drum(m, "blue", x, y, [(1.47, 8.28), (1.47, 11.5), (1.17, 11.6), (1.17, 29.4)], 6)
-        for h, r in ((11.45, 1.77), (16.15, 1.42), (20.54, 1.42), (25.04, 1.55)):
+        drum(m, "blue", x, y, [(1.4, 8.28), (1.4, 11.5), (1.17, 11.6), (1.17, 29.4)], 6)
+        for h, r in ((11.45, 1.47), (16.15, 1.42), (20.54, 1.42), (25.04, 1.55)):
             drum(m, "ivory", x, y, [(r, h-.25), (r, h+.25)], 5)
         drum(m, "blue", x, y, [(1.14, 29.39), (1.14, 31.88)], 5)
         drum(m, "ivory", x, y, [(1.43, 31.72), (.36, 34.05), (.36, 36.4)], 4)
@@ -129,20 +129,20 @@ def tower(m, x, y, far):
     drum(m, "stone", x, y, [(2.18, 2.93), (2.18, 4.52), (2.23, 4.55), (2.18, 4.64), (2.18, 6.27)], 24)
     drum(m, "ivory", x, y, [(2.27, 6.27), (2.21, 6.4), (2.21, 6.97), (2.29, 7),
                             (2.23, 7.09), (2.23, 7.7), (2.33, 7.77), (1.85, 8.06), (1.7, 8.45)], 20)
-    drum(m, "green", x, y, [(1.28, 8.33), (1.28, 11.58), (.91, 11.74), (.91, 29.3)], 16)
+    drum(m, "green", x, y, [(1.12, 8.33), (1.12, 11.58), (.91, 11.74), (.91, 29.3)], 16)
     # The collars, entablature and open lantern are picked out in white.
-    for r, h in ((1.64, 8.49), (1.69, 11.42), (1.21, 16.15), (1.21, 20.54),
+    for r, h in ((1.47, 8.49), (1.47, 11.42), (1.21, 16.15), (1.21, 20.54),
                  (1.39, 25.04), (1.38, 29.21), (1.23, 31.87)):
         drum(m, "ivory", x, y, [(r-.16, h-.31), (r, h-.08), (r, h+.09), (r-.19, h+.29)], 12)
     f = front(m, x, y, 1, 0)
     for a in (np.arange(8)+.5)*np.pi/4:
         c, u = np.cos(a), np.sin(a)
-        for r, w, lo, hi in ((1.29, .218, 8.51, 11.32), (.97, .17, 11.58, 25),
+        for r, w, lo, hi in ((1.15, .2, 8.51, 11.32), (.97, .17, 11.58, 25),
                              (.99, .16, 25.17, 29.2), (.92, .133, 29.35, 31.79)):
             f.lathe("blue", r*c, r*u, [(w, lo), (w, hi)], 7)
             f.lathe("ivory", r*c, r*u, [(w*1.38, lo-.05), (w*1.38, lo+.17), (w, lo+.39)], 6)
             f.lathe("ivory", r*c, r*u, [(w, hi-.32), (w*1.45, hi-.1), (w*1.45, hi+.03)], 6)
-        f.lathe("ivory", 1.38*c, 1.38*u, [(.16, 11.5), (.12, 12.12), (.03, 12.42)], 5)
+        f.lathe("ivory", 1.3*c, 1.3*u, [(.16, 11.5), (.12, 12.12), (.03, 12.42)], 5)
         m.beam("ivory", (x+.87*c, 31.98, -y-.87*u), (x, 34.02, -y), .105, .105, (u, 0, c))
     drum(m, "ivory", x, y, [(.42, 31.99), (.13, 33.81), (.19, 34.13),
                              (.07, 34.25), (.065, 36.17), (.15, 36.25), (.025, 36.48)], 8)
@@ -202,8 +202,8 @@ def cables(m, q, bank, far):
                 high = 30.72*(1-t)+(h+1.36)*t-5*t*(1-t)
             else:
                 end = y*(1-t)
-                cx = x*(1-t)+q*12.28*t
-                high = 13.1+17.62*(1-t)**2
+                cx = x*(1-t)+q*8.6*t
+                high = 13.15+17.57*(1-t)**2
             chain.append((end, cx, high))
             if not far and 0 < t < 1:
                 a, h = edge(q, end)
