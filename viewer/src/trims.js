@@ -25,7 +25,7 @@ function mitres(walls) {
     if (!one.front || !two.front) return;
     const d = one.b.clone().sub(one.a).normalize(), e = two.b.clone().sub(two.a).normalize(), dot = d.dot(e);
     if (dot < -.5) return;
-    return Math.sign(d.x * e.y - d.y * e.x) * Math.sqrt((1 - dot) / (1 + dot));
+    return Math.sign(d.x * e.y - d.y * e.x) * Math.sqrt(Math.max(0, 1 - dot) / (1 + dot));
   };
   for (const wall of walls) {
     const beside = step => walls[wall.ring + (wall.corner + step + wall.size) % wall.size];
