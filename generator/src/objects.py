@@ -499,7 +499,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             if not rows and "roof:shape" not in row[1] and kind != "glass" and names:
                 usual = looks[kind][0]["roof"]["shape"]
                 street = near.geometries[near.nearest(row[0])]
-                outlines[i] = row[0], row[1] | roofs.read(row[0], row[3], usual, street), *row[2:]
+                joined = len(index.query(row[0], predicate="dwithin", distance=.4)) > 1
+                outlines[i] = row[0], row[1] | roofs.read(row[0], row[3], usual, street, joined), *row[2:]
 
     minsters = s.STRtree([row[0] for row, kind in zip(outlines, kinds) if kind == "church" and row[0].area > 2000])
 

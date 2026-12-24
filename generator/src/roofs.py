@@ -18,6 +18,13 @@ STACK = 2.0
 APART = 3.0
 
 
+def facing(polygon, street):
+    """The two ends of the wall nearest the street, with the building on the left, or None."""
+    ring = s.get_coordinates(s.orient_polygons(polygon).exterior)
+    walls = [(a, b) for a, b in zip(ring, ring[1:]) if np.linalg.norm(b - a) >= 4]
+    return min(walls, key=lambda wall: street.distance(s.Point((wall[0] + wall[1]) / 2)), default=None)
+
+
 class Roofs:
     def __init__(self, lidar):
         self.lidar = lidar
@@ -42,9 +49,9 @@ class Roofs:
         limits = np.array(self.grade.shape) - 1
         return np.clip(row, 0, limits[0]).astype(int), np.clip(col, 0, limits[1]).astype(int)
 
-    def read(self, polygon, height, usual, street):
+    def read(self, polygon, height, usual, street, joined):
         """OSM tags for the roof of an outline, or none where the survey does not tell. usual is the shape that its type
-        has, and street the nearest street."""
+        has, street the nearest street, and joined whether it touches another building."""
         box = polygon.oriented_envelope
         inner = polygon.buffer(-1.3)
         if polygon.area < 30 or polygon.interiors or inner.is_empty or polygon.area < FILLED * box.area:
@@ -56,14 +63,17 @@ class Roofs:
         tall = self.lidar.dsm[cells] - self.lidar.dtm[cells]
         if not np.isfinite(tall).any() or abs(np.nanpercentile(tall, 90) - height) > 3:
             return {}
+        front = facing(polygon, street)
+        if front is None:
+            return {}
         sloped = self.sloped[cells]
         if sloped.mean() > SLOPED and sloped.mean() > self.flat[cells].mean():
-            return self.pitched(cells, sloped, box, height, usual)
+            return self.pitched(cells, sloped, box, height, usual, front if joined else None)
         if usual == "mansard":
-            return self.stepped(polygon, height, street)
+            return self.stepped(front, height)
         return {}
 
-    def pitched(self, cells, sloped, box, height, usual):
+    def pitched(self, cells, sloped, box, height, usual, front):
         fall = -self.east[cells][sloped], -self.north[cells][sloped]
         bearing = np.arctan2(*fall)
         # Both sides of a gabled roof slope along one line, and a lean-to slopes one way.
@@ -73,6 +83,9 @@ class Roofs:
         corners = s.get_coordinates(box)
         sides = sorted(np.diff(corners[:3], axis=0), key=np.linalg.norm)
         down = np.array([np.sin(np.angle(line) / 2), np.cos(np.angle(line) / 2)])
+        # In a row, a roof that falls towards the houses beside it hides behind a level parapet.
+        if front and abs(down @ (front[1] - front[0])) > .7 * np.linalg.norm(front[1] - front[0]):
+            return {}
         # The ridge runs along the long side where the roof slopes along the short one.
         across = abs(down @ sides[0]) / np.linalg.norm(sides[0]) < .7
         span = np.linalg.norm(sides[int(across)])
@@ -86,13 +99,9 @@ class Roofs:
         return tags | {"roof:shape": "hipped" if usual == "hipped" else "gabled",
                        "roof:orientation": "across" if across else "along"}
 
-    def stepped(self, polygon, height, street):
-        """A mansard, where the roof steps up just behind the wall nearest the street and is level behind that."""
-        ring = s.get_coordinates(s.orient_polygons(polygon).exterior)
-        walls = [(a, b) for a, b in zip(ring, ring[1:]) if np.linalg.norm(b - a) >= 4]
-        if not walls:
-            return {}
-        a, b = min(walls, key=lambda wall: street.distance(s.Point((wall[0] + wall[1]) / 2)))
+    def stepped(self, front, height):
+        """A mansard, where the roof steps up just behind the front wall and is level behind that."""
+        a, b = front
         length = np.linalg.norm(b - a)
         along = (b - a) / length
         into = np.array([-along[1], along[0]])
