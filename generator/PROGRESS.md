@@ -65,6 +65,14 @@ Fronts have ledges, cornices and window surrounds. Roofs are read from the surve
 - Overrides can use the `map:ledges`, `map:top:`, `map:window:surround`, `map:dormer` and `map:chimneys` keys of FACADES.md.
 - Looked at Pimlico, Kennington and Fleet Street in Engine's viewer. `check.py` gives the same City counts as before. A full central build has not run.
 
+### 2026-12-24: Full width at the ends of a bridge
+
+The pavements of Tower Bridge stopped at a wall 6 m short of its south end. A deck runs on past its mapped outline to meet the ground, and there it was only as wide as the road. The survey now gives its width there, so the pavements run on. Westminster Bridge had the same fault at its west end, and Lambeth Bridge at its east end. So did about a dozen smaller bridges.
+
+- The space beside the road on a deck now has the surface that most of its footway has. This changes 8 of the 88 decks on central to asphalt, with Tower Bridge, Vauxhall Bridge and Chelsea Bridge among them.
+- The edges of Tower Bridge, London Bridge, Southwark Bridge, Westminster Bridge, Lambeth Bridge and Chelsea Bridge moved by up to a few metres at their ends, so `data/build/decks.json` changed there. The four Tower Bridge models need new end walls.
+- `check.py` finds the same on the City and `tower-bridge` as before. On central only the decks were laid out, and no two overlap more than before. No full central build has run.
+
 ### 2026-12-24: Bridge models on road decks
 
 A bridge with a hand-made model keeps only its road, pavements, kerbs and markings. The model brings the walls, the underside, the piers and the buildings on the bridge. `spans.py` joins them, and `overrides/MODELS.md` has the rules.
