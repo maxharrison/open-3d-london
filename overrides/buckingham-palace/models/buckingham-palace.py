@@ -156,7 +156,7 @@ def pediment(f, a, b, h, rise, d, mat):
     c = (a+b)/2
     f.gable(mat, a, b, h, rise, -.1, d)
     flat(f, "lead" if mat == P else "shadow", s.Polygon([(a+.8, h+.14), (b-.8, h+.14), (c, h+rise-.18)]), d+.012)
-    flat(f, "shadow" if mat == P else mat,
+    flat(f, mat,
          s.Polygon([(a+1.8, h+.26), (b-1.8, h+.26), (c, h+rise-.4)]), d+.03)
     for x in (a, b):
         f.beam(mat, (x, h), (c, h+rise), .26, .48, d+.15)
@@ -287,7 +287,7 @@ def state_window(f, c, lo, hi, r, d, hood):
     if hood:
         for x in (c-.84, c+.84):
             strip(f, T, x-.16, x+.16, hi+.3, hi+.65, d+.26, d)
-        f.pediment(T, c-1.46, c+1.46, hi+.74, .62, d, d+.42, inner="shadow")
+        f.pediment(T, c-1.46, c+1.46, hi+.74, .62, d, d+.42, inner=P)
 
 
 def east_front(x, y0, y1, kind):
@@ -345,7 +345,7 @@ def east_front(x, y0, y1, kind):
                 c = mid+q*8.35
                 f.pilaster(P, c-.62, c+.62, 7.9, 21.24, .14, T, "corinthian")
                 f.medallion("shadow", mid+q*7.03, 17.93, .66, -.02)
-        f.pediment(T, mid-1.35, mid+1.35, 18.38, .52, d, d+.36, True, "shadow")
+        f.pediment(T, mid-1.35, mid+1.35, 18.38, .52, d, d+.36, True, P)
     # Projecting corona over a recessed dentil course and a deep soffit.
     f.sweep(P, [(d-.04, 21.2), (.52, 21.2), (.52, 21.46), (.31, 21.54), (.31, 22.23),
                 (.66, 22.31), (.66, 22.67), (1.29, 22.67), (1.29, 22.91), (1.51, 23),
@@ -779,9 +779,10 @@ for y in (-28.44, 65.99):
     roof(56.4, 77.4, y, y+11.98, 25.94, 26.49, 2.5)
 
 # The walls round the quadrangle, on the outer wings and behind the screens are mostly in shade, where this stone looks
-# too dark. Give them a lighter tone of it. The garden front is west of x = -30.
+# too dark. Give them a lighter tone of it. The garden front is west of x = -30, and the main front east of 62.
 v = np.concatenate(m.tris[B])
-court = v[..., 0].max(axis=1) > -30
+east = v[..., 0].max(axis=1)
+court = (east > -30) & (east < 62)
 recess = np.concatenate(m.tris.pop("shadow"))
 front_recess = recess[..., 0].max(axis=1) > 55
 m.tris["lead"].append(recess[front_recess])
