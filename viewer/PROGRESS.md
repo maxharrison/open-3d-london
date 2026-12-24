@@ -3,7 +3,7 @@
 The next task is first.
 
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
-- [ ] Look at the river walls, beaches and piers on Generator's tiles from `generator-banks`.
+- [ ] Look at the final river banks on Generator's tiles for central, and measure the frame time by the river.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
@@ -16,6 +16,13 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-24: River walls
+
+- River walls and bridge piers in the water are blocks of granite, green and dark up to the line of the tide. The tiles need no new kind. `map.js` finds each wall by its foot, which stands below the river.
+- Low sides, such as those of floating piers, keep the plain colour.
+
+Checked on Generator's first banks at Tower Bridge and the Embankment, in all three lights, and on central. On foot nobody gets through a wall, and people walk down the stairs to the beach and back. A jump clears the wall where there is a beach below, and can end inside the wall's thickness, as at any bridge parapet. Frame times are not measured yet.
 
 ### 2026-12-24: Roofs, trims and bridge models
 

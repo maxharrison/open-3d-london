@@ -64,11 +64,37 @@ export function showMap(width, height, bounds, kinds, origin, area) {
   // Positions are whole steps of a metre fraction, padded to the four bytes that GPUs align to.
   // Smooth the surfaces. Bridge structure and kerbs come last in both sets and stay sharp.
   const sum = list => list.reduce((total, size) => total + size, 0);
-  const flat = kinds.indexOf('structure');
+  const flat = kinds.indexOf('structure'), river = kinds.indexOf('river');
+  // The walls of a river stand below its surface. Mark them with the height above their foot, in sixteenths of a
+  // metre, for materials.js to draw as stone. Leave out the low sides of floating piers.
+  function markBanks(positions, step, colour, index, sizes) {
+    const height = i => positions[4*i+1] * step;
+    const tops = new Map(), place = v => positions.subarray(4 * v, 4 * v + 3).join();
+    let start = 0, level = -Infinity;
+    sizes.forEach((size, kind) => {
+      if (size && kind % kinds.length === river) level = height(index[start]);
+      if (kind % kinds.length === flat) for (let i = start; i < start + size; i += 3) {
+        const [a, b, c] = index.subarray(i, i + 3);
+        if (positions[4*b] !== positions[4*c] || positions[4*b+2] !== positions[4*c+2]) {
+          // The top of a wall has corners of its own, and follows its sides.
+          for (const v of [a, b, c]) colour[4*v+2] = tops.get(place(v)) ?? 255;
+          continue;
+        }
+        const foot = height(a);
+        if (foot < level - .5 && height(c) - foot > 2.2) for (const v of index.subarray(i, i + 6)) {
+          colour[4*v+2] = Math.min(254, Math.round(16 * (height(v) - foot)));
+          tops.set(place(v), colour[4*v+2]);
+        }
+        i += 3;
+      }
+      start += size;
+    });
+  }
   function groundMesh(positions, step, colour, index, sizes, x, z) {
     const geometry = new THREE.BufferGeometry();
     const levels = [sizes.slice(0, kinds.length), sizes.slice(kinds.length)], split = sum(levels[0]);
     const smooth = levels.map((level, i) => index.subarray(i * split, i * split + sum(level.slice(0, flat))));
+    markBanks(positions, step, colour, index, sizes);
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
     geometry.setAttribute('color', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
     geometry.setIndex([...smooth[0], ...smooth[1]]);

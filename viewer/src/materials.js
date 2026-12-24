@@ -245,6 +245,39 @@ export function createSurfaces(renderer, width, height, redraw) {
     return material;
   }
   const lake = water(0x36452e, LAKE);
+  // Both sides cast, or light leaks in where parapets meet the underside.
+  const structure = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x897c70), flatShading: true, shadowSide: THREE.DoubleSide, vertexColors: true });
+  // River walls are blocks of granite, green and dark up to the line of the tide. map.js marks them with their height.
+  structure.onBeforeCompile = shader => {
+    shader.uniforms.stone = buildingScans.stone;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 place;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n place = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
+      #include <common>
+      uniform sampler2D stone;
+      varying vec3 place;
+      vec3 along, blocks;
+      ${masonry}
+    `).replace('#include <color_fragment>', `
+      blocks = vec3(1, 0, 0);
+      if (vColor.b < .998) {
+        vec3 face = normalize(cross(dFdx(place), dFdy(place)));
+        // Turn the courses in steps of 45 degrees, so the joints run on round a bend.
+        bool top = face.y > .7;
+        float turn = top ? 0.0 : floor(atan(face.x, -face.z) / .7854 + .5) * .7854;
+        along = vec3(cos(turn), 0, sin(turn));
+        vec2 metres = vec2(dot(place, along), top ? place.z : place.y);
+        blocks = masonry(stone, metres / 3.8, .559, 3.4);
+        float wet = vColor.b * 15.94 - 1.0, stain = texture2D(stone, metres / 23.0).r - .559;
+        diffuseColor.rgb = vec3(.25, .235, .205) * blocks.x * (1.0 + stain);
+        float tide = 1.0 - smoothstep(.55, 1.0, wet + stain * 1.6 + (blocks.x - 1.0) * .2);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .088, .045) * blocks.x, tide * .85);
+      }
+    `).replace('#include <normal_fragment_maps>', `
+      #include <normal_fragment_maps>
+      normal = normalize(normal + .5 * mat3(viewMatrix) * (along * blocks.y + vec3(0, blocks.z, 0)));
+    `);
+  };
   return {
     river: water(0x4b4a37, RIVER), lake, fountain: lake,
     ground: paving,
@@ -266,8 +299,7 @@ export function createSurfaces(renderer, width, height, redraw) {
     bus_lane: surface(asphalt, [1.45, .52, .44], .48, 'ROAD'),
     marking: paint, crossing: paint,
     yellow_marking: yellow,
-    // Both sides cast, or light leaks in where parapets meet the underside.
-    structure: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x897c70), flatShading: true, shadowSide: THREE.DoubleSide }),
+    structure,
     kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83),
       flatShading: true, side: THREE.DoubleSide })
   };
