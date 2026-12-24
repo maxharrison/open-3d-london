@@ -38,7 +38,7 @@ Checked on Generator's roofs for Kennington and all of central, and on Modeller'
 
 | Best of 3 runs, 3200 × 1826 | Before | After |
 | --- | --- | --- |
-| Pimlico street | 20.5 ms | 19.0 ms |
+| Pimlico, right in front of a wall | 20.5 ms | 19.0 ms |
 | Terraced streets | 23.4 ms | 22.4 ms |
 | Shopping street | 20.8 ms | 20.4 ms |
 | Bank | 14.5 ms | 14.9 ms |
