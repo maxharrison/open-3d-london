@@ -231,9 +231,9 @@
           "relation/5640782": 4
         },
         "file": "models/golden-jubilee-downstream.glb",
-        "sha256": "a204239dec31e8e5a55d5dafafd5ddb5407e97e1f99fa96067df1df795e1408d",
+        "sha256": "be2a06d52840f95deb6ad7391ba7f80d15a5a19eee9d02ce38f9808ed999e32c",
         "far": "models/golden-jubilee-downstream-far.glb",
-        "far_sha256": "53ae960609628e6d7458292f3d46dc9bddfc5c4f51595c8ee78684c1ab6bc056",
+        "far_sha256": "03a259dedf2ef31c50005602bd9e05518bfdaa685a6cb4a3007d87164bb107d2",
         "source": "OSM bridge outlines, tracks and paths projected with OSTN15. EA LiDAR Composite First Return DSM 1 m (2022) for deck and pier heights. Proportions and colours from the listed photographs.",
         "photos": [
           {

@@ -3,7 +3,7 @@ All sections use the path ends in the Hungerford build, including the two lift s
 
 import numpy as np
 
-from thames import bar
+from thames import SIDES, bar, box, tube
 
 LEVEL = 11.98
 DEPTH = .79
@@ -93,6 +93,32 @@ def along(x, y, h=LEVEL, w=4.6):
     return ((x-w/2, y, h), (x+w/2, y, h))
 
 
+def station_gate(m, far):
+    """Close the end of the landing until the covered station walk exists."""
+    x, y = -163.2, 24.65
+    if far:
+        box(m, "steel", x-.25, x+.25, y-2.3, y+2.3, LEVEL-.13, LEVEL+1.8)
+        return
+
+    for side in SIDES:
+        post = y+side*2.17
+        box(m, "steel", x-.11, x+.11, post-.11, post+.11, LEVEL-.08, LEVEL+1.85)
+        box(m, "silver", x-.14, x+.14, post-.14, post+.14, LEVEL+1.83, LEVEL+1.93)
+        # Each leaf repeats the balustrade's horizontal rails between silver stiles.
+        a, b = sorted((y+side*.025, y+side*2))
+        for u in (a, b-.11):
+            box(m, "silver", x-.07, x+.07, u, u+.11, LEVEL+.08, LEVEL+1.79)
+        for h in (.08, 1.68):
+            box(m, "silver", x-.07, x+.07, a+.11, b-.11, LEVEL+h, LEVEL+h+.11)
+        for h in np.linspace(.31, 1.46, 6):
+            box(m, "steel", x-.05, x+.05, a+.11, b-.11, LEVEL+h, LEVEL+h+.1)
+        hinge = y+side*2.03
+        for h in (.25, 1.36):
+            tube(m, "dark", (x, hinge, LEVEL+h), (x, hinge, LEVEL+h+.25), .085)
+    box(m, "dark", x+.06, x+.16, y-.22, y+.22, LEVEL+.89, LEVEL+1.09)
+    box(m, "silver", x+.15, x+.25, y-.16, y+.16, LEVEL+.94, LEVEL+1.04)
+
+
 def terrace(w):
     # 4337023 leads to Festival Terrace. 151793294 descends at its far end.
     w.run([across(160.5, 24.65), across(161.5, 24.65), across(169.5, 26.1, 8.5)],
@@ -130,8 +156,8 @@ def floors(m, q, far):
         w.run([along(-160.9, 26.95), along(-160.9, 31, 9.46), along(-160.9, 31.85, 9.46),
                along(-160.9, 35.35, 7.12), along(-160.9, 36.17, 7.12),
                along(-160.9, 39.97, 4.44)], [14, 0, 13, 0, 14], exit=True)
-        # The covered walkway continues at deck level beyond this landing.
         w.exits.add(frozenset(((-163.2, 22.35, LEVEL), (-163.2, 26.95, LEVEL))))
+        station_gate(m, far)
         # 4338128, 186931878 and 186931868, separated by two mapped landings.
         w.run([along(158.2, 26.95), along(158.2, 30.9, 9.78), along(158.2, 32.5, 9.78),
                along(158.2, 36.8, 7.41), along(158.2, 38.4, 7.41),
