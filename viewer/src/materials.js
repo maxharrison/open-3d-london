@@ -23,8 +23,9 @@ export function release() {
 export const daylight = `
   #include <lights_fragment_maps>
   #ifdef USE_ENVMAP
-    float sky = max(0.0, dot(geometryNormal, viewMatrix[1].xyz));
-    iblIrradiance *= mix(vec3(1.06, .90, .72), vec3(.38, .35, .32), sky);
+    float sky = dot(geometryNormal, viewMatrix[1].xyz);
+    // The scan stands on a brown quay, so take that colour out of the light on undersides.
+    iblIrradiance *= sky > 0.0 ? mix(vec3(1.06, .90, .72), vec3(.38, .35, .32), sky) : mix(vec3(1.06, .90, .72), vec3(1.1, 1.25, 1.35), -sky);
     radiance *= 1.0 - .55 * material.roughness;
   #endif
 `;

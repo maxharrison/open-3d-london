@@ -21,6 +21,7 @@ Newest first.
 
 - River walls and bridge piers in the water are blocks of granite, green and dark up to the line of the tide. The tiles need no new kind. `map.js` finds each wall by its foot, which stands below the river.
 - Low sides, such as those of floating piers, keep the plain colour.
+- The undersides of bridges and ledges are a neutral grey. They were brown, because the sky scan stands on a brown quay.
 
 Checked on Generator's first banks at Tower Bridge and the Embankment, in all three lights, and on central. On foot nobody gets through a wall, and people walk down the stairs to the beach and back. A jump clears the wall where there is a beach below, and can end inside the wall's thickness, as at any bridge parapet. Frame times at five views, four of them by the river, changed by less than 1 ms, which is within the noise.
 
