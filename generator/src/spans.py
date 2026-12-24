@@ -22,7 +22,7 @@ INSIDE = .15
 # A parapet stands within this distance of the edge of the deck, and rises this high above the road.
 REACH = .8
 PARAPET = .8
-# A model can stand on the deck between the road and the footway, and leaves this much room to walk.
+# A model can stand on the deck beside the road, and leaves this much room to walk on one side.
 WALK = 1.5
 
 
@@ -137,8 +137,10 @@ def strips(entry, span, origin):
     for shape in shapes:
         at = place(np.array(shape.centroid.coords[0]), origin)
         require(not shape.intersects(road), f"the on_deck strip at {at} stands on the road")
-        require(shape.distance(edge) >= WALK, f"the on_deck strip at {at} leaves {shape.distance(edge):.2f} m to the "
-                                              f"edge of the deck, and has to leave {WALK} m")
+        # People can pass on either side.
+        free = shape.distance(edge), shape.distance(road)
+        require(max(free) >= WALK, f"the on_deck strip at {at} leaves {free[0]:.2f} m to the edge of the deck and "
+                                   f"{free[1]:.2f} m to the road, and has to leave {WALK} m on one side")
     return s.union_all(shapes)
 
 
