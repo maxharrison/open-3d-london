@@ -18,6 +18,12 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-24: Modelled the barracks, St James's Palace and its neighbours
+
+Five models wait for the user: Wellington Barracks and the Guards Chapel in `wellington-barracks/`, and St James's Palace, Lancaster House and Clarence House in `st-james/`.
+
+Checked by building the whole palace group of 18 models together from `generator-roofs`. Overlaps are 0.904, 0.921, 0.985, 0.958 and 0.938 in that order. Compared 16 views with photos. No wall blocks a mapped road or path beside the five, and the arcade on Marlborough Road is open with 2.4 m of height. Problems left: nobody has walked or driven it, and hidden sides are estimated.
+
 ### 2026-12-24: Modelled Buckingham Palace, the Victoria Memorial and the gates
 
 13 models wait for the user in `buckingham-palace/`, `victoria-memorial/` and `palace-gates/`. Gates that a mapped road or path goes through are open. The two gates on Buckingham Gate stay generated, because no open photo shows them well.
