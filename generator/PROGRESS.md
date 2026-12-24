@@ -6,7 +6,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 Both start once the road bridges are merged with Engine's side.
 
-- [ ] Building styles and glass types. Steps 1 and 2 of 5 are done. Next is step 3: ledges, surrounds, mansards, dormers and chimneys. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
+- [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
 - [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/SITES.md`.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
@@ -41,6 +41,47 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-24: Building styles, step 3
+
+Fronts have ledges, cornices and window surrounds. Roofs are read from the survey, mansards have dormers, and houses have chimneys. `roofs.py` does the roofs and chimneys. Engine's branch `engine-roofs` draws them.
+
+- A roof without a mapped shape is pitched where more than 20% of it is a clean slope and that is more than its clean flat part, in planes of 3 by 3 m. A steep step behind the front wall makes a mansard, on a type that usually has one.
+- The outline has to fill 80% of the box around it, and the survey has to show a building within 3 m of the same height. In a row, a roof that falls towards the houses beside it stays flat, because it hides behind a level parapet.
+- Measured with all of these rules on outlines on central whose roof OSM maps. The rule seldom draws a pitched roof that is not there, but it misses most of the real ones.
+
+| Mapped roof | Outlines | Drawn pitched | Drawn as a mansard | Drawn flat |
+| --- | --- | --- | --- | --- |
+| Gabled | 1,477 | 33% | 2% | 65% |
+| Hipped | 228 | 22% | 4% | 75% |
+| Mansard or gambrel | 311 | 11% | 9% | 80% |
+| Flat | 858 | 2% | 3% | 95% |
+
+- On the three types of terrace it finds 34% of the 1,135 gabled roofs, and 4% of the 208 flat ones get a slope. The slope test alone finds 55% of the gabled roofs and is wrong on 12% of the flat ones, and the other rules cut both. The two tests used slightly different samples.
+- On central 13,250 of 83,438 rows have a pitched roof, a mansard or a dome, mapped ones included. There are 49,385 chimney stacks.
+- The flat top of a mansard is `inset`, point for point with the walls. All 2,635 on central are valid shapes. A house too narrow for it gets a hipped roof.
+- A house has its stack on a shared wall, on the higher side. A long outline of houses has one between every two houses. Chimneys are guesses, and none is read from the survey.
+- `stacks` is the seventh value of `buildings.js`, which is now 21.5 MB on central.
+- Overrides can use the `map:ledges`, `map:top:`, `map:window:surround`, `map:dormer` and `map:chimneys` keys of FACADES.md.
+- Looked at Pimlico, Kennington and Fleet Street in Engine's viewer. `check.py` gives the same City counts as before. A full central build has not run.
+
+### 2026-12-24: Full width at the ends of a bridge
+
+The pavements of Tower Bridge stopped at a wall 6 m short of its south end. A deck runs on past its mapped outline to meet the ground, and there it was only as wide as the road. The survey now gives its width there, so the pavements run on. Westminster Bridge had the same fault at its west end, and Lambeth Bridge at its east end. So did about a dozen smaller bridges.
+
+- The space beside the road on a deck now has the surface that most of its footway has. This changes 8 of the 88 decks on central to asphalt, with Tower Bridge, Vauxhall Bridge and Chelsea Bridge among them.
+- The edges of Tower Bridge, London Bridge, Southwark Bridge, Westminster Bridge, Lambeth Bridge and Chelsea Bridge moved by up to a few metres at their ends, so `data/build/decks.json` changed there. The four Tower Bridge models need new end walls.
+- `check.py` finds the same on the City and `tower-bridge` as before. On central only the decks were laid out, and no two overlap more than before. No full central build has run.
+
+### 2026-12-24: Bridge models on road decks
+
+A bridge with a hand-made model keeps only its road, pavements, kerbs and markings. The model brings the walls, the underside, the piers and the buildings on the bridge. `spans.py` joins them, and `overrides/MODELS.md` has the rules.
+
+- The build stops when a model comes within 0.1 m of the road from below, stands in the 2.4 m above it, or leaves a gap in the parapet of its simple file.
+- Every build writes `data/build/decks.json`, with the edges and heights of each road bridge for the modellers.
+- Tested on `tower-bridge` with a crude model of two walls, and with two faulty ones that stop the build.
+- One bridge can have several models. The parapet check looks at all of them together, and again at only those that are shown, so a bridge cannot be approved in part and lose a parapet. The four models of Tower Bridge pass together, and stop the build without the middle one.
+- The overlap check judges a monument by its steps, because it gets narrower as it rises.
 
 ### 2026-12-23: Building styles, step 2
 

@@ -6,7 +6,7 @@ export function setupCollision(scene, groundMeshes) {
   const roads = new Set(['road', 'paved_road', 'sett_road', 'bus_lane', 'cycleway', 'paved_cycleway', 'crossing', 'marking', 'yellow_marking']);
   const water = new Set(['river', 'lake', 'fountain']);
   const indices = new WeakMap();
-  let barriers, fences;
+  let barriers, fences, bridges = 0;
   const parked = new Map();
   let nearby = [], centre = new THREE.Vector3(Infinity, 0, Infinity);
   // Add a triangle to each 4 m square that it touches, with what it takes to find a height on it.
@@ -90,7 +90,38 @@ export function setupCollision(scene, groundMeshes) {
         addWall(index.walls, [xyz[a], xyz[a+2], xyz[b], xyz[b+2], xyz[a+1], xyz[c+1]]);
       } else addTriangle(index.roofs, xyz, a, b, c, false, false);
     }
+    for (const wall of mesh.userData.stacks) addWall(index.walls, wall);
     indices.set(geometry, index);
+    return index;
+  }
+  // Read a bridge's simple model. Its undersides are ceilings, its tops are floors to walk and land on, and the
+  // rest are walls. Cut those into level strips, which follow an arch.
+  function indexSolid(mesh) {
+    if (indices.has(mesh.geometry)) return indices.get(mesh.geometry);
+    const index = { surfaces: new Map(), walls: new Map(), ceilings: new Map() };
+    const xyz = Float64Array.from(mesh.geometry.attributes.position.array, (v, i) => v + mesh.position.getComponent(i % 3));
+    const corners = [0, 1, 2].map(() => new THREE.Vector3()), edge = new THREE.Vector3(), up = new THREE.Vector3();
+    for (let i = 0; i < xyz.length; i += 9) {
+      corners.forEach((corner, k) => corner.fromArray(xyz, i + 3 * k));
+      const [a, b, c] = corners;
+      up.subVectors(b, a).cross(edge.subVectors(c, a)).normalize();
+      if (Math.abs(up.y) > .5) {
+        addTriangle(up.y > 0 ? index.surfaces : index.ceilings, xyz, i, i + 3, i + 6, false, false);
+        continue;
+      }
+      // Stop short of the top, or a plane rolling over a joint would hit the face under it.
+      const low = Math.min(a.y, b.y, c.y), high = Math.max(a.y, b.y, c.y), strips = Math.ceil((high - low) / .4);
+      for (let s = 0; s < strips; s++) {
+        const y = low + (s + .5) * (high - low) / strips, cut = [];
+        corners.forEach((p, k) => {
+          const q = corners[(k + 1) % 3];
+          if ((p.y > y) !== (q.y > y)) cut.push(p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y), p.z + (q.z - p.z) * (y - p.y) / (q.y - p.y));
+        });
+        if (Math.hypot(cut[2] - cut[0], cut[3] - cut[1]) < .01) continue;
+        addWall(index.walls, [...cut, low + s * (high - low) / strips, Math.min(high - .1, low + (s + 1) * (high - low) / strips)]);
+      }
+    }
+    indices.set(mesh.geometry, index);
     return index;
   }
   function indexPorches(mesh) {
@@ -191,13 +222,15 @@ export function setupCollision(scene, groundMeshes) {
   // Index what is near a point. Leave out the ground when high above it.
   function prepare(point, ground = true) {
     const buildings = scene.children.find(child => child.userData.kind === 'buildings');
+    const solids = buildings?.userData.solids ?? [];
     const blocks = (buildings?.children ?? []).filter(mesh => mesh.geometry && near(mesh, point)).map(indexBuildings);
     if (!ground) {
       nearby = [];
       centre.x = Infinity;
-    } else if (centre.distanceTo(point) >= 30) {
+    } else if (centre.distanceTo(point) >= 30 || bridges !== solids.length) {
       centre.copy(point);
-      nearby = groundMeshes().filter(mesh => near(mesh, point)).map(indexGround);
+      bridges = solids.length;
+      nearby = [...groundMeshes().filter(mesh => near(mesh, point)).map(indexGround), ...solids.filter(mesh => near(mesh, point)).map(indexSolid)];
     }
     walls = [...blocks, ...nearby].map(block => block.walls);
     roofs = blocks.map(block => block.roofs);
@@ -220,20 +253,17 @@ export function setupCollision(scene, groundMeshes) {
     if (u >= -1e-6 && v >= -1e-6 && u + v <= 1.000001) return t[6] + u*t[7] + v*t[8];
   }
   // Choose the surface closest to the previous height, so crossing beneath a
-  // viaduct doesn't teleport the car to its deck.
+  // viaduct doesn't teleport the car to its deck. Take the upper one where a ramp rises out of the ground.
   function height(x, z, y, limit = .85, roadsOnly = false) {
     let best;
-    const key = Math.floor(x / 4) * 65536 + Math.floor(z / 4);
+    const key = Math.floor(x / 4) * 65536 + Math.floor(z / 4), off = h => h > y + .35 ? h - y : Math.max(0, y - h);
     for (const { surfaces } of nearby) {
       const tris = surfaces.get(key);
       if (!tris) continue;
       for (const t of tris) {
         if (t[10] || (roadsOnly && !t[9])) continue;
         const h = heightOn(t, x, z);
-        if (Math.abs(h - y) < limit) {
-          limit = Math.abs(h - y);
-          best = h;
-        }
+        if (Math.abs(h - y) < limit && !(off(h) > off(best) || (off(h) === off(best) && h < best))) best = h;
       }
     }
     return best;

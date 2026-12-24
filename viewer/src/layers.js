@@ -35,7 +35,7 @@ function creaseFaces(faces, coordinate, crease) {
 }
 
 // Fit bays across shallow bends and all the pieces of an edge split by roof creases. A front never runs on into a back.
-function wallRuns(path, bay) {
+export function wallRuns(path, bay) {
   const edges = path.map((a, i) => path[(i + 1) % path.length].clone().sub(a));
   const lengths = edges.map(edge => edge.length());
   edges.forEach(edge => edge.normalize());
@@ -66,7 +66,7 @@ function wallRuns(path, bay) {
 
 // Merge the footprints into one mesh and keep the roof holes for courtyards.
 // Pitched roofs rise from top - rise, along an axis chosen by the generator.
-function buildingCell(styles, blocks, plant, facades, doors, facade, rooftop) {
+function buildingCell([styles, , plant, facades, doors, , stacks], blocks, facade, rooftop) {
   const details = roofDetails();
   const positions = [], colours = [], uv = [], indices = [];
   const levels = [], openings = [], trims = [], glazing = [], frames = [], finishes = [];
@@ -89,7 +89,7 @@ function buildingCell(styles, blocks, plant, facades, doors, facade, rooftop) {
   const starts = [];
   for (const [id, block] of blocks) {
     starts.push([indices.length, details.count()]);
-    const [rings, bottom, top, base, floors, style, seed, look, sides, tall, , shape, rise = 0, angle = 0, glazed] = block;
+    const [rings, bottom, top, base, floors, style, seed, look, sides, tall, , shape, rise = 0, angle = 0, glazed, inset] = block;
     const [wall, covering, bay, ratio, fraction, high, head, , , foot, lower, band, upper, , , width, height, breast, , , , roofScan] = styles[style];
     const back = styles[facades[look]?.[0]];
     let walls = 0;
@@ -121,6 +121,9 @@ function buildingCell(styles, blocks, plant, facades, doors, facade, rooftop) {
     if (plant[id]) details.units(plant[id], along, across, top, seed);
     if (!shape && Math.abs(floors) >= 4 && band !== 1 && band !== 4 && THREE.ShapeUtils.area(outline) >= 120) {
       for (const path of paths) details.parapet(path, top, p => tint(p.side === 'f' ? wall : back[0]));
+    }
+    for (let i = 0; i < (stacks[id]?.length ?? 0); i += 4) {
+      details.stack(stacks[id].slice(i, i + 4), eaves - .5, top + 1.2, tint((back ?? styles[style])[0]));
     }
     const us = outline.map(p => p.dot(along)), vs = outline.map(p => p.dot(across));
     const [uMin, uMax, vMin, vMax] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
@@ -216,6 +219,20 @@ function buildingCell(styles, blocks, plant, facades, doors, facade, rooftop) {
         }
       }
     });
+    // Party walls of a mansard stand upright to the top of the roof.
+    const flat = shape === 'mansard' && inset.map(ring => {
+      const path = [];
+      for (let i = 0; i < ring.length; i += 2) path.push(new THREE.Vector2(ring[i], ring[i+1]));
+      return path;
+    });
+    if (flat) paths.forEach((path, j) => path.forEach((a, i) => {
+      if (a.side !== 'p') return;
+      const k = (i + 1) % path.length, b = path[k], [u, next] = runs[j][i], n = positions.length / 3;
+      dress('p', 0);
+      vertex(a, eaves, u, eaves - origin); vertex(b, eaves, next, eaves - origin);
+      vertex(flat[j][k], top, next, top - origin); vertex(flat[j][i], top, u, top - origin);
+      indices.push(n, n+2, n+1, n, n+3, n+2);
+    }));
     const axis = along.angle();
     dress('f', 1 / bay);
     if (!glazed) {
@@ -231,7 +248,19 @@ function buildingCell(styles, blocks, plant, facades, doors, facade, rooftop) {
       roofVertex(a, ya, ua); roofVertex(c, yc, uc); roofVertex(b, yb, ub);
       indices.push(n, n+1, n+2);
     };
-    if (shape === 'dome') {
+    if (flat) {
+      paths.forEach((path, j) => path.forEach((a, i) => {
+        if (a.side === 'p') return;
+        const k = (i + 1) % path.length;
+        roof(a, path[k], flat[j][k], eaves, eaves, top, 0, 0, 0);
+        roof(a, flat[j][k], flat[j][i], eaves, top, top, 0, 0, 0);
+      }));
+      // Slates would slide off the flat part, so it is bitumen.
+      finish(0x55585a);
+      surface = [2, seed, 0, 0];
+      const points = flat.flat();
+      for (const face of THREE.ShapeUtils.triangulateShape(flat[0], flat.slice(1))) roof(...face.map(i => points[i]), top, top, top, 0, 0, 0);
+    } else if (shape === 'dome') {
       // Shrink the outline towards its centre along a quarter circle.
       const bands = glazed ? 16 : 6, ring = (p, k) => centre.clone().lerp(p, Math.cos(k * Math.PI / 2 / bands));
       const height = k => eaves + rise * Math.sin(k * Math.PI / 2 / bands);
@@ -302,6 +331,8 @@ function buildingCell(styles, blocks, plant, facades, doors, facade, rooftop) {
   starts.push([indices.length, details.count()]);
   buildings.userData.rows = Uint32Array.from(blocks, ([id]) => id);
   buildings.userData.starts = starts;
+  // Chimneys stop a plane.
+  buildings.userData.stacks = details.stacks;
   buildings.add(details.mesh(rooftop));
   return buildings;
 }
@@ -510,6 +541,8 @@ function facadeMaterial(facades) {
           // Parapet, cornice, fascia or cap.
           float t = (y - bands.y) / (bands.z - bands.y);
           float shade = top < 1.5 ? .88 : top < 2.5 ? (t < .3 ? .66 : 1.22) : top < 3.5 ? .65 : 1.14;
+          // A brick front has a stone cornice, near and far.
+          if (bands.w < 0.0 && top > 1.5 && top < 2.5 && scan < 1.5 && scan > .5) diffuseColor.rgb = vec3(.69, .64, .55);
           diffuseColor.rgb *= shade;
         } else if (y < bands.y) {
           if (ground) {
@@ -614,7 +647,8 @@ function facadeMaterial(facades) {
 }
 
 // One mesh per 512 m cell, so that buildings out of view are skipped.
-export function buildingLayer([styles, rows, plant, facades, doors]) {
+export function buildingLayer(tiles) {
+  const [styles, rows, , facades, doors] = tiles;
   const size = 512;
   // A door on a corner has no distance along its wall. Stand it just beside the corner.
   for (const door of Object.values(doors).flat()) door[1] ||= door[2] / 2 + .3;
@@ -626,7 +660,7 @@ export function buildingLayer([styles, rows, plant, facades, doors]) {
     cells.get(key).push([id, block]);
   }
   const group = new THREE.Group(), facade = facadeMaterial(facadeTable(facades, styles)), rooftop = roofMaterial();
-  for (const blocks of cells.values()) group.add(buildingCell(styles, blocks, plant, facades, doors, facade, rooftop));
+  for (const blocks of cells.values()) group.add(buildingCell(tiles, blocks, facade, rooftop));
   return group;
 }
 
