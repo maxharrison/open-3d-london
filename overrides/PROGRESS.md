@@ -18,6 +18,12 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-24: Modelled Tower Bridge
+
+Four models in `tower-bridge/` wait for the user: the towers, the middle, and the north and south spans. The user has to approve all four together. Each has a simple file for far views and for collisions.
+
+Checked with a real build of the `tower-bridge` area from `generator-roofs` 9e2513e. All four fit the deck. Compared with 8 photos, and looked at from the river, the road and 1.1 km away with Engine's `engine-roofs`. Problem left: at the south end the stone walls stand across both pavements, because the generated deck is only as wide as the road there. Generator has the coordinates.
+
 ### 2026-12-23: The user approved the landmarks, stucco areas and corrections
 
 22 entries are now in the map: the 11 landmark models with the Shard's raised entrance, Ten Trinity Square, the path under the Bloody Tower, the Cornhill pavement, the seven stucco areas and the colour of C. Hoare and Company. The user set the flags.
