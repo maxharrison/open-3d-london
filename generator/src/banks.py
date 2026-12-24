@@ -283,7 +283,8 @@ class Banks:
         walls, tops = [], []
         for area, floats in self.docks:
             # Close the gap that is often left between a pier and the bank.
-            joint = area.union(shore.intersection(area.buffer(4))).buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
+            joint = area.union(shore.intersection(area.buffer(4)))
+            joint = joint.buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
             area = area.union(joint.intersection(area.buffer(1.5))).intersection(self.open.difference(self.islets))
             area = area.intersection(self.map).difference(self.stairs.buffer(.02))
             for part in polygons(area, 15):
@@ -298,7 +299,8 @@ class Banks:
                 if landed and not floats:
                     rest = max(rest, float(np.median(land[on & (far <= far[on].min() + 3)])))
                 drop = land - rest
-                slope = np.maximum(0, 1 - np.maximum(far - 1, 0) * GANGWAY / np.maximum(abs(drop), GANGWAY * 3)) if landed else 0
+                fall = np.maximum(far - 1, 0) * GANGWAY / np.maximum(abs(drop), GANGWAY * 3)
+                slope = np.maximum(0, 1 - fall) if landed else 0
                 field = Grid((x0, y0), rest + drop * slope)
                 for shape, low, high in self.pier_parts(part, field, floats, shore):
                     sides, top = box_faces(shape, low, high)
@@ -350,7 +352,8 @@ class Banks:
         ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(.02, join_style="mitre"))
         edge = self.open.boundary
         flush = [line.buffer(THICK + .1, cap_style="flat") for area, _ in self.piers
-                 for line in s.get_parts(s.line_merge(edge.intersection(area.buffer(.3)))) if line.length > .5] + self.heads
+                 for line in s.get_parts(s.line_merge(edge.intersection(area.buffer(.3)))) if line.length > .5]
+        flush += self.heads
         self.wet_buildings = []
         for tags, shape in features("buildings"):
             if (tags.get("building") in (None, "no", "roof") or tags.get("location") == "underground"
@@ -371,7 +374,8 @@ class Banks:
         parts = []
         for area, field in spans:
             # The ground is lower under a deck.
-            parts.append((ring.intersection(area), lambda xy, field=field: np.maximum(field(xy) - DEPTH - .03, self.level)))
+            parts.append((ring.intersection(area),
+                          lambda xy, field=field: np.maximum(field(xy) - DEPTH - .03, self.level)))
             ring = ring.difference(area)
         low = s.union_all(flush)
         # Keep it just behind the wall of a building.
