@@ -1,73 +1,7 @@
-import * as THREE from 'three';
-import { daylight, release, windows } from './materials.js';
+import { GLASS, STONE, measure, setupSquares } from './squares.js';
+import { cornice, dormers } from './trims.js';
 
-// Doors and shopfronts are built in squares of this size near the camera, and dropped behind it.
-const SIZE = 96, NEAR = 260, FAR = 320;
-const STONE = 0xcfc6b4, GLASS = 0x2a3a42, BRASS = 0xb9975a, STEP = .17;
-
-// Boxes and faces that stand on a wall. Points are metres along the wall, up, and out from it.
-function builder() {
-  const positions = [], colours = [], glass = [], indices = [], walls = [], colour = new THREE.Color();
-  let origin, along, out, base;
-  const place = ([s, y, o]) => [origin.x + along.x * s + out.x * o, base + y, origin.y + along.y * s + out.y * o];
-  function face(points, shade = 1, pane = 0) {
-    const n = positions.length / 3;
-    for (const p of points) {
-      positions.push(...place(p));
-      colours.push(colour.r * shade, colour.g * shade, colour.b * shade);
-      glass.push(pane);
-    }
-    for (let i = 2; i < points.length; i++) indices.push(n, n + i, n + i - 1);
-  }
-  const front = (s0, s1, y0, y1, o, shade, pane) => face([[s0, y0, o], [s1, y0, o], [s1, y1, o], [s0, y1, o]], shade, pane);
-  // Leave out the face against the wall, and the one below unless it can be seen.
-  function box(s0, s1, y0, y1, o0, o1, below = false) {
-    front(s0, s1, y0, y1, o1);
-    face([[s0, y0, o0], [s0, y0, o1], [s0, y1, o1], [s0, y1, o0]]);
-    face([[s1, y0, o1], [s1, y0, o0], [s1, y1, o0], [s1, y1, o1]]);
-    face([[s0, y1, o1], [s1, y1, o1], [s1, y1, o0], [s0, y1, o0]]);
-    if (below) face([[s0, y0, o0], [s1, y0, o0], [s1, y0, o1], [s0, y0, o1]]);
-  }
-  // Half a ring from one side of an arch to the other, or a filled one.
-  function arch(middle, foot, inner, outer, o, shade, pane) {
-    const at = (r, k) => [middle + r * Math.cos(k * Math.PI / 10), foot + r * Math.sin(k * Math.PI / 10), o];
-    if (!inner) return face([...Array(11).keys()].map(k => at(outer, k)), shade, pane);
-    for (let k = 0; k < 10; k++) face([at(inner, k), at(outer, k), at(outer, k + 1), at(inner, k + 1)], shade, pane);
-  }
-  function column(s, o, radius, height) {
-    const at = (k, y) => [s + radius * Math.sin(k * Math.PI / 4), y, o + radius * Math.cos(k * Math.PI / 4)];
-    for (let k = 0; k < 8; k++) face([at(k, 0), at(k + 1, 0), at(k + 1, height), at(k, height)]);
-    box(s - radius * 1.4, s + radius * 1.4, 0, .14, o - radius * 1.4, o + radius * 1.4);
-    box(s - radius * 1.4, s + radius * 1.4, height - .14, height, o - radius * 1.4, o + radius * 1.4);
-    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => place([s + a * radius, 0, o + b * radius]));
-    corners.forEach(([x, y, z], i) => {
-      const [u, , w] = corners[(i + 1) % 4];
-      walls.push([x, z, u, w, y - 1, y + height]);
-    });
-  }
-  return {
-    face, front, box, arch, column,
-    on(start, end, y) {
-      origin = start;
-      along = end.clone().sub(start).normalize();
-      out = new THREE.Vector2(along.y, -along.x);
-      base = y;
-    },
-    paint: hex => colour.set(Math.abs(hex)),
-    mesh(material) {
-      const geometry = new THREE.BufferGeometry();
-      geometry.setIndex(indices);
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
-      geometry.setAttribute('pane', new THREE.Float32BufferAttribute(glass, 1));
-      geometry.computeVertexNormals();
-      for (const name of ['color', 'pane', 'normal']) geometry.attributes[name].onUpload(release);
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.userData.walls = walls;
-      return mesh;
-    }
-  };
-}
+const BRASS = 0xb9975a, STEP = .17;
 
 // A garage door in five long panels, with a frame round it.
 function garage({ front, box, paint }, left, right, height, colour, frame) {
@@ -181,86 +115,26 @@ function shopfront({ face, box, paint }, length, height, [, sign, awning], frame
   }
 }
 
+// What shows from across the street: doors, shopfronts, cornices and dormers.
 export function setupDoors([styles, rows, , facades, doors], redraw) {
-  const group = new THREE.Group(), squares = new Map(), hidden = new Set();
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, polygonOffset: true,
-    polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-  material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, windows);
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float pane;\nvarying float glazed;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nglazed = pane;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float glazed;\nuniform float lit, lamp;')
-      .replace('#include <lights_fragment_maps>', daylight + '\niblIrradiance *= vec3(1.18, 1.05, .93);')
-      .replace('#include <emissivemap_fragment>', `
-        #include <emissivemap_fragment>
-        if (glazed > .5) {
-          roughnessFactor = .12;
-          totalEmissiveRadiance += vec3(.23, .135, .06) * lamp * lit;
-        }
-      `);
-  };
-  rows.forEach((row, id) => {
-    if (!doors[id] && !row[10]) return;
-    const [x, z] = row[0][0], key = Math.floor(x / SIZE) + ',' + Math.floor(z / SIZE);
-    if (!squares.has(key)) squares.set(key, { x: (Math.floor(x / SIZE) + .5) * SIZE, z: (Math.floor(z / SIZE) + .5) * SIZE, rows: [] });
-    squares.get(key).rows.push(id);
-  });
-  function build(square) {
-    const parts = builder();
-    for (const id of square.rows) {
-      if (hidden.has(id)) continue;
-      const [rings, bottom, top, base, , style, , look, sides, tall, paint, , rise = 0] = rows[id];
-      const [, floors, ground] = facades[look], [kind, colour, , , stall] = ground || [];
-      // Where each wall starts and ends, with all rings joined.
-      const walls = rings.flatMap(ring => {
-        const points = [];
-        for (let i = 0; i < ring.length; i += 2) points.push(new THREE.Vector2(ring[i], ring[i+1]));
-        return points.map((point, i) => [point, points[(i + 1) % points.length]]);
-      });
-      const list = doors[id] ?? [], eaves = top - rise - base, [, , , , , , , , , , , band, upper] = styles[style];
-      // The shader fits the ground floor below the parapet of a low wing too.
-      const height = Math.min(floors[0][0] * tall, eaves - (band ? Math.min(upper, eaves * .3) : 0));
+  return setupSquares(rows, {
+    size: 96, near: 260, far: 320, wanted: id => rows[id][7] >= 0,
+    draw(parts, id) {
+      const row = rows[id], [, bottom, , base, , look, , front, , , paint] = row, style = styles[look], facade = facades[front];
+      const list = doors[id] ?? [], [kind, colour, , , stall] = facade[2] || [], place = measure(row, style, facade), { walls, floors } = place;
       for (const item of list) {
-        parts.on(...walls[item[0]], base + item[8]);
-        door(parts, item, styles[style], kind === 3 || kind === 4);
+        parts.on(walls[item[0]].a, walls[item[0]].b, base + item[8]);
+        door(parts, item, style, kind === 3 || kind === 4);
       }
-      if (paint && bottom <= base && height > 2.4) walls.forEach(([a, b], wall) => {
-        const length = a.distanceTo(b);
-        if (length < 1.5 || (sides[wall] ?? 'f') !== 'f') return;
+      const height = floors[0].height;
+      if (paint && bottom <= base && height > 2.4) walls.forEach(({ a, b, length, front }, wall) => {
+        if (length < 1.5 || !front) return;
         parts.on(a, b, base);
         const gaps = list.filter(item => item[0] === wall).map(([, along, width]) => [along - width / 2 - .1, along + width / 2 + .1]);
         shopfront(parts, length, height, paint, colour, stall, gaps);
       });
+      cornice(parts, row, style, facade, place);
+      dormers(parts, row, style, facade, place);
     }
-    const mesh = square.mesh = parts.mesh(material);
-    mesh.userData.kind = 'buildings';
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-  function drop(square) {
-    square.mesh.removeFromParent();
-    square.mesh.geometry.dispose();
-    square.mesh = null;
-  }
-  return {
-    group,
-    update(eye) {
-      let built = 0;
-      for (const square of squares.values()) {
-        const distance = Math.hypot(square.x - eye.x, square.z - eye.z, eye.y - 20);
-        if (square.mesh && distance > FAR) drop(square);
-        else if (!square.mesh && distance < NEAR) {
-          // Build two a frame, so that a fast plane does not wait for them.
-          if (built++ < 2) build(square);
-          else return redraw();
-        }
-        if (square.mesh) square.mesh.castShadow = distance < 140;
-      }
-    },
-    hide(ids) {
-      hidden.clear();
-      for (const id of ids) hidden.add(id);
-      for (const square of squares.values()) if (square.mesh) drop(square);
-    }
-  };
+  }, redraw);
 }
