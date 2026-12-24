@@ -25,8 +25,8 @@ def build(m, far):
         bands = ((0, .39, "blue"),) if far else (
                 (0, .42, "blue"), (-.36, .21, "white"), (.36, .21, "white"))
         anchor = front(m, b, -156.2, 1, 0)
-        anchor.box("stone:granite", -.61, .61, 1.85, 9.91, -.6, .78)
-        anchor.box("navy", -.61, .61, 9.89, 11.66, -.53, .72)
+        anchor.box("stone:granite", -.61, .61, 0, 9.91, -.6, .78)
+        anchor.box("stone", -.61, .61, 9.89, 11.66, -.53, .72)
         for dx, dy, material in bands:
             depth = .49 if dx == 0 else .38
             girder(m, material, [(u+dx-dy, u+dx+dy, y, h-depth, h+depth) for u, y, h in

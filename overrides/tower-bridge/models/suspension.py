@@ -4,7 +4,7 @@ Edge points are from the generator's way/378541210 survey, in the bridge axes.""
 import numpy as np
 import shapely as s
 
-from bridge import (SIDES, arch, drum, edge, finial, flat, front, hip, lights,
+from bridge import (SIDES, arch, block, drum, edge, finial, flat, front, hip, lights,
                     parapet, solid, wall)
 
 
@@ -49,26 +49,36 @@ def gate(m, sign, centre, y, half, level, far):
 
 
 def span(m, sign, sections, pin, approach, far):
+    # The steel deck ends at the river face of each abutment. Behind it
+    # masonry follows the parapets, including the curved returns at the road.
     depth = 1.52 if far else .61
-    girder(m, "navy", [(a, b, sign*y, h-depth, h-.27) for a, b, y, h in sections])
+    girder(m, "navy", [(a, b, sign*y, h-depth, h-.27) for a, b, y, h in sections[:3]])
     if not far:
-        floor_beams(m, sign, sections)
+        floor_beams(m, sign, sections[:3])
+    rails = sections[1:-1 if sign > 0 else -2]
+    banks = []
     for k, q in enumerate(SIDES):
-        rails = sections[1:-1 if sign > 0 else -2]
         if far:
             blocks = []
-            for section in rails:
+            for section in rails[:2]:
                 x, y, h = section[k], *section[2:]
                 blocks.append((min(x, x+q*.53), max(x, x+q*.53), sign*y, h-1.55, h+1.42))
             girder(m, "navy", blocks)
             chain(m, sign, q*9.72, sections[2][k]+q*.34, pin)
         else:
             suspension(m, sign, q, k, rails, pin)
-        # Short stone returns where the pavement narrows to meet the bank.
+        bank = [(row[k], sign*row[2], row[3]) for row in rails[1:]]
+        width = .53 if far else .49
+        girder(m, "stone:granite", [(min(x, x+q*width), max(x, x+q*width), y, 0,
+                                     h+(1.42 if far else 1.23)) for x, y, h in bank])
+        if not far:
+            girder(m, "stone", [(min(x, x+q*.56), max(x, x+q*.56), y, h+1.22, h+1.43)
+                                for x, y, h in bank])
         path = s.LineString([(x, sign*y) for x, y in approach[k]])
         outer = path.offset_curve(-q*sign*.29, join_style="mitre")
-        h = sections[-1][3]
-        wall(m, "stone:granite", list(outer.coords), .55, h-1.56, h+1.44)
+        wall(m, "stone:granite", list(outer.coords), .55, 0, sections[-1][3]+1.44)
+        banks.append([(x, y) for x, y, _ in bank[:-1]] + list(path.coords))
+    block(m, "stone:granite", banks[0]+banks[1][::-1], 0, sections[-1][3]-.27)
 
 
 def floor_beams(m, sign, sections):
@@ -87,29 +97,22 @@ def floor_beams(m, sign, sections):
 def suspension(m, sign, q, k, rails, pin):
     # The girders run along the surveyed edge. The chains are slightly
     # farther out, on a shallow arc in plan to clear the pin plates.
-    points = [(row[k], sign*row[2], row[3]) for row in rails]
-    for i, (a, b) in enumerate(zip(points, points[1:])):
-        f, length = edge(m, a, b)
-        if i == 0:
-            parapet(m, a, b, False, (9.8, 22.7, 74.2))
-            # Red inset panels distinguish the posts from the pierced castings.
-            for u in np.linspace(0, length, round(length/2.14)+1)[1:-1]:
-                h = a[2]+(b[2]-a[2])*u/length
-                panel = s.Polygon([(u-.061, h+.38), (u+.061, h+.38), (u+.061, h+.84),
-                                   (u, h+.96), (u-.061, h+.84)])
-                flat(f, "red", panel, .376)
-        else:
-            # On the landward side of the gate the handrail becomes a wall.
-            for name, lo, hi, w in (("stone:granite", -.36, 1.23, .49), ("stone", 1.22, 1.43, .56)):
-                girder(m, name, [(min(x, x+q*w), max(x, x+q*w), y, h+lo, h+hi) for x, y, h in (a, b)])
-        for name, d, w, lo, hi in (("navy", -.2, .5, -1.46, -.38), ("blue", -.3, .62, -1.57, -1.43),
-                                   ("navy", -.3, .61, -.88, -.74), ("blue", .29, .52, -.66, -.52)):
-            girder(m, name, [(x+min(q*d, q*w), x+max(q*d, q*w), y, h+lo, h+hi) for x, y, h in (a, b)])
-        if i == 0:
-            for u in np.linspace(.4, length-.4, 18):
-                h = a[2]+(b[2]-a[2])*u/length
-                f.box("blue", u-.105, u+.105, h-1.42, h-.86, .44, .6, (4,))
-                flat(f, "stone", s.Polygon([(u-.14, h-1.11), (u, h-1.25), (u+.14, h-1.11), (u, h-.97)]), .625)
+    a, b = [(row[k], sign*row[2], row[3]) for row in rails[:2]]
+    f, length = edge(m, a, b)
+    parapet(m, a, b, False, (9.8, 22.7, 74.2))
+    # Red inset panels distinguish the posts from the pierced castings.
+    for u in np.linspace(0, length, round(length/2.14)+1)[1:-1]:
+        h = a[2]+(b[2]-a[2])*u/length
+        panel = s.Polygon([(u-.061, h+.38), (u+.061, h+.38), (u+.061, h+.84),
+                           (u, h+.96), (u-.061, h+.84)])
+        flat(f, "red", panel, .376)
+    for name, d, w, lo, hi in (("navy", -.2, .5, -1.46, -.38), ("blue", -.3, .62, -1.57, -1.43),
+                               ("navy", -.3, .61, -.88, -.74), ("blue", .29, .52, -.66, -.52)):
+        girder(m, name, [(x+min(q*d, q*w), x+max(q*d, q*w), y, h+lo, h+hi) for x, y, h in (a, b)])
+    for u in np.linspace(.4, length-.4, 18):
+        h = a[2]+(b[2]-a[2])*u/length
+        f.box("blue", u-.105, u+.105, h-1.42, h-.86, .44, .6, (4,))
+        flat(f, "stone", s.Polygon([(u-.14, h-1.11), (u, h-1.25), (u+.14, h-1.11), (u, h-.97)]), .625)
 
     start, end = q*9.72, rails[1][k]+q*.34
 

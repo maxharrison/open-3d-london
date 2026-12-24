@@ -395,9 +395,9 @@
           "way/378541210": 38
         },
         "file": "models/tower-bridge-north.glb",
-        "sha256": "83f7ada9abf4262104f1f5645f476a815c8d6dcd86ca39867f5438383647572d",
+        "sha256": "54d964dbe181f21b12b2e3c3e8a8afba27f11a01d0f7d4418138e1cdb5c68db1",
         "far": "models/tower-bridge-north-far.glb",
-        "far_sha256": "a64ee2f8ff023ece94f92034c2230741013239cba5a174870a856ae92d85ca92",
+        "far_sha256": "c3004f19bc32d75a99a01f14f430b3d0b718b8bff8c28f7133e4da27553cf119",
         "replaces": {
           "way/367654296": 9,
           "way/934173812": 2,
@@ -572,9 +572,9 @@
           "way/378541210": 38
         },
         "file": "models/tower-bridge-south.glb",
-        "sha256": "ff17fbedcbef10c131ae55f095918021509dcbb146fba9834088d69863c72317",
+        "sha256": "a4f6c3e2ae95ec9d02a39ba13cdc4d3e2be9f84a3c2f0bce770dace4ea6b1d09",
         "far": "models/tower-bridge-south-far.glb",
-        "far_sha256": "ec087e34961468758541c21a2698d64e2aead1cb24c1a2dfb65d08571ed59480",
+        "far_sha256": "0a06860e570225a035b86987ebd9d6b003bef96875a50ebb2d5a251a6a400732",
         "replaces": {
           "way/367654912": 10,
           "way/934056838": 1,
