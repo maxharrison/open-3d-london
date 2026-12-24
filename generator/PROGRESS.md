@@ -44,6 +44,16 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-24: Blackfriars Bridge at its full width
+
+Blackfriars Bridge was about 26 m wide and is now 33.5 m, as in the survey. Its two carriageways are 9 m apart, so each had a deck of its own, and neither covered enough of the mapped outline to use it. Carriageways at one height on one mapped bridge now share a deck.
+
+- Two roads that end side by side share the end of the deck, and the whole deck opens there. A deck that joins from the side at the same height leaves the edge of a model open.
+- On central this joins two pairs of decks: Blackfriars Bridge and the bridge at E529185 N183033. Edges of the other bridges over the Thames stay, but for 5 m at the south end of Chelsea Bridge.
+- Stairs that end on a pier go down to it. They went into the water, such as at Sugar Quay Jetty, which had an open edge.
+- A stretch of river without an island stopped the build. That is fixed.
+- Tested on the City, on a small area around each of the two bridges, and on `tower-bridge` with its four models. `check.py` finds three more low patches of 3 to 4 m² under the north end of Blackfriars Bridge, where the deck now reaches further over the underpass. A full central build has not run.
+
 ### 2026-12-24: Banks of the Thames
 
 The Thames has upright walls with a parapet, beaches, stairs down to them, and piers on posts and floats. `banks.py` does this.

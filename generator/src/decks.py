@@ -22,6 +22,8 @@ PARAPET = 1.0
 THICK = .3
 # The survey can widen a deck by this many metres beyond the carriageway on each side.
 VERGE = 8
+# A mapped outline can be this much wider still.
+SPARE = 4
 # The first metres of a deck are solid, and the ground stops under them.
 ABUTMENT = 2.3
 # How far along the ground a deck decides the height of the road that meets it.
@@ -49,7 +51,9 @@ def polygonal(geometry):
 
 
 def without_hairlines(area):
-    """Taking one shape from another can leave hairlines, which would pass for part of a deck."""
+    """Taking one shape from another can leave hairlines and small holes, which would pass for the edge of a deck."""
+    holes = [s.Polygon(ring) for part in s.get_parts(area) for ring in part.interiors]
+    area = area.union(s.union_all([hole for hole in holes if hole.area < 10]), grid_size=.01)
     return polygonal(area.intersection(area.buffer(-.1).buffer(.15, join_style="mitre")))
 
 
@@ -105,7 +109,7 @@ def raised(net, z, ground):
     return bridges(up)
 
 
-def number(net, z, up, layer):
+def number(net, z, up, layer, outlines):
     """Number the decks. Each sample gets the number of its deck, or -1 on the ground."""
     label = np.full(len(up), -1)
     size = net.node.max() + 1
@@ -136,8 +140,12 @@ def number(net, z, up, layer):
             on = on & (layer == value)
             label[on] = groups(net, on)[0][on] + size * (2 * int(value) + part)
     found, label[up] = np.unique(label[up], return_inverse=True)
-    # Two carriageways side by side share a deck.
-    beside = level & (drop < .4) & (label[a] != label[b]) & (away < net.half[a] + net.half[b] + 1.5)
+    # Two carriageways side by side share a deck, and so do all of them on one mapped bridge.
+    bridge = np.full(len(up), -1)
+    k, on = s.STRtree([geom for _, geom in outlines]).query(s.points(net.xy[i]), predicate="within")
+    bridge[i[k]] = on
+    beside = level & (drop < .4) & (label[a] != label[b])
+    beside &= (away < net.half[a] + net.half[b] + 1.5) | (bridge[a] == bridge[b]) & (bridge[a] >= 0)
     beside &= slip[a] == slip[b]
     pairs, count = np.unique(np.column_stack((label[a], label[b]))[beside], axis=0, return_counts=True)
     joined = [pairs[count > 5]]
@@ -173,7 +181,7 @@ def split(ways, areas, outlines, water):
         on = up & (whole == i)
         mapped, loose = np.flatnonzero(on & net.raised), np.flatnonzero(on & ~net.raised)
         layer[loose] = layer[mapped][cKDTree(net.xy[mapped]).query(net.xy[loose])[1]]
-    label = number(net, z, up, layer)
+    label = number(net, z, up, layer, outlines)
     decks = [Deck(int(np.bincount(layer[label == i].astype(int)).argmax())) for i in range(label.max() + 1)]
 
     first = np.searchsorted(net.way, np.arange(len(net.rows) + 1))
@@ -402,6 +410,18 @@ class Field:
         return map_coordinates(self.grid, (y - .5, x - .5), order=1, mode="nearest")
 
 
+def share(joints, joint, reach):
+    """How far the end of a deck runs to the left and right of a joint. Roads that end side by side share the end."""
+    point, out, _, other = joint
+    ends = np.array([-reach, reach])
+    for near, way, _, to in joints:
+        along, across = (near - point) @ out, (near - point) @ (out[::-1] * [-1, 1])
+        if (to < 0) == (other < 0) and way @ out > .8 and abs(along) < 8 and abs(across) > 1:
+            side = int(across > 0)
+            ends[side] = min(ends[side], across / 2, key=abs)
+    return ends
+
+
 def lay_out(decks, layers, origin, heights, smoothed):
     """Settle the outline and heights of each deck in the coordinates of the tiles, and fit the ground to them."""
     def local(xy):
@@ -421,11 +441,18 @@ def lay_out(decks, layers, origin, heights, smoothed):
         deck.lines = [(local(xy), z) for xy, z, *_ in deck.roads]
         # Only its own roads run on beyond a joint.
         own = s.transform(deck.run, local).buffer(.01)
-        for point, out, half, other in deck.joints:
-            reach = max(half + VERGE, 12)
-            side = out[::-1] * [-1, 1] * reach
+        # Where a road beside it runs on a little further, that road keeps its side.
+        last = []
+        for joint in deck.joints:
+            point, out, half, _ = joint
+            left, right = share(deck.joints, joint, half + VERGE + SPARE)[:, None] * out[::-1] * [-1, 1]
+            last.append(s.Polygon([point + left, point + right, point + right - out * 8, point + left - out * 8]))
+        for i, (point, out, half, _) in enumerate(deck.joints):
+            side = out[::-1] * [-1, 1] * max(half + VERGE + SPARE, 12)
             beyond = s.Polygon([point + side, point - side, point - side + out * 12, point + side + out * 12])
-            deck.area = polygonal(deck.area.difference(beyond.difference(own)))
+            spared = [last[j] for j, (near, way, *_) in enumerate(deck.joints)
+                      if way @ out > .8 and 0 < (near - point) @ out < 8 and abs((near - point) @ side) > np.linalg.norm(side)]
+            deck.area = polygonal(deck.area.difference(beyond.difference(s.union_all([own, *spared]))))
         # A mapped outline can run on along the ramp.
         roads = s.MultiLineString([xy for xy, _ in deck.lines]).buffer(.1)
         deck.area = s.union_all([part for part in s.get_parts(deck.area) if part.intersects(roads)])
@@ -448,10 +475,16 @@ def lay_out(decks, layers, origin, heights, smoothed):
 
     for i, deck in enumerate(decks):
         deck.mouths = []
-        for point, out, half, _ in deck.joints:
-            line = s.LineString([point + out[::-1] * [-1, 1] * w for w in (-half - VERGE, half + VERGE)])
+        for joint in deck.joints:
+            point, out, half, _ = joint
+            across, wide = out[::-1] * [-1, 1], half + VERGE
+            line = s.LineString(point + share(deck.joints, joint, wide + SPARE)[:, None] * across)
             parts = s.get_parts(line.intersection(deck.area.buffer(.5)))
-            deck.mouths.append(min(parts, key=lambda part: part.distance(s.Point(point)), default=line))
+            line = min(parts, key=lambda part: part.distance(s.Point(point)), default=line)
+            # The whole deck opens, unless it runs on far to one side.
+            ends = (s.get_coordinates(line)[[0, -1]] - point) @ across
+            ends = np.where(abs(ends) < wide + SPARE - .1, ends, np.sign(ends) * wide)
+            deck.mouths.append(s.LineString(point + ends[:, None] * across))
         for (point, _, _, other) in deck.joints:
             if 0 <= other < i:
                 deck.area = deck.area.difference(decks[other].area.intersection(s.Point(point).buffer(20)))
@@ -462,7 +495,9 @@ def lay_out(decks, layers, origin, heights, smoothed):
                          for (xy, _), (_, _, half, _) in zip(other.lines, other.roads)]
                 mine = [s.LineString(xy).buffer(half, cap_style="flat")
                         for (xy, _), (_, _, half, _) in zip(deck.lines, deck.roads)]
-                deck.area = deck.area.difference(s.union_all(roads).difference(s.union_all(mine)))
+                # The first deck takes the ground that both reach.
+                taken = s.union_all(roads if decks.index(other) > i else [*roads, other.area])
+                deck.area = deck.area.difference(taken.difference(s.union_all(mine)))
         deck.area = without_hairlines(deck.area)
     # Close the slits between decks at the same height.
     for i, deck in enumerate(decks):

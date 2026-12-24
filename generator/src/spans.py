@@ -46,6 +46,8 @@ class Span:
         # Two decks side by side can leave a slit between them.
         self.on = s.union_all(self.parts, grid_size=.01).buffer(.5, join_style="mitre").buffer(-.5, join_style="mitre")
         self.mouths = [mouth for deck in self.decks for mouth in deck.mouths]
+        # Other decks that join it from the side.
+        self.beside = [deck for deck in decks if deck not in self.decks and deck.area.dwithin(self.on, .15)]
 
     def field(self, xy):
         """The height of the road, on the nearest deck."""
@@ -85,6 +87,10 @@ def rim(span):
     openings = s.union_all([mouth.buffer(1) for mouth in span.mouths])
     outside = s.union_all([deck.area for deck in span.decks]).buffer(.5).buffer(-.5)
     edge = span.on.boundary.intersection(outside.boundary.buffer(.05)).difference(openings)
+    for deck in span.beside:
+        joint = s.get_coordinates(s.segmentize(edge.intersection(deck.area.buffer(.15)), .5))
+        level = abs(span.field(joint) - deck.field(joint)) < .2
+        edge = edge.difference(s.multipoints(joint[level]).buffer(.3))
     return [line for line in s.get_parts(s.line_merge(edge)) if line.length > 1]
 
 

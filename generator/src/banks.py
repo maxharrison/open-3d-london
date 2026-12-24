@@ -81,8 +81,8 @@ class Banks:
         self.rim = land.boundary.buffer(1).union(s.box(*land.buffer(9).bounds).difference(land))
         river = river.union(river.buffer(1.5).intersection(self.rim)).buffer(0)
         smoothed[self.cells(river.buffer(BLUR))] = self.level
-        holes = s.polygons([ring for p in polygons(river) for ring in p.interiors])
-        self.islets = s.union_all(holes[s.area(holes) < ISLAND])
+        holes = [s.Polygon(ring) for p in polygons(river) for ring in p.interiors]
+        self.islets = s.union_all([hole for hole in holes if hole.area < ISLAND])
         self.river = river.union(self.islets).buffer(0)
         self.bank = self.river.boundary.difference(self.rim)
         self.valid = valid
@@ -293,6 +293,8 @@ class Banks:
             joint = joint.buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
             area = area.union(joint.intersection(area.buffer(1.5))).intersection(self.open.difference(self.islets))
             area = area.intersection(self.map).difference(self.stairs.buffer(.02))
+            # A strip left beside the stairs is too narrow for a railing.
+            area = area.buffer(-.1, join_style="mitre").buffer(.1, join_style="mitre")
             for part in polygons(area, 15):
                 x0, y0, x1, y1 = np.r_[np.floor(part.bounds[:2]) - 2, np.ceil(part.bounds[2:]) + 2].astype(int)
                 x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, self.shape[1]), min(y1, self.shape[0])
@@ -308,6 +310,13 @@ class Banks:
                 fall = np.maximum(far - 1, 0) * GANGWAY / np.maximum(abs(drop), GANGWAY * 3)
                 slope = np.maximum(0, 1 - fall) if landed else 0
                 field = Grid((x0, y0), rest + drop * slope)
+                # Stairs can go down to a pier and not into the water.
+                for i, (line, foot) in self.flights.items():
+                    end = s.get_coordinates(line)[-foot]
+                    if part.dwithin(s.Point(end), .5):
+                        heights = list(self.ends[i])
+                        heights[foot] = float(field(end[None])[0])
+                        self.ends[i] = tuple(heights)
                 for shape, low, high in self.pier_parts(part, field, floats, shore):
                     sides, top = box_faces(shape, low, high)
                     walls.append(sides)
@@ -334,7 +343,7 @@ class Banks:
             yield p, under, over
         for p in polygons(edge.intersection(hull), .01):
             yield p, sunk, over
-        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.buffer(.15))
+        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.union(self.stairs).buffer(.15))
         for line in s.get_parts(s.line_merge(rim) if rim.geom_type == "MultiLineString" else rim):
             if line.geom_type not in ("LineString", "LinearRing") or line.length < 1:
                 continue
