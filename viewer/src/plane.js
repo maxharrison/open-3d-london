@@ -4,41 +4,73 @@ import { setupBoom, setupLook } from './pad.js';
 
 const { clamp, damp, smoothstep } = THREE.MathUtils;
 const gravity = 9.81;
-// Lift that a wing gives before it stalls, and what full flaps add.
-const LIFT = 1.44, FLAPS = .9;
+// Lift that a wing gives before it stalls, upside down too, and what full flaps add.
+const LIFT = 1.44, INVERTED = -1.1, FLAPS = .9;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const Y = new THREE.Vector3(0, 1, 0);
 
 export function setupPlane({ world, scene, camera, width, height, menu }) {
   const models = aircraft.map(buildAircraft);
   const plane = new THREE.Group(), pos = plane.position, eye = new THREE.Vector3(), aim = new THREE.Vector3();
   const start = new THREE.Vector3(), look = setupLook(-1.1, .9), boom = setupBoom(world);
-  let model, spec, heading, yaw, pitch, roll, speed, path, throttle, trim, landed, above, view, tilt, shake, warning, stalled;
-  let stick, pull, rudder, gear, down, flap, setting, steer, returning, recovery, rolling, pitching, hold, approach, backing, time = 0;
+  let model, spec, heading, yaw, pitch, roll, speed, path, throttle, trim, landed, above, shake, warning, stalled;
+  let stick, pull, rudder, gear, down, flap, setting, steer, returning, rolling, pitching, hold, approach, backing, free, calm, time = 0;
+  // In the air the attitude is a rotation and the velocity a vector. yaw, pitch, roll and path are read from them.
+  const attitude = plane.quaternion, velocity = new THREE.Vector3(), way = new THREE.Vector3();
+  const ahead = new THREE.Vector3(), up = new THREE.Vector3(), port = new THREE.Vector3();
+  const force = new THREE.Vector3(), turning = new THREE.Vector3(), side = new THREE.Vector3(), spin = new THREE.Quaternion();
+  // Where the camera looks, its own up and how fast it swings level.
+  const chase = new THREE.Vector3(), over = new THREE.Vector3(), frame = new THREE.Quaternion(), level = new THREE.Quaternion();
+  const basis = new THREE.Matrix4(), seen = new THREE.Quaternion();
+  let view, twist, wasBehind;
   // A soft shadow straight below shows how high the plane is, whatever the sun does.
   const mark = new THREE.Mesh(new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
     color: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40,
     blending: THREE.CustomBlending, blendEquationAlpha: THREE.MaxEquation }));
-  plane.rotation.order = 'YXZ';
+
+  // Point the plane by angles, on the ground and at the start.
+  const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  function pose() {
+    attitude.setFromEuler(euler.set(-pitch, yaw, -roll));
+    axes();
+  }
+  function axes() {
+    ahead.set(0, 0, 1).applyQuaternion(attitude);
+    up.set(0, 1, 0).applyQuaternion(attitude);
+    port.set(1, 0, 0).applyQuaternion(attitude);
+  }
+  function measure() {
+    axes();
+    speed = velocity.length();
+    if (speed > .01) way.copy(velocity).divideScalar(speed);
+    // Straight up or down there is no heading. Keep the last one.
+    if (Math.hypot(ahead.x, ahead.z) > .1) yaw = Math.atan2(ahead.x, ahead.z);
+    pitch = Math.asin(clamp(ahead.y, -1, 1));
+    roll = Math.atan2(-port.y, up.y);
+    path = Math.asin(clamp(way.y, -1, 1));
+  }
 
   // Force per unit mass for a coefficient of one, and full thrust at this speed.
   const pressure = v => .6125 * spec.area * v * v / spec.mass;
-  const thrust = v => spec.thrust / spec.mass * (2 - 1.5 * v / spec.max);
+  const thrust = v => spec.thrust / spec.mass * Math.max(0, 2 - 1.5 * v / spec.max);
   function begin(x, y, z, angle) {
     spec = aircraft[menu.selectedIndex];
     model = models[menu.selectedIndex];
     plane.clear().add(model.plane);
     pos.set(x, y, z);
-    yaw = view = angle;
-    pitch = roll = path = shake = tilt = warning = stick = pull = rudder = steer = flap = rolling = pitching = 0;
+    yaw = angle;
+    pitch = roll = path = shake = warning = stick = pull = rudder = steer = flap = rolling = pitching = free = calm = 0;
+    pose();
     setting = undefined;
     down = Boolean(spec.fixed);
     gear = Number(down);
     speed = hold = spec.cruise;
+    velocity.copy(way.copy(ahead)).multiplyScalar(speed);
     // A safe speed to land at, 30% above the stall with full flaps.
     approach = 1.3 * Math.sqrt(gravity / pressure(1) / (LIFT + FLAPS));
     trim = gravity / pressure(speed);
     throttle = pressure(speed) * (spec.drag + spec.induced * trim ** 2) / thrust(speed);
-    landed = stalled = returning = recovery = backing = false;
+    landed = stalled = returning = backing = false;
     look.reset();
     world.prepare(pos, y < 100);
     above = y - (world.floor(x, z, y)?.height ?? 5) - spec.wheels;
@@ -84,85 +116,120 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
     stick = damp(stick, input.turn, rate, dt);
     pull = damp(pull, input.climb, rate, dt);
     rudder = damp(rudder, input.rudder, 9, dt);
+    free = Math.max(Math.abs(input.turn), Math.abs(input.climb), Math.abs(input.rudder)) > .04 ? 0 : free + dt;
+    // Help with landing only a plane that has flown upright and about level for a moment.
+    calm = up.y > .8 && Math.abs(ahead.y) < .4 ? calm + dt : 0;
+    const steady = calm > 1, landing = steady && above < 150 && (power < -.05 || speed < approach * 1.5);
     // Let go of both and the engine holds the speed. On the ground it idles.
     if (Math.abs(power) > .05) hold = clamp(speed, approach, spec.cruise);
-    const level = gravity / pressure(hold), needed = pressure(hold) * (spec.drag + spec.induced * level ** 2 +
+    const cl1 = gravity / pressure(hold), needed = pressure(hold) * (spec.drag + spec.induced * cl1 ** 2 +
       .085 * flap + (spec.fixed ? 0 : .032 * gear)) / thrust(hold);
     const idle = landed ? 0 : clamp(needed + .05 * (hold - speed), 0, .8);
     // Even with L2 held, a little power keeps the plane in the air at the speed for landing. Just above the ground it goes.
-    const kept = landed ? 0 : .6 * needed * smoothstep(above, 3, 12) * (1 - smoothstep(speed, approach * .93, approach * 1.04));
+    const kept = landed || !steady ? 0 : .6 * needed * smoothstep(above, 3, 12) * (1 - smoothstep(speed, approach * .93, approach * 1.04));
     throttle = damp(throttle, power > 0 ? idle + (1 - idle) * power : Math.max(kept, idle * (1 + power)), power ? 3 : 1.5, dt);
     // Flaps and wheels come out by themselves on the way in.
     const wanted = setting !== undefined ? setting / 2 : landed ? (power > 0 ? .5 : flap)
-      : 1 - smoothstep(speed, approach * 1.12, approach * 1.55);
+      : steady ? 1 - smoothstep(speed, approach * 1.12, approach * 1.55) : 0;
     flap += clamp(wanted - flap, -dt * .4, dt * .4);
-    if (!landed && above < 45 && path < -.01 && (power < 0 || speed < approach * 1.5)) down = true;
+    if (!landed && steady && above < 45 && path < -.01 && (power < 0 || speed < approach * 1.5)) down = true;
     gear += clamp(Number(down) - gear, -dt * .65, dt * .65);
 
-    // Angle of attack is the difference between the nose and the flight path.
-    const q = pressure(speed), limit = LIFT + FLAPS * flap;
-    const stall = Math.sqrt(gravity / pressure(1) / limit);
-    const cl = clamp(trim + 5.1 * (pitch - path) + FLAPS * flap, -.85, limit);
+    // Angle of attack is the difference between the nose and the flight path, and slip is the same sideways.
+    const q = pressure(speed), base = trim + FLAPS * flap;
+    const stall = Math.sqrt(gravity / pressure(1) / (LIFT + FLAPS * flap));
+    // At speed the wing bites harder, so that a fighter turns tightly.
+    const limit = LIFT * (1 + (spec.bite - 1) * smoothstep(speed, approach * 1.3, approach * 2)) + FLAPS * flap;
+    const along = landed ? 1 : way.dot(ahead);
+    const attack = landed ? pitch : Math.atan2(-way.dot(up), along), slip = landed ? 0 : Math.atan2(way.dot(port), Math.abs(along));
+    const raw = base + 5.1 * attack, cl = stalled ? .8 * Math.sin(2 * attack) : clamp(raw, INVERTED, limit);
     // Close to the ground the air under the wing carries the plane, and it drags less.
-    const cushion = 1 - smoothstep(above, 1, spec.wing.at(-1)[0] * 2.4);
-    const drag = spec.drag + spec.induced * cl * cl * (1 - .55 * cushion) + .085 * flap + (spec.fixed ? 0 : .032 * gear);
+    const cushion = up.y > .8 ? 1 - smoothstep(above, 1, spec.wing.at(-1)[0] * 2.4) : 0;
+    const drag = spec.drag + spec.induced * cl * cl * (1 - .55 * cushion) + .085 * flap + (spec.fixed ? 0 : .032 * gear) +
+      .5 * Math.sin(slip) ** 2 + (stalled ? .9 * Math.sin(attack) ** 2 : 0) + .05 * smoothstep(speed, spec.max, spec.max * 1.4);
     // L2 also opens the air brakes, down to the speed for landing.
     const brakes = .18 * Math.max(0, -power) * smoothstep(speed, approach, approach * 1.4);
-    const accel = thrust(speed) * throttle - q * (drag + brakes) - gravity * Math.sin(path);
-    if (landed) return taxi(dt, accel, power, q * cl > gravity, stall);
+    if (landed) return taxi(dt, thrust(speed) * throttle - q * (drag + brakes), power, q * cl > gravity, stall);
     steer = 0;
-    // Ease off at high incidence. If the wing stalls, let the nose fall until airspeed returns.
-    warning = Math.max(1 - smoothstep(speed / stall, 1, 1.2), smoothstep(cl / limit, .8, 1));
-    if (cl >= limit || speed < stall) stalled = true;
-    if (stalled && speed > stall * 1.16 && cl < limit * .72) {
-      stalled = false;
-      recovery = true;
-    }
-    let turnRate, climbRate;
-    if (stalled) {
-      climbRate = (Math.max(-.53, path - .08) - pitch) * 2.4;
-      turnRate = -roll * 2.7;
-    } else {
-      if (recovery) {
-        climbRate = -pitch * 1.4;
-        if (Math.abs(pitch) < .02 || Math.abs(pull) > .1) recovery = false;
-      } else if (Math.abs(pull) > .04) {
-        const authority = pull > 0 ? 1 - .87 * smoothstep(cl / limit, .64, 1) : .72;
-        climbRate = spec.pitch * pull * authority;
-      } else {
-        // Hands off, the plane goes back to level flight. Without power it sinks instead, and keeps a safe speed.
-        const least = approach * (power < 0 ? 1.08 : .92);
-        const goal = power > .5 && above < 40 && speed > stall * 1.15 ? .07 : clamp((speed - least) / least * 1.1, -.12, 0);
-        const need = clamp((gravity * Math.cos(path) + (goal - path) * 1.2 * speed) / Math.cos(roll) / q, -.3, limit * .8);
-        climbRate = clamp((path + (need - trim - FLAPS * flap) / 5.1 - pitch) * 3.6, -spec.pitch, spec.pitch);
-      }
-      turnRate = Math.abs(stick) > .04 ? spec.bank * stick : -roll * 1.35;
-    }
-    // Weight. The plane takes a moment to start and to stop rolling, and a heavy one takes longer.
-    rolling = damp(rolling, turnRate, 6 * spec.bank ** .5, dt);
-    pitching = damp(pitching, climbRate, 9 * (spec.pitch / .3) ** .5, dt);
-    // The air shakes the wing before it lets go.
-    time += dt;
-    const buffet = warning * warning * .05;
-    roll = clamp(roll + (rolling + buffet * 5 * Math.sin(time * 31)) * dt, -1.17, 1.17);
-    pitch = clamp(pitch + (pitching + buffet * 4 * Math.sin(time * 43)) * dt, -.87, .78);
-    if (warning > .3) shake = Math.max(shake, warning * .16);
-    const lift = q * cl * (stalled ? .55 : 1);
+
+    // The air shakes the wing before it lets go. A stall ends once the nose has fallen and the speed is back.
+    const slow = 1 - smoothstep(speed / stall, 1, 1.2);
+    warning = Math.max(slow * smoothstep(up.y, 0, .5), smoothstep(cl / limit, .85, 1) * (speed > stall * 1.5 ? .4 : 1));
+    if (raw > limit * 1.08 || raw < INVERTED * 1.3 || Math.abs(slip) > 1.2) stalled = true;
+    if (stalled && speed > stall * 1.12 && raw < limit * .8 && raw > INVERTED * .8 && Math.abs(slip) < .3) stalled = false;
+
+    // Lift acts along the plane's own up, across the flight path. The fuselage gives some sideways when it slips.
+    force.copy(up).addScaledVector(way, -up.dot(way)).normalize().multiplyScalar(q * cl);
+    side.copy(port).addScaledVector(way, -port.dot(way));
+    force.addScaledVector(side, -1.5 * q * Math.sin(slip));
+    force.y -= gravity;
     // Catch a sinking plane near the ground, as far as the air there can. A dive still goes through it.
-    const sink = -speed * Math.sin(path), caught = Math.min(6, Math.max(0, sink - 1 - above * .4) * 2.2) *
-      cushion * (1 - smoothstep(-pitch, .12, .3)) * smoothstep(speed, stall * .8, stall);
-    speed = clamp(speed + accel * dt, stall * .62, spec.max);
-    path = clamp(path + (lift * Math.cos(roll) + caught - gravity * Math.cos(path)) * dt / speed, -1.05, .8);
-    yaw += (lift * Math.sin(roll) / speed + rudder * .28) * dt;
+    const caught = Math.min(6, Math.max(0, -velocity.y - 1 - above * .4) * 2.2) * cushion *
+      (1 - smoothstep(-pitch, .12, .3)) * smoothstep(speed, stall * .8, stall) * (1 - smoothstep(speed, approach * 1.6, approach * 2));
+    force.y += caught;
+
+    // How fast these forces turn the flight path. The nose follows it, and the pilot adds to that.
+    turning.crossVectors(way, force).divideScalar(Math.max(speed, 12));
+    let climbRate = -turning.dot(port), yawRate = turning.dot(up) + 2.5 * slip + .75 * rudder, turnRate;
+    if (stalled) {
+      // The nose falls towards the way the plane moves, or straight down if it hardly moves.
+      const fall = smoothstep(speed, stall * .2, stall * .5);
+      side.set(0, -1, 0).lerp(way, fall).normalize();
+      const across = turning.crossVectors(ahead, side), angle = Math.atan2(across.length(), ahead.dot(side));
+      if (across.lengthSq() < 1e-4) across.copy(port);
+      across.normalize().multiplyScalar(Math.min(1.5, 2.4 * angle));
+      climbRate = -across.dot(port) + .15 * spec.pitch * pull;
+      yawRate = across.dot(up);
+    } else {
+      // The stick asks for lift. In the middle, the plane gets what it takes to hold its path, upside down too. Once the
+      // pilot lets go of an upright plane, it goes level. Without power it sinks instead, and keeps a safe speed.
+      const least = approach * (power < 0 ? 1.08 : .92);
+      const goal = !free || up.y < 0 ? path : power > .5 && above < 40 && speed > stall * 1.15 ? .07 : clamp((speed - least) / least * 1.1, -.12, 0);
+      const need = clamp((gravity * Math.cos(path) + (goal - path) * 1.2 * speed) / Math.max(.4, Math.abs(Math.cos(roll))) / q, -.3,
+        Math.min(limit * .8, 3 * gravity / q));
+      const middle = Math.max(INVERTED * .8, Math.sign(up.y) * need * smoothstep(Math.abs(up.y), .2, .5));
+      // The stick is calmer on the way in to land. Full stick stays just below the stall while there is speed.
+      const most = pull > 0 ? limit * (.96 + .24 * (1 - smoothstep(speed, stall * 1.05, stall * 1.25))) : INVERTED;
+      const lift = middle + (most - middle) * Math.abs(pull) * (landing && power < 0 ? .5 : .8 + .2 * pull * pull);
+      climbRate += clamp(((lift - base) / 5.1 - attack) * 4.5, -1.7 * spec.pitch, 1.7 * spec.pitch);
+    }
+    // Hands off, a plane that is nearly upright goes level. Otherwise it waits, and then rolls back the short way.
+    // On the way in to land, low and slow or braking, it goes level as soon as the stick is in the middle sideways.
+    if (landing && Math.abs(input.turn) < .04 && Math.abs(roll) < .8) turnRate = -roll * 1.35;
+    else if (free) turnRate = Math.abs(roll) < .8 ? -roll * 1.35 : free > .9 ? -Math.sign(roll) * Math.min(.9, spec.bank) * smoothstep(Math.cos(pitch), .1, .4) : 0;
+    else turnRate = stick * (spec.bank + (spec.roll - spec.bank) * Math.abs(stick) ** 3 * smoothstep(speed, approach, spec.cruise * .9)) * (stalled ? .3 : 1);
+    if (landing) turnRate -= .8 * roll * cushion;
+    // A wing tip that brushes the ground pushes the wing level.
+    const [reach, rise] = spec.wing.at(-1);
+    const brush = above < 5 && Math.abs(roll) < .6 && above + spec.wheels + rise < reach * Math.abs(Math.sin(roll)) + .6;
+    if (brush) turnRate = -roll * 6;
     // Steer back towards the city outside the map. Give the faster planes a tighter turn here.
     const out = Math.max(-pos.x, pos.x - width, -pos.z, pos.z - height);
     if (out > 100) returning = true;
     if (returning) {
       const home = wrap(Math.atan2(width / 2 - pos.x, height / 2 - pos.z) - yaw);
-      roll = damp(roll, clamp(home * 2, -.95, .95), 4, dt);
-      yaw += clamp(home, -.5, .5) * dt;
+      free += dt;
+      turnRate = clamp((clamp(home * 2, -.95, .95) - roll) * 3, -1.5, 1.5);
+      spin.setFromAxisAngle(Y, clamp(home, -.5, .5) * dt);
+      velocity.applyQuaternion(spin);
+      attitude.premultiply(spin);
       if (out < 0) returning = false;
     }
+    // Weight. The plane takes a moment to start and to stop rolling, and a heavy one takes longer.
+    rolling = damp(rolling, turnRate, brush ? 25 : 6 * spec.bank ** .5, dt);
+    pitching = damp(pitching, climbRate, 9 * (spec.pitch / .3) ** .5, dt);
+    time += dt;
+    const buffet = warning * warning * .05;
+    if (warning > .3) shake = Math.max(shake, warning * .16);
+    // Turn about the plane's own axes.
+    turning.set(-pitching - buffet * 4 * Math.sin(time * 43), yawRate, -rolling - buffet * 5 * Math.sin(time * 31));
+    const angle = turning.length() * dt;
+    if (angle > 1e-9) attitude.multiply(spin.setFromAxisAngle(turning.normalize(), angle)).normalize();
+
+    force.addScaledVector(ahead, thrust(speed) * throttle).addScaledVector(way, -q * (drag + brakes));
+    velocity.addScaledVector(force, dt);
+    if (pos.y > 1150) velocity.y = Math.min(velocity.y, (1200 - pos.y) * .5);
+    measure();
   }
   // Roll on the wheels. L2 brakes, and after a stop a new press backs up.
   function taxi(dt, accel, power, lifting, stall) {
@@ -181,36 +248,52 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
     if (lifting && power > 0 && speed > stall * 1.04 && (pull > .08 || speed > approach * 1.2)) {
       landed = false;
       path = .048;
+      calm = 2;
     }
+    pose();
+    velocity.copy(way.set(Math.sin(yaw) * Math.cos(path), Math.sin(path), Math.cos(yaw) * Math.cos(path))).multiplyScalar(speed);
   }
   // Check the whole fuselage and a second box across the wings. Never rotate a hit box
   // away from a wall after checking it. A new orientation can put the tail straight through.
-  function blocked(dx, dz) {
-    const { nose, tail, width, top, wing } = spec;
-    const drop = Math.sin(pitch), bank = Math.abs(Math.sin(roll)), span = wing.at(-1)[0];
-    const low = pos.y - Math.max(gear * spec.wheels, .88, tail * drop, -nose * drop + .5);
-    const high = pos.y + Math.max(top - tail * drop, (spec.tailwheel ? 1.56 : 1.1) + nose * drop);
-    const offset = (nose - tail) / 2;
-    if (world.pushOut(pos.x + dx * offset, pos.z + dz * offset, yaw, width + bank * top, (nose + tail) / 2, low, high).hits.length) return true;
-    const base = pos.y + wing[0][1], rise = bank * span + 1.6 * Math.abs(drop);
-    if (world.pushOut(pos.x, pos.z, yaw, span, 3, Math.min(pos.y - .5, base - rise - .2),
+  function blocked() {
+    const { nose, tail, width, top, wing } = spec, flat = Math.max(.3, Math.cos(pitch)), flipped = up.y < 0;
+    const drop = Math.sin(pitch), bank = Math.abs(Math.sin(roll)), span = wing.at(-1)[0], dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const low = pos.y - Math.max(gear * spec.wheels, flipped ? top : .88, tail * drop, -nose * drop + .5);
+    const high = pos.y + Math.max(flipped ? .88 : top - tail * drop, (spec.tailwheel ? 1.56 : 1.1) + nose * drop, -tail * drop);
+    const offset = (nose - tail) / 2 * flat;
+    if (world.pushOut(pos.x + dx * offset, pos.z + dz * offset, yaw, width + bank * top, (nose + tail) / 2 * flat, low, high).hits.length) return true;
+    const base = pos.y + wing[0][1] * up.y, rise = bank * span + 1.6 * Math.abs(drop);
+    if (world.pushOut(pos.x, pos.z, yaw, Math.max(1, span * Math.abs(Math.cos(roll))), 3, Math.min(pos.y - .5, base - rise - .2),
         Math.max(pos.y + .75, base + rise + .54)).hits.length) return true;
     if (above > 15 && pos.y > 70) return false;
-    for (const [along, side, y, h] of [[-tail, 0, pos.y - tail * drop + .22, top - .22], [nose, 0, pos.y + nose * drop, .5],
-      [0, span, base - span * Math.sin(roll), .35], [0, -span, base + span * Math.sin(roll), .35]]) {
-      const x = pos.x + dx * along + dz * side, z = pos.z + dz * along - dx * side;
-      // On the ground a wing tip may brush a bank beside the road.
-      const room = side && landed ? -.6 : .2;
+    for (const [along, out, lift, h] of [[-tail, 0, .22, top - .22], [nose, 0, 0, .5], [0, span, wing[0][1], .35], [0, -span, wing[0][1], .35]]) {
+      const x = pos.x + ahead.x * along + port.x * out, z = pos.z + ahead.z * along + port.z * out;
+      const y = pos.y + ahead.y * along + port.y * out + up.y * lift;
+      // A wing tip may brush the ground in a landing, or a bank beside the road.
+      const room = out && above < 5 && Math.abs(roll) < .6 ? -.8 : .2;
       if (world.ceiling(x, z, y - .15) < y + h || world.floor(x, z, y + .8)?.height > y - room) return true;
     }
     return false;
   }
   function step(dt, input, pad) {
     world.prepare(pos, pos.y < 100);
+    let impact = 0;
+    // Fly in short, equal steps, so that a slow computer flies the same plane.
+    const parts = Math.max(1, Math.round(dt * 120));
+    for (let i = 0; i < parts; i++) {
+      const hit = part(dt / parts, input);
+      if (hit.crash) return hit;
+      impact = Math.max(impact, hit.impact);
+    }
+    shake *= Math.exp(-7 * dt);
+    look.follow(dt, pad);
+    place(dt);
+    return { impact, warning, rolling: landed ? Math.min(1, speed / 40) : 0 };
+  }
+  function part(dt, input) {
     const turned = yaw;
     move(dt, input);
-    const steps = Math.max(1, Math.ceil(Math.abs(speed) * dt / .5)), distance = speed * dt / steps;
-    const dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const steps = Math.max(1, Math.ceil(Math.abs(speed) * dt / .5));
     let impact = 0;
     // Stand still again where the plane stood before.
     const halt = (x, y, z) => {
@@ -218,14 +301,13 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
       yaw = turned;
       shake = impact = Math.min(1, Math.abs(speed) * .1);
       speed = above = 0;
+      velocity.set(0, 0, 0);
+      pose();
     };
     for (let i = 0; i < steps; i++) {
       const { x, y: before, z } = pos;
-      const forward = Math.cos(path) * distance;
-      pos.x += dx * forward;
-      pos.z += dz * forward;
-      pos.y = Math.min(1200, pos.y + Math.sin(path) * distance);
-      const wheels = spec.wheels - spec.axle * Math.sin(pitch);
+      pos.addScaledVector(velocity, dt / steps);
+      const wheels = up.y < .3 ? spec.top : spec.wheels - spec.axle * Math.sin(pitch);
       // Look beside a crack between two triangles of ground.
       const floor = world.floor(pos.x, pos.z, before + .3) ?? world.floor(pos.x + .1, pos.z + .1, before + .3);
       above = pos.y - wheels - (floor?.height ?? 5);
@@ -242,12 +324,16 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
         pos.y -= above;
         above = 0;
         if (!landed) {
-          const sink = Math.max(0, -speed * Math.sin(path));
-          if (sink > 10 || Math.abs(roll) > .6 || pitch < -.35) return { crash: true };
+          const sink = Math.max(0, -velocity.y);
+          if (sink > 10 || Math.abs(roll) > .6 || pitch < -.35 || pitch > .6) return { crash: true };
           if (!floor || floor.wet) {
-            speed *= Math.exp(-dt / steps);
-            path = Math.max(0, path);
-            pitch = Math.max(0, pitch);
+            velocity.multiplyScalar(Math.exp(-dt / steps));
+            velocity.y = Math.max(0, velocity.y);
+            if (pitch < 0) {
+              pitch = 0;
+              pose();
+            }
+            measure();
             if (speed < 18) return { crash: true };
           } else {
             // Too fast for the wheels to come out in time. Skip off the ground, or crash.
@@ -255,9 +341,9 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
             shake = impact = Math.min(1, .15 + sink * .1);
             stalled = false;
             warning = 0;
-            if (!down) path = .03;
-            else if (sink > 3) path = Math.asin(Math.min(2.4, sink * .32) / speed);
-            else {
+            velocity.y = !down ? speed * .03 : sink > 3 ? Math.min(2.4, sink * .32) : 0;
+            measure();
+            if (down && sink <= 3) {
               landed = true;
               gear = 1;
               backing = false;
@@ -266,34 +352,60 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
           }
         }
       }
-      if (blocked(dx, dz)) {
+      if (blocked()) {
         if (!slow) return { crash: true };
         halt(x, before, z);
         break;
       }
     }
-    shake *= Math.exp(-7 * dt);
-    look.follow(dt, pad);
-    place(dt);
-    return { impact, warning, rolling: landed ? Math.min(1, speed / 40) : 0 };
+    return { impact };
   }
   function place(dt) {
-    plane.rotation.set(-pitch, yaw, -roll);
     model.animate(dt, { roll: stick * .38, pitch: pull * .4, rudder: -rudder * .45, flaps: -flap * .61, steer },
       gear, landed ? speed * dt : 0, landed && !speed && throttle < .02 ? 0 : .42 + throttle * .58);
-    view += wrap(yaw - view) * (1 - Math.exp(-5 * dt));
-    tilt = damp(tilt, path, 5, dt);
-    const angle = view + (look.behind ? Math.PI : look.yaw), rise = clamp((look.behind ? -1 : Math.cos(look.yaw)) * tilt * .78 + (look.behind ? 0 : look.pitch), -1.1, 1.1),
-      far = (spec.wing.at(-1)[0] * 2.6 + speed * .027) * look.zoom;
-    eye.set(pos.x - Math.sin(angle) * Math.cos(rise) * far, pos.y + far * (.23 - Math.sin(rise)), pos.z - Math.cos(angle) * Math.cos(rise) * far);
+    // Follow the flight path, or the nose when the plane hardly moves.
+    if (landed) aim.set(Math.sin(yaw), 0, Math.cos(yaw));
+    else aim.copy(ahead).lerp(way, smoothstep(speed, approach * .4, approach * .75)).normalize();
+    if (!dt) {
+      chase.copy(aim);
+      over.copy(Y);
+      view = yaw;
+      twist = 0;
+    }
+    spin.setFromUnitVectors(chase, aim);
+    const gap = chase.angleTo(aim);
+    spin.slerp(level.identity(), 1 - Math.min(1 - Math.exp(-5 * dt), 3 * dt / Math.max(gap, 1e-6)));
+    chase.applyQuaternion(spin).normalize();
+    over.applyQuaternion(spin).addScaledVector(chase, -over.dot(chase)).normalize();
+    // Swing the camera level about its line of sight, but not while it looks straight up or down. So the horizon
+    // stays level in a roll, and the camera turns over once at the top of a loop.
+    side.copy(Y).addScaledVector(chase, -chase.y);
+    let lean = Math.atan2(force.crossVectors(over, side).dot(chase), over.dot(side));
+    if (Math.abs(lean) > 2.6 && twist) lean = Math.sign(twist) * Math.abs(lean);
+    twist = damp(twist, clamp(lean * 1.6, -1.7, 1.7) * smoothstep(side.length(), .25, .7), 6, dt);
+    over.applyAxisAngle(chase, twist * dt);
+    view += clamp(wrap(yaw - view) * (1 - Math.exp(-5 * dt)), -3 * dt, 3 * dt);
+    // Looking sideways or back, keep the horizon level.
+    const turn = look.behind ? Math.PI : look.yaw;
+    frame.setFromRotationMatrix(basis.makeBasis(side.crossVectors(chase, over), over, force.copy(chase).negate()));
+    level.setFromAxisAngle(Y, view + Math.PI);
+    frame.slerp(level, Math.max(Math.min(1, 1 - Math.cos(turn)), .22 * smoothstep(over.y, .3, .9)));
+    frame.multiply(spin.setFromAxisAngle(Y, turn)).multiply(spin.setFromAxisAngle(side.set(1, 0, 0), look.behind ? 0 : look.pitch));
+    if (dt && look.behind === wasBehind) seen.rotateTowards(frame, 6 * dt);
+    else seen.copy(frame);
+    wasBehind = look.behind;
+    const far = (spec.wing.at(-1)[0] * 2.6 + speed * .027) * look.zoom;
+    const sight = side.set(0, 0, -1).applyQuaternion(seen), top = force.set(0, 1, 0).applyQuaternion(seen);
+    eye.copy(pos).addScaledVector(sight, -far).addScaledVector(top, .23 * far);
     aim.copy(pos).y += 1;
     if (shake > .01) eye.addScaledVector(new THREE.Vector3().randomDirection(), shake * .3);
     const ground = world.floor(eye.x, eye.z, pos.y + 1)?.height;
     if (ground !== undefined) eye.y = Math.max(eye.y, ground + .8);
     camera.position.copy(boom(aim, eye, .7, dt));
-    camera.up.set(0, 1, 0);
-    camera.lookAt(aim.set(pos.x + Math.sin(angle) * far, pos.y + 1.4 + Math.sin(rise) * far, pos.z + Math.cos(angle) * far));
-    camera.rotateZ(roll * .28);
+    camera.up.copy(top);
+    camera.lookAt(aim.copy(pos).addScaledVector(sight, far).addScaledVector(top, 1.4));
+    camera.rotateZ(-.3 * port.dot(top));
+    camera.up.copy(Y);
     camera.fov = damp(camera.fov, 51 + Math.min(15, speed * .14), 3, dt);
     const below = !landed && above < 70 && plane.parent ? world.floor(pos.x, pos.z, pos.y)?.height : undefined;
     mark.visible = below !== undefined;
@@ -303,9 +415,9 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
     mark.material.opacity = .42 * (1 - above / 70);
   }
   function status() {
-    const state = landed ? (speed ? 'Rolling' : 'Parked') : stalled ? 'STALL · push forward' : warning > .1 ? 'Slow · more speed' : returning ? 'Turning back' : '';
+    const state = landed ? (speed ? 'Rolling' : 'Parked') : stalled ? 'STALL · push forward' : warning > .1 && speed < approach * 1.2 ? 'Slow · more speed' : returning ? 'Turning back' : '';
     const wheels = spec.fixed ? '' : ' · Wheels ' + (gear === 1 ? 'down' : gear === 0 ? 'up' : 'moving');
-    const sink = landed ? 0 : speed * Math.sin(path);
+    const sink = landed ? 0 : velocity.y;
     return Math.round(Math.abs(speed) * 1.944) + ' kt' + (landed ? '' : '   ' + Math.max(0, Math.round(above)) + ' m   ' +
       (sink < -.5 ? '▼ ' : sink > .5 ? '▲ ' : '') + Math.abs(sink).toFixed(1) + ' m/s') + (state ? '   ' + state : '') +
       '\nLand at about ' + Math.round(approach * 1.944) + ' kt · Engine ' + Math.round(throttle * 100) + '% · Flaps ' +
@@ -314,5 +426,5 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
   return { plane, mark, pos, look, begin, launch, step, command, status, blocks, board() { menu.selectedIndex = aircraft.indexOf(spec); },
     get yaw() { return yaw; }, get above() { return above; },
     get speed() { return speed; }, get landed() { return landed; }, get spec() { return spec; },
-    get steep() { return !landed && above < 60 && speed * Math.sin(path) < -5; } };
+    get steep() { return !landed && above < 60 && velocity.y < -5; } };
 }
