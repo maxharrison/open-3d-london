@@ -174,7 +174,8 @@ def widen(layers, pieces):
             layers[kind] = s.union_all([layers[kind], *added[kind]], grid_size=.01).buffer(0)
 
 
-def finish_junctions(layers):
+def finish_junctions(layers, paving="pavement"):
+    """Tidy the surfaces where streets meet. paving is what closes narrow gaps between footways."""
     # Round only junction mouths. Keep narrow medians along divided roads intact.
     junctions = layers["junctions"]
     islands = layers["islands"]
@@ -205,9 +206,10 @@ def finish_junctions(layers):
 
     # Close narrow gaps only where a mapped pavement actually approaches a road.
     walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
-    paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
-    gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
-    walk = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01)
+    closed = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
+    gaps = closed.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
+    layers[paving] = layers[paving].union(gaps, grid_size=.01).buffer(0)
+    walk = s.union_all([layers["pavement"], islands, scraps], grid_size=.01)
     # Simplifying can leave one piece inside another, and the next cut then fails. The buffer merges them.
     layers["pavement"] = walk.simplify(.03).buffer(0)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
@@ -273,7 +275,7 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, ban
     walls, soffits = [bank[0]], [bank[1]]
     for area, shapes, field, fill, rim, faces, covered in decks:
         layers = merged(shapes)
-        drops = finish_junctions(layers)
+        drops = finish_junctions(layers, "pavement" if fill == "road" else fill)
         areas = claim(layers, area, kinds)
         areas[fill] = areas[fill].union(areas["ground"], grid_size=.01).buffer(0)
         areas["ground"] = s.Polygon()
@@ -363,8 +365,6 @@ def build_tiles(layers, constraints, decks, passages, flights):
         below = s.STRtree(roads + rails + [other.area for other in decks if other.layer < deck.layer])
         faces = structure(deck, decks, ground, below)
         middles = faces[:, [0, 2], :2].mean(axis=1)
-        kept = ~s.contains_xy(deck.bare, *middles.T)
-        faces, middles = faces[kept], middles[kept]
         raised.append((deck, index(deck.level.layers, deck.level.constraints), faces, middles))
         for mouth, (*_, other) in zip(deck.mouths, deck.joints):
             if other < 0:

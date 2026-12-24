@@ -97,11 +97,12 @@ def edges(span, origin):
     return result
 
 
-def fits(entry, span, origin):
-    """Check that both files of a model leave the road free, and that a parapet stands along the whole edge."""
-    def place(xy):
-        return "E{:.0f} N{:.0f}".format(*(xy * [1, -1] + origin))
+def place(xy, origin):
+    return "E{:.0f} N{:.0f}".format(*(xy * [1, -1] + origin))
 
+
+def fits(entry, span, origin):
+    """Check that both files of a model leave the road free, and return the triangles of the simple one."""
     x, y = (np.array(entry["point"]) - origin) * [1, -1]
     inside = span.on.buffer(-INSIDE)
     for key in ("file", "far"):
@@ -121,9 +122,14 @@ def fits(entry, span, origin):
         bad = (over > -BELOW + .005) & (over < ROOM)
         if bad.any():
             worst = points[bad][over[bad].argmax()]
-            require(False, f"{entry[key]} rises {over[bad].max():.2f} m above the road at {place(worst[:2])}, "
+            require(False, f"{entry[key]} rises {over[bad].max():.2f} m above the road at "
+                           f"{place(worst[:2], origin)}, "
                            f"and has to stay {BELOW} m below it")
-    # solid is the simple file now, which is what stops people and cars.
+    return solid
+
+
+def closed(entries, solid, span, origin):
+    """Check that the simple files of all the models on a bridge together make a parapet along its whole edge."""
     flat = np.linalg.norm(np.cross(solid[:, 1] - solid[:, 0], solid[:, 2] - solid[:, 0])[:, :2], axis=1)
     steep = solid[flat > 1e-6]
     walls = steep[np.ptp(steep[..., 2], axis=1) > .5]
@@ -134,11 +140,12 @@ def fits(entry, span, origin):
         level = span.field(xy)
         p, k = tree.query(s.points(xy), predicate="dwithin", distance=REACH)
         good = (walls[k, :, 2].min(axis=1) < level[p] + .05) & (walls[k, :, 2].max(axis=1) > level[p] + PARAPET)
-        closed = np.zeros(len(xy), dtype=bool)
-        closed[p[good]] = True
-        gaps.extend(xy[~closed])
-    require(not gaps, f"{entry['far']} has no parapet along {len(gaps)} m of the deck, such as at "
-                      + ", ".join(place(gap) for gap in gaps[::max(1, len(gaps) // 3)][:3]))
+        found = np.zeros(len(xy), dtype=bool)
+        found[p[good]] = True
+        gaps.extend(xy[~found])
+    names = ", ".join(entry["id"] for entry in entries)
+    require(not gaps, f"{names}: no parapet along {len(gaps)} m of the deck, such as at "
+                      + ", ".join(place(gap, origin) for gap in gaps[::max(1, len(gaps) // 3)][:3]))
 
 
 def join_models(decks, origin):
@@ -148,16 +155,23 @@ def join_models(decks, origin):
     spans = {key: span for key, outline in mapped.items() if (span := Span(decks, outline)).decks}
     SECTIONS.write_text(json.dumps({key: {"sections": sections(span, mapped[key], origin), "edges": edges(span, origin)}
                                     for key, span in spans.items()}))
-    for entry in json.loads(ENTRIES.read_text()):
-        for key in entry.get("bridge", ()):
-            # A foot or railway bridge has no deck.
-            if key not in spans:
-                continue
+    bridges = [entry for entry in json.loads(ENTRIES.read_text()) if entry["role"] == "bridge"]
+    # A foot or railway bridge has no deck.
+    for key, span in spans.items():
+        entries, solids = [entry for entry in bridges if key in entry["bridge"]], []
+        for entry in entries:
             try:
-                fits(entry, spans[key], origin)
+                solids.append(fits(entry, span, origin))
             except ValueError as error:
                 raise ValueError(f"{entry['id']}: {error}") from error
             print(f"{entry['id']}: fits the deck", file=sys.stderr)
-            if entry["shown"]:
-                for deck, part in zip(spans[key].decks, spans[key].parts):
-                    deck.bare = deck.bare.union(part.buffer(1))
+        # One bridge can have several models. Those that are shown have to close the edge without the pending ones.
+        shown = [(entry, solid) for entry, solid in zip(entries, solids) if entry["shown"]]
+        for group in (list(zip(entries, solids)), shown):
+            if group:
+                closed([entry for entry, _ in group], np.concatenate([solid for _, solid in group]), span, origin)
+        if shown:
+            # The walls of the deck start right where the listed edges end. A slit between two decks has none.
+            walled = s.union_all([span.on.buffer(-.01)] + [line.buffer(.06, cap_style="flat") for line in rim(span)])
+            for deck, part in zip(span.decks, span.parts):
+                deck.bare, deck.walled = deck.bare.union(part.buffer(.01)), deck.walled.union(walled)

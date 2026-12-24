@@ -2,7 +2,8 @@
 
 The next task is first.
 
-- [ ] Draw steps 3 to 5 of the building styles. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, as `doors.js` does.
+- [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
+- [ ] Look at the river walls, beaches and piers on Generator's tiles from `generator-banks`.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
@@ -15,6 +16,27 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-24: Roofs, trims and bridge models
+
+- Mansards, chimneys and cornices show in the distance. Dormers and moulded cornices are built within 260 m, and ledges, window surrounds and chimney pots within 150 m.
+- Walls just under a ledge, cornice or window head are shaded. The shadow map is too coarse for those shadows, and white trims vanished on sunlit white walls.
+- Chimneys stop a plane.
+- A bridge has two models. The simple one, `model_<name>_far.js`, shows from afar and is always the solid shape: walls, undersides to fly below, and tops to walk and land on.
+- The car climbs a ramp that rises out of the ground, instead of staying on the ground under it.
+- The pale, calm strip of water shows at beaches and not at upright walls.
+
+Checked on Generator's roofs for Kennington and all of central, and on Modeller's simple Tower Bridge with the deck's own structure cut out. The car and the bus crossed it, 14 runs on foot stayed on it, and all three planes flew under it and under its walkways. They stopped at its towers. A trainer landed and stopped on a test deck.
+
+| Best of 3 runs, 3200 × 1826 | Before | After |
+| --- | --- | --- |
+| Pimlico street | 20.5 ms | 19.0 ms |
+| Terraced streets | 23.4 ms | 22.4 ms |
+| Shopping street | 20.8 ms | 20.4 ms |
+| Bank | 14.5 ms | 14.9 ms |
+| From the air | 26.5 ms | 27.2 ms |
+| Tower Bridge from the river | 16.1 ms | 16.4 ms |
+| Whole city, one run | 41.2 ms | 41.9 ms |
 
 ### 2026-12-23: Building styles, step 2
 
