@@ -2,11 +2,6 @@
 
 The next task is first.
 
-- [ ] Check and commit the flags of the 11 landmark models once the user has set them. The user has approved all of them.
-- [ ] Get the user's approval of the path correction under the Bloody Tower in `tower-of-london/roads.geojson`. Until then an invisible wall blocks the arch.
-- [ ] Check and commit the flags of the seven stucco areas in `districts.geojson` and of the bank in `fleet-street/`, once the user has set them. Merge this together with Generator's code that reads the areas.
-- [ ] Get the user's approval of Ten Trinity Square in `trinity-square/`, the old Port of London Authority building. It is on the landmarks page.
-- [ ] Get the user's approval of the Shard with its north entrance lifted to the station square, on the branch `modeller-shard-entrance`. Merge it only after the approval, and together with Generator's raised square.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 
 The user paused everything below. Do not start any of it without asking.
@@ -22,6 +17,24 @@ The user paused everything below. Do not start any of it without asking.
 ## Done
 
 Newest first.
+
+### 2026-12-23: The user approved the landmarks, stucco areas and corrections
+
+22 entries are now in the map: the 11 landmark models with the Shard's raised entrance, Ten Trinity Square, the path under the Bloody Tower, the Cornhill pavement, the seven stucco areas and the colour of C. Hoare and Company. The user set the flags.
+
+Checked that only the flags changed, that `overrides.py --check` counts 44 approved entries on the central layers, and that the City builds. Problems left: no central build, walking or driving test.
+
+### 2026-12-23: Chose the brick for the backs of buildings
+
+Plain brick backs drew in #907d5e, which looked more yellow than the fronts. `building_types.json` now has a `back` colour of #7b7161, the palest Georgian terrace brick. It shows as about #94846c in the sun.
+
+Checked beside #907d5e and #857966 in five views of the City and Pimlico, in sun and shade. Problems left: Generator's code needs this key from now on, so the two must merge together.
+
+### 2026-12-23: Gave fewer buildings a garage door
+
+Central had about 12,500 garage doors, because the share was per bay and covered every shed. Now only buildings tagged as garages have a door in every bay, and other outbuildings have none. A mews house has one at most, in 60% of cases. [FACADES.md](FACADES.md) also has Generator's rules for tall buildings and parts, fronts on paths, and the final format of doors.
+
+The 60% comes from 68 houses in open photos of 16 mews streets, counted by eye. OSM has only 24 mapped garage entrances on central buildings, and none on a mews house, so it cannot settle the share. Generator built central with this: 4,051 garage doors, about 2,600 on garages and carports and 1,440 on mews houses.
 
 ### 2026-12-23: Tuned the brick and concrete colours in the viewer
 

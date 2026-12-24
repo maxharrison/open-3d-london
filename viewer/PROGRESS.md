@@ -2,7 +2,7 @@
 
 The next task is first.
 
-- [ ] Draw step 2 of the building styles in `overrides/FACADES.md`: fronts, backs, party walls, doors and shopfronts. Generator sends the tiles from `generator-sides`. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera.
+- [ ] Draw steps 3 to 5 of the building styles. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, as `doors.js` does.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
@@ -15,6 +15,35 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-23: Building styles, step 2
+
+- Fronts keep their full look, backs are plain with smaller windows, and party walls are blank.
+- `doors.js` builds doors, steps, porches, garage doors, shop signs, awnings and stall walls in squares of 96 m, within 260 m of the camera.
+- Porch columns are solid. Steps and awnings are not.
+- A window behind a door is left out. A ground floor under a low roof shrinks to fit.
+
+Checked on Generator's Pimlico tiles and its `buildings.js` for all of central, close up, from the air and at dusk. In 24 drives at up to 78 mph past porches and shops, neither the car nor the camera went through a wall. The same held for 42 runs on foot.
+
+| Best of 4 runs, 3200 × 1826 | Step 1 | Step 2 |
+| --- | --- | --- |
+| Bank | 13.8 ms | 14.7 ms |
+| Terraced streets | 20.9 ms | 21.3 ms |
+| Shopping street | 20.0 ms | 20.4 ms |
+| Soho from above | 10.2 ms | 11.4 ms |
+| From the air | 25.0 ms | 25.5 ms |
+
+Problem left: a person's feet sink into steps.
+
+### 2026-12-23: Flying, landing and taking off
+
+- Added a high-wing trainer, a fighter and a business jet. The wings, tail, wheels, retractable gear, propellers and lights animate. The models use 3,532, 4,086 and 5,656 triangles and 5, 5 and 3 draws in the colour pass.
+- Fly, restart and crash recovery start at trimmed cruise above the nearby buildings. The panel shows airspeed, clearance, climb rate, throttle, flaps, gear and the controls in use.
+- Checked in headless Chrome using the central London kit without hand-made landmarks. All 72 starts at 24 locations cleared ten seconds. Each plane held speed and height for 30 seconds, turned both ways, stalled and recovered with flaps up and down, landed, stopped and took off again. Repeated with the keyboard and a simulated controller over Hyde Park and Regent’s Park. Checked getting out and back in, the car to parachute journey and a hard landing. The trainer also touched down, stopped and took off on London Bridge.
+- All three flew under Tower Bridge at three heights. Across those runs, 72 flights at the City towers and six narrow street dives, no frame put the body in a wall or the camera through one. The jet reached 148 m/s. Ground was loaded under it and 40 m ahead throughout the low pass. The stopped trainer drew nothing in 60 frames.
+- In three alternating pairs against `3adba38`, median frame times went from 19.4 to 18.3 ms in flight, 15.5 to 15.5 ms in the car and 37.3 to 38.3 ms across the city. The slowest plane simulation under the bridge took 0.055 ms per step against 0.033 ms before.
+
+The jet needs a long approach. A late touchdown in Regent’s Park left too little room to take off again. An earlier approach worked on both devices. A physical controller and the feel of its vibration remain untested.
 
 ### 2026-12-23: Building styles, step 1
 

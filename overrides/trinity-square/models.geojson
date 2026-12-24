@@ -359,7 +359,7 @@
           }
         ],
         "reason": "The generated block omits Edwin Cooper's stepped tower, sculpture and recessed colonnade. Both rings follow OSM. LiDAR sets the roof levels and tower setbacks. The elevations use the proportions of the photographs. The courtyard drum and unseen rear bays are estimates.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
