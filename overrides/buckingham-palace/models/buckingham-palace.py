@@ -10,8 +10,10 @@ import shapely as s
 from kit import Front, Model
 
 m = Model({"portland": (0xded8cd, 0, .8), "stone:bath": (0x9b8f79, 0, .8), "trim": (0xf2efe7, 0, .78),
-           "shadow": (0x968e80, 0, .85), "glass": (0xa3b5c1, .6, .1), "iron": (0x252933, .4, .5),
+           "stone:court": (0xc8b090, 0, .8), "glass": (0xa3b5c1, .6, .1), "iron": (0x252933, .4, .5),
            "lead": (0x777c80, .15, .72), "copper": (0x8fb6a0, .25, .55)})
+# Recesses. They join other materials at the end, because a model has at most 8.
+m.tris["shadow"] = []
 DEEP = -3.5
 P, B, T = "portland", "stone:bath", "trim"
 
@@ -775,6 +777,15 @@ for y in (16.41, 31.3):
     block(64.4, 76.74, y, y+2.77, 27.44, 27.82, P)
 for y in (-28.44, 65.99):
     roof(56.4, 77.4, y, y+11.98, 25.94, 26.49, 2.5)
+
+# The walls round the quadrangle, on the outer wings and behind the screens are mostly in shade, where this stone looks
+# too dark. Give them a lighter tone of it. The garden front is west of x = -30.
+v = np.concatenate(m.tris[B])
+court = v[..., 0].max(axis=1) > -30
+recess = np.concatenate(m.tris.pop("shadow"))
+front_recess = recess[..., 0].max(axis=1) > 55
+m.tris["lead"].append(recess[front_recess])
+m.tris[B], m.tris["stone:court"] = [v[~court], recess[~front_recess]], [v[court]]
 
 # Turn the finished model 35 degrees anticlockwise in British National Grid.
 angle = np.deg2rad(35)
