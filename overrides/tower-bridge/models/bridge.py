@@ -76,6 +76,13 @@ def flat(f, name, shape, d):
     f.relief(name, shape, d, d, "none")
 
 
+def panes(f, c, width, lo, hi, count, d):
+    """Upright window panels just clear of the simple wall."""
+    step = width/count
+    for x in c + (np.arange(count) - (count-1)/2)*step:
+        flat(f, "lead", s.box(x-step*.36, lo, x+step*.36, hi), d+.01)
+
+
 def lights(f, c, width, lo, hi, count, d, pointed=True):
     """Stone window surround with recessed lancets and a shared transom."""
     step = width / count
