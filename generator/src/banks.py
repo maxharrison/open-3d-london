@@ -77,12 +77,14 @@ class Banks:
         if river.is_empty:
             return
         self.level = np.median(heights[self.cells(river, all_touched=True) & valid])
+        # The edge of the map can cut across the river, and has no wall. It goes by whole cells, and the river does not.
+        self.rim = land.boundary.buffer(1).union(s.box(*land.buffer(9).bounds).difference(land))
+        river = river.union(river.buffer(1.5).intersection(self.rim)).buffer(0)
         smoothed[self.cells(river.buffer(BLUR))] = self.level
         holes = s.polygons([ring for p in polygons(river) for ring in p.interiors])
         self.islets = s.union_all(holes[s.area(holes) < ISLAND])
         self.river = river.union(self.islets).buffer(0)
-        # The edge of the map can cut across the river.
-        self.bank = self.river.boundary.difference(land.boundary.buffer(.05))
+        self.bank = self.river.boundary.difference(self.rim)
         self.valid = valid
 
         for tags, line in features("pier_lines"):
@@ -352,7 +354,7 @@ class Banks:
         """A wall stands along the bank, from below the water to a parapet above the street. It stops at stairs. It
         has no parapet at a pier, at a building on the edge or under a road deck."""
         ring = self.open.simplify(.05).buffer(THICK, join_style="mitre", mitre_limit=2)
-        ring = ring.difference(self.open).intersection(self.map).difference(self.islets.buffer(1))
+        ring = ring.difference(self.open).difference(self.islets.buffer(1)).difference(self.rim)
         # It runs in under the edge of the treads, or there is a gap to see through.
         ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(-.1, join_style="mitre"))
         edge = self.open.boundary
