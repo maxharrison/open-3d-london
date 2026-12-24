@@ -1,0 +1,365 @@
+"""River banks: stone walls with a parapet, beaches at their feet, stairs down to the water, slipways and piers.
+
+The survey cannot tell a wall from a natural bank, so every bank of a river is a wall along its mapped outline.
+README.md has the measurements. Everything here is in the coordinates of the tiles unless it says otherwise."""
+
+import numpy as np
+import shapely as s
+from rasterio.features import rasterize
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from shapely.ops import substring
+
+from decks import DEPTH, quads
+from profiles import PATHS, metres, way_width
+from scenery import features, tidal
+
+# Metres from the paving behind to the top of a wall, its thickness, and how far it goes on below the water.
+PARAPET = 1.1
+THICK = .5
+SUNK = 1
+# The survey blurs the edge of a wall by this many metres, and OSM can be out by a little more.
+BLUR = 1.5
+EDGE = 5
+# Smaller islands are the feet of bridges. They keep their shape until a bridge model replaces them.
+ISLAND = 1500
+# Height of a beach above the water where it meets the wall.
+BEACH = .7
+# Height of a floating pier above the water, and the slope of the way down to it.
+FLOAT = 1
+GANGWAY = 1 / 8
+# Surfaces that carry people or cars, so they never lie on open water.
+FIRM = ("pavement", "asphalt_path", "setts", "cobbles", "road", "paved_road", "sett_road", "cycleway", "paved_cycleway")
+
+
+class Grid:
+    """Heights on part of the 1 m grid. Its corner is in the coordinates of the tiles."""
+    def __init__(self, corner, grid):
+        self.corner, self.grid = np.array(corner), grid
+
+    def __call__(self, xy):
+        x, y = np.moveaxis(np.asarray(xy) - self.corner, -1, 0)
+        return map_coordinates(self.grid, (y - .5, x - .5), order=1, mode="nearest")
+
+
+def polygons(geometry, least=0):
+    """The polygons over a least area. Snapping to a centimetre keeps their outlines from crossing themselves."""
+    return [p for p in s.get_parts(s.set_precision(geometry, .01)) if p.geom_type == "Polygon" and p.area > least]
+
+
+def box_faces(shape, low, high):
+    """Upright faces round a polygon and its flat top. low and high give the heights at a point."""
+    shape = s.normalize(s.segmentize(shape, 2))
+    walls = []
+    for ring in s.get_rings(shape):
+        xy = s.get_coordinates(ring)
+        foot, top = low(xy), high(xy)
+        walls.append(quads(xy[:-1], xy[1:], (foot[:-1], foot[1:]), (top[:-1], top[1:])))
+    xy = s.get_coordinates(s.get_parts(s.constrained_delaunay_triangles(shape))).reshape(-1, 4, 2)[:, :3]
+    return np.concatenate(walls), np.dstack((xy, high(xy)))
+
+
+class Banks:
+    def __init__(self, layers, flights, origin, heights, valid, land, smoothed):
+        """Find the edge of the river and raise the land behind it to the level of the street. land is the area of
+        the map. layers and flights are in British National Grid. Slipways are added to both."""
+        self.origin, self.shape, self.map = np.array(origin), heights.shape, land
+        self.level, self.piers, self.ends = None, [], {}
+        self.faces, self.tops = np.empty((0, 6, 3)), np.empty((0, 3, 3))
+        self.dry = land
+        self.water = self.beach = self.open = self.stairs = s.Polygon()
+        river = s.transform(s.union_all(layers["river"]), self.local)
+        if river.is_empty:
+            return
+        self.level = np.median(heights[self.cells(river, all_touched=True) & valid])
+        smoothed[self.cells(river.buffer(BLUR))] = self.level
+        self.river = s.union_all([s.Polygon(p.exterior, [ring for ring in p.interiors if s.Polygon(ring).area > ISLAND])
+                                  for p in polygons(river)])
+        self.islets = self.river.difference(river)
+        # The edge of the map can cut across the river.
+        self.bank = self.river.boundary.difference(land.boundary.buffer(.05))
+        self.valid = valid
+
+        for tags, line in features("pier_lines"):
+            if "slipway" in (tags.get("leisure"), tags.get("waterway")) and line.length > 2:
+                width = metres(tags.get("width"), 4)
+                # Low treads pass for a ramp, and a car can drive over them.
+                flights.append((line, width, round(line.length / .25)))
+                layers["steps"].append(line.buffer(width / 2, cap_style="flat"))
+        self.find_stairs(flights)
+        docks = self.find_piers()
+        self.open = self.river.difference(self.find_quays(layers, docks)).buffer(0)
+        self.raise_land(heights, valid, smoothed)
+        self.docks = docks
+
+    def local(self, xy):
+        return (np.asarray(xy) - self.origin) * [1, -1]
+
+    def cells(self, shape, all_touched=False):
+        """Which cells of the grid lie in a shape."""
+        if shape.is_empty:
+            return np.zeros(self.shape, dtype=bool)
+        return rasterize([shape], out_shape=self.shape, all_touched=all_touched).astype(bool)
+
+    def find_stairs(self, flights):
+        """Pick out the flights that go down into the river, and which end of each is the foot."""
+        def depth(point):
+            """Metres out from the bank, below zero on land."""
+            point = s.Point(point)
+            return point.distance(self.bank) * (1 if self.river.contains(point) else -1)
+
+        self.flights, landings = {}, []
+        lines = [s.transform(line, self.local) for line, *_ in flights]
+        for i, line in enumerate(lines):
+            if line.geom_type != "LineString" or not line.dwithin(self.river, .1):
+                continue
+            ends = s.get_coordinates(line)[[0, -1]]
+            depths = [depth(p) for p in ends]
+            foot = int(np.argmax(depths))
+            if depths[foot] < .3:
+                continue
+            width = flights[i][1]
+            self.flights[i] = line, foot
+            # Stairs along the outside of the wall start from a landing.
+            if depths[1 - foot] > 0:
+                top = s.Point(ends[1 - foot])
+                reach = s.get_coordinates(s.shortest_line(top, self.bank))
+                on = reach[1] + (reach[1] - reach[0]) / max(np.linalg.norm(reach[1] - reach[0]), .01) * THICK * 1.1
+                landings.append(s.LineString([reach[0], on]).buffer(width / 2 + .1, cap_style="square"))
+        self.landings = s.union_all(landings)
+        self.stairs = s.union_all([line.buffer(flights[i][1] / 2, cap_style="flat")
+                                   for i, (line, _) in self.flights.items()])
+        # A flight can be mapped in two parts, one above the other.
+        self.upper, self.above = {}, []
+        for i, (line, foot) in self.flights.items():
+            top = s.get_coordinates(line)[-1 if foot == 0 else 0]
+            for j, other in enumerate(lines):
+                if j not in self.flights and other.geom_type == "LineString":
+                    ends = s.get_coordinates(other)[[0, -1]]
+                    joined = np.hypot(*(ends - top).T) < .05
+                    if joined.any():
+                        self.upper[i] = j, other, int(np.argmax(joined))
+                        self.above.append(other.buffer(flights[j][1] / 2, cap_style="flat"))
+                        break
+
+    def find_piers(self):
+        """Outlines of the piers over the water, as (area, whether it floats)."""
+        parts = [(tags, s.transform(p, self.local)) for tags, shape in features("piers") for p in s.get_parts(shape)]
+        ways = [(tags, line) for tags, line in features("pier_lines") if tags.get("man_made") == "pier"]
+        parts += [(tags, s.transform(line, self.local).buffer(metres(tags.get("width"), 2.5) / 2, cap_style="flat"))
+                  for tags, line in ways]
+        parts = [(tags, shape) for tags, shape in parts if shape.intersects(self.river) and shape.area]
+        # The way from the bank to a pier is often mapped as a footbridge.
+        outlines = s.STRtree([shape for _, shape in parts])
+        for tags, line in features("ways"):
+            if tags["highway"] in PATHS and tags["highway"] != "steps" and tags.get("bridge", "no") != "no":
+                line = s.transform(line, self.local)
+                if (line.length < 100 and line.intersection(self.river).length > .6 * line.length
+                        and outlines.query(line, predicate="dwithin", distance=1).size):
+                    parts.append((tags, line.buffer(max(way_width(tags), 2) / 2, cap_style="flat")))
+        floats = s.STRtree([shape for tags, shape in parts if tags.get("floating") == "yes"
+                            or tags.get("public_transport") == "platform"])
+        areas = s.union_all([shape for _, shape in parts], grid_size=.01).buffer(.3, join_style="mitre")
+        areas = areas.buffer(-.3, join_style="mitre")
+        return [(area, bool(floats.query(area, predicate="intersects").size)) for area in polygons(areas, 15)]
+
+    def find_quays(self, layers, docks):
+        """Paths and roads that reach out over the outline of the river stand on solid ground."""
+        nearby = s.transform(self.river, lambda xy: xy * [1, -1] + self.origin)
+        firm = s.STRtree([p for kind in FIRM for p in layers[kind]])
+        firm = s.union_all(firm.geometries[firm.query(nearby, predicate="intersects")])
+        firm = s.transform(firm, self.local).intersection(self.river)
+        firm = firm.difference(s.union_all([self.stairs.buffer(.3), self.islets.buffer(2),
+                                            *(area.buffer(1) for area, _ in docks)]))
+        firm = firm.buffer(-.5, join_style="mitre").buffer(.5, join_style="mitre")
+        return s.union_all([*(p for p in polygons(firm, 2) if p.dwithin(self.bank, .1)), self.landings], grid_size=.01)
+
+    def raise_land(self, heights, valid, smoothed):
+        """The survey blurs the wall into a slope. Carry the level behind it to the edge of the river instead."""
+        wet = self.cells(self.river)
+        away = distance_transform_edt(~wet)
+        band = valid & (away > EDGE) & (away <= 2 * EDGE)
+
+        def spread(mask, sigma):
+            weight = gaussian_filter(mask.astype("float32"), sigma)
+            total = gaussian_filter(np.where(mask, heights, 0).astype("float32"), sigma)
+            return weight, np.divide(total, weight, out=np.zeros_like(total), where=weight > .001)
+
+        weight, behind = spread(band, 4)
+        nearest = distance_transform_edt(weight <= .001, return_distances=False, return_indices=True)
+        behind = behind[tuple(nearest)]
+        # Some of the slope can lie behind the outline.
+        slope = (away <= EDGE) & (heights < self.level + .6 * (behind - self.level))
+        weight, level = spread(valid & (away > BLUR) & ~slope, 2)
+        level = np.where(weight > .05, level, behind)
+        edge = ~wet & (away <= 2 * EDGE)
+        smoothed[edge] = level[edge]
+        # Land by the river is never under water.
+        edge &= away <= 3
+        smoothed[edge] = np.maximum(smoothed[edge], self.level + .3)
+
+    def ground(self, xy):
+        return map_coordinates(self.land, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
+
+    def build(self, decks, smoothed):
+        """Draw the banks, once the ground fits the road decks. Return the ground without its drop to the river."""
+        if self.level is None:
+            return smoothed
+        self.land = smoothed.copy()
+        # The feet of bridges keep the level of the water.
+        out = self.cells(self.river) & ~self.cells(self.islets.buffer(2.5))
+        away, nearest = distance_transform_edt(out | ~self.valid, return_indices=True)
+        self.land[out] = smoothed[tuple(nearest)][out]
+        self.lay_beach(out, away)
+        self.climb()
+        self.build_piers(away)
+        self.build_walls(decks)
+        self.water = self.open.difference(self.islets).buffer(BLUR)
+        self.dry = polygonal_union(self.map.difference(self.open.difference(self.islets)),
+                                   self.stairs.intersection(self.open))
+        # A building that stands in the water reaches down to it.
+        edge = self.cells(self.open.buffer(BLUR)) & self.cells(s.union_all(self.wet_buildings).buffer(1))
+        smoothed[edge] = self.level
+        return self.land
+
+    def lay_beach(self, out, away):
+        """Beaches slope from the foot of the wall to below the water. The survey saw only high tide, so the height
+        is a guess."""
+        self.beach = s.union_all([s.transform(shape, self.local) for tags, shape in features("areas") if tidal(tags)])
+        self.beach = self.beach.intersection(self.open)
+        self.shore = np.full(self.shape, self.level - .5, dtype="float32")
+        if self.beach.is_empty:
+            return
+        beyond = distance_transform_edt(self.cells(self.beach.buffer(1)) | ~out)
+        near = self.cells(self.beach.buffer(3))
+        rows, cols = np.nonzero(near)
+        east, north = cols + self.origin[0], self.origin[1] - rows
+        # Bend the edge of the water a little.
+        ripple = .07 * np.sin(east / 7.3 + 2 * np.sin(north / 11)) + .05 * np.sin(north / 5.1 + 2 * np.sin(east / 9))
+        share = away[near] / np.maximum(away[near] + beyond[near], 1)
+        level = self.level + BEACH + ripple - np.maximum(.07 * away[near], 2 * BEACH * share)
+        # Where it runs on under the land, it stays below it.
+        level = np.where(out[near], level, np.minimum(level, self.land[near] - .2))
+        self.shore[near] = np.maximum(level, self.level - .5)
+        self.beach = self.beach.union(self.beach.buffer(BLUR).difference(self.open))
+
+    def climb(self):
+        """Heights at the first and last point of each flight that reaches the river."""
+        shore = Grid((0, 0), self.shore)
+        for i, (line, foot) in self.flights.items():
+            ends = s.get_coordinates(line)[[0, -1]]
+            # The treads stand a kerb's height above their level.
+            low, high = shore(ends)[foot] - .1, self.ground(ends)[1 - foot]
+            if i in self.upper:
+                j, other, joint = self.upper[i]
+                start = self.ground(s.get_coordinates(other))[0 if joint else -1]
+                high = low + (start - low) * line.length / (line.length + other.length)
+                self.ends[j] = (start, high) if joint else (high, start)
+            self.ends[i] = (low, high) if foot == 0 else (high, low)
+
+    def build_piers(self, away):
+        """Piers meet the bank at its own level. A floating one slopes down to a pontoon, and others stand on posts."""
+        shore = self.map.difference(self.open)
+        walls, tops = [], []
+        for area, floats in self.docks:
+            # Close the gap that is often left between a pier and the bank.
+            joint = area.union(shore.intersection(area.buffer(4))).buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
+            area = area.union(joint.intersection(area.buffer(1.5))).intersection(self.open.difference(self.islets))
+            area = area.intersection(self.map).difference(self.stairs.buffer(.02))
+            for part in polygons(area, 15):
+                x0, y0, x1, y1 = np.r_[np.floor(part.bounds[:2]) - 2, np.ceil(part.bounds[2:]) + 2].astype(int)
+                x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, self.shape[1]), min(y1, self.shape[0])
+                window = np.s_[y0:y1, x0:x1]
+                land, far = self.land[window], away[window]
+                cols, rows = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
+                on = s.contains_xy(part, cols, rows)
+                landed = part.dwithin(shore, .05)
+                rest = self.level + FLOAT
+                if landed and not floats:
+                    rest = max(rest, float(np.median(land[on & (far <= far[on].min() + 3)])))
+                drop = land - rest
+                slope = np.maximum(0, 1 - np.maximum(far - 1, 0) * GANGWAY / np.maximum(abs(drop), GANGWAY * 3)) if landed else 0
+                field = Grid((x0, y0), rest + drop * slope)
+                for shape, low, high in self.pier_parts(part, field, floats, shore):
+                    sides, top = box_faces(shape, low, high)
+                    walls.append(sides)
+                    tops.append(top)
+                self.piers.append((part, field))
+        self.faces, self.tops = np.concatenate([self.faces, *walls]), np.concatenate([self.tops, *tops])
+
+    def pier_parts(self, part, field, floats, shore):
+        """Yield the edge, the hull or posts, and the railing of a pier as (shape, lowest, highest)."""
+        def sunk(xy):
+            return np.full(xy.shape[:-1], self.level - SUNK)
+
+        def under(xy):
+            return field(xy) - DEPTH
+
+        def over(xy):
+            return field(xy) + .05
+        # Its deck covers the top of the edge, which is a little lower.
+        edge = part.difference(part.buffer(-.15, join_style="mitre"))
+        far = s.distance(s.points(s.get_coordinates(part)), shore).max()
+        reach = max(0, (float(np.max(field.grid)) - self.level - FLOAT) / GANGWAY) + 1
+        hull = part.difference(shore.buffer(reach)) if floats and far > reach else s.Polygon()
+        for p in polygons(edge.difference(hull), .01):
+            yield p, under, over
+        for p in polygons(edge.intersection(hull), .01):
+            yield p, sunk, over
+        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.buffer(.4))
+        for line in s.get_parts(s.line_merge(rim) if rim.geom_type == "MultiLineString" else rim):
+            if line.geom_type not in ("LineString", "LinearRing") or line.length < 1:
+                continue
+            for p in polygons(line.buffer(.04, cap_style="flat", join_style="mitre"), .001):
+                for height in (.6, 1.1):
+                    yield p, lambda xy, h=height: field(xy) + h, lambda xy, h=height: field(xy) + h + .08
+            for d in np.linspace(.1, line.length - .1, max(2, round(line.length / 2))):
+                yield (s.Point(line.interpolate(d)).buffer(.05, cap_style="square"), field,
+                       lambda xy: field(xy) + 1.1)
+        if not floats:
+            inner = part.buffer(-.8, join_style="mitre").boundary.difference(shore.buffer(2))
+            for line in s.get_parts(inner):
+                for d in np.arange(.5, line.length, 6):
+                    yield line.interpolate(d).buffer(.2, cap_style="square"), sunk, under
+
+    def build_walls(self, decks):
+        """A wall stands along the bank, from below the water to a parapet above the street. It stops at stairs. It
+        has no parapet at a pier, at a building on the edge or under a road deck."""
+        ring = self.open.simplify(.05).buffer(THICK, join_style="mitre", mitre_limit=2)
+        ring = ring.difference(self.open).intersection(self.map).difference(self.islets.buffer(1))
+        ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(.02, join_style="mitre"))
+        edge = self.open.boundary
+        flush = [area.buffer(.3) for area, _ in self.piers]
+        self.wet_buildings = []
+        for tags, shape in features("buildings"):
+            if (tags.get("building") in (None, "no", "roof") or tags.get("location") == "underground"
+                    or tags.get("min_height") or tags.get("building:min_level")):
+                continue
+            shape = s.transform(shape, self.local)
+            if not shape.dwithin(edge, .8):
+                continue
+            self.wet_buildings.append(shape)
+            for line in s.get_parts(s.line_merge(edge.intersection(shape.buffer(.8)))):
+                if line.geom_type == "LineString" and line.length > 2:
+                    flush.append(substring(line, .7, line.length - .7).buffer(THICK + .1, cap_style="flat"))
+        spans = [(deck.area.buffer(.35), deck.field) for deck in decks if deck.area.dwithin(edge, 1)]
+
+        def sunk(xy):
+            return np.full(xy.shape[:-1], self.level - SUNK)
+
+        parts = []
+        for area, field in spans:
+            # The ground is lower under a deck.
+            parts.append((ring.intersection(area), lambda xy, field=field: np.maximum(field(xy) - DEPTH - .03, self.level)))
+            ring = ring.difference(area)
+        low = s.union_all(flush)
+        # Keep it just behind the wall of a building.
+        parts.append((ring.intersection(low).difference(self.open.buffer(.04)), lambda xy: self.ground(xy) + .1))
+        parts.append((ring.difference(low), lambda xy: self.ground(xy) + PARAPET))
+        for shape, high in parts:
+            for p in polygons(shape, .01):
+                faces, tops = box_faces(p, sunk, high)
+                self.faces, self.tops = np.concatenate([self.faces, faces]), np.concatenate([self.tops, tops])
+
+
+def polygonal_union(*shapes):
+    return s.union_all([p for shape in shapes for p in polygons(shape)], grid_size=.01).buffer(0)
