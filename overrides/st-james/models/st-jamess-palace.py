@@ -9,7 +9,7 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-m = Model({"brick": (0x805344, 0, .88), "brick:brown": (0x695044, 0, .9), "stone": (0xd6c3a1, 0, .83),
+m = Model({"brick": (0xa77a68, 0, .88), "brick:brown": (0xa48879, 0, .9), "stone": (0xd6c3a1, 0, .83),
            "lead": (0x626a70, .18, .65), "sash": (0xeee7d6, 0, .6), "glass": (0x465660, .6, .14),
            "oak": (0x22232a, 0, .65), "gold": (0xd8b367, .4, .38)})
 DEEP = -3
@@ -156,7 +156,7 @@ def elevation(f, h, material):
     battlements(f, h, material, 1.78 if h < 10 else 2.12, -35 < y < -7 and x > 7)
     if x < 51 or y > 25:
         f.box(brown, 0, w, DEEP, .54, -.1, .075, (0, 4))
-    if w < 2.25:
+    if w < 2.25 or (14 < x < 16 and -33 < y < -30):
         return
     if x > 50 and y < 24 and w > 26:
         for c in (4.4, 11, 18.1, 24.6):
@@ -249,10 +249,26 @@ def arcade(f, edges, spring, rise, h, material, depth):
 # Friary Court. Narrow first arch, one broad and two narrower upstairs bays.
 f = front(outer[15], outer[16])
 edges = [(.42, 2.88), (3.79, 7.52), (8.45, 12.2), (13.1, 16.9), (17.84, 21.6)]
-arcade(f, edges, 2.55, 1.08, 4.84, brown, .57)
+arcade(f, edges, 2.55, 1.08, 4.84, brown, .94)
+# The ribs turn in under the walk to meet the piers on the back wall.
+for a, b in zip(edges, edges[1:]):
+    c = (a[1]+b[0])/2
+    f.box(brown, c-.34, c+.34, DEEP, 4.24, -2.63, -2.31, (0, 1, 4))
+    f.box("stone", c-.41, c+.41, DEEP, .56, -2.63, -2.26, (0, 4))
+    f.box(brown, c-.22, c+.22, 3.59, 4.24, -2.36, -.91, (1, 2, 4))
+    f.box("lead", c-.36, c+.36, 3.48, 3.59, -2.59, -2.23, (4,))
+f.sweep("lead", [(0, 4.11), (.09, 4.16), (.09, 4.23), (0, 4.26)], 0, f.width, False)
 f = front((5.48, -30.11), (5.74, -7.76))
 for a, b in edges[1:]:
-    sash(f, (a+b)/2, 1.01, .8, 3.16, 4, 4, deep=True)
+    c = (a+b)/2
+    # Shadowed sash boxes behind the arches, with a deep reveal and stone sill.
+    pane = box(c-.94, .8, c+.94, 3.09)
+    recess = tudor(c, 1.64, .42, 2.6, .97)
+    panel(f, "oak", recess, .012)
+    f.surround(brown, recess, .12, .01, .24, False)
+    f.surround("lead", pane, .13, 0, .21, False)
+    f.window(pane, .025, 4, 4, .031, .08, "glass", "stone", 1.95)
+    f.box("lead", c-1.15, c+1.15, .66, .8, -.02, .29, (4,))
 gate(f, 1.67, .98, 3.23, 0, .14)
 for c, r in ((5.55, 1.31), (13.65, 1.02), (17.32, .96)):
     d = .54 if c < 15 else 0
@@ -344,11 +360,30 @@ def tower(x, y, radius, height, material, face):
             f.sweep("lead", [(0, h), (.1, h+.08), (.1, h+.16), (0, h+.2)], 0, w, False)
         if i == face:
             if height > 18:
-                gate(f, w/2, .66, 2.74, 0, .18)
-                f.box("stone", -.12, w+.12, 2.78, 2.97, -.04, .23)
-                for c in (0, w):
-                    f.box("stone", c-.14, c+.14, DEEP, 4.86, -.11, .29)
-                    f.lathe("stone", c, .1, [(.21, 4.86), (.12, 5.02), (.16, 5.17), (0, 5.48)], 6)
+                # Square hood over each pointed wicket, with stepped jambs and finials.
+                gate(f, w/2, .63, 2.62, 0, .14)
+                arch = tudor(w/2, .63, DEEP, 1.965, .655)
+                f.relief("stone", box(-.15, DEEP, w+.15, 2.86).difference(arch), -.08, .095)
+                f.sweep("stone", [(.09, 2.77), (.23, 2.84), (.23, 2.96), (.1, 3.01)], -.14, w+.14)
+                for c, q in ((-.095, 1), (w+.095, -1)):
+                    f.box("stone", c-.22, c+.22, DEEP, .73, -.26, .29, (0,))
+                    f.box("sash", c-.176, c+.176, .73, 3.56, -.22, .23)
+                    f.box("sash", c-.14, c+.14, 3.56, 5.28, -.2, .19)
+                    for h, r in ((.73, .213), (3.56, .177), (5.28, .17)):
+                        f.sweep("stone", [(-.18, h-.08), (r+.07, h-.08), (r+.07, h), (r, h+.1),
+                                          (-.18, h+.1)], c-r, c+r)
+                    f.lathe("stone", c, .02, [(.21, 5.36), (.14, 5.5), (.16, 5.62),
+                                              (.09, 5.87), (0, 6.02)], 8)
+                    f.box("stone", c+.32*q-.075, c+.32*q+.075, 2.51, 2.89, .097, .17)
+                    # Stepped stone returns on the splayed faces of the turret.
+                    j = i-q
+                    side = front(ring[j], ring[j+1])
+                    start = w if q == 1 else 0
+                    for r, lo, hi in ((.36, 3.52, 3.83), (.66, 3.83, 4.21), (.88, 4.21, 4.65)):
+                        left, right = sorted((start, start-q*r))
+                        side.box("stone", left, right, lo, hi, -.05, .084, (4,))
+                    for h in (1.02, 1.84):
+                        f.box("stone", c-.206, c+.206, h, h+.24, -.21, .215, (4,))
                 for h in (3.95, 6.53, 8.96, 11.72, 14.58, 17.64):
                     if x < 16 and h == 14.58:
                         continue
@@ -361,12 +396,26 @@ def tower(x, y, radius, height, material, face):
 for x, y in ((12.45, 44.46), (20.85, 44.72)):
     tower(x, y, 1.99, 20.03, brown if x > 16 else "brick", 1)
 tower(51.25, 26.67, 1.77, 13.44, "brick", 7)
-# Lead bell cupola above the ridge.
-g.lathe("lead", C+1.73, -6.64, [(1.03, 17.2), (1.03, 19.33), (1.14, 19.45), (1.14, 19.68),
-                                (.9, 20.04), (.38, 20.43), (.13, 20.91), (.11, 21.62), (0, 21.8)], 10)
-g.lathe("gold", C+1.73, -6.64, [(0, 21.45), (.22, 21.67), (.09, 21.95), (.03, 23.32), (0, 23.48)], 8)
-for x in (-.62, 0, .62):
-    panel(g, "oak", g.opening(C+1.73+x, .17, 18.1, 19.09, True, 6), -5.6)
+# The white lantern peeps out to the left of the stepped clock gable.
+bell, recess = C-1.46, -2.44
+g.lathe("sash", bell, recess, [(1.03, 17.3), (1.03, 19.42), (1.12, 19.54), (1.12, 19.65),
+                              (1.03, 19.68), (1.03, 20.68), (1.16, 20.76), (1.16, 20.86)], 8)
+ring = [g.at(bell+1.03*np.cos(a), 0, recess+1.03*np.sin(a))[[0, 2]]*[1, -1] for a in np.arange(8)*np.pi/4]
+for p, q in zip(ring, np.roll(ring, 1, axis=0)):
+    f = front(p, q)
+    light = f.opening(f.width/2, .246, 19.68, 20.57, True, 6)
+    panel(f, "oak", light, .012)
+    f.surround("sash", light, .06, 0, .058, False)
+g.lathe("lead", bell, recess, [(1.02, 20.85), (1.22, 20.85), (1.22, 20.96), (1.06, 21.23), (.82, 21.43),
+                               (.42, 21.63), (.23, 21.9), (.17, 22.14), (0, 22.21)], 16)
+g.lathe("gold", bell, recess, [(.12, 22.09), (.26, 22.25), (.23, 22.38), (.046, 22.5),
+                               (.046, 23.3), (0, 23.48)], 8)
+g.beam("gold", (bell-.93, 23.05), (bell+.89, 23.05), .057, .057, recess)
+for profile in [[(-1.03, .14), (-.26, .14), (-.26, -.14), (-1.03, -.14), (-.85, 0)],
+                [(.68, .12), (1.04, 0), (.68, -.12)]]:
+    vane = s.Polygon([(bell+x, 23.05+h) for x, h in profile])
+    g.relief("gold", vane, recess-.035, recess+.035)
+    panel(Front(m, g.a, g.b, g.a+g.out), "gold", vane, .035-recess)
 
 # Chapel Royal. Three groups of leaded lights, each three tiers high.
 f = front((10.7, 45.252), outer[27])
@@ -444,11 +493,23 @@ for x, y, b, h, n in [(3.6, -24.56, 10, 14.02, 4), (3.6, -16, 10, 14.12, 4),
                       (50, 7.2, 11, 15.32, 6), (50, 19.5, 11, 14.6, 3), (49, 32, 11, 15.12, 3)]:
     stack(x, y, b, h, n, True)
 
-# Broad stepped chimney breast and the brick piers at the south corner of Friary Court.
+# Paired chimney shafts with white sloping shoulders seen from Friary Court.
+f = front(outer[13], outer[14])
+for c in (.61, f.width-.61):
+    f.box(brown, c-.54, c+.54, DEEP, 9.5, -.47, .14, (0, 4))
+    f.box("lead", c-.55, c+.55, DEEP, .5, -.01, .148, (0, 4))
+    f.box(brown, c-.39, c+.39, 9.5, 14.36, -1.15, .12, (0,))
+    for q in (-1, 1):
+        x = c+q*.38
+        stone = s.Polygon([(x, 9.46), (x+q*.28, 9.46), (x+q*.28, 9.65), (x, 10.32)])
+        f.relief("sash", stone, -.92, .18)
+    f.box(brown, c-.45, c+.45, 14.13, 14.38, -1.22, .18)
+    f.box("lead", c-.5, c+.5, 14.38, 14.47, -1.28, .22)
+    for d in (-.92, -.33):
+        f.lathe("brick", c, d, [(.17, 14.46), (.135, 14.85), (.18, 14.88), (.18, 14.97)], 6)
+        f.lathe("oak", c, d, [(.18, 14.97), (0, 14.97)], 6)
 f = front(outer[14], outer[15])
 f.box(brown, 3.19, 5.68, DEEP, 9.64, -1.4, .105, (0,))
-for x, q in ((3.12, 1), (5.75, -1)):
-    f.relief("stone", s.Polygon([(x, 9.56), (x+.65*q, 9.56), (x+.65*q, 10.94)]), -.5, .14)
 for c in (.85, 6.37):
     f.box("brick", c-.25, c+.25, DEEP, 12.09, -.1, .14, (0, 4))
 # Narrow raised seams across the lead roof visible over the Friary Court battlements.

@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/st-jamess-palace.glb",
-        "sha256": "407ce9f184102ac5f5ccfa52f124272c08083fc1c7e4608f32f3ed64ab9bf538",
+        "sha256": "69784c97f44f13a34207d9f5aee20b2d78f39d8a7efcd8a9f99ffc8b24fe77c7",
         "replaces": {
           "relation/545040": 18
         },
