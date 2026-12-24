@@ -3,7 +3,7 @@
 The next task is first.
 
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
-- [ ] Open the parapets where stairs join a bridge, once Generator lets the edge in `decks.json` break there. The stairs are way/476102905 and way/208169476 at Waterloo Bridge, way/1053430132, way/206357622 and way/206357624 at Southwark Bridge, and way/53762760 and way/494926878 at Tower Bridge. Each change needs a new approval.
+- [ ] Open the parapets where stairs join a bridge, at the breaks in the edges of `decks.json`. The stairs are way/1348379526 and way/208169476 at Waterloo Bridge, and way/53762760 at Tower Bridge. Southwark Bridge is done. Make each opening 0.2 m longer at both ends than the break, because a person needs about 0.8 m. Each change needs a new approval.
 - [ ] Move the four towers of Albert Bridge inwards. They stand 3.7 to 3.9 m further out than the real ones, whose centres are 2.0 to 2.2 m inside the edge of the deck. `on_deck` needs 1.5 m free between a strip and the edge, so it does not allow them today. Ask Generator first.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 
@@ -23,9 +23,9 @@ Newest first.
 
 ### 2026-12-24: Modelled 14 more Thames bridges
 
-Westminster, Waterloo, London, Southwark, Lambeth, Albert, Vauxhall, Battersea, Millennium, Hungerford with both Golden Jubilee footbridges, Blackfriars, Blackfriars Railway with the old red piers, Cannon Street and Grosvenor. Chelsea is being changed to use `on_deck`.
+Westminster, Waterloo, London, Southwark, Lambeth, Albert, Vauxhall, Battersea, Millennium, Hungerford with both Golden Jubilee footbridges, Blackfriars, Blackfriars Railway with the old red piers, Cannon Street and Grosvenor. Chelsea has its towers on `on_deck` strips. The parapet of Southwark is open at three stairs.
 
-Checked with a build of each bridge's area, with the new river banks and with photos. Engine drove, walked and flew through all of them except Blackfriars, which it still tests. Problems left: Millennium and the downstream Golden Jubilee footbridge end at a drop until Generator raises Peter's Hill and builds the walk at the Festival Terrace. Mapped stairs that join from the side end at a closed parapet.
+Checked with a build of each bridge's area, with the new river banks and with photos. Engine drove, walked and flew through most of them. It still tests Blackfriars, Chelsea, the new corners of London and Southwark, and the ends of Millennium and Hungerford on Generator's new terraces. Problems left: mapped stairs at Waterloo Bridge and Tower Bridge end at a closed parapet.
 
 ### 2026-12-24: Modelled Tower Bridge
 
