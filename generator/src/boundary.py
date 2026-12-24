@@ -27,6 +27,7 @@ AREAS = {
     "terrace": ("Kennington terraces", (530750, 177250, 531250, 177650)),
     "pimlico": ("Pimlico", (529000, 178150, 529500, 178650)),
     "park": ("St James's Park", (529200, 179580, 529960, 180200)),
+    "embankment": ("Westminster and the Embankment", (530200, 179500, 530700, 180100)),
 }
 RELATION = "51800"
 AREA = os.environ.get("AREA", "city")
