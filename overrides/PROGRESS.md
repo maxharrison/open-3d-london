@@ -2,9 +2,9 @@
 
 The next task is first.
 
-- [ ] Model the two station towers at Cannon Street.
+- [ ] Merge the two station towers at Cannon Street from `feat/cannon-street-towers`, once Engine has passed them.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
-- [ ] Move the four towers of Albert Bridge inwards. They stand 3.7 to 3.9 m further out than the real ones, whose centres are 2.0 to 2.2 m inside the edge of the deck. `on_deck` needs 1.5 m free between a strip and the edge, so it does not allow them today. Ask Generator first.
+- [ ] Move the four towers of Albert Bridge inwards, to about 8.5 m from the middle of the road. They stand 3.7 to 3.9 m too far out. `on_deck` needs 1.5 m free towards the edge, where 0.5 to 1.3 m is left. About 2.7 m stays free towards the road. Generator has the request to accept that side.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 
 The user paused everything below. Do not start any of it without asking.
