@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gamepad, names, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
+import { gamepad, names, press, setupBoom, setupLook, setupSlide, squeeze, stick, WAIT } from './pad.js';
 import { createPerson } from './person.js';
 import { setupPlane } from './plane.js';
 
@@ -12,7 +12,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3(), wish = new THREE.Vector3(), ahead = new THREE.Vector3(),
     head = new THREE.Vector3(), seen = new THREE.Matrix4();
   const keys = new Set();
-  const canvas = renderer.domElement, stroll = setupLook(-1.1, .7), boom = setupBoom(world);
+  const canvas = renderer.domElement, stroll = setupLook(-1.1, .7), boom = setupBoom(world), slide = setupSlide();
   const { person, animate } = createPerson();
   const canopy = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 8, 0, Math.PI * 2, 0, 1.15),
     new THREE.MeshStandardMaterial({ color: 0xd8451c, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
@@ -46,7 +46,6 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode === 'fly') return flight.look.add(turn, tilt);
     yaw += turn;
     pitch = THREE.MathUtils.clamp(pitch + tilt, mode === 'look' ? -1.5 : -1.1, mode === 'look' ? 1.5 : .7);
-    if (turn || tilt) quiet = 0;
   }
   function say(text) {
     message = text;
@@ -105,11 +104,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     // Turn to face the way the person moves. Step by what was covered, so that a wall stops the legs too.
     const moved = Math.hypot(pos.x - before.x, pos.z - before.z);
     if (wish.lengthSq()) facing += turnTo(Math.atan2(wish.x, wish.z) - facing) * (1 - Math.exp(-(falling ? 3 : 11) * dt));
-    // Bring the camera round behind when nobody is steering it.
-    quiet += dt;
-    if (quiet > 2 && moved && input.forward >= 0) {
-      yaw += turnTo(facing + Math.PI - yaw) * (1 - Math.exp(-1.4 * Math.min(1, quiet - 2) * dt));
-    }
+    // Slide the camera round behind a person who walks, when nobody is steering it.
+    quiet = stroll.idle ? quiet + dt : 0;
+    const behind = facing + Math.PI;
+    yaw = behind + slide(turnTo(yaw - behind), dt, quiet > WAIT && moved && input.forward >= 0);
     const x = Math.sin(facing), z = Math.cos(facing);
     animate(dt, falling ? 0 : moved / dt, falling ? 0 : moved, !grounded, (forward, side) => {
       const under = world.floor(pos.x + x * forward + z * side, pos.z + z * forward - x * side, pos.y + .4)?.height;
@@ -411,6 +409,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   addEventListener('blur', () => keys.clear());
   canvas.addEventListener('pointermove', e => {
     if (!mode) return;
+    quiet = 0;
     if (document.pointerLockElement === canvas) look(e.movementX * -.0022, e.movementY * -.0022);
     else if (e.buttons) look(e.movementX * .004, e.movementY * .004);
   });

@@ -401,7 +401,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const pad = gamepad();
     if (pad) buttons(pad);
     if (!active) return;
-    if (!pad && !until && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001 && look.idle > 6) {
+    if (!pad && !until && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001 && !look.yaw && !look.pitch) {
       steer = 0;
       frame = requestAnimationFrame(tick);
       return;
