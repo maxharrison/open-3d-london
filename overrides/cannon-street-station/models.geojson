@@ -1,0 +1,111 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cannon-street-towers",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532557,
+          180658
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cannon-street-towers.glb",
+        "sha256": "d371d5acacc2615836d6949e9821afe5faf49bc288b94e5b97ffaf5b702ce36c",
+        "landmark": true,
+        "replaces": {
+          "way/1393217148": 1,
+          "way/1393217147": 1,
+          "way/529813081": 6,
+          "way/1393217146": 1,
+          "way/1392992636": 2,
+          "way/1393217150": 1,
+          "way/1393217149": 1,
+          "way/529813080": 6,
+          "way/1393217151": 1,
+          "way/1392992635": 2
+        },
+        "source": "Tower parts of OSM way/140208745 in the London extract, EA 1 m first return DSM and the photos listed.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Railway_Bridge_-_2026-03-17.jpg",
+            "author": "Keith Page",
+            "date": "2026-03-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Railway_Bridge_River_Thames_Southwark_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2025-09-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Railway_Bridge_River_Thames_Southwark_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2025-09-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Railway_Bridge_and_the_City_of_London_-_geograph.org.uk_-_8137640.jpg",
+            "author": "Mat Fascione",
+            "date": "2025-08-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_railway_bridge_from_the_Thames_-_geograph.org.uk_-_8208057.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_railway_station_from_the_Thames_-_geograph.org.uk_-_8208051.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Station_-_geograph.org.uk_-_8008923.jpg",
+            "author": "Philip Halling",
+            "date": "2025-03-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Railway_Bridge_and_City_of_London_-_London,_England_2023-10-27.jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Bridge,_London_-_geograph.org.uk_-_7448378.jpg",
+            "author": "Dylan Moore",
+            "date": "2023-03-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_2020.jpg",
+            "author": "GrindtXX",
+            "date": "2020-04-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Station_-_geograph.org.uk_-_3247055.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2012-08-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The open arches, corner piers, ribbed lead domes and lanterns distinguish the two river towers of Cannon Street station.",
+        "reviewed": false
+      }
+    }
+  ]
+}
