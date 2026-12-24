@@ -1625,7 +1625,7 @@
           }
         ],
         "reason": "Recreate the parade front with its clock, five porches, paired pilasters and open colonnades. The separate modern ranges remain generated.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -1801,7 +1801,7 @@
           }
         ],
         "reason": "Recreate the curved west front, recessed porch, north windows and bell frame. The east apse is an estimate within the rectangular outline.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

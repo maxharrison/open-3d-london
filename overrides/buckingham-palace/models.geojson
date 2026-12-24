@@ -318,7 +318,7 @@
           }
         ],
         "reason": "Replace the flat roofs and uniform generated walls with the surveyed ranges, projecting east front, garden bow and terrace, Grand Entrance and colonnaded screens. The central driveway is tagged tunnel=yes, so the gate stays closed to match the solid stand-in.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

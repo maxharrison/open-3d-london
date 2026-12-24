@@ -441,7 +441,7 @@
           }
         ],
         "reason": "Model the Tudor gatehouse, Chapel Royal and Friary Court. Keep both mapped inner courts, the service passage and the Marlborough Road arcade. Roof ridges follow the surface profiles. Unseen elevations and chimney spacing are estimates.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -576,7 +576,7 @@
           }
         ],
         "reason": "Match the Stable Yard portico and garden colonnade, stepped corner pavilions and roof balustrade. The unseen side and roof details are estimates.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -648,7 +648,7 @@
           }
         ],
         "reason": "Match the rusticated stucco, arched principal floor and upper sashes. Follow the shared palace wall. The unseen garden elevation repeats the visible sides.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

@@ -824,7 +824,7 @@
         ],
         "source": "OSM ways 374945234, 554703202, 554703205, 554703204, 554703203 and 374945229 to 374945232, Environment Agency 1 m LiDAR and the listed photographs.",
         "reason": "The generated buildings miss the stepped marble pedestal, sculptural groups, stairs and fountain walls.",
-        "reviewed": false,
+        "reviewed": true,
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_483.jpg",
