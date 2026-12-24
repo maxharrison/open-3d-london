@@ -124,6 +124,9 @@ def girder(m, side, far):
             z = a + (b-a)*(u+1)/2
             sections.append((z, 4.5, 12.58, road(z)-3.04-5.05*u*u, road(z)-.2))
     sections.append((384, 4.5, 12.58, road(384)-8.09, road(384)-.2))
+    # The south-east foot ends above the roof of the building under it (7.9 m).
+    if side > 0:
+        sections = [(z, a, b, max(lo, 8.0) if z > 370 else lo, hi) for z, a, b, lo, hi in sections]
     if far:
         strip(m, "facing", sections, side)
         return
