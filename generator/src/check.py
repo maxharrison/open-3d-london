@@ -7,12 +7,15 @@ import re
 import sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 import shapely as s
 
 from decks import DEPTH
+from models import ENTRIES
+from spans import placed
 
 TILES = Path("out/tiles")
 ROADS = ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway")
@@ -40,7 +43,20 @@ def read(name, kinds):
             for half in (groups[:len(kinds)], groups[len(kinds):])]
 
 
-def problems(tile, kinds):
+def parapets(origin):
+    """The upright triangles of the bridge models as faces like those of a deck, from a low corner to a high one."""
+    solids = [placed(entry, "far", origin) for entry in json.loads(ENTRIES.read_text())
+              if entry["role"] == "bridge" and entry["shown"]]
+    solid = np.concatenate(solids or [np.empty((0, 3, 3))])
+    solid = solid[np.ptp(solid[..., 2], axis=1) > .5]
+    sides = solid - np.roll(solid, 1, axis=1)
+    k, i = np.linalg.norm(sides[..., :2], axis=2).argmax(axis=1), np.arange(len(solid))
+    faces = np.stack([solid[i, k], solid[i, k - 1], solid[i, k - 1]], axis=1)
+    faces[:, :2, 2], faces[:, 2, 2] = solid[..., 2].min(axis=1)[:, None], solid[..., 2].max(axis=1)
+    return faces
+
+
+def problems(tile, kinds, models):
     """Yield (problem, area, x, y) for one tile."""
     x, y, right, bottom = tile
     ground, decks = read(f"{x}_{y}", kinds)
@@ -62,10 +78,13 @@ def problems(tile, kinds):
             and p.boundary.intersection(road.buffer(.02)).length > .8 * p.length],
         "cut lane dash": [p for p in s.get_parts(layers.get("marking", s.Polygon())) if p.area < .08],
     }
+    west, east = models[..., :2].min(axis=1), models[..., :2].max(axis=1)
+    near = ((east > [x - 1, y - 1]) & (west < [right + 1, bottom + 1])).all(axis=1)
+    built = np.concatenate([decks.get("structure", np.empty((0, 6, 3)))[:, :3], models[near] - [x, y, 0]])
     if "river" in ground:
-        found["river bank with no wall"] = open_banks(ground, decks.get("structure", np.empty((0, 6, 3))))
+        found["river bank with no wall"] = open_banks(ground, decks, built)
     if decks:
-        found |= deck_problems(ground, decks)
+        found |= deck_problems(ground, decks, built)
     for problem, shapes in found.items():
         for p in shapes:
             if p.area > .01 and p.within(edge):
@@ -109,14 +128,16 @@ def runs(mask):
     return ends[ends[:, 1] - ends[:, 0] >= 3]
 
 
-def open_banks(ground, built):
+def open_banks(ground, decks, built):
     """Where the land ends above the river or a beach, and no wall stands there. The river runs on below its banks.
-    River stairs are open at the sides."""
+    River stairs are open at the sides. Under a deck, the wall ends at its underside."""
     wet = np.concatenate([ground[kind] for kind in ("river", "gravel") if kind in ground])
     dry = [group for kind, group in ground.items() if kind not in ("river", "gravel", "lake", "steps", "kerb")]
     if not dry:
         return []
     dry = np.concatenate(dry)
+    above = np.concatenate([group for kind, group in decks.items() if kind not in ("structure", "kerb")]
+                           or [np.empty((0, 3, 3))])
     river = s.union_all(s.polygons(ground["river"][..., :2]), grid_size=.01).buffer(-.2)
     upright, rails = standing(built)
     found = []
@@ -125,6 +146,7 @@ def open_banks(ground, built):
         if not over.any():
             continue
         level, below = heights(dry, middle - .1 * out), heights(wet, middle + out)
+        level = np.fmin(level, heights(above, middle) - DEPTH)
         i, k = rails.query(s.points(middle), predicate="dwithin", distance=.6)
         walled = np.zeros(len(middle), dtype=bool)
         walled[i[upright[k, 2, 2] > level[i] - .3]] = True
@@ -133,7 +155,7 @@ def open_banks(ground, built):
     return found
 
 
-def deck_problems(ground, decks):
+def deck_problems(ground, decks, built):
     def triangles(level, kinds=None):
         chosen = [group for kind, group in level.items()
                   if (kind in kinds if kinds else kind not in ("structure", "kerb"))]
@@ -151,7 +173,6 @@ def deck_problems(ground, decks):
 
     # Every edge with a drop needs a wall that stands above the road.
     outline = s.union_all(s.polygons(deck[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)
-    built = decks.get("structure", np.empty((0, 6, 3)))
     upright, rails = standing(built)
     open_edges = []
     for middle, out in sides(outline):
@@ -185,8 +206,8 @@ def deck_problems(ground, decks):
             "deck edge with a drop and no wall": open_edges}
 
 
-def check(tile, kinds):
-    return list(problems(tile, kinds))
+def check(tile, kinds, models):
+    return list(problems(tile, kinds, models))
 
 
 def main():
@@ -195,9 +216,9 @@ def main():
     tiles, end = decoder.raw_decode(head, head.index("[["))
     kinds, _ = decoder.raw_decode(head, head.index("[", end))
     left, top = map(float, re.search(r"\[([\d.]+), ([\d.]+)\],\{\"name\"", head[-200:]).groups())
-    found = defaultdict(list)
+    found, models = defaultdict(list), parapets(np.array([left, top]))
     with ProcessPoolExecutor() as pool:
-        for rows in pool.map(check, tiles, [kinds] * len(tiles), chunksize=8):
+        for rows in pool.map(partial(check, kinds=kinds, models=models), tiles, chunksize=8):
             for problem, area, x, y in rows:
                 found[problem].append((area, left + x, top - y))
     for problem, rows in found.items():

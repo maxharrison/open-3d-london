@@ -18,6 +18,8 @@ from spans import feet
 PARAPET = 1.1
 THICK = .5
 SUNK = 1
+# How far in front of a deck the wall can cross the street.
+DOOR = 2
 # The survey blurs the edge of a wall by this many metres, and OSM can be out by a little more.
 BLUR = 1.5
 EDGE = 5
@@ -409,6 +411,11 @@ class Banks:
             parts.append((ring.intersection(area).difference(open_below), under))
             parts.append((ring.intersection(area).intersection(open_below), beside))
             ring = ring.difference(area)
+        # The mapped bank can cross the street in front of a deck. The wall stays just below the street there.
+        doors = s.union_all([mouth.buffer(DOOR, cap_style="flat") for deck in decks
+                             for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0])
+        parts.append((ring.intersection(doors), lambda xy: self.ground(xy) - .05))
+        ring = ring.difference(doors)
         low = s.union_all(flush)
         # Keep it just behind the wall of a building.
         parts.append((ring.intersection(low).difference(self.open.buffer(.04)), lambda xy: self.ground(xy) + .1))
