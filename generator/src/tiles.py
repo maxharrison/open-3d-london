@@ -326,6 +326,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     lay_out(decks, layers, origin, heights, smoothed)
     terraces = find_terraces(decks, origin, smoothed)
     climbs = climb(flights, steps, [*decks, *terraces], smoothed, origin)
+    # They can run on a little to reach the deck.
+    layers["steps"].extend(s.transform(line, lambda xy: xy * [1, -1] + origin)
+                           .buffer(flights[i][1] / 2, cap_style="flat") for i, (line, *_) in climbs.items())
     join_models(decks, origin)
     street = banks.build(decks, smoothed)
     for terrace in terraces:
@@ -336,7 +339,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     ends = {flights[i][0].wkb: (line, flights[i][1], *levels) for i, (line, _, levels) in climbs.items()}
     banks.faces, banks.tops = (np.concatenate(group) for group in
                                zip((banks.faces, banks.tops), guards(decks, ends, origin, street),
-                                   side_walls(climbs, flights, [*decks, *terraces], street)))
+                                   side_walls(climbs, flights, [*decks, *terraces], street, origin)))
     write_objects(OUT, origin, smoothed, layers, passages, [*decks, *terraces])
 
     def index(layers, constraints):

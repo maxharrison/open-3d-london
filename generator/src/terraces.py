@@ -300,8 +300,8 @@ def climb(flights, heights, raised, smoothed, origin):
         result[i] = line, treads, (tops[0], tops[1])
         for end in (0, 1):
             if (i, end) in on:
-                part = s.line_interpolate_point(line, [0, .8] if end == 0 else [-.8, line.length])
-                cuts[i].append((on[i, end], s.LineString(part).buffer(width / 2, cap_style="flat")))
+                part = substring(line, *((0, .8) if end == 0 else (line.length - .8, line.length)))
+                cuts[i].append((on[i, end], part.buffer(width / 2, cap_style="flat")))
     # A flight that leads on to another one needs it to climb too.
     while lost := [i for i in result if any(not others & set(result) for others in open_ends[i])]:
         for i in lost:
@@ -312,19 +312,49 @@ def climb(flights, heights, raised, smoothed, origin):
     return result
 
 
-def side_walls(climbs, flights, raised, land):
+def side_walls(climbs, flights, raised, land, origin):
     """Walls on both sides of the stairs that climb to a deck or a terrace, as faces and tops."""
+    known = {flights[i][0].wkb for i in climbs}
+    paths = s.STRtree([s.transform(line, lambda xy: (xy - origin) * [1, -1]) for _, line in features("ways")
+                       if line.wkb not in known])
+    heads = s.STRtree([s.Point(xy) for line, *_ in climbs.values() for xy in s.get_coordinates(line)[[0, -1]]])
     walls, lids = [np.empty((0, 6, 3))], [np.empty((0, 3, 3))]
     steps = {i: line.buffer(flights[i][1] / 2 + .02, cap_style="flat") for i, (line, *_) in climbs.items()}
     open_here = s.STRtree([*steps.values(), *(other.area for other in raised)])
-    for i, (line, _, (first, last)) in climbs.items():
-        def tread(xy, line=line, first=first, last=last):
-            return first + (last - first) * s.line_locate_point(line, s.points(xy), normalized=True)
+
+    def level(i, xy):
+        line, _, (first, last) = climbs[i]
+        return first + (last - first) * s.line_locate_point(line, s.points(xy), normalized=True)
+    for i, (line, *_) in climbs.items():
+        def tread(xy, i=i):
+            return level(i, xy)
 
         def ground(xy):
             return sample(land, xy)
         strip = line.buffer(flights[i][1] / 2 + .02 + SIDE, cap_style="flat")
+        # Where only stairs meet, such as at a turn, the end needs a wall too.
+        xy = s.get_coordinates(line)
+        for end, before in ((xy[0], xy[1]), (xy[-1], xy[-2])):
+            point = s.Point(end)
+            if len(heads.query(point, "dwithin", .1)) > 1 and not paths.query(point, "dwithin", .5).size:
+                out = (end - before) / np.linalg.norm(end - before)
+                strip = strip.union(s.LineString([end - .1 * out, end + SIDE * out])
+                                    .buffer(flights[i][1] / 2 + .02 + SIDE, cap_style="flat"))
+        # Stairs that turn back can lie far below their own upper flight.
+        below = []
+        for j in steps:
+            beside = strip.intersection(steps[j]).difference(steps[i])
+            if j == i or beside.is_empty:
+                continue
+            for a in np.arange(0, line.length, .5):
+                piece = beside.intersection(substring(line, a, a + .5).buffer(flights[i][1], cap_style="flat"))
+                if not piece.is_empty:
+                    xy = s.get_coordinates(piece.centroid)
+                    if (level(i, xy) - level(j, xy))[0] > 1:
+                        below.append(piece)
+        decks = s.union_all([other.area for other in raised if other.area.intersects(strip)])
         strip = strip.difference(s.union_all(open_here.geometries[open_here.query(strip, predicate="intersects")]))
+        strip = strip.union(s.union_all(below).difference(decks))
         for part in polygons(strip, .05):
             faces, top = box_faces(part, lambda xy: np.minimum(ground(xy), tread(xy)) - .5,
                                    lambda xy: np.maximum(tread(xy), ground(xy)) + PARAPET)

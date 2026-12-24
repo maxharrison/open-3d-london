@@ -520,14 +520,14 @@ def lay_out(decks, layers, origin, heights, smoothed):
             ends = np.where(abs(ends) < wide + SPARE - .1, ends, np.sign(ends) * wide)
             deck.mouths.append(s.LineString(point + ends[:, None] * across))
         # Two roads that share the end can stop some metres apart. The mouth follows the step between them.
-        for (i, a), (j, b) in combinations(enumerate(deck.joints), 2):
-            mine, other = (s.get_coordinates(deck.mouths[k]) for k in (i, j))
+        for (k, a), (m, b) in combinations(enumerate(deck.joints), 2):
+            mine, other = (s.get_coordinates(deck.mouths[n]) for n in (k, m))
             away = np.linalg.norm(mine[[0, -1], None] - other[None, [0, -1]], axis=2)
             end, near = np.unravel_index(away.argmin(), away.shape)
             step = other[-near] - mine[-end]
             if ((a[3] < 0) == (b[3] < 0) and a[1] @ b[1] > .8 and .1 < away.min() < 8
                     and abs(step @ a[1]) > .8 * away.min()):
-                deck.mouths[i] = s.LineString([other[-near], *mine] if end == 0 else [*mine, other[-near]])
+                deck.mouths[k] = s.LineString([other[-near], *mine] if end == 0 else [*mine, other[-near]])
                 # The edge of the deck can lie a little beside it.
                 deck.steps.append(s.LineString([mine[-end], other[-near]]).buffer(.7))
         for (point, _, _, other) in deck.joints:

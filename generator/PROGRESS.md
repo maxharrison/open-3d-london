@@ -26,6 +26,10 @@ Then stop, so the user can test.
    - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274). One rule fits them all: along a mapped way under a deck, the ground stays 2.4 m below the underside.
    - The wall of a deck crosses a footway at Lambeth Bridge, E530513 N178931, and runs along one at Westminster Bridge, from E530332 to E530338 at N179653.
    - The pavement at the south end of Tower Bridge tilts down towards the building at E533602 N180114, because the ground is smoothed over the lower street behind it. The largest pale sliver of paving there is 0.09 m², at E533615.7 N180111.1.
+   - The ground falls by about 3 m over 2 m beside the south end of Blackfriars Bridge, from E531660 N180540 to E531662 N180546. No wall stands there, because two footways are mapped beside that edge.
+   - River stairs have no side walls, such as at E531672 N180551, where a person can fall 1.5 m onto the beach.
+   - Stairs that turn back below their own upper flight end at a wall, at E532311 N180402 near Southwark Bridge.
+   - `check.py` does not know the parapets of bridge models, and reports some edges of a deck with a shown model as open.
    - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
 4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck. The tracks of the modelled railway bridges end at a wall, at Grosvenor Bridge on both sides.
    - Look for paved walks that the first return shows as level and the bare ground some metres lower. They are terraces like Peter's Hill, but today only the ends of foot bridges with a shown model get one.
@@ -47,6 +51,12 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-24: The deck edge at Blackfriars, and two falls at stairs
+
+- The loop that joins the mouths of staggered roads overwrote the number of the deck. Where two decks share an area, the wrong one could take it. At Blackfriars, 56 m² went to the slip road and the edge moved by some metres. This was in 7af70d0 to 152e730. All 87 decks on central have the same area as in 139b5b3 again, and the edges of all 38 bridges in `decks.json` are the same within 5 cm.
+- Stairs that turn back have a wall between their flights and at the turn, such as at E532312 N180403 near Southwark Bridge.
+- The treads run on to the deck where OSM ends the stairs a little before it. A person could fall through the gap at E532732 N180279 near London Bridge.
 
 ### 2026-12-24: Lost river walls, and the ground in the Blackfriars Underpass
 
