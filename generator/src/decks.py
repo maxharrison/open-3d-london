@@ -2,6 +2,7 @@
 LEVELS.md describes the plan. levels.py works out the heights."""
 
 from collections import defaultdict
+from itertools import combinations
 
 import numpy as np
 import shapely as s
@@ -42,8 +43,8 @@ class Deck:
         self.joints = []
         # Where a model brings the underside and the piers, and the lines along which it brings the walls.
         self.bare, self.walled = s.Polygon(), s.Polygon()
-        # Where stairs join it.
-        self.openings = []
+        # Where stairs join it, and where its end steps from one road to the next.
+        self.openings, self.steps = [], []
 
 
 def polygonal(geometry):
@@ -516,6 +517,17 @@ def lay_out(decks, layers, origin, heights, smoothed):
             ends = (s.get_coordinates(line)[[0, -1]] - point) @ across
             ends = np.where(abs(ends) < wide + SPARE - .1, ends, np.sign(ends) * wide)
             deck.mouths.append(s.LineString(point + ends[:, None] * across))
+        # Two roads that share the end can stop some metres apart. The mouth follows the step between them.
+        for (i, a), (j, b) in combinations(enumerate(deck.joints), 2):
+            mine, other = (s.get_coordinates(deck.mouths[k]) for k in (i, j))
+            away = np.linalg.norm(mine[[0, -1], None] - other[None, [0, -1]], axis=2)
+            end, near = np.unravel_index(away.argmin(), away.shape)
+            step = other[-near] - mine[-end]
+            if ((a[3] < 0) == (b[3] < 0) and a[1] @ b[1] > .8 and .1 < away.min() < 8
+                    and abs(step @ a[1]) > .8 * away.min()):
+                deck.mouths[i] = s.LineString([other[-near], *mine] if end == 0 else [*mine, other[-near]])
+                # The edge of the deck can lie a little beside it.
+                deck.steps.append(s.LineString([mine[-end], other[-near]]).buffer(.7))
         for (point, _, _, other) in deck.joints:
             if 0 <= other < i:
                 deck.area = deck.area.difference(decks[other].area.intersection(s.Point(point).buffer(20)))
@@ -637,7 +649,8 @@ def structure(deck, decks, ground, below):
                     xy = s.get_coordinates(s.segmentize(line, 2))
                     low, high = np.minimum(ground(xy) - .5, field(xy) - DEPTH), field(xy) - DEPTH
                     faces.append(quads(xy[:-1], xy[1:], (low[:-1], low[1:]), (high[:-1], high[1:])))
-    rim = s.line_merge(deck.area.boundary.difference(s.union_all([*openings, *deck.openings, deck.walled])))
+    openings = s.union_all([*openings, *deck.openings, *deck.steps, deck.walled])
+    rim = s.line_merge(deck.area.boundary.difference(openings))
     for line in s.get_parts(rim):
         if line.geom_type != "LineString" or line.length < .2:
             continue

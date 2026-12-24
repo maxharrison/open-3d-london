@@ -12,6 +12,7 @@ import shapely as s
 from rasterio.features import rasterize, shapes
 from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter, label, map_coordinates
+from shapely.ops import substring
 
 import levels
 from banks import Grid, box_faces, polygons
@@ -28,6 +29,19 @@ AROUND = 150
 LEAST = 60
 # Metres that a level surface can rise or fall from the floor of the bridge.
 LEVEL = .6
+# Thickness of the walls beside stairs.
+SIDE = .2
+# Beside a street at the end of a deck, a wall stands within this distance along ground that is steeper than this and
+# falls by this many metres.
+BESIDE = 25
+STEEP = .6
+DROP = 1.2
+
+
+def tops(entry, origin):
+    """Every part of a bridge model, with the greatest height of each."""
+    solid = placed(entry, "file", origin)
+    return s.convex_hull(s.multipoints(solid[..., :2])), solid[..., 2].max(axis=1)
 
 
 def floors(entry, origin):
@@ -109,6 +123,8 @@ def find_terraces(decks, origin, smoothed):
     parts = [floors(entry, origin) for entry in entries]
     level, at = np.concatenate([p for p, _ in parts]), np.concatenate([z for _, z in parts])
     whole = joined(level)
+    pieces = [tops(entry, origin) for entry in entries]
+    piece, reach = np.concatenate([p for p, _ in pieces]), np.concatenate([z for _, z in pieces])
     tree, houses, found = s.STRtree(level), s.STRtree(buildings), []
     paths = s.STRtree([s.transform(line, lambda xy: (xy - origin) * [1, -1]) for tags, line in features("ways")
                        if tags["highway"] != "steps"])
@@ -166,7 +182,12 @@ def find_terraces(decks, origin, smoothed):
         area = area.union(area.buffer(2).intersection(walls))
         gap = area.union(floor.intersection(area.buffer(5))).buffer(1.5, join_style="mitre")
         gap = gap.buffer(-1.5, join_style="mitre").intersection(floor.buffer(3))
-        area = polygonal(area.union(gap).difference(floor)).simplify(.1).buffer(0)
+        # Nobody can step from the paving onto the railing of a lower path.
+        low = piece[(reach > height - .8) & (reach < height + .7) & s.dwithin(piece, area, 1)]
+        low = s.union_all(s.buffer(low, .02, quad_segs=1), grid_size=.01)
+        low = low.difference(floor.buffer(.6), grid_size=.01).buffer(1)
+        area = area.union(gap, grid_size=.01).difference(floor, grid_size=.01).difference(low, grid_size=.01)
+        area = polygonal(area).simplify(.1).buffer(0)
         area = s.union_all([s.Polygon(part.exterior, [ring for ring in part.interiors if s.Polygon(ring).area > 20])
                             for part in s.get_parts(area) if part.area > LEAST and part.dwithin(end, 3)])
         if area.is_empty:
@@ -285,3 +306,94 @@ def climb(flights, heights, raised, smoothed, origin):
         for k, cut in cuts[i]:
             raised[k].openings.append(cut)
     return result
+
+
+def side_walls(climbs, flights, raised, land):
+    """Walls on both sides of the stairs that climb to a deck or a terrace, as faces and tops."""
+    walls, lids = [np.empty((0, 6, 3))], [np.empty((0, 3, 3))]
+    steps = {i: line.buffer(flights[i][1] / 2 + .02, cap_style="flat") for i, (line, *_) in climbs.items()}
+    open_here = s.STRtree([*steps.values(), *(other.area for other in raised)])
+    for i, (line, _, (first, last)) in climbs.items():
+        def tread(xy, line=line, first=first, last=last):
+            return first + (last - first) * s.line_locate_point(line, s.points(xy), normalized=True)
+
+        def ground(xy):
+            return sample(land, xy)
+        strip = line.buffer(flights[i][1] / 2 + .02 + SIDE, cap_style="flat")
+        strip = strip.difference(s.union_all(open_here.geometries[open_here.query(strip, predicate="intersects")]))
+        for part in polygons(strip, .05):
+            faces, top = box_faces(part, lambda xy: np.minimum(ground(xy), tread(xy)) - .5,
+                                   lambda xy: np.maximum(tread(xy), ground(xy)) + PARAPET)
+            walls.append(faces)
+            lids.append(top)
+    return np.concatenate(walls), np.concatenate(lids)
+
+
+def sample(heights, xy):
+    """Heights of the 1 m grid at points."""
+    return map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
+
+
+def guards(decks, climbs, origin, land):
+    """Walls along the top of a steep slope beside the street at the end of a deck, as faces and tops. land has the
+    heights of the ground. A way that leads down the slope stays open, and so does the top of the stairs in climbs."""
+    origin = np.array(origin)
+    ends = [s.LineString(mouth) for deck in decks for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0]
+    if not ends:
+        return np.empty((0, 6, 3)), np.empty((0, 3, 3))
+    zone = s.union_all(ends).buffer(BESIDE)
+    stops = [(shape, .8) for tags, shape in features("buildings") if tags.get("building") not in (None, "no")]
+    stops += [(line, way_width(tags) / 2 + .3) for tags, line in features("ways")
+              if (on_ground(tags) or tags["highway"].removesuffix("_link") in ROADS)
+              and tags.get("tunnel", "no") == "no" and line.wkb not in climbs]
+
+    def whole_end(cluster):
+        """The end of a deck from side to side, where several roads can stop some metres apart."""
+        xy = s.get_coordinates(s.union_all(ends).intersection(cluster))
+        away = np.linalg.norm(xy[:, None] - xy, axis=2)
+        a, b = np.unravel_index(away.argmax(), away.shape)
+        across = s.LineString([xy[a], xy[b]])
+        return substring(across, 1.5, across.length - 1.5).buffer(5, cap_style="flat")
+    shapes, wide = zip(*stops)
+    shapes = s.transform(np.array(shapes), lambda xy: (xy - origin) * [1, -1])
+    near = s.dwithin(shapes, zone, 3)
+    heads = [s.Point(s.get_coordinates(line)[-1 if last > first else 0]).buffer(width / 2 + .2)
+             for line, width, first, last in climbs.values()]
+    stops = s.STRtree([*s.buffer(shapes[near], np.array(wide)[near]), *heads, *(deck.area for deck in decks),
+                       *(whole_end(cluster) for cluster in s.get_parts(s.union_all(ends).buffer(4)))])
+    walls, tops = [np.empty((0, 6, 3))], [np.empty((0, 3, 3))]
+
+    def ground(xy):
+        return sample(land, xy)
+    for part in s.get_parts(zone):
+        x0, y0, x1, y1 = np.r_[np.floor(part.bounds[:2]), np.ceil(part.bounds[2:])].astype(int)
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, land.shape[1]), min(y1, land.shape[0])
+        if x1 - x0 < 3 or y1 - y0 < 3:
+            continue
+        grid = land[y0:y1, x0:x1]
+        gentle = np.hypot(*np.gradient(grid)) < STEEP
+        # Only the street that the deck leads to, and not the ground at the foot of the slope.
+        lab, _ = label(gentle)
+        seeds = rasterize([s.transform(s.union_all(ends).intersection(part).buffer(2), lambda p: p - [x0, y0])],
+                          grid.shape).astype(bool)
+        area = outline(np.isin(lab, np.unique(lab[seeds & gentle])) & gentle, (x0, y0))
+        area = area.buffer(-1.5).buffer(3).buffer(-1.5).simplify(.75).buffer(0)
+        edge = s.segmentize(area.boundary.intersection(part.buffer(-1)), 1)
+        for line in s.get_parts(s.line_merge(edge) if edge.geom_type == "MultiLineString" else edge):
+            if line.geom_type != "LineString" or line.is_empty:
+                continue
+            xy = s.get_coordinates(line)
+            side = np.gradient(xy, axis=0)[:, ::-1] * [1, -1]
+            side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-6)
+            drop = ground(xy) - np.minimum(ground(xy + 2.5 * side), ground(xy - 2.5 * side))
+            deep = drop > DROP
+            cut = s.union_all([s.LineString(xy[i:i + 2]) for i in np.flatnonzero(deep[:-1] & deep[1:])])
+            for run in s.get_parts(s.line_merge(cut) if cut.geom_type == "MultiLineString" else cut):
+                run = run.difference(s.union_all(stops.geometries[stops.query(run, predicate="intersects")]))
+                for shape in s.get_parts(run):
+                    if shape.geom_type == "LineString" and shape.length > 1.5:
+                        for wall in polygons(shape.buffer(THICK / 2, cap_style="square", join_style="mitre"), .01):
+                            faces, top = box_faces(wall, lambda xy: ground(xy) - 2, lambda xy: ground(xy) + PARAPET)
+                            walls.append(faces)
+                            tops.append(top)
+    return np.concatenate(walls), np.concatenate(tops)

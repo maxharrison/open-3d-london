@@ -387,16 +387,23 @@ class Banks:
             for line in s.get_parts(s.line_merge(edge.intersection(shape.buffer(.8)))):
                 if line.geom_type == "LineString" and line.length > 2:
                     flush.append(substring(line, .7, line.length - .7).buffer(THICK + .1, cap_style="flat"))
-        spans = [(deck.area.buffer(.35), deck.field) for deck in decks if deck.area.dwithin(edge, 1)]
+        spans = [(deck.area.buffer(.35), deck) for deck in decks if deck.area.dwithin(edge, 1)]
 
         def sunk(xy):
             return np.full(xy.shape[:-1], self.level - SUNK)
 
         parts = []
-        for area, field in spans:
+        for area, deck in spans:
             # The ground is lower under a deck.
-            parts.append((ring.intersection(area),
-                          lambda xy, field=field: np.maximum(field(xy) - DEPTH - .03, self.level)))
+            def under(xy, deck=deck):
+                return np.maximum(deck.field(xy) - DEPTH - .03, self.level)
+
+            def beside(xy, under=under, rim=area.buffer(2).boundary):
+                near = s.get_coordinates(s.shortest_line(s.points(xy), rim)).reshape(*xy.shape[:-1], 2, 2)[..., 1, :]
+                return np.minimum(self.ground(near) + PARAPET, under(xy))
+            # A bridge model is open below, so the wall goes on at the height that it has beside the bridge.
+            parts.append((ring.intersection(area).difference(deck.bare), under))
+            parts.append((ring.intersection(area).intersection(deck.bare), beside))
             ring = ring.difference(area)
         low = s.union_all(flush)
         # Keep it just behind the wall of a building.

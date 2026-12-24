@@ -16,7 +16,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinat
 from banks import Banks, tread_areas
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from spans import join_models
-from terraces import climb, find_terraces, without_modelled
+from terraces import climb, find_terraces, guards, sample, side_walls, without_modelled
 from objects import write_objects
 from scenery import features
 
@@ -256,11 +256,6 @@ def merged(nearby):
     return {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
 
 
-def sample(heights, xy):
-    """Heights of the 1 m grid at points."""
-    return map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
-
-
 def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
     """Write both detail levels of one tile. This runs in a worker process.
     water is the river, its beaches and its level. edge is the line of the river walls, and bank has their faces."""
@@ -338,6 +333,10 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         banks.dry = banks.dry.difference(terrace.area)
         banks.faces, banks.tops = (np.concatenate(pair) for pair in
                                    ((banks.faces, terrace.faces), (banks.tops, terrace.tops)))
+    ends = {flights[i][0].wkb: (line, flights[i][1], *levels) for i, (line, _, levels) in climbs.items()}
+    banks.faces, banks.tops = (np.concatenate(group) for group in
+                               zip((banks.faces, banks.tops), guards(decks, ends, origin, street),
+                                   side_walls(climbs, flights, [*decks, *terraces], street)))
     write_objects(OUT, origin, smoothed, layers, passages, [*decks, *terraces])
 
     def index(layers, constraints):
@@ -406,7 +405,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
                     if area.area < .01:
                         continue
                     shown = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in surfaces.items()}
-                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[within(centres)],
+                    # The kerbs stop at the wall along the edge, and there is none at a step.
+                    rim = deck.area.boundary.difference(s.union_all(deck.steps))
+                    over.append((area, shown, deck.field, deck.fill, rim, faces[within(centres)],
                                  polygonal(area.difference(deck.bare))))
                 for pier, field in [*banks.piers, *((terrace.area, terrace.field) for terrace in terraces)]:
                     area = polygonal(pier.intersection(box))

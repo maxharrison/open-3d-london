@@ -21,10 +21,8 @@ Then stop, so the user can test.
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
    - Lakes, canals and docks: clean edges and the right level for each.
 3. [ ] Ends of bridges.
-   - The ground falls away beside the end of a deck, and nothing stops a person there: E533620.8 N180108.8 and E533602.5 N180116.0 at Tower Bridge, and E530693.5 N180704.0 at Waterloo Bridge. The ground at E530697 N180702 also has holes and spikes.
    - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274).
-   - The river wall rises up to the deck under Waterloo Bridge, also where a model is shown.
-   - A step of 0.9 m at the west end of Westminster Bridge, and a low patch below it at E530338 N179658.
+   - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
 4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
 5. [ ] Walls, fences, hedges and railings, including retaining walls.
 6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
@@ -44,6 +42,15 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-24: Walls where people could fall at bridge ends
+
+- Stairs that climb to a deck or a terrace have a wall on both sides, 1 m above the treads.
+- Within 25 m of the end of a deck, a wall stands along the top of ground that falls steeply by more than 1.2 m, such as at the south end of Tower Bridge and the north end of Waterloo Bridge. It stays open where a way leads down. On central this gives 630 m of wall, and 290 m beside stairs. The one place where it touches a road is a rounded kerb at E529440 N177140, by half a square metre.
+- Under a shown bridge model, the river wall keeps the height that it has beside the bridge. It rose up to the deck and closed the end arches of Waterloo Bridge.
+- The paving of a terrace keeps 1 m away from the railing of a lower path, so nobody can step onto it.
+- Where two roads stop some metres apart at the end of a deck, the step between them has a kerb and no wall.
+- Tested around seven bridges with their models and on the City. `check.py` finds nothing new on the City. A full central build has not run.
 
 ### 2026-12-24: Terraces at foot bridges, and stairs onto decks
 
