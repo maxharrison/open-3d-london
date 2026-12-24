@@ -171,5 +171,7 @@ def join_models(decks, origin):
             if group:
                 closed([entry for entry, _ in group], np.concatenate([solid for _, solid in group]), span, origin)
         if shown:
+            # The walls of the deck start right where the listed edges end. A slit between two decks has none.
+            walled = s.union_all([span.on.buffer(-.01)] + [line.buffer(.06, cap_style="flat") for line in rim(span)])
             for deck, part in zip(span.decks, span.parts):
-                deck.bare = deck.bare.union(part.buffer(1))
+                deck.bare, deck.walled = deck.bare.union(part.buffer(.01)), deck.walled.union(walled)

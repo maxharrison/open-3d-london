@@ -16,14 +16,20 @@ def features(source):
             yield props.get("other_tags", {}) | props, geom
 
 
+def tidal(tags):
+    """Whether an area is a beach or mud that the tide covers."""
+    natural = tags.get("natural")
+    return tags.get("wetland") == "tidalflat" or natural in ("beach", "shingle", "mud") and tags.get("tidal") == "yes"
+
+
 def cover(tags):
     use, natural, surface = tags.get("landuse"), tags.get("natural"), tags.get("surface")
     if tags.get("amenity") == "fountain":
         return "fountain"
     if natural == "water":
         return "lake"
-    if tags.get("wetland") == "tidalflat":
-        return "sand" if surface == "sand" else None
+    if tidal(tags):
+        return "gravel"
     if natural in ("scrub", "wetland"):
         return "scrub"
     if use in ("flowerbed", "construction"):

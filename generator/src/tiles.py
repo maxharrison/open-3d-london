@@ -4,6 +4,7 @@ import base64
 import gzip
 import json
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -11,8 +12,8 @@ import rasterio
 import shapely as s
 from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
-from shapely.ops import substring
 
+from banks import Banks, tread_areas
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from spans import join_models
 from objects import write_objects
@@ -22,6 +23,7 @@ SIZE = 192
 SMOOTHING = 2
 OUT = Path("out/tiles")
 HEIGHTS = Path("data/build/smoothed.npy")
+SHORE = Path("data/build/shore.npy")
 WALKS = ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
 
 
@@ -172,7 +174,8 @@ def widen(layers, pieces):
             layers[kind] = s.union_all([layers[kind], *added[kind]], grid_size=.01).buffer(0)
 
 
-def finish_junctions(layers):
+def finish_junctions(layers, paving="pavement"):
+    """Tidy the surfaces where streets meet. paving is what closes narrow gaps between footways."""
     # Round only junction mouths. Keep narrow medians along divided roads intact.
     junctions = layers["junctions"]
     islands = layers["islands"]
@@ -203,9 +206,10 @@ def finish_junctions(layers):
 
     # Close narrow gaps only where a mapped pavement actually approaches a road.
     walk = s.union(layers["pavement"], layers["asphalt_path"], grid_size=.01)
-    paving = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
-    gaps = paving.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
-    walk = s.union_all([layers["pavement"], gaps, islands, scraps], grid_size=.01)
+    closed = walk.union(roads).buffer(.65, quad_segs=4).buffer(-.65, quad_segs=4)
+    gaps = closed.difference(roads).intersection(walk.buffer(1.3)).buffer(0)
+    layers[paving] = layers[paving].union(gaps, grid_size=.01).buffer(0)
+    walk = s.union_all([layers["pavement"], islands, scraps], grid_size=.01)
     # Simplifying can leave one piece inside another, and the next cut then fails. The buffer merges them.
     layers["pavement"] = walk.simplify(.03).buffer(0)
     layers["paved_road"] = layers["paved_road"].difference(layers["road"])
@@ -251,20 +255,27 @@ def merged(nearby):
     return {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
 
 
-def build_tile(bounds, remaining, nearby, kinds, treads, decks):
-    """Write both detail levels of one tile. This runs in a worker process."""
+def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
+    """Write both detail levels of one tile. This runs in a worker process.
+    water is the river, its beaches and its level. edge is the line of the river walls, and bank has their faces."""
     heights = np.load(HEIGHTS, mmap_mode="r")
 
-    def ground(xy):
+    def ground(xy, heights=heights):
         return map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
+
+    river, beach, level = water
+    wet = [("river", river, lambda xy: np.full(xy.shape[:-1], level))] if river.area else []
+    if beach.area:
+        wet.append(("gravel", beach, partial(ground, heights=np.load(SHORE, mmap_mode="r"))))
 
     layers = merged(nearby)
     drops = finish_junctions(layers)
-    levels = [(claim(layers, remaining, kinds), ground, drops, treads, None)]
-    walls, soffits = [np.empty((0, 6, 3))], [np.empty((0, 3, 3))]
+    levels = [(claim(layers, remaining, kinds), ground, drops, treads, edge)]
+    # The faces of the river walls and piers, and their tops.
+    walls, soffits = [bank[0]], [bank[1]]
     for area, shapes, field, fill, rim, faces, covered in decks:
         layers = merged(shapes)
-        drops = finish_junctions(layers)
+        drops = finish_junctions(layers, "pavement" if fill == "road" else fill)
         areas = claim(layers, area, kinds)
         areas[fill] = areas[fill].union(areas["ground"], grid_size=.01).buffer(0)
         areas["ground"] = s.Polygon()
@@ -276,6 +287,10 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks):
     for step in (8, 1):
         ground, *raised = [surface_groups(areas, bounds, height, step, drops, flights, rim)
                            for areas, height, drops, flights, rim in levels]
+        for kind, area, height in wet:
+            xy = triangulate(area, bounds, step)
+            place = ["ground", *kinds].index(kind)
+            ground[place] = np.concatenate([ground[place], np.dstack((xy, height(xy)))])
         raised = [np.concatenate(group) for group in zip(*raised)] or [np.empty((0, 3, 3))] * len(ground)
         write_tile(f"{bounds[0]}_{bounds[1]}_{step}", bounds, [*ground, *raised], np.concatenate(walls),
                    np.concatenate(soffits))
@@ -294,22 +309,23 @@ def build_tiles(layers, constraints, decks, passages, flights):
         origin = [src.bounds.left, src.bounds.top]
     # Filter before tiling so both detail levels agree at every seam.
     smoothed = gaussian_filter(heights, SMOOTHING, mode="nearest")
-    # The tide is a single level in this view. Include the bilinear sampling
-    # footprint at the bank so shared edge vertices stay flat at every LOD.
+    # The tide is a single level in this view.
+    banks = Banks(layers, flights, origin, heights, valid, land, smoothed)
+    # Include the bilinear sampling footprint at the edge of a lake so shared edge vertices stay flat at every LOD.
     # The outline of a canal can take in its banks and bridges, so its level is near the lowest of the ground there.
-    waters = [(s.union_all(layers["river"]), 50)] + [(p, 20) for p in layers["lake"] + layers["fountain"]]
-    for water, share in waters:
+    for water in layers["lake"] + layers["fountain"]:
         if water.is_empty:
             continue
         window = rasterio.features.geometry_window(src, [water], pad_x=2, pad_y=2)
         region = window.toslices()
         transform = src.window_transform(window)
         mask = rasterize([water], out_shape=heights[region].shape, transform=transform, all_touched=True).astype(bool)
-        level = np.percentile(heights[region][mask & valid[region]], share)
+        level = np.percentile(heights[region][mask & valid[region]], 20)
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     lay_out(decks, layers, origin, heights, smoothed)
     join_models(decks, origin)
+    street = banks.build(decks, smoothed)
     write_objects(OUT, origin, smoothed, layers, passages, decks)
 
     def index(layers, constraints):
@@ -326,17 +342,15 @@ def build_tiles(layers, constraints, decks, passages, flights):
             trees[kind] = s.STRtree(local)
         return trees
 
-    trees = index(layers, constraints)
+    trees = index(layers | {"river": []}, constraints)
     # Climb evenly between the ground at each end of a flight. Each tread is level.
     treads, levels = [], []
-    for line, width, count in flights:
+    for i, (line, width, count) in enumerate(flights):
         line = s.transform(line, lambda xy: (xy - origin) * [1, -1])
         x, y = s.get_coordinates(line)[[0, -1]].T
-        foot, top = map_coordinates(smoothed, (y - .5, x - .5), order=1, mode="nearest")
-        for i in range(count):
-            part = substring(line, line.length * i / count, line.length * (i + 1) / count)
-            treads.append(part.buffer(width / 2, cap_style="flat"))
-            levels.append(foot + (top - foot) * (i + .5) / count + .14)
+        foot, top = banks.ends.get(i, map_coordinates(street, (y - .5, x - .5), order=1, mode="nearest"))
+        treads.extend(tread_areas(line, width, count))
+        levels.extend(foot + (top - foot) * (np.arange(count) + .5) / count + .14)
     flat = s.STRtree(treads)
     # A pier has to miss the roads and railways below it.
     rails = [s.transform(line, lambda xy: (xy - origin) * [1, -1]).buffer(2) for tags, line in features("rails")
@@ -351,35 +365,47 @@ def build_tiles(layers, constraints, decks, passages, flights):
         below = s.STRtree(roads + rails + [other.area for other in decks if other.layer < deck.layer])
         faces = structure(deck, decks, ground, below)
         middles = faces[:, [0, 2], :2].mean(axis=1)
-        kept = ~s.contains_xy(deck.bare, *middles.T)
-        faces, middles = faces[kept], middles[kept]
         raised.append((deck, index(deck.level.layers, deck.level.constraints), faces, middles))
         for mouth, (*_, other) in zip(deck.mouths, deck.joints):
             if other < 0:
-                land = land.difference(mouth.buffer(ABUTMENT, cap_style="flat").intersection(deck.area))
+                banks.dry = banks.dry.difference(mouth.buffer(ABUTMENT, cap_style="flat").intersection(deck.area))
     # Worker processes share one copy of the heights through this file.
-    np.save(HEIGHTS, smoothed)
+    np.save(HEIGHTS, street)
+    if banks.level is not None:
+        np.save(SHORE, banks.shore)
+    empty = {kind: [] for kind in trees}
+    middles = banks.faces[:, [0, 2], :2].mean(axis=1), banks.tops[..., :2].mean(axis=1)
     tiles, jobs = [], []
     with ProcessPoolExecutor() as pool:
         for y in range(0, src.height, SIZE):
             for x in range(0, src.width, SIZE):
                 bounds = (x, y, min(x + SIZE, src.width), min(y + SIZE, src.height))
                 box = s.box(*bounds)
-                remaining = s.buffer(s.intersection(land, box), 0)
-                if remaining.area == 0:
+                if s.intersection(land, box).area == 0:
                     continue
+                remaining = s.buffer(s.intersection(banks.dry, box), 0)
+
+                def within(points):
+                    return (points >= bounds[:2]).all(axis=1) & (points < bounds[2:]).all(axis=1)
                 nearby = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in trees.items()}
                 steps = [(treads[i], levels[i]) for i in np.sort(flat.query(box))]
                 over = []
-                for deck, surfaces, faces, middles in raised:
+                for deck, surfaces, faces, centres in raised:
                     area = polygonal(deck.area.intersection(box))
                     if area.area < .01:
                         continue
                     shown = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in surfaces.items()}
-                    here = (middles >= bounds[:2]).all(axis=1) & (middles < bounds[2:]).all(axis=1)
-                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[here],
+                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[within(centres)],
                                  polygonal(area.difference(deck.bare))))
-                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers), steps, over))
+                for pier, field in banks.piers:
+                    area = polygonal(pier.intersection(box))
+                    if area.area >= .01:
+                        over.append((area, empty, field, "pavement", pier.boundary, np.empty((0, 6, 3)), area))
+                water = polygonal(banks.water.intersection(box)), polygonal(banks.beach.intersection(box)), banks.level
+                edge = banks.open.boundary.intersection(box.buffer(1))
+                bank = [faces[within(at)] for faces, at in zip((banks.faces, banks.tops), middles)]
+                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers), steps, over, water,
+                                        None if edge.is_empty else edge, bank))
                 tiles.append(bounds)
         for job in jobs:
             job.result()

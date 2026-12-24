@@ -130,6 +130,8 @@ Each tile file is little-endian, gzipped and in base64. K is the number of kinds
 - An upright face of `structure` is one quad: bottom A, bottom B, top B, then bottom A, top B, top A. It faces away from the solid. Its corners belong to no other face.
 - A deck is cut at tile edges with no face across the cut. A wall or pier face goes whole into one tile and can reach 2 m past its edge.
 - Where a deck meets the ground, both sides have the same height.
+- River walls and piers use the deck groups too: `structure` for their faces, and `pavement` for the top of a pier.
+- The `river` surface runs on for 1.5 m under its banks, and a beach (`gravel`) lies over it. The highest ground surface at a point is the one that shows.
 
 ## What a bridge model needs
 

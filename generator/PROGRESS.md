@@ -16,20 +16,22 @@ Then stop, so the user can test.
 ## Next, in order
 
 1. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models. Send the coordinator a short draft.
-2. [ ] River and water. Start with a short note on what the data supports. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
-   - River walls: a vertical embankment with a parapet where OSM or the LiDAR shows one. Today the bank is mostly a beige strip that slopes into the water.
-   - Foreshore: mud and shingle only where it is mapped or the survey shows it.
-   - Piers, pontoons, slipways and steps down to the water.
-   - The Thames level: check the estimate against the LiDAR, and say which state of the tide it stands for.
+2. [ ] River and water. The banks of the Thames are done. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
+   - Agree surface kinds for river stone and for mud with Engine. The walls look like bridge concrete, and a click calls them "Bridge structure".
+   - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
    - Lakes, canals and docks: clean edges and the right level for each.
-3. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
-4. [ ] Walls, fences, hedges and railings, including retaining walls.
-5. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
-6. [ ] Buildings.
+3. [ ] Stairs and edges of road bridges. Modeller found these on Waterloo Bridge and London Bridge.
+   - A flight of steps that ends on a deck climbs to the ground under it. It has to climb to the deck, and the wall, the listed edge and the parapet check need an opening there. Seven flights end on the 11 road bridges over the Thames.
+   - A deck beside a building at its own height is too narrow, because `edges` looks for a drop. The pavement at the north-east end of London Bridge is cut by 2.8 m at E532849 N180657.
+   - Thin grey spikes stand beside the steps at E530697 N180700.
+4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
+5. [ ] Walls, fences, hedges and railings, including retaining walls.
+6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
+7. [ ] Buildings.
    - Estimate roof shapes from LiDAR where OSM has none.
    - Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
    - Read the Historic England list of listed buildings. Modeller counts 190 on City streets that are drawn as `plain` because OSM does not say they are listed. Check the licence first.
-7. [ ] Station roofs, canopies and piers.
+8. [ ] Station roofs, canopies and piers.
 
 Not in the order yet:
 
@@ -41,6 +43,24 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-24: Banks of the Thames
+
+The Thames has upright walls with a parapet, beaches, stairs down to them, and piers on posts and floats. `banks.py` does this.
+
+- The wall rule was measured on central, every 5 m along the Thames, 4,322 places. OSM maps a wall within 1 m of the river outline at 45% of them. Leaving out buildings, bridges, piers and drops under 1 m, 2,545 places remain, 1,322 with a mapped wall and 1,223 without.
+- The wall follows the river outline. The survey has its edge within 2 m of the outline at 80% of the places with a mapped wall and 85% of the others, and within 3 m at 91% and 93%.
+- The survey cannot tell a wall from a natural bank. The ground rises within 8 m at 97% of the mapped walls and 98% of the rest. The 27 unmapped places with a wider slope lie in short runs of 30 m at most, and 3% of the mapped walls look the same. So every bank is a wall, and no natural bank is kept.
+- The top of the wall goes by the ground behind it. The level 3 to 7 m behind the edge is within 0.25 m of the level 1.5 to 2.5 m behind it at 89% of 1,388 clear places, and within 0.5 m at 97%.
+- The height of the parapet is a guess. The first return rises 0.5 m above the street at the middle of 701 open places with a mapped wall, and 0.98 m at the 90th percentile. A wall half a metre thick is too thin for the survey, so 1.1 m is not measured.
+- Beaches come from OSM, which maps one along 63% of the bank. The survey saw high water, and reads the same 2.3 to 3.8 m on the beaches as on the open river, so it shows no beach.
+- Tested on `tower-bridge`, `embankment` and the City. `check.py` finds nothing new on `tower-bridge`. On `embankment` it adds one patch of 3 m² under the end of Westminster Bridge, where the ground is now at street level. On the City it adds two specks of road and 1 m² of open edge on Sugar Quay Jetty at E533273 N180533. `park`, which has no river, is unchanged. A second build of `embankment` is identical.
+- A walk through the tiles with the viewer's rules reaches the feet of the Queen's Steps, Horsleydown Old Stairs and three flights at Westminster, the beaches, and six piers. That test leaves out the walls of buildings, and the viewer itself was not walked.
+- Tried with the Tower of London models and with the four finished parts of the Tower Bridge model from `modeller-bridges`. The walls meet both, and all bridge checks pass.
+- `check.py` now reads the highest ground at a point, because the river runs on under its banks.
+- The one slipway on central without a road class, at E532511 N180440, was looked at in a small area made for it. One with a road class, such as at E530502 N178690, is not drawn as a slipway.
+- Gangways to ships, such as the Tattershall Castle, are still missing. Short stubs of parapet stand between the bays of buildings on the edge, such as at Queenhithe.
+- On central only this step ran, on data from the last central test. It takes 20 seconds more, with a peak of 11 GB of memory. A full central build has not run.
 
 ### 2026-12-24: Building styles, step 3
 
@@ -64,6 +84,13 @@ Fronts have ledges, cornices and window surrounds. Roofs are read from the surve
 - `stacks` is the seventh value of `buildings.js`, which is now 21.5 MB on central.
 - Overrides can use the `map:ledges`, `map:top:`, `map:window:surround`, `map:dormer` and `map:chimneys` keys of FACADES.md.
 - Looked at Pimlico, Kennington and Fleet Street in Engine's viewer. `check.py` gives the same City counts as before. A full central build has not run.
+
+### 2026-12-24: No gap beside a bridge model
+
+The wall of a deck started 0.8 to 1.6 m past the end of the edge that a bridge model follows, wide enough to walk through. It now starts within 0.1 m of that end.
+
+- Narrow gaps between two footways on an asphalt deck close with asphalt. They were pale paving, such as near E533622 N180115 on Tower Bridge.
+- Tested on `tower-bridge` with the four finished models, and on the City. `check.py` finds the same as before. On the City only the surfaces of asphalt decks changed.
 
 ### 2026-12-24: Full width at the ends of a bridge
 

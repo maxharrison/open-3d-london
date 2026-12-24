@@ -71,14 +71,14 @@ def problems(tile, kinds):
 
 
 def heights(triangles, points):
-    """Height of the triangles at each point, or NaN outside them."""
+    """Greatest height of the triangles at each point, or NaN outside them. The river runs on under its banks."""
     a, b, c = triangles[:, 0], triangles[:, 1], triangles[:, 2]
     found = np.full(len(points), np.nan)
     i, k = s.STRtree(s.polygons(triangles[..., :2])).query(s.points(points), predicate="dwithin", distance=.005)
     u, v, d = b[k] - a[k], c[k] - a[k], points[i] - a[k, :2]
     area = u[:, 0] * v[:, 1] - v[:, 0] * u[:, 1]
     p, q = (d[:, 0] * v[:, 1] - v[:, 0] * d[:, 1]) / area, (u[:, 0] * d[:, 1] - d[:, 0] * u[:, 1]) / area
-    found[i] = a[k, 2] + p * u[:, 2] + q * v[:, 2]
+    np.fmax.at(found, i, a[k, 2] + p * u[:, 2] + q * v[:, 2])
     return found
 
 

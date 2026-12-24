@@ -16,6 +16,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `profiles.py` | Road widths and kerbs |
 | `kerbs.py` | Finds kerbs in the LiDAR ground |
 | `scenery.py` | Parks, water and other ground cover |
+| `banks.py` | River walls, beaches, river stairs, slipways and piers |
 | `levels.py` | Heights of bridges, viaducts and raised paths. By hand, it prints a report, and `--test` measures its accuracy. |
 | `decks.py` | Road bridges and flyovers: where each deck starts and ends, its outline, walls and piers |
 | `objects.py` | Buildings and trees |
@@ -48,7 +49,7 @@ The LiDAR service returns at most 50 MB per request, so the download fetches 3 k
 
 Central London is about 9.3 by 6.5 km. Its build takes about 7 minutes on 10 cores, writes about 1.3 GB of tiles and draws about 77,000 buildings. The viewer then needs about 3 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
 
-Six small areas are for testing. Each builds in under 25 seconds from a central download, and skips overrides outside it.
+Eight small areas are for testing. Each builds in under 25 seconds from a central download, and skips overrides outside it.
 
 | `AREA` | What it tests |
 | --- | --- |
@@ -59,6 +60,7 @@ Six small areas are for testing. Each builds in under 25 seconds from a central 
 | `viaduct` | Railway viaducts through Borough Market |
 | `terrace` | Terraced streets in Kennington |
 | `park` | St James's Park, with its lake, paths and trees |
+| `embankment` | River walls, stairs and piers at Westminster, and Westminster Bridge |
 
 ## Coordinates
 
@@ -84,7 +86,11 @@ Use OSM for what exists and where, and LiDAR for ground heights and for building
 - Steps climb evenly between the ground heights at the two ends of the way. `step_count` sets the number of treads, or 2.7 per metre where it is missing. The survey smooths out many short flights, so their risers are often too low.
 - Road markings follow the tags. Lines stop at junctions, crossings, stop lines and islands, and stretches under 15 m between those get none. Roads with two or more `lanes` get dashed lane lines unless `lane_markings=no`, with forward traffic on the left. `busway` and `lanes:bus` add red bus lanes with a solid edge line. Signal-controlled crossings get stop lines 1.7 m before them on the approach, parallel to the crossing. Crossings follow `crossing:markings`, and signal-controlled ones without it get studs. One marked by a change of `surface` is paved, whatever its colour. `turn:lanes` adds arrows 2 m before the lane lines end. `parking=no` and `no_parking` or `no_stopping` restrictions add double yellow lines, except on trunk roads, which are red routes. Give-way lines, stop lines and advanced stop lines for cyclists are drawn where OSM maps a point for them, and replace the estimated stop line within 10 m. The box for cyclists is 5 m deep. Stop lines at signals with neither a mapped crossing nor a mapped line are missing. So are box junctions, which OSM does not map.
 - Road bridges take their height from the first return of the LiDAR, and their width from a mapped outline or the edges in the survey. Beyond the ends of an outline, the survey decides. Under a flyover or a building, the height runs on from both sides. Walls, thickness and piers are plain guesses. Footbridges, highwalks, upper floors and railway decks are omitted.
-- Unclassified ground is paved at pavement height, since open ground in the City is almost all hard standing. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides.
+- Unclassified ground is paved at pavement height, since open ground in the City is almost all hard standing. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides. It stands at the middle of the levels in the survey, which was flown near high water.
+- Every bank of a river is an upright wall along its mapped outline, with a parapet 1.1 m above the ground behind it. The survey blurs that edge, so the ground within 5 m of it takes the level from further back. A wall has no parapet at a pier, at the head of river stairs, under a road deck or where a building stands on the edge. A path or road mapped over the outline stands on solid ground, with the wall around it. Islands under 1,500 m² are the feet of bridges and keep a low flat top.
+- Beaches appear only where OSM maps one. The survey shows water there, so their height is a guess: up to 0.7 m above the water at the wall, and below it further out. They are drawn as gravel.
+- Steps that end in the river go down to the beach or into the water. Slipways without a road class are drawn as very low steps.
+- A pier floats where OSM says so or where boats for passengers stop. It lies 1 m above the water, with a slope of up to 1 in 8 from the bank. Other piers stand on posts at the level of the bank. Railings, posts and hulls are guesses.
 - Buildings use mapped `building:part` polygons with heights or floor counts. `roof:levels` add storeys above `building:levels`. Parts without either take the height of the building below. Stacked parts share a ground height and use `min_height` or `building:min_level` for clearance. Parts with a negative `height` cover the outline but are not drawn. Uncovered areas use the outline height. An outline with a floor count, no `height` and no parts uses the 90th percentile of the LiDAR surface when that gives 2 to 8 m per floor, counting roof levels. Otherwise, and on construction sites, each floor is 3.4 m. An outline without a height or floor count is skipped when measured outlines inside it cover it. Outlines without a height or floor count use the 90th percentile of the LiDAR surface. Parts with their own height are left out of that measurement. The survey dates from 2017 to 2020, so it can show an earlier building. They fall back to the median of the 7 nearest outlines with heights if the outline is on a construction site, if LiDAR reads under 3 m, or if `data/raw/lidar-dsm/dsm.tif` is missing. Buildings under construction appear once they have a height, floor count or `construction` type. Buildings tagged `building=demolished`, or with an `end_date` or `demolished:date` before the OSM extract timestamp, are skipped. Using the extract date keeps rebuilds of one download identical.
 - Buildings open where a way runs through them at ground level, as wide as the way plus 0.3 m on each side. This covers every road, paths tagged `tunnel=building_passage` or `covered`, and paths under a building with a `layer` above 0. Other paths stay blocked, since the path or the outline can be mapped wrongly. The clear height is `maxheight` where mapped. Otherwise it is 2.6 m for paths, 3.2 m for service roads, 4 m for residential and unclassified roads and 4.5 m for the rest. A low building can reduce it.
 - Every building gets one of 25 types, such as a pub or a Victorian terrace, from its tags, size, neighbours and what is mapped inside it. `overrides/FACADES.md` has the rules and `overrides/building_types.json` the looks. The look is a guess unless colours or materials are mapped.
