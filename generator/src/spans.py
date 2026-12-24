@@ -22,6 +22,8 @@ INSIDE = .15
 # A parapet stands within this distance of the edge of the deck, and rises this high above the road.
 REACH = .8
 PARAPET = .8
+# A model can stand on the deck between the road and the footway, and leaves this much room to walk.
+WALK = 1.5
 
 
 def outlines(origin):
@@ -35,7 +37,7 @@ def stretch(deck, outline):
     lines = s.MultiLineString([xy for xy, _ in deck.lines]).intersection(outline)
     if lines.length < .5 * outline.length / 2:
         return s.Polygon()
-    return deck.area.intersection(lines.buffer(20, cap_style="flat").union(outline.buffer(1.5)))
+    return deck.area.intersection(lines.buffer(20, cap_style="flat").union(outline.buffer(.1)))
 
 
 class Span:
@@ -46,6 +48,9 @@ class Span:
         # Two decks side by side can leave a slit between them.
         self.on = s.union_all(self.parts, grid_size=.01).buffer(.5, join_style="mitre").buffer(-.5, join_style="mitre")
         self.mouths = [mouth for deck in self.decks for mouth in deck.mouths]
+        self.stairs = s.union_all([opening for deck in self.decks for opening in deck.openings])
+        # Other decks that join it from the side.
+        self.beside = [deck for deck in decks if deck not in self.decks and deck.area.dwithin(self.on, .15)]
 
     def field(self, xy):
         """The height of the road, on the nearest deck."""
@@ -84,7 +89,11 @@ def rim(span):
     """The edges of a bridge, without the ends where the road runs on."""
     openings = s.union_all([mouth.buffer(1) for mouth in span.mouths])
     outside = s.union_all([deck.area for deck in span.decks]).buffer(.5).buffer(-.5)
-    edge = span.on.boundary.intersection(outside.boundary.buffer(.05)).difference(openings)
+    edge = span.on.boundary.intersection(outside.boundary.buffer(.05)).difference(openings.union(span.stairs))
+    for deck in span.beside:
+        joint = s.get_coordinates(s.segmentize(edge.intersection(deck.area.buffer(.15)), .5))
+        level = abs(span.field(joint) - deck.field(joint)) < .2
+        edge = edge.difference(s.multipoints(joint[level]).buffer(.3))
     return [line for line in s.get_parts(s.line_merge(edge)) if line.length > 1]
 
 
@@ -101,12 +110,43 @@ def place(xy, origin):
     return "E{:.0f} N{:.0f}".format(*(xy * [1, -1] + origin))
 
 
+def placed(entry, key, origin):
+    """The triangles of one file of a model, in the coordinates of the tiles."""
+    x, y = (np.array(entry["point"]) - origin) * [1, -1]
+    return triangles(Path(entry[key]))[..., [0, 2, 1]] + [x, y, 0]
+
+
+def feet(origin, level):
+    """What the bridge models that are shown put into a river, by the level of its water."""
+    solids = [placed(entry, "far", origin) for entry in json.loads(ENTRIES.read_text())
+              if entry["role"] == "bridge" and entry["shown"]]
+    return s.STRtree([shape for solid in solids for shape in
+                      s.convex_hull(s.multipoints(solid[solid[..., 2].min(axis=1) < level][..., :2]))])
+
+
+def strips(entry, span, origin):
+    """Where a model can stand on the deck, such as the towers between a road and its footway."""
+    def local(xy):
+        return (np.asarray(xy) - origin) * [1, -1]
+
+    road = [p for deck in span.decks for kind in ("road", "paved_road", "sett_road", "bus_lane", "cycleway")
+            for p in deck.level.layers[kind]]
+    road, edge = s.transform(s.union_all(road), local), s.union_all(rim(span))
+    shapes = [s.LineString(local(strip["line"])).buffer(strip["width"] / 2, cap_style="flat")
+              for strip in entry["on_deck"]]
+    for shape in shapes:
+        at = place(np.array(shape.centroid.coords[0]), origin)
+        require(not shape.intersects(road), f"the on_deck strip at {at} stands on the road")
+        require(shape.distance(edge) >= WALK, f"the on_deck strip at {at} leaves {shape.distance(edge):.2f} m to the "
+                                              f"edge of the deck, and has to leave {WALK} m")
+    return s.union_all(shapes)
+
+
 def fits(entry, span, origin):
     """Check that both files of a model leave the road free, and return the triangles of the simple one."""
-    x, y = (np.array(entry["point"]) - origin) * [1, -1]
-    inside = span.on.buffer(-INSIDE)
+    inside = span.on.buffer(-INSIDE).difference(strips(entry, span, origin))
     for key in ("file", "far"):
-        solid = triangles(Path(entry[key]))[..., [0, 2, 1]] + [x, y, 0]
+        solid = placed(entry, key, origin)
         # Look at points about every 0.5 m on each triangle.
         size = np.linalg.norm(solid - np.roll(solid, 1, axis=1), axis=2).max(axis=1)
         found = []

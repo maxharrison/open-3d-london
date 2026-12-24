@@ -12,6 +12,7 @@ from shapely.ops import substring
 from decks import DEPTH, quads
 from profiles import PATHS, metres, way_width
 from scenery import features, tidal
+from spans import feet
 
 # Metres from the paving behind to the top of a wall, its thickness, and how far it goes on below the water.
 PARAPET = 1.1
@@ -20,7 +21,7 @@ SUNK = 1
 # The survey blurs the edge of a wall by this many metres, and OSM can be out by a little more.
 BLUR = 1.5
 EDGE = 5
-# Smaller islands are the feet of bridges. They keep their shape until a bridge model replaces them.
+# Smaller islands are the feet of bridges. They keep their shape where no bridge model stands on them.
 ISLAND = 1500
 # Height of a beach above the water where it meets the wall.
 BEACH = .7
@@ -42,8 +43,11 @@ class Grid:
 
 
 def polygons(geometry, least=0):
-    """The polygons over a least area. Snapping to a centimetre keeps their outlines from crossing themselves."""
-    return [p for p in s.get_parts(s.set_precision(geometry, .01)) if p.geom_type == "Polygon" and p.area > least]
+    """The polygons over a least area. Snapping to a centimetre keeps their outlines from crossing themselves, and
+    needles about as thin as that are left out."""
+    # A buffer of -1 cm can lose a good shape with four corners, so go by the mean width.
+    return [p for p in s.get_parts(s.set_precision(geometry, .01))
+            if p.geom_type == "Polygon" and p.area > least and 2 * p.area > .015 * p.length]
 
 
 def box_faces(shape, low, high):
@@ -81,9 +85,11 @@ class Banks:
         self.rim = land.boundary.buffer(1).union(s.box(*land.buffer(9).bounds).difference(land))
         river = river.union(river.buffer(1.5).intersection(self.rim)).buffer(0)
         smoothed[self.cells(river.buffer(BLUR))] = self.level
-        holes = s.polygons([ring for p in polygons(river) for ring in p.interiors])
-        self.islets = s.union_all(holes[s.area(holes) < ISLAND])
-        self.river = river.union(self.islets).buffer(0)
+        holes = [s.Polygon(ring) for p in polygons(river) for ring in p.interiors]
+        holes = [hole for hole in holes if hole.area < ISLAND]
+        self.river = river.union(s.union_all(holes)).buffer(0)
+        models = feet(self.origin, self.level)
+        self.islets = s.union_all([hole for hole in holes if not models.query(hole, predicate="intersects").size])
         self.bank = self.river.boundary.difference(self.rim)
         self.valid = valid
 
@@ -292,7 +298,11 @@ class Banks:
             joint = area.union(shore.intersection(area.buffer(4)))
             joint = joint.buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
             area = area.union(joint.intersection(area.buffer(1.5))).intersection(self.open.difference(self.islets))
+            joined = area.intersects(self.stairs)
             area = area.intersection(self.map).difference(self.stairs.buffer(.02))
+            if joined:
+                # A strip left beside the stairs is too narrow for a railing.
+                area = area.buffer(-.1, join_style="mitre").buffer(.1, join_style="mitre")
             for part in polygons(area, 15):
                 x0, y0, x1, y1 = np.r_[np.floor(part.bounds[:2]) - 2, np.ceil(part.bounds[2:]) + 2].astype(int)
                 x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, self.shape[1]), min(y1, self.shape[0])
@@ -308,6 +318,13 @@ class Banks:
                 fall = np.maximum(far - 1, 0) * GANGWAY / np.maximum(abs(drop), GANGWAY * 3)
                 slope = np.maximum(0, 1 - fall) if landed else 0
                 field = Grid((x0, y0), rest + drop * slope)
+                # Stairs can go down to a pier and not into the water.
+                for i, (line, foot) in self.flights.items():
+                    end = s.get_coordinates(line)[-foot]
+                    if part.dwithin(s.Point(end), .5):
+                        heights = list(self.ends[i])
+                        heights[foot] = float(field(end[None])[0])
+                        self.ends[i] = tuple(heights)
                 for shape, low, high in self.pier_parts(part, field, floats, shore):
                     sides, top = box_faces(shape, low, high)
                     walls.append(sides)
@@ -334,7 +351,7 @@ class Banks:
             yield p, under, over
         for p in polygons(edge.intersection(hull), .01):
             yield p, sunk, over
-        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.buffer(.15))
+        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.union(self.stairs).buffer(.15))
         for line in s.get_parts(s.line_merge(rim) if rim.geom_type == "MultiLineString" else rim):
             if line.geom_type not in ("LineString", "LinearRing") or line.length < 1:
                 continue
@@ -373,16 +390,24 @@ class Banks:
             for line in s.get_parts(s.line_merge(edge.intersection(shape.buffer(.8)))):
                 if line.geom_type == "LineString" and line.length > 2:
                     flush.append(substring(line, .7, line.length - .7).buffer(THICK + .1, cap_style="flat"))
-        spans = [(deck.area.buffer(.35), deck.field) for deck in decks if deck.area.dwithin(edge, 1)]
+        spans = [(deck.area.buffer(.35), deck) for deck in decks if deck.area.dwithin(edge, 1)]
 
         def sunk(xy):
             return np.full(xy.shape[:-1], self.level - SUNK)
 
         parts = []
-        for area, field in spans:
+        for area, deck in spans:
             # The ground is lower under a deck.
-            parts.append((ring.intersection(area),
-                          lambda xy, field=field: np.maximum(field(xy) - DEPTH - .03, self.level)))
+            def under(xy, deck=deck):
+                return np.maximum(deck.field(xy) - DEPTH - .03, self.level)
+
+            def beside(xy, under=under, rim=area.buffer(2).boundary):
+                near = s.get_coordinates(s.shortest_line(s.points(xy), rim)).reshape(*xy.shape[:-1], 2, 2)[..., 1, :]
+                return np.minimum(self.ground(near) + PARAPET, under(xy))
+            # A bridge model is open below, so the wall goes on at the height that it has beside the bridge.
+            open_below = deck.bare.buffer(.5)
+            parts.append((ring.intersection(area).difference(open_below), under))
+            parts.append((ring.intersection(area).intersection(open_below), beside))
             ring = ring.difference(area)
         low = s.union_all(flush)
         # Keep it just behind the wall of a building.

@@ -16,6 +16,8 @@ LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000), "landmark": (4000
           "bridge": (40000, 800_000), "far": (2000, 100_000)}
 # The piers of a bridge reach at least this far down, in metres above sea level.
 RIVERBED = -6
+# A strip where a bridge model stands on the deck is at most this wide.
+STRIP = 3
 
 
 def require(ok, message):
@@ -92,8 +94,12 @@ def check_bridge(patch, folder, current):
     for path in paths:
         lowest = triangles(path)[..., 1].min()
         require(lowest <= RIVERBED, f"{path} stops at {lowest:.1f} m, and has to reach {RIVERBED} m")
+    strips = props.get("on_deck", [])
+    require(all(len(strip["line"]) > 1 and 0 < strip["width"] <= STRIP for strip in strips),
+            f"on_deck needs lines with a width of up to {STRIP} m")
     return {"id": patch["id"], "file": str(paths[0]), "far": str(paths[1]), "point": patch["geometry"]["coordinates"],
-            "role": "bridge", "bridge": list(props["bridge"]), "buildings": list(props.get("replaces", {}))}
+            "role": "bridge", "bridge": list(props["bridge"]), "buildings": list(props.get("replaces", {})),
+            "on_deck": strips}
 
 
 def replaced():

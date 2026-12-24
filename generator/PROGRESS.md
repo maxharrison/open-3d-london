@@ -20,11 +20,19 @@ Then stop, so the user can test.
    - Agree surface kinds for river stone and for mud with Engine. The walls look like bridge concrete, and a click calls them "Bridge structure".
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
    - Lakes, canals and docks: clean edges and the right level for each.
-3. [ ] Stairs and edges of road bridges. Modeller found these on Waterloo Bridge and London Bridge.
-   - A flight of steps that ends on a deck climbs to the ground under it. It has to climb to the deck, and the wall, the listed edge and the parapet check need an opening there. Seven flights end on the 11 road bridges over the Thames.
-   - A deck beside a building at its own height is too narrow, because `edges` looks for a drop. The pavement at the north-east end of London Bridge is cut by 2.8 m at E532849 N180657.
-   - Thin grey spikes stand beside the steps at E530697 N180700.
-4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
+3. [ ] Ends of bridges.
+   - Small platforms beside HMS Belfast (E533277 N180350, E533212 N180368) and at Embankment Pier (E530503 N180419) have no railing.
+   - `lay_out` in `decks.py` still shrinks slits by a centimetre, which can lose some of them.
+   - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274). One rule fits them all: along a mapped way under a deck, the ground stays 2.4 m below the underside.
+   - The wall of a deck crosses a footway at Lambeth Bridge, E530513 N178931, and runs along one at Westminster Bridge, from E530332 to E530338 at N179653.
+   - The pavement at the south end of Tower Bridge tilts down towards the building at E533602 N180114, because the ground is smoothed over the lower street behind it. The largest pale sliver of paving there is 0.09 m², at E533615.7 N180111.1.
+   - The ground falls by about 3 m over 2 m beside the south end of Blackfriars Bridge, from E531660 N180540 to E531662 N180546. No wall stands there, because two footways are mapped beside that edge.
+   - River stairs have no side walls, such as at E531672 N180551, where a person can fall 1.5 m onto the beach.
+   - Stairs that turn back below their own upper flight end at a wall, at E532311 N180402 near Southwark Bridge.
+   - `check.py` does not know the parapets of bridge models, and reports some edges of a deck with a shown model as open.
+   - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
+4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck. The tracks of the modelled railway bridges end at a wall, at Grosvenor Bridge on both sides.
+   - Look for paved walks that the first return shows as level and the bare ground some metres lower. They are terraces like Peter's Hill, but today only the ends of foot bridges with a shown model get one.
 5. [ ] Walls, fences, hedges and railings, including retaining walls.
 6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
 7. [ ] Buildings.
@@ -43,6 +51,67 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-24: The deck edge at Blackfriars, and two falls at stairs
+
+- The loop that joins the mouths of staggered roads overwrote the number of the deck. Where two decks share an area, the wrong one could take it. At Blackfriars, 56 m² went to the slip road and the edge moved by some metres. This was in 7af70d0 to 152e730. All 87 decks on central have the same area as in 139b5b3 again, and the edges of all 38 bridges in `decks.json` are the same within 5 cm.
+- Stairs that turn back have a wall between their flights and at the turn, such as at E532312 N180403 near Southwark Bridge.
+- The treads run on to the deck where OSM ends the stairs a little before it. A person could fall through the gap at E532732 N180279 near London Bridge.
+
+### 2026-12-24: Lost river walls, and the ground in the Blackfriars Underpass
+
+- Shrinking a shape by a centimetre to find needles loses some good shapes with four corners, because of a fault in GEOS. From 78a2739 to 7af70d0 this dropped pieces of river wall at random, such as 35 m at E533663 N180135, and four small piers. Needles are now found by their mean width. On central, every river wall, pier and railing of 16450fb is there again.
+- `check.py` reports a river bank with no wall. It finds the lost walls in the builds of 7af70d0. On the City it reports six places of up to 1 m². Five are at the edge of the map, and one is beside the stairs of Sugar Quay Jetty.
+- The ground filled the Blackfriars Underpass up to 4.4 m, since the bridge has one wide deck. A street that passes well under a deck now sets the ground below that deck too. The underpass is at 1.8 to 2.0 m, as before. The same fault was at about ten other places on central, such as E531119 N182194 and E528622 N178440, also before today.
+
+### 2026-12-24: Walls where people could fall at bridge ends
+
+- Stairs that climb to a deck or a terrace have a wall on both sides, 1 m above the treads.
+- Within 25 m of the end of a deck, a wall stands along the top of ground that falls steeply by more than 1.2 m, such as at the south end of Tower Bridge and the north end of Waterloo Bridge. It runs up to the wall of the deck, and stays open where a way leads down. On central this gives 450 m of wall, and 480 m beside stairs. The one place where it touches a road is a rounded kerb at E529460 N177160, by 0.2 m².
+- Under a shown bridge model, and half a metre beside it, the river wall keeps the height that it has beside the bridge. It rose up to the deck and closed the end arches of Waterloo Bridge.
+- The paving of a terrace keeps 1 m away from the railing of a lower path, so nobody can step onto it.
+- Where two roads stop some metres apart at the end of a deck, the step between them has a kerb and no wall.
+- Tested around seven bridges with their models and on the City. `check.py` finds nothing new on the City. A full central build has not run.
+
+### 2026-12-24: Terraces at foot bridges, and stairs onto decks
+
+`terraces.py` draws the terrace where a foot bridge with a shown model ends above the bare ground. The bare ground leaves such a terrace out, because there are rooms or a road below. The first return shows it as a level surface, and OSM can map its outline.
+
+- Millennium Bridge now ends on the terrace of Peter's Hill at 11.2 m, which runs on to the street behind it. The Golden Jubilee bridge joins the Festival Terrace at 8.4 m.
+- Stairs that end on a road deck or a terrace climb to it, and the edge opens there. 25 flights on central do, such as both at the north end of Waterloo Bridge and three at Southwark Bridge. Stairs that run on below a deck, such as four at London Bridge, stay as they were.
+- `data/build/decks.json` has a break in the edge at each of these stairs, and the parapet check allows it.
+- Stairs that a shown bridge model brings are left out.
+- Without the approved models of the foot bridges, no terrace is drawn. A terrace never covers a street or a mapped bridge, because the survey shows bridges as level too.
+- Tested around both foot bridges and Southwark Bridge, Waterloo Bridge and Tower Bridge, and on the City, where `check.py` finds no open edge. All 23 road bridge models of `modeller-bridges` f2739b2 give the same results as before. A full central build has not run.
+
+### 2026-12-24: Decks reach the buildings beside them
+
+The width of a deck came from the drop at its edge, so a deck beside a building fell back to a narrower width. The pavement at the north-east end of London Bridge was cut by 3 m. Where the survey is level up to a taller building within 12 m of the road, the deck now ends in its wall. On central this widens decks by 9,100 m², mostly on London Bridge, at London Bridge station and at Waterloo station.
+
+- The listed edges of a bridge now end with its mapped outline. They ran on for 1.5 m, so a model depended on what follows the bridge.
+- All 23 road bridge models of `modeller-bridges` f2739b2 were checked on central. Only London Bridge and Southwark Bridge need small changes at their corners.
+- Tested on the City, on `tower-bridge` and around Waterloo Bridge with their models, and around London Bridge and Waterloo station without one. `check.py` finds nothing new.
+
+### 2026-12-24: Parts of a bridge model on the deck
+
+The entry of a bridge model takes an optional `on_deck`, a list of strips such as `{"line": [[528571.3, 177692.9], [528543.5, 177889.9]], "width": 1.2}`. The model can stand on the deck there at any height, as the towers and cables of Chelsea Bridge do between the road and the footway.
+
+- The build stops where a strip touches the road or a cycle track, leaves less than 1.5 m to the edge of the deck, or is wider than 3 m. The edge still needs its own parapet.
+- Tested on Chelsea Bridge with a post in its strip, which passes, and with four faulty ones, which stop the build.
+
+### 2026-12-24: No paved islands under a bridge model
+
+A small island at the foot of a bridge kept a low paved top, which showed around the piers of a bridge model. An island is now left out where a shown model stands on it. Tested with the models of Waterloo Bridge and Tower Bridge.
+
+### 2026-12-24: Blackfriars Bridge at its full width
+
+Blackfriars Bridge was about 26 m wide and is now 33.5 m, as in the survey. Its two carriageways are 9 m apart, so each had a deck of its own, and neither covered enough of the mapped outline to use it. Carriageways at one height on one mapped bridge now share a deck.
+
+- Two roads that end side by side share the end of the deck, and the whole deck opens there. A deck that joins from the side at the same height leaves the edge of a model open.
+- On central this joins two pairs of decks: Blackfriars Bridge and the bridge at E529185 N183033. Edges of the other bridges over the Thames stay, but for 5 m at the south end of Chelsea Bridge.
+- Stairs that end on a pier go down to it. They went into the water, such as at Sugar Quay Jetty, which had an open edge.
+- A stretch of river without an island stopped the build. That is fixed.
+- Tested on the City, on a small area around each of the two bridges, and on `tower-bridge` with its four models. `check.py` finds three more low patches of 3 to 4 m² under the north end of Blackfriars Bridge, where the deck now reaches further over the underpass. A full central build has not run.
 
 ### 2026-12-24: Banks of the Thames
 
