@@ -268,13 +268,14 @@ Generator fits small planes of 3 by 3 m to the LiDAR of each roof. Use the first
 
 About 14% of the Georgian terraces get a mansard this way. Generator tested the rules on roofs that OSM maps in central London:
 
-| Sign in the LiDAR | Shows on | Also shows on |
+| Mapped roof | Tested | Drawn as |
 | --- | --- | --- |
-| Clean slope, all buildings | 55% of gabled and 59% of hipped roofs | 12% of flat roofs |
-| Clean slope, `victorian`, `terrace` and `stucco` | 54% of pitched roofs | 22% of flat roofs |
-| Steep step | 24% of mansards | 12% of flat roofs |
+| Gabled | 1,477 | 33% pitched |
+| Hipped | 228 | 22% pitched |
+| Mansard or gambrel | 311 | 9% mansard |
+| Flat | 858 | 2% pitched, 3% mansard |
 
-So many pitched roofs and most mansards are missed. The flat terraces in the test stand in only 123 rows, and only 74 mansards could be tested. Asking the other houses of the row was tried and left out, because it gained little.
+This is the whole rule, which also looks at the row, the outline and the height. So most pitched roofs and mansards are missed, but few flat roofs are drawn wrong.
 
 A building too narrow for the inset outline gets a `hipped` roof instead, or a flat one if its outline does not allow that.
 

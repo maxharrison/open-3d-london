@@ -233,7 +233,7 @@ They have no generated deck. The top of the simple file is the floor. It meets t
 The build stops, and gives the place, when:
 
 - something in either file is between 0.1 m below the road and 2.4 m above it, inside the edge of the deck. The face of a parapet may lean in by 0.15 m. Leave at least 4.8 m over the road itself for buses, which is not checked.
-- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out.
+- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out. The approved models also have to pass without the pending ones, so approve all the models of a bridge together.
 - either file stops above -6 m
 - the simple file has more than 2,000 triangles or 100 KB.
 
