@@ -150,7 +150,7 @@ def approaches(m, q, far):
             box(m, "stone", x-.63, x+.63, y-.63, y+.63, 2, z)
 
 
-def make(path, q):
+def make(path, q, centre=(0, 0)):
     def build(m, far):
         floors(m, q, far)
         stays(m, q, far)
@@ -158,4 +158,4 @@ def make(path, q):
         if not far:
             finish_deck(m, q)
 
-    save(path, COLOURS, build)
+    save(path, COLOURS, build, centre)

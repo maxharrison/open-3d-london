@@ -11,7 +11,8 @@ IRON = (-72.1, -20.65, 30.8, 133.65)
 BRICK = (-123.4, 82.25)
 
 
-def save(script, palette, build):
+def save(script, palette, build, centre=(0, 0)):
+    """centre is the model's own origin, in metres east and south of the grid origin."""
     path = Path(script)
     c = 1 / np.hypot(1, .4645)
     t = .4645 * c
@@ -20,7 +21,8 @@ def save(script, palette, build):
         build(m, far)
         for name, parts in m.tris.items():
             if parts:
-                m.tris[name] = [np.concatenate(parts) @ [[c, 0, t], [t, 0, -c], [0, 1, 0]]]
+                m.tris[name] = [np.concatenate(parts) @ [[c, 0, t], [t, 0, -c], [0, 1, 0]]
+                                - [centre[0], 0, centre[1]]]
         m.save(path.with_name(path.stem + ("-far" if far else "") + ".glb"))
 
 
