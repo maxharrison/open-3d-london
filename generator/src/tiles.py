@@ -12,9 +12,8 @@ import rasterio
 import shapely as s
 from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
-from shapely.ops import substring
 
-from banks import Banks
+from banks import Banks, tread_areas
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from spans import join_models
 from objects import write_objects
@@ -348,10 +347,8 @@ def build_tiles(layers, constraints, decks, passages, flights):
         line = s.transform(line, lambda xy: (xy - origin) * [1, -1])
         x, y = s.get_coordinates(line)[[0, -1]].T
         foot, top = banks.ends.get(i, map_coordinates(street, (y - .5, x - .5), order=1, mode="nearest"))
-        for j in range(count):
-            part = substring(line, line.length * j / count, line.length * (j + 1) / count)
-            treads.append(part.buffer(width / 2, cap_style="flat"))
-            levels.append(foot + (top - foot) * (j + .5) / count + .14)
+        treads.extend(tread_areas(line, width, count))
+        levels.extend(foot + (top - foot) * (np.arange(count) + .5) / count + .14)
     flat = s.STRtree(treads)
     # A pier has to miss the roads and railways below it.
     rails = [s.transform(line, lambda xy: (xy - origin) * [1, -1]).buffer(2) for tags, line in features("rails")

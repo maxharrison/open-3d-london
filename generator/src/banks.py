@@ -58,6 +58,12 @@ def box_faces(shape, low, high):
     return np.concatenate(walls), np.dstack((xy, high(xy)))
 
 
+def tread_areas(line, width, count):
+    """The treads of a flight, from its first point to its last."""
+    return [substring(line, line.length * i / count, line.length * (i + 1) / count).buffer(width / 2, cap_style="flat")
+            for i in range(count)]
+
+
 class Banks:
     def __init__(self, layers, flights, origin, heights, valid, land, smoothed):
         """Find the edge of the river and raise the land behind it to the level of the street. land is the area of
@@ -126,8 +132,8 @@ class Banks:
                 on = reach[1] + (reach[1] - reach[0]) / max(np.linalg.norm(reach[1] - reach[0]), .01) * THICK * 1.1
                 landings.append(s.LineString([reach[0], on]).buffer(width / 2 + .1, cap_style="square"))
         self.landings = s.union_all(landings)
-        self.stairs = s.union_all([line.buffer(flights[i][1] / 2, cap_style="flat")
-                                   for i, (line, _) in self.flights.items()])
+        self.stairs = s.union_all([area for i, (line, _) in self.flights.items()
+                                   for area in tread_areas(line, *flights[i][1:])], grid_size=.01)
         # A flight can be mapped in two parts, one above the other.
         self.upper, self.above = {}, []
         for i, (line, foot) in self.flights.items():
@@ -215,7 +221,8 @@ class Banks:
         self.build_walls(decks)
         self.water = self.open.difference(self.islets).buffer(BLUR)
         self.dry = polygonal_union(self.map.difference(self.open.difference(self.islets)),
-                                   self.stairs.intersection(self.open))
+                                   # A sliver beside a tread would stand at the level of the street.
+                                   self.stairs.intersection(self.open).buffer(-.03))
         # A building that stands in the water reaches down to it.
         edge = self.cells(self.open.buffer(BLUR)) & self.cells(s.union_all(self.wet_buildings).buffer(1))
         smoothed[edge] = self.level
@@ -236,7 +243,9 @@ class Banks:
         # Bend the edge of the water a little.
         ripple = .07 * np.sin(east / 7.3 + 2 * np.sin(north / 11)) + .05 * np.sin(north / 5.1 + 2 * np.sin(east / 9))
         share = away[near] / np.maximum(away[near] + beyond[near], 1)
-        level = self.level + BEACH + ripple - np.maximum(.07 * away[near], 2 * BEACH * share)
+        # It starts below the street, which can be low.
+        top = gaussian_filter(np.clip(self.land - self.level - .3, .25, BEACH), 3)[near]
+        level = self.level + top + ripple - np.maximum(.07 * away[near], 2 * top * share)
         # Where it runs on under the land, it stays below it.
         level = np.where(out[near], level, np.minimum(level, self.land[near] - .2))
         self.shore[near] = np.maximum(level, self.level - .5)
@@ -305,7 +314,7 @@ class Banks:
             yield p, under, over
         for p in polygons(edge.intersection(hull), .01):
             yield p, sunk, over
-        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.buffer(.4))
+        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.buffer(.15))
         for line in s.get_parts(s.line_merge(rim) if rim.geom_type == "MultiLineString" else rim):
             if line.geom_type not in ("LineString", "LinearRing") or line.length < 1:
                 continue
