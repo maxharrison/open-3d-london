@@ -28,8 +28,11 @@ OLD = ((-5.83, 610.30), (2.64, 610.45), (-5.82, 669.75), (2.60, 669.90),
        (-5.96, 732.44), (2.27, 732.52), (-6.14, 791.89), (2.01, 791.96))
 
 
-def box(m, name, a, b, c, d, lo, hi):
-    m.hexa(name, [(x, h, -y) for h in (lo, hi) for x, y in ((a, c), (b, c), (b, d), (a, d))])
+def box(m, name, a, b, c, d, lo, hi, glazed=False):
+    corners = [(x, h, -y) for h in (lo, hi) for x, y in ((a, c), (b, c), (b, d), (a, d))]
+    m.hexa(name, corners, (2, 3, 4, 5) if glazed else ())
+    if glazed:
+        m.hexa("glass", corners, (0, 1))
 
 
 def old_piers(m, far):
@@ -231,9 +234,10 @@ def platforms(m, far):
 def banks(m, far):
     # The station outline includes the two halls. Keep the lower storeys open
     # on the mapped passages, including the route through the south ticket hall.
-    box(m, "frame", -5.8, 7.75, 833.1, 881.15, 10.5, 18.31)
+    # At distance the hall walls stand in for the glazed bands below.
+    box(m, "frame", -5.8, 7.75, 833.1, 881.15, 10.5, 18.31, glazed=far)
     box(m, "frame", 7.6, 49.1, 851, 880.1, 10.55, 13.48)
-    box(m, "frame", 41, 49, 855.8, 896.2, 9.8, 18.44)
+    box(m, "frame", 41, 49, 855.8, 896.2, 9.8, 18.44, glazed=far)
     block(m, "frame", [(21.8, 879.4), (41.2, 879.4), (41.2, 896), (50.5, 896),
                        (50.5, 913.3), (31.3, 913.3), (31.3, 906), (25.5, 903), (20.1, 903)], 10.52, 18.65)
     box(m, "glass", 21.5, 48.8, 892, 902, 18.64, 22.63)
