@@ -20,10 +20,11 @@ Then stop, so the user can test.
    - Agree surface kinds for river stone and for mud with Engine. The walls look like bridge concrete, and a click calls them "Bridge structure".
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
    - Lakes, canals and docks: clean edges and the right level for each.
-3. [ ] Stairs and edges of road bridges. Modeller found these on Waterloo Bridge and London Bridge.
-   - A flight of steps that ends on a deck climbs to the ground under it. It has to climb to the deck, and the wall, the listed edge and the parapet check need an opening there. Seven flights end on the 11 road bridges over the Thames.
-   - A deck beside a building at its own height is too narrow, because `edges` looks for a drop. The pavement at the north-east end of London Bridge is cut by 2.8 m at E532849 N180657.
-   - Thin grey spikes stand beside the steps at E530697 N180700.
+3. [ ] Ends of bridges.
+   - The ground falls away beside the end of a deck, and nothing stops a person there: E533620.8 N180108.8 and E533602.5 N180116.0 at Tower Bridge, and E530693.5 N180704.0 at Waterloo Bridge. The ground at E530697 N180702 also has holes and spikes.
+   - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274).
+   - The river wall rises up to the deck under Waterloo Bridge, also where a model is shown.
+   - A step of 0.9 m at the west end of Westminster Bridge, and a low patch below it at E530338 N179658.
 4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
 5. [ ] Walls, fences, hedges and railings, including retaining walls.
 6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
@@ -43,6 +44,17 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-24: Terraces at foot bridges, and stairs onto decks
+
+`terraces.py` draws the terrace where a foot bridge with a shown model ends above the bare ground. The bare ground leaves such a terrace out, because there are rooms or a road below. The first return shows it as a level surface, and OSM can map its outline.
+
+- Millennium Bridge now ends on the terrace of Peter's Hill at 11.2 m, which runs on to the street behind it. The Golden Jubilee bridge joins the Festival Terrace at 8.4 m.
+- Stairs that end on a road deck or a terrace climb to it, and the edge opens there. 25 flights on central do, such as both at the north end of Waterloo Bridge and three at Southwark Bridge. Stairs that run on below a deck, such as four at London Bridge, stay as they were.
+- `data/build/decks.json` has a break in the edge at each of these stairs, and the parapet check allows it.
+- Stairs that a shown bridge model brings are left out.
+- Without the approved models of the foot bridges, no terrace is drawn. A terrace never covers a street or a mapped bridge, because the survey shows bridges as level too.
+- Tested around both foot bridges and Southwark Bridge, Waterloo Bridge and Tower Bridge, and on the City, where `check.py` finds no open edge. All 23 road bridge models of `modeller-bridges` f2739b2 give the same results as before. A full central build has not run.
 
 ### 2026-12-24: Decks reach the buildings beside them
 

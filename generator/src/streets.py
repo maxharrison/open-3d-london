@@ -841,8 +841,8 @@ def paint_map(net, decks, shade):
 def main():
     with open("data/build/river.geojson") as file:
         river = [p for row in json.load(file)["features"] for p in get_parts(shape(row["geometry"])) if p.area > 0]
-    ways, areas, decks = split(list(features("ways")), list(features("areas")), list(features("bridges")),
-                              union_all(river))
+    ways, areas, decks, steps = split(list(features("ways")), list(features("areas")), list(features("bridges")),
+                                     union_all(river))
     net = build_network(ways, areas, features("kerbs"), features("kerb_points"),
                         features("stop_points"), features("buildings"))
     net.layers["river"].extend(river)
@@ -851,7 +851,7 @@ def main():
         paint_map(net, decks, shade)
     for i, deck in enumerate(decks):
         deck.level = net.decks[i]
-    build_tiles(net.layers, net.constraints, decks, net.passages, net.flights)
+    build_tiles(net.layers, net.constraints, decks, net.passages, net.flights, steps)
 
 
 if __name__ == "__main__":

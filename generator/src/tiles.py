@@ -16,6 +16,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinat
 from banks import Banks, tread_areas
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from spans import join_models
+from terraces import climb, find_terraces, without_modelled
 from objects import write_objects
 from scenery import features
 
@@ -255,18 +256,21 @@ def merged(nearby):
     return {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
 
 
+def sample(heights, xy):
+    """Heights of the 1 m grid at points."""
+    return map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
+
+
 def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
     """Write both detail levels of one tile. This runs in a worker process.
     water is the river, its beaches and its level. edge is the line of the river walls, and bank has their faces."""
     heights = np.load(HEIGHTS, mmap_mode="r")
 
-    def ground(xy, heights=heights):
-        return map_coordinates(heights, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
-
+    ground = partial(sample, heights)
     river, beach, level = water
     wet = [("river", river, lambda xy: np.full(xy.shape[:-1], level))] if river.area else []
     if beach.area:
-        wet.append(("gravel", beach, partial(ground, heights=np.load(SHORE, mmap_mode="r"))))
+        wet.append(("gravel", beach, partial(sample, np.load(SHORE, mmap_mode="r"))))
 
     layers = merged(nearby)
     drops = finish_junctions(layers)
@@ -296,7 +300,7 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, ban
                    np.concatenate(soffits))
 
 
-def build_tiles(layers, constraints, decks, passages, flights):
+def build_tiles(layers, constraints, decks, passages, flights, steps):
     OUT.mkdir(exist_ok=True)
     # Another area can have left tiles that this one does not overwrite.
     for old in OUT.glob("*.js"):
@@ -309,6 +313,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
         origin = [src.bounds.left, src.bounds.top]
     # Filter before tiling so both detail levels agree at every seam.
     smoothed = gaussian_filter(heights, SMOOTHING, mode="nearest")
+    flights = without_modelled(flights, steps, layers, origin)
     # The tide is a single level in this view.
     banks = Banks(layers, flights, origin, heights, valid, land, smoothed)
     # Include the bilinear sampling footprint at the edge of a lake so shared edge vertices stay flat at every LOD.
@@ -324,9 +329,16 @@ def build_tiles(layers, constraints, decks, passages, flights):
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     lay_out(decks, layers, origin, heights, smoothed)
+    terraces = find_terraces(decks, origin, smoothed)
+    climbs = climb(flights, steps, [*decks, *terraces], smoothed, origin)
     join_models(decks, origin)
     street = banks.build(decks, smoothed)
-    write_objects(OUT, origin, smoothed, layers, passages, decks)
+    for terrace in terraces:
+        terrace.build(banks.ground if banks.level is not None else partial(sample, smoothed))
+        banks.dry = banks.dry.difference(terrace.area)
+        banks.faces, banks.tops = (np.concatenate(pair) for pair in
+                                   ((banks.faces, terrace.faces), (banks.tops, terrace.tops)))
+    write_objects(OUT, origin, smoothed, layers, passages, [*decks, *terraces])
 
     def index(layers, constraints):
         trees = {}
@@ -347,8 +359,9 @@ def build_tiles(layers, constraints, decks, passages, flights):
     treads, levels = [], []
     for i, (line, width, count) in enumerate(flights):
         line = s.transform(line, lambda xy: (xy - origin) * [1, -1])
-        x, y = s.get_coordinates(line)[[0, -1]].T
-        foot, top = banks.ends.get(i, map_coordinates(street, (y - .5, x - .5), order=1, mode="nearest"))
+        foot, top = banks.ends.get(i, sample(street, s.get_coordinates(line)[[0, -1]]))
+        if i in climbs:
+            line, count, (foot, top) = climbs[i]
         treads.extend(tread_areas(line, width, count))
         levels.extend(foot + (top - foot) * (np.arange(count) + .5) / count + .14)
     flat = s.STRtree(treads)
@@ -357,9 +370,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
              if tags.get("tunnel", "no") == "no"]
     roads = [p for kind in ("road", "paved_road", "sett_road", "bus_lane") for p in trees[kind].geometries]
 
-    def ground(xy):
-        return map_coordinates(smoothed, (xy[..., 1] - .5, xy[..., 0] - .5), order=1, mode="nearest")
-
+    ground = partial(sample, smoothed)
     raised = []
     for deck in decks:
         below = s.STRtree(roads + rails + [other.area for other in decks if other.layer < deck.layer])
@@ -397,7 +408,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
                     shown = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in surfaces.items()}
                     over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[within(centres)],
                                  polygonal(area.difference(deck.bare))))
-                for pier, field in banks.piers:
+                for pier, field in [*banks.piers, *((terrace.area, terrace.field) for terrace in terraces)]:
                     area = polygonal(pier.intersection(box))
                     if area.area >= .01:
                         over.append((area, empty, field, "pavement", pier.boundary, np.empty((0, 6, 3)), area))

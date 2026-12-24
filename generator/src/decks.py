@@ -42,6 +42,8 @@ class Deck:
         self.joints = []
         # Where a model brings the underside and the piers, and the lines along which it brings the walls.
         self.bare, self.walled = s.Polygon(), s.Polygon()
+        # Where stairs join it.
+        self.openings = []
 
 
 def polygonal(geometry):
@@ -163,16 +165,19 @@ def number(net, z, up, layer, outlines):
 
 def split(ways, areas, outlines, water):
     """Cut the roads where they leave the ground. Return the ways and areas, with each raised one tagged with its
-    deck, and the decks."""
+    deck, the decks, and the heights at both ends of each flight of steps, by its line."""
     if not any(row[4] for row in levels.ways(ways)):
-        return ways, areas, []
+        return ways, areas, [], {}
     net = levels.build(ways)
     dsm, dtm, buildings = levels.surveys(net)
     height, trust, ground = levels.observe(net, dsm, dtm, buildings)
     z = levels.solve(net, height, trust, ground)[net.node]
+    first = np.searchsorted(net.way, np.arange(len(net.rows) + 1))
+    steps = {row[0].wkb: (z[a], z[b - 1]) for row, a, b in zip(net.rows, first, first[1:])
+             if row[5].get("highway") == "steps"}
     up = raised(net, z, ground)
     if not up.any():
-        return ways, areas, []
+        return ways, areas, [], steps
 
     # An approach without a layer takes the one of the nearest bridge that it leads to.
     layer = np.maximum(net.layer, 1)
@@ -184,7 +189,6 @@ def split(ways, areas, outlines, water):
     label = number(net, z, up, layer, outlines)
     decks = [Deck(int(np.bincount(layer[label == i].astype(int)).argmax())) for i in range(label.max() + 1)]
 
-    first = np.searchsorted(net.way, np.arange(len(net.rows) + 1))
     pieces, joins, streets = {}, defaultdict(list), []
     for way, (line, kind, width, _, _, tags) in enumerate(net.rows):
         if kind != "road":
@@ -232,6 +236,7 @@ def split(ways, areas, outlines, water):
         deck.reach, deck.run = reach(deck, outlines)
     join_squares(decks, areas, dsm, buildings)
     attach(net, z, up, label, decks, pieces)
+    land(net, steps, decks, pieces)
     result = []
     for tags, geom in ways:
         for line in s.get_parts(geom):
@@ -242,7 +247,7 @@ def split(ways, areas, outlines, water):
         ends = [s.Point(point) for point, _, _, other in deck.joints if other < 0]
         beside = {int(k): end for end in ends for k in near.query(end, predicate="dwithin", distance=REACH)}
         deck.ramps = [(*streets[k][:3], np.array(min(ends, key=streets[k][3].distance).coords[0])) for k in beside]
-    return result, [row for tags, geom in areas for row in on_deck(tags, geom, decks, water)], decks
+    return result, [row for tags, geom in areas for row in on_deck(tags, geom, decks, water)], decks, steps
 
 
 def on_deck(tags, geom, decks, water):
@@ -337,6 +342,17 @@ def attach(net, z, up, label, decks, pieces):
             (plain | {"deck": int(ids[c])} if ids[c] >= 0 else plain,
              line if d - c == len(i) - 1 else substring(line, along[c], along[d]))
             for c, d in zip(cuts, cuts[1:]) if d > c]
+
+
+def land(net, steps, decks, pieces):
+    """Draw the stairs that are mapped as a bridge and lead from the ground to a deck."""
+    for line, _, _, _, lifted, tags in net.rows:
+        if lifted and line.wkb in steps:
+            low, high = sorted(steps[line.wkb])
+            top = s.Point(s.get_coordinates(line)[-1 if steps[line.wkb][1] == high else 0])
+            if high > low + 1 and any(deck.reach.dwithin(top, 1.5) for deck in decks):
+                plain = {key: value for key, value in tags.items() if key not in ("bridge", "layer", "level")}
+                pieces[line.wkb] = [(plain, line)]
 
 
 def edges(net, pieces, z, dsm, trust, buildings):
@@ -621,7 +637,7 @@ def structure(deck, decks, ground, below):
                     xy = s.get_coordinates(s.segmentize(line, 2))
                     low, high = np.minimum(ground(xy) - .5, field(xy) - DEPTH), field(xy) - DEPTH
                     faces.append(quads(xy[:-1], xy[1:], (low[:-1], low[1:]), (high[:-1], high[1:])))
-    rim = s.line_merge(deck.area.boundary.difference(s.union_all([*openings, deck.walled])))
+    rim = s.line_merge(deck.area.boundary.difference(s.union_all([*openings, *deck.openings, deck.walled])))
     for line in s.get_parts(rim):
         if line.geom_type != "LineString" or line.length < .2:
             continue
