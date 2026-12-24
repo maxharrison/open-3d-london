@@ -22,6 +22,8 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `models.py` | Checks and writes hand-made 3D models |
 | `building_types.py` | The type of each building, its colours, ground floor and windows |
 | `sides.py` | Fronts, backs, party walls and doors |
+| `roofs.py` | Roof shapes from the LiDAR, mansards and chimneys |
+| `spans.py` | Joins hand-made bridge models to the road decks |
 | `building_styles.py` | Material, colour and roof tags, and walls without floors of windows |
 | `lidar.py` | LiDAR heights |
 | `tiles.py` | Writes the 3D tiles |
