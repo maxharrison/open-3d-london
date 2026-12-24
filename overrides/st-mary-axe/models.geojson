@@ -137,7 +137,7 @@
           }
         ],
         "reason": "The generated stepped cylinder misses the curved profile, six spiralling atria, steel diamonds, entrance and crown. Radii estimated from the south elevation seen from the Garden at 120. The entrance faces St Mary Axe. The leg depths and lobby setback are estimates.",
-        "reviewed": false,
+        "reviewed": true,
         "barriers": [
           {
             "line": [

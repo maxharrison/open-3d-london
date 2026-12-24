@@ -4,12 +4,13 @@ import { glassShader, skyShader } from './glass.js';
 import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
 import { roofDetails, roofMaterial, roofShader } from './roofs.js';
 
-// Add a vertex wherever a ring edge crosses a roof crease.
+// Add a vertex wherever a ring edge crosses a roof crease. Each piece keeps what its wall is, and how far along it starts.
 function creaseRing(path, coordinate, creases) {
   return path.flatMap((a, i) => {
     const b = path[(i + 1) % path.length], ca = coordinate(a), cb = coordinate(b);
     const cuts = creases.filter(c => (c - ca) * (c - cb) < 0).map(c => (c - ca) / (cb - ca));
-    return [a, ...cuts.sort((x, y) => x - y).map(t => a.clone().lerp(b, t))];
+    return [a, ...cuts.sort((x, y) => x - y).map(t =>
+      Object.assign(a.clone().lerp(b, t), { side: a.side, wall: a.wall, from: a.distanceTo(b) * t }))];
   });
 }
 
@@ -33,12 +34,15 @@ function creaseFaces(faces, coordinate, crease) {
   });
 }
 
-// Fit bays across shallow bends and all the pieces of an edge split by roof creases.
+// Fit bays across shallow bends and all the pieces of an edge split by roof creases. A front never runs on into a back.
 function wallRuns(path, bay) {
   const edges = path.map((a, i) => path[(i + 1) % path.length].clone().sub(a));
   const lengths = edges.map(edge => edge.length());
   edges.forEach(edge => edge.normalize());
-  const corner = i => edges[i].dot(edges[(i + path.length - 1) % path.length]) < .97;
+  const corner = i => {
+    const last = (i + path.length - 1) % path.length;
+    return edges[i].dot(edges[last]) < .97 || path[i].side !== path[last].side;
+  };
   const start = Math.max(0, edges.findIndex((_, i) => corner(i)));
   const runs = [];
   for (let j = 0; j < path.length; j++) {
@@ -50,7 +54,7 @@ function wallRuns(path, bay) {
   }
   const result = [];
   for (const run of runs) {
-    const scale = Math.round(run.length / bay) / run.length || 0;
+    const scale = Math.round(run.length / bay(path[run.indices[0]].side)) / run.length || 0;
     let offset = 0;
     for (const i of run.indices) {
       result[i] = [offset * scale, (offset + lengths[i]) * scale, scale];
@@ -62,7 +66,7 @@ function wallRuns(path, bay) {
 
 // Merge the footprints into one mesh and keep the roof holes for courtyards.
 // Pitched roofs rise from top - rise, along an axis chosen by the generator.
-function buildingCell(styles, blocks, plant, facade, rooftop) {
+function buildingCell(styles, blocks, plant, facades, doors, facade, rooftop) {
   const details = roofDetails();
   const positions = [], colours = [], uv = [], indices = [];
   const levels = [], openings = [], trims = [], glazing = [], frames = [], finishes = [];
@@ -85,21 +89,28 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
   const starts = [];
   for (const [id, block] of blocks) {
     starts.push([indices.length, details.count()]);
-    const [rings, bottom, top, base, floors, style, seed, look, , tall, , shape, rise = 0, angle = 0, glazed] = block;
-    const [wall, covering, bay, ratio, fraction, high, head, cols, panes, foot, lower, band, upper,
-      glassColour, frameColour, width, height, breast, stoneTrim, scan, curtain, roofScan] = styles[style];
+    const [rings, bottom, top, base, floors, style, seed, look, sides, tall, , shape, rise = 0, angle = 0, glazed] = block;
+    const [wall, covering, bay, ratio, fraction, high, head, , , foot, lower, band, upper, , , width, height, breast, , , , roofScan] = styles[style];
+    const back = styles[facades[look]?.[0]];
+    let walls = 0;
     let paths = rings.map(ring => {
       const path = [];
-      for (let i = 0; i < ring.length; i += 2) path.push(new THREE.Vector2(ring[i], ring[i+1]));
+      for (let i = 0; i < ring.length; i += 2, walls++) {
+        path.push(Object.assign(new THREE.Vector2(ring[i], ring[i+1]), { side: back && sides[walls] || 'f', wall: walls, from: 0 }));
+      }
       return path;
     });
     const eaves = top - rise, outline = paths[0];
     const along = new THREE.Vector2(Math.cos(angle), Math.sin(angle));
     if (!shape) {
-      // Align seams, terraces and plant with the longest wall.
+      // Align seams, terraces and plant with the longest wall. Join the pieces of a straight one.
       let longest = 0;
-      outline.forEach((p, i) => {
-        const q = outline[(i + 1) % outline.length], length = p.distanceTo(q);
+      const straight = outline.filter((p, i) => {
+        const o = outline.at(i - 1), q = outline[(i + 1) % outline.length];
+        return Math.abs((p.x - o.x) * (q.y - p.y) - (p.y - o.y) * (q.x - p.x)) > .02 * o.distanceTo(p) * p.distanceTo(q);
+      });
+      straight.forEach((p, i) => {
+        const q = straight[(i + 1) % straight.length], length = p.distanceTo(q);
         if (length > longest) {
           longest = length;
           along.subVectors(q, p).normalize();
@@ -109,7 +120,7 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     const across = new THREE.Vector2(-along.y, along.x);
     if (plant[id]) details.units(plant[id], along, across, top, seed);
     if (!shape && Math.abs(floors) >= 4 && band !== 1 && band !== 4 && THREE.ShapeUtils.area(outline) >= 120) {
-      for (const path of paths) details.parapet(path, top, tint(wall));
+      for (const path of paths) details.parapet(path, top, p => tint(p.side === 'f' ? wall : back[0]));
     }
     const us = outline.map(p => p.dot(along)), vs = outline.map(p => p.dot(across));
     const [uMin, uMax, vMin, vMax] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
@@ -130,15 +141,6 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     paths = paths.map(path => creaseRing(path, coordinate, creases));
     const lift = p => eaves + field(p);
     const finish = hex => colour.copy(tint(hex)).multiplyScalar(hex < 0 ? .87 + seed / 1000 : 1);
-    glass = [...bytes(glassColour), 255];
-    frame = [...bytes(frameColour), stoneTrim * 255];
-    surface = [scan, seed, curtain, Number(bottom <= base)];
-    finish(wall);
-    if (wall < 0) {
-      const warmth = (seed % 17 - 8) * .004;
-      colour.r *= 1 + warmth;
-      colour.b *= 1 - warmth;
-    }
     // A front with a facade measures its floors from the street, so that parts line up. Others start at their own foot.
     const origin = look < 0 ? Math.max(base, bottom) : base, span = Math.max(0, (glazed ? top : eaves) - origin);
     const end = span - (band ? Math.min(upper, span * .3) : 0);
@@ -151,8 +153,6 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
       pitch = (end + bottom - base) / -floors;
       start = end - Math.floor(end / pitch + .0001) * pitch;
     }
-    layout = look < 0 ? [start, end, span, Math.max(.01, pitch)] : [tall, end, span, -1 - look];
-    trim = [bottom > base ? 0 : foot, band, cols, panes];
     const row = Math.max(.01, ground && floors === 1 ? start : pitch);
     // A single register on a tall nave still needs room for piers between arches.
     const natural = head === 1 ? Math.min(fraction, 2 * bay / row) : fraction;
@@ -161,32 +161,64 @@ function buildingCell(styles, blocks, plant, facade, rooftop) {
     function setPane(scale) {
       if (look >= 0) {
         // The bay in metres, the plinth and the foot of the wall. The table holds the windows.
-        const foot = Math.max(0, Math.round((bottom - base) * 20));
-        pane = [scale && Math.min(255, Math.round(32 / scale)), Math.min(255, Math.round(lower * 100)), foot >> 8, foot & 255];
+        const under = Math.max(0, Math.round((bottom - base) * 20));
+        pane = [scale && Math.min(255, Math.round(32 / scale)), Math.min(255, Math.round(lower * 100)), under >> 8, under & 255];
         return;
       }
       const fits = scale && row >= 1.5 && width * scale < 1 && h >= .004;
       const w = ratio && fits ? Math.min(head === 1 && !width ? .44 : .94, width ? width * scale : ratio / h) : 0;
       pane = [Math.round(w * 255), Math.round(h * 255), Math.round(sill * 255), head];
     }
-    const v0 = bottom - origin, runs = paths.map(path => wallRuns(path, bay));
+    // Set the colours and the layout for one side of the building.
+    function dress(side, scale) {
+      const front = side === 'f', [paint, , , , , , , cols, panes, foot, , band, , glassColour, frameColour, , , , stoneTrim, scan, curtain]
+        = front ? styles[style] : back;
+      glass = [...bytes(glassColour), 255];
+      frame = [...bytes(frameColour), stoneTrim * 255];
+      surface = [scan, seed, curtain, Number(bottom <= base)];
+      finish(paint);
+      if (paint < 0) {
+        const warmth = (seed % 17 - 8) * .004;
+        colour.r *= 1 + warmth;
+        colour.b *= 1 - warmth;
+      }
+      layout = look < 0 ? [start, end, span, Math.max(.01, pitch)] : [tall, front ? end : span, span, -1 - look - (front ? 0 : facades.length)];
+      trim = look < 0 ? [bottom > base ? 0 : foot, band, cols, panes] : [bottom > base ? 0 : foot, band, cols * 16 + panes, 0];
+      setPane(side === 'p' ? 0 : scale);
+      if (!front) pane[1] = 0;
+    }
+    const v0 = bottom - origin, runs = paths.map(path => wallRuns(path, side => side === 'f' ? bay : back[2]));
     paths.forEach((path, j) => {
       for (let i = 0; i < path.length; i++) {
         const a = path[i], b = path[(i + 1) % path.length], ya = lift(a), yb = lift(b);
+        if (Math.max(ya, yb) <= bottom + .01) continue;
         const [u, next, scale] = runs[j][i];
-        setPane(scale);
-        const va = ya - origin, vb = yb - origin;
-        if (Math.max(ya, yb) > bottom + .01) {
+        dress(a.side, scale);
+        // A piece of wall can leave out the ground floor window of one bay, so cut it after each bay with a door.
+        const bays = new Set();
+        for (const [wall, along, across] of doors[id] ?? []) {
+          if (wall !== a.wall || !scale) continue;
+          const at = u + (along - a.from) * scale, half = Math.max(0, across * scale / 2 - .02);
+          for (let bay = Math.floor(at - half); bay <= Math.floor(at + half); bay++) if (bay >= Math.floor(u) && bay < next) bays.add(bay);
+        }
+        const cuts = [...bays].sort((x, y) => x - y);
+        let t0 = 0;
+        for (let k = 0; k < Math.max(1, cuts.length); k++) {
+          const t1 = k + 1 < cuts.length ? (cuts[k] + 1 - u) / (next - u) : 1;
+          if (cuts.length) trim = [...trim.slice(0, 3), Math.min(255, cuts[k] + 1)];
+          const c = t0 ? a.clone().lerp(b, t0) : a, d = t1 < 1 ? a.clone().lerp(b, t1) : b;
+          const yc = ya + (yb - ya) * t0, yd = ya + (yb - ya) * t1, uc = u + (next - u) * t0, ud = u + (next - u) * t1;
           // Face walls outwards for shadow casting. Driving reads this corner order.
           const n = positions.length / 3;
-          vertex(a, bottom, u, v0); vertex(b, bottom, next, v0); vertex(b, yb, next, vb); vertex(a, ya, u, va);
+          vertex(c, bottom, uc, v0); vertex(d, bottom, ud, v0); vertex(d, yd, ud, yd - origin); vertex(c, yc, uc, yc - origin);
           indices.push(n, n+2, n+1, n, n+3, n+2);
+          t0 = t1;
         }
       }
     });
     const axis = along.angle();
-    if (glazed) setPane(1 / bay);
-    else {
+    dress('f', 1 / bay);
+    if (!glazed) {
       finish(covering);
       surface = [roofScan, seed, 0, 0];
       pane = trim = [0, 0, 0, 0];
@@ -293,7 +325,13 @@ export function hideRows(cell, hidden) {
 
 // One row of numbers per facade for the wall shader. First comes the ground floor's kind, wall scan and colour, then
 // where the second to ninth runs of equal floors start, then two pixels per run. Heights are shares of the front's.
-export function facadeTable(facades) {
+export function facadeTable(fronts, styles) {
+  // The backs follow in the same order, with smaller, square windows in the same places and a plain ground floor.
+  const facades = [...fronts, ...fronts.map(([style, floors]) => {
+    const [, , bay, across, high] = styles[style];
+    return [style, floors.map(([share, width, height, sill]) =>
+      [share, width > bay ? .6 * bay : width * across, height * high, sill + height * (1 - high) / 2, 0]), 0];
+  })];
   const runs = facades.map(([, floors]) => {
     const list = [];
     let at = 0;
@@ -407,6 +445,7 @@ function facadeMaterial(facades) {
         float level = 0.0, from = ground ? 0.0 : bands.x, pitch = ground ? bands.x : bands.w;
         vec2 size = pane.xy;
         float sill = pane.z, head = pane.w, scan = surface.x;
+        vec2 divisions = detail.zw;
         if (bands.w < 0.0) {
           int row = int(-bands.w - .5);
           vec4 street = texelFetch(facades, ivec2(0, row), 0);
@@ -418,12 +457,17 @@ function facadeMaterial(facades) {
           level = more.z + above;
           pitch = run.y * bands.x;
           from = (run.x + above * run.y) * bands.x;
+          // A low wing squeezes the ground floor under its own roof.
+          if (level < .5) pitch = min(pitch, bands.y);
           float bay = pane.x * 7.96875, foot = (pane.z * 65280.0 + pane.w) * .05;
           // Leave out a window that the wall's own foot or top would cut.
           bool complete = from + pitch * more.x > foot && from + pitch * (more.x + run.w) < bands.y;
           size = complete && bay > 0.0 ? vec2(run.z < bay * .97 ? run.z / bay : 1.02, run.w) : vec2(0);
           sill = more.x;
           head = more.y;
+          divisions = vec2(floor(detail.z / 16.0 + .01), mod(detail.z + .01, 16.0));
+          // The door hides this window.
+          if (level < .5 && abs(floor(facade.x) + 1.0 - detail.w) < .5) size.x = 0.0;
           ground = i == 0 && street.x > 1.5;
           base = street.x;
           if (ground && street.z > 0.0) {
@@ -509,11 +553,11 @@ function facadeMaterial(facades) {
             vec2 back = p - slope * (curtain ? .025 : .15) * close / span;
             vec2 inset = openingEdge(back, head, span) * span;
             vec2 reveal = smoothstep(-aa, aa, inset);
-            vec2 grid = (back + .5) * detail.zw;
-            vec2 bars = abs(fract(grid + .5) - .5) * span / detail.zw;
+            vec2 grid = (back + .5) * divisions;
+            vec2 bars = abs(fract(grid + .5) - .5) * span / divisions;
             vec2 clear = smoothstep(.018 - aa, .018 + aa, bars) * smoothstep(.055 - aa, .055 + aa, inset);
             float glazing = mix(1.0, clear.x * clear.y, close);
-            vec2 id = floor(cell) * detail.zw + floor(grid) + vec2(surface.y, ground ? -12.0 : 0.0);
+            vec2 id = floor(cell) * divisions + floor(grid) + vec2(surface.y, ground ? -12.0 : 0.0);
             float rand = paneHash(id);
             // Lamps and blinds belong to a whole window, whatever its glazing bars.
             vec2 whole = floor(cell) + vec2(surface.y, ground ? -12.0 : 0.0);
@@ -570,8 +614,10 @@ function facadeMaterial(facades) {
 }
 
 // One mesh per 512 m cell, so that buildings out of view are skipped.
-export function buildingLayer([styles, rows, plant, facades]) {
+export function buildingLayer([styles, rows, plant, facades, doors]) {
   const size = 512;
+  // A door on a corner has no distance along its wall. Stand it just beside the corner.
+  for (const door of Object.values(doors).flat()) door[1] ||= door[2] / 2 + .3;
   const cells = new Map();
   for (const [id, block] of rows.entries()) {
     const [x, z] = block[0][0];
@@ -579,8 +625,8 @@ export function buildingLayer([styles, rows, plant, facades]) {
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push([id, block]);
   }
-  const group = new THREE.Group(), facade = facadeMaterial(facadeTable(facades)), rooftop = roofMaterial();
-  for (const blocks of cells.values()) group.add(buildingCell(styles, blocks, plant, facade, rooftop));
+  const group = new THREE.Group(), facade = facadeMaterial(facadeTable(facades, styles)), rooftop = roofMaterial();
+  for (const blocks of cells.values()) group.add(buildingCell(styles, blocks, plant, facades, doors, facade, rooftop));
   return group;
 }
 

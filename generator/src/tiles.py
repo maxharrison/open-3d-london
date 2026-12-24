@@ -16,6 +16,7 @@ from shapely.ops import substring
 
 from banks import Banks
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
+from spans import join_models
 from objects import write_objects
 from scenery import features
 
@@ -271,7 +272,7 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, ban
     levels = [(claim(layers, remaining, kinds), ground, drops, treads, edge)]
     # The faces of the river walls and piers, and their tops.
     walls, soffits = [bank[0]], [bank[1]]
-    for area, shapes, field, fill, rim, faces in decks:
+    for area, shapes, field, fill, rim, faces, covered in decks:
         layers = merged(shapes)
         drops = finish_junctions(layers)
         areas = claim(layers, area, kinds)
@@ -279,8 +280,9 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, ban
         areas["ground"] = s.Polygon()
         levels.append((areas, field, drops, [], rim))
         walls.append(faces)
-        xy = triangulate(area, bounds, 8)[:, ::-1]
-        soffits.append(np.dstack((xy, field(xy) - DEPTH)))
+        if covered.area:
+            xy = triangulate(covered, bounds, 8)[:, ::-1]
+            soffits.append(np.dstack((xy, field(xy) - DEPTH)))
     for step in (8, 1):
         ground, *raised = [surface_groups(areas, bounds, height, step, drops, flights, rim)
                            for areas, height, drops, flights, rim in levels]
@@ -321,6 +323,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     lay_out(decks, layers, origin, heights, smoothed)
+    join_models(decks, origin)
     street = banks.build(decks, smoothed)
     write_objects(OUT, origin, smoothed, layers, passages, decks)
 
@@ -363,6 +366,8 @@ def build_tiles(layers, constraints, decks, passages, flights):
         below = s.STRtree(roads + rails + [other.area for other in decks if other.layer < deck.layer])
         faces = structure(deck, decks, ground, below)
         middles = faces[:, [0, 2], :2].mean(axis=1)
+        kept = ~s.contains_xy(deck.bare, *middles.T)
+        faces, middles = faces[kept], middles[kept]
         raised.append((deck, index(deck.level.layers, deck.level.constraints), faces, middles))
         for mouth, (*_, other) in zip(deck.mouths, deck.joints):
             if other < 0:
@@ -393,11 +398,12 @@ def build_tiles(layers, constraints, decks, passages, flights):
                     if area.area < .01:
                         continue
                     shown = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in surfaces.items()}
-                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[within(centres)]))
+                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[within(centres)],
+                                 polygonal(area.difference(deck.bare))))
                 for pier, field in banks.piers:
                     area = polygonal(pier.intersection(box))
                     if area.area >= .01:
-                        over.append((area, empty, field, "pavement", pier.boundary, np.empty((0, 6, 3))))
+                        over.append((area, empty, field, "pavement", pier.boundary, np.empty((0, 6, 3)), area))
                 water = polygonal(banks.water.intersection(box)), polygonal(banks.beach.intersection(box)), banks.level
                 edge = banks.open.boundary.intersection(box.buffer(1))
                 bank = [faces[within(at)] for faces, at in zip((banks.faces, banks.tops), middles)]

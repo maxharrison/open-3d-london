@@ -38,6 +38,8 @@ class Deck:
         self.beside = []
         # Ends that meet the ground or another deck, as (point, direction out of the deck, half width, deck or None).
         self.joints = []
+        # Where a model brings the walls, the underside and the piers.
+        self.bare = s.Polygon()
 
 
 def polygonal(geometry):

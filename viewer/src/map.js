@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { setupCollision } from './collide.js';
 import { setupControls } from './controls.js';
+import { setupDoors } from './doors.js';
 import { setupDriving } from './drive.js';
 import { buildingLayer, hideRows, treeLayer } from './layers.js';
 import { setupLight } from './light.js';
@@ -291,6 +292,7 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     pump();
     if (![...tiles, ...blocks].some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
     updateModels?.(camera.position);
+    doors?.update(camera.position);
     const distance = controls.getDistance();
     const { sun } = light;
     sun.castShadow = distance < 3200;
@@ -344,10 +346,16 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     if (input.checked) input.onchange();
   }
   toggleLayer('trees', treeLayer);
-  let updateModels;
+  let updateModels, doors;
   toggleLayer('buildings', rows => {
     const layer = buildingLayer(rows), cells = [...layer.children];
-    updateModels = setupModels(layer, hidden => cells.forEach(cell => hideRows(cell, hidden)), redraw);
+    doors = setupDoors(rows, redraw);
+    layer.add(doors.group);
+    layer.userData.doors = doors.group;
+    updateModels = setupModels(layer, hidden => {
+      cells.forEach(cell => hideRows(cell, hidden));
+      doors.hide(hidden);
+    }, redraw);
     return layer;
   });
   const groundMeshes = () => tiles.filter(t => t.mesh).map(t => t.mesh);
