@@ -132,8 +132,9 @@ class Banks:
             # The way on from the top goes over the wall, so there is no parapet.
             if depths[1 - foot] <= 0:
                 xy = s.get_coordinates(line)[::1 if foot else -1][:2]
-                on = xy[0] - (xy[1] - xy[0]) / np.linalg.norm(xy[1] - xy[0]) * 2 * THICK
-                self.heads.append(s.LineString([xy[0], on]).buffer(width / 2 + .4, cap_style="flat"))
+                down = (xy[1] - xy[0]) / np.linalg.norm(xy[1] - xy[0]) * 2 * THICK
+                self.heads.append(s.LineString([xy[0] + .3 * down, xy[0] - down])
+                                  .buffer(width / 2 + .4, cap_style="flat"))
             # Stairs along the outside of the wall start from a landing.
             else:
                 top = s.Point(ends[1 - foot])
@@ -248,6 +249,9 @@ class Banks:
         self.shore = np.full(self.shape, self.level - .5, dtype="float32")
         if self.beach.is_empty:
             return
+        # It runs on under the stairs that lead to it, up to the walls beside them.
+        beside = [part.buffer(3) for part in s.get_parts(self.stairs) if part.dwithin(self.beach, 3)]
+        self.beach = self.beach.union(s.union_all(beside).intersection(self.open), grid_size=.01)
         beyond = distance_transform_edt(self.cells(self.beach.buffer(1)) | ~out)
         near = self.cells(self.beach.buffer(3))
         rows, cols = np.nonzero(near)
@@ -349,7 +353,8 @@ class Banks:
         has no parapet at a pier, at a building on the edge or under a road deck."""
         ring = self.open.simplify(.05).buffer(THICK, join_style="mitre", mitre_limit=2)
         ring = ring.difference(self.open).intersection(self.map).difference(self.islets.buffer(1))
-        ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(.02, join_style="mitre"))
+        # It runs in under the edge of the treads, or there is a gap to see through.
+        ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(-.1, join_style="mitre"))
         edge = self.open.boundary
         flush = [line.buffer(THICK + .1, cap_style="flat") for area, _ in self.piers
                  for line in s.get_parts(s.line_merge(edge.intersection(area.buffer(.3)))) if line.length > .5]
