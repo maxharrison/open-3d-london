@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/buckingham-palace.glb",
-        "sha256": "ea7cdb0ee963944accca7d7bed8df71995edb1842f2d34c98784e13bcfd0b0b9",
+        "sha256": "de5b4ab837bb206f34cd4a9f6f67a92d5ee9aac7deffcfd1b326962658091d8e",
         "landmark": true,
         "replaces": {
           "relation/5208404": 70,

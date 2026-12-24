@@ -9,11 +9,11 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-m = Model({"portland": (0xded8cd, 0, .8), "bath": (0xd1b58e, 0, .8), "trim": (0xf4ead6, 0, .78),
-           "shadow": (0x998473, 0, .85), "glass": (0x485965, .6, .1), "iron": (0x252933, .4, .5),
+m = Model({"portland": (0xded8cd, 0, .8), "stone:bath": (0x9b8f79, 0, .8), "trim": (0xf2efe7, 0, .78),
+           "shadow": (0x968e80, 0, .85), "glass": (0xa3b5c1, .6, .1), "iron": (0x252933, .4, .5),
            "lead": (0x777c80, .15, .72), "copper": (0x8fb6a0, .25, .55)})
 DEEP = -3.5
-P, B, T = "portland", "bath", "trim"
+P, B, T = "portland", "stone:bath", "trim"
 
 # The west range, four low galleries lining the quadrangle, service ranges, north
 # pavilion, north screen, north wing, state rooms, Ballroom and south wing.
@@ -96,18 +96,18 @@ def flat(f, mat, shape, d):
 def sash(f, c, lo, hi, r, d, detail=False):
     panel(f, "glass", c-r, c+r, lo, hi, d)
     panel(f, T, c-.042, c+.042, lo, hi, d+.028)
-    h = lo + (hi-lo) * (.66 if hi-lo > 3 else .5)
+    h = (lo+hi)/2
     panel(f, T, c-r, c+r, h-.046, h+.046, d+.034)
     if detail:
         for x in (c-r/2, c+r/2):
-            panel(f, P, x-.016, x+.016, lo, hi, d+.022)
+            panel(f, T, x-.023, x+.023, lo, hi, d+.022)
         for h in (lo+.24*(hi-lo), lo+.76*(hi-lo)):
-            panel(f, P, c-r, c+r, h-.018, h+.018, d+.024)
+            panel(f, T, c-r, c+r, h-.025, h+.025, d+.024)
 
 
 def window(f, c, lo, hi, r=.84, d=0, mat=B):
     panel(f, "shadow", c-r-.13, c+r+.13, lo-.14, hi+.14, d+.025)
-    sash(f, c, lo, hi, r, d+.055)
+    sash(f, c, lo, hi, r, d+.055, True)
     strip(f, mat, c-r-.23, c+r+.23, lo-.19, lo-.04, d+(.09 if lo < 6 else .26), d)
 
 
@@ -116,23 +116,34 @@ def shaft(f, c, lo, hi, r, d, mat, fine=False):
     w = 1.33*r
     f.box(mat, c-w, c+w, lo, lo+.38*r, d-w, d+w, (0,))
     h = hi-2*r
-    f.lathe(mat, c, d, [(1.23*r, lo+.38*r), (1.23*r, lo+.65*r), (r, lo+.92*r), (.84*r, h)],
-            8 if fine else 7, flutes=fine)
-    f.lathe(mat, c, d, [(.84*r, h), (1.14*r, h+.68*r), (.98*r, h+.8*r), (1.4*r, hi-.28*r)], 5, flutes=fine)
+    f.lathe(mat, c, d, [(1.23*r, lo+.38*r), (1.23*r, lo+.65*r), (.92*r, lo+.92*r)], 8)
+    f.lathe(mat, c, d, [(r, lo+.79*r), (.84*r, h)], 14 if fine else 7, flutes=fine)
+    f.lathe(mat, c, d, [(.84*r, h), (1.36*r, hi-.28*r)], 7)
+    if fine:
+        # Two staggered tiers of folded leaves curling out from the bell.
+        def leaf(a, height, radius):
+            return f.at(c+r*radius*np.cos(a), h+r*height, d+r*radius*np.sin(a))
+
+        for tier in (0, 1):
+            for t in (np.arange(8)+tier*.5)*np.pi/4:
+                root = leaf(t, .48*tier, .81+.17*tier)
+                tip = leaf(t, .97+.64*tier, 1.42+.1*tier)
+                left, right = [leaf(t+q, .84+.64*tier, 1.13+.2*tier) for q in (-.36, .36)]
+                v = np.array([[root, left, tip], [root, tip, right]])
+                m.add(mat, v[:, ::-1] if f.flip else v)
     f.box(mat, c-w, c+w, hi-.28*r, hi, d-w, d+w, (1,))
 
 
 def rail(f, a, b, lo, hi, d, mat, pitch=.32):
-    """The narrow waist of each stone baluster reads against a dark recess."""
+    """Open stone balustrade, with narrower waists on the principal elevations."""
     strip(f, mat, a, b, hi-.14, hi, d+.15, d-.16)
     strip(f, mat, a, b, lo, lo+.13, d+.14, d-.14)
-    panel(f, "shadow", a, b, lo+.12, hi-.13, d-.045)
     n = round((b-a)/pitch)
     for c in np.linspace(a, b, 2*n+1)[1::2]:
-        if pitch >= .36:
+        if pitch > .36:
             panel(f, mat, c-.095, c+.095, lo+.12, hi-.13, d+.075)
             continue
-        r = .32*pitch
+        r = .36*pitch
         mid = lo+.62*(hi-lo)
         v = f.map([(c-r, lo+.12), (c+r, lo+.12), (c+.45*r, mid), (c+r, hi-.13),
                    (c-r, hi-.13), (c-.45*r, mid)], d+.075)
@@ -142,23 +153,63 @@ def rail(f, a, b, lo, hi, d, mat, pitch=.32):
 def pediment(f, a, b, h, rise, d, mat):
     c = (a+b)/2
     f.gable(mat, a, b, h, rise, -.1, d)
-    flat(f, "shadow", s.Polygon([(a+.8, h+.14), (b-.8, h+.14), (c, h+rise-.18)]), d+.012)
-    flat(f, mat, s.Polygon([(a+1.8, h+.26), (b-1.8, h+.26), (c, h+rise-.4)]), d+.03)
+    flat(f, "lead" if mat == P else "shadow", s.Polygon([(a+.8, h+.14), (b-.8, h+.14), (c, h+rise-.18)]), d+.012)
+    flat(f, "shadow" if mat == P else mat,
+         s.Polygon([(a+1.8, h+.26), (b-1.8, h+.26), (c, h+rise-.4)]), d+.03)
     for x in (a, b):
         f.beam(mat, (x, h), (c, h+rise), .26, .48, d+.15)
     strip(f, mat, a, b, h-.17, h+.05, d+.31)
 
 
-def crest(f, c, h, d, scale):
-    """A plain shield between two scrolls."""
-    def figure(mat, points, z):
-        f.relief(mat, s.Polygon([(c+x*scale, h+y*scale) for x, y in points]), d, z)
-    for side in (-1, 1):
-        figure("shadow", [(side*x, y) for x, y in [(.2, .16), (2.8, .06), (3.25, .4), (2, .37), (1.35, 1.26),
-                                            (1.66, 1.44), (1.02, 1.68), (.61, 1.12), (1, .61)]], d+.22)
-        f.bump(T, c+side*1.21*scale, h+1.52*scale, .34*scale, d+.18)
-    figure(T, [(-.82, 1.68), (-.64, .56), (0, .2), (.64, .56), (.82, 1.68)], d+.32)
-    f.bump(P, c, h+1.93*scale, .33*scale, d+.15)
+def crest(f, c, h, d, scale, screen=False):
+    """Plain crowned shield and two inward-facing supporters, without insignia."""
+    def carve(points, depth, side=1):
+        outline = s.Polygon([(c+side*x*scale, h+y*scale) for x, y in points])
+        back = d-depth*scale if screen else d
+        f.relief(P, outline, back, d+depth*scale)
+        if screen:
+            # The gate sculptures also silhouette against the sky from behind.
+            triangles = [s.geometry.polygon.orient(q).exterior.coords[:3]
+                         for q in s.get_parts(s.constrained_delaunay_triangles(outline))]
+            v = f.map(triangles, back)
+            m.add(P, v if f.flip else v[:, ::-1])
+
+    shield = [(-.62, 1.65), (-.57, .81), (-.38, .49), (0, .28), (.38, .49), (.57, .81), (.62, 1.65)]
+    carve(shield, .32)
+    # A raised rim and a gently convex face.
+    inner = [(x*.8, 1+(y-1)*.8) for x, y in shield]
+    ring = f.map([(c+x*scale, h+y*scale) for x, y in inner], d+.33*scale)
+    centre = f.at(c, h+scale, d+.53*scale)
+    v = np.array([[a, b, centre] for a, b in zip(ring, np.roll(ring, -1, axis=0))])
+    m.add(P, v[:, ::-1] if f.flip else v)
+    carve([(-.37, 1.62), (-.49, 2.03), (-.24, 1.91), (0, 2.24), (.24, 1.91),
+           (.49, 2.03), (.37, 1.62)], .41)
+    strip(f, P, c-.45*scale, c+.45*scale, h+1.6*scale, h+1.73*scale, d+.48*scale, d)
+    for sign in (-1, 1):
+        carve([(.28, .22), (1.19, .16), (1.04, .34), (.79, .42), (.96, 1.43),
+               (.65, 1.27), (.58, .61)], .21, sign)
+        x = 1.72 if screen else 1.12
+        if screen:
+            strip(f, P, c+sign*2.88-.9, c+sign*2.88+.9, h+.1, h+.36, d+.49, d-.53)
+        def animal(points, depth):
+            carve([(x+u, .33+y*(.77 if screen else 1)) for u, y in points], depth, sign)
+        # Forepaws, upright chest and head above the rounded hindquarters.
+        animal([(-.26, 0), (-.19, .12), (.07, .18), (.04, .58), (.1, .78),
+                (-.13, .73), (-.26, .88), (-.07, 1.1), (.07, 1.14), (.16, 1.32),
+                (.23, 1.15), (.39, 1.09), (.55, .78), (.56, .51), (1.05, .55),
+                (1.31, .41), (1.42, .14), (1.34, .01)], .29)
+        if sign < 0:
+            animal([(.05, .75), (.11, 1.16), (.4, 1.2), (.56, .96), (.61, .52), (.28, .3)], .36)
+        else:
+            animal([(.16, 1.05), (-.49, 1.31), (.04, .95)], .34)
+        for u, y, r in [(.31, .67 if screen else .84, .29), (1.02, .21, .24)]:
+            f.bump(P, c+sign*(x+u)*scale, h+(.33+y)*scale, r*scale, d+.28*scale, .19*scale, 5)
+        animal([(-.03, .07), (.24, .19), (.29, .57), (.45, .51), (.4, .09)], .42)
+
+
+def roundel(f, c, h, d, r, mat):
+    flat(f, "shadow", s.Point(c, h).buffer(r, 3), d+.025)
+    f.bump(mat, c, h, r*.88, d+.033, .16, 9)
 
 
 # East wing. The back steps twice into the court. The front is built separately
@@ -252,18 +303,22 @@ def east_front(x, y0, y1, kind):
     holes = []
     for c in bays:
         for lo, hi, r in [(8.47, 11.99, .85), (14.82, 17.82, .78), (19.93, 20.81, .83)]:
-            holes.append(s.box(c-r, lo, c+r, hi))
             if lo < 19:
+                holes.append(s.box(c-r, lo, c+r, hi))
                 state_window(f, c, lo, hi, r, d, lo < 10 and (not end or c == mid))
             else:
-                sash(f, c, lo, hi, r, d-.18)
-                strip(f, T, c-1, c+1, lo-.12, lo, d+.13, d)
+                sash(f, c, lo, hi, r, d+.025)
+                panel(f, T, c-1, c+1, lo-.12, lo, d+.08)
     f.relief(P, s.box(0, 7.74, w, 23.3).difference(s.union_all(holes)), d-.2, d, "holes")
     f.box(P, 0, w, 23.1, 23.32, 76.04-x, d, (0, 2, 4))
     if kind:
         f.box(P, 0, w, 23.28, 23.35, d-.1, .25)
     strip(f, P, 0, w, 7.77, 7.92, .33, d-.05)
-    rail(f, .02, w-.02, 7.89, 8.71, .11, T, .29)
+    if centre:
+        rail(f, .02, mid-5.43, 7.89, 8.71, .11, T, .29)
+        rail(f, mid+5.43, w-.02, 7.89, 8.71, .11, T, .29)
+    else:
+        rail(f, .02, w-.02, 7.89, 8.71, .11, T, .29)
     posts = [mid-5.43, mid-1.8, mid+1.8, mid+5.43] if kind else np.arange(1, 7)*w/7
     for c in posts:
         if kind and abs(c-mid) < 2:
@@ -289,20 +344,26 @@ def east_front(x, y0, y1, kind):
                 f.pilaster(P, c-.62, c+.62, 7.9, 21.24, .14, T, "corinthian")
                 f.medallion("shadow", mid+q*7.03, 17.93, .66, -.02)
         f.pediment(T, mid-1.35, mid+1.35, 18.38, .52, d, d+.36, True, "shadow")
-    f.sweep(P, [(d-.04, 21.2), (.43, 21.2), (.43, 21.47), (.25, 21.54), (.25, 22.47),
-                (.55, 22.52), (.71, 22.81), (.91, 22.87), (.91, 23.19), (.43, 23.33), (d-.18, 23.33)], 0, w)
+    # Projecting corona over a recessed dentil course and a deep soffit.
+    f.sweep(P, [(d-.04, 21.2), (.52, 21.2), (.52, 21.46), (.31, 21.54), (.31, 22.23),
+                (.66, 22.31), (.66, 22.67), (1.29, 22.67), (1.29, 22.91), (1.51, 23),
+                (1.51, 23.23), (1.31, 23.35), (d-.18, 23.35)], 0, w)
+    panel(f, "shadow", 0, w, 22.32, 22.67, .68)
     for c in np.arange(.23, w, .49):
-        panel(f, "shadow", c-.12, c+.12, 22.59, 22.81, .73)
+        panel(f, P, c-.14, c+.14, 22.36, 22.63, .72)
     if kind:
         pediment(f, -.25, w+.25, 23.34, 3.83 if centre else 2.73, .6, P)
-        crest(f, mid, 23.67, .65, 1.26 if centre else .82)
+        if centre:
+            crest(f, mid, 23.62, .65, 1.26)
+        else:
+            roundel(f, mid, 24.46, .65, .82, P)
         h = 27.48 if centre else 25.99
         block(64 if centre else 56, x-.75, y0+.18, y1-.18, 23.28, h, P)
         strip(f, P, .08, w-.08, h-.38, h+.01, -.5, -1.2)
     else:
-        rail(f, 0, w, 23.31, 24.61, -.39, P, .36)
+        rail(f, 0, w, 23.34, 24.64, .38, P, .36)
         for c in posts:
-            f.box(P, c-.48, c+.48, 23.32, 24.6, -.69, -.15)
+            f.box(P, c-.48, c+.48, 23.34, 24.65, .01, .73, (0,))
     if centre:
         # The balcony spans all three openings and projects on five stepped consoles.
         f.box(P, mid-5.5, mid+5.5, 7.47, 7.91, -.25, 2.25)
@@ -332,17 +393,25 @@ block(-62.89, -44.8, -40.27, -27.56, DEEP, 7.72)
 
 
 def relief(f, a, b, lo, hi, d):
-    """Long inset panels with a procession in shallow relief."""
-    panel(f, "shadow", a-.15, b+.15, lo-.16, hi+.16, d+.025)
+    """Broken ridges of drapery across the shallow carved stone frieze."""
+    panel(f, "shadow", a-.11, b+.11, lo-.11, hi+.11, d+.025)
     panel(f, B, a, b, lo, hi, d+.052)
-    for k, c in enumerate(np.arange(a+.43, b-.22, .81)):
-        lean = (k%3-1)*.17
-        h = hi-.32-(k%2)*.18
-        flat(f, P, s.Polygon([(c-.34, lo+.08), (c+lean-.14, h-.4), (c+lean-.22, h),
-                              (c+lean+.17, h-.02), (c+.11, h-.61), (c+.36, lo+.05), (c, lo+.34)]), d+.09)
-        flat(f, T, s.Polygon([(c-.42, h-.24-lean), (c+lean, h-.02), (c+.46, h-.27+lean),
-                              (c+.24, h-.32+lean), (c+lean, h-.18)]), d+.12)
-        flat(f, P, s.Polygon([(c+lean-.14, h), (c+lean+.14, h), (c+lean+.11, h+.25), (c+lean-.11, h+.25)]), d+.1)
+    rng = np.random.default_rng(round(10*b))
+    for c in np.linspace(a+.48, b-.48, round((b-a)/.36)):
+        lean, span, height = rng.uniform([-.29, .21, .57], [.29, .41, .96])
+        k = lo+(hi-lo)*height
+        top = f.at(c+lean, k, d+.056)
+        base = f.at(c-lean, lo+.07, d+.056)
+        ridge = f.at(c, (k+lo)*.5, d+.16)
+        left = f.at(c-span, k-.21, d+.06)
+        right = f.at(c+span, lo+.25, d+.06)
+        v = np.array([[base, right, ridge], [right, top, ridge], [top, left, ridge], [left, base, ridge]])
+        m.add(B, v[:, ::-1] if f.flip else v)
+        if rng.random() < .66:
+            tip = f.at(c+span, k-.08, d+.059)
+            edge = f.at(c+lean, k-.14, d+.21)
+            v = np.array([[left, ridge, edge], [ridge, tip, edge], [tip, top, edge], [top, left, edge]])
+            m.add(B, v[:, ::-1] if f.flip else v)
 
 
 def west_bay(f, c, d=0):
@@ -359,17 +428,17 @@ for a, b, tall in [((-39.35, -21.33), (-39.19, -1.76), False), ((-40.61, 5), (-4
                    ((-40.89, 32.68), (-41.08, 46.78), True), ((-39.81, 53.34), (-39.44, 72.39), False)]:
     f = front(a, b, (0, 25))
     w = f.width
-    panel(f, "shadow", 0, w, 1.79, 7.36, .012)
     for c in np.arange(.5, 3)*w/3:
         west_bay(f, c, .022)
         window(f, c, 19.56 if tall else 15, 21.51 if tall else 16.61, 1.01)
     if tall:
         relief(f, .64, w-.64, 14.64, 16.37, 0)
         strip(f, B, 0, w, 22.41, 22.84, .38)
-    f.cornice(B, 0, w, 6.88, 7.72, .81)
+    f.cornice(B, 0, w, 6.88, 7.72, .81, ends=False)
     rail(f, 0, w, 7.7, 8.54, .55, B, .39)
-    strip(f, "shadow", 0, w, 17.34, 17.98, .19)
-    f.cornice(B, 0, w, 17.97, 18.62, .66)
+    strip(f, B, 0, w, 17.34, 17.98, .19)
+    strip(f, B, 0, w, 17.81, 17.96, .4)
+    f.cornice(B, 0, w, 17.97, 18.62, .66, ends=False)
     rail(f, 0, w, 18.59, 19.36, .13, B, .42)
 
 for x, y, end, inner in [(-42.84, -27.58, -21.25, False), (-42.44, -1.8, 5.06, True),
@@ -377,15 +446,14 @@ for x, y, end, inner in [(-42.84, -27.58, -21.25, False), (-42.44, -1.8, 5.06, T
     f = front((x, y), (-43.22 if y < -20 else x, end), (0, 25))
     w = f.width
     window(f, w/2, 2.26, 5.43, .81)
-    strip(f, B, 0, w, 7.38, 7.91, .23)
-    for c in (.49, 1.47, w-1.47, w-.49):
-        shaft(f, c, 7.91, 17.57, .466, .33, B)
-    panel(f, "shadow", 1.02, w-1.02, 8.05, 17.55, .02)
+    strip(f, B, -.17, w+.17, 7.38, 7.91, 2.14)
+    for c in (.47, 1.62, w-1.62, w-.47):
+        shaft(f, c, 7.91, 17.57, .466, 1.48, B, True)
     window(f, w/2, 8.72, 13.01, .97, .04)
-    f.medallion(B, w/2, 15.67, .78, .05)
-    strip(f, B, -.18, w+.18, 17.51, 18.41, 1.04)
-    f.cornice(B, -.25, w+.25, 18.41, 18.92, .66, .74)
-    strip(f, B, 0, w, 18.88, 19.68, .94, -.21)
+    roundel(f, w/2, 15.67, .05, .78, B)
+    strip(f, B, -.18, w+.18, 17.51, 18.41, 2.14)
+    f.cornice(B, -.25, w+.25, 18.41, 18.92, .64, 1.92)
+    strip(f, B, 0, w, 18.88, 19.68, 2.06, -.21)
     if inner:
         window(f, w/2, 20.1, 21.45, .94)
         strip(f, B, -.1, w+.1, 22.43, 22.86, .32)
@@ -410,8 +478,7 @@ for radius, lo, hi in [(6.94, DEEP, 7.77), (5.71, 7.72, 18.1)]:
         else:
             window(f, c, 8.53, 12.94, 1.04)
             strip(f, B, c-1.36, c+1.36, 13.03, 13.33, .35)
-            flat(f, "shadow", s.Point(c, 15.76).buffer(.84, 4), .04)
-            f.relief(B, s.Point(c, 15.76).buffer(.68, 4), .04, .16)
+            roundel(f, c, 15.76, .02, .84, B)
 bow.lathe(B, 0, 0, [(6.91, 7.1), (7.37, 7.38), (7.37, 7.83), (7.06, 7.88)], 20, half=True)
 for a, b in zip(arc(7.06, 10), arc(7.06, 10)[1:]):
     f = front(a, b, (-41, 25))
@@ -420,7 +487,11 @@ for x, y in arc(6.72, 5):
     shaft(bow, y-25.62, 7.82, 17.64, .51, -41.12-x, B, True)
 bow.lathe(B, 0, 0, [(5.6, 17.56), (7.43, 17.56), (7.56, 17.83), (7.56, 18.61), (7.9, 18.89),
                     (7.9, 19.22), (7.31, 19.3), (7.31, 19.97), (6.95, 20.06), (.01, 20.06)], 24, half=True)
-bow.lathe("shadow", 0, 0, [(7.58, 18.05), (7.58, 18.52)], 24, half=True)
+bow.lathe(B, 0, 0, [(7.55, 17.84), (7.72, 17.86), (7.72, 18.01), (7.55, 18.02)], 20, half=True)
+for c in (-7.48, 7.48):
+    strip(bow, B, c-.42, c+.42, 7.73, 17.56, .32, -.66)
+    strip(bow, B, c-.52, c+.52, 7.71, 8.19, .45, -.66)
+    strip(bow, B, c-.54, c+.54, 16.91, 17.64, .54, -.66)
 dome = [(6.75, 20), (5.86, 21.33), (4.29, 22.46), (2.48, 23.13), (.03, 23.39)]
 bow.lathe("copper", 0, 0, dome, 24, half=True)
 for t in np.linspace(0, np.pi, 9):
@@ -436,7 +507,7 @@ strip(bow, B, -7.26, 7.26, 25.5, 25.97, .33)
 # down to the smoothed terrain. Its collision line follows the outer edge.
 # A slight fall towards the steps clears the hummock in the smoothed ground.
 terrace = [(-61.8, -27.57, 2.11), (-39.18, -27.57, 2.67), (-39.18, 79.23, 2.67), (-61.8, 79.23, 2.11)]
-m.hexa(P, [(x, DEEP, -y) for x, y, h in terrace] + [(x, h, -y) for x, y, h in terrace], (0,))
+m.hexa(B, [(x, DEEP, -y) for x, y, h in terrace] + [(x, h, -y) for x, y, h in terrace], (0,))
 block(-64.9, -61.8, 17.1, 33.1, DEEP, 2.11, B, P)
 for k in range(10):
     block(-67.7+.28*k, -67.41+.28*k, 17.1, 33.1, -.4, .48+.163*k, B, P)
@@ -445,7 +516,7 @@ for y0, y1 in ((-27.57, 17.1), (33.1, 79.23)):
     rail(f, 0, f.width, 2.11, 3.19, 0, B, .4)
     for c in np.linspace(.31, f.width-.31, 6):
         f.box(B, c-.33, c+.33, 2.11, 3.22, -.34, .34)
-        f.lathe(P, c, 0, [(.21, 3.22), (.13, 3.31), (.43, 3.61), (.48, 3.88), (.06, 3.81)], 7)
+        f.lathe(B, c, 0, [(.17, 3.22), (.43, 3.61), (.48, 3.88), (.06, 3.81)], 6)
 
 
 def doric(f, c, lo, hi, d, r, mat, fluted=False):
@@ -467,7 +538,6 @@ def bays(f, n, rows, mat=B, offset=0):
         strip(f, mat, 0, f.width, hi+.12, hi+.3, offset+(.075 if hi < 6 else .22), offset)
         for c in (np.arange(n)+.5)*f.width/n:
             r = min(.86, .23*f.width/n)
-            panel(f, "shadow", c-r-.12, c+r+.12, lo-.11, hi+.11, offset+.022)
             sash(f, c, lo, hi, r, offset+.047)
     strip(f, mat, 0, f.width, rows[-1][1]+.61, rows[-1][1]+.92, offset+(.1 if rows[-1][1] < 5.4 else .43), offset)
 
@@ -477,7 +547,7 @@ portico = front((1.31, 16.94), (1.31, 33.1), (-10, 25))
 w = portico.width
 roof(-21.7, 2.48, 16.94, 33.1, 18.28, 21.5, 0, "copper")
 pediment(portico, -.15, w+.15, 18.44, 3.1, 1.31, B)
-crest(portico, w/2, 18.72, 1.36, 1)
+roundel(portico, w/2, 19.77, 1.36, .97, B)
 for lo, hi in [(DEEP, 6.47), (7.47, 17.35)]:
     panel(portico, "shadow", 0, w, lo, hi, .02)
     for c in np.linspace(.64, w-.64, 4):
@@ -538,7 +608,7 @@ for x, y, length, width, side in [(-62.89, -40.27, 18.1, 12.71, 1), (-63.36, 79.
     roof(x-.3, x+length, y-.14, y+width+.14, 7.68, 10.46, 0)
     strip(f, B, -.22, width+.22, 7.1, 7.84, .88)
     pediment(f, -.5, width+.5, 7.83, 2.55, .69, B)
-    crest(f, width/2, 8.11, .74, .73)
+    roundel(f, width/2, 8.91, .74, .76, B)
     for c in np.linspace(.61, width-.61, 6):
         doric(f, c, 1.61, 7.21, .4, .35, B)
     strip(f, B, 0, width, DEEP, 1.78, .79)
@@ -564,13 +634,16 @@ for x, y, gate in [(55.1, -67, -47.16), (55.2, 78.55, 97.27)]:
     for q in (-1, 1):
         for j in (2.29, 3.44, 7.18, 10.97, 14.72, 18.4):
             doric(f, c+q*j, DEEP, 6.19, 1.06, .46, P)
-    strip(f, B, 0, 38, 6.14, 7.24, 1.76)
+    strip(f, P, 0, 38, 6.14, 7.24, 1.76)
     strip(f, P, 0, 38, 7.2, 7.48, 1.92)
-    rail(f, 0, 38, 7.45, 8.38, 1.42, B, .43)
-    strip(f, B, c-3.93, c+3.93, 6.04, 8.57, 2.66)
+    rail(f, 0, c-3.9, 7.45, 8.38, 1.42, P, .36)
+    rail(f, c+3.9, 38, 7.45, 8.38, 1.42, P, .36)
+    strip(f, P, c-3.93, c+3.93, 6.04, 8.57, 2.66)
+    strip(f, "shadow", c-4.11, c+4.11, 7.06, 7.36, 2.86)
+    strip(f, P, c-4.16, c+4.16, 7.31, 7.49, 2.97)
     strip(f, P, c-4, c+4, 8.47, 8.69, 2.77)
-    strip(f, B, c-1.26, c+1.26, 8.66, 9.11, 2.41)
-    crest(f, c, 8.56, 2.28, 1.24)
+    strip(f, P, c-1.26, c+1.26, 8.66, 9.11, 2.41)
+    crest(f, c, 8.56, 2.16, 1.18, True)
     for u in (c-.84, c+.84):
         panel(f, "lead", u-.79, u+.79, .08, 4.56, .068)
         for h in (.18, 1.66, 3.14):
@@ -628,7 +701,9 @@ for a, b, n in [((-33, 79.22), (9.15, 79.22), 10), ((9.16, 76.74), (55.44, 76.85
                 ((6.47, -36.43), (6.42, -58.1), 5), ((6.88, -23.04), (43.44, -23.4), 9),
                 ((-43.21, -83.84), (-7.85, -84.28), 9), ((-44.68, -59.71), (-7.7, -59.79), 8)]:
     f = front(a, b, (0, 0))
-    if a[1] < -80:
+    if -24 < a[1] < -23:
+        bays(f, n, [(14.85, 16.71)])
+    elif a[1] < -80:
         bays(f, n, [(1.03, 4.67), (6.16, 10.45)])
     elif a[1] < -59:
         bays(f, n, [(14.22, 18.61)])
@@ -677,7 +752,7 @@ def lantern(x, y, length, width, h, rise, across=False):
     roof(x, x+length, y, y+width, h+.28, h+rise, .37, "glass", across)
     f = front((x, y), (x, y+width), (x-1, y)) if across else front((x, y), (x+length, y), (x, y-1))
     half = (length if across else width)/2
-    for c in np.arange(.65, f.width-.4, 1.21):
+    for c in np.arange(.65, f.width-.4, 1.56):
         f.sweep(P, [(half*2, h+.34), (half, h+rise+.04), (0, h+.34)], c-.044, c+.044, False)
 
 
