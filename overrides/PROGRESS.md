@@ -18,6 +18,18 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-24: Modelled the barracks, St James's Palace and its neighbours
+
+Five models wait for the user: Wellington Barracks and the Guards Chapel in `wellington-barracks/`, and St James's Palace, Lancaster House and Clarence House in `st-james/`.
+
+Checked by building the whole palace group of 18 models together from `generator-roofs`. Overlaps are 0.904, 0.921, 0.985, 0.958 and 0.938 in that order. Compared 16 views with photos. No wall blocks a mapped road or path beside the five, and the arcade on Marlborough Road is open with 2.4 m of height. Problems left: nobody has walked or driven it, and hidden sides are estimated.
+
+### 2026-12-24: Modelled Buckingham Palace, the Victoria Memorial and the gates
+
+13 models wait for the user in `buckingham-palace/`, `victoria-memorial/` and `palace-gates/`. Gates that a mapped road or path goes through are open. The two gates on Buckingham Gate stay generated, because no open photo shows them well.
+
+Checked by building all 13 together with `generator-bridges`, which has the overlap rule that the memorial needs. The palace scores 0.949, the memorial 0.917 and the piers 0.964. Compared 25 views with photos. In a plan of all barriers, people and cars reach The Mall, the forecourt and Constitution Hill, and no barrier comes within 1 m of the middle of a mapped road. Problems left: nobody has walked or driven it, and the garden steps of the palace are blocked, because models are solid.
+
 ### 2026-12-23: The user approved the landmarks, stucco areas and corrections
 
 22 entries are now in the map: the 11 landmark models with the Shard's raised entrance, Ten Trinity Square, the path under the Bloody Tower, the Cornhill pavement, the seven stucco areas and the colour of C. Hoare and Company. The user set the flags.
