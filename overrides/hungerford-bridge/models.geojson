@@ -23,9 +23,9 @@
           "way/184107136": 15
         },
         "file": "models/hungerford-bridge.glb",
-        "sha256": "d939e17f8b92231a37c7691d4278a07a7f4d035ce5d83d0debb26a21bac2c26f",
+        "sha256": "6c49535168305878615c3f468ba4d671aef51a7a0400a9be596a38f8ce0a699e",
         "far": "models/hungerford-bridge-far.glb",
-        "far_sha256": "102f0fb22feda109a235c35da8bfc827d4391aaf724ca8a7f36cff9dac9a1e95",
+        "far_sha256": "87f8c00485aba348af0213863b06b944bfa87e336eb9e66f3b8a1aaf56ee1e61",
         "source": "OSM bridge outlines, tracks and paths projected with OSTN15. EA LiDAR Composite First Return DSM 1 m (2022) for deck and pier heights. Proportions and colours from the listed photographs.",
         "photos": [
           {

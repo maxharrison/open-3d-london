@@ -5,8 +5,8 @@ import numpy as np
 
 from thames import BRICK, IRON, SIDES, bar, box, save, tube
 
-COLOURS = {"iron": (0x40575A, .24, .55), "edge": (0x738789, .2, .55),
-           "shadow": (0x2B3638, .18, .7), "brick": (0x965642, 0, .87),
+COLOURS = {"iron": (0x566662, .24, .55), "edge": (0x7F8E8A, .2, .55),
+           "shadow": (0x2B3638, .18, .7), "brick": (0x7C4C44, 0, .87),
            "stone": (0xB9AB94, 0, .81), "base": (0x736F66, 0, .9),
            "ballast": (0x726C64, 0, .9), "rail": (0xA6ACAE, .38, .45)}
 SPANS = (-158, BRICK[0], *IRON[:3], BRICK[1], IRON[3], 188.6)
