@@ -3,6 +3,8 @@
 The next task is first.
 
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
+- [ ] Open the parapets where stairs join a bridge, once Generator lets the edge in `decks.json` break there. The stairs are way/476102905 and way/208169476 at Waterloo Bridge, way/1053430132, way/206357622 and way/206357624 at Southwark Bridge, and way/53762760 and way/494926878 at Tower Bridge. Each change needs a new approval.
+- [ ] Move the north-east end wall of London Bridge, near E532849 N180657, once Generator widens the deck there.
 
 The user paused everything below. Do not start any of it without asking.
 
