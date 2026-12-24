@@ -107,12 +107,25 @@ def place(xy, origin):
     return "E{:.0f} N{:.0f}".format(*(xy * [1, -1] + origin))
 
 
+def placed(entry, key, origin):
+    """The triangles of one file of a model, in the coordinates of the tiles."""
+    x, y = (np.array(entry["point"]) - origin) * [1, -1]
+    return triangles(Path(entry[key]))[..., [0, 2, 1]] + [x, y, 0]
+
+
+def feet(origin, level):
+    """What the bridge models that are shown put into a river, by the level of its water."""
+    solids = [placed(entry, "far", origin) for entry in json.loads(ENTRIES.read_text())
+              if entry["role"] == "bridge" and entry["shown"]]
+    return s.STRtree([shape for solid in solids for shape in
+                      s.convex_hull(s.multipoints(solid[solid[..., 2].min(axis=1) < level][..., :2]))])
+
+
 def fits(entry, span, origin):
     """Check that both files of a model leave the road free, and return the triangles of the simple one."""
-    x, y = (np.array(entry["point"]) - origin) * [1, -1]
     inside = span.on.buffer(-INSIDE)
     for key in ("file", "far"):
-        solid = triangles(Path(entry[key]))[..., [0, 2, 1]] + [x, y, 0]
+        solid = placed(entry, key, origin)
         # Look at points about every 0.5 m on each triangle.
         size = np.linalg.norm(solid - np.roll(solid, 1, axis=1), axis=2).max(axis=1)
         found = []

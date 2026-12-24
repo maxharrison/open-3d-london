@@ -12,6 +12,7 @@ from shapely.ops import substring
 from decks import DEPTH, quads
 from profiles import PATHS, metres, way_width
 from scenery import features, tidal
+from spans import feet
 
 # Metres from the paving behind to the top of a wall, its thickness, and how far it goes on below the water.
 PARAPET = 1.1
@@ -20,7 +21,7 @@ SUNK = 1
 # The survey blurs the edge of a wall by this many metres, and OSM can be out by a little more.
 BLUR = 1.5
 EDGE = 5
-# Smaller islands are the feet of bridges. They keep their shape until a bridge model replaces them.
+# Smaller islands are the feet of bridges. They keep their shape where no bridge model stands on them.
 ISLAND = 1500
 # Height of a beach above the water where it meets the wall.
 BEACH = .7
@@ -42,8 +43,10 @@ class Grid:
 
 
 def polygons(geometry, least=0):
-    """The polygons over a least area. Snapping to a centimetre keeps their outlines from crossing themselves."""
-    return [p for p in s.get_parts(s.set_precision(geometry, .01)) if p.geom_type == "Polygon" and p.area > least]
+    """The polygons over a least area. Snapping to a centimetre keeps their outlines from crossing themselves, and
+    needles as thin as that are left out."""
+    return [p for p in s.get_parts(s.set_precision(geometry, .01))
+            if p.geom_type == "Polygon" and p.area > least and not p.buffer(-.01).is_empty]
 
 
 def box_faces(shape, low, high):
@@ -82,8 +85,10 @@ class Banks:
         river = river.union(river.buffer(1.5).intersection(self.rim)).buffer(0)
         smoothed[self.cells(river.buffer(BLUR))] = self.level
         holes = [s.Polygon(ring) for p in polygons(river) for ring in p.interiors]
-        self.islets = s.union_all([hole for hole in holes if hole.area < ISLAND])
-        self.river = river.union(self.islets).buffer(0)
+        holes = [hole for hole in holes if hole.area < ISLAND]
+        self.river = river.union(s.union_all(holes)).buffer(0)
+        models = feet(self.origin, self.level)
+        self.islets = s.union_all([hole for hole in holes if not models.query(hole, predicate="intersects").size])
         self.bank = self.river.boundary.difference(self.rim)
         self.valid = valid
 

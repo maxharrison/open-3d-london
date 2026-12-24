@@ -44,6 +44,10 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-24: No paved islands under a bridge model
+
+A small island at the foot of a bridge kept a low paved top, which showed around the piers of a bridge model. An island is now left out where a shown model stands on it. Tested with the models of Waterloo Bridge and Tower Bridge.
+
 ### 2026-12-24: Blackfriars Bridge at its full width
 
 Blackfriars Bridge was about 26 m wide and is now 33.5 m, as in the survey. Its two carriageways are 9 m apart, so each had a deck of its own, and neither covered enough of the mapped outline to use it. Carriageways at one height on one mapped bridge now share a deck.

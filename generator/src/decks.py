@@ -451,7 +451,8 @@ def lay_out(decks, layers, origin, heights, smoothed):
             side = out[::-1] * [-1, 1] * max(half + VERGE + SPARE, 12)
             beyond = s.Polygon([point + side, point - side, point - side + out * 12, point + side + out * 12])
             spared = [last[j] for j, (near, way, *_) in enumerate(deck.joints)
-                      if way @ out > .8 and 0 < (near - point) @ out < 8 and abs((near - point) @ side) > np.linalg.norm(side)]
+                      if way @ out > .8 and 0 < (near - point) @ out < 8
+                      and abs((near - point) @ side) > np.linalg.norm(side)]
             deck.area = polygonal(deck.area.difference(beyond.difference(s.union_all([own, *spared]))))
         # A mapped outline can run on along the ramp.
         roads = s.MultiLineString([xy for xy, _ in deck.lines]).buffer(.1)
