@@ -9,7 +9,7 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-m = Model({"stone": (0xd9c5a5, 0, .82), "trim": (0xead9ba, 0, .8), "ashlar": (0xbba88b, 0, .84),
+m = Model({"stone": (0xd6b688, 0, .82), "trim": (0xe9cfa5, 0, .8), "ashlar": (0xb69670, 0, .84),
            "sash": (0xf5eee0, 0, .6), "glass": (0x566675, .58, .13), "lead": (0x656d6e, .2, .68),
            "iron": (0x292827, .38, .54), "copper": (0x82968d, .22, .7)})
 DEEP = -3

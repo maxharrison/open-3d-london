@@ -457,7 +457,7 @@
       "properties": {
         "action": "add",
         "file": "models/lancaster-house.glb",
-        "sha256": "1cedfe3d87f0689ab26773ad3a4d7f422e2c36fa48e2b97155d282f6bff88aa0",
+        "sha256": "6b03b0fed35932c9def77ada593418a77ad10135c564766e636a8b7c9547e17d",
         "replaces": {
           "way/4266524": 12
         },
