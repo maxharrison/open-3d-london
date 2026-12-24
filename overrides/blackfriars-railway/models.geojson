@@ -1,0 +1,287 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-blackfriars-railway",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531725,
+          180716
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/147968997": 22
+        },
+        "replaces": {
+          "way/147968999": 8,
+          "way/147969002": 8,
+          "way/147969004": 8,
+          "way/147969007": 43,
+          "way/164438911": 6,
+          "way/164438912": 6,
+          "way/164438919": 6,
+          "way/164438920": 6,
+          "way/945792171": 7,
+          "way/1226254366": 4,
+          "way/1360876996": 3,
+          "way/1360877002": 5,
+          "way/1360877003": 4,
+          "way/1360877004": 6,
+          "way/1360877005": 4,
+          "way/1360877006": 6,
+          "way/1361204910": 2,
+          "way/1361204913": 1,
+          "way/1361204914": 2,
+          "way/1372994552": 2,
+          "way/1372994564": 1,
+          "way/1372994565": 1,
+          "way/1372994566": 1,
+          "way/1372994569": 1,
+          "way/1372994570": 1
+        },
+        "file": "models/blackfriars-railway.glb",
+        "sha256": "a7b0387b31ccef943516743fecdfd67caefd83d0d20e0cebbf4854f6ea26a8a8",
+        "far": "models/blackfriars-railway-far.glb",
+        "far_sha256": "26fab9757c7e5fe370eddf6aaaa9e154b99ce499350bb4646ad3ce3ccb08421a",
+        "source": "OSM bridge and pier outlines, station parts, railway lines and paths in British National Grid. EA LiDAR Composite First Return DSM 1 m (2022) for roof, track and capital levels. Details and proportions from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_redundant_bridge_piers.jpg",
+            "author": "Acabashi",
+            "date": "2018-03-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge,_detail_-_geograph.org.uk_-_2081316.jpg",
+            "author": "Oxyman",
+            "date": "2010-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge,_north_arch_-_geograph.org.uk_-_8347369.jpg",
+            "author": "Dylan Moore",
+            "date": "2026-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_2025-10-05.jpg",
+            "author": "Ian Hughes",
+            "date": "2025-10-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge,_Thames_River,_London_26.jpg",
+            "author": "GualdimG",
+            "date": "2025-12-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_railway_bridge_-_geograph.org.uk_-_8205103.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridges_-_geograph.org.uk_-_7717519.jpg",
+            "author": "Philip Halling",
+            "date": "2024-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_London,_England_2023-10-27_(01).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge,_Old_Railway_Bridge_Columns_and_New_Railway_Bridge.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_51439943691.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Old_Railway_Bridge,_Columns_and_New_Railway_Bridge.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_2020.jpg",
+            "author": "GrindtXX",
+            "date": "2020-04-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_(left)_and_Blackfriars_Railway_Bridge_(right)_-_geograph.org.uk_-_6286610.jpg",
+            "author": "Tim Heaton",
+            "date": "2019-09-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rail_Bridge_-_geograph.org.uk_-_5770800.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2018-05-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_-_geograph.org.uk_-_5302650.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2017-02-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_geograph.org.uk_-_5436647.jpg",
+            "author": "PAUL FARMER",
+            "date": "2017-06-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_geograph.org.uk_-_5029346.jpg",
+            "author": "Jim Osley",
+            "date": "2016-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_and_Station_-_geograph.org.uk_-_4746783.jpg",
+            "author": "Philip Jeffrey",
+            "date": "2015-11-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_geograph.org.uk_-_3880398.jpg",
+            "author": "Peter Trimming",
+            "date": "2014-03-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_geograph.org.uk_-_3880412.jpg",
+            "author": "Peter Trimming",
+            "date": "2014-03-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridges_and_the_Thames_Walkway,_City_of_London_-_geograph.org.uk_-_7114993.jpg",
+            "author": "Ruth Sharville",
+            "date": "2014-08-24",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Replace the station, including the adjoining halls on both banks, and the eight mapped pier ends with the five iron spans, cutwaters, glazed platforms and solar roof. The underpass and riverside paths run beneath the model.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-blackfriars-old-piers",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531698,
+          180671
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/147968997": 22
+        },
+        "replaces": {
+          "way/164438910": 4,
+          "way/164438913": 4,
+          "way/164438914": 4,
+          "way/164438915": 4,
+          "way/164438916": 4,
+          "way/164438917": 4,
+          "way/164438918": 4,
+          "way/164438921": 4,
+          "way/1370729648": 2
+        },
+        "file": "models/blackfriars-old-piers.glb",
+        "sha256": "67b3ec116df6628d0d950b1a421739fa71d485d1940a42921d36b13bcbb6245c",
+        "far": "models/blackfriars-old-piers-far.glb",
+        "far_sha256": "5f7035da26b39eeb2f57a80df0e75eeb7daff70719de5841535074401d4b9c06",
+        "source": "OSM bridge and pier outlines, station parts, railway lines and paths in British National Grid. EA LiDAR Composite First Return DSM 1 m (2022) for roof, track and capital levels. Details and proportions from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_redundant_bridge_piers.jpg",
+            "author": "Acabashi",
+            "date": "2018-03-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_railway_bridge_-_geograph.org.uk_-_8205103.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridges_-_geograph.org.uk_-_7717519.jpg",
+            "author": "Philip Halling",
+            "date": "2024-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge,_Old_Railway_Bridge_Columns_and_New_Railway_Bridge.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Old_Railway_Bridge,_Columns_and_New_Railway_Bridge.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_2020.jpg",
+            "author": "GrindtXX",
+            "date": "2020-04-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridge_(left)_and_Blackfriars_Railway_Bridge_(right)_-_geograph.org.uk_-_6286610.jpg",
+            "author": "Tim Heaton",
+            "date": "2019-09-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_geograph.org.uk_-_5029346.jpg",
+            "author": "Jim Osley",
+            "date": "2016-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Railway_Bridge_-_geograph.org.uk_-_3880398.jpg",
+            "author": "Peter Trimming",
+            "date": "2014-03-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_Bridges_and_the_Thames_Walkway,_City_of_London_-_geograph.org.uk_-_7114993.jpg",
+            "author": "Ruth Sharville",
+            "date": "2014-08-24",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The four rows of disconnected cast iron columns and the old southern abutment share the railway crossing. OSM maps the individual feet but no separate bridge outline.",
+        "reviewed": true
+      }
+    }
+  ]
+}

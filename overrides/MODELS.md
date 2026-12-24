@@ -1,9 +1,10 @@
 # 3D model format
 
-A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of two things:
+A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of three things:
 
 - A full model replaces one or more generated buildings, such as the City of London Club.
 - An add-on sits on a generated building and hides nothing, such as the steel frame on Broadgate Tower.
+- A [bridge model](#bridges) gives a generated road deck its arches, piers, towers and parapets, or makes a whole foot or railway bridge.
 
 The format suits hundreds of models, not every building. Most buildings use detailed overrides instead.
 
@@ -47,7 +48,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `geometry` | The model's origin in British National Grid. Use whole metres, in or beside the building. The file needs the same `crs` as other files with geometry. |
 | `action` | Always `add` |
 | `file` | Path from the area folder |
-| `sha256` | Hash of the GLB. The build stops if it differs, so an approved model cannot change without a new review. |
+| `sha256` | Hash of the GLB. The build stops if it differs. |
 | `replaces` | OSM IDs and versions of the buildings to hide. List an outline and all its parts. It hides buildings only, never a bridge deck. |
 | `on` | OSM IDs and versions of the buildings an add-on sits on. Use `replaces` or `on`, never both. |
 | `ground` | Optional. The OSM ID that sets the ground level, from `replaces` or `on`. Without it, the largest outline does. |
@@ -90,15 +91,17 @@ Generator sets the height. It uses the level it already works out for a generate
 - A part uses the level of the outline it belongs to. A part in no outline uses its own.
 - The GLB never contains a height above sea level.
 
-A model with no building, such as a statue or a bridge, is not covered yet. Later, `on` can name a bridge way, and the entry will need a field for its level.
+A model with no building, such as a statue, is not covered yet. Bridges have [their own rules](#bridges).
 
-## Review and preview
+## Finish and preview
+
+A model needs no approval by the user. It is finished when it matches its photos, builds and has passed Engine's test.
 
 - `reviewed: true` puts the model in the map and hides what it replaces.
 - `reviewed: false` leaves the generated building in place.
 - `MAP_PREVIEW=<folder>` includes that folder's pending models, as it does for other overrides.
 - Every entry is checked in every City or central build, including pending ones.
-- Any change to the GLB needs a new `sha256` and sets `reviewed` back to `false`.
+- Any change to the GLB needs a new `sha256`.
 
 ## Checks
 
@@ -113,7 +116,9 @@ The build stops, and names the entry, when:
 
 The overlap is the area the two footprints share, divided by the area they cover together. It uses only the part of the GLB more than 3 m above ground, so front walls and steps do not count. The trial models score 0.96 and 0.945. Moved by 1.8 m, they score 0.81 and 0.88. Turning them by 10 degrees gives 0.85 or less. An add-on has no overlap check, so look at its position in the preview.
 
-After an OSM update, compare the new outline with the model. If it still fits, update the version. If not, change the script, make the GLB again and ask for a new review. An OSM node can move without changing the way's version. The overlap check catches a large move but not a small one.
+A monument gets narrower as it rises, so the rule is different where Generator draws every building that the model replaces as a plain monument. The part of the model more than 0.3 m above ground covers at least 90% of the outlines, and at least 90% of the part above 3 m is inside them. The Victoria Memorial scores 0.917. Moved by 2 m, it scores 0.77.
+
+After an OSM update, compare the new outline with the model. If it still fits, update the version. If not, change the script and make the GLB again. An OSM node can move without changing the way's version. The overlap check catches a large move but not a small one.
 
 Small test areas skip a model when its origin or any building it names is outside the area. The City and central builds do not skip any inside their boundary.
 
@@ -168,6 +173,88 @@ The car and the driving camera never test against the GLB. This keeps driving fa
 - Give a canopy or door hood a `base`. It then stops the camera but lets the car pass underneath.
 - Arcades and recesses stay blocked by the plain wall behind them.
 - Openings that Generator cuts for `tunnel=building_passage` stay open in the stand-in, so the GLB must leave the same gap.
+
+## Bridges
+
+A bridge has two GLBs, because its model is also its solid shape and has to look right from far away.
+
+| File | Limit | Use |
+| --- | --- | --- |
+| Full, `<name>.glb` | 40,000 triangles, 800 KB | Drawn near the camera |
+| Simple, `<name>-far.glb` | 2,000 triangles | Drawn from further away, and always the solid shape |
+
+The same script writes both. One bridge can have several models, and each has both files.
+
+### Entry
+
+```json
+"bridge": { "way/378541210": 12 },
+"replaces": { "way/367652753": 5 },
+"file": "models/tower-bridge-towers.glb",
+"sha256": "<hash of the full file>",
+"far": "models/tower-bridge-towers-far.glb",
+"far_sha256": "<hash of the simple file>"
+```
+
+| Field | Rule |
+| --- | --- |
+| `bridge` | OSM ID and version of the bridge's outline, tagged `man_made=bridge` |
+| `replaces` | Optional here. The OSM buildings on the bridge that the model replaces, such as its towers. The overlap check does not run. |
+| `far`, `far_sha256` | Path and hash of the simple file |
+| `on_deck` | Optional. Strips where the model may stand on the deck, such as towers and cables between the road and the footway. See below. |
+| `on`, `ground`, `landmark`, `barriers` | Not used. The simple file is the solid shape. |
+
+Heights are above sea level. `y = 0` in both files is 0 m above Ordnance Datum. The model does not depend on the ground beside it. Both files reach down to -6 m or lower.
+
+### The deck
+
+Generator keeps the road, pavements, kerbs and markings of a road bridge, with their height and width. Where a bridge model is shown, it leaves out the piers, their stone bases, the parapets, the sides and the underside along the whole bridge. The models give all of those.
+
+Every build writes `data/build/decks.json`. It lists each road bridge by the OSM ID of its outline, with eastings, northings and the height of the road above sea level. The pavement is 0.14 m higher.
+
+- `sections`: every 5 m along the bridge, `[left edge, middle, right edge]`.
+- `edges`: the true edges, with a point at least every 5 m. Put the parapets on these, because the width can change between two sections.
+
+### Parts that stand on the deck
+
+Nothing may stand on the deck, except inside the strips of `on_deck`. Each has a line in British National Grid and a width in metres:
+
+```json
+"on_deck": [{"line": [[528571.3, 177692.9], [528543.5, 177889.9]], "width": 1.2}]
+```
+
+Inside a strip, both files may stand on the deck at any height. The build stops when a strip touches the road, a bus lane or a cycle track, leaves less than 1.5 m to the edge of the deck, or is wider than 3 m. A strip is not a parapet, so the edge still needs its own. Use it only for parts that really stand there.
+
+### The simple file
+
+It loads at the start and is always the solid shape, also while the full file shows. It is drawn from further away than 250 m plus four times the model's radius.
+
+- Faces steeper than 60 degrees become walls. Flatter ones that face down become ceilings, and flatter ones that face up become floors that people and planes stand on.
+- Use closed shapes that face outwards, with the real openings: the arches, the gaps through towers and the space under walkways. An arch is a few straight pieces.
+- Leave out anything thinner than 0.5 m. Draw chains as bands 0.5 to 0.8 m thick, or they do not show from 1 km.
+- Keep it to about 500 triangles where a bridge has several models, because all simple files are always loaded.
+- Its outline matches the full file, so that the change between them does not show.
+
+In the full file, rods and rails are at least 0.1 m thick and chains at least 0.2 m, or they flicker.
+
+### Foot and railway bridges
+
+They have no generated deck. The top of the simple file is the floor. It meets the ground within 0.3 m at both ends, with no wall across, and has at least 1.5 m between its parapets.
+
+### Checks
+
+The build stops, and gives the place, when:
+
+- something in either file is between 0.1 m below the road and 2.4 m above it, inside the edge of the deck. The face of a parapet may lean in by 0.15 m. Leave at least 4.8 m over the road itself for buses, which is not checked.
+- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out. The models at `reviewed: true` also have to pass without the pending ones, so set all the models of a bridge together.
+- either file stops above -6 m
+- the simple file has more than 2,000 triangles or 100 KB.
+
+A bridge that the edge of the map cuts is skipped.
+
+### Tiles
+
+Generator writes the simple file as `model_<name>_far.js` beside `model_<name>.js`. A bridge has an eighth value in its row of `models.js`: `[name, x, y, z, radius, rows, [], 1]`.
 
 ## Building it
 

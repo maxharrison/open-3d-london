@@ -1,0 +1,361 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-chelsea-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528565,
+          177790
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/257000703": 15
+        },
+        "file": "models/chelsea-bridge.glb",
+        "sha256": "24b3289b5488588b9252b98866023c7da4e92a0e027789a0ac6103a7e1de2638",
+        "far": "models/chelsea-bridge-far.glb",
+        "far_sha256": "637ad1d462e4aa160c3e0d5d9580795f41140484bc9d7084e2bd5af30817c525",
+        "source": "OSM way/257000703 v15, supports 369911506 and 369911507, generated deck sections and edges, Environment Agency 1 m LiDAR Composite First Return DSM (2022) and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canoeists_under_Chelsea_Bridge_-_geograph.org.uk_-_4000792.jpg",
+            "author": "Russel Wills",
+            "date": "2014-05-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_cable.JPG",
+            "author": "Iridescent",
+            "date": "2009-06-07",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_posts_on_Chelsea_Bridge_-_geograph.org.uk_-_2864620.jpg",
+            "author": "Robert Lamb",
+            "date": "2012-03-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_geograph.org.uk_-_8276471.jpg",
+            "author": "Stephen McKay",
+            "date": "2026-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_geograph.org.uk_-_8276988.jpg",
+            "author": "Stephen McKay",
+            "date": "2026-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crest_of_Battersea_Council,_Chelsea_Bridge_2025-01-22.jpg",
+            "author": "martin_vmorris",
+            "date": "2025-01-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_April_2025.jpg",
+            "author": "Celsoazevedo",
+            "date": "2025-04-11",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_2025-05-13.jpg",
+            "author": "Images George Rex",
+            "date": "2025-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Chelsea_Bridge_-_geograph.org.uk_-_7762698.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_Lanterns_2024-01-03.jpg",
+            "author": "Metro Centric",
+            "date": "2024-01-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_2023-11-29.jpg",
+            "author": "Matt Brown",
+            "date": "2023-11-29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_51436625883.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_51436950475.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London%27s_Chelsea_Bridge_10.jpg",
+            "author": "PetraDraha",
+            "date": "2017-04-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_viewed_from_Wandsworth.JPG",
+            "author": "Danrok",
+            "date": "2014-07-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footpath_on_Chelsea_Bridge_-_geograph.org.uk_-_8256370.jpg",
+            "author": "Steve Daniels",
+            "date": "2014-06-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_from_Battersea_side.JPG",
+            "author": "Tom Morris",
+            "date": "2014-02-16",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_from_below.JPG",
+            "author": "Tom Morris",
+            "date": "2014-02-16",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Model the west half of Chelsea Bridge, including its suspension line, stiffening girder and separate outer footway.",
+        "reviewed": true,
+        "on_deck": [
+          {
+            "line": [
+              [
+                528571.542,
+                177692.939
+              ],
+              [
+                528543.261,
+                177889.868
+              ]
+            ],
+            "width": 1.2
+          },
+          {
+            "line": [
+              [
+                528564.672,
+                177740.778
+              ],
+              [
+                528564.288,
+                177743.45
+              ]
+            ],
+            "width": 2.08
+          },
+          {
+            "line": [
+              [
+                528549.376,
+                177847.285
+              ],
+              [
+                528548.993,
+                177849.958
+              ]
+            ],
+            "width": 2.08
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-chelsea-bridge-east",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528565,
+          177790
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/257000703": 15
+        },
+        "file": "models/chelsea-bridge-east.glb",
+        "sha256": "d4afc7becba3d836ecd3f6773e6ad182786028dacf0bed8087d1aa7dffeffdd2",
+        "far": "models/chelsea-bridge-east-far.glb",
+        "far_sha256": "2405c699329fc6cef88e57251159c19fd4e97f46ba80db6ef75f26c802760e86",
+        "source": "OSM way/257000703 v15, supports 369911506 and 369911507, generated deck sections and edges, Environment Agency 1 m LiDAR Composite First Return DSM (2022) and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canoeists_under_Chelsea_Bridge_-_geograph.org.uk_-_4000792.jpg",
+            "author": "Russel Wills",
+            "date": "2014-05-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_cable.JPG",
+            "author": "Iridescent",
+            "date": "2009-06-07",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lamp_posts_on_Chelsea_Bridge_-_geograph.org.uk_-_2864620.jpg",
+            "author": "Robert Lamb",
+            "date": "2012-03-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_geograph.org.uk_-_8276471.jpg",
+            "author": "Stephen McKay",
+            "date": "2026-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_geograph.org.uk_-_8276988.jpg",
+            "author": "Stephen McKay",
+            "date": "2026-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crest_of_Battersea_Council,_Chelsea_Bridge_2025-01-22.jpg",
+            "author": "martin_vmorris",
+            "date": "2025-01-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_April_2025.jpg",
+            "author": "Celsoazevedo",
+            "date": "2025-04-11",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_2025-05-13.jpg",
+            "author": "Images George Rex",
+            "date": "2025-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Chelsea_Bridge_-_geograph.org.uk_-_7762698.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_Lanterns_2024-01-03.jpg",
+            "author": "Metro Centric",
+            "date": "2024-01-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_2023-11-29.jpg",
+            "author": "Matt Brown",
+            "date": "2023-11-29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_51436625883.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_-_51436950475.jpg",
+            "author": "amandabhslater",
+            "date": "2021-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London%27s_Chelsea_Bridge_10.jpg",
+            "author": "PetraDraha",
+            "date": "2017-04-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_viewed_from_Wandsworth.JPG",
+            "author": "Danrok",
+            "date": "2014-07-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footpath_on_Chelsea_Bridge_-_geograph.org.uk_-_8256370.jpg",
+            "author": "Steve Daniels",
+            "date": "2014-06-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_from_Battersea_side.JPG",
+            "author": "Tom Morris",
+            "date": "2014-02-16",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chelsea_Bridge_from_below.JPG",
+            "author": "Tom Morris",
+            "date": "2014-02-16",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Model the east half of Chelsea Bridge, including its suspension line, stiffening girder and separate outer footway. Move the east suspension 0.9 m out from its LiDAR position to clear the generated cycle track.",
+        "reviewed": true,
+        "on_deck": [
+          {
+            "line": [
+              [
+                528587.577,
+                177695.242
+              ],
+              [
+                528559.297,
+                177892.171
+              ]
+            ],
+            "width": 1.2
+          },
+          {
+            "line": [
+              [
+                528580.915,
+                177743.111
+              ],
+              [
+                528580.531,
+                177745.783
+              ]
+            ],
+            "width": 2.08
+          },
+          {
+            "line": [
+              [
+                528565.62,
+                177849.618
+              ],
+              [
+                528565.236,
+                177852.291
+              ]
+            ],
+            "width": 2.08
+          }
+        ]
+      }
+    }
+  ]
+}

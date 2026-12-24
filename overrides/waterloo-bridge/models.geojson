@@ -1,0 +1,139 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530789,
+          180517
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/208169532": 13
+        },
+        "file": "models/waterloo-bridge.glb",
+        "sha256": "46c88764ed62e77e234cbf082205d95064a649c9807a9d7d57a33f9726de8257",
+        "far": "models/waterloo-bridge-far.glb",
+        "far_sha256": "f027983614ea258d6344a6b1f3e76702ecb70c6577688932b42998542237eb10",
+        "source": "OSM way/208169532 v13 and pier ways 1256346290 to 1256346293, generated deck, EA 1 m LiDAR DSM and DTM, and the listed photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Lambeth_-_Upper_Ground_underneath_Waterloo_Bridge_-_geograph.org.uk_-_1741122.jpg",
+            "author": "Lewis Clarke",
+            "date": "2010-03-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Passing_under_Waterloo_Bridge_-_geograph.org.uk_-_2133879.jpg",
+            "author": "Robert Lamb",
+            "date": "2010-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_underside_of_Waterloo_Bridge_from_the_South_Bank_-_geograph.org.uk_-_5515147.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Waterloo_Bridge_-_geograph.org.uk_-_7488029.jpg",
+            "author": "Colin Smith",
+            "date": "2023-05-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_River_Thames_and_the_Waterloo_Bridge.jpg",
+            "author": "chris.rycroft",
+            "date": "2022-02-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cyclists_on_Waterloo_Bridge_-_geograph.org.uk_-_7222804.jpg",
+            "author": "Stephen Craven",
+            "date": "2022-06-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Joint,_Waterloo_Bridge,_London_-_geograph.org.uk_-_7261010.jpg",
+            "author": "Robin Stott",
+            "date": "2022-05-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Traffic_jam_on_Waterloo_Bridge_-_geograph.org.uk_-_6257629.jpg",
+            "author": "Chris Morgan",
+            "date": "2019-09-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Waterloo_Bridge_from_the_Golden_Jubilee_Bridge_-_geograph.org.uk_-_5451205.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-07-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Waterloo_Bridge_from_the_South_Bank_-_geograph.org.uk_-_5512207.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-08-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Waterloo_Bridge_from_the_South_Bank_%5E2_-_geograph.org.uk_-_5515192.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Embankment_looking_towards_Waterloo_Bridge_-_geograph.org.uk_-_5131131.jpg",
+            "author": "David Howard",
+            "date": "2016-09-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0W7_Waterloo_Bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-05-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Waterloo_Bridge_and_Golden_Jubilee_Bridge_from_the_Thames_Beach_-_geograph.org.uk_-_4050369.jpg",
+            "author": "Robert Lamb",
+            "date": "2014-06-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:On_Waterloo_Bridge,_London_-_geograph.org.uk_-_2967263.jpg",
+            "author": "Peter Trimming",
+            "date": "2012-05-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PLA_launch_moored_by_Waterloo_Bridge_-_geograph.org.uk_-_3104883.jpg",
+            "author": "Andrew Abbott",
+            "date": "2012-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Waterloo_Bridge_%5E_River_Thames_-_geograph.org.uk_-_2055186.jpg",
+            "author": "Lewis Clarke",
+            "date": "2010-08-15",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Waterloo Bridge has five shallow arches carried by twin concrete box girders with Portland stone faces. Leave the Embankment and the South Bank walk open beneath the outer spans.",
+        "reviewed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-vauxhall-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530139,
+          178179
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378283142": 14
+        },
+        "file": "models/vauxhall-bridge.glb",
+        "sha256": "47c90fb7e18fb39874ebfc0d8715d4b3f47ccca967df0e76b4233ce7ac461b79",
+        "far": "models/vauxhall-bridge-far.glb",
+        "far_sha256": "b855a33c38a7e8199e259dc57ed96215c36eba94cffc79cc5cfd2c474e86d690",
+        "source": "OSM way/378283142 v14 and pier ways 168255966, 168255969, 168255971 and 168255974. EA LiDAR Composite First Return DSM 1m (2022) for deck and abutment levels. Arch profiles, railings and figures from the listed photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Vauxhall_Bridge_Road_-_Panorama_view_on_Millbank_Tower,_London_Eye,_SIS_Building,_St_George_Wharf,_Vauxhall_Tower_%26_Battersea_Power_Station_01.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2011-06-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Vauxhall_Bridge_Road_-_Panorama_view_on_Millbank_Tower,_London_Eye,_SIS_Building,_St_George_Wharf,_Vauxhall_Tower_%26_Battersea_Power_Station_07.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2011-06-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Redoubt_passing_under_Vauxhall_Bridge_-_geograph.org.uk_-_2977767.jpg",
+            "author": "PAUL FARMER",
+            "date": "2012-06-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_Lambeth_River_Thames_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_Lambeth_River_Thames_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_from_Riverside_Walk.jpg",
+            "author": "The wub",
+            "date": "2025-01-18",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_2025-03-09.jpg",
+            "author": "Eden, Janine and Jim",
+            "date": "2025-03-09",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_2025-06-27.jpg",
+            "author": "Matt Brown",
+            "date": "2025-06-27",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_-_geograph.org.uk_-_8153597.jpg",
+            "author": "Philip Jeffrey",
+            "date": "2025-09-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_-_geograph.org.uk_-_7854167.jpg",
+            "author": "Chris Morgan",
+            "date": "2024-08-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:River_Thames_,_Vauxhall_Bridge_-_geograph.org.uk_-_7252240.jpg",
+            "author": "Jim Osley",
+            "date": "2022-08-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Thames_Path_National_Trail_near_Vauxhall_Bridge_-_geograph.org.uk_-_5896637.jpg",
+            "author": "Dave Kelly",
+            "date": "2018-05-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Bridge_from_the_Thames.jpg",
+            "author": "Fæ",
+            "date": "2017-09-01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Vauxhall_Bridge_-_geograph.org.uk_-_5250783.jpg",
+            "author": "Colin Smith",
+            "date": "2015-03-01",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The generated road deck lacks the five steel arches, open spandrels and eight framed bronze figures.",
+        "reviewed": true
+      }
+    }
+  ]
+}

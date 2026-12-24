@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-millennium-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532052,
+          180676
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/659424463": 5
+        },
+        "file": "models/millennium-bridge.glb",
+        "sha256": "ce3aa00cbc1ecb7ee389b640e89fa12ae80ed0131346dbebfca69a0e7e42de8d",
+        "far": "models/millennium-bridge-far.glb",
+        "far_sha256": "7ee969c80498e0e5e5fcb921878bee0f7a3f2cc59465fe53f9ba9885aacc7e9f",
+        "source": "OSM way/659424463 v5, paths 7225371, 7225360, 7225364 and 3979120, fences 166319260 and 166319319, supports 166458268 and 166458270, EA LiDAR Composite First Return DSM 1m (2022), the Peter’s Hill terrace from the DSM, the southern path level from the generated map and the photos listed.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Beneath_the_Millennium_footbridge_-_geograph.org.uk_-_7848245.jpg",
+            "author": "Chris Morgan",
+            "date": "2024-08-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_from_underneath.jpg",
+            "author": "R/DV/RS",
+            "date": "2008-05-10",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_River_Thames_One_Blackfriars_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_River_Thames_London_England_from_Paul%27s_Walk_03.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_River_Thames_London_England_from_Paul%27s_Walk_02.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Millennium_Bridge_2024-10-14.jpg",
+            "author": "Bastian Greshake Tzovaras",
+            "date": "2024-10-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_-_London,_England_2023-10-27_(01).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_2023_2.jpg",
+            "author": "kallerna",
+            "date": "2023-02-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_2023_1.jpg",
+            "author": "kallerna",
+            "date": "2023-02-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:End_of_the_Millennium_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-06-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Millennium_Bridge_25_June_2023.jpg",
+            "author": "Matt Brown",
+            "date": "2023-06-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_(London).jpg",
+            "author": "Christian Michelides",
+            "date": "2022-05-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_-_geograph.org.uk_-_7132504.jpg",
+            "author": "Peter Trimming",
+            "date": "2022-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Millennium_Bridge_03.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossing_the_Millennium_Bridge,_(24730315747).jpg",
+            "author": "Daniel from Glasgow, United Kingdom",
+            "date": "2018-01-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_(27253357773).jpg",
+            "author": "Jezebelee from Chicago, USA",
+            "date": "2016-06-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_City_of_London_-_Millennium_Bridge_-_geograph.org.uk_-_4439037.jpg",
+            "author": "Lewis Clarke",
+            "date": "2015-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0W5_Millennium_Bridge_and_The_Shard.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-05-16",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "The footbridge needs a walkable return ramp, lateral suspension cables and two forked river piers.",
+        "reviewed": true
+      }
+    }
+  ]
+}

@@ -2,7 +2,12 @@
 
 The next task is first.
 
+- [ ] Fit Blackfriars Bridge to Generator's next deck edges, then set its `reviewed` to `true`.
+- [ ] Model the two station towers at Cannon Street.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
+- [ ] Open the parapets where stairs join a bridge, at the breaks in the edges of `decks.json`. The stairs are way/1348379526 and way/208169476 at Waterloo Bridge, and way/53762760 at Tower Bridge. Southwark Bridge is done. Make each opening 0.2 m longer at both ends than the break, because a person needs about 0.8 m.
+- [ ] Move the four towers of Albert Bridge inwards. They stand 3.7 to 3.9 m further out than the real ones, whose centres are 2.0 to 2.2 m inside the edge of the deck. `on_deck` needs 1.5 m free between a strip and the edge, so it does not allow them today. Ask Generator first.
+- [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 
 The user paused everything below. Do not start any of it without asking.
 
@@ -12,21 +17,39 @@ The user paused everything below. Do not start any of it without asking.
 - [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, once Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
-- [ ] Model the rest of the bridges and landmarks in [the ordered list](LANDMARKS.md). The bridges wait for Generator's new decks and a field for the deck level in `MODELS.md`.
+- [ ] Model the rest of the landmarks in [the ordered list](LANDMARKS.md).
 
 ## Done
 
 Newest first.
 
+### 2026-12-24: Approved the bridges and the palace area
+
+33 bridge models and the 18 models of the palace area are in the map. The user then dropped approval for models. [AGENTS.md](AGENTS.md) has the new rule. Other overrides still need the user.
+
+Checked that both commits changed only the flags. Problems left: Blackfriars Bridge is pending, because Generator's newest deck edge does not fit it.
+
+### 2026-12-24: Modelled 14 more Thames bridges
+
+Westminster, Waterloo, London, Southwark, Lambeth, Albert, Vauxhall, Battersea, Millennium, Hungerford with both Golden Jubilee footbridges, Blackfriars, Blackfriars Railway with the old red piers, Cannon Street and Grosvenor. Chelsea has its towers on `on_deck` strips. The parapet of Southwark is open at three stairs.
+
+Checked with a build of each bridge's area, with the new river banks and with photos. Engine drove, walked and flew through most of them. Later it passed Blackfriars, Chelsea, and the changed ends of London, Southwark, Millennium and Hungerford. Problems left: mapped stairs at Waterloo Bridge and Tower Bridge end at a closed parapet.
+
+### 2026-12-24: Modelled Tower Bridge
+
+Four models in `tower-bridge/`: the towers, the middle, and the north and south spans. Each has a simple file for far views and for collisions.
+
+Checked with a real build of the `tower-bridge` area from `generator-roofs` a6c9172. All four fit the deck. Compared with 8 photos, and looked at from the river, the road and 1.1 km away with Engine's `engine-roofs`. Engine drove, walked and flew through an earlier version (1165a20). It later passed the changed ends too.
+
 ### 2026-12-24: Modelled the barracks, St James's Palace and its neighbours
 
-Five models wait for the user: Wellington Barracks and the Guards Chapel in `wellington-barracks/`, and St James's Palace, Lancaster House and Clarence House in `st-james/`.
+Five models: Wellington Barracks and the Guards Chapel in `wellington-barracks/`, and St James's Palace, Lancaster House and Clarence House in `st-james/`.
 
 Checked by building the whole palace group of 18 models together from `generator-roofs`. Overlaps are 0.904, 0.921, 0.985, 0.958 and 0.938 in that order. Compared 16 views with photos. No wall blocks a mapped road or path beside the five, and the arcade on Marlborough Road is open with 2.4 m of height. Problems left: nobody has walked or driven it, and hidden sides are estimated.
 
 ### 2026-12-24: Modelled Buckingham Palace, the Victoria Memorial and the gates
 
-13 models wait for the user in `buckingham-palace/`, `victoria-memorial/` and `palace-gates/`. Gates that a mapped road or path goes through are open. The two gates on Buckingham Gate stay generated, because no open photo shows them well.
+13 models in `buckingham-palace/`, `victoria-memorial/` and `palace-gates/`. Gates that a mapped road or path goes through are open. The two gates on Buckingham Gate stay generated, because no open photo shows them well.
 
 Checked by building all 13 together with `generator-bridges`, which has the overlap rule that the memorial needs. The palace scores 0.949, the memorial 0.917 and the piers 0.964. Compared 25 views with photos. In a plan of all barriers, people and cars reach The Mall, the forecourt and Constitution Hill, and no barrier comes within 1 m of the middle of a mapped road. Problems left: nobody has walked or driven it, and the garden steps of the palace are blocked, because models are solid.
 
