@@ -1,0 +1,299 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-albert-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          527398,
+          177515
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378295023": 13
+        },
+        "file": "models/albert-bridge.glb",
+        "sha256": "1fc8618614341acf4456742ccda3026b3edf1999036690012f1a6759d2be5335",
+        "far": "models/albert-bridge-far.glb",
+        "far_sha256": "17cc7d087948a35f1cf84ddfdb7d637372e2a71960e6dcedfa15f50656715150",
+        "replaces": {
+          "way/250356517": 3,
+          "way/250356518": 3
+        },
+        "source": "OSM bridge way/378295023 v13, mapped piers and toll booths, generated deck survey, EA LiDAR Composite First Return DSM 1m (2022) and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_8167202.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-10-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0007.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:7.7.16_London_Sunrise_04_(27628200530).jpg",
+            "author": "donald judge",
+            "date": "2016-06-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_4382618.jpg",
+            "author": "Peter Trimming",
+            "date": "2015-03-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_London_(52775724454).jpg",
+            "author": "Mark from Brighton",
+            "date": "2023-02-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0005.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_London_2020_02.jpg",
+            "author": "Julian Herzog (Website)",
+            "date": "2020-08-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge,_Battersea_(geograph_8287829).jpg",
+            "author": "Dan MacLeod",
+            "date": "2025-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_London_2020_01.jpg",
+            "author": "Julian Herzog (Website)",
+            "date": "2020-08-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0006.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_7936296.jpg",
+            "author": "Tim Heaton",
+            "date": "2024-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_4890783.jpg",
+            "author": "Marathon",
+            "date": "2016-03-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_from_the_Thames_Path_National_Trail_-_geograph.org.uk_-_5896586.jpg",
+            "author": "Dave Kelly",
+            "date": "2018-05-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea,_Albert_Bridge_-_geograph.org.uk_-_3484846.jpg",
+            "author": "Dr Neil Clifton",
+            "date": "2013-05-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_2977344.jpg",
+            "author": "Colin Smith",
+            "date": "2012-06-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_2016-07-31.jpg",
+            "author": "Donnchadh H",
+            "date": "2016-07-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_and_the_Thames_-_geograph.org.uk_-_8222497.jpg",
+            "author": "Bikeboy",
+            "date": "2025-12-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_2024-10-23.jpg",
+            "author": "Matt Brown",
+            "date": "2024-10-23",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-albert-bridge-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          527398,
+          177515
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378295023": 13
+        },
+        "file": "models/albert-bridge-north.glb",
+        "sha256": "2f15a8c6b0c4ad22a3048024cded1934bb23e80d66748f5525ba39d04e2b9ab8",
+        "far": "models/albert-bridge-north-far.glb",
+        "far_sha256": "18636f24c174ba4c532bd71f3a47394d15acf31509652e3c70f90c443cd783ab",
+        "replaces": {
+          "way/378295025": 3,
+          "way/378295026": 3
+        },
+        "source": "OSM bridge way/378295023 v13, mapped piers and toll booths, generated deck survey, EA LiDAR Composite First Return DSM 1m (2022) and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_8167202.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-10-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0007.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:7.7.16_London_Sunrise_04_(27628200530).jpg",
+            "author": "donald judge",
+            "date": "2016-06-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_4382618.jpg",
+            "author": "Peter Trimming",
+            "date": "2015-03-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_London_(52775724454).jpg",
+            "author": "Mark from Brighton",
+            "date": "2023-02-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0005.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_London_2020_02.jpg",
+            "author": "Julian Herzog (Website)",
+            "date": "2020-08-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge,_Battersea_(geograph_8287829).jpg",
+            "author": "Dan MacLeod",
+            "date": "2025-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_London_2020_01.jpg",
+            "author": "Julian Herzog (Website)",
+            "date": "2020-08-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1358138_II_Star_Albert_Bridge_Kensington_and_Chelsea_London_20250609_0006.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_7936296.jpg",
+            "author": "Tim Heaton",
+            "date": "2024-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_4890783.jpg",
+            "author": "Marathon",
+            "date": "2016-03-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_from_the_Thames_Path_National_Trail_-_geograph.org.uk_-_5896586.jpg",
+            "author": "Dave Kelly",
+            "date": "2018-05-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea,_Albert_Bridge_-_geograph.org.uk_-_3484846.jpg",
+            "author": "Dr Neil Clifton",
+            "date": "2013-05-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_-_geograph.org.uk_-_2977344.jpg",
+            "author": "Colin Smith",
+            "date": "2012-06-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_2016-07-31.jpg",
+            "author": "Donnchadh H",
+            "date": "2016-07-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_and_the_Thames_-_geograph.org.uk_-_8222497.jpg",
+            "author": "Bikeboy",
+            "date": "2025-12-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Bridge_2024-10-23.jpg",
+            "author": "Matt Brown",
+            "date": "2024-10-23",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reason": "The stays and suspension chains share four cast iron towers. The deck passes between the towers and the octagonal toll booths at each end.",
+        "reviewed": false
+      }
+    }
+  ]
+}
