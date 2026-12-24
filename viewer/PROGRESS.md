@@ -17,6 +17,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-24: Clear glass
+
+- A model's material named `clear` is glass to look through, tinted by its base colour. It mirrors more at a slant, casts no shadow and still stops people, cars and planes.
+
+Checked on a copy of the Millennium Bridge with its pale green panels renamed, by day and at dusk, with the river behind the glass. It adds one draw call and no measurable time.
+
 ### 2026-12-24: River walls
 
 - River walls and bridge piers in the water are blocks of granite, green and dark up to the line of the tide. The tiles need no new kind. `map.js` finds each wall by its foot, which stands below the river.
