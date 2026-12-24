@@ -72,9 +72,9 @@ class Banks:
             return
         self.level = np.median(heights[self.cells(river, all_touched=True) & valid])
         smoothed[self.cells(river.buffer(BLUR))] = self.level
-        self.river = s.union_all([s.Polygon(p.exterior, [ring for ring in p.interiors if s.Polygon(ring).area > ISLAND])
-                                  for p in polygons(river)])
-        self.islets = self.river.difference(river)
+        holes = s.polygons([ring for p in polygons(river) for ring in p.interiors])
+        self.islets = s.union_all(holes[s.area(holes) < ISLAND])
+        self.river = river.union(self.islets).buffer(0)
         # The edge of the map can cut across the river.
         self.bank = self.river.boundary.difference(land.boundary.buffer(.05))
         self.valid = valid
