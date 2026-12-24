@@ -25,7 +25,7 @@
         "file": "models/battersea-bridge-chelsea.glb",
         "sha256": "5d664c01205a6334fc7330e8f2a4c3dc7a54698b1d43e4e58f1943264c8dc9c0",
         "far": "models/battersea-bridge-chelsea-far.glb",
-        "far_sha256": "8a7632c2abda5b3d8bacb6b4f05aefe129c2afa091a6a16552569d0013167684",
+        "far_sha256": "28447abbda517d3e64d7d56564df45269a4a37f955470d1728f6263ec5e95b53",
         "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
         "photos": [
           {
@@ -147,7 +147,7 @@
         "file": "models/battersea-bridge-north.glb",
         "sha256": "85ec0c577d665c1104fd29cd61d5feea0ce6050d03b975c60ee9a95212ad47b0",
         "far": "models/battersea-bridge-north-far.glb",
-        "far_sha256": "ee1416c072b10cec1944435a6c2519377a65e9f82c4478ea9f1b81cf63d00081",
+        "far_sha256": "81871b5b066d57b3c43e8f741aa0ef39d1dbf37d436bf283e74df663fae7e78e",
         "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
         "photos": [
           {
@@ -269,7 +269,7 @@
         "file": "models/battersea-bridge.glb",
         "sha256": "cb6d66e7a1dc19f7b4da161db5c7c26563c66c2c891cfef42c3d556e88e469b8",
         "far": "models/battersea-bridge-far.glb",
-        "far_sha256": "68640004890efed1ad6e73d0fc8271b6815ff314fc06f605b3494398cf5739ad",
+        "far_sha256": "aef894e20f481a55824606be11b66a7f42a80ee7d78df33e6f6606b8b2504edd",
         "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
         "photos": [
           {
@@ -391,7 +391,7 @@
         "file": "models/battersea-bridge-south.glb",
         "sha256": "9eac4af56a6f6bc639c0bb6622149bae6cf67171ebc7c2ca66fb6dc90077f767",
         "far": "models/battersea-bridge-south-far.glb",
-        "far_sha256": "fb1d9a4a7392ead2d8d75601c9ab927740d884bd279cba6e5b0a797d0c6cf31d",
+        "far_sha256": "0484bda85c6231e103a48154611526c9896c3ef2c8450f15cb7cc13611f0bf49",
         "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
         "photos": [
           {
@@ -513,7 +513,7 @@
         "file": "models/battersea-bridge-battersea.glb",
         "sha256": "ec42dae929a9414818775128664d18a5e346b0d32afc6921442933ecb1a43532",
         "far": "models/battersea-bridge-battersea-far.glb",
-        "far_sha256": "641231de0fc8341375919f748b2a07c49a8e674f2ee6fa95ac39e3513b44b426",
+        "far_sha256": "31c1843dea93b72094e3f500cbcf79203524c9ded1de303fe339e4743a78eabd",
         "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
         "photos": [
           {

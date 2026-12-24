@@ -110,11 +110,11 @@ def approach(m, north, far):
 
 
 def distant_lamp(f, t, d, h, triple):
-    # Half-metre solids, lightened to match the thin iron at 350 to 385 m.
+    # At the switch a quarter-metre post is about one pixel wide.
     top = h+(7 if triple else 5.76)
     w = .66 if triple else .25
-    f.box("post", t-.25, t+.25, h+1.33, top-.76, d-.25, d+.25)
-    f.box("screen", t-w, t+w, top-.78, top, d-.26, d+.26)
+    f.box("black", t-.125, t+.125, h+1.33, top-.76, d-.125, d+.125)
+    f.box("iron", t-w, t+w, top-.78, top, d-.26, d+.26)
 
 
 def standard(f, t, d, h, triple):
@@ -254,6 +254,12 @@ def ornament(f, q, start, sign, length, far):
             solid(f, name, shape, offset-.55, offset)
             for xyz in f.m.tris[name][first:]:
                 xyz[..., 0] += q*edge(q, -xyz[..., 2])
+            # Only the two triangles from the far rim of the boss to the
+            # point carry the gold. Keep the rest of the solid dark.
+            face = f.m.tris[name][first]
+            gilt = np.all(sign*(-face[..., 2]-t) > depth*.6, axis=1)
+            f.m.tris[name][first] = face[~gilt]
+            f.m.add("gold", face[gilt])
             return
         v = np.array([s.get_coordinates(s.geometry.polygon.orient(p))[:3]
                       for p in s.get_parts(s.constrained_delaunay_triangles(shape))])
@@ -266,7 +272,7 @@ def ornament(f, q, start, sign, length, far):
                      (inset, depth-inset*1.3)], offset)
 
     if far:
-        wedge("brass", .17, .255)
+        wedge("black", .17, .255)
         return
     wedge("black", 0, .28)
     wedge("gold", .066, .303)
@@ -353,8 +359,8 @@ def span(m, a, b, far):
         if far:
             strip(f, "iron", stations,
                   lambda t: (edge(q, t)-.025, edge(q, t)+.5, road(t)-.55, road(t)+1.4))
-            # The sunlit upstream face loses the shadows inside the arches
-            # at the switch. Keep its solid band only a little paler than the iron.
+            # Match the shadow beneath the coping on the sunlit face and
+            # the small amount of sky visible through the shaded face.
             strip(f, "screen:upstream" if q > 0 else "screen", stations,
                   lambda t: (edge(q, t)-.037, edge(q, t)+.512, road(t)+.31, road(t)+1.15))
             for t in np.linspace(left, right, 5)[1:-1]:
@@ -367,8 +373,7 @@ def span(m, a, b, far):
 
 def build(i, far):
     suffix, (east, north) = PARTS[i]
-    m = Model(MATERIALS | {"brass": (0x867048, .12, .55), "post": (0x62686C, .07, .66),
-                           "screen": (0x606461, .1, .62), "screen:upstream": (0x525853, .16, .62)})
+    m = Model(MATERIALS | {"screen": (0x515750, .1, .62), "screen:upstream": (0x484D49, .16, .62)})
     a, b = SUPPORTS[i:i+2]
     if i == 0:
         approach(m, True, far)
