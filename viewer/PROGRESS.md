@@ -17,6 +17,21 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-24: Rolls, loops and flying upside down
+
+- A plane has no limits on its roll, climb or dive any more. The stick turns it about its own axes, and lift acts along its own up.
+- While the stick is held, nothing levels the plane, except low and slow on the way in to land. After letting go, a plane that is steeply banked or upside down waits a moment and rolls back upright. Flaps and wheels stay in during aerobatics.
+- The camera keeps the horizon level in a roll and turns over once at the top of a loop.
+- A wing tip that brushes the ground in a landing no longer ends the flight.
+- The camera now waits three seconds and slides back in about three. A stick that rests a fifth of the way out no longer stops it.
+
+| | Trainer | Fighter | Business jet |
+| --- | --- | --- | --- |
+| Full roll | 3.8 s | 1.6 s | 5.7 s |
+| Loop after a dive | 9 s, 171 m high | 9 s, 245 m high | 12 s, 455 m high |
+
+Checked with scripted sticks at 30, 60 and 144 frames a second: rolls both ways, loops, too slow loops that stall, an Immelmann, a split S, knife edge and 30 s upside down. The results agree at all three rates. The camera turned at up to 164° a second in loops, and at up to 230° in the fighter's Immelmann. It never jumped. In landings from the clear side of Hyde Park, 40 with each plane, all 120 worked, against 115 with the model before. In the mixed set of 120, 110 worked, against 113 before. Most failures there fly into tall buildings north of Marble Arch on the way in. Six minutes of random flying among buildings ended without the fuselage or the camera inside a wall.
+
 ### 2026-12-24: Controls like GTA V, a calm camera and real landings
 
 - The right stick jumped because it set the camera's angle, not its speed, and each axis had its own dead zone. A worn stick threw the view 20° aside, and full stick swung it 180° in half a second. The stick now has one round dead zone and a soft curve, and turns the camera at up to 126° a second. The camera swings back after two seconds without input. It comes in at once at a wall and goes out again slowly.

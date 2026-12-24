@@ -114,7 +114,9 @@ Choose a plane beside **Fly**, then press **Fly** to start in level flight above
 | Restart in the air | **R** | D-pad up | D-pad up |
 | Free camera, and back | **T** | D-pad left | D-pad left |
 
-Let go of everything and the plane flies level and holds its speed. Bank to turn. Tight turns and climbs cost speed, and dives gain it. If the stall warning appears, push forward and add power.
+Let go of everything and the plane flies level and holds its speed. Bank to turn, and pull back to turn tighter. Tight turns and climbs cost speed, and dives gain it. If the stall warning appears, push forward and add power.
+
+The planes roll, loop and fly upside down. Hold the stick to one side for a roll. Pull back at full power for a loop. The fighter does everything quickly. The trainer and the jet loop best after a dive, and the jet stalls at the top without one. Upside down, push the stick forward a little to hold height, and let go of it to roll back upright.
 
 The large numbers on the panel are the speed in knots, the height above the ground in metres and the climb or descent in metres per second. They turn orange when you sink too fast near the ground.
 
