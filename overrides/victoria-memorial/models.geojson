@@ -1,0 +1,1013 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-victoria-memorial",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529155,
+          179739
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/victoria-memorial.glb",
+        "sha256": "88f74b201adcbeb9695876fa05b93426b454aef7f0cfefe93273aa3175b98846",
+        "landmark": true,
+        "replaces": {
+          "way/374945234": 19,
+          "way/554703202": 4,
+          "way/554703205": 4,
+          "way/554703204": 5,
+          "way/554703203": 4
+        },
+        "ground": "way/374945234",
+        "barriers": [
+          {
+            "line": [
+              [
+                529141.06,
+                179716.6
+              ],
+              [
+                529143.28,
+                179715.32
+              ],
+              [
+                529145.13,
+                179714.46
+              ],
+              [
+                529147.05,
+                179713.75
+              ],
+              [
+                529149.01,
+                179713.18
+              ],
+              [
+                529151.01,
+                179712.76
+              ],
+              [
+                529153.04,
+                179712.51
+              ],
+              [
+                529155.08,
+                179712.4
+              ],
+              [
+                529157.12,
+                179712.46
+              ],
+              [
+                529159.15,
+                179712.67
+              ],
+              [
+                529161.16,
+                179713.03
+              ],
+              [
+                529163.13,
+                179713.55
+              ],
+              [
+                529165.06,
+                179714.22
+              ],
+              [
+                529166.94,
+                179715.03
+              ],
+              [
+                529168.74,
+                179715.99
+              ],
+              [
+                529170.47,
+                179717.08
+              ],
+              [
+                529172.1,
+                179718.3
+              ],
+              [
+                529173.64,
+                179719.64
+              ],
+              [
+                529175.07,
+                179721.1
+              ],
+              [
+                529176.39,
+                179722.66
+              ],
+              [
+                529177.58,
+                179724.32
+              ],
+              [
+                529178.64,
+                179726.06
+              ],
+              [
+                529179.57,
+                179727.88
+              ],
+              [
+                529180.35,
+                179729.77
+              ],
+              [
+                529180.98,
+                179731.71
+              ],
+              [
+                529181.47,
+                179733.7
+              ],
+              [
+                529181.8,
+                179735.71
+              ],
+              [
+                529181.97,
+                179737.75
+              ],
+              [
+                529181.99,
+                179739.79
+              ],
+              [
+                529181.85,
+                179741.83
+              ],
+              [
+                529181.46,
+                179744.36
+              ],
+              [
+                529169.41,
+                179742.24
+              ],
+              [
+                529169.68,
+                179740.53
+              ],
+              [
+                529169.75,
+                179739.43
+              ],
+              [
+                529169.74,
+                179738.32
+              ],
+              [
+                529169.65,
+                179737.23
+              ],
+              [
+                529169.47,
+                179736.14
+              ],
+              [
+                529169.21,
+                179735.07
+              ],
+              [
+                529168.87,
+                179734.02
+              ],
+              [
+                529168.45,
+                179733.0
+              ],
+              [
+                529167.95,
+                179732.02
+              ],
+              [
+                529167.37,
+                179731.07
+              ],
+              [
+                529166.73,
+                179730.18
+              ],
+              [
+                529166.02,
+                179729.34
+              ],
+              [
+                529165.25,
+                179728.55
+              ],
+              [
+                529164.42,
+                179727.82
+              ],
+              [
+                529163.53,
+                179727.17
+              ],
+              [
+                529162.6,
+                179726.58
+              ],
+              [
+                529161.63,
+                179726.06
+              ],
+              [
+                529160.62,
+                179725.62
+              ],
+              [
+                529159.57,
+                179725.26
+              ],
+              [
+                529158.51,
+                179724.98
+              ],
+              [
+                529157.42,
+                179724.78
+              ],
+              [
+                529156.33,
+                179724.67
+              ],
+              [
+                529155.22,
+                179724.64
+              ],
+              [
+                529154.12,
+                179724.7
+              ],
+              [
+                529153.03,
+                179724.84
+              ],
+              [
+                529151.95,
+                179725.06
+              ],
+              [
+                529150.89,
+                179725.37
+              ],
+              [
+                529149.86,
+                179725.75
+              ],
+              [
+                529148.86,
+                179726.22
+              ],
+              [
+                529147.35,
+                179727.09
+              ],
+              [
+                529141.06,
+                179716.6
+              ]
+            ],
+            "base": -3,
+            "height": 0.61
+          },
+          {
+            "line": [
+              [
+                529169.74,
+                179761.4
+              ],
+              [
+                529167.52,
+                179762.68
+              ],
+              [
+                529165.67,
+                179763.54
+              ],
+              [
+                529163.75,
+                179764.25
+              ],
+              [
+                529161.79,
+                179764.82
+              ],
+              [
+                529159.79,
+                179765.24
+              ],
+              [
+                529157.76,
+                179765.49
+              ],
+              [
+                529155.72,
+                179765.6
+              ],
+              [
+                529153.68,
+                179765.54
+              ],
+              [
+                529151.65,
+                179765.33
+              ],
+              [
+                529149.64,
+                179764.97
+              ],
+              [
+                529147.67,
+                179764.45
+              ],
+              [
+                529145.74,
+                179763.78
+              ],
+              [
+                529143.86,
+                179762.97
+              ],
+              [
+                529142.06,
+                179762.01
+              ],
+              [
+                529140.33,
+                179760.92
+              ],
+              [
+                529138.7,
+                179759.7
+              ],
+              [
+                529137.16,
+                179758.36
+              ],
+              [
+                529135.73,
+                179756.9
+              ],
+              [
+                529134.41,
+                179755.34
+              ],
+              [
+                529133.22,
+                179753.68
+              ],
+              [
+                529132.16,
+                179751.94
+              ],
+              [
+                529131.23,
+                179750.12
+              ],
+              [
+                529130.45,
+                179748.23
+              ],
+              [
+                529129.82,
+                179746.29
+              ],
+              [
+                529129.33,
+                179744.3
+              ],
+              [
+                529129.0,
+                179742.29
+              ],
+              [
+                529128.83,
+                179740.25
+              ],
+              [
+                529128.81,
+                179738.21
+              ],
+              [
+                529128.95,
+                179736.17
+              ],
+              [
+                529129.34,
+                179733.64
+              ],
+              [
+                529141.39,
+                179735.76
+              ],
+              [
+                529141.12,
+                179737.47
+              ],
+              [
+                529141.05,
+                179738.57
+              ],
+              [
+                529141.06,
+                179739.68
+              ],
+              [
+                529141.15,
+                179740.77
+              ],
+              [
+                529141.33,
+                179741.86
+              ],
+              [
+                529141.59,
+                179742.93
+              ],
+              [
+                529141.93,
+                179743.98
+              ],
+              [
+                529142.35,
+                179745.0
+              ],
+              [
+                529142.85,
+                179745.98
+              ],
+              [
+                529143.43,
+                179746.93
+              ],
+              [
+                529144.07,
+                179747.82
+              ],
+              [
+                529144.78,
+                179748.66
+              ],
+              [
+                529145.55,
+                179749.45
+              ],
+              [
+                529146.38,
+                179750.18
+              ],
+              [
+                529147.27,
+                179750.83
+              ],
+              [
+                529148.2,
+                179751.42
+              ],
+              [
+                529149.17,
+                179751.94
+              ],
+              [
+                529150.18,
+                179752.38
+              ],
+              [
+                529151.23,
+                179752.74
+              ],
+              [
+                529152.29,
+                179753.02
+              ],
+              [
+                529153.38,
+                179753.22
+              ],
+              [
+                529154.47,
+                179753.33
+              ],
+              [
+                529155.58,
+                179753.36
+              ],
+              [
+                529156.68,
+                179753.3
+              ],
+              [
+                529157.77,
+                179753.16
+              ],
+              [
+                529158.85,
+                179752.94
+              ],
+              [
+                529159.91,
+                179752.63
+              ],
+              [
+                529160.94,
+                179752.25
+              ],
+              [
+                529161.94,
+                179751.78
+              ],
+              [
+                529163.45,
+                179750.91
+              ],
+              [
+                529169.74,
+                179761.4
+              ]
+            ],
+            "base": -3,
+            "height": 0.61
+          },
+          {
+            "line": [
+              [
+                529163.84,
+                179737.44
+              ],
+              [
+                529161.39,
+                179735.75
+              ],
+              [
+                529161.11,
+                179734.8
+              ],
+              [
+                529160.72,
+                179733.99
+              ],
+              [
+                529160.24,
+                179733.33
+              ],
+              [
+                529159.65,
+                179732.82
+              ],
+              [
+                529158.96,
+                179732.45
+              ],
+              [
+                529158.17,
+                179732.24
+              ],
+              [
+                529157.28,
+                179732.17
+              ],
+              [
+                529156.28,
+                179732.24
+              ],
+              [
+                529153.84,
+                179730.56
+              ],
+              [
+                529152.15,
+                179733.01
+              ],
+              [
+                529151.2,
+                179733.29
+              ],
+              [
+                529150.39,
+                179733.68
+              ],
+              [
+                529149.73,
+                179734.16
+              ],
+              [
+                529149.22,
+                179734.75
+              ],
+              [
+                529148.85,
+                179735.44
+              ],
+              [
+                529148.64,
+                179736.23
+              ],
+              [
+                529148.57,
+                179737.12
+              ],
+              [
+                529148.64,
+                179738.12
+              ],
+              [
+                529146.96,
+                179740.56
+              ],
+              [
+                529149.41,
+                179742.25
+              ],
+              [
+                529149.69,
+                179743.2
+              ],
+              [
+                529150.08,
+                179744.01
+              ],
+              [
+                529150.56,
+                179744.67
+              ],
+              [
+                529151.15,
+                179745.18
+              ],
+              [
+                529151.84,
+                179745.55
+              ],
+              [
+                529152.63,
+                179745.76
+              ],
+              [
+                529153.52,
+                179745.83
+              ],
+              [
+                529154.52,
+                179745.76
+              ],
+              [
+                529156.96,
+                179747.44
+              ],
+              [
+                529158.65,
+                179744.99
+              ],
+              [
+                529159.6,
+                179744.71
+              ],
+              [
+                529160.41,
+                179744.32
+              ],
+              [
+                529161.07,
+                179743.84
+              ],
+              [
+                529161.58,
+                179743.25
+              ],
+              [
+                529161.95,
+                179742.56
+              ],
+              [
+                529162.16,
+                179741.77
+              ],
+              [
+                529162.23,
+                179740.88
+              ],
+              [
+                529162.16,
+                179739.88
+              ],
+              [
+                529163.84,
+                179737.44
+              ]
+            ],
+            "base": -3,
+            "height": 2.4
+          },
+          {
+            "line": [
+              [
+                529166.1,
+                179753.67
+              ],
+              [
+                529163.61,
+                179755.2
+              ],
+              [
+                529166.38,
+                179759.71
+              ],
+              [
+                529168.87,
+                179758.19
+              ],
+              [
+                529166.1,
+                179753.67
+              ]
+            ],
+            "base": -3,
+            "height": 4.8
+          },
+          {
+            "line": [
+              [
+                529173.46,
+                179740.86
+              ],
+              [
+                529172.93,
+                179743.73
+              ],
+              [
+                529178.14,
+                179744.7
+              ],
+              [
+                529178.67,
+                179741.83
+              ],
+              [
+                529173.46,
+                179740.86
+              ]
+            ],
+            "base": -3,
+            "height": 4.8
+          },
+          {
+            "line": [
+              [
+                529137.34,
+                179737.14
+              ],
+              [
+                529137.87,
+                179734.27
+              ],
+              [
+                529132.66,
+                179733.3
+              ],
+              [
+                529132.13,
+                179736.17
+              ],
+              [
+                529137.34,
+                179737.14
+              ]
+            ],
+            "base": -3,
+            "height": 4.8
+          },
+          {
+            "line": [
+              [
+                529144.7,
+                179724.33
+              ],
+              [
+                529147.19,
+                179722.8
+              ],
+              [
+                529144.42,
+                179718.29
+              ],
+              [
+                529141.93,
+                179719.81
+              ],
+              [
+                529144.7,
+                179724.33
+              ]
+            ],
+            "base": -3,
+            "height": 4.8
+          }
+        ],
+        "source": "OSM ways 374945234, 554703202, 554703205, 554703204, 554703203 and 374945229 to 374945232, Environment Agency 1 m LiDAR and the listed photographs.",
+        "reason": "The generated buildings miss the stepped marble pedestal, sculptural groups, stairs and fountain walls.",
+        "reviewed": false,
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_483.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_484.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_520.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_Westminster_-_Victoria_Memorial_-_20230914210100.jpg",
+            "author": "Valentin Poleac",
+            "date": "Unknown",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Queen_Victoria_Memorial_-_geograph.org.uk_-_8324032.jpg",
+            "author": "Colin Smith",
+            "date": "2026-05-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_Victoria_Denkmal_12.09.22.jpg",
+            "author": "Ricardalovesmonuments",
+            "date": "2022-09-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Queen_Victoria_Memorial_-_geograph.org.uk_-_5058737.jpg",
+            "author": "Lewis Clarke",
+            "date": "2016-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nike_Statue,_Victoria_Memorial_-_2025-09-04.jpg",
+            "author": "jacquemart",
+            "date": "2025-09-04",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Details_of_Victoria_Memorial,_London_in_2013_(1).jpg",
+            "author": "Chmee2",
+            "date": "2013-06-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Details_of_Victoria_Memorial,_London_in_2013_(2).jpg",
+            "author": "Chmee2",
+            "date": "2013-06-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:%27Manufacture%27_on_the_Victoria_Memorial_-_geograph.org.uk_-_7561463.jpg",
+            "author": "Neil Owen",
+            "date": "2023-05-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:%27Agriculture%27_on_the_Victoria_Memorial_-_geograph.org.uk_-_7561464.jpg",
+            "author": "Neil Owen",
+            "date": "2023-05-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lion_statue_-_Victoria_Memorial,_London.jpg",
+            "author": "APK",
+            "date": "2026-05-10",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham-statue_03.jpg",
+            "author": "Traumrune",
+            "date": "2018-07-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham-statue_05.jpg",
+            "author": "Traumrune",
+            "date": "2018-07-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham-Statue_06.jpg",
+            "author": "Traumrune",
+            "date": "2018-07-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Victoria_Memorial_Fountain_-_geograph.org.uk_-_2113251.jpg",
+            "author": "Lewis Clarke",
+            "date": "2010-10-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_The_Mall_-_Victoria_Memorial_1911-14_by_Sir_Thomas_Brock_-_View_SSW_on_Angel_of_Truth_01.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2011-06-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_and_Victoria_Memorial_in_2026.jpg",
+            "author": "APK",
+            "date": "2026-05-10",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024--17_September--London_Victoria_Memorial_at_sunset.jpg",
+            "author": "Phil Venditti",
+            "date": "2024-09-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:An_interesting_perspective_of_the_Queen_Victoria_Memorial_in_London.jpg",
+            "author": "AmyLeeEVFan01",
+            "date": "2019-11-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_3357.JPG",
+            "author": "Freepenguin",
+            "date": "2011-12-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_3361.JPG",
+            "author": "Freepenguin",
+            "date": "2011-12-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_3368.JPG",
+            "author": "Freepenguin",
+            "date": "2011-12-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_3386.JPG",
+            "author": "Freepenguin",
+            "date": "2011-12-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Face_with_a_fountain_-_geograph.org.uk_-_7561467.jpg",
+            "author": "Neil Owen",
+            "date": "2023-05-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fountain_at_base_of_Victoria_memorial_(325876373).jpg",
+            "author": "Soham Banerjee from Bangalore, india",
+            "date": "2006-12-16",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_-_Queen_Victoria%27s_statue_in_front_of_the_palace_-_geograph.org.uk_-_8158013.jpg",
+            "author": "Chris Gorringe",
+            "date": "2010-08-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016.jpg",
+            "author": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
+            "date": "2016-06-11",
+            "licence": "OGL v1.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:GOC_London_Public_Art_129_Queen_Victoria_Memorial_(31402147156).jpg",
+            "author": "Peter O'Connor aka anemoneprojectors",
+            "date": "2016-11-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
