@@ -373,7 +373,9 @@ def span(m, a, b, far):
 
 def build(i, far):
     suffix, (east, north) = PARTS[i]
-    m = Model(MATERIALS | {"screen": (0x515750, .1, .62), "screen:upstream": (0x484D49, .16, .62)})
+    m = Model(MATERIALS | {"screen": (0x515750, .1, .62), "screen:upstream": (0x484D49, .16, .62)}
+              # From afar the thin scrolls look darker than their gold.
+              | ({"gold": (0x9A7F45, .23, .48)} if far else {}))
     a, b = SUPPORTS[i:i+2]
     if i == 0:
         approach(m, True, far)
