@@ -44,6 +44,14 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-24: Decks reach the buildings beside them
+
+The width of a deck came from the drop at its edge, so a deck beside a building fell back to a narrower width. The pavement at the north-east end of London Bridge was cut by 3 m. Where the survey is level up to a taller building within 12 m of the road, the deck now ends in its wall. On central this widens decks by 9,100 m², mostly on London Bridge, at London Bridge station and at Waterloo station.
+
+- The listed edges of a bridge now end with its mapped outline. They ran on for 1.5 m, so a model depended on what follows the bridge.
+- All 23 road bridge models of `modeller-bridges` f2739b2 were checked on central. Only London Bridge and Southwark Bridge need small changes at their corners.
+- Tested on the City, on `tower-bridge` and around Waterloo Bridge with their models, and around London Bridge and Waterloo station without one. `check.py` finds nothing new.
+
 ### 2026-12-24: Parts of a bridge model on the deck
 
 The entry of a bridge model takes an optional `on_deck`, a list of strips such as `{"line": [[528571.3, 177692.9], [528543.5, 177889.9]], "width": 1.2}`. The model can stand on the deck there at any height, as the towers and cables of Chelsea Bridge do between the road and the footway.

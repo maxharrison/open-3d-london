@@ -37,7 +37,7 @@ def stretch(deck, outline):
     lines = s.MultiLineString([xy for xy, _ in deck.lines]).intersection(outline)
     if lines.length < .5 * outline.length / 2:
         return s.Polygon()
-    return deck.area.intersection(lines.buffer(20, cap_style="flat").union(outline.buffer(1.5)))
+    return deck.area.intersection(lines.buffer(20, cap_style="flat").union(outline.buffer(.1)))
 
 
 class Span:

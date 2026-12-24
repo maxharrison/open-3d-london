@@ -225,9 +225,10 @@ def split(ways, areas, outlines, water):
                 for other in ids - {deck}:
                     decks[deck].joints.append((net.xy[end], out / np.linalg.norm(out), half, other))
 
+    tree = s.STRtree(buildings)
     for deck in decks:
         deck.roads = [(xy, heights, half, sides) for (xy, heights, half, _), sides in
-                      zip(deck.roads, edges(net, [row[3] for row in deck.roads], z, dsm, trust))]
+                      zip(deck.roads, edges(net, [row[3] for row in deck.roads], z, dsm, trust, tree))]
         deck.reach, deck.run = reach(deck, outlines)
     join_squares(decks, areas, dsm, buildings)
     attach(net, z, up, label, decks, pieces)
@@ -338,15 +339,17 @@ def attach(net, z, up, label, decks, pieces):
             for c, d in zip(cuts, cuts[1:]) if d > c]
 
 
-def edges(net, pieces, z, dsm, trust):
-    """How far a deck reaches on the left and right of each sample of its roads, from the survey."""
+def edges(net, pieces, z, dsm, trust, buildings):
+    """How far a deck reaches on the left and right of each sample of its roads, from the survey. buildings is an
+    STRtree of them."""
     i = np.concatenate(pieces)
     half = net.half[i]
-    offsets = np.arange(0, half.max() + VERGE + .1, .5)
+    offsets = np.arange(0, half.max() + VERGE + SPARE + .1, .5)
     found = np.full((2, len(i)), np.nan)
     ahead = net.normal[i] * [[[1]], [[-1]]]
     for side in (0, 1):
-        rise = dsm(net.xy[i, None] + offsets[:, None] * ahead[side][:, None]) - z[i, None]
+        points = net.xy[i, None] + offsets[:, None] * ahead[side][:, None]
+        rise = dsm(points) - z[i, None]
         gone = (rise < -1) & (offsets >= np.minimum(half, 2)[:, None])
         at = gone.argmax(axis=1)
         # Something over the deck, such as a tower or a tree, hides its edge.
@@ -354,6 +357,17 @@ def edges(net, pieces, z, dsm, trust):
         clear = gone.any(axis=1) & (trust[i] > 0) & ~(before & (rise > 3)).any(axis=1)
         clear &= offsets[at] < half + VERGE
         found[side, clear] = offsets[at[clear]] - .5 - THICK
+        # A deck that is level up to a taller building ends in its wall. A tree or a stairwell can stand between.
+        inside = np.zeros(rise.size, dtype=bool)
+        inside[buildings.query(s.points(points.reshape(-1, 2)), predicate="within")[0]] = True
+        inside = inside.reshape(rise.shape)
+        wall = inside.argmax(axis=1)
+        between = (np.arange(len(offsets)) < wall[:, None]) & (offsets >= half[:, None])
+        level = (between & (abs(rise) < 1)).sum(axis=1) >= .75 * between.sum(axis=1)
+        tall = rise[np.arange(len(i)), np.minimum(wall + 2, len(offsets) - 1)] > 2
+        reached = inside.any(axis=1) & level & tall & (trust[i] > 0)
+        reached &= (offsets[wall] >= half) & (offsets[wall] < half + VERGE + SPARE)
+        found[side, reached] = offsets[wall[reached]] + .5
     # Where the survey shows no edge, use the nearest one that it shows on the same side of the same deck.
     points, facing = np.tile(net.xy[i], (2, 1)), np.concatenate(ahead)
     known, values = np.isfinite(found.ravel()), found.ravel()
