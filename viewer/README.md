@@ -14,10 +14,12 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `main.js` | Entry point |
 | `map.js` | Rendering and tile loading |
 | `controls.js` | Navigation |
+| `pad.js` | Reading a controller, its button names and turning the camera |
 | `drive.js` | Driving |
 | `vehicles.js` | Vehicle models, handling and engine settings |
 | `roam.js`, `person.js` | Walking, the free camera and changing between car, person and plane |
 | `plane.js`, `aircraft.js` | Flight, landing and the three plane models |
+| `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
@@ -42,64 +44,91 @@ Add a camera position to the address to open the page there, such as `map.html#5
 
 The **Light** menu has three settings: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Clear day**. `light.js` holds the sun, sky, haze and window lamps for each.
 
+## Controls
+
+The controls follow GTA V. A controller also works, including a PS5 DualSense connected to a Mac by USB or Bluetooth. Press any button after the page loads so the browser can see it. The panel names the buttons of the controller in use. Xbox controllers use the buttons in the same places.
+
+These work everywhere:
+
+| Action | Keyboard and mouse | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Look around | Mouse, or drag while driving | Right stick | Right stick |
+| Look behind | Hold **C** | Hold R3 | Hold RS |
+| Change the camera distance | **V** | Create | View |
+| Get in, get out, jump from a plane | **F** | Triangle | Y |
+| Exit | **Esc** | Options | Menu |
+
+The right stick sets how fast the camera turns, up to 126° a second. The camera slides back behind you after three seconds without input. On foot it does so only while you walk.
+
 ## Drive
 
-Choose **Sports car**, **London bus**, **Small car** or **Grand tourer** beside **Drive**, then choose **Drive** to start on a nearby road. Press **V** to switch to the next vehicle on the spot. If it does not fit, you keep the current one. The bus needs 4.4 m of headroom and takes wider turns.
+Choose **Sports car**, **London bus**, **Small car** or **Grand tourer** beside **Drive**, then choose **Drive** to start on a nearby road.
 
-Press **F** to get out. Press **F** again beside the vehicle to get back in. The vehicle can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Steer | **A** and **D** | Left stick | Left stick |
+| Accelerate | **W** | R2 | RT |
+| Brake and reverse | **S** | L2 | LT |
+| Handbrake | **Space** | R1 | RB |
+| Next vehicle | **N** | D-pad right | D-pad right |
+| Restart | **R** | D-pad up | D-pad up |
+| Mute or unmute | **M** | D-pad left | D-pad left |
 
-Use **WASD** or the **arrow keys** to steer, accelerate and reverse. Press **Space** to brake, hold **Shift** for the handbrake to slide or spin the car, press **R** to return to the starting point or **Esc** to resume exploring. Press **M** to mute or unmute driving sounds. The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. Bridge parapets and piers stop it. Buildings stop the car while the **Buildings** layer is on, and a glancing hit turns it along the wall. Water and the map edge also stop it. The camera moves in when a wall is in its way. Driving mode does not simulate traffic.
+The arrow keys also drive. The next vehicle appears on the spot. If it does not fit, you keep the current one. The bus needs 4.4 m of headroom and takes wider turns.
+
+Get out, walk back beside the vehicle and press the same button to get in. The vehicle can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
+
+The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. Bridge parapets and piers stop it. Buildings stop the car while the **Buildings** layer is on, and a glancing hit turns it along the wall. Water and the map edge also stop it. The camera moves in when a wall is in its way. Driving mode does not simulate traffic.
 
 While driving, the view reaches 1.6 km. If frames slow down, the map turns off ambient occlusion and then lowers the resolution until driving is smooth again.
 
-A game controller also works, including a PS5 DualSense connected to a Mac by USB or Bluetooth. Press any button after the page loads so the browser can see it.
-
-| Action | Controller |
-| --- | --- |
-| Steer | Left stick |
-| Look around | Right stick |
-| Accelerate | R2 |
-| Brake and reverse | L2 |
-| Handbrake | Cross or Square |
-| Next vehicle | D-pad right |
-| Get out or back in | Triangle |
-| Restart | D-pad up |
-| Mute or unmute | Create |
-| Exit driving | Options |
-
 ## Walk and fly
 
-Choose **Walk** to start on the nearest road. Choose a plane beside **Fly**, then press **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land.
+### Walk
 
-Press **F** to get out of a car or a stopped plane. Walk back beside it and press **F** to get in. Elsewhere on foot, **F** starts a flight. In the air, **F** opens a parachute.
+Choose **Walk** to start on the nearest road.
 
-The panel shows airspeed in knots, estimated clearance in metres and climb or descent in metres per second. The throttle stays where you set it. Bank to turn and pull back a little to hold height. Release the stick to level the wings. If the stall warning appears, ease forward and add power. A stall drops the nose and a crash starts a fresh flight overhead.
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Walk, or steer the parachute | **WASD** or the arrow keys | Left stick | Left stick |
+| Run | Hold **Shift** | Hold Cross | Hold A |
+| Jump | **Space** | Square | X |
+| Free camera, and back | **T** | D-pad left | D-pad left |
 
-To land, line up with a long, clear stretch of park, road or bridge. Reduce power early, lower the wheels and extend the flaps in steps. With full flaps, aim for about 55 knots in the trainer, 82 in the fighter or 105 in the jet. Level the wings and ease the nose up just before touchdown. A hard landing bounces. Close the throttle and hold the brake to stop.
+Away from a car or a plane, **F** or Triangle starts a flight. In the free camera, **E** and **Q** go up and down.
 
-To take off again, release the brake and raise the throttle to full. Steer with the rudder. With full flaps, pull back gently as you approach 48, 70 or 86 knots respectively. Once clear, raise the wheels if they retract. Let the plane gain speed before raising the flaps.
+### Fly
 
-| Action | Keyboard | Controller |
-| --- | --- | --- |
-| Walk, or steer the parachute | **WASD** or the arrow keys | Left stick |
-| Run | Hold **Shift** | R2 |
-| Jump | **Space** | Cross |
-| Roll | **A** and **D** | Left stick left and right |
-| Dive and climb | **W** and **S** | Left stick forward and back |
-| Rudder and ground steering | **Q** and **E** | L1 and R1 |
-| Raise or lower throttle | **Shift** or **X** | R2 or L2 |
-| Cycle flaps through 0°, 15° and 30° | **B** | Square |
-| Raise or lower landing gear | **G** | Circle |
-| Wheel brakes | Hold **Space** | Hold Cross |
-| Next plane in the air | **V** | D-pad right |
-| Restart flight | **R** | D-pad up |
-| Look around | Mouse | Right stick |
-| Get out, in, or jump | **F** | Triangle |
-| Free camera, and back | **C** | Create |
-| Exit | **Esc** | Options |
+Choose a plane beside **Fly**, then press **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land.
 
-If the browser does not hand over the mouse, drag to look instead. In the free camera, **E** and **Q** go up and down.
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Dive and climb | **↑** and **↓**, or numpad **8** and **5** | Left stick forward and back | Left stick forward and back |
+| Roll | **←** and **→**, or numpad **4** and **6** | Left stick left and right | Left stick left and right |
+| Rudder | **A** and **D** | L1 and R1 | LB and RB |
+| Faster | **W** | R2 | RT |
+| Slower. Brake and reverse on the ground | **S** | L2 | LT |
+| Wheels up or down | **G** | L3 | LS |
+| Flaps: 0°, 15°, 30°, then automatic | **B** | D-pad down | D-pad down |
+| Next plane | **N** | D-pad right | D-pad right |
+| Restart in the air | **R** | D-pad up | D-pad up |
+| Free camera, and back | **T** | D-pad left | D-pad left |
+
+Let go of everything and the plane flies level and holds its speed. Bank to turn. Tight turns and climbs cost speed, and dives gain it. If the stall warning appears, push forward and add power.
+
+The large numbers on the panel are the speed in knots, the height above the ground in metres and the climb or descent in metres per second. They turn orange when you sink too fast near the ground.
+
+To land:
+
+1. Pick a landing place. The minimap marks long parks, roads and a bridge, and names the nearest one. Any long, clear stretch works.
+2. Line up with it from about a kilometre away and hold **S** or L2. The plane slows down to the landing speed on the panel. The flaps and wheels come out by themselves.
+3. Steer the soft shadow below the plane onto the strip. Ease the nose up a little just above the ground.
+4. Keep holding **S** or L2 to brake.
+
+A firm landing bounces. Only a very hard or steep one, a wall or the river ends the flight, and a new one starts overhead.
+
+After a stop, get out and walk around. The same plane waits for you. To take off, hold **W** or R2 and steer with the left stick or the rudder. Pull back gently once the plane is fast enough. To turn round, taxi slowly with the stick to one side. A new press of **S** or L2 after a stop backs up.
 
 ## Minimap
 
-The minimap in the lower-right corner shows the static map around the view or the car, with an arrow for the heading. Scroll over it or use **+** and **−** to zoom. Click it to drive from the nearest road to that point. `build.py` cuts `out/map.png` into the squares in `out/minimap/`. Keep that folder beside `out/map.html`.
+The minimap in the lower-right corner shows the static map around the view or the car, with an arrow for the heading. While you fly it also shows landing places. Scroll over it or use **+** and **−** to zoom. Click it to drive from the nearest road to that point. `build.py` cuts `out/map.png` into the squares in `out/minimap/`. Keep that folder beside `out/map.html`.

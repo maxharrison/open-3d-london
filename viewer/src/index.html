@@ -25,8 +25,9 @@
   .travel:disabled { opacity: .6; cursor: wait; }
   .travel[aria-pressed="true"] { background: #274b42; color: white; }
   #travelHud { font-variant-numeric: tabular-nums; font-size: 14px; }
-  #travelHud.flight { white-space: pre-line; line-height: 1.65; font-size: 13px; }
-  #travelHud.flight::first-line { color: #a7d8b6; font-size: 15px; font-weight: 650; }
+  #travelHud.flight { white-space: pre-wrap; line-height: 1.65; font-size: 13px; }
+  #travelHud.flight::first-line { color: #a7d8b6; font-size: 24px; font-weight: 650; }
+  #travelHud.flight.steep::first-line { color: #ffb04a; }
   footer:has(.flight) { align-items: end; }
   footer:has(#travelHud:not([hidden])) #status { display: none; }
   #minimap { position: absolute; right: 24px; bottom: 58px; width: 180px; height: 180px; border-radius: 10px;

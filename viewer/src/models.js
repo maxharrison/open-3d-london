@@ -6,8 +6,9 @@ import { buildingScans, daylight, masonry, release, sky } from './materials.js';
 const SCANS = { brick: 1, stone: 2, stucco: 4 };
 
 // Read the one kind of GLB that overrides/MODELS.md allows: plain triangles with flat colours.
-// Merge its materials into one mesh, with the colour and finish on each vertex.
-function modelMesh(buffer, material) {
+// Merge its materials into one mesh, with the colour and finish on each vertex. Clear glass comes last and is a
+// mesh of its own over the same vertices, because it casts no shadow.
+function modelMesh(buffer, material, clear) {
   const view = new DataView(buffer);
   const length = view.getUint32(12, true);
   const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
@@ -19,7 +20,10 @@ function modelMesh(buffer, material) {
     return new Type(buffer.slice(start, start + count * size * Type.BYTES_PER_ELEMENT));
   }
   const positions = [], normals = [], colours = [], finishes = [];
-  for (const { attributes, indices, material: id } of gltf.meshes.flatMap(mesh => mesh.primitives)) {
+  const parts = gltf.meshes.flatMap(mesh => mesh.primitives), isClear = part => gltf.materials[part.material].name === 'clear';
+  let solid = 0;
+  for (const primitive of [...parts.filter(part => !isClear(part)), ...parts.filter(isClear)]) {
+    const { attributes, indices, material: id } = primitive;
     const { name, pbrMetallicRoughness: look } = gltf.materials[id];
     let part = new THREE.BufferGeometry();
     part.setAttribute('position', new THREE.BufferAttribute(read(attributes.POSITION), 3));
@@ -36,6 +40,7 @@ function modelMesh(buffer, material) {
       colours.push(r, g, b, 65535);
       finishes.push(...finish);
     }
+    if (!isClear(primitive)) solid = colours.length / 4;
   }
   const join = arrays => {
     const joined = new Float32Array(arrays.reduce((sum, array) => sum + array.length, 0));
@@ -54,6 +59,15 @@ function modelMesh(buffer, material) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.userData.kind = 'model';
+  const count = colours.length / 4;
+  if (solid < count) {
+    geometry.setDrawRange(0, solid);
+    const panes = new THREE.BufferGeometry();
+    Object.assign(panes.attributes, geometry.attributes);
+    panes.setDrawRange(solid, count - solid);
+    mesh.add(new THREE.Mesh(panes, clear));
+    mesh.children[0].userData.kind = 'model';
+  }
   return mesh;
 }
 
@@ -110,10 +124,26 @@ function modelMaterial() {
   return material;
 }
 
+// Glass to look through, in balustrades. It mirrors more at a slant. It keeps the larger alpha, or water behind it
+// would lose the mark that water.js finds it by.
+function clearMaterial() {
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: .08, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation, blendEquationAlpha: THREE.MaxEquation
+  });
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      diffuseColor.a = .2 + .6 * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 4.0);
+      #include <opaque_fragment>
+    `);
+  };
+  return material;
+}
+
 // Swap generated buildings for hand-made models near the camera, and back again far away.
 // A bridge has no building to swap with. Its simple model shows from afar, and is always its solid shape.
 export function setupModels(buildings, hideRows, redraw) {
-  const group = new THREE.Group(), material = modelMaterial();
+  const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial();
   const solids = buildings.userData.solids = [];
   let models = [], pending = 0;
   buildings.add(group);
@@ -153,7 +183,7 @@ export function setupModels(buildings, hideRows, redraw) {
         try {
           const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
           const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-          const mesh = modelMesh(await new Response(stream).arrayBuffer(), material);
+          const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear);
           mesh.position.copy(model.position);
           resolve(mesh);
         } catch (error) { reject(error); }
@@ -181,7 +211,7 @@ export function setupModels(buildings, hideRows, redraw) {
       const distance = model.position.distanceTo(eye), reach = 250 + 4 * model.radius;
       if (model.mesh && distance > reach * 1.2) {
         model.mesh.removeFromParent();
-        model.mesh.geometry.dispose();
+        model.mesh.traverse(part => part.geometry.dispose());
         show(model);
       } else if (!model.mesh && !model.loading && !model.failed && distance < reach) wanted.push([distance, model]);
     }
