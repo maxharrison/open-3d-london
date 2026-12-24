@@ -22,7 +22,7 @@ Newest first.
 
 Four models in `tower-bridge/` wait for the user: the towers, the middle, and the north and south spans. The user has to approve all four together. Each has a simple file for far views and for collisions.
 
-Checked with a real build of the `tower-bridge` area from `generator-roofs` 9e2513e. All four fit the deck. Compared with 8 photos, and looked at from the river, the road and 1.1 km away with Engine's `engine-roofs`. Problem left: at the south end the stone walls stand across both pavements, because the generated deck is only as wide as the road there. Generator has the coordinates.
+Checked with a real build of the `tower-bridge` area from `generator-roofs` dc7e359. All four fit the deck. Compared with 8 photos, and looked at from the river, the road and 1.1 km away with Engine's `engine-roofs`. Engine drove, walked and flew through an earlier version (1165a20). Nobody has yet driven or walked the changed ends.
 
 ### 2026-12-23: The user approved the landmarks, stucco areas and corrections
 
