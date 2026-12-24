@@ -1,0 +1,448 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-st-jamess-palace",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529344,
+          180043
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-jamess-palace.glb",
+        "sha256": "407ce9f184102ac5f5ccfa52f124272c08083fc1c7e4608f32f3ed64ab9bf538",
+        "replaces": {
+          "relation/545040": 18
+        },
+        "landmark": true,
+        "barriers": [
+          {
+            "line": [
+              [
+                529393.7,
+                180066.42
+              ],
+              [
+                529394.25,
+                180066.77
+              ],
+              [
+                529393.9,
+                180067.31
+              ],
+              [
+                529393.36,
+                180066.96
+              ],
+              [
+                529393.7,
+                180066.42
+              ]
+            ],
+            "base": 0,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529391.33,
+                180070.25
+              ],
+              [
+                529391.87,
+                180070.59
+              ],
+              [
+                529391.19,
+                180071.67
+              ],
+              [
+                529390.64,
+                180071.32
+              ],
+              [
+                529391.33,
+                180070.25
+              ]
+            ],
+            "base": 0,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529388.61,
+                180074.61
+              ],
+              [
+                529389.16,
+                180074.96
+              ],
+              [
+                529388.47,
+                180076.04
+              ],
+              [
+                529387.92,
+                180075.69
+              ],
+              [
+                529388.61,
+                180074.61
+              ]
+            ],
+            "base": 0,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529385.89,
+                180078.97
+              ],
+              [
+                529386.44,
+                180079.32
+              ],
+              [
+                529385.75,
+                180080.4
+              ],
+              [
+                529385.2,
+                180080.05
+              ],
+              [
+                529385.89,
+                180078.97
+              ]
+            ],
+            "base": 0,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529383.18,
+                180083.34
+              ],
+              [
+                529383.72,
+                180083.69
+              ],
+              [
+                529383.04,
+                180084.77
+              ],
+              [
+                529382.49,
+                180084.42
+              ],
+              [
+                529383.18,
+                180083.34
+              ]
+            ],
+            "base": 0,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529380.46,
+                180087.7
+              ],
+              [
+                529381.01,
+                180088.05
+              ],
+              [
+                529380.32,
+                180089.13
+              ],
+              [
+                529379.77,
+                180088.78
+              ],
+              [
+                529380.46,
+                180087.7
+              ]
+            ],
+            "base": 0,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529377.74,
+                180092.06
+              ],
+              [
+                529378.29,
+                180092.41
+              ],
+              [
+                529377.95,
+                180092.95
+              ],
+              [
+                529377.4,
+                180092.6
+              ],
+              [
+                529377.74,
+                180092.06
+              ]
+            ],
+            "base": 0,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529394.2,
+                180066.74
+              ],
+              [
+                529377.9,
+                180092.92
+              ]
+            ],
+            "base": 2.48,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529390.83,
+                180064.7
+              ],
+              [
+                529394.2,
+                180066.74
+              ]
+            ],
+            "base": 2.49,
+            "height": 4.66
+          },
+          {
+            "line": [
+              [
+                529328.65,
+                180086.84
+              ],
+              [
+                529328.81,
+                180087.99
+              ],
+              [
+                529328.55,
+                180088.4
+              ],
+              [
+                529330.39,
+                180089.57
+              ],
+              [
+                529330.64,
+                180089.16
+              ],
+              [
+                529331.76,
+                180088.82
+              ]
+            ],
+            "base": 0,
+            "height": 20.6
+          },
+          {
+            "line": [
+              [
+                529335.6,
+                180091.57
+              ],
+              [
+                529335.75,
+                180092.73
+              ],
+              [
+                529335.49,
+                180093.13
+              ],
+              [
+                529337.33,
+                180094.3
+              ],
+              [
+                529337.59,
+                180093.9
+              ],
+              [
+                529338.7,
+                180093.55
+              ]
+            ],
+            "base": 0,
+            "height": 20.6
+          },
+          {
+            "line": [
+              [
+                529331.78,
+                180088.98
+              ],
+              [
+                529331.46,
+                180089.48
+              ],
+              [
+                529335.16,
+                180092.0
+              ],
+              [
+                529335.48,
+                180091.5
+              ]
+            ],
+            "base": 0,
+            "height": 5.55
+          },
+          {
+            "line": [
+              [
+                529374.58,
+                180093.07
+              ],
+              [
+                529374.73,
+                180093.36
+              ],
+              [
+                529373.97,
+                180094.56
+              ],
+              [
+                529373.56,
+                180094.65
+              ]
+            ],
+            "base": 0,
+            "height": 14
+          }
+        ],
+        "source": "OSM relation/545040 v18, Environment Agency LiDAR Composite First Return DSM and DTM 1 m (2022), and the listed Wikimedia Commons photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1264851_I_ST_JAMES%27S_PALACE_London_20250616_0004.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1264851_I_ST_JAMES%27S_PALACE_London_20250616_0003.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_James%27s_palace_in_London.jpg",
+            "author": "camerawalker",
+            "date": "1 April (year incomplete)",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_St_James%27s_Palace_-_geograph.org.uk_-_7485488.jpg",
+            "author": "Colin Smith",
+            "date": "2023-05-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St._James%27s_Palace_-_geograph.org.uk_-_5171681.jpg",
+            "author": "PAUL FARMER",
+            "date": "2016-10-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Marlborough_Road_01.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Friary_Court,_St_James%27s_Palace,_London_-_2023-05-04.jpg",
+            "author": "The wub",
+            "date": "2023-05-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_James%27s_Palace-geograph-3765901-by-Anthony-ONeil.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2012-12-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_,_St_James%27s_Palace_-_geograph.org.uk_-_7215149.jpg",
+            "author": "Lewis Clarke",
+            "date": "2022-06-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Friary_Court_in_the_snow_at_St_James%27s_Palace.jpg",
+            "author": "LondonHistoryatHome",
+            "date": "2018-03-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_James%27_Palace_001.jpg",
+            "author": "MrsEllacott",
+            "date": "2016-09-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_James%27_Palace_002.jpg",
+            "author": "MrsEllacott",
+            "date": "2016-09-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_James%27s_Palace_gatehouse_2025-09-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-09-28",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_James%27s_Palace,_Pall_Mall,_gatehouse_2665083660c.jpg",
+            "author": "Johan Bilien",
+            "date": "2008-07-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Friary_court.jpg",
+            "author": "Naddoddr",
+            "date": "2024-08-16",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_James%27s_Palace_-_geograph.org.uk_-_4150055.jpg",
+            "author": "Paul Gillett",
+            "date": "2014-09-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Model the Tudor gatehouse, Chapel Royal and Friary Court. Keep both mapped inner courts, the service passage and the Marlborough Road arcade. Roof ridges follow the surface profiles. Unseen elevations and chimney spacing are estimates.",
+        "reviewed": false
+      }
+    }
+  ]
+}
