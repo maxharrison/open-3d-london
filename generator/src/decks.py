@@ -25,6 +25,8 @@ THICK = .3
 VERGE = 8
 # A mapped outline can be this much wider still.
 SPARE = 4
+# A street passes under a deck when it lies this many metres below it.
+ROOM = 3
 # The first metres of a deck are solid, and the ground stops under them.
 ABUTMENT = 2.3
 # How far along the ground a deck decides the height of the road that meets it.
@@ -618,9 +620,11 @@ def raise_streets(deck, local, heights, smoothed):
         side = np.clip((half + 7 - s.distance(points, s.LineString(xy))) / 5, 0, 1)
         along = np.clip((REACH - np.hypot(cols - end[0], rows - end[1])) / 15, 0, 1)
         weight = np.maximum(weight, side * along)
-    weight *= ~s.contains_xy(deck.area, cols, rows)
     on = weight > 0
     level = heights_at(np.column_stack((cols[on], rows[on])), lines)
+    # The deck decides the ground below itself, but not that of a street which passes well under it.
+    own = s.contains_xy(deck.area, cols[on], rows[on])
+    weight[on] *= ~own | (level < deck.field(np.column_stack((cols[on], rows[on]))) - ROOM)
     for grid in (heights, smoothed):
         ground = grid[y0:y1, x0:x1]
         ground[on] += weight[on] * (level - ground[on])

@@ -44,9 +44,10 @@ class Grid:
 
 def polygons(geometry, least=0):
     """The polygons over a least area. Snapping to a centimetre keeps their outlines from crossing themselves, and
-    needles as thin as that are left out."""
+    needles about as thin as that are left out."""
+    # A buffer of -1 cm can lose a good shape with four corners, so go by the mean width.
     return [p for p in s.get_parts(s.set_precision(geometry, .01))
-            if p.geom_type == "Polygon" and p.area > least and not p.buffer(-.01).is_empty]
+            if p.geom_type == "Polygon" and p.area > least and 2 * p.area > .015 * p.length]
 
 
 def box_faces(shape, low, high):
@@ -297,9 +298,11 @@ class Banks:
             joint = area.union(shore.intersection(area.buffer(4)))
             joint = joint.buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
             area = area.union(joint.intersection(area.buffer(1.5))).intersection(self.open.difference(self.islets))
+            joined = area.intersects(self.stairs)
             area = area.intersection(self.map).difference(self.stairs.buffer(.02))
-            # A strip left beside the stairs is too narrow for a railing.
-            area = area.buffer(-.1, join_style="mitre").buffer(.1, join_style="mitre")
+            if joined:
+                # A strip left beside the stairs is too narrow for a railing.
+                area = area.buffer(-.1, join_style="mitre").buffer(.1, join_style="mitre")
             for part in polygons(area, 15):
                 x0, y0, x1, y1 = np.r_[np.floor(part.bounds[:2]) - 2, np.ceil(part.bounds[2:]) + 2].astype(int)
                 x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, self.shape[1]), min(y1, self.shape[0])

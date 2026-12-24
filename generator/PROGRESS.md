@@ -21,6 +21,8 @@ Then stop, so the user can test.
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
    - Lakes, canals and docks: clean edges and the right level for each.
 3. [ ] Ends of bridges.
+   - Small platforms beside HMS Belfast (E533277 N180350, E533212 N180368) and at Embankment Pier (E530503 N180419) have no railing.
+   - `lay_out` in `decks.py` still shrinks slits by a centimetre, which can lose some of them.
    - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274).
    - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
 4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
@@ -43,10 +45,16 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-24: Lost river walls, and the ground in the Blackfriars Underpass
+
+- Shrinking a shape by a centimetre to find needles loses some good shapes with four corners, because of a fault in GEOS. From 78a2739 to 7af70d0 this dropped pieces of river wall at random, such as 35 m at E533663 N180135, and four small piers. Needles are now found by their mean width. On central, every river wall, pier and railing of 16450fb is there again.
+- `check.py` reports a river bank with no wall. It finds the lost walls in the builds of 7af70d0. On the City it reports six places of up to 1 m². Five are at the edge of the map, and one is beside the stairs of Sugar Quay Jetty.
+- The ground filled the Blackfriars Underpass up to 4.4 m, since the bridge has one wide deck. A street that passes well under a deck now sets the ground below that deck too. The underpass is at 1.8 to 2.0 m, as before. The same fault was at about ten other places on central, such as E531119 N182194 and E528622 N178440, also before today.
+
 ### 2026-12-24: Walls where people could fall at bridge ends
 
 - Stairs that climb to a deck or a terrace have a wall on both sides, 1 m above the treads.
-- Within 25 m of the end of a deck, a wall stands along the top of ground that falls steeply by more than 1.2 m, such as at the south end of Tower Bridge and the north end of Waterloo Bridge. It stays open where a way leads down. On central this gives 630 m of wall, and 290 m beside stairs. The one place where it touches a road is a rounded kerb at E529440 N177140, by half a square metre.
+- Within 25 m of the end of a deck, a wall stands along the top of ground that falls steeply by more than 1.2 m, such as at the south end of Tower Bridge and the north end of Waterloo Bridge. It runs up to the wall of the deck, and stays open where a way leads down. On central this gives 450 m of wall, and 480 m beside stairs. The one place where it touches a road is a rounded kerb at E529460 N177160, by 0.2 m².
 - Under a shown bridge model, the river wall keeps the height that it has beside the bridge. It rose up to the deck and closed the end arches of Waterloo Bridge.
 - The paving of a terrace keeps 1 m away from the railing of a lower path, so nobody can step onto it.
 - Where two roads stop some metres apart at the end of a deck, the step between them has a kerb and no wall.
