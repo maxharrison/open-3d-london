@@ -578,6 +578,78 @@
         "reason": "Match the Stable Yard portico and garden colonnade, stepped corner pavilions and roof balustrade. The unseen side and roof details are estimates.",
         "reviewed": false
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-clarence-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529300,
+          179981
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/clarence-house.glb",
+        "sha256": "f1260c1e27323b1e37cbf50169f621a7b213614498af64b4911e2bb80305a525",
+        "replaces": {
+          "way/54478457": 16
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                529287.12,
+                179973.88
+              ],
+              [
+                529285.92,
+                179973.08
+              ],
+              [
+                529283.68,
+                179976.45
+              ],
+              [
+                529284.87,
+                179977.24
+              ]
+            ],
+            "base": 3.66,
+            "height": 5.75
+          }
+        ],
+        "source": "OSM way/54478457 v16, Environment Agency LiDAR Composite First Return DSM and DTM 1 m (2022), and the listed Wikimedia Commons photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:4.f_-_Clarence_House_by_John_Nash,_London,_UK_1987.jpg",
+            "author": "EuroAsia Vizion",
+            "date": "1987-01-01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clarence_House_-_London,_UK_1987.jpg",
+            "author": "EuroAsia Vizion",
+            "date": "1987-01-10",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clarence_house.jpg",
+            "author": "ChrisO",
+            "date": "Unknown",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clarence_House_royal_residence.jpg",
+            "author": "Funguy06 (talk)",
+            "date": "13 September (year unknown)",
+            "licence": "Public domain"
+          }
+        ],
+        "reason": "Match the rusticated stucco, arched principal floor and upper sashes. Follow the shared palace wall. The unseen garden elevation repeats the visible sides.",
+        "reviewed": false
+      }
     }
   ]
 }
