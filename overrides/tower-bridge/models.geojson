@@ -245,7 +245,7 @@
         "file": "models/tower-bridge-middle.glb",
         "sha256": "469825ba108c0faa363e0e061d134c4bba4cb196dd5b353b12ba4d36a23a815b",
         "far": "models/tower-bridge-middle-far.glb",
-        "far_sha256": "0126d7e13edc7a46c7bd2304eca9c553112794d05b2d4245d88f4d38f1cb2994",
+        "far_sha256": "f70cd168b0547aa75b16bce4d7e1d89f6e0172c7359aca3e1e72d36ef40cab30",
         "replaces": {
           "way/367652753": 12,
           "way/367653917": 9,

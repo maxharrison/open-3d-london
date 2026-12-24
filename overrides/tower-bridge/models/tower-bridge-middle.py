@@ -72,8 +72,9 @@ def bascule(m, sign, far):
         xs = np.linspace(.025, length, 5 if far else 10)
         if far:
             shape = s.Polygon([(.025, 12.89), (length, h-.62), *[(t, curve(t)) for t in xs[::-1]]])
-            # The floor beams between the two girders limit boat clearance.
-            solid(face, "blue", shape, -9.56, .17)
+            # The floor beams between the two girders limit boat clearance. From afar the white and
+            # blue lattice of the full model reads as pale blue.
+            solid(face, "pale", shape, -9.56, .17)
             continue
         for i, (u, v) in enumerate(zip(xs, xs[1:])):
             low, high = curve(u), curve(v)
