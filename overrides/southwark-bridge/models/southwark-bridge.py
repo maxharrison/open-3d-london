@@ -19,15 +19,18 @@ MATERIALS = {"stone": (0xB7AEA1, 0, .87), "stone:light": (0xD2C6B4, 0, .83),
 # Reduced from the deck edges of way/378492763 v10, including the two
 # curved bays at the south stairs. Distances are positive outwards.
 WEST = [(2.58, 8.92), (3.56, 8.94), (4.51, 9.17), (5.28, 9.71), (6.14, 10.87), (6.76, 11.08), (7.18, 11), (7.59, 10.72),
-        (8.26, 9.77), (9.04, 9.22), (10.12, 8.98), (236.41, 10.52),
+        (7.75, 10.48), (8.54, 9.57), (9.04, 9.22), (10.12, 8.98), (236.41, 10.52),
         (242.06, 10.43), (243.02, 10.61), (244.04, 11.13)]
 EAST = [(-.02, 9.12), (.15, 9.07), (.72, 8.73), (1.82, 8.47),
         (3.16, 8.48), (4.13, 8.71), (4.9, 9.25), (5.74, 10.43), (6.21, 10.64),
-        (6.56, 10.65), (7.19, 10.34), (7.88, 9.32), (8.67, 8.72), (9.78, 8.47),
+        (6.56, 10.65), (7.19, 10.34), (7.34, 10.12), (8.14, 9.12), (8.67, 8.72), (9.78, 8.47),
         (35.81, 8.46), (151.18, 8.84), (241.79, 8.45), (242.7, 8.61)]
+# The parapet is open between these stations, where the south stairs arrive. Each opening is
+# .2 m longer at both ends than the break in the deck edge, so that a person fits through.
+STAIRS = {-1: (7.55, 8.74), 1: (7.14, 8.34)}
 # Two corners turn out so sharply that they need walls of their own, as (across, station).
 TURNS = [[(-8.92, 2.58), (-9.17, 1.49), (-9.74, .7), (-10.57, .19), (-11.38, .03), (-12.21, .02)],
-         [(8.61, 242.7), (9.1, 243.52), (9.88, 244.1), (10.53, 244.29)]]
+         [(8.61, 242.7), (9.07, 243.47)]]
 ROAD = [(-3, 10.276), (30, 11.025), (60, 11.675), (80, 12.08), (104, 12.61),
         (114, 12.8), (123, 12.91), (130, 12.925), (138, 12.87), (148, 12.72),
         (162, 12.43), (195, 11.73), (214, 11.29), (228, 10.94), (247.3, 10.37)]
@@ -134,7 +137,8 @@ def deck(m, far):
         strip(side(m, 1), name, stations, lambda t: (-edge(-1, t)-.08, edge(1, t)+.08, road(t)-1.26, road(t)-.19))
     for q, points in zip(SIDES, (WEST, EAST)):
         f = side(m, q)
-        for a, b, name in ((points[0][0], BANKS[0], "stone"), (*BANKS, "green"), (BANKS[1], points[-1][0], "stone")):
+        for a, b, name in ((points[0][0], STAIRS[q][0], "stone"), (STAIRS[q][1], BANKS[0], "stone"),
+                           (*BANKS, "green"), (BANKS[1], points[-1][0], "stone")):
             ts = [a, *sorted({t for t, _ in points + ROAD if a < t < b}), b]
             if not far and name == "green":
                 ironwork(m, q, ts)
