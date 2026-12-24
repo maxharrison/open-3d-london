@@ -38,8 +38,8 @@ class Deck:
         self.beside = []
         # Ends that meet the ground or another deck, as (point, direction out of the deck, half width, deck or None).
         self.joints = []
-        # Where a model brings the walls, the underside and the piers.
-        self.bare = s.Polygon()
+        # Where a model brings the underside and the piers, and the lines along which it brings the walls.
+        self.bare, self.walled = s.Polygon(), s.Polygon()
 
 
 def polygonal(geometry):
@@ -566,12 +566,12 @@ def structure(deck, decks, ground, below):
     for (point, out, _, other), mouth in zip(deck.joints, deck.mouths):
         if other < 0:
             back = s.transform(mouth, lambda xy: xy - out * ABUTMENT).intersection(deck.area)
-            for line in s.get_parts(back):
+            for line in s.get_parts(back.difference(deck.bare)):
                 if line.geom_type == "LineString":
                     xy = s.get_coordinates(s.segmentize(line, 2))
                     low, high = np.minimum(ground(xy) - .5, field(xy) - DEPTH), field(xy) - DEPTH
                     faces.append(quads(xy[:-1], xy[1:], (low[:-1], low[1:]), (high[:-1], high[1:])))
-    rim = s.line_merge(deck.area.boundary.difference(s.union_all(openings)))
+    rim = s.line_merge(deck.area.boundary.difference(s.union_all([*openings, deck.walled])))
     for line in s.get_parts(rim):
         if line.geom_type != "LineString" or line.length < .2:
             continue
@@ -647,5 +647,6 @@ def piers(deck, ground, below):
                 if any(wall.distance(other) < 12 for other in placed):
                     break
                 placed.append(wall)
-                yield quads(corners[:-1], corners[1:], (foot[:-1], foot[1:]), (top[:-1], top[1:]))
+                if not wall.intersects(deck.bare):
+                    yield quads(corners[:-1], corners[1:], (foot[:-1], foot[1:]), (top[:-1], top[1:]))
                 break

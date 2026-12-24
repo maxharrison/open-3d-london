@@ -65,6 +65,13 @@ Fronts have ledges, cornices and window surrounds. Roofs are read from the surve
 - Overrides can use the `map:ledges`, `map:top:`, `map:window:surround`, `map:dormer` and `map:chimneys` keys of FACADES.md.
 - Looked at Pimlico, Kennington and Fleet Street in Engine's viewer. `check.py` gives the same City counts as before. A full central build has not run.
 
+### 2026-12-24: No gap beside a bridge model
+
+The wall of a deck started 0.8 to 1.6 m past the end of the edge that a bridge model follows, wide enough to walk through. It now starts within 0.1 m of that end.
+
+- Narrow gaps between two footways on an asphalt deck close with asphalt. They were pale paving, such as near E533622 N180115 on Tower Bridge.
+- Tested on `tower-bridge` with the four finished models, and on the City. `check.py` finds the same as before. On the City only the surfaces of asphalt decks changed.
+
 ### 2026-12-24: Full width at the ends of a bridge
 
 The pavements of Tower Bridge stopped at a wall 6 m short of its south end. A deck runs on past its mapped outline to meet the ground, and there it was only as wide as the road. The survey now gives its width there, so the pavements run on. Westminster Bridge had the same fault at its west end, and Lambeth Bridge at its east end. So did about a dozen smaller bridges.
