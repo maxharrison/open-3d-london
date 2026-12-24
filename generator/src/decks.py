@@ -38,6 +38,8 @@ class Deck:
         self.beside = []
         # Ends that meet the ground or another deck, as (point, direction out of the deck, half width, deck or None).
         self.joints = []
+        # Where a model brings the walls, the underside and the piers.
+        self.bare = s.Polygon()
 
 
 def polygonal(geometry):
@@ -298,7 +300,9 @@ def reach(deck, outlines):
     if not mapped:
         return surveyed, surveyed
     mapped = s.union_all(mapped, grid_size=.01)
-    return surveyed.difference(mapped.buffer(8, cap_style="flat")).union(mapped, grid_size=.01).buffer(0), surveyed
+    # The survey still decides beyond the ends of the outline, where the deck runs on to meet the ground.
+    along = lines.intersection(mapped).buffer(VERGE + 20, cap_style="flat")
+    return surveyed.difference(along).union(mapped, grid_size=.01).buffer(0), surveyed
 
 
 def attach(net, z, up, label, decks, pieces):
@@ -426,9 +430,10 @@ def lay_out(decks, layers, origin, heights, smoothed):
         roads = s.MultiLineString([xy for xy, _ in deck.lines]).buffer(.1)
         deck.area = s.union_all([part for part in s.get_parts(deck.area) if part.intersects(roads)])
         deck.field = Field(deck.area, deck.lines + [(local(xy), z) for xy, z in deck.beside if len(xy) > 1])
-        # Space beside the road is pavement, or a hard shoulder where hardly anyone walks.
-        walks = s.area([p for kind in ("pavement", "asphalt_path", "setts", "cobbles") for p in deck.level.layers[kind]])
-        deck.fill = "pavement" if walks.sum() > .05 * deck.area.area else "road"
+        # Space beside the road has the surface of the footways, or is a hard shoulder where hardly anyone walks.
+        walks = {kind: s.area(deck.level.layers[kind]).sum()
+                 for kind in ("pavement", "asphalt_path", "setts", "cobbles")}
+        deck.fill = max(walks, key=walks.get) if sum(walks.values()) > .05 * deck.area.area else "road"
 
         # A street that turns off at the end of the deck keeps its own ground.
         lanes = [s.LineString(xy).buffer(half, cap_style="flat") for (xy, _), (_, _, half, _) in

@@ -12,7 +12,7 @@ from shapely.geometry import shape
 
 import models
 from building_styles import BASES, BRICK, MATERIALS, PATTERNS, PRESETS, TOPS, colour
-from building_types import DOORS, NAMES, PORCHES, read_floors
+from building_types import DOORS, DORMERS, NAMES, PORCHES, SURROUNDS, read_floors, read_ledges
 from objects import structure
 from sides import COMPASS
 
@@ -30,32 +30,39 @@ CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:t
            "map:window:pattern": PATTERNS,
            "map:base:type": BASES, "map:top:type": TOPS, "map:sides": ("auto", "all"),
            "map:back:material": MATERIALS, "map:door": ("no", *DOORS), "map:door:porch": PORCHES,
-           "map:base:material": MATERIALS, "map:base:opening": ("square", "arch")}
+           "map:base:material": MATERIALS, "map:base:opening": ("square", "arch"),
+           "map:top:brackets": ("yes", "no"), "map:window:surround": SURROUNDS, "map:dormer": DORMERS,
+           "map:chimneys": ("yes", "no")}
 RANGES = {"map:bay:width": (.5, 20), "map:storey:height": (1, 20), "map:window:ratio": (0, 1),
           "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1),
           "map:back:window:ratio": (0, 1), "map:door:bay": (1, 200), "map:door:steps": (0, 6),
-          "map:door:width": (.7, 5), "map:door:height": (1.8, 6), "map:shop:stall": (0, 1.2)}
-WHOLE = ("map:door:bay", "map:door:steps")
+          "map:door:width": (.7, 5), "map:door:height": (1.8, 6), "map:shop:stall": (0, 1.2),
+          "map:top:depth": (0, 1.5), "map:dormer:every": (1, 6)}
+WHOLE = ("map:door:bay", "map:door:steps", "map:dormer:every")
 COLOURS = ("map:back:colour", "map:door:colour", "map:base:colour", "map:shop:sign:colour", "map:shop:frame:colour",
-           "map:shop:awning")
+           "map:shop:awning", "map:window:surround:colour")
+# Keys with a list, and what reads it.
+LISTS = {"map:floors": read_floors, "map:ledges": read_ledges,
+         "map:front": lambda text: [COMPASS[point] for point in text.split(";")],
+         "map:window:surround:floors": lambda text: [int(floor) for floor in text.split(";")]}
 
 
 def check_style(tags):
     for key, value in tags.items():
         if not key.startswith("map:"):
             continue
-        if key not in CHOICES and key not in RANGES and key not in COLOURS and key not in ("map:front", "map:floors"):
+        if not any(key in known for known in (CHOICES, RANGES, COLOURS, LISTS)):
             raise ValueError(f"unknown building style key {key}")
         if value is None:
             continue
         if key in COLOURS:
             if colour(value) is None and (key, value) != ("map:shop:awning", "no"):
                 raise ValueError(f"{key} must be a colour, such as #aab0b3")
-        elif key == "map:floors":
-            read_floors(value)
-        elif key == "map:front":
-            if set(value.split(";")) - set(COMPASS):
-                raise ValueError(f"{key} must list compass points from {', '.join(COMPASS)}, separated by ;")
+        elif key in LISTS:
+            try:
+                LISTS[key](value)
+            except (KeyError, ValueError) as error:
+                raise ValueError(f"{key} cannot be read: {error}") from None
         elif key in CHOICES:
             if value not in CHOICES[key]:
                 raise ValueError(f"{key} must be one of {', '.join(CHOICES[key])}")
@@ -186,7 +193,7 @@ def main(root, check):
                 raise ValueError(f"{path}: expected typed OSM id, got {key}")
             changes[key] = path, patch, crs
 
-    named = {key for _, patch, _ in changes.values() for role in ("replaces", "on")
+    named = {key for _, patch, _ in changes.values() for role in ("replaces", "on", "bridge")
              for key in patch["properties"].get(role, {})}
     current = versions({k for k in changes if not k.startswith("local:")} | named)
     boundary = None
@@ -203,6 +210,8 @@ def main(root, check):
     previewed = 0
     entries = []
     buildings = {}
+    outlines = {element(f["properties"], "Polygon"): shape(f["geometry"])
+                for f in json.loads((BUILD / "bridges.geojson").read_text())["features"]}
     if partial and named:
         rows = json.loads((BUILD / "osm/buildings.geojson").read_text())["features"]
         buildings = {element(f["properties"], "Polygon"): shape(f["geometry"]) for f in rows}
@@ -216,7 +225,8 @@ def main(root, check):
             continue
         # The clip cuts a building at the edge of a test area, so its outline no longer fits the model.
         if not boundary.covers(shape(patch["geometry"])) or partial and not all(
-                k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]):
+                k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]) or not all(
+                k in outlines and boundary.buffer(-.1).covers(outlines[k]) for k in entry.get("bridge", ())):
             outside += 1
             continue
         reviewed = patch["properties"]["reviewed"]

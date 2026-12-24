@@ -12,7 +12,10 @@ import shapely as s
 
 ENTRIES = Path("data/build/models.json")
 # Most triangles and bytes for an add-on, a full model and a landmark.
-LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000), "landmark": (40000, 800_000)}
+LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000), "landmark": (40000, 800_000),
+          "bridge": (40000, 800_000), "far": (2000, 100_000)}
+# The piers of a bridge reach at least this far down, in metres above sea level.
+RIVERBED = -6
 
 
 def require(ok, message):
@@ -56,42 +59,82 @@ def triangles(path):
     return np.concatenate(corners)
 
 
+def known(ids, current):
+    for key, version in ids.items():
+        require(key in current, f"{key} is missing from the London OSM extract")
+        require(version == current[key], f"check {key}, current version is {current[key]}")
+
+
+def credited(props):
+    require(all(isinstance(photo.get(k), str) and photo[k] for photo in props.get("photos", [])
+                for k in ("page", "author", "date", "licence")), "each photo needs a page, author, date and licence")
+
+
+def checked(path, sha256, limit):
+    require(path.is_file(), f"{path} is missing")
+    require(hashlib.sha256(path.read_bytes()).hexdigest() == sha256, f"{path} does not match its hash")
+    count, size = len(triangles(path)), path.stat().st_size
+    require(count <= limit[0] and size <= limit[1],
+            f"{path} has {count} triangles and {size} bytes, over the limit of {limit}")
+    return path
+
+
+def check_bridge(patch, folder, current):
+    """Check the entry of a bridge. spans.py checks its shape against the road deck."""
+    props = patch["properties"]
+    require(not {"on", "ground", "landmark", "barriers"} & set(props),
+            "a bridge takes no on, ground, landmark or barriers")
+    require(props["bridge"], "bridge needs an outline")
+    known(props["bridge"] | props.get("replaces", {}), current)
+    credited(props)
+    paths = [checked(folder / props[file], props[sha], LIMITS[limit]) for file, sha, limit in
+             (("file", "sha256", "bridge"), ("far", "far_sha256", "far"))]
+    for path in paths:
+        lowest = triangles(path)[..., 1].min()
+        require(lowest <= RIVERBED, f"{path} stops at {lowest:.1f} m, and has to reach {RIVERBED} m")
+    return {"id": patch["id"], "file": str(paths[0]), "far": str(paths[1]), "point": patch["geometry"]["coordinates"],
+            "role": "bridge", "bridge": list(props["bridge"]), "buildings": list(props.get("replaces", {}))}
+
+
+def replaced():
+    """The buildings that a shown bridge model takes the place of. They are not drawn at all."""
+    return {key for entry in json.loads(ENTRIES.read_text()) if entry["role"] == "bridge" and entry["shown"]
+            for key in entry["buildings"]}
+
+
 def check(patch, folder, crs_ok, current):
     """Check one entry of models.geojson as far as the OSM extract allows, and return what write_models needs."""
     props, geometry = patch["properties"], patch["geometry"]
     require(patch["id"].startswith("local:model-") and props["action"] == "add",
             "needs a local:model- ID and an add action")
     require(crs_ok and geometry and geometry["type"] == "Point", "needs a point in British National Grid")
+    if "bridge" in props:
+        return check_bridge(patch, folder, current)
     require(("replaces" in props) != ("on" in props), "needs either replaces or on")
     role = "replaces" if "replaces" in props else "on"
     require("landmark" not in props or props["landmark"] is True and role == "replaces",
             "landmark can only be true, and only with replaces")
-    for key, version in props[role].items():
-        require(key in current, f"{key} is missing from the London OSM extract")
-        require(version == current[key], f"check {key}, current version is {current[key]}")
+    known(props[role], current)
     require(props[role] and props.get("ground", next(iter(props[role]))) in props[role], f"ground must be in {role}")
-    require(all(isinstance(photo.get(k), str) and photo[k] for photo in props.get("photos", [])
-                for k in ("page", "author", "date", "licence")), "each photo needs a page, author, date and licence")
+    credited(props)
     for barrier in props.get("barriers", []):
         require(len(barrier["line"]) >= 2 and barrier["height"] > barrier.get("base", 0),
                 "a barrier needs a line, and a height above its base")
-    path = folder / props["file"]
-    require(path.is_file(), f"{path} is missing")
-    require(hashlib.sha256(path.read_bytes()).hexdigest() == props["sha256"], f"{path} does not match sha256")
-    count, size = len(triangles(path)), path.stat().st_size
-    limit = LIMITS["landmark" if "landmark" in props else role]
-    require(count <= limit[0] and size <= limit[1],
-            f"{path} has {count} triangles and {size} bytes, over the limit of {limit}")
+    path = checked(folder / props["file"], props["sha256"], LIMITS["landmark" if "landmark" in props else role])
     return {"id": patch["id"], "file": str(path), "point": geometry["coordinates"], "role": role,
             "buildings": list(props[role]), "ground": props.get("ground"), "barriers": props.get("barriers", [])}
 
 
 def write_models(out, local, buildings, parts):
     """Finish the checks against the generated buildings, write each shown model and return the rows of models.js.
-    buildings maps an OSM ID to its (polygon, ground level, lowest ground, rows in buildings.js), and parts maps
-    an outline to the IDs of the parts inside it."""
+    buildings maps an OSM ID to its (polygon, ground level, lowest ground, rows in buildings.js, whether it is a
+    monument), and parts maps an outline to the IDs of the parts inside it."""
     shown, taken = [], {}
     for entry in json.loads(ENTRIES.read_text()):
+        if entry["role"] == "bridge":
+            if entry["shown"]:
+                shown.append(write_bridge(out, local, entry))
+            continue
         try:
             for key in entry["buildings"]:
                 # Parts can cover their outline completely.
@@ -108,11 +151,18 @@ def write_models(out, local, buildings, parts):
                 require(not left, f"replaces leaves out {', '.join(sorted(left))}")
                 for key in entry["buildings"]:
                     require(taken.setdefault(key, entry["id"]) == entry["id"], f"{taken[key]} also replaces {key}")
+                def above(height):
+                    kept = solid[solid[..., 1].min(axis=1) > height][..., [0, 2]] * [1, -1] + entry["point"]
+                    return s.union_all(s.buffer(s.polygons(kept), 0), grid_size=.001)
+
                 # Leave out front walls and steps.
-                high = solid[solid[..., 1].min(axis=1) > 3][..., [0, 2]] * [1, -1] + entry["point"]
-                model = s.union_all(s.buffer(s.polygons(high), 0), grid_size=.001)
-                outline = s.union_all([piece[0] for piece in pieces])
+                model, outline = above(3), s.union_all([piece[0] for piece in pieces])
                 overlap = model.intersection(outline).area / model.union(outline).area
+                if all(piece[4] for piece in pieces):
+                    # A monument gets narrower as it rises from its steps. The steps have to cover the outline, and
+                    # what rises above them has to stay inside it.
+                    overlap = min(above(.3).intersection(outline).area / outline.area,
+                                  model.intersection(outline).area / model.area)
                 print(f"{entry['id']}: overlap {overlap:.3f}", file=sys.stderr)
                 require(overlap >= .9, f"overlaps its buildings by {overlap:.2f}, and needs 0.90")
         except ValueError as error:
@@ -128,6 +178,20 @@ def write_models(out, local, buildings, parts):
         shown.append([name, round(x, 2), round(level, 2), round(z, 2),
                       round(float(np.linalg.norm(solid, axis=2).max()), 2), rows,
                       [[round(v, 2) for v in barrier] for barrier in barriers]])
-        encoded = base64.b64encode(gzip.compress(Path(entry["file"]).read_bytes(), mtime=0)).decode()
-        (out / f"model_{name}.js").write_text(f'document.currentScript.model("{encoded}")\n')
+        write_file(out, name, entry["file"])
     return shown
+
+
+def write_file(out, name, path):
+    encoded = base64.b64encode(gzip.compress(Path(path).read_bytes(), mtime=0)).decode()
+    (out / f"model_{name}.js").write_text(f'document.currentScript.model("{encoded}")\n')
+
+
+def write_bridge(out, local, entry):
+    """Write both files of a bridge and return its row of models.js. Its heights are above sea level."""
+    name = entry["id"].removeprefix("local:model-")
+    write_file(out, name, entry["file"])
+    write_file(out, f"{name}_far", entry["far"])
+    x, z = local(np.array(entry["point"], dtype=float))
+    radius = np.linalg.norm(triangles(Path(entry["file"])), axis=2).max()
+    return [name, round(x, 2), 0, round(z, 2), round(float(radius), 2), [], [], 1]
