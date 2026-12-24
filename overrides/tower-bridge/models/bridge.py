@@ -104,7 +104,11 @@ def finial(f, x, d, h, r, height, name="stone"):
 def wall(m, name, line, width, bottom, top):
     """A closed wall along a parapet line in plan."""
     shape = s.LineString(line).buffer(width/2, join_style="mitre", cap_style="flat")
-    m.prism(name, shape.exterior.coords[:-1], bottom, top)
+    block(m, name, shape.exterior.coords[:-1], bottom, top)
+
+
+def block(m, name, ring, bottom, top):
+    m.prism(name, ring, bottom, top)
     bottom_faces = m.tris[name][-1][:, ::-1].copy()
     bottom_faces[..., 1] = bottom
     m.add(name, bottom_faces)
@@ -139,12 +143,12 @@ def parapet(m, a, b, far, lamps=()):
                         for x, z in ((-.06, d), (length+.06, d), (length+.06, t), (-.06, t))])
 
     if far:
-        band("navy", -.72, 1.32, 0, .34)
+        band("navy", -.72, 1.42, 0, .52)
         return
     band("navy", -.66, .22, 0, .35)
     band("blue", -.48, -.35, .34, .42)
     band("navy", 1.13, 1.36, -.02, .37)
-    band("blue", 1.3, 1.37, -.045, .395)
+    band("blue", 1.27, 1.37, -.045, .395)
     n = round(length/2.14)
     step = length/n
     # Each white casting has two pierced quatrefoils. Repeat the front and
@@ -163,7 +167,7 @@ def parapet(m, a, b, far, lamps=()):
             x = step*(i+.5) + q*(step-.19)/4
             points = tris*[(step-.19)/2, 1] + [x, level(x)+.68]
             points[..., 1] += (points[..., 0]-x)*slope
-            outer, inner = f.map(points, .22), f.map(points, .15)
+            outer, inner = f.map(points, .24), f.map(points, .14)
             m.add("white", outer[:, ::-1] if f.flip else outer)
             m.add("white", inner if f.flip else inner[:, ::-1])
     for x in np.linspace(0, length, n+1):

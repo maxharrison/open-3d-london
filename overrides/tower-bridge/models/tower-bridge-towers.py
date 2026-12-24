@@ -5,7 +5,7 @@ The bridge faces are nearly twice as wide as the river faces. LiDAR gives
 import numpy as np
 import shapely as s
 
-from bridge import SIDES, arch, drum, finial, flat, front, hip, lights, loft, save, solid, wall
+from bridge import SIDES, arch, block, drum, finial, flat, front, hip, lights, loft, save, solid, wall
 
 
 def cabin(m, x, y, w, d, top, far):
@@ -27,7 +27,7 @@ def cabin(m, x, y, w, d, top, far):
 def pier(m, y, far):
     # The footing comes to a nose. Above the tidal stain it recedes into a
     # semicircle. The wide apron is below the generated pavement at the tower.
-    a = np.linspace(-np.pi/2, np.pi/2, 7 if far else 17)
+    a = np.linspace(-np.pi/2, np.pi/2, 5 if far else 17)
 
     def end(q, length, depth, point=0):
         return [(q*(15.6 + length*np.cos(t)*(1-point*abs(np.sin(t)))), y + depth*np.sin(t)) for t in a]
@@ -35,63 +35,71 @@ def pier(m, y, far):
     def ring(length, depth, point=0):
         return end(1, length, depth, point) + end(-1, length, depth, point)[::-1]
 
-    base = ring(12.75, 10.62, .32) if not far else ring(9.75, 10.52)
-    if far:
-        for i in (3, 10):
-            base[i] = (np.sign(base[i][0])*28.35, y)
+    base = ring(12.75, 10.62, .32)
     upper = ring(9.75, 10.52)
-    loft(m, "stone:granite", [(-6, base), (3.8, base), (8.6, upper), (12.65, upper)])
-    if not far:
+    if far:
+        loft(m, "stone:granite", [(-6, upper), (12.65, upper)])
+    else:
+        loft(m, "stone:granite", [(-6, base), (3.8, base), (8.6, upper), (12.65, upper)])
         loft(m, "slate", [(-5.9, ring(12.8, 10.68, .32)), (2.4, ring(12.8, 10.68, .32))])
         for h in (10.9, 12.32):
             r = ring(9.84, 10.61)
             loft(m, "stone", [(h, r), (h+.16, r)])
-    for q in SIDES:
-        line = [(q*10, y-10.35), *end(q, 9.55, 10.35), (q*10, y+10.35)]
-        wall(m, "stone:granite", line, .48, 12.52, 14.12)
-        if not far:
+        for q in SIDES:
+            line = [(q*11.63, y-10.35), *end(q, 9.55, 10.35), (q*11.63, y+10.35)]
+            wall(m, "stone:granite", line, .55, 12.52, 14.12)
             wall(m, "stone", line, .57, 14.08, 14.32)
             for angle in np.linspace(-1.18, 1.18, 7):
                 x = q*(15.6+9.76*np.cos(angle))
                 f = front(m, x, y+10.53*np.sin(angle), np.sin(angle), -q*np.cos(angle))
                 flat(f, "lead", s.box(-.24, 10.18, .24, 10.77), .055)
-    # Short returns follow the actual flares of the deck. They disappear into
-    # the round shafts at the inside ends and lap the iron rails at the other.
-    for q, sign, points in RIMS[1 if y > 0 else -1]:
-        path = [(q*x, sign*v) for x, v in points]
-        wall(m, "stone:granite", path, .34, 11.55, 14.55)
-        if not far:
-            wall(m, "stone", path, .4, 14.5, 14.72)
+    # Follow the survey around each flare. At the west entrance to the north
+    # tower the pavement cuts back by two metres between the round shafts.
+    for q, path in RIMS[1 if y > 0 else -1]:
+        edge = s.LineString([(q*x, v) for x, v in path])
+        if far:
+            # Combine the inaccessible apron and its parapet in one solid.
+            inner = list(edge.offset_curve(-q*.055, join_style="mitre").coords)
+            outer = end(q, 9.75, 10.52)[::-1]
+            block(m, "stone:granite", inner + outer, 11.38, 14.55)
+            continue
+        line = list(edge.offset_curve(-q*.31, join_style="mitre").coords)
+        wall(m, "stone:granite", line, .54, 11.38, 14.55)
+        wall(m, "stone", line, .61, 14.51, 14.73)
+    # The generator fills the bays outside the road with pavement. Carry
+    # the shafts out over these side passages, keeping 2.4 m of headroom.
+    f = front(m, 0, y, 1, 0)
     for q in SIDES:
-        if y > 0 and q < 0:
-            continue  # The exhibition entrance fills the west recess.
-        x = q*(11.42 if q < 0 else 11.31)
-        wall(m, "stone:granite", [(q*10.6, y-5), (x, y-5), (x, y+5), (q*10.6, y+5)], .34, 12.4, 14.51)
+        x = 11.48 if q < 0 else 11.3
+        f.box("stone:granite", q*x, q*(x+1.38), 12.42, 17.02, -5.44, 5.44)
+        f.box("stone", q*9.68, q*(x+1.4), 15.92, 17.17, -5.5, 5.5)
     cabin(m, 18, 36.8 if y > 0 else -36.55, 2.08, 2.6, 16.65, far)
     if y > 0:
-        cabin(m, -13, y, 2.95, 4.85, 18.4, far)
+        cabin(m, -13.74, y, 2.22, 4.85, 18.4, far)
     else:
         cabin(m, -19.45, -36.25, 3.89, 2.95, 16.9, far)
 
 
+# (Distance from the axis, station north of the joint), south to north.
 RIMS = {
-    1: [(-1, 1, [(9.61, 28.64), (9.96, 30.1), (10.52, 30.75), (11.51, 31.4), (11.64, 32), (11.64, 35.8), (10.5, 36.25)]),
-        (1, 1, [(9.61, 28.64), (9.84, 30.16), (10.25, 30.75), (11.23, 31.45), (11.39, 32), (11.41, 35.8), (10.5, 36.25)]),
-        (-1, 1, [(9.6, 53.65), (9.96, 52.19), (10.52, 51.48), (11.48, 50.9), (11.61, 50.39), (11.61, 46.7), (10.5, 46.1)]),
-        (1, 1, [(9.46, 53.65), (9.65, 52.48), (10, 51.78), (11.31, 50.91), (11.45, 50.25), (11.43, 46.6), (10.5, 46.1)])],
-    -1: [(-1, -1, [(9.57, 28.54), (9.74, 29.54), (10.08, 30.2), (11.42, 31.16), (11.57, 31.8), (11.57, 36.1), (10.45, 36.55)]),
-         (1, -1, [(9.24, 28.54), (9.25, 29.25), (9.62, 30.45), (10.11, 31), (11.13, 31.63), (11.24, 32.3), (11.24, 36.1), (10.45, 36.55)]),
-         (-1, -1, [(9.38, 53.8), (9.4, 53.23), (9.76, 51.96), (10.26, 51.35), (11.27, 50.7), (11.44, 50.13), (11.51, 46.6), (10.5, 46.3)]),
-         (1, -1, [(9.39, 53.8), (9.55, 52.78), (9.95, 52), (11.2, 51.13), (11.36, 50.42), (11.3, 46.65), (10.45, 46.3)])]}
+    1: [(-1, [(9.46, 28.67), (9.79, 30), (11.4, 31.3), (11.48, 35.81), (10.08, 37.11),
+              (9.47, 38.55), (9.47, 43.95), (10.07, 45.32), (11.44, 46.52), (11.43, 50.69),
+              (10.36, 51.57), (9.78, 52.26), (9.44, 53.55)]),
+        (1, [(9.45, 28.67), (9.65, 30.06), (10.1, 30.79), (11.21, 31.73), (11.28, 50.56),
+             (9.84, 51.84), (9.43, 52.61), (9.3, 53.55)])],
+    -1: [(-1, [(9.22, -53.5), (9.56, -52.02), (10.13, -51.33), (11.27, -50.59),
+               (11.4, -41.65), (11.41, -31.4), (9.94, -30.19), (9.54, -29.44), (9.41, -28.52)]),
+         (1, [(9.23, -53.72), (9.36, -52.83), (9.76, -52.05), (11.18, -50.88),
+              (11.05, -41.75), (11.07, -31.99), (9.95, -31.1), (9.39, -30.4), (9.08, -29.16), (9.08, -28.52)])]}
 
 
 def turret(m, x, y, far):
     if far:
-        drum(m, "stone:granite", x, y, [(1.55, 12.3), (1.55, 60.4), (.09, 66.7)], 8)
+        drum(m, "stone:granite", x, y, [(2.16, 16), (2.16, 60.4), (.36, 66.4)], 4)
         return
-    drum(m, "stone:granite", x, y, [(1.65, 12.4), (1.65, 14.4), (1.49, 14.9), (1.49, 41),
+    drum(m, "stone:granite", x, y, [(1.65, 16), (1.65, 16.9), (1.49, 17.3), (1.49, 41),
                                (1.72, 44.1), (1.72, 54.85)], 16)
-    for h, r in ((14.2, 1.63), (26.6, 1.5), (28.4, 1.5), (36.7, 1.5), (38.4, 1.5),
+    for h, r in ((16.7, 1.63), (26.6, 1.5), (28.4, 1.5), (36.7, 1.5), (38.4, 1.5),
                  (44.3, 1.72), (46, 1.72), (54.15, 1.72)):
         front(m, x, y, 1, 0).lathe("stone", 0, 0, [(r-.06, h), (r+.13, h+.12), (r+.13, h+.29), (r-.06, h+.42)], 8)
     drum(m, "stone", x, y, [(1.71, 54.5), (1.99, 55.05), (1.99, 55.35),
@@ -157,8 +165,7 @@ def facade(f, road, outer):
             lights(f, 0, 5.43, lo, hi, 4, d)
             finial(f, 0, d+.18, hi, .28, 1.23)
         f.row("stone", -3.18, 3.18, .75, .36, 43.4, 44.48, d, d+.48)
-        f.pediment("stone", -1.8, 1.8, 15.66, 1.28, d, d+.37)
-        flat(f, "lead", f.opening(0, 1.16, 12.4, 16, True, 8), d+.05)
+        f.pediment("stone", -1.8, 1.8, 16.13, 1.28, d, d+.37)
         return
     # Five lights over the roadway, with smaller three-light windows and
     # hooded niches to either side. The middle storey has a traceried balcony.
@@ -204,20 +211,20 @@ def facade(f, road, outer):
 def passage(m, y, far):
     f = front(m, 0, y, 1, 0)
     hole = arch(5.95, 18.32, 4.87, 6) if far else arch(6.26, 18.32, 5.18, 14)
-    shape = s.box(-9.8, 12.45, 9.8, 55.16).difference(hole)
+    shape = s.box(-9.8, 15.92, 9.8, 55.16).difference(hole)
     solid(f, "stone:granite", shape, -5.1, 5.1)
     if far:
         return
-    lining = hole.difference(hole.buffer(-.12)).intersection(s.box(-7, 12.6, 7, 24))
+    lining = hole.difference(hole.buffer(-.12)).intersection(s.box(-7, 15.92, 7, 24))
     solid(f, "lead", lining, -5.08, 5.08)
-    rib = hole.difference(hole.buffer(-.31)).intersection(s.box(-7, 12.6, 7, 24))
+    rib = hole.difference(hole.buffer(-.31)).intersection(s.box(-7, 15.92, 7, 24))
     for u in np.linspace(-4.93, 4.93, 8):
         solid(f, "blue", rib, u-.13, u+.13)
     for q in SIDES:
-        f.box("blue", 5.95*q, 6.27*q, 12.6, 16.12, -5.07, 5.07)
+        f.box("blue", 5.95*q, 6.27*q, 15.92, 16.12, -5.07, 5.07)
         side = front(m, q*5.95, y, 0, q)
         for u in np.linspace(-4.93, 4.93, 8):
-            side.box("navy", u-.12, u+.12, 12.7, 16.43, -.1, .11, (4,))
+            side.box("navy", u-.12, u+.12, 15.92, 16.43, -.1, .11, (4,))
         face = front(m, 0, y, q, 0)
         for i, r in enumerate((.21, .47, .79, 1.02)):
             band = hole.buffer(r, join_style='mitre').difference(hole.buffer(max(0, r-.20), join_style='mitre'))

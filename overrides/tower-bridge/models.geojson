@@ -23,9 +23,9 @@
           "way/378541210": 38
         },
         "file": "models/tower-bridge-towers.glb",
-        "sha256": "28c3f038c6f81af244e2f872ccb5f1a5baf83a204b31db8691fe1a14a2000936",
+        "sha256": "0b380cbcf57d2e73171e2ed73880c64bddbbfa511fb742bd35b177c5990433e5",
         "far": "models/tower-bridge-towers-far.glb",
-        "far_sha256": "f7ea0102894f23ca0780629739b3d14347bfd36ee2ac34d40b445336a57231f5",
+        "far_sha256": "4aadb1bc8e5f39563707e18482ffee5787c5f4662e0d298f787708fc7ced400d",
         "replaces": {
           "way/367652741": 6,
           "way/367652746": 11,
@@ -243,9 +243,9 @@
           "way/378541210": 38
         },
         "file": "models/tower-bridge-middle.glb",
-        "sha256": "7c59e80a3add85e619a22c4457976f6db311c818d612cac0ecff9eea45a726f5",
+        "sha256": "469825ba108c0faa363e0e061d134c4bba4cb196dd5b353b12ba4d36a23a815b",
         "far": "models/tower-bridge-middle-far.glb",
-        "far_sha256": "98ab9f670adeebef7cd7b0fb03807f2b5360fbc91d6d3e689cc0b25f4f2af372",
+        "far_sha256": "0126d7e13edc7a46c7bd2304eca9c553112794d05b2d4245d88f4d38f1cb2994",
         "replaces": {
           "way/367652753": 12,
           "way/367653917": 9,
@@ -376,6 +376,362 @@
           }
         ],
         "reason": "The bascules meet under the carriageway. Two separate lattice walkways span the opening above it.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tower-bridge-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533671,
+          180265
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378541210": 38
+        },
+        "file": "models/tower-bridge-north.glb",
+        "sha256": "a64ee2f8ff023ece94f92034c2230741013239cba5a174870a856ae92d85ca92",
+        "far": "models/tower-bridge-north-far.glb",
+        "far_sha256": "a64ee2f8ff023ece94f92034c2230741013239cba5a174870a856ae92d85ca92",
+        "replaces": {
+          "way/367654296": 9,
+          "way/934173812": 2,
+          "way/934056839": 1,
+          "way/934056841": 1,
+          "way/934173813": 1
+        },
+        "source": "OSM bridge way/378541210 v38 and the listed buildings, EA LiDAR Composite First Return DSM 1m (2022), generated deck edges and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Detalle_del_puente_(49742386528).jpg",
+            "author": "Estitxu Carton from San Sebastián, Spain",
+            "date": "2019-04-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:A_view_of_Tower_Bridge_in_London.jpg",
+            "author": "Fatih Renkligil",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2009-07-21_Tower_Bridge,_London.jpg",
+            "author": "Matthias Bethke",
+            "date": "2009-07-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Details_of_the_Tower_Bridge,_London,_England_(U.K.)_(53338716270).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-08-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_Thames_-_geograph.org.uk_-_8207375.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Route_343_bus_on_Tower_Bridge_-_2024-08-02.jpg",
+            "author": "Cary Bass-Deschênes",
+            "date": "2024-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Borough_of_Tower_Hamlets,_UK_-_panoramio_(9).jpg",
+            "author": "trolvag",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4903286714).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_04.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_05.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_08.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_10.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_._Widok_detalu_mostu_Tower_Bridge_-_panoramio.jpg",
+            "author": "Kazimierz Mendlik",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4902793229).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4903294332).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Base_of_Tower_Bridge.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-11-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Detail_on_the_West_Walkway_of_Tower_Bridge_(01).jpg",
+            "author": "Doyle of London",
+            "date": "2021-06-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Tower_Bridge_XV.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_along_the_road_on_Tower_Bridge_to_the_maintenance_works_-_geograph.org.uk_-_5147495.jpg",
+            "author": "Robert Lamb",
+            "date": "2016-10-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_northwest_-_geograph.org.uk_-_8347222.jpg",
+            "author": "Dylan Moore",
+            "date": "2026-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_viewed_from_Southwark.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_Tower_(4902678225).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_Southwark_Riverside_-_geograph.org.uk_-_7807095.jpg",
+            "author": "Marathon",
+            "date": "2024-06-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fake_lamp_of_Tower_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-11-10",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reason": "The northern suspension chains and the castellated portal frame the approach from the Tower of London.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tower-bridge-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533671,
+          180265
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378541210": 38
+        },
+        "file": "models/tower-bridge-south.glb",
+        "sha256": "558b677a3c8e9711ecf7a35c95812dc070954b751e5a0325d282ed2a4acb619d",
+        "far": "models/tower-bridge-south-far.glb",
+        "far_sha256": "558b677a3c8e9711ecf7a35c95812dc070954b751e5a0325d282ed2a4acb619d",
+        "replaces": {
+          "way/367654912": 10,
+          "way/934056838": 1,
+          "way/934173815": 2,
+          "way/934173814": 2,
+          "way/934056840": 1,
+          "way/934173816": 1,
+          "way/934173817": 1
+        },
+        "source": "OSM bridge way/378541210 v38 and the listed buildings, EA LiDAR Composite First Return DSM 1m (2022), generated deck edges and the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Detalle_del_puente_(49742386528).jpg",
+            "author": "Estitxu Carton from San Sebastián, Spain",
+            "date": "2019-04-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:A_view_of_Tower_Bridge_in_London.jpg",
+            "author": "Fatih Renkligil",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2009-07-21_Tower_Bridge,_London.jpg",
+            "author": "Matthias Bethke",
+            "date": "2009-07-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Details_of_the_Tower_Bridge,_London,_England_(U.K.)_(53338716270).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-08-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_Thames_-_geograph.org.uk_-_8207375.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Route_343_bus_on_Tower_Bridge_-_2024-08-02.jpg",
+            "author": "Cary Bass-Deschênes",
+            "date": "2024-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Borough_of_Tower_Hamlets,_UK_-_panoramio_(9).jpg",
+            "author": "trolvag",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4903286714).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_04.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_05.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_08.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-09-25_Tower_Bridge_-_10.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_._Widok_detalu_mostu_Tower_Bridge_-_panoramio.jpg",
+            "author": "Kazimierz Mendlik",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4902793229).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_(4903294332).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Base_of_Tower_Bridge.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-11-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Detail_on_the_West_Walkway_of_Tower_Bridge_(01).jpg",
+            "author": "Doyle of London",
+            "date": "2021-06-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Tower_Bridge_XV.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_along_the_road_on_Tower_Bridge_to_the_maintenance_works_-_geograph.org.uk_-_5147495.jpg",
+            "author": "Robert Lamb",
+            "date": "2016-10-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_the_northwest_-_geograph.org.uk_-_8347222.jpg",
+            "author": "Dylan Moore",
+            "date": "2026-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_viewed_from_Southwark.jpg",
+            "author": "APK",
+            "date": "2026-05-12",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Tower_Bridge_Tower_(4902678225).jpg",
+            "author": "cogdogblog",
+            "date": "2010-08-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_from_Southwark_Riverside_-_geograph.org.uk_-_7807095.jpg",
+            "author": "Marathon",
+            "date": "2024-06-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fake_lamp_of_Tower_Bridge.jpg",
+            "author": "Matt Brown",
+            "date": "2023-11-10",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reason": "The southern suspension span meets the gatehouse and its projecting rooms above the river wall.",
         "reviewed": false
       }
     }

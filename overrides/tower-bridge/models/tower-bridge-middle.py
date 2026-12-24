@@ -12,7 +12,7 @@ def walkway(m, x, far):
     f = front(m, x, 0, 0, 1)
     f.box("pale", -36.55, 36.55, 45.76, 47.08, -2.04, 2.04)
     f.box("pale" if far else "glass", -36.49, 36.49, 47.06, 50.56, -1.75, 1.75)
-    f.box("white", -36.61, 36.61, 50.52, 50.84, -2.05, 2.05)
+    f.box("white", -36.61, 36.61, 50.34 if far else 50.52, 50.84, -2.05, 2.05)
     for q in SIDES:
         bracket = s.Polygon([(33.84, 45.78), (36.68, 45.78), (36.68, 41.32),
                              (36.03, 41.32), (35.54, 43.51), (33.84, 45.01)])
@@ -56,9 +56,12 @@ def bascule(m, sign, far):
     ends = (-9.46, 9.45) if sign > 0 else (-9.41, 9.08)
     mid = (-9.435, 9.265)
     f = front(m, 0, 0, 0, sign)
+    # The stone bearing wall on the river face of each pier carries the
+    # trunnions down to the riverbed and closes the underside at the hinge.
+    f.box("stone", 30.29, 31.34, -6, 11.96, -9.46, 9.46)
     m.hexa("navy", [f.at(t, k+off, -sign*x) for off in (-.93, -.22)
-                    for t, k, x in ((.025, 13.59, mid[0]), (31, h-.04, ends[0]),
-                                    (31, h-.04, ends[1]), (.025, 13.59, mid[1]))])
+                    for t, k, x in ((0, 13.59, mid[0]), (31, h-.04, ends[0]),
+                                    (31, h-.04, ends[1]), (0, 13.59, mid[1]))])
     for a, b in zip(mid, ends):
         parapet(m, (a, 0, 13.59), (b, sign*28.84, h), far, (21.44,))
         face, length = edge(m, (a, 0), (b, sign*31))
