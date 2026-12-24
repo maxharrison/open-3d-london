@@ -68,7 +68,7 @@ function builder() {
   };
 }
 
-// Paint that shows glass where pane is 1, with a lamp behind it at dusk.
+// Paint that shows glass where pane is 1, with a lamp behind it at dusk. A pane up to .4 lies out of the sun.
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, polygonOffset: true,
   polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
 material.onBeforeCompile = shader => {
@@ -77,6 +77,10 @@ material.onBeforeCompile = shader => {
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nglazed = pane;');
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float glazed;\nuniform float lit, lamp;')
     .replace('#include <lights_fragment_maps>', daylight + '\niblIrradiance *= vec3(1.18, 1.05, .93);')
+    .replace('#include <lights_fragment_end>', `
+      #include <lights_fragment_end>
+      if (glazed < .5) reflectedLight.directDiffuse *= 1.0 - 2.5 * glazed;
+    `)
     .replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
       if (glazed > .5) {

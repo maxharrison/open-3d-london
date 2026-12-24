@@ -90,6 +90,7 @@ export function setupCollision(scene, groundMeshes) {
         addWall(index.walls, [xyz[a], xyz[a+2], xyz[b], xyz[b+2], xyz[a+1], xyz[c+1]]);
       } else addTriangle(index.roofs, xyz, a, b, c, false, false);
     }
+    for (const wall of mesh.userData.stacks) addWall(index.walls, wall);
     indices.set(geometry, index);
     return index;
   }

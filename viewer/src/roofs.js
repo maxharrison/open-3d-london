@@ -3,7 +3,7 @@ import { release } from './materials.js';
 
 // A second batch keeps all rooftop faces out of the driving wall index.
 export function roofDetails() {
-  const positions = [], colours = [], indices = [], uv = [];
+  const positions = [], colours = [], indices = [], uv = [], stacks = [];
   function quad(a, b, c, d, tint, face = 0) {
     const i = positions.length / 3;
     for (const p of [a, b, c, d]) {
@@ -58,6 +58,7 @@ export function roofDetails() {
     corners.forEach((a, i) => {
       const b = corners[(i + 1) % 4];
       quad(point(a, low), point(a, high), point(b, high), point(b, low), tint);
+      stacks.push([a.x, a.y, b.x, b.y, low, high]);
     });
     quad(...[0, 3, 2, 1].map(i => point(corners[i], high)), tint.clone().multiplyScalar(.7));
   }
@@ -71,7 +72,7 @@ export function roofDetails() {
     for (const name of ['color', 'uv', 'normal']) geometry.attributes[name].onUpload(release);
     return new THREE.Mesh(geometry, material);
   }
-  return { parapet, stack, units, mesh, count: () => indices.length };
+  return { parapet, stack, stacks, units, mesh, count: () => indices.length };
 }
 
 export function roofMaterial() {

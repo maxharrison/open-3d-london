@@ -331,6 +331,8 @@ function buildingCell([styles, , plant, facades, doors, , stacks], blocks, facad
   starts.push([indices.length, details.count()]);
   buildings.userData.rows = Uint32Array.from(blocks, ([id]) => id);
   buildings.userData.starts = starts;
+  // Chimneys stop a plane.
+  buildings.userData.stacks = details.stacks;
   buildings.add(details.mesh(rooftop));
   return buildings;
 }

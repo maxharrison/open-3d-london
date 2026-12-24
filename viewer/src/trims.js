@@ -13,6 +13,12 @@ function moulding({ face }, wall, profile) {
   if (finish === undefined) face(profile.map(p => at(1, p)).reverse());
 }
 
+// Shade the wall just under something that stands out. Its real shadow is finer than the shadow map can show.
+function shade({ front }, s0, s1, y, deep) {
+  front(s0, s1, y - .45 * deep, y, .006, .8, .4);
+  front(s0, s1, y - .9 * deep, y - .45 * deep, .005, .9, .2);
+}
+
 // How far each end of a front's mouldings runs on for every metre they stand out. Undefined closes the end.
 function mitres(walls) {
   const turn = (one, two) => {
@@ -48,6 +54,9 @@ export function cornice(parts, [, bottom, , base], style, [, floors, , ledges], 
     }
     moulding(parts, wall, [[0, end - .02], [.3 * depth, end + .06 * high], [.42 * depth, end + .38 * high], [.9 * depth, end + .55 * high],
       [depth, end + .6 * high], [depth, eaves], [0, eaves + .01]]);
+    parts.paint(style[0]);
+    shade(parts, 0, wall.length, end, Math.min(.5, depth));
+    parts.paint(trim(style));
     if (brackets) for (let s = .4; s < wall.length - .3; s += .8) parts.box(s, s + .16, end, end + .5 * high, 0, .8 * depth, true);
   }
 }
@@ -63,6 +72,9 @@ function ledges(parts, base, style, [, floors, , list], { walls, end, foot }) {
       if (!wall.front || wall.length < .05) continue;
       parts.on(wall.a, wall.b, base);
       moulding(parts, wall, [[0, y - thickness], [.7 * depth, y - thickness], [depth, y - .5 * thickness], [depth, y], [0, y + .02]]);
+      parts.paint(style[0]);
+      shade(parts, 0, wall.length, y - thickness, depth);
+      parts.paint(trim(style));
     }
   }
 }
@@ -76,8 +88,8 @@ function drop(head, x, rise) {
 }
 
 // kind is 1 for a flat frame, 2 for a hood on brackets, 3 for a pediment and 4 for a curved one.
-function surround({ face, front, box }, middle, width, y0, height, head, kind) {
-  const rim = .13, proud = .06, left = middle - width / 2, right = middle + width / 2, y1 = y0 + height;
+function surround(parts, wall, middle, width, y0, height, head, kind, colour) {
+  const { face, front, box, paint } = parts, rim = .13, proud = .06, left = middle - width / 2, right = middle + width / 2, y1 = y0 + height;
   const rise = Math.min(.5, width / height), spring = y1 - height * drop(head, .5, rise);
   for (const [s0, s1] of [[left - rim, left], [right, right + rim]]) {
     front(s0, s1, y0, spring, proud);
@@ -96,6 +108,10 @@ function surround({ face, front, box }, middle, width, y0, height, head, kind) {
   }
   if (kind < 2) return;
   const wide = width / 2 + rim + .08, slab = over + .1;
+  // The frieze between the frame and the slab lies in shadow, and so does the wall beside it.
+  paint(wall);
+  shade(parts, middle - wide, middle + wide, slab, .22);
+  paint(colour);
   box(middle - wide, middle + wide, slab, slab + .08, 0, .26, true);
   if (kind === 2) {
     for (const s of [left - rim, right]) box(s, s + rim, slab - .24, slab, 0, .18, true);
@@ -105,11 +121,14 @@ function surround({ face, front, box }, middle, width, y0, height, head, kind) {
   const at = i => [middle + wide * (2 * i / steps - 1), from + tall * (kind === 3 ? 1 - Math.abs(2 * i / steps - 1) : 1 - (2 * i / steps - 1) ** 2)];
   for (let i = 0; i < steps; i++) {
     const [s, y] = at(i), [t, z] = at(i + 1);
-    face([[s, from, .14], [t, from, .14], [t, z, .14], [s, y, .14]], .86);
+    face([[s, from, .14], [t, from, .14], [t, z, .14], [s, y, .14]], .8, .28);
     // The raking edge stands out over the middle.
     face([[s, y - .02, .24], [t, z - .02, .24], [t, z + .07, .24], [s, y + .07, .24]]);
     face([[s, y + .07, .24], [t, z + .07, .24], [t, z + .07, 0], [s, y + .07, 0]]);
-    face([[s, y - .02, .14], [t, z - .02, .14], [t, z - .02, .24], [s, y - .02, .24]], .7);
+    face([[s, y - .02, .14], [t, z - .02, .14], [t, z - .02, .24], [s, y - .02, .24]], .7, .4);
+    // Its foot is closed at both ends.
+    if (!i) face([[s, y - .02, 0], [s, y - .02, .24], [s, y + .07, .24], [s, y + .07, 0]]);
+    if (i === steps - 1) face([[t, z - .02, .24], [t, z - .02, 0], [t, z + .07, 0], [t, z + .07, .24]]);
   }
 }
 
@@ -198,7 +217,7 @@ export function setupTrims([styles, rows, , facades, doors, , stacks], redraw) {
           for (let k = Math.ceil(u - .5); k + .5 < next; k++) {
             const s = (k + .5 - u) / scale, half = across / 2 + .13;
             if (s < half || s > (next - u) / scale - half || (!level && taken.has(wall + ',' + k))) continue;
-            surround(parts, s, across, y, high, head, kind === 5 ? 3 + Math.abs(k % 2) : kind);
+            surround(parts, style[0], s, across, y, high, head, kind === 5 ? 3 + Math.abs(k % 2) : kind, colour);
           }
         });
       });

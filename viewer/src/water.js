@@ -63,19 +63,26 @@ export const waterShader = `
     }
     return vec4(0);
   }
+  // Where the picture shows something, seen from the eye.
+  vec3 shown(vec2 uv) {
+    float z = perspectiveDepthToViewZ(texture2D(sceneDepth, uv).x, cameraNear, cameraFar);
+    return vec3((uv * 2.0 - 1.0) * -z / vec2(project[0][0], project[1][1]), z);
+  }
   // Look a step around on the surface for land at the water's height, and return how close the bank is.
+  // Skip upright walls, where the water is as deep and rough as elsewhere.
   float bank(vec3 world) {
     float near = 0.0;
     for (int i = 0; i < 12; i++) {
       float turn = float(i) * 2.39996, away = 2.6 * sqrt((float(i) + .5) / 12.0);
       vec3 there = world + vec3(cos(turn), 0, sin(turn)) * away;
-      vec4 q = toView * vec4(there, 1.0);
+      vec4 q = toView * vec4(there, 1.0), above = project * (q + toView[1] * .5);
       float z = q.z;
       q = project * q;
       vec2 uv = q.xy / q.w * .5 + .5;
       if (textureLod(colour, uv, 0.0).a > 1.6) continue;
-      float gap = perspectiveDepthToViewZ(texture2D(sceneDepth, uv).x, cameraNear, cameraFar) - z;
-      near += step(abs(gap), 2.5) / 12.0;
+      vec3 land = shown(uv), rise = shown(above.xy / above.w * .5 + .5) - land;
+      float upright = abs(dot(normalize(rise), toView[1].xyz));
+      near += step(abs(land.z - z), 2.5) * (1.0 - smoothstep(.55, .85, upright)) / 12.0;
     }
     return smoothstep(0.0, .6, near);
   }
