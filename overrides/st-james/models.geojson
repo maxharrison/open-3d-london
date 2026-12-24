@@ -443,6 +443,141 @@
         "reason": "Model the Tudor gatehouse, Chapel Royal and Friary Court. Keep both mapped inner courts, the service passage and the Marlborough Road arcade. Roof ridges follow the surface profiles. Unseen elevations and chimney spacing are estimates.",
         "reviewed": false
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-lancaster-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529252,
+          179960
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lancaster-house.glb",
+        "sha256": "1cedfe3d87f0689ab26773ad3a4d7f422e2c36fa48e2b97155d282f6bff88aa0",
+        "replaces": {
+          "way/4266524": 12
+        },
+        "landmark": true,
+        "barriers": [
+          {
+            "line": [
+              [
+                529276.75,
+                179953.56
+              ],
+              [
+                529277.21,
+                179952.86
+              ],
+              [
+                529280.83,
+                179955.21
+              ],
+              [
+                529280.37,
+                179955.91
+              ]
+            ],
+            "base": 5.84,
+            "height": 6.46
+          },
+          {
+            "line": [
+              [
+                529275.84,
+                179952.66
+              ],
+              [
+                529281.87,
+                179956.58
+              ]
+            ],
+            "base": 5.65,
+            "height": 6.05
+          },
+          {
+            "line": [
+              [
+                529224.99,
+                179959.27
+              ],
+              [
+                529222.54,
+                179963.04
+              ],
+              [
+                529222.71,
+                179963.46
+              ]
+            ],
+            "base": 5.65,
+            "height": 6.05
+          }
+        ],
+        "source": "OSM way/4266524 v12, Environment Agency LiDAR Composite First Return DSM and DTM 1 m (2022), and the listed Wikimedia Commons photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lancaster_House_from_St_James%27s_Park_London.jpg",
+            "author": "Ricardalovesmonuments",
+            "date": "2022-09-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lancaster_House_London.jpg",
+            "author": "Ricardalovesmonuments",
+            "date": "2022-09-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lancaster_House,_September_2016_144.jpg",
+            "author": "Edwardx",
+            "date": "2016-09-18",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lancaster_House_entrance_(5881209206).jpg",
+            "author": "Financial Times",
+            "date": "2011-06-27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lancaster_House_London_April_2006_032.jpg",
+            "author": "Gryffindor",
+            "date": "2006-04",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Lancaster_House.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_garden_(5881209630).jpg",
+            "author": "Financial Times",
+            "date": "2011-06-27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clarence_House_(52359180521).jpg",
+            "author": "ChiralJon",
+            "date": "2022-09-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clarence_House_-_London,_UK_1987.jpg",
+            "author": "EuroAsia Vizion",
+            "date": "1987-01-10",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "reason": "Match the Stable Yard portico and garden colonnade, stepped corner pavilions and roof balustrade. The unseen side and roof details are estimates.",
+        "reviewed": false
+      }
     }
   ]
 }
