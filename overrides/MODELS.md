@@ -1,9 +1,10 @@
 # 3D model format
 
-A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of two things:
+A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of three things:
 
 - A full model replaces one or more generated buildings, such as the City of London Club.
 - An add-on sits on a generated building and hides nothing, such as the steel frame on Broadgate Tower.
+- A [bridge model](#bridges) gives a generated road deck its arches, piers, towers and parapets, or makes a whole foot or railway bridge.
 
 The format suits hundreds of models, not every building. Most buildings use detailed overrides instead.
 
@@ -90,7 +91,7 @@ Generator sets the height. It uses the level it already works out for a generate
 - A part uses the level of the outline it belongs to. A part in no outline uses its own.
 - The GLB never contains a height above sea level.
 
-A model with no building, such as a statue or a bridge, is not covered yet. Later, `on` can name a bridge way, and the entry will need a field for its level.
+A model with no building, such as a statue, is not covered yet. Bridges have [their own rules](#bridges).
 
 ## Review and preview
 
@@ -168,6 +169,57 @@ The car and the driving camera never test against the GLB. This keeps driving fa
 - Give a canopy or door hood a `base`. It then stops the camera but lets the car pass underneath.
 - Arcades and recesses stay blocked by the plain wall behind them.
 - Openings that Generator cuts for `tunnel=building_passage` stay open in the stand-in, so the GLB must leave the same gap.
+
+## Bridges
+
+A bridge has two GLBs, because its model is also its solid shape and has to look right from far away.
+
+| File | Limit | Use |
+| --- | --- | --- |
+| Full, `<name>.glb` | 40,000 triangles, 800 KB | Drawn within about 1 km |
+| Simple, `<name>-far.glb` | 2,000 triangles | Drawn from further away, and always the solid shape |
+
+The same script writes both. One bridge can have several models, and each has both files.
+
+### Entry
+
+```json
+"bridge": { "way/378541210": 12 },
+"replaces": { "way/367652753": 5 },
+"file": "models/tower-bridge-towers.glb",
+"sha256": "<hash of the full file>",
+"far": "models/tower-bridge-towers-far.glb",
+"far_sha256": "<hash of the simple file>"
+```
+
+| Field | Rule |
+| --- | --- |
+| `bridge` | OSM ID and version of the bridge's outline, tagged `man_made=bridge` |
+| `replaces` | Optional here. The OSM buildings on the bridge that the model replaces, such as its towers. The overlap check does not run. |
+| `far`, `far_sha256` | Path and hash of the simple file |
+| `on`, `ground`, `landmark`, `barriers` | Not used. The simple file is the solid shape. |
+
+Heights are above sea level. `y = 0` in both files is 0 m above Ordnance Datum. The model does not depend on the ground beside it, and its piers reach down to -6 m or lower.
+
+### The deck
+
+Generator keeps the road, pavements, kerbs and markings of a road bridge, with their height and width. Where a bridge model is shown, it leaves out the deck's own piers, their stone bases, its sides and its parapets.
+
+- Nothing in either file rises above the road surface inside the edge of the deck. Stay at least 0.1 m below it.
+- The parapets stand on or outside that edge, and both files have them. The simple one is solid from below the deck to the top of the parapet, or people and cars fall off.
+- A foot or railway bridge has no deck. Its floor is the top of the simple file. This waits for Engine to confirm that people can walk on it.
+
+### The simple file
+
+Engine turns its upright faces into walls, its undersides into ceilings and its tops into floors. So it needs the real openings: the arches, the gaps through towers, and the space under walkways.
+
+- Keep upright faces exactly upright, and leave out chains, rods, lamps and railings above the parapet.
+- An arch is a few straight pieces.
+- Its outline matches the full file, so that the change at 1 km does not show.
+
+### Tiles
+
+Generator marks the entry in `models.js` as a bridge, and writes the simple file as `model_<name>_far.js` beside `model_<name>.js`.
 
 ## Building it
 
