@@ -108,6 +108,7 @@ export function setupCollision(scene, groundMeshes) {
         addTriangle(up.y > 0 ? index.surfaces : index.ceilings, xyz, i, i + 3, i + 6, false, false);
         continue;
       }
+      // Stop short of the top, or a plane rolling over a joint would hit the face under it.
       const low = Math.min(a.y, b.y, c.y), high = Math.max(a.y, b.y, c.y), strips = Math.ceil((high - low) / .75);
       for (let s = 0; s < strips; s++) {
         const y = low + (s + .5) * (high - low) / strips, cut = [];
@@ -116,7 +117,7 @@ export function setupCollision(scene, groundMeshes) {
           if ((p.y > y) !== (q.y > y)) cut.push(p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y), p.z + (q.z - p.z) * (y - p.y) / (q.y - p.y));
         });
         if (Math.hypot(cut[2] - cut[0], cut[3] - cut[1]) < .01) continue;
-        addWall(index.walls, [...cut, low + s * (high - low) / strips, low + (s + 1) * (high - low) / strips]);
+        addWall(index.walls, [...cut, low + s * (high - low) / strips, Math.min(high - .3, low + (s + 1) * (high - low) / strips)]);
       }
     }
     indices.set(mesh.geometry, index);
