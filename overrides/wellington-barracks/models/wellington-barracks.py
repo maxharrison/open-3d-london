@@ -182,8 +182,9 @@ def facade(f, count, side=False, rear=False):
     f.box("trim", 0, L, 10.07, 10.15, 0, .07, (4,))
     f.box("trim", 0, L, 13.75, 13.94, 0, .19, (4,))
     f.cornice("trim", -.12, L + .12, 14.27, 14.73, .32 if not rear else .21)
-    f.box("trim", -.09, L + .09, 16.85, 17.04, -.38, .16)
-    f.box("slate", 0, L, 17.04, 17.09, -.38, .14)
+    # Run the coping behind the pediment so no dark line cuts across its apex.
+    f.box("trim", -.09, L + .09, 16.85, 17.04, -.38, .11)
+    f.box("slate", 0, L, 17.04, 17.09, -.38, .105)
 
 
 def range_block(a, b, depth, count):
@@ -217,7 +218,7 @@ def range_block(a, b, depth, count):
 def link(a, b):
     f = Front(m, a, b, np.array(a) + [0, -5])
     L = f.length
-    for x in (.68, 1.56, 4.08, L - 4.08, L - 1.56, L - .68):
+    for x in (.65, 1.6, 4.08, L - 4.08, L - 1.6, L - .65):
         column(f, x, -.76, .68, 5.4, .348)
         f.box("stone", x - .46, x + .46, DEEP, .68, -1.22, -.3, (0,))
     f.box("paint", -.25, L + .25, 5.4, 6.59, -1.55, .02)
@@ -229,6 +230,7 @@ def link(a, b):
         x = (i + .5)*L/5
         field = box(x - L/10, 6.86, x + L/10, 8.46)
         f.relief("paint", field.difference(box(x - .97, 7.18, x + .97, 8.15)), -.12, -.02, "holes")
+        f.box("trim", x - 1.03, x + 1.03, 8.15, 8.23, -.07, .045, (4,))
     barrier(f, [(-.2, .14), (L + .2, .14), (L + .2, -1.65), (-.2, -1.65), (-.2, .14)], 6.86, 5.4)
 
 
