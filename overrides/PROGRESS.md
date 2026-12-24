@@ -6,7 +6,6 @@ The next task is first.
 - [ ] Open the parapets where stairs join a bridge, once Generator lets the edge in `decks.json` break there. The stairs are way/476102905 and way/208169476 at Waterloo Bridge, way/1053430132, way/206357622 and way/206357624 at Southwark Bridge, and way/53762760 and way/494926878 at Tower Bridge. Each change needs a new approval.
 - [ ] Move the four towers of Albert Bridge inwards. They stand 3.7 to 3.9 m further out than the real ones, whose centres are 2.0 to 2.2 m inside the edge of the deck. `on_deck` needs 1.5 m free between a strip and the edge, so it does not allow them today. Ask Generator first.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
-- [ ] Move the north-east end wall of London Bridge, near E532849 N180657, once Generator widens the deck there.
 
 The user paused everything below. Do not start any of it without asking.
 

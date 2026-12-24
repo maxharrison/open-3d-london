@@ -23,9 +23,9 @@
           "way/378493707": 16
         },
         "file": "models/london-bridge.glb",
-        "sha256": "a5612e32846925fa4ffca204335f0559a8d8be1dd54225dcd7a56df63eed611a",
+        "sha256": "940fedd45179a846bab4c8aed7979c0bbf797f18ad9ba4249ccc0849c8c8e39d",
         "far": "models/london-bridge-far.glb",
-        "far_sha256": "8b5c35c9ce366275f875ad52c95e8a8d52ce0880a6f7198679a7bb101c5391ca",
+        "far_sha256": "020d05a6baec52b8572452e2010464ff0c00ecc16d6d1b42425fbc913288359d",
         "source": "OSM way/378493707 v16, supports 431275461, 431275462, 431275463 and 431297632, generated road sections and EA LiDAR Composite First Return DSM 1 m (2022). Dimensions of the girder haunches, pier courses and parapet panels estimated from the listed photos.",
         "photos": [
           {

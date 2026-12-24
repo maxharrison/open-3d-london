@@ -9,7 +9,7 @@ import shapely as s
 from kit import Front, Model
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "tower-bridge/models"))
-from bridge import SIDES, loft, solid
+from bridge import SIDES, loft, solid, wall
 
 MATERIALS = {"stone": (0xB7AEA1, 0, .87), "stone:light": (0xD2C6B4, 0, .83),
              "stone:tidal": (0x77705A, 0, .94), "green": (0x6EACA2, .13, .57),
@@ -18,15 +18,16 @@ MATERIALS = {"stone": (0xB7AEA1, 0, .87), "stone:light": (0xD2C6B4, 0, .83),
 
 # Reduced from the deck edges of way/378492763 v10, including the two
 # curved bays at the south stairs. Distances are positive outwards.
-WEST = [(-1.33, 9.107), (-.3, 9.16), (1.14, 8.92), (3.46, 8.94), (4.34, 9.1),
-        (5.28, 9.71), (6.14, 10.87), (6.76, 11.08), (7.18, 11), (7.59, 10.72),
+WEST = [(2.58, 8.92), (3.56, 8.94), (4.51, 9.17), (5.28, 9.71), (6.14, 10.87), (6.76, 11.08), (7.18, 11), (7.59, 10.72),
         (8.26, 9.77), (9.04, 9.22), (10.12, 8.98), (236.41, 10.52),
-        (243.08, 10.42), (243.75, 10.14), (244.18, 9.48), (244.94, 8.84),
-        (245.312, 8.672)]
-EAST = [(-1.25, 9.23), (-.4, 9.23), (.14, 9.07), (.72, 8.73), (1.82, 8.47),
+        (242.06, 10.43), (243.02, 10.61), (244.04, 11.13)]
+EAST = [(-.02, 9.12), (.15, 9.07), (.72, 8.73), (1.82, 8.47),
         (3.16, 8.48), (4.13, 8.71), (4.9, 9.25), (5.74, 10.43), (6.21, 10.64),
         (6.56, 10.65), (7.19, 10.34), (7.88, 9.32), (8.67, 8.72), (9.78, 8.47),
-        (35.81, 8.46), (151.18, 8.84), (242.98, 8.44), (244.66, 8.83), (245.919, 8.763)]
+        (35.81, 8.46), (151.18, 8.84), (241.79, 8.45), (242.7, 8.61)]
+# Two corners turn out so sharply that they need walls of their own, as (across, station).
+TURNS = [[(-8.92, 2.58), (-9.17, 1.49), (-9.74, .7), (-10.57, .19), (-11.38, .03), (-12.21, .02)],
+         [(8.61, 242.7), (9.1, 243.52), (9.88, 244.1), (10.53, 244.29)]]
 ROAD = [(-3, 10.276), (30, 11.025), (60, 11.675), (80, 12.08), (104, 12.61),
         (114, 12.8), (123, 12.91), (130, 12.925), (138, 12.87), (148, 12.72),
         (162, 12.43), (195, 11.73), (214, 11.29), (228, 10.94), (247.3, 10.37)]
@@ -127,8 +128,8 @@ def ironwork(m, q, ts):
 
 def deck(m, far):
     # The solid slab carries the road and forms the ceiling of both bank passages.
-    ts = [3.2, 4.7, 6.7, 8.5, 10, *[t for t, _ in ROAD[1:-1]], 236.4, 243, 244.5]
-    for a, b, name in ((-1.3, BANKS[0], "stone"), (*BANKS, "green"), (BANKS[1], 245.9, "stone")):
+    ts = [3.2, 4.7, 6.7, 8.5, 10, *[t for t, _ in ROAD[1:-1]], 236.4, 243]
+    for a, b, name in ((.02, BANKS[0], "stone"), (*BANKS, "green"), (BANKS[1], 244.04, "stone")):
         stations = [a, *[t for t in ts if a < t < b], b]
         strip(side(m, 1), name, stations, lambda t: (-edge(-1, t)-.08, edge(1, t)+.08, road(t)-1.26, road(t)-.19))
     for q, points in zip(SIDES, (WEST, EAST)):
@@ -146,8 +147,13 @@ def deck(m, far):
                 strip(f, "panels", ts, lambda t: (edge(q, t)-.045, edge(q, t)+.505, road(t)+.38, road(t)+1.16))
                 continue
             strip(f, name, ts, lambda t: (edge(q, t)-.03, edge(q, t)+.49, road(t)-1.29, road(t)+1.37))
-    for a, b in ((-1.3, 2.1), (8.7, 20.5), (20.5, BANKS[0]), (BANKS[1], 234.6), (244, 245.9)):
+    for a, b in ((.02, 2.1), (8.7, 20.5), (20.5, BANKS[0]), (BANKS[1], 234.6), (243.2, 244.04)):
         strip(side(m, 1), "stone", [a, b], lambda t: (-6.85 if a == 8.7 else -edge(-1, t), edge(1, t), -6.2, road(t)-.4))
+
+    for line in TURNS:
+        outer = s.LineString(line).offset_curve(-.23, join_style="mitre")
+        h = road(line[-1][1])
+        wall(m, "stone", list(outer.coords), .52, h-1.29, h+1.4)
 
 
 def turret(f, t, d, top):

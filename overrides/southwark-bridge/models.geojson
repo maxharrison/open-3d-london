@@ -23,9 +23,9 @@
           "way/378492763": 10
         },
         "file": "models/southwark-bridge.glb",
-        "sha256": "d1b015b6cb834f481a7551b79916c62c3647a32046ce370f81e7f2bf99285fe2",
+        "sha256": "cf1f60153379c0c7e6cdd771046199fa42c38ca72506229c306d4e8e959f19ed",
         "far": "models/southwark-bridge-far.glb",
-        "far_sha256": "77e245ffd26954b47718b4dae7979f340197fd0a8c6a6ed0d24c69a230aa551d",
+        "far_sha256": "a7f0e0830d5cef6f353fd8577a894f97b8d93d3b58e2b24eb9dcf709117232d1",
         "source": "OSM way/378492763 v10 and pier ways 166458269, 166458271, 166458272 and 166458273. EA LiDAR Composite First Return DSM 1m (2022) for turret levels. Arch profiles, masonry and castings from the listed photographs.",
         "photos": [
           {
