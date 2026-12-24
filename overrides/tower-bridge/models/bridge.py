@@ -12,7 +12,8 @@ MATERIALS = {"stone:granite": (0xB4AA9B, 0, .85), "stone": (0xDCD2BC, 0, .8),
              "slate": (0x636973, .12, .72), "lead": (0x35444F, .15, .36),
              "gold": (0xEDB951, .38, .38), "blue": (0x268DBB, .23, .5),
              "navy": (0x1C4875, .2, .5), "white": (0xECECE3, .12, .6),
-             "glass": (0x7796A0, .15, .48), "pale": (0x81B8CA, .15, .48)}
+             "glass": (0x7796A0, .15, .48), "pale": (0x81B8CA, .15, .48),
+             "red": (0xCD3034, .12, .55)}
 SIDES = (-1, 1)
 
 
