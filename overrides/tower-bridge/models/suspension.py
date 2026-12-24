@@ -32,7 +32,7 @@ def chain(m, sign, start, end, pin):
         girder(m, "blue", sections)
 
 
-def gate(m, sign, centre, y, half, level, far=True):
+def gate(m, sign, centre, y, half, level, far):
     f = front(m, centre, sign*y, 1, 0)
     opening = arch(half, level+4.45, 4.82, 6 if far else 24)
     body = s.box(-half-2.55, level-1, half+2.55, level+13.65).difference(opening)
@@ -48,7 +48,7 @@ def gate(m, sign, centre, y, half, level, far=True):
     f.box("stone:granite", -half-2.58, half+2.58, -6, level-.45, -4.34, 4.34)
 
 
-def span(m, sign, sections, pin, approach, far=True):
+def span(m, sign, sections, pin, approach, far):
     depth = 1.52 if far else .61
     girder(m, "navy", [(a, b, sign*y, h-depth, h-.27) for a, b, y, h in sections])
     if not far:
@@ -245,7 +245,8 @@ def gate_tower(m, x, y, level, side):
     for bottom, depth in ((-.74, 1.72), (3.24, 1.56), (11.54, 1.71), (12.07, 1.58), (14.91, 1.67)):
         f.box("stone", -4.33, 4.33, level+bottom, level+bottom+.25, 1.13, depth)
     for k in SIDES:
-        lights(f, k*1.79, .94, level+6.65, level+9.12, 1, 1.22, False)
+        if y > 0:  # On the south gate the stair towers take these bays.
+            lights(f, k*1.79, .94, level+6.65, level+9.12, 1, 1.22, False)
         f.box("stone", k*3.22-.22, k*3.22+.22, level+3.15, level+11.63, 1.2, 1.43)
     f.row("stone:granite", -3.31, 3.31, 1.21, .76, level+15, level+15.74, .72, 1.58)
     f.row("stone", -3.31, 3.31, 1.21, .86, level+15.72, level+15.93, .65, 1.65)

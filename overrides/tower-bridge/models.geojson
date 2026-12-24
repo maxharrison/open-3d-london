@@ -572,9 +572,9 @@
           "way/378541210": 38
         },
         "file": "models/tower-bridge-south.glb",
-        "sha256": "558b677a3c8e9711ecf7a35c95812dc070954b751e5a0325d282ed2a4acb619d",
+        "sha256": "ff17fbedcbef10c131ae55f095918021509dcbb146fba9834088d69863c72317",
         "far": "models/tower-bridge-south-far.glb",
-        "far_sha256": "558b677a3c8e9711ecf7a35c95812dc070954b751e5a0325d282ed2a4acb619d",
+        "far_sha256": "ec087e34961468758541c21a2698d64e2aead1cb24c1a2dfb65d08571ed59480",
         "replaces": {
           "way/367654912": 10,
           "way/934056838": 1,
