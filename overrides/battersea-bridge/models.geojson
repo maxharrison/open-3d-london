@@ -1,0 +1,621 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-bridge-chelsea",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526950,
+          177459
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378295022": 12
+        },
+        "file": "models/battersea-bridge-chelsea.glb",
+        "sha256": "9672c1189d7220103bcde7b14b79257ee21f39f3c0d7a8d637fe6db399429f3a",
+        "far": "models/battersea-bridge-chelsea-far.glb",
+        "far_sha256": "a2d06ebfcb6215e057d0c02b293ceb60b65a322c702577c898dc7ff74ca97dbd",
+        "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_detail_2008-06-25.jpg",
+            "author": "Maggie Jones",
+            "date": "2008-06-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1080752_II_BATTERSEA_BRIDGE_Kensington_and_Chelsea_London_20250609_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003034.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003029.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7936407.jpg",
+            "author": "Tim Heaton",
+            "date": "2024-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329092416.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329522305.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7157785.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-04-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge,_London.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-05-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Battersea_-_Battersea_Bridge_-_geograph.org.uk_-_2409575.jpg",
+            "author": "Lewis Clarke",
+            "date": "2011-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Cheyne_Walk_-_geograph.org.uk_-_2730944.jpg",
+            "author": "Marathon",
+            "date": "2011-12-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_Over_The_Thames_-_London..jpg",
+            "author": "Jim Linwood from London",
+            "date": "2011-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_panoramio.jpg",
+            "author": "Heikki Immonen",
+            "date": "2011-08-09",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Lots_Road_Power_Station._Chelsea.jpg",
+            "author": "amandabhslater",
+            "date": "2009-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_4.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_1.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Model the five cast iron spans of Battersea Bridge, including their pierced parapets and granite cutwaters.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-bridge-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526973,
+          177420
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378295022": 12
+        },
+        "file": "models/battersea-bridge-north.glb",
+        "sha256": "fb7cc1004929fb3b058016e4a406e4387c10c225a13c6fba17f6a250da239877",
+        "far": "models/battersea-bridge-north-far.glb",
+        "far_sha256": "eab75aabde265a2ccdb8850af55c4857ee3702a17a2d4de98dc237dce1223d5d",
+        "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_detail_2008-06-25.jpg",
+            "author": "Maggie Jones",
+            "date": "2008-06-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1080752_II_BATTERSEA_BRIDGE_Kensington_and_Chelsea_London_20250609_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003034.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003029.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7936407.jpg",
+            "author": "Tim Heaton",
+            "date": "2024-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329092416.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329522305.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7157785.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-04-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge,_London.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-05-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Battersea_-_Battersea_Bridge_-_geograph.org.uk_-_2409575.jpg",
+            "author": "Lewis Clarke",
+            "date": "2011-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Cheyne_Walk_-_geograph.org.uk_-_2730944.jpg",
+            "author": "Marathon",
+            "date": "2011-12-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_Over_The_Thames_-_London..jpg",
+            "author": "Jim Linwood from London",
+            "date": "2011-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_panoramio.jpg",
+            "author": "Heikki Immonen",
+            "date": "2011-08-09",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Lots_Road_Power_Station._Chelsea.jpg",
+            "author": "amandabhslater",
+            "date": "2009-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_4.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_1.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Model the five cast iron spans of Battersea Bridge, including their pierced parapets and granite cutwaters.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526999,
+          177377
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378295022": 12
+        },
+        "file": "models/battersea-bridge.glb",
+        "sha256": "df07c7c15f03a8765f94fa1b3246ff4373ade41cd55b48778ea0be1f719b9312",
+        "far": "models/battersea-bridge-far.glb",
+        "far_sha256": "5f3a44fdea29e1aa6ea0c7f7aad68ad1e9697f0d8b90a6b96b15433576408c4e",
+        "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_detail_2008-06-25.jpg",
+            "author": "Maggie Jones",
+            "date": "2008-06-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1080752_II_BATTERSEA_BRIDGE_Kensington_and_Chelsea_London_20250609_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003034.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003029.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7936407.jpg",
+            "author": "Tim Heaton",
+            "date": "2024-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329092416.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329522305.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7157785.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-04-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge,_London.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-05-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Battersea_-_Battersea_Bridge_-_geograph.org.uk_-_2409575.jpg",
+            "author": "Lewis Clarke",
+            "date": "2011-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Cheyne_Walk_-_geograph.org.uk_-_2730944.jpg",
+            "author": "Marathon",
+            "date": "2011-12-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_Over_The_Thames_-_London..jpg",
+            "author": "Jim Linwood from London",
+            "date": "2011-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_panoramio.jpg",
+            "author": "Heikki Immonen",
+            "date": "2011-08-09",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Lots_Road_Power_Station._Chelsea.jpg",
+            "author": "amandabhslater",
+            "date": "2009-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_4.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_1.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Model the five cast iron spans of Battersea Bridge, including their pierced parapets and granite cutwaters.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-bridge-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          527024,
+          177333
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378295022": 12
+        },
+        "file": "models/battersea-bridge-south.glb",
+        "sha256": "327b8eceefb5fbe29fc293b4f209f6835701ed23e4ff42e49dcea335d38acddb",
+        "far": "models/battersea-bridge-south-far.glb",
+        "far_sha256": "deb72295416b435c10f4f8274b97afa0368a02f5759fd4b70505dcb1d526df04",
+        "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_detail_2008-06-25.jpg",
+            "author": "Maggie Jones",
+            "date": "2008-06-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1080752_II_BATTERSEA_BRIDGE_Kensington_and_Chelsea_London_20250609_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003034.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003029.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7936407.jpg",
+            "author": "Tim Heaton",
+            "date": "2024-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329092416.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329522305.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7157785.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-04-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge,_London.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-05-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Battersea_-_Battersea_Bridge_-_geograph.org.uk_-_2409575.jpg",
+            "author": "Lewis Clarke",
+            "date": "2011-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Cheyne_Walk_-_geograph.org.uk_-_2730944.jpg",
+            "author": "Marathon",
+            "date": "2011-12-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_Over_The_Thames_-_London..jpg",
+            "author": "Jim Linwood from London",
+            "date": "2011-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_panoramio.jpg",
+            "author": "Heikki Immonen",
+            "date": "2011-08-09",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Lots_Road_Power_Station._Chelsea.jpg",
+            "author": "amandabhslater",
+            "date": "2009-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_4.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_1.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Model the five cast iron spans of Battersea Bridge, including their pierced parapets and granite cutwaters.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-bridge-battersea",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          527047,
+          177296
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/378295022": 12
+        },
+        "file": "models/battersea-bridge-battersea.glb",
+        "sha256": "4e3febc78386c7be96c9f0b4a06836214061807ec54c8ea2e90c24ddf2e88c3a",
+        "far": "models/battersea-bridge-battersea-far.glb",
+        "far_sha256": "665477a42a2e386c8d20f86cc9440c1ef3d706746fafb1b9f051022bd70e07ce",
+        "source": "OSM way/378295022 v12 and support ways 857610586 to 857610589. Generated deck survey and EA LiDAR Composite First Return DSM 1m (2022). Ironwork and proportions from the listed photographs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_detail_2008-06-25.jpg",
+            "author": "Maggie Jones",
+            "date": "2008-06-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1080752_II_BATTERSEA_BRIDGE_Kensington_and_Chelsea_London_20250609_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003034.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_8003029.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7936407.jpg",
+            "author": "Tim Heaton",
+            "date": "2024-10-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329092416.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_52329522305.jpg",
+            "author": "amandabhslater",
+            "date": "2022-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_geograph.org.uk_-_7157785.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-04-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge,_London.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-05-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Battersea_-_Battersea_Bridge_-_geograph.org.uk_-_2409575.jpg",
+            "author": "Lewis Clarke",
+            "date": "2011-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Cheyne_Walk_-_geograph.org.uk_-_2730944.jpg",
+            "author": "Marathon",
+            "date": "2011-12-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_Over_The_Thames_-_London..jpg",
+            "author": "Jim Linwood from London",
+            "date": "2011-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_-_panoramio.jpg",
+            "author": "Heikki Immonen",
+            "date": "2011-08-09",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_and_Lots_Road_Power_Station._Chelsea.jpg",
+            "author": "amandabhslater",
+            "date": "2009-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_4.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Bridge_1.JPG",
+            "author": "Iridescent",
+            "date": "2009-05-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "reason": "Model the five cast iron spans of Battersea Bridge, including their pierced parapets and granite cutwaters.",
+        "reviewed": false
+      }
+    }
+  ]
+}
