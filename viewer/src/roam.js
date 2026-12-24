@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gamepad } from './drive.js';
+import { gamepad, names, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
 import { createPerson } from './person.js';
 import { setupPlane } from './plane.js';
 
@@ -12,7 +12,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3(), wish = new THREE.Vector3(), ahead = new THREE.Vector3(),
     head = new THREE.Vector3(), seen = new THREE.Matrix4();
   const keys = new Set();
-  const canvas = renderer.domElement;
+  const canvas = renderer.domElement, stroll = setupLook(-1.1, .7), boom = setupBoom(world);
   const { person, animate } = createPerson();
   const canopy = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 8, 0, Math.PI * 2, 0, 1.15),
     new THREE.MeshStandardMaterial({ color: 0xd8451c, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
@@ -32,20 +32,21 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   const held = (...codes) => codes.some(code => keys.has(code));
   const axis = (more, less) => Number(held(...more)) - Number(held(...less));
   function read(pad) {
-    const stick = i => Math.abs(pad?.axes[i] ?? 0) < .12 ? 0 : pad.axes[i];
-    const button = i => pad?.buttons[i]?.pressed ?? false;
+    const move = stick(pad, 0, .12, 1);
     return {
-      right: axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']) || stick(0),
-      forward: axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']) || -stick(1),
-      up: axis(['Space', 'KeyE'], ['KeyQ']) || Number(button(0)) - Number(button(1)),
-      run: held('ShiftLeft', 'ShiftRight') || button(7) || button(10),
-      turn: stick(2), tilt: stick(3)
+      right: axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']) || move.x,
+      forward: axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']) || -move.y,
+      up: axis(['Space', 'KeyE'], ['KeyQ']) || Number(press(pad, 0)) - Number(press(pad, 1)),
+      jump: held('Space') || press(pad, 2),
+      run: held('ShiftLeft', 'ShiftRight') || press(pad, mode === 'walk' ? 0 : 7) || press(pad, 10),
+      behind: held('KeyC') || press(pad, 11)
     };
   }
-  function look(dx, dy) {
-    yaw -= dx;
-    pitch = THREE.MathUtils.clamp(pitch - dy, mode === 'look' ? -1.5 : -1.1, mode === 'look' ? 1.5 : .7);
-    if (dx || dy) quiet = 0;
+  function look(turn, tilt) {
+    if (mode === 'fly') return flight.look.add(turn, tilt);
+    yaw += turn;
+    pitch = THREE.MathUtils.clamp(pitch + tilt, mode === 'look' ? -1.5 : -1.1, mode === 'look' ? 1.5 : .7);
+    if (turn || tilt) quiet = 0;
   }
   function say(text) {
     message = text;
@@ -65,7 +66,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       }
     }
   }
-  function walk(dt, input) {
+  function walk(dt, input, pad) {
     world.prepare(pos);
     const falling = Boolean(canopy.parent), speed = falling ? 9 : input.run ? 6 : 1.8, before = pos.clone();
     wish.set(input.right * Math.cos(yaw) - input.forward * Math.sin(yaw), 0, -input.right * Math.sin(yaw) - input.forward * Math.cos(yaw));
@@ -76,7 +77,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     advance(dt, .3, .5, EYE, (x, z) => falling ||
       ((!parked || !flight.blocks(x, z)) && world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
     const floor = world.floor(pos.x, pos.z, pos.y + .5), ground = floor?.height;
-    if (grounded && input.up > 0) {
+    if (grounded && input.jump) {
       velocity.y = 4.5;
       grounded = false;
     }
@@ -106,7 +107,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (wish.lengthSq()) facing += turnTo(Math.atan2(wish.x, wish.z) - facing) * (1 - Math.exp(-(falling ? 3 : 11) * dt));
     // Bring the camera round behind when nobody is steering it.
     quiet += dt;
-    if (quiet > 1.2 && moved && input.forward >= 0) yaw += turnTo(facing + Math.PI - yaw) * (1 - Math.exp(-1.4 * dt));
+    if (quiet > 2 && moved && input.forward >= 0) {
+      yaw += turnTo(facing + Math.PI - yaw) * (1 - Math.exp(-1.4 * Math.min(1, quiet - 2) * dt));
+    }
     const x = Math.sin(facing), z = Math.cos(facing);
     animate(dt, falling ? 0 : moved / dt, falling ? 0 : moved, !grounded, (forward, side) => {
       const under = world.floor(pos.x + x * forward + z * side, pos.z + z * forward - x * side, pos.y + .4)?.height;
@@ -114,41 +117,32 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     });
     person.position.set(pos.x, level, pos.z);
     person.rotation.y = facing;
-    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    camera.rotation.set(input.behind ? -.12 : pitch, input.behind ? yaw + Math.PI : yaw, 0, 'YXZ');
     // Look over the right shoulder. Come closer where a wall is in the way, and stay above the ground.
     head.set(pos.x, level + 1.55, pos.z);
-    camera.position.set(.35, 0, canopy.parent ? 8 : 3.9).applyEuler(camera.rotation).add(head);
-    camera.position.copy(world.sweep(head, camera.position, .25));
+    camera.position.set(.35, 0, (canopy.parent ? 8 : 3.9) * stroll.zoom).applyEuler(camera.rotation).add(head);
+    boom(head, camera.position, .25, dt);
     const under = world.floor(camera.position.x, camera.position.z, pos.y + 1.5)?.height;
     if (under !== undefined) camera.position.y = Math.max(camera.position.y, under + .3);
     person.visible = camera.position.distanceTo(head) > .7;
-    const beside = nearCar();
-    hud.textContent = falling ? 'Parachute · WASD steer · Esc exit'
-      : 'Walking · WASD move · Shift run · Space jump · F ' + (beside ? 'drive' : nearPlane() ? 'board' : 'fly') + ' · C look around · Esc exit';
+    const beside = nearCar(), next = beside ? 'drive' : nearPlane() ? 'board' : 'fly', n = padUsed && pad && names(pad);
+    hud.textContent = falling ? 'Parachute · ' + (n ? `Left stick steer · ${n.menu} exit` : 'WASD steer · Esc exit')
+      : n ? `${n.a} run · ${n.x} jump · ${n.y} ${next} · ${n.r3} look behind · ${n.view} camera · ◀ free camera · ${n.menu} exit`
+        : `WASD walk · Shift run · Space jump · F ${next} · V camera · C look behind · T free camera · Esc exit`;
   }
   function fly(dt, input, pad) {
-    const button = i => pad?.buttons[i]?.value ?? 0;
-    const x = pad?.axes[0] ?? 0, y = pad?.axes[1] ?? 0;
-    const radius = Math.hypot(x, y);
-    const scale = radius > .08 ? Math.min(1, (radius - .08) / .92) ** 1.25 / radius : 0;
-    const turn = axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']);
-    const climb = axis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']);
-    if (scale || input.turn || input.tilt || button(6) || button(7) || pad?.buttons.some(b => b.pressed)) padUsed = true;
-    quiet += dt;
-    if (quiet > .8 || input.turn || input.tilt) {
-      yaw = THREE.MathUtils.damp(yaw, -input.turn * Math.PI, 9, dt);
-      pitch = THREE.MathUtils.damp(pitch, -input.tilt * .88, 9, dt);
-    }
+    const { x, y } = stick(pad, 0, .1, 1.3);
+    const turn = axis(['ArrowLeft', 'Numpad4'], ['ArrowRight', 'Numpad6']);
+    const climb = axis(['ArrowDown', 'Numpad5', 'Numpad2'], ['ArrowUp', 'Numpad8']);
+    flight.look.behind = input.behind;
     const { crash, impact, warning, rolling } = flight.step(dt, {
-      turn: turn || -x * scale, climb: climb || y * scale, keyboard: Boolean(turn || climb),
-      rudder: axis(['KeyQ'], ['KeyE']) || button(4) - button(5),
-      power: axis(['ShiftLeft', 'ShiftRight'], ['KeyX']) || button(7) - button(6),
-      brake: held('Space') ? 1 : button(0), look: yaw, lift: pitch
-    });
+      turn: turn || -x, climb: climb || y, keyboard: Boolean(turn || climb),
+      rudder: axis(['KeyA'], ['KeyD']) || squeeze(pad, 4) - squeeze(pad, 5),
+      power: axis(['KeyW'], ['KeyS']) || squeeze(pad, 7) - squeeze(pad, 6)
+    }, pad);
     if (crash) {
       say('Back in the air');
       flight.launch(flight.pos.x, flight.pos.z, flight.yaw);
-      yaw = pitch = 0;
     }
     const now = performance.now();
     if (impact || (now >= nextRumble && (warning || rolling))) {
@@ -159,12 +153,13 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     }
     pos.copy(flight.pos);
     altitude = Math.max(0, flight.above);
-    const out = flight.landed ? 'get out' : 'jump';
-    const help = pad && padUsed
-      ? 'Left stick pitch / roll · L1 R1 rudder · L2 − / R2 + throttle · Right stick look\n□ flaps · ○ gear · ✕ brake · ▶ plane · ▲ restart · △ ' + out + ' · Create camera · Options exit'
-      : 'W S dive / climb · A D roll · Q E rudder · X − / Shift + throttle · Mouse look\nB flaps · G gear · Space brake · V plane · R restart · F ' + out + ' · C camera · Esc exit';
+    const out = flight.landed ? 'get out' : 'jump', n = padUsed && pad && names(pad);
+    const help = n
+      ? `Left stick pitch / roll · ${n.l1} ${n.r1} rudder · ${n.r2} faster · ${n.l2} slower, brake · ${n.l3} wheels · ${n.y} ${out}\n${n.r3} look behind · ${n.view} camera · ▼ flaps · ▶ plane · ▲ restart · ◀ free camera · ${n.menu} exit`
+      : `Arrows pitch / roll · A D rudder · W faster · S slower, brake · G wheels · F ${out}\nC look behind · V camera · B flaps · N plane · R restart · T free camera · Esc exit`;
     const text = (now < until ? message + ' · ' : '') + flight.status() + '\n' + help;
     if (hud.textContent !== text) hud.textContent = text;
+    hud.classList.toggle('steep', flight.steep);
   }
   function drift(dt, input) {
     // Only index the ground when it is close enough to hit.
@@ -186,7 +181,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     pos.y = Math.min(roof - EYE - .5, Math.max(pos.y + velocity.y * dt, below ?? -5));
     altitude = pos.y - (below ?? 10);
     camera.position.set(pos.x, pos.y + EYE, pos.z);
-    hud.textContent = 'Looking around · WASD move · E up · Q down · Shift faster · C go back · Esc exit';
+    hud.textContent = 'Looking around · WASD move · E up · Q down · Shift faster · T go back · Esc exit';
   }
   function tick(now) {
     if (!mode) return;
@@ -194,18 +189,19 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     const pad = gamepad();
-    for (const [i, action] of [[9, stop], [3, change], [8, lookAround]]) {
-      if (pad?.buttons[i]?.pressed && !previous[i]) action();
+    for (const [i, action] of [[9, stop], [3, change], [14, lookAround], [8, zoom], [17, zoom]]) {
+      if (press(pad, i) && !previous[i]) action();
       if (!mode) return;
     }
     if (mode === 'fly') {
-      for (const [i, action] of [[1, 'gear'], [2, 'flaps'], [12, 'restart'], [15, 'next']]) {
-        if (pad?.buttons[i]?.pressed && !previous[i]) flight.command(action);
+      for (const [i, action] of [[10, 'gear'], [13, 'flaps'], [12, 'restart'], [15, 'next']]) {
+        if (press(pad, i) && !previous[i]) flight.command(action);
       }
     }
+    if (pad?.buttons.some(button => button.pressed) || pad?.axes.some(value => Math.abs(value) > .3)) padUsed = true;
     previous = pad?.buttons.map(button => button.pressed) ?? [];
     const input = read(pad);
-    if (mode !== 'fly') look(input.turn * 2.6 * dt, input.tilt * 1.8 * dt);
+    if (mode !== 'fly') look(...stroll.step(dt, pad));
     seen.copy(camera.matrixWorld);
     ({ walk, fly, look: drift })[mode](dt, input, pad);
     if (!mode) return;
@@ -219,7 +215,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   // Show what the current way of moving needs, and nothing else.
   function dress() {
     const shown = mode === 'look' ? back : mode;
-    for (const [object, name] of [[person, 'walk'], [flight.plane, 'fly']]) {
+    for (const [object, name] of [[person, 'walk'], [flight.plane, 'fly'], [flight.mark, 'fly']]) {
       if (shown === name || (name === 'fly' && parked)) scene.add(object);
       else scene.remove(object);
     }
@@ -230,6 +226,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       buttons[name].setAttribute('aria-pressed', mode === name);
       buttons[name].textContent = mode === name ? 'Exit ' + name : title;
     }
+  }
+  function zoom() {
+    (mode === 'fly' ? flight.look : stroll).next();
   }
   function enter(name) {
     const fresh = !mode;
@@ -270,7 +269,6 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     parked = false;
     flight.launch(x, z, heading);
     pos.copy(flight.pos);
-    yaw = pitch = 0;
     altitude = flight.above;
     enter('fly');
   }
@@ -310,7 +308,6 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     } else if (nearPlane()) {
       parked = false;
       flight.board();
-      yaw = pitch = 0;
       enter('fly');
     } else if (nearCar()) {
       halt();
@@ -337,8 +334,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   }
   function lookAround() {
     if (mode === 'look') {
-      if (back === 'walk') yaw = facing + Math.PI;
-      else yaw = pitch = 0;
+      yaw = facing + Math.PI;
       pos.copy(back === 'walk' ? person.position : flight.pos);
       velocity.set(0, 0, 0);
       pitch = back === 'walk' ? -.12 : 0;
@@ -402,12 +398,12 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     // The car has already dealt with a key that it used.
     if (!mode || e.defaultPrevented) return;
     padUsed = false;
-    const action = { KeyR: 'restart', KeyV: 'next', KeyG: 'gear', KeyB: 'flaps' }[e.code];
+    const action = { KeyR: 'restart', KeyN: 'next', KeyG: 'gear', KeyB: 'flaps' }[e.code];
     if (mode === 'fly' && action) {
       if (!e.repeat) flight.command(action);
     } else if (e.code === 'Escape') stop();
-    else if (e.code === 'KeyF' || e.code === 'KeyC') {
-      if (!e.repeat) (e.code === 'KeyF' ? change : lookAround)();
+    else if (e.code === 'KeyF' || e.code === 'KeyT' || e.code === 'KeyV') {
+      if (!e.repeat) ({ KeyF: change, KeyT: lookAround, KeyV: zoom })[e.code]();
     } else keys.add(e.code);
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   });
@@ -415,8 +411,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   addEventListener('blur', () => keys.clear());
   canvas.addEventListener('pointermove', e => {
     if (!mode) return;
-    if (document.pointerLockElement === canvas) look(e.movementX * .0022, e.movementY * .0022);
-    else if (e.buttons) look(e.movementX * -.004, e.movementY * -.004);
+    if (document.pointerLockElement === canvas) look(e.movementX * -.0022, e.movementY * -.0022);
+    else if (e.buttons) look(e.movementX * .004, e.movementY * .004);
   });
   canvas.addEventListener('click', () => {
     if (mode && document.pointerLockElement !== canvas) canvas.requestPointerLock()?.catch?.(() => {});
@@ -425,6 +421,6 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   document.addEventListener('pointerlockchange', () => {
     if (mode && document.pointerLockElement !== canvas) stop();
   });
-  return { get active() { return Boolean(mode); }, get walking() { return mode === 'walk' && !canopy.parent; },
+  return { get active() { return Boolean(mode); }, get flying() { return mode === 'fly'; }, get walking() { return mode === 'walk' && !canopy.parent; },
     get heading() { return mode === 'fly' ? flight.yaw : mode === 'walk' ? facing : mode ? yaw + Math.PI : undefined; }, stop, getOut };
 }

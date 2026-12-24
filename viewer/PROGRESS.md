@@ -17,6 +17,26 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-24: Controls like GTA V, a calm camera and real landings
+
+- The right stick jumped because it set the camera's angle, not its speed, and each axis had its own dead zone. A worn stick threw the view 20° aside, and full stick swung it 180° in half a second. The stick now has one round dead zone and a soft curve, and turns the camera at up to 126° a second. The camera swings back after two seconds without input. It comes in at once at a wall and goes out again slowly.
+- Driving, walking and flying use the buttons of GTA V. The panel names the buttons of the pad in use, PlayStation or Xbox.
+- Planes have weight. Turns and climbs cost speed and dives gain it. The wing shakes before a stall. Hands off, a plane flies level and holds its speed.
+- **S** or L2 slows a plane to its landing speed. Flaps and wheels come out by themselves. It floats a little, bounces after a firm landing, brakes, backs up and turns on the ground. A slow plane stops at a wall and does not crash.
+- A soft shadow shows the spot below the plane. The panel shows speed, height and sink in large numbers. The minimap marks eight landing places.
+
+Checked with a scripted pilot that aims badly, reacts late and shakes the sticks. It landed 20 times in each case, then braked, turned round if needed and took off again. Most failures hit a building on the way in.
+
+| Good landings, then good take-offs | Hyde Park, grass | The Mall, road |
+| --- | --- | --- |
+| Trainer | 20 of 20, 20 | 20 of 20, 20 |
+| Fighter | 19 of 20, 19 | 20 of 20, 19 |
+| Business jet | 16 of 20, 16 | 18 of 20, 16 |
+
+By keyboard, 6 of 6 landings in Hyde Park worked. After each one the pilot got out, chose another plane in the menu, got back into the same plane and took off. With recorded stick input the camera turns alike at 30, 60 and 144 frames a second, and noise and drift near the centre do not move it. The car and the bus crossed Waterloo Bridge and London Bridge both ways, and the car stopped at a wall. Six minutes of random flying between buildings, two minutes of random walking in narrow streets and 36 minutes of random taxiing ended without a plane, a person or the camera inside a wall. Frame times at Bank, on The Mall and over the City did not change.
+
+Not checked on a real controller. Trees do not stop a plane. Bridges are hard to land on: the trainer managed 3 of 6 on Waterloo Bridge.
+
 ### 2026-12-24: Clear glass
 
 - A model's material named `clear` is glass to look through, tinted by its base colour. It mirrors more at a slant, casts no shadow and still stops people, cars and planes.
