@@ -31,7 +31,8 @@ CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:t
            "map:base:type": BASES, "map:top:type": TOPS, "map:sides": ("auto", "all"),
            "map:back:material": MATERIALS, "map:door": ("no", *DOORS), "map:door:porch": PORCHES,
            "map:base:material": MATERIALS, "map:base:opening": ("square", "arch"),
-           "map:top:brackets": ("yes", "no"), "map:window:surround": SURROUNDS, "map:dormer": DORMERS}
+           "map:top:brackets": ("yes", "no"), "map:window:surround": SURROUNDS, "map:dormer": DORMERS,
+           "map:chimneys": ("yes", "no")}
 RANGES = {"map:bay:width": (.5, 20), "map:storey:height": (1, 20), "map:window:ratio": (0, 1),
           "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1),
           "map:back:window:ratio": (0, 1), "map:door:bay": (1, 200), "map:door:steps": (0, 6),
@@ -192,7 +193,7 @@ def main(root, check):
                 raise ValueError(f"{path}: expected typed OSM id, got {key}")
             changes[key] = path, patch, crs
 
-    named = {key for _, patch, _ in changes.values() for role in ("replaces", "on")
+    named = {key for _, patch, _ in changes.values() for role in ("replaces", "on", "bridge")
              for key in patch["properties"].get(role, {})}
     current = versions({k for k in changes if not k.startswith("local:")} | named)
     boundary = None
@@ -209,6 +210,8 @@ def main(root, check):
     previewed = 0
     entries = []
     buildings = {}
+    outlines = {element(f["properties"], "Polygon"): shape(f["geometry"])
+                for f in json.loads((BUILD / "bridges.geojson").read_text())["features"]}
     if partial and named:
         rows = json.loads((BUILD / "osm/buildings.geojson").read_text())["features"]
         buildings = {element(f["properties"], "Polygon"): shape(f["geometry"]) for f in rows}
@@ -222,7 +225,8 @@ def main(root, check):
             continue
         # The clip cuts a building at the edge of a test area, so its outline no longer fits the model.
         if not boundary.covers(shape(patch["geometry"])) or partial and not all(
-                k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]):
+                k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]) or not all(
+                k in outlines and boundary.buffer(-.1).covers(outlines[k]) for k in entry.get("bridge", ())):
             outside += 1
             continue
         reviewed = patch["properties"]["reviewed"]

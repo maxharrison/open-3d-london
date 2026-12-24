@@ -14,6 +14,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinat
 from shapely.ops import substring
 
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
+from spans import join_models
 from objects import write_objects
 from scenery import features
 
@@ -261,7 +262,7 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks):
     drops = finish_junctions(layers)
     levels = [(claim(layers, remaining, kinds), ground, drops, treads, None)]
     walls, soffits = [np.empty((0, 6, 3))], [np.empty((0, 3, 3))]
-    for area, shapes, field, fill, rim, faces in decks:
+    for area, shapes, field, fill, rim, faces, covered in decks:
         layers = merged(shapes)
         drops = finish_junctions(layers)
         areas = claim(layers, area, kinds)
@@ -269,8 +270,9 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks):
         areas["ground"] = s.Polygon()
         levels.append((areas, field, drops, [], rim))
         walls.append(faces)
-        xy = triangulate(area, bounds, 8)[:, ::-1]
-        soffits.append(np.dstack((xy, field(xy) - DEPTH)))
+        if covered.area:
+            xy = triangulate(covered, bounds, 8)[:, ::-1]
+            soffits.append(np.dstack((xy, field(xy) - DEPTH)))
     for step in (8, 1):
         ground, *raised = [surface_groups(areas, bounds, height, step, drops, flights, rim)
                            for areas, height, drops, flights, rim in levels]
@@ -307,6 +309,7 @@ def build_tiles(layers, constraints, decks, passages, flights):
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     lay_out(decks, layers, origin, heights, smoothed)
+    join_models(decks, origin)
     write_objects(OUT, origin, smoothed, layers, passages, decks)
 
     def index(layers, constraints):
@@ -348,6 +351,8 @@ def build_tiles(layers, constraints, decks, passages, flights):
         below = s.STRtree(roads + rails + [other.area for other in decks if other.layer < deck.layer])
         faces = structure(deck, decks, ground, below)
         middles = faces[:, [0, 2], :2].mean(axis=1)
+        kept = ~s.contains_xy(deck.bare, *middles.T)
+        faces, middles = faces[kept], middles[kept]
         raised.append((deck, index(deck.level.layers, deck.level.constraints), faces, middles))
         for mouth, (*_, other) in zip(deck.mouths, deck.joints):
             if other < 0:
@@ -372,7 +377,8 @@ def build_tiles(layers, constraints, decks, passages, flights):
                         continue
                     shown = {kind: tree.geometries[tree.query(box.buffer(14))] for kind, tree in surfaces.items()}
                     here = (middles >= bounds[:2]).all(axis=1) & (middles < bounds[2:]).all(axis=1)
-                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[here]))
+                    over.append((area, shown, deck.field, deck.fill, deck.area.boundary, faces[here],
+                                 polygonal(area.difference(deck.bare))))
                 jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers), steps, over))
                 tiles.append(bounds)
         for job in jobs:

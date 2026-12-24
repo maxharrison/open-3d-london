@@ -14,6 +14,7 @@ export function roofDetails() {
     indices.push(i, i+1, i+2, i, i+2, i+3);
   }
   const point = (p, y) => new THREE.Vector3(p.x, y, p.y);
+  // tint gives the colour of the wall that starts at a point.
   function parapet(path, top, tint) {
     // Mitre a 20 cm coping. Limit the inset at sharp corners.
     const normals = path.map((p, i) => {
@@ -25,11 +26,11 @@ export function roofDetails() {
       return p.clone().addScaledVector(n.clone().add(prev), .2 / Math.max(.35, 1 + n.dot(prev)));
     });
     const high = top + .38;
-    const inner = tint.clone().multiplyScalar(.54);
     path.forEach((a, i) => {
+      const outer = tint(a), inner = outer.clone().multiplyScalar(.54);
       const j = (i + 1) % path.length, b = path[j], c = inside[j], d = inside[i];
-      quad(point(a, top), point(a, high), point(b, high), point(b, top), tint);
-      quad(point(a, high), point(d, high), point(c, high), point(b, high), tint);
+      quad(point(a, top), point(a, high), point(b, high), point(b, top), outer);
+      quad(point(a, high), point(d, high), point(c, high), point(b, high), outer);
       quad(point(c, top), point(c, high), point(d, high), point(d, top), inner);
     });
   }

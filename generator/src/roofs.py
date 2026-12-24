@@ -13,6 +13,9 @@ SLOPED = .2
 FILLED = .8
 # How far the steep side of a mansard leans in for each metre that it rises.
 LEAN = .36
+# How long a chimney stack is, and how far apart two of them stand at least, in metres.
+STACK = 2.0
+APART = 3.0
 
 
 class Roofs:
@@ -131,3 +134,40 @@ def inset(rings, rise):
     kept = [np.sign(s.Polygon(ring).exterior.is_ccw - .5) == np.sign(
         s.Polygon([wall.a for wall in walls]).exterior.is_ccw - .5) for ring, walls in zip(result, rings)]
     return [ring.ravel().tolist() for ring in result] if all(kept) else None
+
+
+def place_stacks(blocks, walls, owners, wanted):
+    """The chimney stacks of each row, four numbers each: the middle, the direction of the long side and its length.
+    wanted holds the width of one house, 0 for a building with a single stack and None for one without."""
+    tops = {}
+    for k in walls:
+        if wanted[owners[k]] is not None and (owners[k] not in tops or blocks[k][2] > blocks[tops[owners[k]]][2]):
+            tops[owners[k]] = k
+    stacks, placed = {}, {}
+
+    def add(k, middle, along):
+        cell = tuple((middle // APART).astype(int))
+        beside = [placed.get((cell[0] + i, cell[1] + j), ()) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+        if any(np.linalg.norm(middle - other) < APART for group in beside for other in group):
+            return False
+        placed.setdefault(cell, []).append(middle)
+        angle = np.arctan2(along[1], along[0]) % np.pi
+        stacks.setdefault(str(k), []).extend(np.round([*middle, angle, STACK], 2).tolist())
+        return True
+
+    # A stack on a shared wall belongs to the higher house, so that it does not start in the air.
+    for owner, k in sorted(tops.items(), key=lambda item: (-blocks[item[1]][2], item[0])):
+        ring, house = walls[k][0], wanted[owner]
+        front = max((wall for wall in ring if wall.kind == "f"), key=lambda wall: wall.length, default=None)
+        shared = sorted((wall for wall in ring if wall.kind == "p" and wall.length > 3), key=lambda wall: -wall.length)
+        area = s.Polygon([wall.a for wall in ring]).area
+        if house and front and front.length > 1.6 * house:
+            count = int(front.length / house + .5)
+            deep = min(5, area / front.length / 2)
+            for n in range(1, count):
+                add(k, front.a + (front.b - front.a) * n / count - front.out * deep, front.out)
+            continue
+        if area > 25 and not any(add(k, (wall.a + wall.b) / 2, wall.along) for wall in shared[:2]) and not shared:
+            side = max(ring, key=lambda wall: wall.length * (wall.kind == "b"))
+            add(k, (side.a + side.b) / 2 - side.out * .5, side.along)
+    return stacks

@@ -156,6 +156,8 @@ def building_use(tags):
         kind = tags.get("building")
     if kind == "construction":
         kind = tags.get("construction")
+    if kind in ("air_vent", "vent_shaft"):
+        return "air_shaft"
     if kind in (None, "yes"):
         return tags.get("building:use") or ("office" if tags.get("office") else "yes")
     return kind
@@ -168,8 +170,9 @@ def building_class(tags, parent, parent_class):
     # What stands on the pier of a bridge is not a pier.
     if parent.get("bridge:support"):
         parent_class = None
-    if (kind in ("column", "monument") or tags.get("man_made") in ("column", "obelisk", "chimney")
-            or tags.get("historic") in ("monument", "memorial", "tomb", "city_gate", "ruins")
+    if (kind in ("column", "monument", "ruins") or tags.get("man_made") in ("column", "obelisk", "chimney")
+            or tags.get("historic") in ("monument", "memorial", "tomb", "city_gate", "ruins", "statue", "pillory")
+            or tags.get("tourism") == "artwork" or tags.get("memorial")
             or tags.get("tower:type") == "monument" or tags.get("bridge:support")):
         return "monument"
     if kind == "roof":

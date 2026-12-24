@@ -30,6 +30,8 @@ HEADS = {"square": 0, "arch": 1, "circle": 2, "segment": 3, "point": 4}
 SCANS = {"brick": 1, "stone": 2, "concrete": 3, "stucco": 4, "render": 4}
 WALLS = {"brick;stone": "brick", "limestone": "stone", "sandstone": "stone", "masonry": "stone", "plaster": "stucco"}
 FLOOR = 3.3
+# How wide one house of a terrace is.
+HOUSE = {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}
 DOORS = ("single", "double", "arch")
 PORCHES = ("none", "hood", "columns")
 DORMERS = ("none", "gable", "arc", "flat")
@@ -261,17 +263,38 @@ def read_ledges(text):
     return result
 
 
+def grand(kind, tags, area, precinct):
+    """Whether a building was made to be seen from every side: a church, a palace, a museum or a big listed one.
+    precinct says that it is joined to a cathedral or an abbey."""
+    if kind == "church" or precinct:
+        return True
+    if kind not in ("period", "office", "station", "theatre", "hospital", "school", "hotel", "bank", "warehouse"):
+        return False
+    return (tags.get("building") in ("palace", "castle", "museum", "government", "public", "civic")
+            or tags.get("tourism") in ("museum", "gallery") or tags.get("historic") in ("castle", "palace")
+            or area > 1500 and any(tags.get(key) for key in ("heritage", "listed_status")))
+
+
+def pale(value):
+    """Whether a mapped colour is too light for brick."""
+    paint = colour(value)
+    return paint is not None and .2126 * (paint >> 16) + .7152 * (paint >> 8 & 255) + .0722 * (paint & 255) > 165
+
+
 class Look:
-    """One look of a type, with everything that a seed decides settled. key names the building."""
-    def __init__(self, kind, looks, key, tags, stucco):
+    """One look of a type, with everything that a seed decides settled. key names the building, and likely is what its
+    walls are probably made of, or None."""
+    def __init__(self, kind, looks, key, tags, likely):
         self.kind, self.key = kind, key
         # Backs of brick, stone and stucco houses are in plain stock brick.
         self.stock = -int(looks["back"][1:], 16)
         looks = looks[kind]
         mapped = material(tags, "building")
         mapped = CLASSES.get(tags.get("map:building:class"), (None, None))[1] or WALLS.get(mapped, mapped)
-        wanted = mapped or ("stucco" if stucco else None)
-        looks = [look for look in looks if look["wall"]["material"] == wanted] or looks
+        wanted = {mapped} if mapped else {likely}
+        if not mapped and not likely and pale(tags.get("building:colour", "")):
+            wanted = {"stone", "stucco"}
+        looks = [look for look in looks if look["wall"]["material"] in wanted] or looks
         at = self.draw("look") % sum(look["weight"] for look in looks)
         for look in looks:
             at -= look["weight"]
@@ -307,19 +330,26 @@ class Look:
                 int(look["frame"][1:], 16) if frame is None else frame, 0, 0, -1, int(mapped == "brick;stone"),
                 SCANS.get(scan, 0), 0)
 
-    def back(self, values, front):
-        """The wall of a side that faces no street. Its windows are smaller, by the two shares after the bay."""
+    def back(self, values, front, stately):
+        """The wall of a side that faces no street. Its windows are smaller, by the two shares after the bay. A stately
+        building has the same wall all round."""
         mapped = material(values, "map:back")
         paint, scan = front[0], front[19]
         if mapped:
             scan = SCANS.get(WALLS.get(mapped, mapped), 0)
             paint = shade(-MATERIALS.get(mapped, abs(paint)), scan)
-        elif scan in (1, 2, 4) and self.kind != "church":
+        elif scan in (1, 2, 4) and not stately:
             paint, scan = self.stock, 1
         painted = colour(values.get("map:back:colour", ""))
         small = (float(values["map:back:window:ratio"]) if "map:back:window:ratio" in values else .5) ** .5
         return (paint if painted is None else shade(painted, scan), 0, front[2], round(small, 2), round(small, 2),
                 0, 0, *front[7:9], 0, 0, 0, 0, *front[13:15], 0, 0, -1, 0, scan, 0)
+
+    def stack(self, values):
+        """The width of one house, for a building with chimneys, or None. Only a terrace has several houses."""
+        if values.get("map:chimneys", "yes" if self.look.get("chimneys") else "no") == "no":
+            return None
+        return HOUSE.get(self.kind, 0)
 
     def door(self, values):
         """What the main door looks like, or None. house is the width of one house, where an outline can hold a row."""
@@ -337,7 +367,7 @@ class Look:
                 "bay": int(values.get("map:door:bay", 0)), "corner": bool(self.look.get("corner_door")),
                 "garages": values.get("building") in ("garage", "garages", "carport"),
                 "garage": self.kind != "outbuilding" and self.draw("garage") % 100 < 100 * self.look.get("garage", 0),
-                "house": {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}.get(self.kind)}
+                "house": HOUSE.get(self.kind)}
 
     def panes(self, values):
         mapped = values.get("window:panes", "")
@@ -464,7 +494,7 @@ def storeys(kind, tall, floors, storey, values):
         return 1 if tall <= 12 else max(2, round(tall / 9))
     if "map:storey:height" in values:
         return max(1, round(tall / float(values["map:storey:height"])))
-    # Beyond these heights the floor count is wrong, or the survey shows something else.
-    if floors and 2.2 <= tall / floors <= 5.5:
+    # Beyond these heights the floor count is wrong, or the survey shows something else. A palace can have both mapped.
+    if floors and 2.2 <= tall / floors <= (9 if number(values.get("height")) else 5.5):
         return max(1, int(floors))
     return max(1, round(tall / (storey if 2.2 <= storey <= 5.5 else FLOOR)))

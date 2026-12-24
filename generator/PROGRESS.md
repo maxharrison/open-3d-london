@@ -46,9 +46,13 @@ Newest first.
 
 Every wall is now a front, a back or a party wall, and buildings have doors, shop signs, awnings and garage doors. `sides.py` sorts the walls and places the doors. The layout is the one in FACADES.md, with three changes agreed with Engine: a ninth value `foot` on each door, garage doors as door type 3, and the shop's frame colour in the facade.
 
-- On central 38% of the wall length is front, 32% back and 27% party wall. There are 91,742 doors, of which 4,006 are garage doors. `buildings.js` grows from 14 MB to 19.3 MB, and the work takes about 45 s.
+- On central 39% of the wall length is front, 32% back and 26% party wall. There are 91,679 doors, of which 3,998 are garage doors. `buildings.js` grows from 14 MB to 19.3 MB, and the work takes about 45 s.
 - A wall that stands less than 1.5 m above its neighbour is a party wall, because no window fits. An open wall under 2.5 m beside a front belongs to the front. A building at least half as tall blocks the view of a street, so that a terrace does not get a second front towards the mews behind it. A wall within 12 m of a mapped footpath or pedestrian square is a front too, such as in the courts of the Temple.
 - A long outline of houses ignores its mapped entrances where fewer than half of the houses have one.
+- A wall within 40 m of the river, a lake or a park of over 5,000 m² is a front, with nothing in between. A church, a palace, a museum, a government building, a listed building of over 1,500 m² and whatever is joined to a cathedral or an abbey keep one wall material all round. All but the churches also get a front on every side with 40 m of clear view, such as the forecourt of Buckingham Palace.
+- Statues, memorials, gate piers and other tiny outlines are plain stone without a door. That covers untagged outlines under 12 m² that touch no house.
+- An untagged wall with a pale mapped colour is stone or stucco, not brick, where the type has such a look. A listed church is stone.
+- Floors of up to 9 m are believed where OSM has both the height and the floor count.
 - A door is shortened to fit its ground floor, and left out under 1.8 m. It stays on one wall where a bay runs round a bend. Where another building stands in front, it moves to the nearest bay that shows, or to another wall. On central 271 of 67,383 buildings that want a door have no place for one.
 - Buildings tagged as garages have a garage door in every bay of their longest front. A mews house has one at most, in the share that `garage` in `building_types.json` gives.
 - Backs use the `back` colour of `building_types.json`, which this code needs.
