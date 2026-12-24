@@ -199,6 +199,7 @@ The same script writes both. One bridge can have several models, and each has bo
 | `bridge` | OSM ID and version of the bridge's outline, tagged `man_made=bridge` |
 | `replaces` | Optional here. The OSM buildings on the bridge that the model replaces, such as its towers. The overlap check does not run. |
 | `far`, `far_sha256` | Path and hash of the simple file |
+| `on_deck` | Optional. Strips where the model may stand on the deck, such as towers and cables between the road and the footway. See below. |
 | `on`, `ground`, `landmark`, `barriers` | Not used. The simple file is the solid shape. |
 
 Heights are above sea level. `y = 0` in both files is 0 m above Ordnance Datum. The model does not depend on the ground beside it. Both files reach down to -6 m or lower.
@@ -211,6 +212,16 @@ Every build writes `data/build/decks.json`. It lists each road bridge by the OSM
 
 - `sections`: every 5 m along the bridge, `[left edge, middle, right edge]`.
 - `edges`: the true edges, with a point at least every 5 m. Put the parapets on these, because the width can change between two sections.
+
+### Parts that stand on the deck
+
+Nothing may stand on the deck, except inside the strips of `on_deck`. Each has a line in British National Grid and a width in metres:
+
+```json
+"on_deck": [{"line": [[528571.3, 177692.9], [528543.5, 177889.9]], "width": 1.2}]
+```
+
+Inside a strip, both files may stand on the deck at any height. The build stops when a strip touches the road, a bus lane or a cycle track, leaves less than 1.5 m to the edge of the deck, or is wider than 3 m. A strip is not a parapet, so the edge still needs its own. Use it only for parts that really stand there.
 
 ### The simple file
 
