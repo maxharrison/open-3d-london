@@ -12,7 +12,7 @@ from kit import Front, Model
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tower-bridge/models"))
 from bridge import block, drum, loft
 
-MATERIALS = {"red": (0x923A46, .18, .55), "iron": (0x702832, .16, .56),
+MATERIALS = {"red": (0x8F4A53, .18, .55), "iron": (0x70363E, .16, .56),
              "white": (0xF1E9DC, .1, .64), "gold": (0xE7B958, .35, .4),
              "stone": (0xA79E90, 0, .84), "granite": (0x916F68, .08, .4),
              "base": (0x686555, 0, .9), "rib": (0x938F86, .1, .72)}

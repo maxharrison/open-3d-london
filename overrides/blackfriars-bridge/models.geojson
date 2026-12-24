@@ -23,9 +23,9 @@
           "way/123464163": 46
         },
         "file": "models/blackfriars-bridge.glb",
-        "sha256": "52a8cbbf7448a81fca436160fc066d2dddefcce5b2fa1e6573623f56c873213f",
+        "sha256": "d5e4492440cbd3983f13dee88679dfd13befa558a0dd9aebcd0d2e96d4e2b53e",
         "far": "models/blackfriars-bridge-far.glb",
-        "far_sha256": "7ab236f6c9aac29a3697f893c3e818228d3f01f6d32ab0ed7138142ea1aef800",
+        "far_sha256": "e483795c038c01a6a0ee9ef7da97ac084cc62fafd70b3a244e1d9cc976e9686b",
         "source": "OSM way/123464163 v46, generated deck edges and heights, EA 1 m LiDAR composite DSM and DTM (2022), and the listed photos.",
         "photos": [
           {
