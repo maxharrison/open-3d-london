@@ -117,8 +117,7 @@ class Banks:
             point = s.Point(point)
             return point.distance(self.bank) * (1 if self.river.contains(point) else -1)
 
-        # above is what else has to cut through the wall at the top of the stairs.
-        self.flights, self.above, landings = {}, [], []
+        self.flights, self.heads, landings = {}, [], []
         lines = [s.transform(line, self.local) for line, *_ in flights]
         for i, line in enumerate(lines):
             if line.geom_type != "LineString" or not line.dwithin(self.river, .1):
@@ -130,11 +129,11 @@ class Banks:
                 continue
             width = flights[i][1]
             self.flights[i] = line, foot
-            # The way on from the top goes through the wall.
+            # The way on from the top goes over the wall, so there is no parapet.
             if depths[1 - foot] <= 0:
                 xy = s.get_coordinates(line)[::1 if foot else -1][:2]
                 on = xy[0] - (xy[1] - xy[0]) / np.linalg.norm(xy[1] - xy[0]) * 2 * THICK
-                self.above.append(s.LineString([xy[0], on]).buffer(width / 2, cap_style="flat"))
+                self.heads.append(s.LineString([xy[0], on]).buffer(width / 2 + .4, cap_style="flat"))
             # Stairs along the outside of the wall start from a landing.
             else:
                 top = s.Point(ends[1 - foot])
@@ -145,7 +144,7 @@ class Banks:
         self.stairs = s.union_all([area for i, (line, _) in self.flights.items()
                                    for area in tread_areas(line, *flights[i][1:])], grid_size=.01)
         # A flight can be mapped in two parts, one above the other.
-        self.upper = {}
+        self.upper, self.above = {}, []
         for i, (line, foot) in self.flights.items():
             top = s.get_coordinates(line)[-1 if foot == 0 else 0]
             for j, other in enumerate(lines):
@@ -351,7 +350,7 @@ class Banks:
         ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(.02, join_style="mitre"))
         edge = self.open.boundary
         flush = [line.buffer(THICK + .1, cap_style="flat") for area, _ in self.piers
-                 for line in s.get_parts(s.line_merge(edge.intersection(area.buffer(.3)))) if line.length > .5]
+                 for line in s.get_parts(s.line_merge(edge.intersection(area.buffer(.3)))) if line.length > .5] + self.heads
         self.wet_buildings = []
         for tags, shape in features("buildings"):
             if (tags.get("building") in (None, "no", "roof") or tags.get("location") == "underground"
