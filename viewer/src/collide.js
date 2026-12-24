@@ -93,6 +93,14 @@ export function setupCollision(scene, groundMeshes) {
     indices.set(geometry, index);
     return index;
   }
+  function indexPorches(mesh) {
+    if (!indices.has(mesh.geometry)) {
+      const cells = new Map();
+      for (const wall of mesh.userData.walls) addWall(cells, wall);
+      indices.set(mesh.geometry, cells);
+    }
+    return indices.get(mesh.geometry);
+  }
   // Make a parked car solid. Call it with nothing once the car moves again.
   function park(x, z, yaw, halfWidth, halfLength, low, high) {
     parked.clear();
@@ -194,6 +202,8 @@ export function setupCollision(scene, groundMeshes) {
     walls = [...blocks, ...nearby].map(block => block.walls);
     roofs = blocks.map(block => block.roofs);
     ceilings = [...roofs, ...nearby.map(tile => tile.ceilings)];
+    // The columns of porches near by.
+    for (const mesh of buildings?.userData.doors.children ?? []) if (near(mesh, point)) walls.push(indexPorches(mesh));
     // Hand-made models add their own walls, such as a railing in front of the building.
     if (barriers !== buildings?.userData.barriers) {
       barriers = buildings?.userData.barriers;
