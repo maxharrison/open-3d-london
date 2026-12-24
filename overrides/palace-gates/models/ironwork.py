@@ -60,6 +60,11 @@ def lantern(f, x, y, d=0):
         f.m.add("iron", np.concatenate([strip, strip[:, ::-1]]))
     f.lathe("iron", x, d, [(.29, y+.69), (.325, y+.77), (.235, y+.82), (.075, y+1.02)], 5)
     f.lathe("gold", x, d, [(.075, y+1.015), (.03, y+1.14)], 5)
+    for name, r, h, sign in [("iron", .14, y, -1), ("gold", .03, y+1.14, 1)]:
+        ring = [f.at(x+r*np.cos(a), h, d+r*np.sin(a)) for a in np.arange(5)*2*np.pi/5]
+        if (np.cross(ring[1]-ring[0], ring[2]-ring[0])[1] * sign) < 0:
+            ring.reverse()
+        f.m.add(name, [[ring[0], ring[i], ring[i+1]] for i in (1, 2, 3)])
 
 
 def lamps(f, x, y, cluster):
@@ -144,15 +149,33 @@ def leaf(f, y, width, h, rise, pitch=.17):
     crest(f, width*.52, y+3.54, min(1.1, width*.33))
 
 
+def beast(f, x, y, q):
+    """Stone supporters facing the gate. Raised forelegs rest on a shield."""
+    f.box("course", x-.57, x+.57, y, y+.14, -.52, .52)
+    f.lathe("stone", x+.15*q, 0, [(.41, y+.14), (.43, y+.48), (.27, y+.83), (.33, y+1.12),
+                                  (.23, y+1.42), (.055, y+1.5)], 6)
+    f.lathe("carving", x-.04*q, 0, [(.24, y+1.14), (.33, y+1.44), (.223, y+1.69), (.04, y+1.75)], 6)
+    f.bump("carving", x-.29*q, y+1.43, .163, .015, .19, 5)
+    for d in (-.2, .2):
+        f.beam("carving", (x+.13*q, y+1.05), (x-.365*q, y+.905), .155, .17, d)
+        f.beam("stone", (x+.19*q, y+.54), (x-.15*q, y+.185), .19, .19, d)
+        f.lathe("stone", x+.02*q, d, [(.091, y+1.56), (.016, y+1.8)], 4)
+    f.beam("stone", (x-.37*q, y+.17), (x-.45*q, y+.94), .15, .53, 0)
+    f.bump("carving", x-.405*q, y+.68, .222, .174, .151, 6)
+    f.bump("carving", x+.22*q, y+.49, .265, .24, .18, 6)
+    for a, b in [((.42, .36), (.67, .69)), ((.67, .69), (.54, 1.12))]:
+        f.beam("stone", (x+q*a[0], y+a[1]), (x+q*b[0], y+b[1]), .098, .116, -.06)
+
+
 def gateway(script, origin, centre, axis, main=False):
     m = Model(PALETTE)
     f = frame(m, centre, axis)
     y, w, h = (5.97, 3.54, 7.96) if main else (5.96, 3.03, 6.72)
     for q in (-1, 1):
         pier(f, q*(w+.91), y, h, main)
-        # Fold the leaves into the forecourt, just past a right angle.
-        hinge = centre + q*f.along*w
-        leaf(frame(m, hinge, -f.out+.09*q*f.along), y, w, 4.67 if main else 4.31, 1.18 if main else .86)
+        # Fold the leaves into the forecourt, clear of the pier faces.
+        hinge = centre + q*f.along*(w-.06)
+        leaf(frame(m, hinge, -f.out-.055*q*f.along), y, w, 4.67 if main else 4.31, 1.18 if main else .86)
         end = w+4.27
         x = q*end
         courses(f, x, y, [("course", .77, -4, .44), ("stone", .65, .44, 3.85),
@@ -161,9 +184,7 @@ def gateway(script, origin, centre, axis, main=False):
         if main:
             lamps(f, x, y+4.84, False)
         else:
-            f.lathe("stone", x, 0, [(.62, y+4.84), (.51, y+5.1), (.32, y+5.23), (.42, y+5.86),
-                                     (.235, y+6.37), (.03, y+6.44)], 7)
-            f.bump("carving", x, y+6.23, .285, .19, .36, 7)
+            beast(f, x, y+4.84, q)
         for k in range(6):
             f.bump("carving", x+.09*(-1)**k, y+3.61-.211*k, .18-.012*k, .65, .13)
         # Smaller closed pedestrian wicket either side of the carriage gate.
