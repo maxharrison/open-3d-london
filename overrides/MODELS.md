@@ -176,7 +176,7 @@ A bridge has two GLBs, because its model is also its solid shape and has to look
 
 | File | Limit | Use |
 | --- | --- | --- |
-| Full, `<name>.glb` | 40,000 triangles, 800 KB | Drawn within about 1 km |
+| Full, `<name>.glb` | 40,000 triangles, 800 KB | Drawn near the camera |
 | Simple, `<name>-far.glb` | 2,000 triangles | Drawn from further away, and always the solid shape |
 
 The same script writes both. One bridge can have several models, and each has both files.
@@ -199,27 +199,47 @@ The same script writes both. One bridge can have several models, and each has bo
 | `far`, `far_sha256` | Path and hash of the simple file |
 | `on`, `ground`, `landmark`, `barriers` | Not used. The simple file is the solid shape. |
 
-Heights are above sea level. `y = 0` in both files is 0 m above Ordnance Datum. The model does not depend on the ground beside it, and its piers reach down to -6 m or lower.
+Heights are above sea level. `y = 0` in both files is 0 m above Ordnance Datum. The model does not depend on the ground beside it. Both files reach down to -6 m or lower.
 
 ### The deck
 
-Generator keeps the road, pavements, kerbs and markings of a road bridge, with their height and width. Where a bridge model is shown, it leaves out the deck's own piers, their stone bases, its sides and its parapets.
+Generator keeps the road, pavements, kerbs and markings of a road bridge, with their height and width. Where a bridge model is shown, it leaves out the piers, their stone bases, the parapets, the sides and the underside along the whole bridge. The models give all of those.
 
-- Nothing in either file rises above the road surface inside the edge of the deck. Stay at least 0.1 m below it.
-- The parapets stand on or outside that edge, and both files have them. The simple one is solid from below the deck to the top of the parapet, or people and cars fall off.
-- A foot or railway bridge has no deck. Its floor is the top of the simple file. This waits for Engine to confirm that people can walk on it.
+Every build writes `data/build/decks.json`. It lists each road bridge by the OSM ID of its outline, with eastings, northings and the height of the road above sea level. The pavement is 0.14 m higher.
+
+- `sections`: every 5 m along the bridge, `[left edge, middle, right edge]`.
+- `edges`: the true edges, with a point at least every 5 m. Put the parapets on these, because the width can change between two sections.
 
 ### The simple file
 
-Engine turns its upright faces into walls, its undersides into ceilings and its tops into floors. So it needs the real openings: the arches, the gaps through towers, and the space under walkways.
+It loads at the start and is always the solid shape, also while the full file shows. It is drawn from further away than 250 m plus four times the model's radius.
 
-- Keep upright faces exactly upright, and leave out chains, rods, lamps and railings above the parapet.
-- An arch is a few straight pieces.
-- Its outline matches the full file, so that the change at 1 km does not show.
+- Faces steeper than 60 degrees become walls. Flatter ones that face down become ceilings, and flatter ones that face up become floors that people and planes stand on.
+- Use closed shapes that face outwards, with the real openings: the arches, the gaps through towers and the space under walkways. An arch is a few straight pieces.
+- Leave out anything thinner than 0.5 m. Draw chains as bands 0.5 to 0.8 m thick, or they do not show from 1 km.
+- Keep it to about 500 triangles where a bridge has several models, because all simple files are always loaded.
+- Its outline matches the full file, so that the change between them does not show.
+
+In the full file, rods and rails are at least 0.1 m thick and chains at least 0.2 m, or they flicker.
+
+### Foot and railway bridges
+
+They have no generated deck. The top of the simple file is the floor. It meets the ground within 0.3 m at both ends, with no wall across, and has at least 1.5 m between its parapets.
+
+### Checks
+
+The build stops, and gives the place, when:
+
+- something in either file is between 0.1 m below the road and 2.4 m above it, inside the edge of the deck. The face of a parapet may lean in by 0.15 m. Leave at least 4.8 m over the road itself for buses, which is not checked.
+- the simple file has no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out.
+- either file stops above -6 m
+- the simple file has more than 2,000 triangles or 100 KB.
+
+A bridge that the edge of the map cuts is skipped.
 
 ### Tiles
 
-Generator marks the entry in `models.js` as a bridge, and writes the simple file as `model_<name>_far.js` beside `model_<name>.js`.
+Generator writes the simple file as `model_<name>_far.js` beside `model_<name>.js`. A bridge has an eighth value in its row of `models.js`: `[name, x, y, z, radius, rows, [], 1]`.
 
 ## Building it
 
