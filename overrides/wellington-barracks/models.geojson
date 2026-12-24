@@ -1627,6 +1627,182 @@
         "reason": "Recreate the parade front with its clock, five porches, paired pilasters and open colonnades. The separate modern ranges remain generated.",
         "reviewed": false
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-guards-chapel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529522,
+          179585
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/guards-chapel.glb",
+        "sha256": "25a44c47edd912cc364ee4d8277f42bf997e4c8ac360c3ff04ad6461ac625bd3",
+        "replaces": {
+          "way/26637290": 6
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                529492.09,
+                179588.61
+              ],
+              [
+                529487.87,
+                179587.81
+              ],
+              [
+                529491.12,
+                179570.72
+              ],
+              [
+                529495.33,
+                179571.52
+              ]
+            ],
+            "height": 1.31
+          },
+          {
+            "line": [
+              [
+                529491.84,
+                179588.3
+              ],
+              [
+                529487.98,
+                179587.56
+              ]
+            ],
+            "height": 2.3
+          },
+          {
+            "line": [
+              [
+                529492.88,
+                179582.82
+              ],
+              [
+                529489.02,
+                179582.08
+              ]
+            ],
+            "height": 2.3
+          },
+          {
+            "line": [
+              [
+                529492.97,
+                179582.34
+              ],
+              [
+                529489.11,
+                179581.61
+              ]
+            ],
+            "height": 2.3
+          },
+          {
+            "line": [
+              [
+                529493.86,
+                179577.68
+              ],
+              [
+                529490.0,
+                179576.94
+              ]
+            ],
+            "height": 2.3
+          },
+          {
+            "line": [
+              [
+                529493.95,
+                179577.21
+              ],
+              [
+                529490.08,
+                179576.47
+              ]
+            ],
+            "height": 2.3
+          },
+          {
+            "line": [
+              [
+                529494.99,
+                179571.72
+              ],
+              [
+                529491.13,
+                179570.99
+              ]
+            ],
+            "height": 2.3
+          },
+          {
+            "line": [
+              [
+                529501.66,
+                179590.35
+              ],
+              [
+                529498.9,
+                179604.86
+              ],
+              [
+                529503.8,
+                179605.79
+              ],
+              [
+                529506.56,
+                179591.28
+              ]
+            ],
+            "height": 4.81
+          }
+        ],
+        "source": "OSM way/26637290 v6, Environment Agency 1 m DSM and DTM, and the listed photos.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Barracks_(11).JPG",
+            "author": "Philafrenzy",
+            "date": "2015-09-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Barracks_(5).JPG",
+            "author": "Philafrenzy",
+            "date": "2015-09-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Barracks_(10).JPG",
+            "author": "Philafrenzy",
+            "date": "2015-09-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Guards_Chapel,_Wellington_Barracks,_Birdcage_Walk,_London_-_geograph.org.uk_-_2843188.jpg",
+            "author": "PAUL FARMER",
+            "date": "2012-03-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Barracks,_Petty_France_-_geograph.org.uk_-_7405323.jpg",
+            "author": "Bryn Holmes",
+            "date": "2021-05-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Recreate the curved west front, recessed porch, north windows and bell frame. The east apse is an estimate within the rectangular outline.",
+        "reviewed": false
+      }
     }
   ]
 }
