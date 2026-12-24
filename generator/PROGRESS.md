@@ -23,9 +23,12 @@ Then stop, so the user can test.
 3. [ ] Ends of bridges.
    - Small platforms beside HMS Belfast (E533277 N180350, E533212 N180368) and at Embankment Pier (E530503 N180419) have no railing.
    - `lay_out` in `decks.py` still shrinks slits by a centimetre, which can lose some of them.
-   - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274).
+   - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274). One rule fits them all: along a mapped way under a deck, the ground stays 2.4 m below the underside.
+   - The wall of a deck crosses a footway at Lambeth Bridge, E530513 N178931, and runs along one at Westminster Bridge, from E530332 to E530338 at N179653.
+   - The pavement at the south end of Tower Bridge tilts down towards the building at E533602 N180114, because the ground is smoothed over the lower street behind it. The largest pale sliver of paving there is 0.09 m², at E533615.7 N180111.1.
    - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
-4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck.
+4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck. The tracks of the modelled railway bridges end at a wall, at Grosvenor Bridge on both sides.
+   - Look for paved walks that the first return shows as level and the bare ground some metres lower. They are terraces like Peter's Hill, but today only the ends of foot bridges with a shown model get one.
 5. [ ] Walls, fences, hedges and railings, including retaining walls.
 6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
 7. [ ] Buildings.
@@ -55,7 +58,7 @@ Newest first.
 
 - Stairs that climb to a deck or a terrace have a wall on both sides, 1 m above the treads.
 - Within 25 m of the end of a deck, a wall stands along the top of ground that falls steeply by more than 1.2 m, such as at the south end of Tower Bridge and the north end of Waterloo Bridge. It runs up to the wall of the deck, and stays open where a way leads down. On central this gives 450 m of wall, and 480 m beside stairs. The one place where it touches a road is a rounded kerb at E529460 N177160, by 0.2 m².
-- Under a shown bridge model, the river wall keeps the height that it has beside the bridge. It rose up to the deck and closed the end arches of Waterloo Bridge.
+- Under a shown bridge model, and half a metre beside it, the river wall keeps the height that it has beside the bridge. It rose up to the deck and closed the end arches of Waterloo Bridge.
 - The paving of a terrace keeps 1 m away from the railing of a lower path, so nobody can step onto it.
 - Where two roads stop some metres apart at the end of a deck, the step between them has a kerb and no wall.
 - Tested around seven bridges with their models and on the City. `check.py` finds nothing new on the City. A full central build has not run.

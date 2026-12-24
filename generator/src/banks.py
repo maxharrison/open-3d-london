@@ -405,8 +405,9 @@ class Banks:
                 near = s.get_coordinates(s.shortest_line(s.points(xy), rim)).reshape(*xy.shape[:-1], 2, 2)[..., 1, :]
                 return np.minimum(self.ground(near) + PARAPET, under(xy))
             # A bridge model is open below, so the wall goes on at the height that it has beside the bridge.
-            parts.append((ring.intersection(area).difference(deck.bare), under))
-            parts.append((ring.intersection(area).intersection(deck.bare), beside))
+            open_below = deck.bare.buffer(.5)
+            parts.append((ring.intersection(area).difference(open_below), under))
+            parts.append((ring.intersection(area).intersection(open_below), beside))
             ring = ring.difference(area)
         low = s.union_all(flush)
         # Keep it just behind the wall of a building.
