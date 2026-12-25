@@ -540,7 +540,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         else:
             polygon = polygon.simplify(.15)
         for remainder in s.get_parts(polygon):
-            if remainder.area >= 2:
+            # What the parts of a building leave over can be a sliver as tall as the whole.
+            if remainder.area >= 2 and (not rows or height < 15 * remainder.area ** .5):
                 block((remainder, tags, floors, height, clearance), base, worn[-1], seed, shaped=not rows)
         record(tags, outline, base, first)
         owners += [len(owned)] * (len(blocks) - len(owners))

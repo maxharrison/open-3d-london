@@ -38,9 +38,11 @@ def outline(triangles):
     """The area that some triangles cover."""
     flat = s.polygons(triangles[..., :2])
     try:
-        return s.coverage_union_all(flat)
+        whole = s.coverage_union_all(flat)
     except s.errors.GEOSException:
-        return s.union_all(flat, grid_size=.01)
+        whole = None
+    # The waters of two docks can overlap by a centimetre.
+    return whole if whole is not None and whole.is_valid else s.union_all(flat, grid_size=.01)
 
 
 def coarse(shape, tolerance, smallest):
@@ -141,6 +143,9 @@ def ground(tiles, kinds, height):
         shape = shapes.get(kind, s.Polygon())
         # As for the land, rounding off the corners must not pull the shape back from the edge of the cell.
         whole = shape.union(shape.buffer(5).difference(cell))
+        if kind in ("grass", "garden", "scrub"):
+            # Lawns reach up to the paths, or a pale edge of pavement stays between them.
+            whole = whole.buffer(.8)
         area = left if kind == "pavement" else within(coarse(whole, 1 if kind == "asphalt_path" else 2, 60), left)
         left = polygonal(left.difference(area, grid_size=.02))
         if area.area:
@@ -228,7 +233,7 @@ def blocks(rows, styles, facades):
         slope = (way, (shell @ way).min(), (shell @ way).max()) if leaning else None
         tip = row[2] if pointed else top
         entry = (shape, row[1], top, tip, wall, glass, (*roof, 255 * bool(glazed)), slope, RINGS.get(kind),
-                 painted(row, style, styles, facades, (wall, glass)))
+                 painted(row, style, styles, facades, (wall, glass)), row[1] - row[3] > 3)
         # Only neighbours of about the same height and colour can become one block.
         key = len(groups) if pointed else (round(top), glass // 64, *(wall >> shift & 192 for shift in (16, 8, 0)))
         groups.setdefault(("pointed", key) if pointed else key, []).append(entry)
@@ -236,13 +241,18 @@ def blocks(rows, styles, facades):
     for entries in groups.values():
         whole = s.union_all([entry[0].buffer(.05, join_style="mitre") for entry in entries])
         for part in s.get_parts(whole):
-            simple = part.simplify(1)
+            simple = part.simplify(min(1, part.area ** .5 / 8))
             own = [entry for entry in entries if entry[0].intersects(part)]
-            if simple.geom_type != "Polygon" or simple.area < 12 or not own:
+            if simple.geom_type != "Polygon" or not own:
+                continue
+            bottom = min(entry[1] for entry in own)
+            # A small part shows where it is tall, or where it is one of many above each other, such as in a leg.
+            side = simple.length / 2 * (max(entry[3] for entry in own) - bottom)
+            if simple.area < 12 and side < 60 and not (simple.area > 3 and any(entry[-1] for entry in own)):
                 continue
             largest = max(own, key=lambda entry: entry[0].area)
-            walls = [edge for entry in own for edge in entry[-1]]
-            found.append((simple, min(entry[1] for entry in own), *largest[2:-1], walls))
+            walls = [edge for entry in own for edge in entry[-2]]
+            found.append((simple, bottom, *largest[2:-2], walls))
 
     def large(block):
         x0, y0, x1, y1 = block[0].bounds
