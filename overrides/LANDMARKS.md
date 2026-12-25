@@ -84,6 +84,31 @@ The OSM structure tags are wrong for some of these. Westminster and Chelsea brid
 
 Others to judge after these are Southwark Cathedral, Westminster Cathedral, the British Museum, Tate Modern, the National Theatre, Shakespeare's Globe, HMS Belfast, Leadenhall Market, Smithfield Market, King's Cross and the City churches.
 
+## The East
+
+The first six are in work. They replace what the generator cannot draw: a dome, piers, masts and cables. The rest waits for the user.
+
+| # | Place | Grid reference | What to model | Size |
+| --- | --- | --- | --- | --- |
+| 1 | The O2 | E539135 N180126 | Roof, masts, cables, service drums | Done |
+| 2 | Thames Barrier | E541495 N179570 | Steel hoods, piers, machinery | Medium |
+| 3 | Cable car | E539820 N180230 | Three towers, cables, cabins, two stations | Medium |
+| 4 | One Canada Square and Newfoundland | E537550 N180304, E537166 N180216 | Pyramid roof, diamond frame | Small |
+| 5 | Old Royal Naval College and Queen's House | E538500 N177850, E538717 N177693 | Domes, colonnades, river fronts | Large |
+| 6 | Cutty Sark | E538307 N177867 | Hull, masts, rigging, glass canopy | Medium |
+| 7 | Blue Bridge, Preston's Road | E538308 N179914 | Lifting frame over the road | Small |
+| 8 | Royal Victoria Dock footbridge | E540716 N180536 | Masts, stays and lift towers | Medium |
+| 9 | Footbridges at South Quay and Poplar | E537508 N179982, E537652 N180617 | Masts and stays | Small |
+| 10 | Royal Observatory | E538890 N177320 | Flamsteed House, telescope dome | Medium |
+| 11 | Crossrail Place | E537682 N180437 | Timber lattice roof | Medium |
+| 12 | 14 dock cranes, Royal Victoria Dock | E540320 to E540675, N180430 to N180660 | One crane, placed 14 times | Small |
+| 13 | Ravensbourne University, beside the O2 | E539310 N179988 | Facade with a bold pattern of tiles | Small |
+| 14 | Other lifting and swing bridges | Connaught, Woolwich Manor Way, Glengall, Marsh Wall, Creek Road, Greenwich Reach | Lifting parts | Small |
+| 15 | Woolwich Ferry | E543264 N179373 | Landing bridges and boats | Medium |
+| 16 | Seven gasholders, Bromley-by-Bow | E538600 N182575 | Open iron frames | Medium |
+| 17 | St Anne's Limehouse, St Alfege, St Paul's Deptford | E536783 N181033, E538307 N177605, E537287 N177480 | Towers, porticoes | Medium |
+| 18 | Abbey Mills Pumping Station | E538721 N183218 | Brick fronts, central lantern | Medium |
+
 ## Before starting
 
 - Decide what to do about the limits. The ten Large landmarks and Tower Bridge do not fit in 15,000 triangles. Either raise the limit for them, or let several files share one building.
