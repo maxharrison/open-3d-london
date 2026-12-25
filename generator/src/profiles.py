@@ -1,6 +1,9 @@
 """Sample connected OSM ways as one road, retaining each way's direction and tags."""
 
+import json
+import sys
 from collections import Counter, defaultdict
+from pathlib import Path
 
 import numpy as np
 import shapely as s
@@ -10,6 +13,11 @@ from scipy.spatial import cKDTree
 # Default widths in metres.
 ROADS = {"trunk": 12, "primary": 11, "secondary": 10, "tertiary": 8.5,
          "unclassified": 7, "residential": 7, "living_street": 6, "service": 4.5, "busway": 7}
+# Which ways are turned round, by their OSM ID, where every street of London is read as a whole.
+TURNED = Path("data/raw/turned.json")
+CENTRE = 524978, 176964, 534257, 183509
+# A measured width has no say further along the street than this many metres.
+FAR = 768
 PATHS = {"pedestrian": 6, "footway": 2.2, "path": 2, "steps": 2.5, "cycleway": 2}
 
 
@@ -41,12 +49,26 @@ def road_profiles(roads, kerbs, points, tracks, survey, junctions, constraints):
     points = cKDTree(np.reshape(s.get_coordinates(points), (-1, 2)))
     evidence = points, s.STRtree(corridors), s.STRtree(ground + tracks), survey
     obstacles = s.STRtree(constraints["islands"] + constraints["crossings"] + constraints["lowered"] + ground)
-    ends = defaultdict(list)
     degree = Counter()
-    for i, (line, tags, width) in enumerate(roads):
+    for line, *_ in roads:
         coords = list(line.coords)
         for a, b in zip(coords, coords[1:]):
             degree.update((a, b))
+    turned = json.loads(TURNED.read_text())
+    for chain in chains(roads):
+        # Small differences in the guess can move a kerb by metres. So a street always runs the same way, however much
+        # of it is in the map.
+        if sum(turned.get(roads[i][1]["osm_id"], side) != side for i, side in chain) > len(chain) / 2:
+            chain = [(i, -1 - side) for i, side in reversed(chain)]
+        rows = [(s.reverse(roads[i][0]) if side else roads[i][0], *roads[i][1:], side) for i, side in chain]
+        yield from sample_chain(rows, degree, kerbs, evidence, junctions, obstacles)
+
+
+def chains(roads):
+    """Ways that continue each other as one street, as lists of their numbers with -1 for a way that is turned."""
+    ends = defaultdict(list)
+    for i, (line, tags, _) in enumerate(roads):
+        coords = line.coords
         group = tags.get("name") or tags["highway"]
         for side in (0, -1):
             ends[group, coords[side]].append((i, side))
@@ -87,15 +109,12 @@ def road_profiles(roads, kerbs, points, tracks, survey, junctions, constraints):
         chain = []
         while i not in seen:
             seen.add(i)
-            line, tags, width = roads[i]
-            if side:
-                line = s.reverse(line)
-            chain.append((line, tags, width, side))
+            chain.append((i, side))
             other = (i, -1 - side)
             if other not in links:
                 break
             i, side = links[other]
-        yield from sample_chain(chain, degree, kerbs, evidence, junctions, obstacles)
+        yield chain
 
 
 def sample_chain(chain, degree, kerbs, evidence, joins, obstacles):
@@ -210,8 +229,13 @@ def measured(xy, normal, half, along, evidence, ground):
         at = np.array(sorted(edges))
         error = np.array([edges[i] for i in at]) - half[at]
         # On central London's crossings, a fade of 100 m best predicts one crossing from the next.
-        away = cKDTree(along[at, None]).query(along[:, None])[0]
-        return half + np.interp(along, along[at], error) * np.exp(-away / 100)
+        k = np.searchsorted(along[at], along)
+        near = np.stack([np.maximum(k - 1, 0), np.minimum(k, len(at) - 1)])
+        away = abs(along[at][near] - along)
+        # A place far along the street loses its say, so that a street does not depend on where the map ends.
+        weight = (away[::-1] + 1e-9) * np.clip((FAR - away) / 100, 0, 1)
+        share = weight / np.maximum(weight.sum(axis=0), 1e-12)
+        return half + (share * error[near]).sum(axis=0) * np.exp(-away.min(axis=0) / 100)
 
     guess = corrected(edges)
     found = survey.edge(xy, normal, guess, centrelines)
@@ -263,3 +287,29 @@ def fit_edge(xy, normal, half, guess, kerbs, mode, paired, loose, ground):
     near = distance_transform_edt(np.isnan(edge)) <= 4
     edge = np.where(near, np.interp(np.arange(len(edge)), known, edge[known]), guess)
     return half + gaussian_filter1d(edge - half, 3, mode=mode)
+
+
+def main():
+    """Work out the direction of every street in the OSM extract, from its roads as GeoJSON."""
+    roads = []
+    for feature in json.load(sys.stdin)["features"]:
+        tags = feature["properties"].pop("other_tags", {}) | feature["properties"]
+        if (tags["highway"].removesuffix("_link") in ROADS and tags.get("indoor") != "yes"
+                and tags.get("tunnel") in (None, "no", "building_passage")):
+            roads.append((s.geometry.shape(feature["geometry"]), tags, 0))
+    # The bridge models stand on decks that were built from the streets of central London alone. Keep their direction.
+    centre = [(part, tags, 0) for line, tags, _ in roads for part in s.get_parts(s.clip_by_rect(line, *CENTRE))
+              if part.length]
+    first = {centre[i][1]["osm_id"]: side for chain in chains(centre) for i, side in chain}
+    turned = {}
+    for chain in chains(roads):
+        ways = [(roads[i][1]["osm_id"], side) for i, side in chain]
+        known = [k for k, (way, _) in enumerate(ways) if way in first] or [0]
+        for k, (way, side) in enumerate(ways):
+            near, its = ways[min(known, key=lambda other: abs(other - k))]
+            turned[way] = side if first.get(near, its) == its else -1 - side
+    TURNED.write_text(json.dumps(turned))
+
+
+if __name__ == "__main__":
+    main()

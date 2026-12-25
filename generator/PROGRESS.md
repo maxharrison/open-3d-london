@@ -53,6 +53,13 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-25: Streets and the river no longer depend on where the map ends
+
+- A piece of a bigger map has to give the same streets as its neighbour. The width of a street was worked out along its whole length, so it depended on where the map cuts it. Now a measured width has no influence further than 768 m along the street.
+- A street is read in one fixed direction, which `data/raw/turned.json` holds for every road of the extract. Reading it the other way round can move a kerb by metres, because small differences decide between two lines in the survey. Streets in central London keep the direction that they had.
+- On central, 41 of 28,595 ways change their width by more than 10 cm, on 645 m of street. The largest change is 1.8 m at Maida Vale, E525698 N183321, where the new edge follows the kerb in the survey and the old one did not. No deck changes, and the edges of all 38 bridges in `decks.json` are the same within 2 mm. All bridge models pass the fit check.
+- The Thames has a fixed level of 3.11 m, as before in central.
+
 ### 2026-12-24: Towers beside the edge of a deck
 
 - An `on_deck` strip passes when 1.5 m stay free on one side of it, towards the edge of the deck or towards the road. Before, only the side of the edge counted. Albert Bridge needs this, because its towers stand on the outer part of the pavement.

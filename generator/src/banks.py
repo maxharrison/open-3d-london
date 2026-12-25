@@ -14,6 +14,8 @@ from profiles import PATHS, metres, way_width
 from scenery import features, tidal
 from spans import feet
 
+# The level of the Thames everywhere. It is the median of the survey in central London.
+TIDE = np.float32(3.11)
 # Metres from the paving behind to the top of a wall, its thickness, and how far it goes on below the water.
 PARAPET = 1.1
 THICK = .5
@@ -82,7 +84,7 @@ class Banks:
         river = s.transform(s.union_all(layers["river"]), self.local)
         if river.is_empty:
             return
-        self.level = np.median(heights[self.cells(river, all_touched=True) & valid])
+        self.level = TIDE
         # The edge of the map can cut across the river, and has no wall. It goes by whole cells, and the river does not.
         self.rim = land.boundary.buffer(1).union(s.box(*land.buffer(9).bounds).difference(land))
         river = river.union(river.buffer(1.5).intersection(self.rim)).buffer(0)
