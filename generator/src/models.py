@@ -1,7 +1,5 @@
 """Hand-made 3D models. overrides/MODELS.md describes the format and the limits checked here."""
 
-import base64
-import gzip
 import hashlib
 import json
 import sys
@@ -9,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import shapely as s
+
+from cells import ORIGIN, save
 
 ENTRIES = Path("data/build/models.json")
 # Most triangles and bytes for an add-on, a full model and a landmark.
@@ -131,7 +131,7 @@ def check(patch, folder, crs_ok, current):
             "buildings": list(props[role]), "ground": props.get("ground"), "barriers": props.get("barriers", [])}
 
 
-def write_models(out, local, buildings, parts):
+def write_models(out, buildings, parts):
     """Finish the checks against the generated buildings, write each shown model and return the rows of models.js.
     buildings maps an OSM ID to its (polygon, ground level, lowest ground, rows in buildings.js, whether it is a
     monument), and parts maps an outline to the IDs of the parts inside it."""
@@ -139,7 +139,7 @@ def write_models(out, local, buildings, parts):
     for entry in json.loads(ENTRIES.read_text()):
         if entry["role"] == "bridge":
             if entry["shown"]:
-                shown.append(write_bridge(out, local, entry))
+                shown.append(write_bridge(out, entry))
             continue
         try:
             for key in entry["buildings"]:
@@ -176,28 +176,32 @@ def write_models(out, local, buildings, parts):
         if not entry["shown"]:
             continue
         name = entry["id"].removeprefix("local:model-")
-        x, z = local(np.array(entry["point"], dtype=float))
+        x, z = placed(entry["point"])
         rows = sorted({row for piece in pieces for row in piece[3]}) if entry["role"] == "replaces" else []
         barriers = [[*a, *b, level + barrier.get("base", 0), level + barrier["height"]]
                     for barrier in entry["barriers"]
-                    for line in [local(np.array(barrier["line"])).tolist()] for a, b in zip(line, line[1:])]
-        shown.append([name, round(x, 2), round(level, 2), round(z, 2),
-                      round(float(np.linalg.norm(solid, axis=2).max()), 2), rows,
+                    for line in [placed(barrier["line"])] for a, b in zip(line, line[1:])]
+        shown.append([name, f"{out.name}/model_{name}", x, round(level, 2), z, 0,
+                      round(float(np.linalg.norm(solid, axis=2).max()), 2), 0, 0, rows,
                       [[round(v, 2) for v in barrier] for barrier in barriers]])
         write_file(out, name, entry["file"])
     return shown
 
 
+def placed(xy):
+    """Points in metres to the east and to the south of the origin of the map."""
+    return ((np.array(xy, dtype=float) - ORIGIN) * [1, -1]).round(2).tolist()
+
+
 def write_file(out, name, path):
-    encoded = base64.b64encode(gzip.compress(Path(path).read_bytes(), mtime=0)).decode()
-    (out / f"model_{name}.js").write_text(f'document.currentScript.model("{encoded}")\n')
+    save(out / f"model_{name}.js", "model", Path(path).read_bytes())
 
 
-def write_bridge(out, local, entry):
+def write_bridge(out, entry):
     """Write both files of a bridge and return its row of models.js. Its heights are above sea level."""
     name = entry["id"].removeprefix("local:model-")
     write_file(out, name, entry["file"])
     write_file(out, f"{name}_far", entry["far"])
-    x, z = local(np.array(entry["point"], dtype=float))
+    x, z = placed(entry["point"])
     radius = np.linalg.norm(triangles(Path(entry["file"])), axis=2).max()
-    return [name, round(x, 2), 0, round(z, 2), round(float(radius), 2), [], [], 1]
+    return [name, f"{out.name}/model_{name}", x, 0, z, 0, round(float(radius), 2), 1, 1, [], []]

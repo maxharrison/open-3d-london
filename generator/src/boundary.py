@@ -1,4 +1,4 @@
-"""Extract the map boundary and print the OSM box and LiDAR limits.
+"""Extract the map boundary and print the OSM box, the LiDAR limits and the edges of the cells that hold it.
 
 AREA selects the boundary: city (the default) is the City of London relation, and
 the others are rectangles. The small ones are for testing."""
@@ -10,10 +10,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import shapely as s
 from shapely.geometry import shape
 
 import grid  # Sets up the conversion.
+from cells import CELL, ORIGIN, cell_of
 
 # Names and rectangles in British National Grid.
 AREAS = {
@@ -47,15 +49,21 @@ else:
     subprocess.run(["ogr2ogr", "-overwrite", "-t_srs", "EPSG:27700", "data/build/city.gpkg",
                     "data/build/city.osm.pbf", "multipolygons", "-where", f"osm_id = '{RELATION}'",
                     "-nln", "city"], check=True, stdout=sys.stderr)
-Path("data/build/area.json").write_text(json.dumps({"name": name}))
 geojson = subprocess.check_output(["ogr2ogr", "-f", "GeoJSON", "/vsistdout/", "data/build/city.gpkg"])
 city = shape(json.loads(geojson)["features"][0]["geometry"])
 
-# Allow a margin for complete ways and round the terrain request to whole metres.
 x0, y0, x1, y1 = city.bounds
+# The build works on whole cells.
+first, last = cell_of((x0 + .01, y1 - .01)), cell_of((x1 - .01, y0 + .01))
+west, north = ORIGIN + np.multiply(first, CELL) * [1, -1]
+east, south = ORIGIN + np.add(last, 1) * CELL * [1, -1]
+Path("data/build/area.json").write_text(json.dumps({"name": name, "piece": AREA}))
+
+# Allow a margin for complete ways and round the terrain request to whole metres.
 corners = "".join(f"{x} {y}\n" for x in (x0 - 500, x1 + 500) for y in (y0 - 500, y1 + 500))
 corners = subprocess.check_output(["gdaltransform", "-s_srs", "EPSG:27700", "-t_srs", "EPSG:4326"],
                                   input=corners, text=True)
 lon, lat = zip(*(map(float, row.split()[:2]) for row in corners.splitlines()))
 print(min(lon), min(lat), max(lon), max(lat), sep=",", end=" ")
-print(math.floor(x0) - 10, math.floor(y0) - 10, math.ceil(x1) + 10, math.ceil(y1) + 10)
+print(math.floor(x0) - 10, math.floor(y0) - 10, math.ceil(x1) + 10, math.ceil(y1) + 10, end=" ")
+print(west, south, east, north)

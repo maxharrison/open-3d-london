@@ -13,7 +13,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `overrides.py` | Applies and checks local corrections |
 | `smooth.py` | Display terrain |
 | `streets.py` | Roads, pavements and markings, and the static map |
-| `profiles.py` | Road widths and kerbs |
+| `profiles.py` | Road widths and kerbs, and the direction in which each street is read |
 | `kerbs.py` | Finds kerbs in the LiDAR ground |
 | `scenery.py` | Parks, water and other ground cover |
 | `banks.py` | River walls, beaches, river stairs, slipways and piers |
@@ -29,6 +29,9 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `building_styles.py` | Material, colour and roof tags, and walls without floors of windows |
 | `lidar.py` | LiDAR heights |
 | `tiles.py` | Writes the 3D tiles |
+| `cells.py` | The grid of the map, and how its files are packed |
+| `far.py` | The coarse ground, simple blocks and tree crowns for far views |
+| `join.py` | The last step: lists all pieces of the map in `index.js` and `models.js` |
 
 | Tool in `src/` | Purpose |
 | --- | --- |

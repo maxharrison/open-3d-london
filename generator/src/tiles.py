@@ -1,8 +1,8 @@
 """Triangulate the terrain and street polygons together, in metres."""
 
-import base64
-import gzip
 import json
+import shutil
+from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -14,15 +14,17 @@ from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 from banks import Banks, tread_areas
+from cells import AREA, CELL, ORIGIN, OUT, TILE, load, pack_mesh, planes, read_mesh, save, split
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
+from far import far_file
 from spans import join_models
 from terraces import climb, find_terraces, guards, sample, side_walls, without_modelled
 from objects import write_objects
 from scenery import features
 
-SIZE = 192
 SMOOTHING = 2
-OUT = Path("out/tiles")
+GUIDE = Path("data/build/street-guide.npy")
+MAP = Path("data/build/map.png")
 HEIGHTS = Path("data/build/smoothed.npy")
 SHORE = Path("data/build/shore.npy")
 WALKS = ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
@@ -140,7 +142,7 @@ def surface_groups(areas, bounds, height, step, drops, treads, rim=None):
     return groups
 
 
-def write_tile(name, bounds, groups, walls, soffits):
+def write_tile(path, bounds, groups, walls, soffits, guide=b""):
     """Write the ground's groups and then the decks' groups. walls and soffits are the decks' structure, in faces
     of four and three corners. Their corners stay separate, so that each face can be shaded flat."""
     # Local centimetres fit in signed 16-bit coordinates. Index shared vertices.
@@ -156,11 +158,8 @@ def write_tile(name, bounds, groups, walls, soffits):
     # Structure goes just before the kerbs of the decks, and the ground has none.
     split, half = len(index) - sizes[-1], len(groups) // 2
     index = np.concatenate([index[:split], built, index[split:]])
-    counts = np.array([len(vertices), *sizes[:half - 1], 0, sizes[half - 1], *sizes[half:-1], len(built), sizes[-1]],
-                      dtype="<u4")
-    raw = counts.tobytes() + vertices.tobytes() + index.astype("<u2" if len(vertices) < 65536 else "<u4").tobytes()
-    encoded = base64.b64encode(gzip.compress(raw, compresslevel=1, mtime=0)).decode()
-    (OUT / f"{name}.js").write_text(f'document.currentScript.tile("{encoded}")\n')
+    sizes = [*sizes[:half - 1], 0, sizes[half - 1], *sizes[half:-1], len(built), sizes[-1]]
+    save(path, "tile", pack_mesh(sizes, vertices, index) + guide)
 
 
 def widen(layers, pieces):
@@ -256,24 +255,35 @@ def merged(nearby):
     return {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
 
 
-def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
+def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
     """Write both detail levels of one tile. This runs in a worker process.
     water is the river, its beaches and its level. edge is the line of the river walls, and bank has their faces."""
-    heights = np.load(HEIGHTS, mmap_mode="r")
+    x, y, right, bottom = bounds
+    corner = np.array([x, y])
 
-    ground = partial(sample, heights)
+    # Count from the corner of the tile. The same numbers then give the same tile, whatever piece of the map it is in.
+    def moved(shapes):
+        return s.transform(shapes, lambda xy: xy - corner)
+
+    def shifted(field):
+        return lambda xy: field(xy + corner)
+    bounds = 0, 0, right - x, bottom - y
+    ground = shifted(partial(sample, np.load(HEIGHTS, mmap_mode="r")))
     river, beach, level = water
-    wet = [("river", river, lambda xy: np.full(xy.shape[:-1], level))] if river.area else []
+    wet = [("river", moved(river), lambda xy: np.full(xy.shape[:-1], level))] if river.area else []
     if beach.area:
-        wet.append(("gravel", beach, partial(sample, np.load(SHORE, mmap_mode="r"))))
+        wet.append(("gravel", moved(beach), shifted(partial(sample, np.load(SHORE, mmap_mode="r")))))
 
-    layers = merged(nearby)
+    layers = merged({kind: moved(shapes) for kind, shapes in nearby.items()})
     drops = finish_junctions(layers)
-    levels = [(claim(layers, remaining, kinds), ground, drops, treads, edge)]
+    levels = [(claim(layers, moved(remaining), kinds), ground, drops, [(moved(area), z) for area, z in treads],
+               edge and moved(edge))]
     # The faces of the river walls and piers, and their tops.
-    walls, soffits = [bank[0]], [bank[1]]
+    walls, soffits = ([part - [x, y, 0]] for part in bank)
     for area, shapes, field, fill, rim, faces, covered in decks:
-        layers = merged(shapes)
+        area, rim, covered = moved(area), moved(rim), moved(covered)
+        field, faces = shifted(field), faces - [x, y, 0]
+        layers = merged({kind: moved(group) for kind, group in shapes.items()})
         drops = finish_junctions(layers, "pavement" if fill == "road" else fill)
         areas = claim(layers, area, kinds)
         areas[fill] = areas[fill].union(areas["ground"], grid_size=.01).buffer(0)
@@ -291,15 +301,48 @@ def build_tile(bounds, remaining, nearby, kinds, treads, decks, water, edge, ban
             place = ["ground", *kinds].index(kind)
             ground[place] = np.concatenate([ground[place], np.dstack((xy, height(xy)))])
         raised = [np.concatenate(group) for group in zip(*raised)] or [np.empty((0, 3, 3))] * len(ground)
-        write_tile(f"{bounds[0]}_{bounds[1]}_{step}", bounds, [*ground, *raised], np.concatenate(walls),
-                   np.concatenate(soffits))
+        guide = b""
+        if step == 1:
+            part = np.load(GUIDE, mmap_mode="r")[:, y:bottom, x:right]
+            guide = part.tobytes() if part.any() else b""
+        write_tile(name.with_name(f"{name.name}_{step}.js"), bounds, [*ground, *raised], np.concatenate(walls),
+                   np.concatenate(soffits), guide)
+
+
+def build_cell(folder, cell, tiles, kinds, corner, near):
+    """Write both files of a cell from its finished tiles, and return its row for index.js without the piece."""
+    heights = np.load(HEIGHTS, mmap_mode="r")
+    first = np.multiply(cell, 4)
+    mask, groups = 0, []
+    for tile in tiles:
+        at = np.subtract(tile, first)
+        mask |= 1 << int(at[0] + 4 * at[1])
+        soil, _ = read_mesh(load(folder / f"{tile[0]}_{tile[1]}_8.js"), 2 * len(kinds))
+        groups.append([group / 100 + [*at * TILE, 0] for group in soil])
+
+    def height(xy):
+        return sample(heights, xy + np.multiply(cell, CELL) - corner).astype(float)
+    styles, rows, _, facades, *_, trees = near
+    name = f"{cell[0]}_{cell[1]}.js"
+    save(folder / f"near_{name}", "near", json.dumps(near, separators=(",", ":"), allow_nan=False).encode())
+    save(folder / f"far_{name}", "far", far_file(groups, kinds, height, rows, styles, facades, trees))
+    points = np.concatenate([group.reshape(-1, 3) for soil in groups for group in soil])
+    points = [points, *(np.column_stack((np.reshape(row[0][0], (-1, 2)), np.full(len(row[0][0]) // 2, level)))
+                        for row in rows for level in row[1:3])]
+    low, high = (edge([part.min(axis=0) if edge is np.min else part.max(axis=0) for part in points], axis=0)
+                 for edge in (np.min, np.max))
+    west, north, bottom = np.floor(np.minimum(low, [0, 0, np.inf])).astype(int).tolist()
+    east, south, top = np.ceil(np.maximum(high, [CELL, CELL, -np.inf])).astype(int).tolist()
+    return [*cell, mask, west, north, east, south, bottom, top]
 
 
 def build_tiles(layers, constraints, decks, passages, flights, steps):
-    OUT.mkdir(exist_ok=True)
-    # Another area can have left tiles that this one does not overwrite.
-    for old in OUT.glob("*.js"):
-        old.unlink()
+    about = json.loads(AREA.read_text())
+    folder = OUT / about["piece"]
+    # Another area can have left files that this one does not overwrite.
+    shutil.rmtree(OUT, ignore_errors=True)
+    folder.mkdir(parents=True)
+    shutil.move(MAP, folder / MAP.name)
     with rasterio.open("data/build/display.tif") as src:
         heights = src.read(1)
         valid = heights != src.nodata
@@ -340,16 +383,19 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     banks.faces, banks.tops = (np.concatenate(group) for group in
                                zip((banks.faces, banks.tops), guards(decks, ends, origin, street),
                                    side_walls(climbs, flights, [*decks, *terraces], street, origin)))
-    write_objects(OUT, origin, smoothed, layers, passages, [*decks, *terraces])
+    # The raster starts at the corner of a cell.
+    corner = ((origin - ORIGIN) * [1, -1]).astype(int)
+    objects, homes, trees, models = write_objects(folder, origin, smoothed, layers, passages, [*decks, *terraces])
+    cells, places = split(objects, homes, trees, corner)
 
     def index(layers, constraints):
         trees = {}
         for kind, polygons in (layers | constraints).items():
-            local = s.get_parts(s.transform(np.array(polygons), lambda xy: (xy - origin) * [1, -1]))
+            shapes = s.get_parts(np.array(polygons))
             # Surfaces must be polygons. Constraints include lowered kerb lines.
             if kind in layers:
-                local = local[s.get_type_id(local) == 3]
-            local = s.simplify(local, .05)
+                shapes = shapes[s.get_type_id(shapes) == 3]
+            local = s.transform(s.simplify(shapes, .05), lambda xy: (xy - origin) * [1, -1])
             # A buffered outline can cross itself, and the union for a tile then fails.
             polygons = s.get_type_id(local) == 3
             local[polygons] = s.buffer(local[polygons], 0)
@@ -388,11 +434,12 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         np.save(SHORE, banks.shore)
     empty = {kind: [] for kind in trees}
     middles = banks.faces[:, [0, 2], :2].mean(axis=1), banks.tops[..., :2].mean(axis=1)
-    tiles, jobs = [], []
+    names = ["ground", *layers, "structure", "kerb"]
+    tiles, jobs = defaultdict(list), []
     with ProcessPoolExecutor() as pool:
-        for y in range(0, src.height, SIZE):
-            for x in range(0, src.width, SIZE):
-                bounds = (x, y, min(x + SIZE, src.width), min(y + SIZE, src.height))
+        for y in range(0, src.height, TILE):
+            for x in range(0, src.width, TILE):
+                bounds = (x, y, x + TILE, y + TILE)
                 box = s.box(*bounds)
                 if s.intersection(land, box).area == 0:
                     continue
@@ -419,11 +466,21 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
                 water = polygonal(banks.water.intersection(box)), polygonal(banks.beach.intersection(box)), banks.level
                 edge = banks.open.boundary.intersection(box.buffer(1))
                 bank = [faces[within(at)] for faces, at in zip((banks.faces, banks.tops), middles)]
-                jobs.append(pool.submit(build_tile, bounds, remaining, nearby, list(layers), steps, over, water,
-                                        None if edge.is_empty else edge, bank))
-                tiles.append(bounds)
+                col, row = ((corner + [x, y]) // TILE).tolist()
+                jobs.append(pool.submit(build_tile, folder / f"{col}_{row}", bounds, remaining, nearby, list(layers),
+                                        steps, over, water, None if edge.is_empty else edge, bank))
+                tiles[col // 4, row // 4].append((col, row))
         for job in jobs:
             job.result()
-    (OUT / "index.js").write_text(
-        f"showMap({src.width},{src.height},{json.dumps(tiles)},{json.dumps(['ground', *layers, 'structure', 'kerb'])},"
-        f"{json.dumps(origin)},{Path('data/build/area.json').read_text()})\n")
+        empty = [], [], {}, [], {}, {}, []
+        jobs = [pool.submit(build_cell, folder, cell, inside, names, corner, cells.get(cell, empty))
+                for cell, inside in sorted(tiles.items())]
+        rows = [job.result() for job in jobs]
+    for model in models:
+        used = defaultdict(list)
+        for number in model[9]:
+            cell, own = places[number]
+            used["{}_{}".format(*cell)].append(own)
+        model[9] = used
+    (folder / "piece.json").write_text(json.dumps({"name": about["name"], "kinds": names, "cells": rows,
+                                                   "models": models}))

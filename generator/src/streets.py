@@ -18,7 +18,7 @@ from shapely.ops import substring
 
 from kerbs import Kerbs
 from decks import split
-from tiles import build_tiles
+from tiles import GUIDE, MAP, build_tiles
 from profiles import PATHS, ROADS, kerb_samples, metres, on_ground, road_profiles, way_width
 from scenery import cover, features
 
@@ -662,9 +662,7 @@ def street_guide(grid, carriageways, decks):
             junctions[grid.index(*point)] = True
     fade = np.clip((distance_transform_edt(~junctions) - 5) / 8, 0, 1)
     guide[2] += (np.rint(fade * 31).astype("uint8") << 3)
-    with rasterio.open("data/build/street-guide.png", "w", driver="PNG", count=3,
-                       width=grid.width, height=grid.height, dtype="uint8", transform=grid.transform) as dst:
-        dst.write(guide)
+    np.save(GUIDE, guide)
 
 
 def add_surfaces(net, geom, props, polygons, out=sys.stdout):
@@ -815,7 +813,7 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
 
 
 def paint_map(net, decks, shade):
-    """Write out/map.png and the street guide at half-metre pixels over the shade grid."""
+    """Write map.png at half-metre pixels over the shade grid, and the street guide."""
     street_guide(shade, net.carriageways, decks)
     size = (shade.height * 2, shade.width * 2)
     transform = shade.transform * shade.transform.scale(.5)
@@ -829,7 +827,7 @@ def paint_map(net, decks, shade):
                         out_shape=size, transform=transform, dtype="uint8")
     light = shade.read(1, out_shape=size, resampling=Resampling.bilinear)
     palette = np.array([COLOURS["plaza"], *COLOURS.values()], dtype="float32")
-    with rasterio.open("out/map.png", "w", driver="PNG", count=3, width=size[1], height=size[0],
+    with rasterio.open(MAP, "w", driver="PNG", count=3, width=size[1], height=size[0],
                        dtype="uint8", transform=transform, crs=shade.crs) as dst:
         for band in range(3):
             values = palette[classes, band] * (.55 + light / 400)

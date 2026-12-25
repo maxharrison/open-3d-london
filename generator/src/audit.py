@@ -4,12 +4,12 @@ import json
 import subprocess
 from collections import Counter, defaultdict
 from itertools import chain
-from pathlib import Path
 
 import numpy as np
 import shapely as s
 
 import grid  # Sets up the conversion.
+from cells import CELL, ORIGIN, OUT, TILE, index, listed, load
 from check import read
 from objects import demolished, footprints
 from scenery import features
@@ -91,29 +91,31 @@ def feature_type(tags, geom):
         return f"{key}={value} {SHAPE.get(geom.geom_type, 'area')}"
 
 
-def built(name):
-    """The arguments that a file in out/tiles/ passes to the viewer."""
-    text = Path(f"out/tiles/{name}.js").read_text()
-    return json.loads(f"[{text[text.index('(') + 1:text.rindex(')')]}]")
+def cells():
+    """Yield the corner of each cell from the origin of the map, and what its near file holds."""
+    pages = index()
+    for col, row, piece, *_ in pages["cells"]:
+        yield np.multiply((col, row), CELL), json.loads(load(OUT / pages["pieces"][piece] / f"near_{col}_{row}.js"))
 
 
 def street_states():
     """Yield (ID, state, reason) for the ways and areas that the street build reads."""
-    *_, tiles, kinds, (left, top), _ = built("index")
-    decks = [group[..., :2] + [x, y] for x, y, *_ in tiles
-             for kind, group in read(f"{x}_{y}", kinds)[1].items() if kind not in ("structure", "kerb")]
-    decks = s.STRtree(s.polygons(np.concatenate(decks or [np.empty((0, 3, 2))]) * [1, -1] + [left, top]))
-    blocks = built("buildings")[0][1]
-    rings = [[np.reshape(ring, (-1, 2)) for ring in block[0]] for block in blocks]
+    pages = index()
+    decks = [group[..., :2] + np.multiply(tile[1:], TILE) for tile in listed(pages)
+             for kind, group in read(tile, pages["kinds"])[1].items() if kind not in ("structure", "kerb")]
+    decks = s.STRtree(s.polygons(np.concatenate(decks or [np.empty((0, 3, 2))]) * [1, -1] + ORIGIN))
+    blocks = [(corner, block) for corner, near in cells() for block in near[1]]
+    rings = [[np.reshape(ring, (-1, 2)) + corner for ring in block[0]] for corner, block in blocks]
     buildings = s.STRtree([s.Polygon(shell, holes) for shell, *holes in rings])
     ground = np.load("data/build/smoothed.npy", mmap_mode="r")
+    start = np.min([corner for corner, _ in cells()], axis=0)
 
     def blocked(point):
         """Whether a wall or a low ceiling fills the space above a point on a street."""
-        x, y = point.x - left, top - point.y
-        level = ground[min(int(y), len(ground) - 1), min(int(x), ground.shape[1] - 1)]
+        x, y = (s.get_coordinates(point)[0] - ORIGIN) * [1, -1]
+        level = ground[int(y - start[1]), int(x - start[0])]
         above = buildings.query(s.Point(x, y), predicate="within")
-        return any(blocks[i][1] < level + 1.5 < blocks[i][2] for i in above)
+        return any(blocks[i][1][1] < level + 1.5 < blocks[i][1][2] for i in above)
 
     net = Network(defaultdict(list), s.STRtree([]))
     for tags, geom in chain(features("areas"), features("ways")):
@@ -154,7 +156,7 @@ def object_states():
             "construction site without a height" if tags.get("building") == "construction" else
             "tiny, or repeats the buildings inside it")
         yield key, "drawn" if key in drawn else "missing", reason
-    trees = {str(row[2]) for row in built("trees")[0]}
+    trees = {str(row[2]) for row in [tree for _, near in cells() for tree in near[6]]}
     for tags, geom in features("trees"):
         if tags.get("natural") == "tree":
             drawn = tags["osm_id"] in trees

@@ -6,7 +6,7 @@ mkdir -p data/raw
 curl -fL --remove-on-error -o data/raw/london.osm.pbf \
   https://download.geofabrik.de/europe/united-kingdom/england/greater-london-latest.osm.pbf
 bounds=$(uv run --locked generator/src/boundary.py)
-read -r _ west south east north <<< "$bounds"
+read -r _ west south east north _ <<< "$bounds"
 # The LiDAR service returns at most 50 MB per request, so fetch 3 km squares and merge them.
 lidar() {
   local out=$1 coverage=$2 tiles=() x y tile
