@@ -22,6 +22,11 @@ def tidal(tags):
     return tags.get("wetland") == "tidalflat" or natural in ("beach", "shingle", "mud") and tags.get("tidal") == "yes"
 
 
+# Sports that are played on grass.
+FIELDS = ("soccer", "football", "cricket", "rugby", "rugby_union", "rugby_league", "bowls", "field_hockey", "hockey",
+          "american_football", "gaelic_games", "archery", "rounders", "baseball", "golf", "croquet", "lacrosse")
+
+
 def cover(tags):
     use, natural, surface = tags.get("landuse"), tags.get("natural"), tags.get("surface")
     if tags.get("amenity") == "fountain":
@@ -45,5 +50,18 @@ def cover(tags):
         return "sand" if surface == "sand" else "gravel"
     if tags.get("amenity") == "courtyard" or tags.get("place") == "square" or tags.get("leisure") == "outdoor_seating":
         return "plaza"
-    if tags.get("leisure") in ("park", "garden") or use == "recreation_ground":
+    if natural == "sand":
+        return "sand"
+    if natural == "wood" or use == "forest":
+        return "scrub"
+    if tags.get("leisure") == "pitch":
+        # Grass is not worth a tag to most mappers. The others are courts.
+        soft = surface in (None, "artificial_turf") and tags.get("sport", "soccer").split(";")[0] in FIELDS
+        return "grass" if soft else None
+    if natural in ("grassland", "heath") or use in ("meadow", "farmland", "greenfield", "orchard"):
+        return "grass"
+    # What is mapped inside these lies above them.
+    if (tags.get("leisure") in ("park", "garden", "common", "golf_course", "nature_reserve", "dog_park")
+            or use in ("recreation_ground", "cemetery", "village_green", "playing_fields", "allotments")
+            or tags.get("amenity") == "grave_yard"):
         return "garden"

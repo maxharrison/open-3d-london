@@ -414,6 +414,8 @@ class Banks:
         shore = self.map.difference(self.open)
         walls, tops = [], []
         for area, floats in self.jetties:
+            # People walk from one pier onto the next.
+            others = s.union_all([other for other, _ in self.jetties if other is not area]).buffer(1)
             # Close the gap that is often left between a pier and the bank.
             joint = area.union(polygonal(shore.intersection(area.buffer(4), grid_size=.01)), grid_size=.01)
             joint = joint.buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
@@ -447,14 +449,14 @@ class Banks:
                         heights = list(self.ends[i])
                         heights[foot] = float(field(end[None])[0])
                         self.ends[i] = tuple(heights)
-                for shape, low, high in self.pier_parts(part, field, floats, shore, tide):
+                for shape, low, high in self.pier_parts(part, field, floats, shore, tide, others):
                     sides, top = box_faces(shape, low, high)
                     walls.append(sides)
                     tops.append(top)
                 self.piers.append((part, field))
         self.faces, self.tops = np.concatenate([self.faces, *walls]), np.concatenate([self.tops, *tops])
 
-    def pier_parts(self, part, field, floats, shore, tide):
+    def pier_parts(self, part, field, floats, shore, tide, others):
         """Yield the edge, the hull or posts, and the railing of a pier as (shape, lowest, highest)."""
         def sunk(xy):
             return np.full(xy.shape[:-1], tide - SUNK)
@@ -473,7 +475,9 @@ class Banks:
             yield p, under, over
         for p in polygons(edge.intersection(hull), .01):
             yield p, sunk, over
-        rim = part.buffer(-.1, join_style="mitre").boundary.difference(shore.union(self.stairs).buffer(.15))
+        # A shape that keeps its grid can vanish when it is shrunk.
+        rim = s.set_precision(part, 0).buffer(-.1, join_style="mitre").boundary
+        rim = rim.difference(s.union_all([shore.buffer(.15), self.stairs.buffer(.15), others]))
         yield from railing(rim, field)
         if not floats:
             inner = part.buffer(-.8, join_style="mitre").boundary.difference(shore.buffer(2))

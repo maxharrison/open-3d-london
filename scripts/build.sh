@@ -6,7 +6,8 @@ mkdir -p out data/build/osm
 # Fail instead of falling back to a rougher conversion.
 export PROJ_USER_WRITABLE_DIRECTORY="$PWD/data/raw/proj" PROJ_ONLY_BEST_DEFAULT=YES
 bounds=$(uv run --locked generator/src/boundary.py)
-read -r osm_bounds cells <<< "$bounds"
+read -r osm_bounds west south east north box <<< "$bounds"
+cells="$west $south $east $north"
 
 # Cut the two surveys to the area, from the squares that download.sh keeps and from whole files in data/raw.
 shopt -s nullglob
@@ -22,7 +23,7 @@ gdalwarp -overwrite -cutline data/build/city.gpkg -te $cells -tr 1 1 \
 
 # The Thames multipolygons extend beyond the street extract. Assemble them first.
 osmium tags-filter data/raw/london.osm.pbf wr/water=river -O -o data/build/river.osm.pbf
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/river.osm.pbf multipolygons -where "natural = 'water'" > data/build/osm/river.geojson
 
 # Keep complete ways until we clip them to the City in British National Grid.
@@ -31,56 +32,67 @@ osmium extract -b "$osm_bounds" data/raw/london.osm.pbf -O -o data/build/centre.
 sed '/^closed_ways_are_polygons=/s/$/,building:part,area:highway,man_made=tower,man_made=chimney,man_made=obelisk,man_made=column,man_made=bridge,man_made=pier/' \
   "$(gdal-config --datadir)/osmconf.ini" > data/build/osmconf.ini
 # Monuments and towers mapped without building=* are drawn like buildings when they have a height.
-ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf multipolygons \
   -where "building IS NOT NULL OR other_tags LIKE '%\"building:part\"%'
     OR ((man_made IN ('tower','chimney','obelisk','column') OR historic IN ('monument','memorial'))
       AND (other_tags LIKE '%\"height\"%' OR other_tags LIKE '%\"building:levels\"%'))" > data/build/osm/buildings.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf points -where "other_tags LIKE '%natural%tree%'" > data/build/osm/trees.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
+  /vsistdout/ data/build/centre.osm.pbf lines -where "other_tags LIKE '%\"natural\":\"tree_row\"%'" > data/build/tree_rows.geojson
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf lines -where "highway IS NOT NULL" > data/build/osm/ways.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf lines -where "barrier = 'kerb'" > data/build/osm/kerbs.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf points -where "barrier = 'kerb'" > data/build/kerb_points.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf lines \
   -where "railway IN ('rail','light_rail','subway','narrow_gauge')" > data/build/rails.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf points \
   -where "highway IN ('give_way','stop') OR other_tags LIKE '%\"cycleway\":\"asl\"%'" > data/build/stop_points.geojson
-ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf multipolygons \
   -where "building IS NULL AND (other_tags LIKE '%highway%' OR place = 'square'
-    OR landuse IN ('grass','construction','flowerbed','recreation_ground')
-    OR natural IN ('water','scrub','wetland','beach','shingle','mud') OR leisure IN ('garden','park','outdoor_seating')
-    OR amenity IN ('courtyard','fountain')
+    OR landuse IN ('grass','construction','flowerbed','recreation_ground','cemetery','meadow','village_green',
+      'playing_fields','farmland','greenfield','orchard','allotments','forest')
+    OR natural IN ('water','scrub','wetland','beach','shingle','mud','wood','grassland','heath','sand')
+    OR leisure IN ('garden','park','outdoor_seating','common','golf_course','nature_reserve','dog_park','pitch')
+    OR amenity IN ('courtyard','fountain','grave_yard')
     OR other_tags LIKE '%\"waterway\":\"dock\"%' OR other_tags LIKE '%landcover%' OR other_tags LIKE '%surface%')" > data/build/osm/areas.geojson
 
-ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf multipolygons -where "man_made = 'bridge' OR building = 'bridge'" > data/build/bridges.geojson
-ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf multipolygons -where "man_made = 'pier'" > data/build/piers.geojson
-ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf lines \
   -where "man_made = 'pier' OR (highway IS NULL AND (other_tags LIKE '%\"leisure\":\"slipway\"%' OR waterway = 'slipway'))" \
   > data/build/pier_lines.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf points -where "other_tags LIKE '%\"entrance\"%'" > data/build/entrances.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf lines -where "other_tags LIKE '%\"aeroway\"%'" > data/build/airfield_lines.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf points -where "other_tags LIKE '%\"aeroway\"%'" > data/build/airfield_points.geojson
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf multipolygons -where "aeroway IN ('aerodrome','apron')" > data/build/airfield_areas.geojson
+# Whether open ground that nobody mapped is a lawn depends on the use of the land.
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
+  /vsistdout/ data/build/centre.osm.pbf multipolygons \
+  -where "building IS NULL AND (landuse IS NOT NULL OR natural IS NOT NULL OR leisure IS NOT NULL OR amenity IS NOT NULL
+    OR aeroway IS NOT NULL OR tourism IS NOT NULL OR man_made IS NOT NULL)" > data/build/zones.geojson
 # What goes on inside a building decides its type.
-ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf points \
   -where "other_tags LIKE '%\"shop\"%' OR other_tags LIKE '%\"amenity\"%'" > data/build/use_points.geojson
-ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf multipolygons \
   -where "building IS NULL AND (shop IS NOT NULL OR amenity IS NOT NULL OR landuse = 'residential')" > data/build/use_areas.geojson
+
+uv run --locked generator/src/trim.py
 
 # Apply reviewed edits before both GIS export and terrain generation.
 uv run --locked generator/src/overrides.py
