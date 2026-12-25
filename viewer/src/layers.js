@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { glassShader, skyShader } from './glass.js';
 import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
 import { roofMaterial, roofShader } from './roofs.js';
@@ -312,8 +312,7 @@ export function facadeMaterial(table) {
 }
 
 // An irregular crown. The displaced position is a smooth normal for the corners that faces repeat.
-function crownGeometry(detail) {
-  const crown = new THREE.IcosahedronGeometry(1, detail);
+function crownGeometry(detail, crown = new THREE.IcosahedronGeometry(1, detail)) {
   const p = crown.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -325,8 +324,16 @@ function crownGeometry(detail) {
   crown.deleteAttribute('uv');
   return mergeVertices(crown);
 }
+// A crown for the eye, and a simpler one behind it in the same lists for its shadow.
+function crown(detail) {
+  const shapes = [crownGeometry(detail), crownGeometry(Math.max(0, detail - 1))], [seen, shade] = shapes.map(shape => shape.index.count);
+  const geometry = mergeGeometries(shapes);
+  geometry.userData = { seen: [0, seen], shade: [seen, shade] };
+  geometry.setDrawRange(0, seen);
+  return geometry;
+}
 
-const stem = new THREE.CylinderGeometry(.65, 1, 1, 7), near = crownGeometry(2), far = crownGeometry(1), blob = crownGeometry(0);
+const stem = new THREE.CylinderGeometry(.65, 1, 1, 7), near = crown(2), far = crown(1), blob = crown(0);
 const bark = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x5f5a4e) });
 const foliage = new THREE.MeshStandardMaterial({ roughness: 1 });
 foliage.onBeforeCompile = shader => {
@@ -353,8 +360,9 @@ foliage.onBeforeCompile = shader => {
       }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
       float leafPixel = length(fwidth(leafPosition));
-      float leaf = (leafNoise(leafPosition * 1.7) - .5) * (1.0 - smoothstep(.2, .6, leafPixel))
-        + (leafNoise(leafPosition * 6.0) - .5) * (1.0 - smoothstep(.05, .17, leafPixel));
+      float leaf = 0.0;
+      if (leafPixel < .6) leaf += (leafNoise(leafPosition * 1.7) - .5) * (1.0 - smoothstep(.2, .6, leafPixel));
+      if (leafPixel < .17) leaf += (leafNoise(leafPosition * 6.0) - .5) * (1.0 - smoothstep(.05, .17, leafPixel));
       diffuseColor.rgb *= 1.0 + 1.1 * leaf;`);
 };
 
@@ -366,6 +374,10 @@ function copies(shape, material, { matrices, colours }) {
   mesh.count = matrices.length / 16;
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.userData.kind = 'trees';
+  if (shape.userData.shade) {
+    mesh.onBeforeShadow = () => shape.setDrawRange(...shape.userData.shade);
+    mesh.onAfterShadow = () => shape.setDrawRange(...shape.userData.seen);
+  }
   return mesh;
 }
 
@@ -380,10 +392,16 @@ export function treePart({ x, z, trunk, leaves, whole }) {
   again.instanceMatrix = stems.instanceMatrix;
   simple.add(again);
   const levels = new THREE.LOD();
-  // Distances are from the middle of the part, so the detailed crowns reach at least 270 m from the camera.
+  // Distances are from the middle of the part, so the detailed crowns reach at least 160 m from the camera.
   // From afar, one crown stands for the whole tree.
-  levels.addLevel(close, 0).addLevel(simple, 410).addLevel(copies(blob, foliage, whole), 850);
+  const single = copies(far, foliage, whole), last = copies(blob, foliage, whole);
+  last.instanceMatrix = single.instanceMatrix;
+  last.instanceColor = single.instanceColor;
+  levels.addLevel(close, 0).addLevel(simple, 300).addLevel(single, 560).addLevel(last, 850);
   levels.position.set(x, 0, z);
   return levels;
 }
 export const crowns = whole => copies(blob, foliage, whole);
+// Far away a tree is a few pixels, so eight faces will do. They reach further out, to cover as much.
+export const crownShapes = { blob, speck: crownGeometry(0, new THREE.OctahedronGeometry(1.17)) };
+

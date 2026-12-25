@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { blocksMesh } from './far.js';
-import { bound, buildingPart, crowns, facadeMaterial, hideRows, treePart } from './layers.js';
+import { bound, buildingPart, crowns, crownShapes, facadeMaterial, hideRows, treePart } from './layers.js';
 import { release } from './materials.js';
 import { setupSquares } from './squares.js';
 
@@ -146,7 +146,8 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
           for (const list of [trees.instanceMatrix, trees.instanceColor]) list.onUpload(release);
           trees.raycast = () => {};
           trees.position.set(x, 0, z);
-          mesh.add(trees);
+          mesh.add(cell.far.trees = trees);
+          trees.userData.all = trees.count;
         }
         mesh.visible = Boolean(cell.away);
       };
@@ -224,6 +225,12 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
         changed();
       }
       if (cell.far.blocks) cell.far.blocks.geometry.setDrawRange(0, distance > 5000 ? cell.far.blocks.userData.large : Infinity);
+      if (cell.far.trees) {
+        const { trees } = cell.far;
+        trees.geometry = distance > 2000 ? crownShapes.speck : crownShapes.blob;
+        // The tallest come first.
+        trees.count = Math.ceil(trees.userData.all * (distance > 5000 ? .5 : 1));
+      }
       if (!close && away) for (const item of [cell.near, ...cell.tiles]) drop(item);
     }
     queue = queue.sort((a, b) => a[0] - b[0]).map(([, item]) => item);
