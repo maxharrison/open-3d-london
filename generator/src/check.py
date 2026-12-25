@@ -211,7 +211,8 @@ def main():
     tiles, kinds = list(listed(pages)), pages["kinds"]
     left, top = ORIGIN
     found, models = defaultdict(list), parapets(ORIGIN)
-    with ProcessPoolExecutor() as pool:
+    # Each process needs up to 2 GB in a piece of the big map.
+    with ProcessPoolExecutor(6) as pool:
         for rows in pool.map(partial(check, kinds=kinds, models=models), tiles, chunksize=8):
             for problem, area, x, y in rows:
                 found[problem].append((area, left + x, top - y))
