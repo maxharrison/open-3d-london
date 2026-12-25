@@ -13,7 +13,7 @@ from rasterio.features import geometry_window, rasterize
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from shapely.ops import substring
 
-from decks import DEPTH, quads
+from decks import DEPTH, polygonal, quads
 from lidar import DTM
 from models import replaced
 from objects import element
@@ -34,6 +34,8 @@ BLUR = 1.5
 EDGE = 5
 # Smaller islands are the feet of bridges. They keep their shape where no bridge model stands on them.
 ISLAND = 1500
+# In a dock, only islands this small are posts. The others are quays.
+POST = 25
 # Height of a beach above the water where it meets the wall.
 BEACH = .7
 # Height of a floating pier above the water, and the slope of the way down to it.
@@ -118,11 +120,11 @@ class Banks:
         # The edge of the map can cut across the river, and has no wall. It goes by whole cells, and the river does not.
         self.rim = land.boundary.buffer(1).union(s.box(*land.buffer(9).bounds).difference(land))
         river = river.union(river.buffer(1.5).intersection(self.rim)).buffer(0)
-        def islands(water):
+        def islands(water, largest):
             holes = [s.Polygon(ring) for p in polygons(water) for ring in p.interiors]
-            return [hole for hole in holes if hole.area < ISLAND]
-        holes = islands(river) + [hole for dock, _ in self.docks for hole in islands(dock)]
-        self.thames = river.union(s.union_all(islands(river))).buffer(0)
+            return [hole for hole in holes if hole.area < largest]
+        holes = islands(river, ISLAND) + [hole for dock, _ in self.docks for hole in islands(dock, POST)]
+        self.thames = river.union(s.union_all(islands(river, ISLAND))).buffer(0)
         # The river and the docks are one body of water from here on, and tide has the level of the nearest part.
         self.river = s.union_all([river, basins, *holes], grid_size=.01).buffer(0) if self.docks else self.thames
         self.tide = np.full(self.shape, TIDE, dtype="float32")
@@ -413,9 +415,10 @@ class Banks:
         walls, tops = [], []
         for area, floats in self.jetties:
             # Close the gap that is often left between a pier and the bank.
-            joint = area.union(shore.intersection(area.buffer(4)))
+            joint = area.union(polygonal(shore.intersection(area.buffer(4), grid_size=.01)), grid_size=.01)
             joint = joint.buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
-            area = area.union(joint.intersection(area.buffer(1.5))).intersection(self.open.difference(self.islets))
+            area = area.union(polygonal(joint.intersection(area.buffer(1.5), grid_size=.01)), grid_size=.01)
+            area = polygonal(area.intersection(self.open.difference(self.islets), grid_size=.01))
             joined = area.intersects(self.stairs)
             area = area.intersection(self.map).difference(self.stairs.buffer(.02))
             if joined:
