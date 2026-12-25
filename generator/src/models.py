@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 
-from cells import ORIGIN, cell_of, inside, read_area, save
+from cells import ORIGIN, inside, read_area, save
 
 ENTRIES = Path("data/build/models.json")
 # Most triangles and bytes for an add-on, a full model and a landmark.
@@ -241,7 +241,7 @@ def placed(xy):
 
 def write_files(out, name, entry, points):
     """Write a model, if one of the points where it stands is in a cell of this build."""
-    if any(inside(cell_of(point), read_area()) for point in points):
+    if any(inside(point, read_area()) for point in points):
         for file, end in (("file", ""), ("far", "_far")):
             if file in entry:
                 save(out / f"model_{name}{end}.js", "model", Path(entry[file]).read_bytes())

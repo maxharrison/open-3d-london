@@ -10,8 +10,9 @@ import numpy as np
 
 from cells import ORIGIN, OUT, TILE, load, pack_mesh, save, unpack
 
-# The most that a point can move, in centimetres.
-REACH = 10
+# The most that a point can move, in centimetres. Kerbs are searched in steps of 25 cm and then smoothed, so a close
+# choice between two steps can move an edge by a little more than 10 cm.
+REACH = 15
 
 
 class Mesh:

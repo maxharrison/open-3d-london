@@ -39,9 +39,11 @@ def edges(first, last):
     return [int(edge) for edge in (west, south, east, north)]
 
 
-def inside(cell, about):
-    """Whether this build writes a cell. A piece of the big map leaves out its margin."""
-    return all(first <= at <= last for first, at, last in zip(about["first"], cell, about["last"]))
+def inside(xy, about):
+    """Whether this build writes what stands at a point in British National Grid. A piece of the big map leaves out
+    its margin."""
+    west, south, east, north = about["core"]
+    return west <= xy[0] < east and south < xy[1] <= north
 
 
 def planes(values, width):
@@ -92,16 +94,19 @@ def read_mesh(raw, groups):
     return np.split(vertices[index].reshape(-1, 3, 3), np.cumsum(sizes)[:-1] // 3), rest
 
 
-def split(objects, homes, trees, corner):
+def split(objects, homes, trees, corner, about):
     """Share out the buildings and trees between the cells. objects holds the styles, rows, roof plant, facades, doors
     and stacks, as in FACADES.md, and homes has the cell of each row. Their points count from corner, which itself
     counts from the origin of the map. Return the near file of each cell as a list, and the cell and row number of
-    each row."""
+    each row. Buildings without a cell and trees outside the core are left out."""
     styles, rows, *kept = objects
     plant, facades, doors, stacks = kept
     cells = defaultdict(lambda: [{}, [], {}, {}, {}, {}, []])
     places = []
     for number, (row, home) in enumerate(zip(rows, homes)):
+        if home is None:
+            places.append(None)
+            continue
         used, own, *_, planted = cells[home]
         shift = corner - np.multiply(home, CELL)
 
@@ -127,6 +132,8 @@ def split(objects, homes, trees, corner):
         own.append(row)
     for tree in trees:
         xy = corner + tree[:2]
+        if not inside(ORIGIN + xy * [1, -1], about):
+            continue
         home = tuple(int(n) for n in xy // CELL)
         cells[home][6].append([*(xy - np.multiply(home, CELL)).round(2).tolist(), *tree[2:]])
     for cell in cells.values():

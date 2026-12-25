@@ -13,6 +13,15 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 Then stop, so the user can test.
 
+## After the East
+
+- [ ] Trees in parks. Far too few are drawn. The share of a park under crowns, drawn now against the survey (everything 3 to 40 m tall outside buildings), is 2.2% against 14.4% in Regent's Park, 4.7% against 16.8% in Hyde Park, 9.7% against 29.0% in St James's Park and 6.8% against 29.1% in Green Park.
+   - `scripts/build.sh` reads only single mapped trees. The extract has 304 woods and 161 tree rows as well, and many park trees are not mapped at all.
+   - `lidar.py` measures a crown only within 7 m of the trunk, so large crowns come out too narrow.
+   - A test found the missing trees as peaks of the survey inside mapped green areas, and gave each bit of canopy to its nearest tree up to 12 m. It added about 6,400 trees and came close to the survey. The script is `data/archive/parks/plant.py` in the generator's worktree. It left a few trees beyond the edge of the map, so clip them.
+- [ ] Ground beside buildings. The bare survey guesses the ground under a building, and the guess spills into the yard or quay beside it, such as at Flamsteed House, E538864 N177338, 1.9 m too low, and at Newfoundland, E537178 N180214. The first return has the right height there. A trial takes it where the ground runs on level from ground that both surveys agree on. In three samples of central it raises 0.4 to 1.4% of the area, mostly by 1 to 2 m. It moves the ground under models that are fitted, so Modeller has to check them again.
+- [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
+
 ## Next, in order
 
 1. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models. Send the coordinator a short draft.

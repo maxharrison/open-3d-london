@@ -26,7 +26,7 @@ def cover(tags):
     use, natural, surface = tags.get("landuse"), tags.get("natural"), tags.get("surface")
     if tags.get("amenity") == "fountain":
         return "fountain"
-    if natural == "water":
+    if natural == "water" or tags.get("waterway") == "dock" and tags.get("dock") != "drydock":
         # banks.py draws the rivers.
         return None if tags.get("water") == "river" else "lake"
     if tidal(tags):

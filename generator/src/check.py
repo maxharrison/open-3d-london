@@ -76,8 +76,8 @@ def problems(tile, kinds, models):
     west, east = models[..., :2].min(axis=1), models[..., :2].max(axis=1)
     near = ((east > [x - 1, y - 1]) & (west < [right + 1, bottom + 1])).all(axis=1)
     built = np.concatenate([decks.get("structure", np.empty((0, 6, 3)))[:, :3], models[near] - [x, y, 0]])
-    if "river" in ground:
-        found["river bank with no wall"] = open_banks(ground, decks, built)
+    if "river" in ground or "lake" in ground:
+        found["bank with no wall"] = open_banks(ground, decks, built)
     if decks:
         found |= deck_problems(ground, decks, built)
     for problem, shapes in found.items():
@@ -124,16 +124,17 @@ def runs(mask):
 
 
 def open_banks(ground, decks, built):
-    """Where the land ends above the river or a beach, and no wall stands there. The river runs on below its banks.
+    """Where the land ends above water or a beach, and no wall stands there. The river runs on below its banks.
     River stairs are open at the sides. Under a deck, the wall ends at its underside."""
-    wet = np.concatenate([ground[kind] for kind in ("river", "gravel") if kind in ground])
+    wet = np.concatenate([ground[kind] for kind in ("river", "lake", "gravel") if kind in ground])
     dry = [group for kind, group in ground.items() if kind not in ("river", "gravel", "lake", "steps", "kerb")]
     if not dry:
         return []
     dry = np.concatenate(dry)
     above = np.concatenate([group for kind, group in decks.items() if kind not in ("structure", "kerb")]
                            or [np.empty((0, 3, 3))])
-    river = s.union_all(s.polygons(ground["river"][..., :2]), grid_size=.01).buffer(-.2)
+    river = np.concatenate([ground[kind] for kind in ("river", "lake") if kind in ground])
+    river = s.union_all(s.polygons(river[..., :2]), grid_size=.01).buffer(-.2)
     upright, rails = standing(built)
     found = []
     for middle, out in sides(s.union_all(s.polygons(dry[..., :2]), grid_size=.01).buffer(.02).buffer(-.02)):
@@ -210,7 +211,8 @@ def main():
     tiles, kinds = list(listed(pages)), pages["kinds"]
     left, top = ORIGIN
     found, models = defaultdict(list), parapets(ORIGIN)
-    with ProcessPoolExecutor() as pool:
+    # Each process needs up to 2 GB in a piece of the big map.
+    with ProcessPoolExecutor(6) as pool:
         for rows in pool.map(partial(check, kinds=kinds, models=models), tiles, chunksize=8):
             for problem, area, x, y in rows:
                 found[problem].append((area, left + x, top - y))

@@ -124,12 +124,13 @@ One row for each place where a model stands, so that 14 cranes are 14 rows with 
 ## Pieces that join
 
 1. A piece reads only OSM, the survey and `overrides/`, and never the output of another piece. The last step always copies in the same direction. So the order of the builds does not matter.
-2. It builds one cell more on every side, 768 m, and writes only its own tiles. A model or an override that reaches further than that stops the build.
+2. It builds one cell more on every side, 768 m, and writes only its own tiles. `centre`, which is central London up to the cut at E533618, has this margin only around the line that it shares with the East. A model or an override that reaches further than that stops the build.
 3. A building belongs to the cell that holds a fixed point inside its outline, also where it crosses the line. Its neighbours in the margin still decide its type and its free walls. A model belongs to the piece of its building, or of the point where it stands. Every piece that it touches leaves out the building that it replaces, and shapes the ground under it in the same way. The O2 crosses the cut at E538994.
-4. Four things depended on the whole area and changed:
+4. Five things depended on the whole area and changed:
    - The level of the Thames was the median over the map. It is a fixed level in the code, 3.11 m as in central. The survey was flown at other tides elsewhere, and shows 1.5 to 1.7 m at Kew and 2.6 to 3.1 m at Woolwich, with steps between flights. At both places 3.11 m stays below the banks, which are at about 5 m.
    - The width of a street was worked out along its whole length. Now a measured width has no influence beyond 768 m, and every street is read in one fixed direction. The edges of decks under a bridge model stay exact.
    - The same numbers have to give the same tile in every piece. So a tile counts from its own corner, and not from that of the piece.
+   - Shapes at equal distances were taken in the order that a search tree gave them, which changes with the area. Now they have a fixed order.
    - Heights of railways are solved as one network. Beyond the margin their influence fades to nothing that I expect to see, and the test below shows whether that is true.
 5. The OSM extract of Greater London covers the whole rectangle and its margin. The survey is stored in 3 km squares and downloaded once. Two pieces share a square. The whole map needs about 4 GB.
 
@@ -137,7 +138,7 @@ One row for each place where a model stands, so that 14 cranes are 14 rows with 
 
 1. Done: small builds against central and against each other, to see how far from a cut edge results still differ. With 576 m the heights were the same, and outlines differed by at most 6 cm. The margin is 768 m, because a measured width has an influence that far along its street.
 2. Build two pieces that meet inside central, and compare every tile with today's. Heights have to be the same within 1 cm and outlines within 5 cm. All bridge models have to pass the fit check. Today's outer edge, about 768 m wide, does change, because the city goes on there.
-3. The last step compares both sides of every line between two pieces. Both sides need the same vertices. Where they differ by up to 10 cm, it moves the vertices of the piece to the east or south onto those of its neighbour, and adds one where only one side has it, because even a gap of 1 cm shows at street level. It stops at any larger difference, and where the pieces do not agree which of them holds a building that crosses the line.
+3. The last step compares both sides of every line between two pieces. Both sides need the same vertices. Where they differ by up to 15 cm, it moves the vertices of the piece to the east or south onto those of its neighbour, and adds one where only one side has it, because even a gap of 1 cm shows at street level. It stops at any larger difference, and where the pieces do not agree which of them holds a building that crosses the line.
 4. Build the same cell in two pieces with different borders. The edges of its tiles have to be the same. Inside, a few vertices can differ by centimetres.
 5. Repeat tests 2 to 4 with a cut through a model inside central, and with Tower Bridge, which lies near the west edge of the East block.
 6. Drive and walk across the line on a street, a flyover and a river wall, and fly over it.

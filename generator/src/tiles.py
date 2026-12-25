@@ -14,7 +14,7 @@ from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 from banks import Banks, tread_areas
-from cells import CELL, OUT, TILE, inside, pack_mesh, planes, read_area, save, split
+from cells import CELL, ORIGIN, OUT, TILE, inside, pack_mesh, planes, read_area, save, split
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from far import HEIGHTS, write_far
 from spans import join_models
@@ -256,7 +256,8 @@ def merged(nearby):
 
 def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
     """Write both detail levels of one tile. This runs in a worker process.
-    water is the river, its beaches and its level. edge is the line of the river walls, and bank has their faces."""
+    water has the river and the docks, each with its kind and level, and then the beaches. edge is the line of their
+    walls, and bank has the faces of those."""
     x, y, right, bottom = bounds
     corner = np.array([x, y])
 
@@ -268,8 +269,9 @@ def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edg
         return lambda xy: field(xy + corner)
     bounds = 0, 0, right - x, bottom - y
     ground = shifted(partial(sample, np.load(HEIGHTS, mmap_mode="r")))
-    river, beach, level = water
-    wet = [("river", moved(river), lambda xy: np.full(xy.shape[:-1], level))] if river.area else []
+    bodies, beach = water
+    wet = [(kind, moved(body), lambda xy, level=level: np.full(xy.shape[:-1], level))
+           for kind, body, level in bodies if body.area]
     if beach.area:
         wet.append(("gravel", moved(beach), shifted(partial(sample, np.load(SHORE, mmap_mode="r")))))
 
@@ -348,7 +350,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     banks = Banks(layers, flights, origin, heights, valid, land, smoothed)
     # Include the bilinear sampling footprint at the edge of a lake so shared edge vertices stay flat at every LOD.
     # The outline of a canal can take in its banks and bridges, so its level is near the lowest of the ground there.
-    for water in layers["lake"] + layers["fountain"]:
+    for water in banks.lakes + layers["fountain"]:
         if water.is_empty:
             continue
         window = rasterio.features.geometry_window(src, [water], pad_x=2, pad_y=2)
@@ -380,14 +382,13 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     corner = np.array(about["corner"])
     objects, homes, trees, models, shared = write_objects(folder, origin, smoothed, layers, passages,
                                                           [*decks, *terraces])
-    cells, places = split(objects, homes, trees, corner)
+    cells, places = split(objects, homes, trees, corner, about)
     # A model can take the place of buildings in the cells of two pieces. With a simple file, it does so from far away.
     gone, hidden = {}, defaultdict(set)
     for model in models:
         gone[model[0]] = used = defaultdict(list)
-        for cell, own in (places[number] for number in model[9]):
-            if inside(cell, about):
-                used["{}_{}".format(*cell)].append(own)
+        for cell, own in (places[number] for number in model[9] if places[number]):
+            used["{}_{}".format(*cell)].append(own)
             if model[8]:
                 hidden[cell].add(own)
 
@@ -405,7 +406,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
             trees[kind] = s.STRtree(local)
         return trees
 
-    trees = index(layers | {"river": []}, constraints)
+    trees = index(layers | {"river": [], "lake": banks.lakes}, constraints)
     # Climb evenly between the ground at each end of a flight. Each tread is level.
     treads, levels = [], []
     for i, (line, width, count) in enumerate(flights):
@@ -432,9 +433,10 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
             if other < 0:
                 banks.dry = banks.dry.difference(mouth.buffer(ABUTMENT, cap_style="flat").intersection(deck.area))
     # Worker processes share one copy of the heights through this file.
-    np.save(HEIGHTS, street)
     if banks.level is not None:
+        banks.sink(street)
         np.save(SHORE, banks.shore)
+    np.save(HEIGHTS, street)
     empty = {kind: [] for kind in trees}
     middles = banks.faces[:, [0, 2], :2].mean(axis=1), banks.tops[..., :2].mean(axis=1)
     names = ["ground", *layers, "structure", "kerb"]
@@ -443,7 +445,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         for y in range(0, src.height, TILE):
             for x in range(0, src.width, TILE):
                 col, row = ((corner + [x, y]) // TILE).tolist()
-                if not inside((col // 4, row // 4), about):
+                if not inside(ORIGIN + (corner + [x + TILE / 2, y + TILE / 2]) * [1, -1], about):
                     continue
                 bounds = (x, y, x + TILE, y + TILE)
                 box = s.box(*bounds)
@@ -469,7 +471,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
                     area = polygonal(pier.intersection(box))
                     if area.area >= .01:
                         over.append((area, empty, field, "pavement", pier.boundary, np.empty((0, 6, 3)), area))
-                water = polygonal(banks.water.intersection(box)), polygonal(banks.beach.intersection(box)), banks.level
+                water = [("river", banks.water, banks.level), *(("lake", *basin) for basin in banks.basins)]
+                water = [(kind, polygonal(body.intersection(box)), level) for kind, body, level in water]
+                water = water, polygonal(banks.beach.intersection(box))
                 edge = banks.open.boundary.intersection(box.buffer(1))
                 bank = [faces[within(at)] for faces, at in zip((banks.faces, banks.tops), middles)]
                 jobs.append(pool.submit(build_tile, folder / f"{col}_{row}", bounds, remaining, nearby, list(layers),
@@ -481,6 +485,6 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         jobs = [pool.submit(build_cell, folder, cell, own, names, corner, cells.get(cell, empty), hidden[cell])
                 for cell, own in sorted(tiles.items())]
         rows = [job.result() for job in jobs]
-    kept = [model for model in models if inside(np.array(model[2:5:2]) // CELL, about)]
+    kept = [model for model in models if inside(ORIGIN + np.array(model[2:5:2]) * [1, -1], about)]
     (folder / "piece.json").write_text(json.dumps({"name": about["name"], "kinds": names, "cells": rows,
                                                    "models": kept, "gone": gone, "shared": shared}))
