@@ -22,6 +22,12 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-25: Moved Grosvenor Bridge by 1.7 m
+
+Its sizes came from OSM outlines that were converted without the Ordnance Survey grid file, so the whole bridge lay 1.7 m too far east. It overlaps its mapped outline by 99% now, and by 93% before.
+
+Checked all 16 bridge folders and the palace gates against outlines converted with the grid. The other bridges and the railings are in place. The area builds with all three models. Problems left: Engine has not walked under the moved bridge.
+
 ### 2026-12-25: The Thames bridges and the palace area are in `main`
 
 `main` 5d44899 shows all 71 models. New in this milestone are all Thames bridges from Tower Bridge to Battersea Bridge in 34 models, the 18 models of the palace area and the two station towers at Cannon Street in one model. The user looked at the central build and said that all looks good.
