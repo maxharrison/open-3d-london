@@ -10,6 +10,7 @@ The next task is first.
   - Cable car: 85 m for the South Tower and 16 m for the south station.
   - Blue Bridge: replace the table of road heights in the script. Then check the side of the deck, the abutments and the rack at the west tower, and add the low white rail in an `on_deck` strip.
   - South Quay Footbridge: the ground at both ends, 5.0 m in the script.
+  - Royal Observatory: fit the four models to the hill, with [the list of all places](royal-observatory/README.md).
   - Dock cranes: the ground under each crane, and the edge of the quay below their front feet. Photos put the crane at E540533 N180444 about 2.7 m further east than OSM does.
 - [ ] Make the window grid of the simple One Canada Square calmer, with the next change to it. It shimmers from about 1.5 km, because the bars are thinner than a pixel there. Engine suggests one bar for every two or three windows. The walls 0.5 m apart are fine in Engine's new viewer.
 - [ ] Correct what Engine finds in the East. The arches in the towers of the Blue Bridge are 1.34 m wide, and the pavement runs through them.
