@@ -186,9 +186,11 @@ def main(root, check):
             props = patch.get("properties")
             if not isinstance(props, dict) or "geometry" not in patch or "action" not in props:
                 raise ValueError(f"{path}: {key} requires geometry and properties.action")
-            if type(props.get("reviewed")) is not bool or not all(
-                    isinstance(props.get(k), str) and props[k].strip() for k in ("source", "reason")):
-                raise ValueError(f"{path}: {key} requires reviewed, source and reason")
+            if not all(isinstance(props.get(k), str) and props[k].strip() for k in ("source", "reason")):
+                raise ValueError(f"{path}: {key} requires source and reason")
+            # A model needs no review.
+            if path.stem != "models" and type(props.get("reviewed")) is not bool:
+                raise ValueError(f"{path}: {key} requires reviewed")
             if props.get("action") != "add" and not re.fullmatch(r"(node|way|relation)/[1-9]\d*", key):
                 raise ValueError(f"{path}: expected typed OSM id, got {key}")
             changes[key] = path, patch, crs
@@ -229,11 +231,8 @@ def main(root, check):
                 k in outlines and boundary.buffer(-.1).covers(outlines[k]) for k in entry.get("bridge", ())):
             outside += 1
             continue
-        reviewed = patch["properties"]["reviewed"]
-        testing = preview and path.parent == root / preview and not reviewed
-        entries.append(entry | {"shown": bool(reviewed or testing)})
-        approved += int(reviewed)
-        previewed += int(bool(testing))
+        entries.append(entry | {"shown": True})
+        approved += 1
     districts = []
     for key, (path, patch, crs) in changes.items():
         if path.stem != "districts":

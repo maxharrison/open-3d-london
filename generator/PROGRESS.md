@@ -27,9 +27,10 @@ Then stop, so the user can test.
    - The wall of a deck crosses a footway at Lambeth Bridge, E530513 N178931, and runs along one at Westminster Bridge, from E530332 to E530338 at N179653.
    - The pavement at the south end of Tower Bridge tilts down towards the building at E533602 N180114, because the ground is smoothed over the lower street behind it. The largest pale sliver of paving there is 0.09 m², at E533615.7 N180111.1.
    - The ground falls by about 3 m over 2 m beside the south end of Blackfriars Bridge, from E531660 N180540 to E531662 N180546. No wall stands there, because two footways are mapped beside that edge.
+   - The ground steps by about 1 m at the south end of Chelsea Bridge, near E528595 N177680. Engine found it, and it is less than 1 m wide.
+   - A piece of river wall about 2 m long stands alone beside the south-west corner of Blackfriars Bridge, near E531627 N180549. It blocks nothing.
    - River stairs have no side walls, such as at E531672 N180551, where a person can fall 1.5 m onto the beach.
    - Stairs that turn back below their own upper flight end at a wall, at E532311 N180402 near Southwark Bridge.
-   - `check.py` does not know the parapets of bridge models, and reports some edges of a deck with a shown model as open.
    - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
 4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck. The tracks of the modelled railway bridges end at a wall, at Grosvenor Bridge on both sides.
    - Look for paved walks that the first return shows as level and the bare ground some metres lower. They are terraces like Peter's Hill, but today only the ends of foot bridges with a shown model get one.
@@ -51,6 +52,23 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-24: Towers beside the edge of a deck
+
+- An `on_deck` strip passes when 1.5 m stay free on one side of it, towards the edge of the deck or towards the road. Before, only the side of the edge counted. Albert Bridge needs this, because its towers stand on the outer part of the pavement.
+- All 26 road bridge models pass the fit check on central, with the new towers of Albert Bridge from a158a98. Strips that leave less than 1.5 m on both sides or touch the road still stop the build.
+
+### 2026-12-24: The river wall across the street at Lambeth Bridge
+
+- The mapped river bank crosses the street in front of some decks. The river wall stood 1.1 m high across both footways and a cycle track at the west end of Lambeth Bridge. Within 2 m of the end of a deck, the wall now stays just below the street. On central this changes 7 pieces, 7.5 m together: 6.4 m at Lambeth Bridge, 0.9 m at the north end of Albert Bridge and 0.2 m at Vauxhall Bridge.
+- `check.py` reads the parapets of the simple bridge models. On central it reports 9 open edges of decks and not 20. It also knows that a river wall under a deck ends at the underside of the deck.
+- Engine's nine places at Vauxhall, Albert and Battersea have no fall of more than 1 m left in the central build of 7fa3e3e.
+
+### 2026-12-24: Models without a review
+
+- Every valid entry in `models.geojson` is shown. The user dropped the review of models. Files that still have `reviewed` are accepted, and its value has no effect there. Roads, areas, buildings and districts need it as before.
+- `MAP_PREVIEW` only counts pending changes to those layers, so it stops with an error for a folder that has only models.
+- Checked with the overrides step on the City: all eight files that it writes are the same as before, also with `reviewed` removed from the models or set to `false`. No full build was run.
 
 ### 2026-12-24: The deck edge at Blackfriars, and two falls at stairs
 
