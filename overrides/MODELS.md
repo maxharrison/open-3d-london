@@ -220,7 +220,7 @@ Nothing may stand on the deck, except inside the strips of `on_deck`. Each has a
 "on_deck": [{"line": [[528571.3, 177692.9], [528543.5, 177889.9]], "width": 1.2}]
 ```
 
-Inside a strip, both files may stand on the deck at any height. The build stops when a strip touches the road, a bus lane or a cycle track, leaves less than 1.5 m to the edge of the deck, or is wider than 3 m. A strip is not a parapet, so the edge still needs its own. Use it only for parts that really stand there.
+Inside a strip, both files may stand on the deck at any height. The build stops when a strip touches the road, a bus lane or a cycle track, or is wider than 3 m. It also stops when less than 1.5 m stays free on both sides, towards the edge of the deck and towards the road. One free side is enough. A strip is not a parapet, so the edge still needs its own. Use it only for parts that really stand there.
 
 ### The simple file
 
