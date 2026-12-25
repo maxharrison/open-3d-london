@@ -47,6 +47,8 @@ material.onBeforeCompile = shader => {
       float share = lit * (1.0 - .4 * tower), reach = log2(max(1.0, grain * 4.0)), size = exp2(floor(reach));
       vec2 panes = spot * vec2(2, 1);
       float on = .7 * mix(lamps(panes, size, share), lamps(panes, 2.0 * size, share), fract(reach));
+      // The lit panes of a glass tower fade towards their average, or it outshines the near ones.
+      on = mix(on, .7 * share, tower * .65 * smoothstep(.12, .3, grain));
       totalEmissiveRadiance += vec3(.23, .135, .06) * lamp * on * pane * (1.0 - .2 * tower)
         + horizon * vec3(.72, .91, 1.05) * tower * mix(.22, .21 + .2 * step(.94, blockHash(floor(panes))), near) * (1.0 - .35 * near * step(.8, fract(spot.y)))
         + horizon * .05 * pane * (1.0 - tower);
