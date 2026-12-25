@@ -13,10 +13,10 @@ from scipy.interpolate import CubicSpline
 
 from kit import Model
 
-# Heights that need the survey. Everything else hangs from these two.
-QUAY_SOUTH = 5.0                                       # South Quay Walk at the south end
-QUAY_NORTH = 5.0                                       # the promenade at the foot of the north steps
-STEP = .16                                             # 12 risers, from way/1094511675
+# From the 1 m LiDAR survey. Everything else hangs from these heights.
+QUAY_SOUTH = 5.33                                      # South Quay Walk at the south end
+QUAY_NORTH = 7.42                                      # the promenade at the foot of the north steps
+STEP = .127                                            # 12 risers, from way/1094511675
 LANDING = QUAY_NORTH + 12 * STEP
 BED = -6.5
 
@@ -34,7 +34,8 @@ LENGTH = _s[-1]
 SPLINE = CubicSpline(_s, LINE)
 NORTH_END = 2.9                                        # the swinging deck stops here, at the landing
 HALF = 1.6                                             # half the floor between screen and kerb
-RISE = .5                                              # of the deck above the straight line between its ends
+FLOOR = CubicSpline((NORTH_END, 10, 18, 26, 34, 42, 50, 58, 66, 74, 80, LENGTH),    # the walkway in the survey
+                    (LANDING, 8.93, 8.82, 8.61, 8.32, 7.92, 7.42, 6.93, 6.40, 5.88, 5.55, QUAY_SOUTH + .05))
 TUBE, TUBE_D, TUBE_H = .48, -2.36, -.45                # the big tube on the west: radius, offset, height from the floor
 EDGE, EDGE_D, EDGE_H = .27, 2.0, -.2                   # the edge tube on the east
 SCREEN = 1.3
@@ -59,8 +60,7 @@ def at(e, n, h):
 
 
 def floor(s):
-    t = (LENGTH - np.asarray(s, float)) / (LENGTH - NORTH_END)
-    return QUAY_SOUTH + .05 + (LANDING - QUAY_SOUTH - .05) * t + 4 * RISE * t * (1 - t)
+    return FLOOR(np.clip(s, NORTH_END, LENGTH))
 
 
 def plan(s, d):

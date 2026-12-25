@@ -18,10 +18,11 @@ LENGTH = np.linalg.norm(EAST - WEST)
 ALONG = (EAST - WEST) / LENGTH
 NORTH = np.array([-ALONG[1], ALONG[0]])
 
-QUAY, WATER, DEEP = 0., -2.3, -6.5     # the survey has to confirm the first two
+QUAY, WATER, DEEP = 0., -1.9, -10.6    # the quay lies 6.1 m above sea level in the survey, and the dock at 4.2 m
+SURVEY = 23.4 / 25.7                   # the heights below come from photos. The survey has the ridge 23.4 m above the quay.
 UPPER, GARDEN = 5.0, 13.2              # floors of the upper mall and of the garden
 SOFFIT = 11.6                          # underside of the garden floor
-RIDGE = WATER + 28                     # OSM height, counted from the water. The photos agree with that, not with 28 m from the quay.
+RIDGE = 25.7
 BULGE = .65
 
 # The lattice: 40 bays, 14 rows. Outer nodes of half a section from the foot to the ridge, as (v, y).
@@ -51,7 +52,8 @@ def place(p, turn=False):
     p = np.asarray(p, float)
     u, v = (LENGTH - p[..., 0], -p[..., 1]) if turn else (p[..., 0], p[..., 1])
     e = WEST + u[..., None] * ALONG + v[..., None] * NORTH - POINT
-    return np.stack([e[..., 0], p[..., 2], -e[..., 1]], -1)
+    y = p[..., 2]
+    return np.stack([e[..., 0], np.where(y > 0, y * SURVEY, y), -e[..., 1]], -1)
 
 
 class Draw:
