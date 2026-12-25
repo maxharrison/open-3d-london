@@ -1,0 +1,66 @@
+[
+  {
+    "name": "king-charles-court",
+    "point": [
+      538498.2,
+      177929.91
+    ],
+    "level": "ground",
+    "file": "models/king-charles-court.glb",
+    "far": "models/king-charles-court-far.glb",
+    "replaces": {
+      "relation/14291263": 11,
+      "way/1183675921": 2,
+      "way/1183675922": 1,
+      "way/1183675923": 1,
+      "way/1183675924": 1
+    },
+    "photos": [
+      "college/02.jpg",
+      "college/04.jpg",
+      "college/09.jpg",
+      "college/11.jpg",
+      "college/15.jpg",
+      "college/24.jpg",
+      "college/25.jpg",
+      "college/32.jpg",
+      "college/39.jpg",
+      "college/42.jpg",
+      "college/46.jpg",
+      "college/50.jpg",
+      "college/51.jpg",
+      "college/53.jpg",
+      "college/54.jpg"
+    ],
+    "source": "OSM relation/14291263 v11 and its four parts for the plan, way/1073116908 and way/1073116909 for the two ways through, and the listed photos for heights, proportions and finishes.",
+    "reason": "The generated blocks have no giant order, pediments, attic or balustrade, which make up the river view of Greenwich."
+  },
+  {
+    "name": "queen-anne-court",
+    "point": [
+      538615.2,
+      177997.91
+    ],
+    "level": "ground",
+    "file": "models/queen-anne-court.glb",
+    "far": "models/queen-anne-court-far.glb",
+    "replaces": {
+      "relation/3206883": 23
+    },
+    "photos": [
+      "college/02.jpg",
+      "college/04.jpg",
+      "college/10.jpg",
+      "college/19.jpg",
+      "college/24.jpg",
+      "college/25.jpg",
+      "college/27.jpg",
+      "college/40.jpg",
+      "college/46.jpg",
+      "college/53.jpg",
+      "college/54.jpg"
+    ],
+    "source": "OSM relation/3206883 v23 for the plan, and the listed photos for heights, proportions and finishes. The east side is not in any photo and repeats the west side.",
+    "reason": "The generated block has no giant order, pediments, attic or balustrade, which make up the river view of Greenwich."
+  }
+]

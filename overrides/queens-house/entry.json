@@ -1,0 +1,41 @@
+[
+  {
+    "name": "queens-house",
+    "point": [
+      538716.2,
+      177688.91
+    ],
+    "level": "ground",
+    "file": "models/queens-house.glb",
+    "far": "models/queens-house-far.glb",
+    "replaces": {
+      "relation/15327162": 5,
+      "relation/15327163": 1,
+      "way/1127317648": 3,
+      "way/238208211": 11,
+      "way/1031315329": 12
+    },
+    "photos": [
+      "queens/01.jpg",
+      "queens/03.jpg",
+      "queens/06.jpg",
+      "queens/07.jpg",
+      "queens/10.jpg",
+      "queens/12.jpg",
+      "queens/14.jpg",
+      "queens/15.jpg",
+      "queens/16.jpg",
+      "queens/18.jpg",
+      "queens/20.jpg",
+      "queens/22.jpg",
+      "queens/25.jpg",
+      "queens/27.jpg",
+      "queens/37.jpg",
+      "queens/40.jpg",
+      "queens/44.jpg",
+      "queens/45.jpg"
+    ],
+    "source": "OSM relation/15327162 v5 and its parts, way/238208211 v11 and way/1031315329 v12 for the plan, way/1031315426 for the road under the house, ways 967287624 and 967287625 for the curved stair, and the listed photos for heights, proportions and finishes.",
+    "reason": "The generated walls close the colonnades and the loggia, and miss the curved stair, the balustrades and the chimneys."
+  }
+]
