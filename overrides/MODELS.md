@@ -96,8 +96,6 @@ Bridges have [their own rules](#bridges).
 
 ## Models that stand on their own
 
-These keys work in the build from Generator's commit for the bigger map on. Until then they stop it.
-
 | Field | Rule |
 | --- | --- |
 | `alone` | `true`. An entry has exactly one of `alone`, `on`, `bridge`, and `replaces` by itself. |
