@@ -263,13 +263,13 @@ class Banks:
         parts = [(tags, shape) for tags, shape in parts if shape.intersects(self.river) and shape.area]
         # The way from the bank to a pier is often mapped as a footbridge.
         outlines = s.STRtree([shape for _, shape in parts])
-        modelled = standing(self.origin).buffer(.5)
+        self.modelled = standing(self.origin).buffer(.3)
         for tags, line in features("ways"):
             if tags["highway"] in PATHS and tags["highway"] != "steps" and tags.get("bridge", "no") != "no":
                 line = s.transform(line, self.local)
                 if (line.length < 100 and line.intersection(self.river).length > .6 * line.length
                         and outlines.query(line, predicate="dwithin", distance=1).size
-                        and line.intersection(modelled).length < .5 * line.length):
+                        and line.intersection(self.modelled).length < .5 * line.length):
                     parts.append((tags, line.buffer(max(way_width(tags), 2) / 2, cap_style="flat")))
         floats = s.STRtree([shape for tags, shape in parts if tags.get("floating") == "yes"
                             or tags.get("public_transport") == "platform"])
@@ -558,7 +558,9 @@ class Banks:
         parts.append((quays.intersection(over), lambda xy: self.ground(xy) - .05))
         built = [box_faces(p, sunk, high) for shape, high in parts for p in polygons(shape, .01)]
         if self.docks:
-            built += [box_faces(*part) for part in railing(line.difference(over), self.ground)]
+            # A foot bridge with a model can be wider than its way.
+            line = line.difference(over).difference(self.modelled)
+            built += [box_faces(*part) for part in railing(line, self.ground)]
         self.faces = np.concatenate([self.faces, *(faces for faces, _ in built)])
         self.tops = np.concatenate([self.tops, *(tops for _, tops in built)])
 
