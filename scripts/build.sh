@@ -56,7 +56,7 @@ ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -
     OR landuse IN ('grass','construction','flowerbed','recreation_ground')
     OR natural IN ('water','scrub','wetland','beach','shingle','mud') OR leisure IN ('garden','park','outdoor_seating')
     OR amenity IN ('courtyard','fountain')
-    OR other_tags LIKE '%landcover%' OR other_tags LIKE '%surface%')" > data/build/osm/areas.geojson
+    OR other_tags LIKE '%\"waterway\":\"dock\"%' OR other_tags LIKE '%landcover%' OR other_tags LIKE '%surface%')" > data/build/osm/areas.geojson
 
 ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst data/build/city.gpkg \
   /vsistdout/ data/build/centre.osm.pbf multipolygons -where "man_made = 'bridge' OR building = 'bridge'" > data/build/bridges.geojson

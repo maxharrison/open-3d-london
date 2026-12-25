@@ -256,7 +256,8 @@ def merged(nearby):
 
 def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
     """Write both detail levels of one tile. This runs in a worker process.
-    water is the river, its beaches and its level. edge is the line of the river walls, and bank has their faces."""
+    water has the river and the docks, each with its kind and level, and then the beaches. edge is the line of their
+    walls, and bank has the faces of those."""
     x, y, right, bottom = bounds
     corner = np.array([x, y])
 
@@ -268,8 +269,9 @@ def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edg
         return lambda xy: field(xy + corner)
     bounds = 0, 0, right - x, bottom - y
     ground = shifted(partial(sample, np.load(HEIGHTS, mmap_mode="r")))
-    river, beach, level = water
-    wet = [("river", moved(river), lambda xy: np.full(xy.shape[:-1], level))] if river.area else []
+    bodies, beach = water
+    wet = [(kind, moved(body), lambda xy, level=level: np.full(xy.shape[:-1], level))
+           for kind, body, level in bodies if body.area]
     if beach.area:
         wet.append(("gravel", moved(beach), shifted(partial(sample, np.load(SHORE, mmap_mode="r")))))
 
@@ -348,7 +350,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     banks = Banks(layers, flights, origin, heights, valid, land, smoothed)
     # Include the bilinear sampling footprint at the edge of a lake so shared edge vertices stay flat at every LOD.
     # The outline of a canal can take in its banks and bridges, so its level is near the lowest of the ground there.
-    for water in layers["lake"] + layers["fountain"]:
+    for water in banks.lakes + layers["fountain"]:
         if water.is_empty:
             continue
         window = rasterio.features.geometry_window(src, [water], pad_x=2, pad_y=2)
@@ -405,7 +407,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
             trees[kind] = s.STRtree(local)
         return trees
 
-    trees = index(layers | {"river": []}, constraints)
+    trees = index(layers | {"river": [], "lake": banks.lakes}, constraints)
     # Climb evenly between the ground at each end of a flight. Each tread is level.
     treads, levels = [], []
     for i, (line, width, count) in enumerate(flights):
@@ -432,6 +434,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
             if other < 0:
                 banks.dry = banks.dry.difference(mouth.buffer(ABUTMENT, cap_style="flat").intersection(deck.area))
     # Worker processes share one copy of the heights through this file.
+        banks.sink(street)
     np.save(HEIGHTS, street)
     if banks.level is not None:
         np.save(SHORE, banks.shore)
@@ -469,7 +472,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
                     area = polygonal(pier.intersection(box))
                     if area.area >= .01:
                         over.append((area, empty, field, "pavement", pier.boundary, np.empty((0, 6, 3)), area))
-                water = polygonal(banks.water.intersection(box)), polygonal(banks.beach.intersection(box)), banks.level
+                water = [("river", banks.water, banks.level), *(("lake", *basin) for basin in banks.basins)]
+                water = [(kind, polygonal(body.intersection(box)), level) for kind, body, level in water]
+                water = water, polygonal(banks.beach.intersection(box))
                 edge = banks.open.boundary.intersection(box.buffer(1))
                 bank = [faces[within(at)] for faces, at in zip((banks.faces, banks.tops), middles)]
                 jobs.append(pool.submit(build_tile, folder / f"{col}_{row}", bounds, remaining, nearby, list(layers),

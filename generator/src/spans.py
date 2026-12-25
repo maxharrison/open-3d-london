@@ -124,6 +124,14 @@ def feet(origin, level):
                       s.convex_hull(s.multipoints(solid[solid[..., 2].min(axis=1) < level][..., :2]))])
 
 
+def standing(origin):
+    """What the shown models that stand on their own cover, seen from above."""
+    entries = [entry for entry in json.loads(ENTRIES.read_text()) if entry["role"] == "alone" and entry["shown"]
+               and len(entry["places"]) == 1]
+    flat = [s.polygons(placed(entry, "far" if "far" in entry else "file", origin)[..., :2]) for entry in entries]
+    return s.union_all([s.union_all(shapes[s.area(shapes) > 1e-6], grid_size=.01) for shapes in flat])
+
+
 def strips(entry, span, origin):
     """Where a model can stand on the deck, such as the towers between a road and its footway."""
     def local(xy):
