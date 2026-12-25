@@ -9,6 +9,8 @@ The next task is first.
   - Canary Wharf: the street level at One Canada Square, 210 m for Newfoundland, and the footway beside it, which has only 0.18 m to spare.
   - Cable car: 85 m for the South Tower and 16 m for the south station.
   - Blue Bridge: replace the table of road heights in the script. Then check the side of the deck, the abutments and the rack at the west tower, and add the low white rail in an `on_deck` strip.
+  - South Quay Footbridge: the ground at both ends, 5.0 m in the script.
+  - Dock cranes: the ground under each crane, and the edge of the quay below their front feet. Photos put the crane at E540533 N180444 about 2.7 m further east than OSM does.
 - [ ] Correct what Engine finds in the East. The arches in the towers of the Blue Bridge are 1.34 m wide, and the pavement runs through them.
 
 Start nothing below without asking.
