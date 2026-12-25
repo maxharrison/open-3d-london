@@ -2,7 +2,8 @@
 
 Everything is built in the line's own frame and turned to the map's axes at the end: x runs along
 OSM way/731763350 from the South Tower to the north-east, z to the right of it, and y is the height
-above Ordnance Datum. Plan angles run anticlockwise from x, as seen from above.
+above Ordnance Datum. Plan angles run anticlockwise from x, as seen from above. The heights of the heads of the
+towers, the roofs, the wing and the rows of wheels at the stations come from the 1 m survey.
 """
 import json
 import struct
@@ -25,10 +26,12 @@ UP = np.array([0., 1., 0.])
 GAUGE = 3.2                                            # from the centre line to each rope
 
 # Towers: place on the line, height of the foot, lowest point, height of the rope at the middle, half the row of wheels.
-TOWERS = {"south": (0, 5.8, -6, 88.6, 13.5), "north": (432.9, 5, -3, 88.3, 8), "middle": (619.2, 5, -3, 66.5, 6)}
-# Ends of the row of wheels at each station, and the height of the rope there.
-STATIONS = {"greenwich": (-172.3, 19.1, 6), "docks": (898, 18.6, 6)}
-INSIDE = 16.1                                          # the rope over the platforms, 4.4 m above the floor
+TOWERS = {"south": (0, 5.8, -6, 85.4, 12), "north": (432.9, 5, -3, 84.8, 7), "middle": (619.2, 5.6, -3, 63.7, 6)}
+# Middle of the row of wheels in front of each station, and the height of the rope there.
+STATIONS = {"greenwich": (-166.8, 17, 6), "docks": (892.5, 15.3, 6)}
+# Ground, underside of the platforms, underside of the roof, and how far the front is from the end of the outline in OSM.
+LEVELS = {"greenwich": (5.45, 11.2, 18.75, 1), "docks": (5.6, 10.1, 17.35, 0)}
+INSIDE = {name: low + 4.5 for name, (_, low, *_) in LEVELS.items()}     # the rope over the platforms
 SAG = [2, 13.3, 2.6, 12]                               # of the ropes in the four spans
 SAG_MIDDLE = [1.5, 6.5, 1.8, 11]                       # of the thin cable above them
 
@@ -136,9 +139,9 @@ def rope(x):
     for cx, c, half, b, a in ARCS:
         if abs(x - cx) <= half:
             return c + b * (x - cx) + a * (x - cx) ** 2
-    for (edge, y), d in ((ENDS[0][0], ENDS[0][0][0] - x), (ENDS[-1][1], x - ENDS[-1][1][0])):
+    for (edge, y), d, inside in ((ENDS[0][0], ENDS[0][0][0] - x, INSIDE["greenwich"]), (ENDS[-1][1], x - ENDS[-1][1][0], INSIDE["docks"])):
         if d > 0:
-            return max(INSIDE, y + (INSIDE - y) * d / 6)
+            return max(inside, y + (inside - y) * d / 6)
     for i in range(4):
         (x0, y0), (x1, y1) = ENDS[i][1], ENDS[i + 1][0]
         if x0 <= x <= x1:
@@ -157,7 +160,7 @@ def ropes(m, far):
     for z in (-GAUGE, GAUGE):
         tube(m, "grey" if far else "dark", [(x, rope(x), z) for x in stops], .354 if far else .07, 4 if far else 3, far)
     # The thin middle cable rests on the frames, higher than the ropes.
-    ends = [(-181.5, 20.9)] + [(cx, c + 2.4) for cx, c, *_ in ARCS[1:4]] + [(906.5, 20.8)]
+    ends = [(-175, 18.5)] + [(cx, c + 2.4) for cx, c, *_ in ARCS[1:4]] + [(899.8, 17.1)]
     points = [ends[0]]
     for i, ((x0, y0), (x1, y1)) in enumerate(zip(ends, ends[1:])):
         for f in np.linspace(0, 1, ([1, 3, 1, 3] if far else [8, 18, 7, 16])[i] + 1)[1:]:
@@ -175,13 +178,15 @@ ARMS = {"tall": [(65.5, .52, 1.43, 1.13), (69, .46, 1.75, 1.04), (72, .5, 2.12, 
                  (80.5, 1.75, 3.75, .82), (83, 2.3, 4.35, .7), (85.6, 2.9, 4.9, .55)],
         "short": [(40, .66, 1.84, 1.47), (44, .4, 2.15, 1.25), (48, .62, 2.8, 1.1), (53, 1.45, 3.8, .98),
                   (59, 2.55, 5.15, .84), (62.2, 3.05, 5.75, .72)]}
+RISE = {"tall": 83, "short": 61.5}                     # from the foot to the rope in these numbers, stretched to each tower
 BANDS = np.array([5.5, 11.6, 17.4, 22.8, 27.9, 32.6, 37, 41.1, 44.9, 48.5, 51.9, 55.2, 58.4, 61.6])
 
 
 def tower(m, name, far):
     cx, foot, deep, rope_y, half = TOWERS[name]
     kind = "short" if name == "middle" else "tall"
-    hs, rs = SKIN[kind]
+    grown = (rope_y - foot) / RISE[kind]
+    hs, rs = np.array(SKIN[kind][0]) * grown, SKIN[kind][1]
     top = hs[-1]
     radius = lambda t: np.interp(t, hs, rs)
     turn = lambda t: -150 * max(0, 1 - t / (top - 3.5))         # of the slots, from the crossing of the axes
@@ -201,9 +206,9 @@ def tower(m, name, far):
     else:
         r = radius(0) + .3
         loft(m, "concrete", [round_(6 if far else 24, r, y, cx) for y in ((deep, foot) if far else (deep, foot + .35))])
-    arms = ARMS[kind]
+    arms = [(t * grown, *rest) for t, *rest in ARMS[kind]]
     if far:
-        rows = [0, 11.7, 26, 40.9, 65.5] if kind == "tall" else [0, 16, 40]
+        rows = [t * grown for t in ([0, 11.7, 26, 40.9, 65.5] if kind == "tall" else [0, 16, 40])]
         loft(m, "steel", [round_(8, radius(t), foot + t - (.01 if t == 0 else 0), cx, turn=22.5) for t in rows])
         for q in (-1, 1):
             pick = [arms[i] for i in ((0, 2, 4, 6) if kind == "tall" else (0, 3, 5))]
@@ -269,7 +274,7 @@ def tower(m, name, far):
         loft(m, "steel:round", rows, True, [9])
         if kind == "short" and q == 1:                             # the northern arm ends in two tall blades, as in 46
             for z in (-.5, .5):
-                loft(m, "steel", [[(cx + q * u, foot + h, z + w) for u, h, w in ((u0, h0, -.1), (u1, h1, -.1), (u1, h1, .1), (u0, h0, .1))]
+                loft(m, "steel", [[(cx + q * u, foot + h * grown, z + w) for u, h, w in ((u0, h0, -.1), (u1, h1, -.1), (u1, h1, .1), (u0, h0, .1))]
                                   for u0, h0, u1, h1 in ((3.1, 62.1, 5.6, 62.1), (3.4, 63.6, 5.95, 64.9))])
         # A dark channel with a ladder runs up the inner side of each arm.
         for (t, u0, *_), (s, v0, *_) in zip(arms[2:4], arms[3:5]):
@@ -427,20 +432,20 @@ def cabins(m, far):
 
 # The stations
 
-HALF = [(7.5, 10.3), (25, 10.3), (28.5, 9.7), (31.2, 8.2), (33.4, 6.2), (34.9, 3.4), (35.8, 0)]   # way/170081286 and way/170081288
+HALF = [(0, 10.3), (25, 10.3), (28.5, 9.7), (31.2, 8.2), (33.4, 6.2), (34.9, 3.4), (35.8, 0)]   # way/170081286 and way/170081288
 
 
 def annex(m, far):
-    """The wing and its raised link, way/170081292 and way/731759699, both 9 m high. No photo shows them, so they are plain."""
+    """The wing and its raised link, way/170081292 and way/731759699. No photo shows them, so they are plain. The survey gives the height."""
     ring = [(-200.4, 31.7), (-178.5, 31.8), (-172.2, 12.9), (-200.4, 12.8)]
-    m.hexa("grey", [(x, y, z) for y in (-3, 14) for x, z in ring], (0,))
-    box(m, "grey", -200.3, -195.1, 8.4, 13.7, 9, 12.9, (2, 4))
+    m.hexa("grey", [(x, y, z) for y in (-3, 17.4) for x, z in ring], (0,))
+    box(m, "grey", -200.3, -195.1, 9, 17.2, 9, 12.9, (2, 4))
     if far:
         return
     middle = np.mean(ring, 0)
-    for (a, b), h0, h1, grow in ((r, *band) for r in zip(ring[:3], ring[1:4]) for band in ((6, 8.2, .05), (10, 12.6, .05), (13.6, 14.2, .15))):
+    for (a, b), h0, h1, grow in ((r, *band) for r in zip(ring[:3], ring[1:4]) for band in ((6, 8.2, .05), (10, 12.2, .05), (14, 16.2, .05), (17.2, 17.8, .15))):
         p, q = [np.array(c) + (np.array(c) - middle) * grow / 10 for c in (a, b)]
-        loft(m, "window" if h0 < 13 else "steel", [[(c[0], y, c[1]) for c in (p, q, np.array(b), np.array(a))] for y in (h0, h1)])
+        loft(m, "window" if h0 < 17 else "steel", [[(c[0], y, c[1]) for c in (p, q, np.array(b), np.array(a))] for y in (h0, h1)])
 
 
 def pylon(m, name, x, n):
@@ -452,15 +457,15 @@ def pylon(m, name, x, n):
 
 def station(m, name, far):
     x0, way = (-173.8, -1) if name == "greenwich" else (899.5, 1)
-    ground, low, high = 5, 11.6, 20.4
-    half = [(7.5, 10.3), (25.5, 10.3), (31.6, 8), (35.8, 0)] if far else HALF
+    ground, low, high, start = LEVELS[name]
+    half = [(0, 10.3), (25.5, 10.3), (31.6, 8), (35.8, 0)] if far else HALF
     ring = np.array(half + [(a, -b) for a, b in half[-2::-1]])
     place = lambda p, y: np.array([x0 + way * p[0], y, p[1]])
 
     def inset(d, front=0):
         """The outline drawn in by d. The front only moves by front."""
         c = np.array([18., 0]); s = (ring - c) * [1 - d / 17, 1 - d / 10.3] + c
-        s[[0, -1], 0] = 7.5 + front
+        s[[0, -1], 0] = start + front
         return s
 
     upper, lower, base = inset(0, -.4), inset(.5, 0), inset(1.8, 1)
@@ -480,7 +485,7 @@ def station(m, name, far):
     solid("grey", upper, high - .1, upper, high + .4)
     if far:
         pylon(m, name, x0 + way * 1.4, 4)
-        thick = np.array([(a - (.6 if a > 8 else 0), b * .945) for a, b in upper[::-1]])
+        thick = np.array([(a - (.6 if a > 2 else 0), b * .945) for a, b in upper[::-1]])
         shape = np.concatenate([upper, thick])
         import shapely as s
         flat = [np.asarray(s.geometry.polygon.orient(t).exterior.coords)[:3] for t in s.get_parts(s.constrained_delaunay_triangles(s.Polygon(shape)))]
@@ -495,7 +500,7 @@ def station(m, name, far):
     def spread(r, n):
         w = walk(r); f = np.linspace(0, w[-1], n + 1)
         return np.stack([np.interp(f, w, r[:, i]) for i in (0, 1)], 1)
-    n = 37
+    n = 45
     a, b = spread(lower, n), spread(upper, n)
     y0, y1 = low - .02, high - .1
     for i in range(n):
@@ -515,12 +520,12 @@ def station(m, name, far):
         bar(m, "steel", place(p, y0), place(q, y1), .2, .24, out=(1, 0, .01))
     for p in spread(base, 26):
         bar(m, "dark", place(p, ground), place(p, low - .5), .16, out=(1, 0, .01))
-    for a_ in (10, 16, 22, 27):                          # roof trusses and slanting struts behind the glass
+    for a_ in (4, 10, 16, 22, 27):                          # roof trusses and slanting struts behind the glass
         bar(m, "steel", place((a_, -9.6), high - .5), place((a_, 9.6), high - .5), .35, .6)
         for q in (-1, 1):
             bar(m, "steel", place((a_, q * 9), low), place((a_ + 3, q * 9.4), high - .3), .24, out=(1, 0, .01))
     # The machine: housings over both tracks, the red wheel that turns the rope and its concrete leg
-    y = INSIDE
+    y = INSIDE[name]
     for q in (-1, 1):
         box(m, "steel", *sorted((x0 + way * 9, x0 + way * 23)), y + .35, y + 1.7, q * 3.2 - .75, q * 3.2 + .75)
     c = place((25, 0), 0)
@@ -533,7 +538,8 @@ def station(m, name, far):
     for z in (-1.05, 1.05):
         loft(m, "steel", [[(end[0] + x, rope(end[0] + x) + dy, z + w) for dy, w in ((-1.9, .2), (-1.9, -.2), (-2.6, -.2), (-2.6, .2))] for x in (-3.8, 0, 3.8)])
     bar(m, "steel", (end[0], y - 2.2, -1.3), (end[0], y - 2.2, 1.3), .9, .6, caps=True)
-    frame(m, end[0], False)
+    for x in (-5, 0, 5):
+        frame(m, end[0] + x, False)
     walkways(m, end[0] - 6, end[0] + 6)
     wheels(m, end[0] - 6, end[0] + 6)
 
