@@ -204,8 +204,9 @@ frame(full)
 full.box("dark", -1.0, 1.0, -2.0, 1.5, 13.7, 13.82)
 full.save(OUT / "royal-victoria-dock-crane.glb")
 
-# The simple file: solid bars, with the way through the portal open.
-far = Crane({"steel": STEEL["steel"], "stone": STEEL["stone"], "jib": (0x868e95, .1, .7)})
+# The simple file: solid parts with the way through the portal open, and the long bars of the jib and the A-frame.
+CHORD, CROSS = .11, .16                    # half the width of a square bar, and the radius of a three-sided one
+far = Crane({"steel": STEEL["steel"], "stone": STEEL["stone"]})
 body(far, True)
 for x, y in CORNERS:
     e, n = x * B, y * G
@@ -219,10 +220,23 @@ far.tube("steel", (0, 0, 5.3), (0, 0, COLLAR + .1), .6)
 far.tube("steel", (0, 0, COLLAR), (0, 0, 13.85), 1.5, n=6)
 for x in (-1, 1):
     far.tube("steel", (1.7 * x, 2.6, 18.0), (2.0 * x, .9, 13.9), .25)
-far.tube("steel", (0, .5, 18.0), (0, 1.25, 25.5), .32, .27)
-far.tube("steel", (0, -1.0, 18.0), (0, .9, 25.4), .32, .25)
-far.box("steel", -.6, .6, .8, 2.0, 24.9, 25.8)
-bar = lambda f, h, w, d: [(w, f + d, h), (-w, f + d, h), (-w, f - d, h), (w, f - d, h)]
-far.solid("jib", bar(1.5, 16.9, .5, .4), bar(2.4, 21.5, .8, .5))
-far.solid("jib", bar(2.4, 21.5, .8, .5), bar(5.72, 45.2, .26, .26))
+front, back = (lambda t: mix(F1, F6, t)), (lambda t: mix(B1, B6, t))
+for side in (lambda p: p, flip):
+    far.tube("steel", side(front(0)), side(front(1.2)), CHORD, CHORD * .6)
+    far.tube("steel", side(back(0)), side(back(1.2)), CHORD, CHORD * .6)
+    far.tube("steel", side(F1), side(END), CHORD)
+    far.tube("steel", side(B1), side(END), CHORD)
+    far.tube("steel", side((1.42, .5, 17.95)), side((.36, 1.2, 25.2)), CHORD)
+    far.tube("steel", side((1.42, -1.1, 17.95)), side((.36, .85, 25.2)), CHORD)
+    for t in (0, .4, .8):
+        far.tube("steel", side(front(t)), side(back(t)), CROSS, n=3)
+for t in (0, .2, .4, .6, .8, 1):
+    far.tube("steel", front(t), flip(front(t)), CROSS, n=3)
+for p in (END, mix(B1, END, .5), (1.27, .6, 19.0)):
+    far.tube("steel", p, flip(p), CROSS, n=3)
+far.box("steel", -.9, .9, -.2, 1.15, 20.95, 21.6)
+far.box("steel", -.7, .7, .75, 2.2, 24.6, 25.95)
+far.solid("steel", [(x, y, 42.4) for x, y in ((-.36, 5.25), (.36, 5.25), (.36, 5.6), (-.36, 5.6))],
+          [(x, y, 44.5) for x, y in ((-.2, 5.55), (.2, 5.55), (.2, 5.9), (-.2, 5.9))])
+far.disc("steel", 0, 5.78, 44.8, .44, .2, 6)
 far.save(OUT / "royal-victoria-dock-crane-far.glb")
