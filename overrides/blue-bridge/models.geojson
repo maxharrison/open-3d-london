@@ -1,0 +1,126 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-blue-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538306,
+          179914
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "bridge": {
+          "way/1378617284": 2
+        },
+        "file": "models/blue-bridge.glb",
+        "sha256": "444fa573fc2f0cbc4b3466348505da078c8bdbefb2b5551e275d70ea0fa2c293",
+        "far": "models/blue-bridge-far.glb",
+        "far_sha256": "c6fbce418f7ddeaf23fec8aa9abe32d02d3cbe5dd27bd1826252b0776fc074d2",
+        "source": "OSM bridge way/1378617284 v2, the lock in way/189594736 v13, the generated road deck and the listed photographs. The cameras of five photographs were solved against the mapped deck to size the towers and the frame.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blue_Bridge,_Canary_Wharf.jpg",
+            "author": "JRennocks",
+            "date": "2019-07-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Isle_of_Dogs,_West_India_Docks_drawbridge_-_geograph.org.uk_-_789073.jpg",
+            "author": "Nigel Cox",
+            "date": "2008-05-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0Q9_Preston%27s_Road_Bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-05-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0R0_Preston%27s_Road_Bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-05-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0R1_Preston%27s_Road_Bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-05-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB109_Preston%27s_Road_bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-06-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB138_Preston%27s_Road_bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-06-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB139_Preston%27s_Road_bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-06-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB1N9_City_Canal_and_Preston%27s_Road_bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-09-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Preston%27s_Road_Bridge_in_London_with_bascule_span_raised_(2017).jpg",
+            "author": "mattbuck (category)",
+            "date": "2017-03-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Blue_Bridge,_Preston%27s_Road_-_geograph.org.uk_-_4489930.jpg",
+            "author": "Stephen Craven",
+            "date": "2015-05-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Blue_Bridge,_Preston%27s_Road_-_geograph.org.uk_-_4489977.jpg",
+            "author": "Stephen Craven",
+            "date": "2015-05-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Drawbridge_on_Preston_Road_-_geograph.org.uk_-_5872121.jpg",
+            "author": "Philip Jeffrey",
+            "date": "2018-08-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lifting_Bridge,_Cubitt_Town_-_geograph.org.uk_-_6379229.jpg",
+            "author": "John Slater",
+            "date": "2020-01-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Blue_Bridge,_Isle_of_Dogs_-_geograph.org.uk_-_7394261.jpg",
+            "author": "Richard Rogerson",
+            "date": "2023-01-31",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The blue steel drawbridge at the entrance of the West India Docks, with two towers over the pavements and a great overhead frame."
+      }
+    }
+  ]
+}
