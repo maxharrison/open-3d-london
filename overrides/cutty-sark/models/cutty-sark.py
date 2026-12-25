@@ -79,7 +79,7 @@ class Ship(Model):
         ring = np.cos(a)[:, None] * u + np.sin(a)[:, None] * v
         self.loft(name, [p + r * ring for p, (_, r) in zip(pts, path)], ends=ends)
 
-    def rope(self, a, b, w=.1, name="black"):
+    def rope(self, a, b, w=.1, name="dark"):  # Lighter than tar, because no rope may be thinner than .1 m.
         """A three-sided line, open at both ends. w is its thickness."""
         self.spar(name, [(a, w * .62), (b, w * .62)], 3, False)
 
