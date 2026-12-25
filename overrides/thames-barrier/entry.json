@@ -1,10 +1,7 @@
 [
  {
   "name": "thames-barrier",
-  "point": [
-   541495,
-   179563
-  ],
+  "point": [541493.17, 179562.89],
   "level": "sea",
   "file": "models/thames-barrier.glb",
   "far": "models/thames-barrier-far.glb",

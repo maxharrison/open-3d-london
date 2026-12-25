@@ -1,7 +1,7 @@
 [
   {
     "name": "one-canada-square",
-    "point": [537550, 180304],
+    "point": [537548.14, 180303.85],
     "level": "ground",
     "file": "models/one-canada-square.glb",
     "far": "models/one-canada-square-far.glb",
@@ -20,7 +20,7 @@
   },
   {
     "name": "newfoundland",
-    "point": [537166, 180216],
+    "point": [537164.14, 180215.85],
     "level": "ground",
     "file": "models/newfoundland.glb",
     "far": "models/newfoundland-far.glb",

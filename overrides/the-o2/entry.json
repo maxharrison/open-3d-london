@@ -1,7 +1,7 @@
 [
   {
     "name": "the-o2",
-    "point": [539135, 180126],
+    "point": [539133.14, 180125.87],
     "level": "ground",
     "file": "models/the-o2.glb",
     "far": "models/the-o2-far.glb",
