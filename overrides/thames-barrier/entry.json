@@ -1,0 +1,50 @@
+[
+ {
+  "name": "thames-barrier",
+  "point": [
+   541495,
+   179563
+  ],
+  "level": "sea",
+  "file": "models/thames-barrier.glb",
+  "far": "models/thames-barrier-far.glb",
+  "replaces": {
+   "way/4970600": 14,
+   "way/4970589": 13,
+   "way/4970587": 14,
+   "way/4970572": 16,
+   "way/4970577": 16,
+   "way/4970578": 13,
+   "way/4970580": 13,
+   "way/4970583": 11,
+   "way/4970585": 13
+  },
+  "photos": [
+   "01.jpg",
+   "02.jpg",
+   "07.jpg",
+   "08.jpg",
+   "13.jpg",
+   "14.jpg",
+   "15.jpg",
+   "19.jpg",
+   "20.jpg",
+   "28.jpg",
+   "31.jpg",
+   "34.jpg",
+   "38.jpg",
+   "39.jpg",
+   "40.jpg",
+   "41.jpg",
+   "44.jpg",
+   "46.jpg",
+   "47.jpg",
+   "50.jpg",
+   "51.jpg",
+   "52.jpg",
+   "53.jpg"
+  ],
+  "source": "OSM pier outlines way/4970600, 4970589, 4970587, 4970572, 4970577, 4970578, 4970580, 4970583 and 4970585, OSM bridge lines way/17506437 and way/120359702, and the photos listed",
+  "reason": "The row of steel hoods across the Thames is a landmark that no generated building can show"
+ }
+]
