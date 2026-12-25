@@ -21,6 +21,8 @@ SIMPLE = {"bus_lane": "road", "cycleway": "road", "marking": "road", "yellow_mar
           "plaza": "pavement", "fountain": "lake", "flowerbed": "garden"}
 # Roofs with a covering are darker than their colour, by the finish in a style.
 DIM = {1: .79 ** (1 / 2.2), 2: .66 ** (1 / 2.2)}
+# Rings of points in the roofs that rise to one point. Others are flat at half their rise.
+RINGS = {"pyramidal": 1, "hipped": 1, "dome": 4}
 
 
 def outline(triangles):
@@ -204,7 +206,7 @@ def blocks(rows, styles, facades):
         roof = [round((abs(style[1]) >> shift & 255) * dim) for shift in (16, 8, 0)]
         kind, rise, angle, glazed = (row[11:15] + [None, 0, 0, 0][len(row[11:15]):])
         leaning = rise > 3 and kind == "skillion"
-        pointed = rise > 3 and np.ptp(shell, axis=0).min() > 8 or leaning
+        pointed = kind in RINGS and rise > 3 and np.ptp(shell, axis=0).min() > 8 or leaning
         top = row[2] - (rise if pointed else rise / 2)
         if glazed:
             roof = [style[13] >> shift & 255 for shift in (16, 8, 0)]
@@ -212,7 +214,8 @@ def blocks(rows, styles, facades):
         # A leaning roof falls along this direction, from the first distance to the second.
         way = np.array([np.cos(angle), np.sin(angle)])
         slope = (way, (shell @ way).min(), (shell @ way).max()) if leaning else None
-        entry = shape, row[1], top, row[2] if pointed else top, wall, glass, (*roof, 255 * bool(glazed)), slope
+        tip = row[2] if pointed else top
+        entry = shape, row[1], top, tip, wall, glass, (*roof, 255 * bool(glazed)), slope, RINGS.get(kind)
         # Only neighbours of about the same height and colour can become one block.
         key = len(groups) if pointed else (round(top), glass // 64, *(wall >> shift & 192 for shift in (16, 8, 0)))
         groups.setdefault(("pointed", key) if pointed else key, []).append(entry)
@@ -241,7 +244,7 @@ def blocks(rows, styles, facades):
     beside = s.STRtree([block[0] for block in found])
     tops, bottoms = (np.array([block[i] for block in found]) for i in (2, 1))
     for block in found:
-        shape, bottom, top, tip, wall, glass, roof, slope = block
+        shape, bottom, top, tip, wall, glass, roof, slope, rings = block
 
         def height(xy):
             if slope is None:
@@ -264,12 +267,18 @@ def blocks(rows, styles, facades):
                 k = add([(*a, bottom), (*b, bottom), (*b, level[i + 1]), (*a, level[i])], paint)
                 index.extend((k, k + 2, k + 1, k, k + 3, k + 2))
         if tip > top and slope is None:
-            # A pointed roof is a cone over the outline.
-            xy = s.get_coordinates(shape.exterior)
-            k = add([*((*p, top) for p in xy[:-1]), (*s.get_coordinates(shape.representative_point())[0], tip)],
-                    roof)
-            n = len(xy) - 1
-            index.extend(i for j in range(n) for i in (k + j, k + n, k + (j + 1) % n))
+            # A pointed roof is a cone over the outline, and a dome has rings that get smaller towards the top.
+            xy = s.get_coordinates(shape.exterior)[:-1]
+            middle = s.get_coordinates(shape.representative_point())[0]
+            turn = np.arange(rings) * np.pi / 2 / rings
+            k = add([(*p, top + (tip - top) * np.sin(angle)) for angle in turn
+                     for p in middle + (xy - middle) * np.cos(angle)] + [(*middle, tip)], roof)
+            n = len(xy)
+            for ring in range(k, k + n * (rings - 1), n):
+                index.extend(i for j in range(n) for a, b in [(ring + j, ring + (j + 1) % n)]
+                             for i in (a, a + n, b, b, a + n, b + n))
+            last = k + n * (rings - 1)
+            index.extend(i for j in range(n) for i in (last + j, last + n, last + (j + 1) % n))
         else:
             faces = s.get_coordinates(s.orient_polygons(s.get_parts(s.constrained_delaunay_triangles(shape)),
                                                         exterior_cw=False)).reshape(-1, 4, 2)[:, :3]

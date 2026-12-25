@@ -26,6 +26,8 @@ VIEWS = {
 # Hide the controls, and say when the terrain, trees and buildings have loaded.
 EXTRA = """<style>body > :not(canvas) { display: none !important }</style>
 <script>
+// Chrome's clock skips idle time, but the worker that reads the tiles needs real time.
+setInterval(() => { let sum = 0; for (let i = 0; i < 2e7; i++) sum += Math.sqrt(i); globalThis.kept = sum; }, 100);
 setTimeout(() => console.log(document.body.dataset.ready === 'true' ? 'shot: ready' : 'shot: still loading'), 25000);
 </script>"""
 
