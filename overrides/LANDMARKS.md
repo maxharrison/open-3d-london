@@ -91,9 +91,9 @@ The first six are in work. They replace what the generator cannot draw: a dome, 
 | # | Place | Grid reference | What to model | Size |
 | --- | --- | --- | --- | --- |
 | 1 | The O2 | E539135 N180126 | Roof, masts, cables, service drums | Done |
-| 2 | Thames Barrier | E541495 N179570 | Steel hoods, piers, machinery | Medium |
-| 3 | Cable car | E539820 N180230 | Three towers, cables, cabins, two stations | Medium |
-| 4 | One Canada Square and Newfoundland | E537550 N180304, E537166 N180216 | Pyramid roof, diamond frame | Small |
+| 2 | Thames Barrier | E541495 N179570 | Steel hoods, piers, machinery | Done |
+| 3 | Cable car | E539820 N180230 | Three towers, cables, cabins, two stations | Done |
+| 4 | One Canada Square and Newfoundland | E537550 N180304, E537166 N180216 | Pyramid roof, diamond frame | Done |
 | 5 | Old Royal Naval College and Queen's House | E538500 N177850, E538717 N177693 | Domes, colonnades, river fronts | Large |
 | 6 | Cutty Sark | E538307 N177867 | Hull, masts, rigging, glass canopy | Medium |
 | 7 | Blue Bridge, Preston's Road | E538308 N179914 | Lifting frame over the road | Small |
