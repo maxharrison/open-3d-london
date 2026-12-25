@@ -5,8 +5,8 @@ import rasterio
 from rasterio.features import rasterize
 from rasterio.windows import from_bounds
 
-DSM = "data/raw/lidar-dsm/dsm.tif"
-DTM = "data/raw/dtm.tif"
+DSM = "data/build/dsm.tif"
+DTM = "data/build/dtm.tif"
 
 
 class Lidar:

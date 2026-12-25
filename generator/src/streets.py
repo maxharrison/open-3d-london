@@ -9,6 +9,7 @@ import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 from rasterio.features import rasterize
+from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d, median_filter
 from shapely import (STRtree, area, contains_xy, convex_hull, distance, get_parts, get_rings, intersection,
                      line_merge, linestrings, multipoints, points, prepare, segmentize, to_geojson, union_all)
@@ -16,6 +17,7 @@ from shapely import transform as shapely_transform
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
 
+from cells import edges, read_area
 from kerbs import Kerbs
 from decks import split
 from tiles import GUIDE, MAP, build_tiles
@@ -813,10 +815,12 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
 
 
 def paint_map(net, decks, shade):
-    """Write map.png at half-metre pixels over the shade grid, and the street guide."""
+    """Write map.png at half-metre pixels over the cells that this build writes, and the street guide."""
     street_guide(shade, net.carriageways, decks)
-    size = (shade.height * 2, shade.width * 2)
-    transform = shade.transform * shade.transform.scale(.5)
+    about = read_area()
+    window = from_bounds(*edges(about["first"], about["last"]), shade.transform)
+    size = (int(window.height) * 2, int(window.width) * 2)
+    transform = shade.window_transform(window) * shade.transform.scale(.5)
     paint = []
     for level in [net.ground, *(net.decks[i] for i, _ in sorted(enumerate(decks), key=lambda row: row[1].layer))]:
         rows = [(poly, i) for i, layer in enumerate(level.layers.values(), 1) for poly in layer]
@@ -825,7 +829,7 @@ def paint_map(net, decks, shade):
         paint.extend((p, list(COLOURS).index("pavement") + 1) for p in level.constraints["islands"])
     classes = rasterize(paint,
                         out_shape=size, transform=transform, dtype="uint8")
-    light = shade.read(1, out_shape=size, resampling=Resampling.bilinear)
+    light = shade.read(1, window=window, out_shape=size, resampling=Resampling.bilinear)
     palette = np.array([COLOURS["plaza"], *COLOURS.values()], dtype="float32")
     with rasterio.open(MAP, "w", driver="PNG", count=3, width=size[1], height=size[0],
                        dtype="uint8", transform=transform, crs=shade.crs) as dst:

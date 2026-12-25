@@ -14,7 +14,7 @@ from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 from banks import Banks, tread_areas
-from cells import AREA, CELL, ORIGIN, OUT, TILE, load, pack_mesh, planes, read_mesh, save, split
+from cells import CELL, OUT, TILE, inside, load, pack_mesh, planes, read_area, read_mesh, save, split
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from far import far_file
 from spans import join_models
@@ -337,10 +337,12 @@ def build_cell(folder, cell, tiles, kinds, corner, near):
 
 
 def build_tiles(layers, constraints, decks, passages, flights, steps):
-    about = json.loads(AREA.read_text())
+    about = read_area()
     folder = OUT / about["piece"]
-    # Another area can have left files that this one does not overwrite.
-    shutil.rmtree(OUT, ignore_errors=True)
+    # Only pieces of the same map can stay beside this one.
+    for other in OUT.glob("*/"):
+        if other == folder or other.name not in about["beside"]:
+            shutil.rmtree(other)
     folder.mkdir(parents=True)
     shutil.move(MAP, folder / MAP.name)
     with rasterio.open("data/build/display.tif") as src:
@@ -383,9 +385,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     banks.faces, banks.tops = (np.concatenate(group) for group in
                                zip((banks.faces, banks.tops), guards(decks, ends, origin, street),
                                    side_walls(climbs, flights, [*decks, *terraces], street, origin)))
-    # The raster starts at the corner of a cell.
-    corner = ((origin - ORIGIN) * [1, -1]).astype(int)
-    objects, homes, trees, models = write_objects(folder, origin, smoothed, layers, passages, [*decks, *terraces])
+    corner = np.array(about["corner"])
+    objects, homes, trees, models, shared = write_objects(folder, origin, smoothed, layers, passages,
+                                                          [*decks, *terraces])
     cells, places = split(objects, homes, trees, corner)
 
     def index(layers, constraints):
@@ -439,6 +441,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     with ProcessPoolExecutor() as pool:
         for y in range(0, src.height, TILE):
             for x in range(0, src.width, TILE):
+                col, row = ((corner + [x, y]) // TILE).tolist()
+                if not inside((col // 4, row // 4), about):
+                    continue
                 bounds = (x, y, x + TILE, y + TILE)
                 box = s.box(*bounds)
                 if s.intersection(land, box).area == 0:
@@ -466,7 +471,6 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
                 water = polygonal(banks.water.intersection(box)), polygonal(banks.beach.intersection(box)), banks.level
                 edge = banks.open.boundary.intersection(box.buffer(1))
                 bank = [faces[within(at)] for faces, at in zip((banks.faces, banks.tops), middles)]
-                col, row = ((corner + [x, y]) // TILE).tolist()
                 jobs.append(pool.submit(build_tile, folder / f"{col}_{row}", bounds, remaining, nearby, list(layers),
                                         steps, over, water, None if edge.is_empty else edge, bank))
                 tiles[col // 4, row // 4].append((col, row))
@@ -476,11 +480,13 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         jobs = [pool.submit(build_cell, folder, cell, inside, names, corner, cells.get(cell, empty))
                 for cell, inside in sorted(tiles.items())]
         rows = [job.result() for job in jobs]
+    # A model can take the place of buildings in the cells of two pieces.
+    gone = {}
     for model in models:
-        used = defaultdict(list)
-        for number in model[9]:
-            cell, own = places[number]
-            used["{}_{}".format(*cell)].append(own)
-        model[9] = used
+        gone[model[0]] = used = defaultdict(list)
+        for cell, own in (places[number] for number in model[9]):
+            if inside(cell, about):
+                used["{}_{}".format(*cell)].append(own)
+    kept = [model for model in models if inside(np.array(model[2:5:2]) // CELL, about)]
     (folder / "piece.json").write_text(json.dumps({"name": about["name"], "kinds": names, "cells": rows,
-                                                   "models": models}))
+                                                   "models": kept, "gone": gone, "shared": shared}))

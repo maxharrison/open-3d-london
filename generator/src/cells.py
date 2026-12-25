@@ -27,6 +27,23 @@ def cell_of(xy):
     return int(col), int(row)
 
 
+def read_area():
+    """What boundary.py says about the area of this build."""
+    return json.loads(AREA.read_text())
+
+
+def edges(first, last):
+    """The west, south, east and north edge of a block of cells in British National Grid."""
+    west, north = ORIGIN + np.multiply(first, CELL) * [1, -1]
+    east, south = ORIGIN + np.add(last, 1) * CELL * [1, -1]
+    return [int(edge) for edge in (west, south, east, north)]
+
+
+def inside(cell, about):
+    """Whether this build writes a cell. A piece of the big map leaves out its margin."""
+    return all(first <= at <= last for first, at, last in zip(about["first"], cell, about["last"]))
+
+
 def planes(values, width):
     """Whole numbers as bytes, with all the lowest bytes first."""
     values = np.asarray(values).astype("<i8").view("u1").reshape(-1, 8)
@@ -58,16 +75,21 @@ def undo(raw, count, width):
     return np.cumsum(zigzag >> 1 ^ -(zigzag & 1))
 
 
-def read_mesh(raw, groups):
-    """The corners of the triangles in each group, as whole numbers, and the bytes after them."""
+def unpack(raw, groups):
+    """What pack_mesh packed, and the bytes after it."""
     count, *sizes = np.frombuffer(raw, "<u4", groups + 1).tolist()
     at = 4 * (groups + 1)
     vertices = np.stack([undo(raw[at + 2 * count * axis:], count, 2) for axis in range(3)], axis=1)
     vertices = (vertices + 2**15) % 2**16 - 2**15
     at += 6 * count
     total, width = sum(sizes), 3 if count < 2**16 else 4
-    corners = vertices[undo(raw[at:], total, width)].reshape(-1, 3, 3)
-    return np.split(corners, np.cumsum(sizes)[:-1] // 3), raw[at + total * width:]
+    return sizes, vertices, undo(raw[at:], total, width), raw[at + total * width:]
+
+
+def read_mesh(raw, groups):
+    """The corners of the triangles in each group, as whole numbers, and the bytes after them."""
+    sizes, vertices, index, rest = unpack(raw, groups)
+    return np.split(vertices[index].reshape(-1, 3, 3), np.cumsum(sizes)[:-1] // 3), rest
 
 
 def split(objects, homes, trees, corner):
@@ -114,9 +136,11 @@ def split(objects, homes, trees, corner):
 
 
 def index():
-    """The value that index.js gives the page."""
+    """The value that index.js gives the page, with only the cells of the last build."""
     text = (OUT / "index.js").read_text()
-    return json.loads(text[text.index("(") + 1:text.rindex(")")])
+    value = json.loads(text[text.index("(") + 1:text.rindex(")")])
+    piece = value["pieces"].index(read_area()["piece"])
+    return value | {"cells": [cell for cell in value["cells"] if cell[2] == piece]}
 
 
 def listed(index):

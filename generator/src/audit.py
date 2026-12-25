@@ -9,7 +9,7 @@ import numpy as np
 import shapely as s
 
 import grid  # Sets up the conversion.
-from cells import CELL, ORIGIN, OUT, TILE, index, listed, load
+from cells import CELL, ORIGIN, OUT, TILE, edges, index, listed, load, read_area
 from check import read
 from objects import demolished, footprints
 from scenery import features
@@ -64,7 +64,9 @@ def mapped():
                               capture_output=True, check=True).stdout
         return json.loads(data)["features"]
 
+    about = read_area()
     area = s.geometry.shape(read("data/build/city.gpkg")[0]["geometry"])
+    area = area.intersection(s.box(*edges(about["first"], about["last"])))
     s.prepare(area)
     for layer in ("points", "lines", "multipolygons"):
         for feature in read("-oo", "CONFIG_FILE=data/build/osmconf.ini", "-oo", "TAGS_FORMAT=JSON",
@@ -108,7 +110,7 @@ def street_states():
     rings = [[np.reshape(ring, (-1, 2)) + corner for ring in block[0]] for corner, block in blocks]
     buildings = s.STRtree([s.Polygon(shell, holes) for shell, *holes in rings])
     ground = np.load("data/build/smoothed.npy", mmap_mode="r")
-    start = np.min([corner for corner, _ in cells()], axis=0)
+    start = read_area()["corner"]
 
     def blocked(point):
         """Whether a wall or a low ceiling fills the space above a point on a street."""

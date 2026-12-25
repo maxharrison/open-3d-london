@@ -8,11 +8,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from shapely.geometry import shape
+from shapely.geometry import box, shape
 
 import models
 from building_styles import BASES, BRICK, MATERIALS, PATTERNS, PRESETS, TOPS, colour
 from building_types import DOORS, DORMERS, NAMES, PORCHES, SURROUNDS, read_floors, read_ledges
+from cells import edges, read_area
 from objects import structure
 from sides import COMPASS
 
@@ -206,6 +207,14 @@ def main(root, check):
     partial = os.environ.get("AREA", "city") not in ("city", "central")
     outside = 0
     problems = []
+    about = read_area()
+
+    def leave(path, key, geometry):
+        """Leave out a change that does not fit in the area. In a piece of the big map, it has to be in the margin."""
+        nonlocal outside
+        outside += 1
+        if about["beside"] and geometry and shape(geometry).intersects(box(*edges(about["first"], about["last"]))):
+            problems.append(f"{path}: {key}: reaches beyond the margin of this piece")
     outputs = {}
     approved = 0
     preview = os.environ.get("MAP_PREVIEW")
@@ -229,7 +238,7 @@ def main(root, check):
         if not boundary.covers(shape(patch["geometry"])) or partial and not all(
                 k in buildings and boundary.buffer(-.1).covers(buildings[k]) for k in entry["buildings"]) or not all(
                 k in outlines and boundary.buffer(-.1).covers(outlines[k]) for k in entry.get("bridge", ())):
-            outside += 1
+            leave(path, key, patch["geometry"])
             continue
         entries.append(entry | {"shown": True})
         approved += 1
@@ -265,7 +274,7 @@ def main(root, check):
             props = patch["properties"]
             if partial and (key not in rows if patch["geometry"] is None
                             else not boundary.covers(shape(patch["geometry"]))):
-                outside += 1
+                leave(path, key, patch["geometry"])
                 continue
             try:
                 if props["action"] != "add":

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 
-from cells import ORIGIN, save
+from cells import ORIGIN, cell_of, inside, read_area, save
 
 ENTRIES = Path("data/build/models.json")
 # Most triangles and bytes for an add-on, a full model and a landmark.
@@ -184,7 +184,7 @@ def write_models(out, buildings, parts):
         shown.append([name, f"{out.name}/model_{name}", x, round(level, 2), z, 0,
                       round(float(np.linalg.norm(solid, axis=2).max()), 2), 0, 0, rows,
                       [[round(v, 2) for v in barrier] for barrier in barriers]])
-        write_file(out, name, entry["file"])
+        write_file(out, name, entry)
     return shown
 
 
@@ -193,15 +193,17 @@ def placed(xy):
     return ((np.array(xy, dtype=float) - ORIGIN) * [1, -1]).round(2).tolist()
 
 
-def write_file(out, name, path):
-    save(out / f"model_{name}.js", "model", Path(path).read_bytes())
+def write_file(out, name, entry, version="file"):
+    """Write a model, if the point where it stands is in a cell of this build."""
+    if inside(cell_of(entry["point"]), read_area()):
+        save(out / f"model_{name}.js", "model", Path(entry[version]).read_bytes())
 
 
 def write_bridge(out, entry):
     """Write both files of a bridge and return its row of models.js. Its heights are above sea level."""
     name = entry["id"].removeprefix("local:model-")
-    write_file(out, name, entry["file"])
-    write_file(out, f"{name}_far", entry["far"])
+    write_file(out, name, entry)
+    write_file(out, f"{name}_far", entry, "far")
     x, z = placed(entry["point"])
     radius = np.linalg.norm(triangles(Path(entry["file"])), axis=2).max()
     return [name, f"{out.name}/model_{name}", x, 0, z, 0, round(float(radius), 2), 1, 1, [], []]
