@@ -38,6 +38,8 @@ The City needs 1.4 GB after a rest and 2.2 GB at most. The first complete view a
 
 Checked with the City from Generator in the new format, and with the present tiles of central London, repacked. 12,000 questions to the ground, walls and ceilings got the same answers as before, but for 5. The interface passed all 37 steps. By keyboard, 6 of 6 landings worked. The jet landed 9 of 10 times on The Mall, against 8 of 10 before. The pictures match those of the old page in all three lights. In a fast flight there was never a hole. The ground within 150 m was coarse for 30 of 6,206 frames, and 9 cells showed their simple version for a moment within 800 m.
 
+Distant blocks keep the average colour of the full buildings to within 5 of 255 in all three lights, measured over the City from four sides. This needs far files that give the backs of buildings their own paint. Lit windows go on to the horizon at dusk. They change about half as much again from frame to frame in a fast flight as before.
+
 The peak of memory is over the goal of 2.5 GB. Not tried on a phone or on another computer.
 
 ### 2026-12-25: A quiet interface

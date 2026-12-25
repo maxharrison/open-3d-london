@@ -21,7 +21,7 @@ material.onBeforeCompile = shader => {
     }
     // Lit panes, in clusters that grow with the distance and get fainter, so that a district keeps its sparkle.
     float lamps(vec2 pane, float size, float share) {
-      return share + (step(1.0 - share, blockHash(floor(pane / size) + 5.0)) - share) / sqrt(size);
+      return share + (step(1.0 - share, blockHash(floor(pane / size) + 5.0)) - share) / size;
     }
   ` + shader.fragmentShader.replace('#include <color_fragment>', `
     vec3 across = normalize(cross(dFdx(place), dFdy(place)));
@@ -44,7 +44,7 @@ material.onBeforeCompile = shader => {
     `)
     .replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      float share = lit * (1.0 - .4 * tower), reach = log2(max(1.0, grain * 3.0)), size = exp2(floor(reach));
+      float share = lit * (1.0 - .4 * tower), reach = log2(max(1.0, grain * 4.0)), size = exp2(floor(reach));
       vec2 panes = spot * vec2(2, 1);
       float on = .7 * mix(lamps(panes, size, share), lamps(panes, 2.0 * size, share), fract(reach));
       totalEmissiveRadiance += vec3(.23, .135, .06) * lamp * on * pane * (1.0 - .2 * tower)
