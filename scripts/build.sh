@@ -75,6 +75,12 @@ ogr2ogr -overwrite -nlt MULTILINESTRING out/roads.gpkg data/build/ways.geojson -
 
 ogr2ogr -f GeoJSON /vsistdout/ out/roads.gpkg | uv run --locked generator/src/smooth.py
 gdaldem hillshade data/build/display.tif data/build/shade.tif -compute_edges
+# The direction of each street, from the whole extract, so that it does not depend on the area.
+if [[ ! data/raw/turned.json -nt data/raw/london.osm.pbf ]]; then
+  osmium tags-filter data/raw/london.osm.pbf w/highway -O -o data/build/roads.osm.pbf
+  ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 /vsistdout/ data/build/roads.osm.pbf lines \
+    -where "highway IS NOT NULL" | uv run --locked generator/src/profiles.py
+fi
 uv run --locked generator/src/streets.py > data/build/streets.geojsonl
 ogr2ogr -overwrite -s_srs EPSG:27700 -t_srs EPSG:27700 -nlt MULTIPOLYGON \
   -clipdst data/build/city.gpkg out/streets.gpkg data/build/streets.geojsonl -nln streets

@@ -26,9 +26,10 @@ Then stop, so the user can test.
    - Walks under the end of a bridge are filled by the ground, such as at Lambeth Bridge, Vauxhall Bridge (way/8118813), Battersea Bridge (way/998217609) and Blackfriars Bridge (way/80394274). One rule fits them all: along a mapped way under a deck, the ground stays 2.4 m below the underside.
    - The wall of a deck crosses a footway at Lambeth Bridge, E530513 N178931, and runs along one at Westminster Bridge, from E530332 to E530338 at N179653.
    - The pavement at the south end of Tower Bridge tilts down towards the building at E533602 N180114, because the ground is smoothed over the lower street behind it. The largest pale sliver of paving there is 0.09 m², at E533615.7 N180111.1.
-   - The ground falls by about 3 m over 2 m beside the south end of Blackfriars Bridge, from E531660 N180540 to E531662 N180546. No wall stands there, because two footways are mapped beside that edge.
    - The ground steps by about 1 m at the south end of Chelsea Bridge, near E528595 N177680. Engine found it, and it is less than 1 m wide.
    - A piece of river wall about 2 m long stands alone beside the south-west corner of Blackfriars Bridge, near E531627 N180549. It blocks nothing.
+   - A person can fall 4 m at Tower Bridge Approach, E533732 N180471, through an opening of 1.8 m. The other bridge ends without a model can have sheer drops without a wall as well. On central that would be about 390 m of wall, and some of it looks clumsy.
+   - The north-west stairs of Waterloo Bridge, way/1348379526, are a passage through Brettenham House, which is solid there. Stairs with `tunnel=building_passage` need an opening that follows their treads.
    - River stairs have no side walls, such as at E531672 N180551, where a person can fall 1.5 m onto the beach.
    - Stairs that turn back below their own upper flight end at a wall, at E532311 N180402 near Southwark Bridge.
    - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
@@ -52,6 +53,19 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-25: Three falls
+
+- A drop beside the end of a deck that runs out into a gentle slope had no wall. At the ends of the bridges with a model, a wall now follows each sheer drop of more than 1.2 m. It closes the falls at Lambeth Bridge, E530516 N178928, and Blackfriars Bridge, E531664 N180546. On central there are 109 m of new wall at 17 bridge ends, and none on a road.
+- A path beside such a wall keeps 0.9 m on each side of its middle, and one that goes on through a tunnel no longer opens the wall.
+- A quay more than a metre above the pier beside it has a parapet, such as at Sugar Quay Jetty, E533276 N180535.
+
+### 2026-12-25: Streets and the river no longer depend on where the map ends
+
+- A piece of a bigger map has to give the same streets as its neighbour. The width of a street was worked out along its whole length, so it depended on where the map cuts it. Now a measured width has no influence further than 768 m along the street.
+- A street is read in one fixed direction, which `data/raw/turned.json` holds for every road of the extract. Reading it the other way round can move a kerb by metres, because small differences decide between two lines in the survey. Streets in central London keep the direction that they had.
+- On central, 41 of 28,595 ways change their width by more than 10 cm, on 645 m of street. The largest change is 1.8 m at Maida Vale, E525698 N183321, where the new edge follows the kerb in the survey and the old one did not. No deck changes, and the edges of all 38 bridges in `decks.json` are the same within 2 mm. All bridge models pass the fit check.
+- The Thames has a fixed level of 3.11 m, as before in central.
 
 ### 2026-12-24: Towers beside the edge of a deck
 
