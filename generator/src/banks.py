@@ -371,6 +371,16 @@ class Banks:
                 for d in np.arange(.5, line.length, 6):
                     yield line.interpolate(d).buffer(.2, cap_style="square"), sunk, under
 
+    def level_with(self, field, lines):
+        """The parts of some lines where the ground is less than a metre above a pier. People walk across there."""
+        parts = s.get_parts(s.segmentize(lines, 1))
+        steps = [np.stack([xy[:-1], xy[1:]], axis=1) for xy in map(s.get_coordinates, parts) if len(xy) > 1]
+        if not steps:
+            return s.LineString()
+        steps = np.concatenate(steps)
+        close = (self.ground(steps) - field(steps) < 1).all(axis=1)
+        return s.union_all(s.linestrings(steps[close]))
+
     def build_walls(self, decks):
         """A wall stands along the bank, from below the water to a parapet above the street. It stops at stairs. It
         has no parapet at a pier, at a building on the edge or under a road deck."""
@@ -379,8 +389,9 @@ class Banks:
         # It runs in under the edge of the treads, or there is a gap to see through.
         ring = ring.difference(s.union_all([self.stairs, *self.above]).buffer(-.1, join_style="mitre"))
         edge = self.open.boundary
-        flush = [line.buffer(THICK + .1, cap_style="flat") for area, _ in self.piers
-                 for line in s.get_parts(s.line_merge(edge.intersection(area.buffer(.3)))) if line.length > .5]
+        flush = [line.buffer(THICK + .1, cap_style="flat") for area, field in self.piers
+                 for line in s.get_parts(s.line_merge(self.level_with(field, edge.intersection(area.buffer(.3)))))
+                 if line.length > .5]
         flush += self.heads
         self.wet_buildings = []
         for tags, shape in features("buildings"):

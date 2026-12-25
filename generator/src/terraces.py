@@ -375,11 +375,19 @@ def guards(decks, climbs, origin, land):
     ends = [s.LineString(mouth) for deck in decks for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0]
     if not ends:
         return np.empty((0, 6, 3)), np.empty((0, 3, 3))
+    modelled = s.union_all([mouth for deck in decks if deck.bare.area
+                            for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0])
     zone = s.union_all(ends).buffer(BESIDE)
     stops = [(shape, .8) for tags, shape in features("buildings") if tags.get("building") not in (None, "no")]
-    stops += [(line, way_width(tags) / 2 + .3) for tags, line in features("ways")
-              if (on_ground(tags) or tags["highway"].removesuffix("_link") in ROADS)
-              and tags.get("tunnel", "no") == "no" and line.wkb not in climbs]
+    # A path that goes on through a tunnel leads under the street, and not up to it.
+    under = s.union_all([s.Point(xy).buffer(8) for tags, line in features("ways") if tags.get("tunnel", "no") != "no"
+                         and line.geom_type == "LineString" for xy in (line.coords[0], line.coords[-1])])
+    ways = [(line.difference(under), way_width(tags) / 2 + .3, tags["highway"].removesuffix("_link") in ROADS)
+            for tags, line in features("ways") if line.wkb not in climbs and tags.get("tunnel", "no") == "no"
+            and (on_ground(tags) or tags["highway"].removesuffix("_link") in ROADS)]
+    # A path along the edge only needs room to walk. One that leads over it stays open.
+    stops += [(line, width if road else min(width, .9)) for line, width, road in ways]
+    crossing = s.STRtree(s.transform(np.array([line for line, *_ in ways]), lambda xy: (xy - origin) * [1, -1]))
 
     def whole_end(cluster):
         """The end of a deck from side to side, where several roads can stop some metres apart."""
@@ -395,7 +403,8 @@ def guards(decks, climbs, origin, land):
     near = s.dwithin(shapes, zone, 3)
     heads = [s.Point(s.get_coordinates(line)[-1 if last > first else 0]).buffer(width / 2 + .2)
              for line, width, first, last in climbs.values()]
-    stops = s.STRtree([*s.buffer(shapes[near], np.array(wide)[near]), *heads, *(deck.area for deck in decks),
+    flights = [line.buffer(width / 2 + .3) for line, width, *_ in climbs.values()]
+    stops = s.STRtree([*s.buffer(shapes[near], np.array(wide)[near]), *heads, *flights, *(deck.area for deck in decks),
                        *(whole_end(cluster) for cluster in s.get_parts(s.union_all(ends).buffer(4)))])
     runs = []
 
@@ -429,18 +438,29 @@ def guards(decks, climbs, origin, land):
                           grid.shape).astype(bool)
         area = outline(np.isin(lab, np.unique(lab[seeds & gentle])) & gentle, (x0, y0))
         area = area.buffer(-1.5).buffer(3).buffer(-1.5).simplify(.75).buffer(0)
-        edge = s.segmentize(area.boundary.intersection(part.buffer(-1)), 1)
-        for line in s.get_parts(s.line_merge(edge) if edge.geom_type == "MultiLineString" else edge):
+        edge = area.boundary.intersection(part.buffer(-1))
+        # A drop that runs out into a gentle slope does not part the ground in two. Follow it from cell to cell, right
+        # beside the end of a bridge with a model.
+        sheer = [s.LineString([(x, y + 1), (x + 1, y + 1)]) for y, x in np.argwhere(down > DROP)]
+        sheer += [s.LineString([(x + 1, y), (x + 1, y + 1)]) for y, x in np.argwhere(right > DROP)]
+        sheer = s.line_merge(s.transform(s.union_all(sheer), lambda xy: xy + [x0, y0])).simplify(.75)
+        beside = modelled.buffer(8).intersection(part.buffer(-1))
+        sheer = sheer.intersection(beside).difference(edge.buffer(2))
+        lines = [(line, certain) for shape, certain in ((edge, False), (sheer, True))
+                 for line in s.get_parts(s.line_merge(s.segmentize(shape, 1)))]
+        for line, certain in lines:
             if line.geom_type != "LineString" or line.is_empty:
                 continue
             xy = s.get_coordinates(line)
             side = np.gradient(xy, axis=0)[:, ::-1] * [1, -1]
             side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-6)
             drop = ground(xy) - np.minimum(ground(xy + 2.5 * side), ground(xy - 2.5 * side))
-            deep = drop > DROP
+            deep = (drop > DROP) | certain
             cut = s.union_all([s.LineString(xy[i:i + 2]) for i in np.flatnonzero(deep[:-1] & deep[1:])])
             for run in s.get_parts(s.line_merge(cut) if cut.geom_type == "MultiLineString" else cut):
-                run = run.difference(s.union_all(stops.geometries[stops.query(run, predicate="intersects")]))
+                over = [crossing.geometries[i].buffer(ways[i][1]) for i in
+                        crossing.query(run, predicate="dwithin", distance=.5)]
+                run = run.difference(s.union_all([*over, *stops.geometries[stops.query(run, predicate="intersects")]]))
                 runs.extend(shape for shape in s.get_parts(run)
                             if shape.geom_type == "LineString" and shape.length > 1.5)
     # Close the gap to the wall of the deck, unless a way passes there.
