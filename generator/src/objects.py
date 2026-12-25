@@ -19,6 +19,7 @@ from cells import cell_of, edges, inside as writes, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
 from models import replaced, write_models
+from planting import grow
 from profiles import ROADS
 from roofs import Roofs, inset, place_stacks
 from scenery import features
@@ -617,5 +618,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         row = [*xy[0].round(2).tolist(), seed, round(float(sample(xy)[0]), 2)]
         size = lidar and lidar.tree(point)
         trees.append(row + [round(v, 1) for v in size] if size else row)
+    if lidar:
+        trees = grow(trees, lidar, np.array(origin), solid, roads, sample)
     print(f"{len(blocks)} buildings, {len(models)} models, {len(trees)} trees", file=sys.stderr)
     return [styles, blocks, plant, facades, doors, stacks], [homes[owner] for owner in owners], trees, models, shared

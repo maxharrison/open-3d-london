@@ -1,4 +1,4 @@
-"""Extract the map boundary and print the OSM box and the edges of the cells that hold it.
+"""Extract the map boundary and print the OSM box, the edges of the cells that hold it and its own edges.
 
 AREA selects the boundary: city (the default) is the City of London relation, a name such as 3-1 is a piece of the
 big map, and the others are rectangles. The small ones are for testing."""
@@ -90,4 +90,4 @@ corners = subprocess.check_output(["gdaltransform", "-s_srs", "EPSG:27700", "-t_
                                   input=corners, text=True)
 lon, lat = zip(*(map(float, row.split()[:2]) for row in corners.splitlines()))
 print(min(lon), min(lat), max(lon), max(lat), sep=",", end=" ")
-print(*edges(start, end))
+print(*edges(start, end), x0, y0, x1, y1)

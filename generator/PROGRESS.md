@@ -15,11 +15,8 @@ Then stop, so the user can test.
 
 ## After the East
 
-- [ ] Trees in parks. Far too few are drawn. The share of a park under crowns, drawn now against the survey (everything 3 to 40 m tall outside buildings), is 2.2% against 14.4% in Regent's Park, 4.7% against 16.8% in Hyde Park, 9.7% against 29.0% in St James's Park and 6.8% against 29.1% in Green Park.
-   - `scripts/build.sh` reads only single mapped trees. The extract has 304 woods and 161 tree rows as well, and many park trees are not mapped at all.
-   - `lidar.py` measures a crown only within 7 m of the trunk, so large crowns come out too narrow.
-   - A test found the missing trees as peaks of the survey inside mapped green areas, and gave each bit of canopy to its nearest tree up to 12 m. It added about 6,400 trees and came close to the survey. The script is `data/archive/parks/plant.py` in the generator's worktree. It left a few trees beyond the edge of the map, so clip them.
-- [ ] Green open ground. In the outer East, large areas without a mapped cover are pale paving, such as south of Woolwich, E543400 N178700. Commons, heaths, meadows, woods, playing fields and cemeteries are mapped but not read.
+- [ ] Build central and the four pieces again with the new trees, lawns and outlines, and join them. Before that, run the fit check of all bridge models with this code, since new parks and lawns can change the paving beside a deck.
+- [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
 - [ ] Ground beside buildings. The bare survey guesses the ground under a building, and the guess spills into the yard or quay beside it, such as at Flamsteed House, E538864 N177338, 1.9 m too low, and at Newfoundland, E537178 N180214. The first return has the right height there. A trial takes it where the ground runs on level from ground that both surveys agree on. In three samples of central it raises 0.4 to 1.4% of the area, mostly by 1 to 2 m. It moves the ground under models that are fitted, so Modeller has to check them again.
 - [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
 
@@ -46,7 +43,7 @@ Then stop, so the user can test.
 4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck. The tracks of the modelled railway bridges end at a wall, at Grosvenor Bridge on both sides.
    - Look for paved walks that the first return shows as level and the bare ground some metres lower. They are terraces like Peter's Hill, but today only the ends of foot bridges with a shown model get one.
 5. [ ] Walls, fences, hedges and railings, including retaining walls.
-6. [ ] Greenery and open spaces: woodland, tree rows, pitches, playgrounds, cemeteries and car parks.
+6. [ ] Greenery and open spaces: hard pitches, playgrounds and car parks.
 7. [ ] Buildings.
    - Estimate roof shapes from LiDAR where OSM has none.
    - Test the height estimates against buildings with mapped heights, then improve them. 31,125 outlines have no height or floor count.
@@ -64,14 +61,22 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-25: Trees in parks, green open ground and lost outlines
+
+- `planting.py` adds mapped tree rows and the trees that only the survey shows in mapped green, and gives each bit of canopy to its nearest trunk. In samples of 118 ha, Regent's Park goes from 499 to 1,577 trees and Hyde Park from 1,041 to 2,061.
+- Commons, heaths, meadows, woods, grass pitches, golf courses, cemeteries and allotments are read. `greens.py` makes lawns of open ground that nobody mapped and that is far enough from the streets.
+- In central up to E533618, 321 ha of 1,322 ha of open paving turn green: 34 ha by the map and 287 ha by the rule. This is counted from the layers, without a build. The sample of the City hardly changes, from 64.3% to 64.2% paving.
+- `build.sh` cuts OSM to the rectangle around the area, and `trim.py` trims it afterwards. relation/11940798 at West Brompton and relation/8307061 at the north edge are back in the layers of central.
+- The pontoon at E541160 N179228 has a railing, with openings where a gangway meets it. A shape snapped to a grid could vanish when it was shrunk.
+- Checked with seven small areas, their pictures and `check.py`. Not checked: the fit of the bridge models, a full build, and the memory of the viewer with more trees.
+
 ### 2026-12-25: The East, with docks and City Airport
 
 - The four pieces 3-1, 3-2, 4-1 and 4-2 and central up to E533618 are built and joined, 288 cells and 4,263 tiles. A piece takes 5 to 7 minutes and its checks 4 to 7. The checks need the most memory, about 29 GB of the whole Mac. In the join, 278 tile edges were compared, and the largest move is 14 cm. The limit is 15 cm.
 - Docks have upright walls, an open railing and their own water level from the survey. `banks.py` decides what a dock is by the height of the ground right behind its edge. A low gate parts two waters with different levels.
 - `airfield.py` draws runways, taxiways and aprons without kerbs, with their paint. The survey is smooth enough along the runway of City Airport, with steps of at most 3 cm per metre.
 - The survey of the East is in `data/raw/lidar-tiles/`, 25 squares for each of the two surveys.
-- Open: a pontoon without a railing at E541160 N179228. A service road that ends in the air at E535854 N178118. Four open edges of up to 5 m² on piers in St Katharine Docks and at bridges. Moored houseboats are drawn as brick houses.
-- Open: a building at West Brompton, relation/11940798, is missing in central up to E533618. Its outline crosses itself, and `ogr2ogr` loses such outlines when it cuts to an area that is not a rectangle. `-makevalid` does not help, because it repairs after the cut. Cut to the rectangle around the area, and trim afterwards.
+- Open: four open edges of up to 5 m² on piers in St Katharine Docks and at bridges. Moored houseboats are drawn as brick houses.
 - Not tested: walking, driving and landing in the new pieces.
 
 ### 2026-12-25: The map in pieces

@@ -18,6 +18,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
 
 import airfield
+import greens
 from cells import edges, read_area
 from kerbs import Kerbs
 from decks import split
@@ -851,6 +852,7 @@ def main():
                         features("stop_points"), features("buildings"))
     net.layers["river"].extend(river)
     airfield.draw(net)
+    greens.draw(net)
     # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
     with rasterio.open("data/build/shade.tif") as shade:
         paint_map(net, decks, shade)

@@ -9,7 +9,7 @@ if [[ ${AREA:-city} != ?-? || ! -s data/raw/london.osm.pbf ]]; then
     https://download.geofabrik.de/europe/united-kingdom/england/greater-london-latest.osm.pbf
 fi
 bounds=$(uv run --locked generator/src/boundary.py)
-read -r _ west south east north <<< "$bounds"
+read -r _ west south east north _ <<< "$bounds"
 # The LiDAR service returns at most 50 MB per request, so fetch 3 km squares. Areas share them, so they stay.
 mkdir -p data/raw/lidar-tiles
 lidar() {
