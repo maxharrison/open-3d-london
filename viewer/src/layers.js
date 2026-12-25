@@ -327,7 +327,7 @@ function crownGeometry(detail) {
 }
 
 const stem = new THREE.CylinderGeometry(.65, 1, 1, 7), near = crownGeometry(2), far = crownGeometry(1), blob = crownGeometry(0);
-const bark = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x65503b) });
+const bark = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x5f5a4e) });
 const foliage = new THREE.MeshStandardMaterial({ roughness: 1 });
 foliage.onBeforeCompile = shader => {
   shader.vertexShader = shader.vertexShader

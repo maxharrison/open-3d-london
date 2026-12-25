@@ -18,6 +18,14 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-25: Calmer parks and lighter shade
+
+- Crowns are darker than the lawn, and trunks are grey-brown. All lawns have one green, with faint dry patches.
+- Clear day has more light in the shade, and a little less colour and contrast.
+- The dark fade at the foot of the picture shows only behind the row of buttons. A small one stays behind the speed.
+
+Checked in all three lights, and while driving, walking and flying. The average colour of Hyde Park is the same near and far to within 2 of 255. Judged by eye without photos. Crowns are quite dark at dusk. Speed not measured.
+
 ### 2026-12-25: A map of any size
 
 - The page reads the new tile format of `generator/PIECES.md`. It loads and drops cells, tiles and models by distance and shows the simple far files beyond 950 m.

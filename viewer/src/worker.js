@@ -49,7 +49,7 @@ function copies(count) {
       transform.updateMatrix();
       transform.matrix.toArray(matrices, 16 * i);
     },
-    paint: (i, h, l) => tint.setHSL(h, .38, l).toArray(colours, 3 * i)
+    paint: (i, h, l) => tint.setHSL(h + .01, .48, .52 * l).toArray(colours, 3 * i)
   };
 }
 // One crown for a whole tree. LiDAR height and crown radius where measured. The five crowns span 1.16 radii.

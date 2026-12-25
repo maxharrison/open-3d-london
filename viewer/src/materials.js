@@ -178,6 +178,9 @@ export function createSurfaces(renderer, redraw) {
       diffuseColor.rgb = mix(diffuseColor.rgb, second, smoothstep(-.3, .3, fine));
       float growth = variation(p * 1.3 + fine);
       diffuseColor.rgb *= mix(vec3(.78, .83, .69), vec3(1.23, 1.08, .9), growth);
+      // Dry and trodden patches, in two sizes.
+      float dry = smoothstep(.45, .85, .6 * variation(p / 31.0 + 9.0) + .4 * variation(p / 7.0 + 3.0));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.16, .145, .065) * (.8 + .4 * growth), dry * .25);
       if (BEDS) {
         float petals = smoothstep(.68, .83, variation(p * 8.0)) * detail;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .21, .12), petals * growth);
@@ -373,8 +376,8 @@ export function createSurfaces(renderer, redraw) {
     guideLayers, setGuide, distant,
     river: water(0x4b4a37, RIVER), lake, fountain: lake,
     ground: paving,
-    grass: surface(turf, [.37, 1.15, .64], .65, 'LAWN'),
-    garden: surface(turf, [.43, 1.02, .61], .65, 'LAWN'),
+    grass: surface(turf, [.42, 1.06, .54], .65, 'LAWN'),
+    garden: surface(turf, [.42, 1.06, .54], .65, 'LAWN'),
     scrub: surface(turf, [.31, .77, .34], 1.15, 'LAWN'),
     flowerbed: surface(turf, [.65, .71, .37], 1.1, 'BEDS'),
     gravel: surface(gravel, [.81, .83, .82], .85),

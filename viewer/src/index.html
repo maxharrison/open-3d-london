@@ -10,9 +10,10 @@
   p { margin: 0; }
   kbd { font: 600 13px/22px system-ui; display: inline-block; min-width: 10px; padding: 0 6px; margin-right: 7px; text-align: center;
     border-radius: 6px; background: #0c151b99; box-shadow: inset 0 0 0 1px #ffffff73; }
-  /* Text stands on the picture itself. A soft shade below keeps it readable over sky and streets. */
-  body::after { content: ''; position: absolute; inset: auto 0 0; height: 210px; pointer-events: none;
-    background: linear-gradient(transparent, #060d1299); }
+  /* Text stands on the picture itself. A soft shade below keeps the row of buttons readable while it shows. */
+  body::after { content: ''; position: absolute; inset: auto 0 0; height: 120px; pointer-events: none;
+    background: linear-gradient(transparent, #060d1299); opacity: 0; transition: opacity .7s; }
+  body:has(#chips.on)::after { opacity: 1; }
   body > :not(canvas) { z-index: 1; }
   #status, #note, #hud, #chips, #strip, footer { position: absolute; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   #status { top: 22px; left: 26px; }
@@ -25,6 +26,7 @@
   #hud b { font-size: 60px; font-weight: 400; line-height: 1; letter-spacing: -1.5px; }
   #hud small { font-size: 15px; margin: 0 22px 0 6px; }
   #hud { text-shadow: 0 1px 2px #0008, 0 0 18px #000a; }
+  #hud:has(#speed:not(:empty))::before { content: ''; position: absolute; inset: -18px -40px -4px -60px; z-index: -1; background: radial-gradient(closest-side, #060d1273, transparent); }
   #hint { height: 21px; margin-top: 2px; }
   #hud.alarm b { color: var(--warm); }
   #chips { left: 30px; right: 30px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
