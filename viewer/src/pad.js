@@ -49,7 +49,8 @@ export function setupLook(low, high) {
     yaw: 0, pitch: 0, behind: false,
     get idle() { return idle; },
     get zoom() { return [1, 1.6, 2.5][zoom]; },
-    next() { zoom = (zoom + 1) % 3; },
+    get reach() { return zoom; },
+    next(by = 1) { zoom = (zoom + by + 3) % 3; },
     reset() { look.yaw = look.pitch = across = up = idle = 0; },
     add(yaw, pitch) {
       look.yaw = Math.atan2(Math.sin(look.yaw + yaw), Math.cos(look.yaw + yaw));

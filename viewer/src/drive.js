@@ -1,16 +1,15 @@
 import * as THREE from 'three';
 import { linear } from './materials.js';
-import { gamepad, names, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
+import { gamepad, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
 import { vehicles, buildVehicle, glowTexture } from './vehicles.js';
 
-export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut, button, hud }) {
+export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut, ui }) {
   const { near, prepare, height, pushOut } = world;
   const look = setupLook(-.95, .5), boom = setupBoom(world);
   const road = (x, z, y, limit) => height(x, z, y, limit, true);
 
-  const menu = document.querySelector('#vehicle');
   const models = vehicles.map(buildVehicle);
-  let spec = vehicles[0], model = models[0], message, until = 0;
+  let spec = vehicles[0], model = models[0];
   function touching({ x, y, z }, angle, vehicle = spec) {
     return pushOut(x, z, angle, ...vehicle.body, y + .3, y + vehicle.height);
   }
@@ -61,9 +60,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       if (best && r >= 6) break;
     }
     if (!best) {
-      const message = hud.textContent = 'No road nearby. Focus on a loaded road and try again.';
-      hud.hidden = false;
-      setTimeout(() => { if (hud.textContent === message) hud.hidden = true; }, 4000);
+      ui.say('No road nearby');
       return;
     }
     // Refine the heading with both front tyres, so a long straight bridge
@@ -221,7 +218,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   let previous = [], nextRumble = 0;
   function buttons(pad) {
     pad.buttons.forEach((button, i) => {
-      if (button.pressed && !previous[i]) command({ 3: 'out', 8: 'camera', 9: 'exit', 12: 'restart', 14: 'mute', 15: 'next', 17: 'camera' }[i]);
+      if (button.pressed && !previous[i]) command({ 3: 'out', 8: 'camera', 12: 'restart', 14: 'last', 15: 'next', 17: 'camera' }[i]);
     });
     previous = pad.buttons.map(button => button.pressed);
   }
@@ -233,55 +230,44 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       .catch(() => {});
   }
   function command(name) {
-    if (name === 'exit') stop();
-    else if (name === 'out') getOut();
+    if (name === 'out') getOut();
     else if (name === 'restart') reset();
-    else if (name === 'next') change((menu.selectedIndex + 1) % vehicles.length);
+    else if (name === 'next') step(1);
+    else if (name === 'last') step(-1);
     else if (name === 'camera') look.next();
-    else if (name === 'mute') {
-      muted = !muted;
-      startSound();
-      follow(0, gamepad());
-    }
+  }
+  function step(by) {
+    change(vehicles[(vehicles.indexOf(spec) + by + vehicles.length) % vehicles.length]);
+    ui.flash();
   }
 
   // Where the car is. What you see rides a little behind it in height and pitch, to soften kerbs.
   const pos = new THREE.Vector3();
   const velocity = new THREE.Vector2(), turned = new THREE.Vector2(), zero = new THREE.Vector2();
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), before = new THREE.Vector3();
-  let active = false;
+  let active = false, quiet = false;
   let start, frame, last, yaw, yawRate, view, distance, steer, drift, forward, shake, blocked, puffTime = 0, resting = 0, level = 0, pitch = 0;
-  function change(index) {
-    const next = vehicles[index];
+  function change(next) {
     if (active) {
       prepare(pos);
       if (!fits(pos, yaw, next)) {
-        message = menu.options[index].text + ' does not fit here';
-        until = performance.now() + 3000;
-        menu.selectedIndex = vehicles.indexOf(spec);
-        follow(0, gamepad());
+        ui.say(next.name + ' does not fit here');
         return;
       }
       scene.remove(model.car);
       if (!fits(start.position, start.angle, next)) start = { position: pos.clone(), angle: yaw };
     }
-    menu.selectedIndex = index;
     spec = next;
-    model = models[index];
+    model = models[vehicles.indexOf(spec)];
     if (!active) return;
     scene.add(model.car);
     velocity.clampLength(0, spec.speed);
     forward = velocity.x * Math.sin(yaw) + velocity.y * Math.cos(yaw);
-    yawRate = drift = shake = until = 0;
+    yawRate = drift = shake = 0;
     audio.gear = 0;
     updateSound(forward, 0, false, false, 0);
     follow(1, gamepad());
   }
-  menu.onchange = () => {
-    menu.blur();
-    if (active) change(menu.selectedIndex);
-  };
-  menu.addEventListener('keydown', e => e.stopPropagation());
 
   function follow(dt, pad) {
     const x = Math.sin(yaw), z = Math.cos(yaw);
@@ -324,12 +310,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     if (ground !== undefined) camera.position.y = Math.max(camera.position.y, ground + .6);
     resting = before.distanceToSquared(camera.position);
     camera.lookAt(aim.set(pos.x + Math.sin(angle) * spec.ahead, level + spec.aim + Math.max(0, tilt) * far, pos.z + Math.cos(angle) * spec.ahead));
-    const n = pad && names(pad), sound = muted ? 'unmute' : 'mute';
-    const help = pad ? `${n.r2} accelerate · ${n.l2} brake · ${n.r1} handbrake · ${n.r3} look behind · ${n.y} get out · ${n.view} camera · ▶ vehicle · ▲ restart · ◀ ${sound} · ${n.menu} exit`
-      : `WASD drive · Space handbrake · F get out · V camera · C look behind · N vehicle · R restart · M ${sound} · Esc exit`;
-    if (until && performance.now() >= until) until = 0;
-    hud.textContent = (until ? message + ' · ' : '') + Math.round(speed * 2.237) + ' mph' + (forward < -.3 ? ' · Reverse' : '') +
-      (blocked ? ' · Blocked' : '') + ' · ' + help;
+    ui.show({ speed, hint: forward < -.3 ? 'Reverse' : '' }, [['y', 'F', 'Get out'], ['◀ ▶', 'Q E', spec.name],
+      ['▼', '1 2 3', 'Drive · Walk · Fly'], ['menu', 'Esc', 'Menu']]);
     redraw();
   }
   function reset() {
@@ -339,7 +321,6 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     yawRate = steer = drift = forward = shake = 0;
     look.reset();
     blocked = false;
-    until = 0;
     prepare(pos);
     const y = height(pos.x, pos.z, pos.y, 3);
     if (y !== undefined) pos.y = y;
@@ -399,9 +380,18 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     const pad = gamepad();
+    if (ui.paused) {
+      if (!quiet) stopSound();
+      quiet = true;
+      previous = pad?.buttons.map(b => b.pressed) ?? [];
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (quiet) startSound();
+    quiet = false;
     if (pad) buttons(pad);
     if (!active) return;
-    if (!pad && !until && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001 && !look.yaw && !look.pitch) {
+    if (!pad && !alive && !velocity.lengthSq() && !keys.size && !world.stale && resting < .00001 && !look.yaw && !look.pitch) {
       steer = 0;
       frame = requestAnimationFrame(tick);
       return;
@@ -499,13 +489,11 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     stopSound();
     keys.clear();
     active = false;
-    button.textContent = 'Drive';
-    button.setAttribute('aria-pressed', 'false');
-    hud.hidden = true;
   }
   function stop() {
     if (!active) return;
     halt();
+    ui.enter();
     scene.remove(model.car, smoke);
     controls.enabled = true;
     camera.fov = 40;
@@ -527,13 +515,10 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     scene.remove(model.car);
   }
   function run() {
-    menu.selectedIndex = vehicles.indexOf(spec);
     world.park();
-    hud.hidden = false;
     active = true;
-    button.blur();
-    button.textContent = 'Exit drive';
-    button.setAttribute('aria-pressed', 'true');
+    quiet = false;
+    ui.enter('drive');
     controls.enabled = false;
     scene.add(model.car, smoke);
     for (const sprite of puffs) sprite.visible = false;
@@ -545,7 +530,6 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     frame = requestAnimationFrame(tick);
   }
   function begin() {
-    change(menu.selectedIndex);
     const found = findStart();
     if (!found) return;
     start = found;
@@ -553,21 +537,21 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     reset();
   }
   // From afar only simplified ground is loaded, so move closer before starting.
-  button.onclick = () => {
-    if (active) stop();
-    else if (groundMeshes().some(mesh => near(mesh, controls.target))) begin();
-    else teleport(controls.target.x, controls.target.z);
-  };
+  function begins(x, z) {
+    controls.target.set(x, controls.target.y, z);
+    if (groundMeshes().some(mesh => near(mesh, controls.target))) begin();
+    else teleport(x, z);
+  }
   // Start on the nearest road to a point.
   function teleport(x, z) {
     stop();
     arrive(x, z, begin);
   }
-  const commands = { Escape: 'exit', KeyF: 'out', KeyR: 'restart', KeyM: 'mute', KeyN: 'next', KeyV: 'camera' };
+  const commands = { KeyF: 'out', KeyR: 'restart', KeyQ: 'last', KeyE: 'next', KeyV: 'camera' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
     'Space', 'KeyC']);
   addEventListener('keydown', e => {
-    if (!active || !(e.code in commands || controlKeys.has(e.code))) return;
+    if (!active || ui.open || !(e.code in commands || controlKeys.has(e.code))) return;
     e.preventDefault();
     // A minimap drop starts driving outside a click, so wake the audio on the first key.
     audio?.ctx.resume();
@@ -580,5 +564,9 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   renderer.domElement.addEventListener('pointermove', e => {
     if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
   });
-  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart };
+  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart, start: begins, step, restart: reset,
+    look, get kind() { return spec.name; }, get muted() { return muted; }, mute() {
+      muted = !muted;
+      if (active && !ui.paused) startSound();
+    } };
 }

@@ -17,6 +17,18 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-25: A quiet interface
+
+- The title, the boxes for trees, buildings and occlusion, and the row of menus are gone. Trees and buildings are always on, and the page drops ambient occlusion when frames get slow.
+- The start page offers **Drive**, **Walk** and **Fly**. While you travel, only the speed, the height and the small map show. A short row of buttons fades after seven seconds. Warnings show only when needed. All speeds are in km/h.
+- D-pad down opens a picker, and **1**, **2** and **3** switch at once. Options or **Esc** opens one menu for the rest. Pad, keys and mouse all work, and everything stands still meanwhile.
+- The small map is round and turns with you. In the air it widens with height and speed and points to the nearest landing place.
+- `document.body.dataset.ready` tells scripts that the view has loaded.
+
+Checked with a script that presses every switch by pad and by keys, 37 steps, in all three ways to travel. The numbers read well over pale roofs and clouds in all three lights. The map never turns back and forth, also when standing, braking and reversing. By keyboard, 6 of 6 landings with getting out, getting in and taking off still work. The pictures include a width of 390 pixels.
+
+No real controller and no real phone. On a phone the start page and the menu work, but there are still no controls for travelling by touch.
+
 ### 2026-12-24: Rolls, loops and flying upside down
 
 - A plane has no limits on its roll, climb or dive any more. The stick turns it about its own axes, and lift acts along its own up.

@@ -1,0 +1,311 @@
+import { gamepad, names } from './pad.js';
+
+const MODES = [['drive', 'Drive'], ['walk', 'Walk'], ['fly', 'Fly']];
+// What each button does, for the table in the menu. A pad button goes by its name in pad.js.
+const TABLE = [
+  ['Everywhere', [
+    ['Drive, walk or fly', '1, 2, 3', '▼'], ['Look around', 'Mouse', 'Right stick'], ['Look behind', 'C', 'r3'],
+    ['Camera distance', 'V', 'view'], ['Get in or out', 'F', 'y'], ['Show the buttons', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
+    ['Menu', 'Esc', 'menu']]],
+  ['Drive', [
+    ['Steer', 'A D', 'Left stick'], ['Faster', 'W', 'r2'], ['Brake, reverse', 'S', 'l2'], ['Handbrake', 'Space', 'r1'],
+    ['Change vehicle', 'Q E', '◀ ▶'], ['Start again', 'R', '▲']]],
+  ['Walk', [
+    ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Free camera', 'T', 'In the Menu']]],
+  ['Fly', [
+    ['Dive, climb', '↑ ↓', 'Left stick'], ['Roll', '← →', 'Left stick'], ['Rudder', 'A D', 'l1 r1'], ['Faster', 'W', 'r2'],
+    ['Slower, brake', 'S', 'l2'], ['Wheels', 'G', 'l3'], ['Flaps', 'B', 'b'], ['Change plane', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'],
+    ['Free camera', 'T', 'In the Menu']]],
+  ['On the map', [
+    ['Turn, move, zoom', 'Drag, right-drag, scroll', ''], ['Name what is there', 'Click', ''], ['Go closer', 'Double-click', ''],
+    ['Copy its coordinates', 'Right-click', '']]]
+];
+
+// Everything on the page but the picture: figures, button chips, notes, the picker and the menu.
+// The page passes what they do to connect(). The pad reaches all of them without a mouse.
+export function setupInterface() {
+  const $ = id => document.getElementById(id), body = document.body;
+  const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
+  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, place = 0, shown = '', chipList = [], flashing, saying, alarm = '';
+
+  const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+  const element = (tag, name, text = '', click) => {
+    const made = document.createElement(tag);
+    if (name) made.className = name;
+    made.textContent = text;
+    if (click) made.onclick = click;
+    return made;
+  };
+  // A button by its name on the pad in use, or its key.
+  const label = (button, key) => pad ? button.split(' ').map(name => names(pad)[name] ?? name).join(' ') : key;
+
+  // Remember what the person used last, a pad or the keys, and name its buttons.
+  function using(now) {
+    const id = now?.id ?? false;
+    if (id === (pad?.id ?? false)) return;
+    pad = now ? { id } : false;
+    drawModes();
+    if (open === 'controls') drawControls();
+    if (open === 'menu') drawMenu();
+    drawChips();
+    flash();
+  }
+  function drawChips() {
+    const list = JSON.stringify([chipList, pad]);
+    if (list === shown) return;
+    shown = list;
+    chips.replaceChildren(...chipList.map(([button, key, text, keep]) => {
+      const chip = element('span', keep ? 'keep' : '');
+      chip.append(element('kbd', '', label(button, key)), text);
+      return chip;
+    }));
+  }
+  function flash() {
+    chips.classList.add('on');
+    clearTimeout(flashing);
+    flashing = setTimeout(() => chips.classList.remove('on'), 7000);
+  }
+  function say(text) {
+    set(note, text);
+    note.className = 'on';
+    clearTimeout(saying);
+    saying = setTimeout(() => {
+      saying = 0;
+      note.className = '';
+    }, 3000);
+  }
+
+  function drawModes() {
+    modes.replaceChildren(...MODES.map(([mode, title], i) => {
+      const box = element('div', i === chosen && (pad || open === 'picker') ? 'chosen' : '');
+      const go = element('button', 'go', title, () => start(mode));
+      if (!pad) go.prepend(element('kbd', '', i + 1));
+      go.id = mode;
+      go.disabled = !does?.able();
+      const kind = element('p', 'kind');
+      const step = by => () => {
+        does.step(mode, by);
+        drawModes();
+      };
+      if (does?.kind(mode)) kind.append(element('button', '', '‹', step(-1)), does.kind(mode), element('button', '', '›', step(1)));
+      box.append(go, kind);
+      return box;
+    }));
+    const n = pad && names(pad);
+    set($('pickHelp'), n ? `◀ ▶ choose   ▲ ▼ change   ${n.a} go   ` + (open ? `${n.b} back` : `${n.menu} menu`) : '');
+  }
+  function start(mode) {
+    close();
+    does.go(mode);
+  }
+
+  function show(name) {
+    if (!open && name) document.exitPointerLock?.();
+    open = name;
+    if (name) body.dataset.open = name === 'controls' ? 'menu' : name;
+    else delete body.dataset.open;
+    menu.hidden = !name || name === 'picker';
+    menu.classList.toggle('wide', name === 'controls');
+  }
+  // Hold the buttons back from the car, person or plane until they are let go.
+  function close() {
+    if (!open) return;
+    show('');
+    waiting = Boolean(pad);
+    flash();
+    does.resume();
+  }
+  function openPicker() {
+    chosen = Math.max(0, MODES.findIndex(([mode]) => mode === body.dataset.mode));
+    show('picker');
+    drawModes();
+  }
+  function openMenu() {
+    const mode = body.dataset.mode, places = does.places;
+    // Each row runs something, or has values to step through.
+    rows = [
+      mode && ['Continue', close],
+      ['Places', () => { close(); does.place(places[place][0]); }, () => places[place][1], by => { place = (place + by + places.length) % places.length; }],
+      ['Light', 0, does.light, by => does.nextLight(by)],
+      mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
+      ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
+      (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
+      (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
+      ['Controls', () => { show('controls'); drawControls(); }],
+      mode && ['Back to the map', () => { close(); does.leave(); }]
+    ].filter(Boolean);
+    row = 0;
+    show('menu');
+    drawMenu();
+  }
+  function drawMenu() {
+    page.replaceChildren(...rows.map(([title, run, value, step], i) => {
+      const line = element('div', 'row' + (i === row ? ' chosen' : ''));
+      const act = by => () => {
+        row = i;
+        step(by);
+        drawMenu();
+      };
+      line.append(element('button', '', title, run || act(1)));
+      if (value) {
+        const values = element('span');
+        values.append(element('button', '', '‹', act(-1)), element('output', '', value()), element('button', '', '›', act(1)));
+        line.append(values);
+      }
+      line.onpointerenter = () => {
+        if (row === i) return;
+        page.children[row].classList.remove('chosen');
+        line.classList.add('chosen');
+        row = i;
+      };
+      return line;
+    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+  }
+  function drawControls() {
+    const known = pad || { id: 'playstation' };
+    page.replaceChildren(element('button', 'back', '‹ Back', back), ...TABLE.map(([title, list]) => {
+      const table = element('table'), head = element('tr'), buttons = list.some(([, , button]) => button);
+      head.append(element('th', '', title), element('th', '', 'Keys'), element('th', '', buttons ? 'Controller' : ''));
+      table.append(head, ...list.map(([what, key, button]) => {
+        const line = element('tr');
+        const named = button.split(' ').map(name => names(known)[name] ?? name).join(' ');
+        line.append(element('td', '', what), element('td', '', key), element('td', '', named));
+        return line;
+      }));
+      return table;
+    }));
+    menu.scrollTop = 0;
+  }
+  function back() {
+    if (open === 'controls') openMenu();
+    else close();
+  }
+  // Move through what is open, or through the start page.
+  function move(across, down) {
+    if (open === 'controls') menu.scrollBy(0, down * 160);
+    else if (open === 'menu') {
+      if (down) row = (row + down + rows.length) % rows.length;
+      else rows[row][3]?.(across);
+      drawMenu();
+    } else {
+      if (across) chosen = (chosen + across + 3) % 3;
+      else does.step(MODES[chosen][0], down);
+      drawModes();
+    }
+  }
+  function enter() {
+    if (open === 'menu') {
+      if (rows[row][1]) rows[row][1]();
+      else move(1, 0);
+    } else if (open !== 'controls' && does.able()) start(MODES[chosen][0]);
+  }
+
+  let held = [], tilted = false, polling;
+  function poll() {
+    const now = gamepad();
+    polling = now && requestAnimationFrame(poll);
+    if (!now) {
+      held = [];
+      waiting = false;
+      return using();
+    }
+    const [x = 0, y = 0] = now.axes, down = now.buttons.map(button => button.pressed), tap = i => down[i] && !held[i];
+    if (down.some(Boolean) || now.axes.some(value => Math.abs(value) > .35)) using(now);
+    if (waiting && !down.some(Boolean)) waiting = false;
+    const tilt = Math.max(Math.abs(x), Math.abs(y)) > (tilted ? .35 : .65), flick = tilt && !tilted;
+    tilted = tilt;
+    const free = open || !body.dataset.mode;
+    if (does && free) {
+      const wide = Math.abs(x) > Math.abs(y);
+      if (tap(14) || (flick && wide && x < 0)) move(-1, 0);
+      else if (tap(15) || (flick && wide && x > 0)) move(1, 0);
+      else if (tap(12) || (flick && !wide && y < 0)) move(0, -1);
+      else if (tap(13) || (flick && !wide && y > 0)) move(0, 1);
+      else if (tap(0)) {
+        enter();
+        waiting = true;
+      } else if (open && (tap(1) || tap(9))) back();
+      else if (tap(9)) openMenu();
+    } else if (does && !waiting) {
+      if (tap(13)) openPicker();
+      else if (tap(9)) openMenu();
+    }
+    held = down;
+  }
+  function listen() {
+    if (!polling) poll();
+  }
+  addEventListener('gamepadconnected', listen);
+  addEventListener('pointerdown', () => using());
+  addEventListener('keydown', e => {
+    if (!does || e.metaKey || e.ctrlKey || e.altKey) return;
+    using();
+    const mode = { Digit1: 'drive', Digit2: 'walk', Digit3: 'fly' }[e.code];
+    const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
+    if (mode) {
+      if (!e.repeat && does.able()) start(mode);
+    } else if (e.code === 'Escape') {
+      if (open) back();
+      else openMenu();
+    } else if (e.code === 'KeyM' && !e.repeat) {
+      does.mute();
+      if (open === 'menu') drawMenu();
+      else say(does.muted() ? 'Sound off' : 'Sound on');
+    } else if (e.code === 'KeyH' && !open) flash();
+    else if (open && arrow) move(...arrow);
+    else if (open && (e.code === 'Enter' || e.code === 'Space')) {
+      if (!e.repeat) enter();
+    } else if (!open) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  $('open').onclick = openMenu;
+
+  return {
+    connect(actions) {
+      does = actions;
+      drawModes();
+      listen();
+    },
+    get names() { return pad && names(pad); },
+    // Nothing moves behind the picker or the menu.
+    get paused() { return Boolean(open || waiting); },
+    get open() { return open; },
+    openMenu, say, flash,
+    ready(able) {
+      for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
+    },
+    status(text) { set($('status'), text); },
+    // Take the page to drive, walk, fly or back to the start.
+    enter(mode) {
+      if (mode === body.dataset.mode) return flash();
+      if (mode) body.dataset.mode = mode;
+      else delete body.dataset.mode;
+      alarm = '';
+      if (!saying) note.className = '';
+      listen();
+      drawModes();
+      flash();
+    },
+    // Show the figures of this moment. warning is what the person has to know now, and otherwise empty.
+    show({ speed, height, climb = 0, hint = '', warning = '', steep = false }, list) {
+      set($('speed'), speed === undefined ? '' : String(Math.round(speed * 3.6)));
+      set($('unit'), speed === undefined ? '' : 'km/h');
+      set($('height'), height === undefined ? '' : String(Math.round(height)));
+      set($('climb'), height === undefined ? '' : 'm ' + (climb > 0 ? '▲' : climb < 0 ? '▼' : ''));
+      set($('hint'), hint);
+      $('hud').className = steep ? 'alarm' : '';
+      if (warning !== alarm) {
+        alarm = warning;
+        if (warning) {
+          clearTimeout(saying);
+          saying = 0;
+          set(note, warning);
+        }
+        note.className = warning ? 'on alarm' : '';
+      }
+      chipList = list;
+      drawChips();
+    }
+  };
+}

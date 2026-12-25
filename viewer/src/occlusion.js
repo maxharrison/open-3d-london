@@ -15,13 +15,8 @@ THREE.ShaderChunk.tonemapping_fragment = THREE.ShaderChunk.tonemapping_fragment.
 
 // Finish the picture: ambient occlusion, sky, haze and tone. Reuse the colour pass's depth buffer. The stock SAOPass renders the whole scene again.
 export function setupOcclusion(renderer, scene, camera, light, redraw) {
-  const toggle = document.querySelector('#occlusion');
-  toggle.checked = true;
-  let automatic = true;
-  toggle.onchange = () => {
-    automatic = false;
-    redraw();
-  };
+  // Leave out the occlusion once frames are too slow for it.
+  let on = true;
 
   // Leave the sky transparent in the colour pass.
   renderer.setClearColor(0, 0);
@@ -144,13 +139,13 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
   const dry = finish(false), wet = finish(true);
   let slow = 0, last = 0;
   // Haze starts at near and thickens towards far. Nothing shows beyond limit. water says whether any is in view.
-  return function render(now, near, far, water, limit = 1e9) {
+  function render(now, near, far, water, limit = 1e9) {
     const blend = shared, { chosen } = light;
     for (const key of ['haze', 'saturation', 'contrast']) blend[key].value = chosen[key];
     // Let the water move while the view does, and rest with it.
     blend.tide.value += Math.min(50, now - last) / 1000;
     last = now;
-    blend.occluded.value = Number(toggle.checked);
+    blend.occluded.value = Number(on);
     blend.hazeNear.value = near;
     blend.hazeFar.value = far;
     blend.limit.value = limit;
@@ -170,7 +165,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
     uniforms.kernelRadius.value = shade.height * .055;
     renderer.setRenderTarget(colour);
     renderer.render(scene, camera);
-    if (toggle.checked) {
+    if (on) {
       renderer.setRenderTarget(shade);
       renderer.setClearColor(0xffffff, 1);
       sao.render(renderer);
@@ -182,13 +177,16 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
     (water ? wet : dry).render(renderer);
 
     // Measure the next frame, excluding idle time between on-demand redraws.
-    if (automatic && toggle.checked) requestAnimationFrame(next => {
+    if (on) requestAnimationFrame(next => {
       slow = next - now > 34 ? slow + 1 : 0;
       if (slow >= 8) {
-        toggle.checked = false;
+        on = false;
         slow = 0;
         redraw();
       }
     });
-  };
+  }
+  // Drop the occlusion. Return whether that was still possible.
+  render.simplify = () => on && !(on = false);
+  return render;
 }

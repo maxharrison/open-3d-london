@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel }) {
+export function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel, ui }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     model: 'Building · hand-made model',
@@ -18,7 +18,6 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     marking: 'Lane marking', yellow_marking: 'Yellow lines · no waiting', crossing: 'Pedestrian crossing',
     bus_lane: 'Bus lane · red asphalt'
   };
-  const feature = document.querySelector('#feature');
   const pointer = new THREE.Vector2();
   const pick = new THREE.Raycaster();
   function pickSurface(e) {
@@ -38,14 +37,14 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     if (travel.active || dragged || e.button !== 2) return;
     const hit = pickSurface(e);
     if (!hit) {
-      feature.textContent = 'Outside the mapped area';
+      ui.say('Outside the mapped area');
       return;
     }
     const { x, y, z } = hit.point;
     const reference = `BNG E${(origin[0] + x).toFixed(1)} N${(origin[1] - z).toFixed(1)} · height ${y.toFixed(1)} m`;
     try {
       await navigator.clipboard.writeText(reference);
-      feature.textContent = `Copied · ${reference}`;
+      ui.say(`Copied · ${reference}`);
     } catch {
       prompt('Copy this map reference', reference);
     }
@@ -54,14 +53,13 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     if (travel.active) return;
     if (dragged || Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4 || e.detail > 1) return;
     const hit = pickSurface(e);
-    feature.textContent = hit ? labels[hit.object.userData.kind ?? kinds[hit.face.materialIndex]] : 'Outside the mapped area';
+    ui.say(hit ? labels[hit.object.userData.kind ?? kinds[hit.face.materialIndex]] : 'Outside the mapped area');
   });
 
   let focusFrame;
   function stopFocus() {
     cancelAnimationFrame(focusFrame);
   }
-  for (const id of ['drive', 'walk', 'fly']) document.getElementById(id).addEventListener('click', stopFocus);
   renderer.domElement.addEventListener('dblclick', e => {
     if (travel.active) return;
     const hit = pickSurface(e);
@@ -83,8 +81,6 @@ export function setupControls({ renderer, scene, camera, controls, width, height
   addEventListener('keydown', stopFocus);
   controls.listenToKeyEvents(window);
 
-  const junction = document.querySelector('#junction');
-  junction.addEventListener('keydown', e => e.stopPropagation());
   // British National Grid eastings and northings, with an optional target height.
   const places = { bank: [532705, 181116], ludgate: [531634, 181175], monument: [532881, 180843],
     circus: [531414, 181560, 17], holborn: [531580, 181511, 16], farringdon: [531580, 181511, 9],
@@ -95,8 +91,6 @@ export function setupControls({ renderer, scene, camera, controls, width, height
   function view(mode) {
     if (travel.active) travel.stop();
     stopFocus();
-    feature.textContent = 'Click a surface to identify it';
-    junction.value = places[mode] ? mode : '';
     const top = mode === 'top';
     const distance = Math.max(height, width / camera.aspect) * (top ? 1.62 : 1.85);
     controls.target.set(width / 2, 0, height / 2);
@@ -105,14 +99,13 @@ export function setupControls({ renderer, scene, camera, controls, width, height
       controls.target.set(east - origin[0], y, origin[1] - north);
       if (mode === 'holborn') camera.position.set(-34, 17, 43);
       else if (mode === 'farringdon') camera.position.set(5, 5, 32);
-      // With buildings drawn, look at the station from the river. The street runs underneath it.
-      else if (mode === 'cannon') camera.position.set(...(document.querySelector('#buildings').checked ? [-30, 60, 230] : [-12, 58, 64]));
+      // Look at the station from the river. The street runs underneath it.
+      else if (mode === 'cannon') camera.position.set(-30, 60, 230);
       else if (mode === 'lion') camera.position.set(-59, 56, 81);
       else if (mode === 'thames') camera.position.set(-210, 160, 168);
       else if (['temple', 'paul', 'finsbury'].includes(mode)) camera.position.set(-24, 143, 107);
       else if (['blackfriars', 'william', 'london', 'southwark'].includes(mode)) camera.position.set(-62, 38, 58);
-      else if (document.querySelector('#buildings').checked) camera.position.set(-28, 105, 42);
-      else camera.position.set(-27, 19, 31);
+      else camera.position.set(-28, 105, 42);
     } else camera.position.set(0, top ? 1 : .68, top ? .001 : .73).setLength(distance);
     camera.position.add(controls.target);
     controls.update();
@@ -125,9 +118,6 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     redraw();
   }
   controls.addEventListener('change', redraw);
-  document.querySelector('#reset').onclick = () => view('city');
-  document.querySelector('#topView').onclick = () => view('top');
-  junction.onchange = () => view(junction.value);
   addEventListener('resize', resize);
   resize();
   const hash = location.hash.slice(1);
@@ -139,4 +129,9 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     camera.position.set(...offset).add(controls.target);
     controls.update();
   }
+  return { view, stopFocus, places: [['city', 'Whole map'], ['top', 'From above'], ['bank', 'Bank'], ['blackfriars', 'Blackfriars Bridge'],
+    ['cannon', 'Cannon Street station'], ['finsbury', 'Finsbury Circus'], ['temple', 'Inner Temple Garden'], ['circus', 'Holborn Circus'],
+    ['holborn', 'Holborn Viaduct'], ['farringdon', 'Farringdon Street'], ['william', 'King William Street'], ['london', 'London Bridge'],
+    ['ludgate', 'Ludgate Circus'], ['monument', 'Monument'], ['southwark', 'Southwark Bridge'], ['paul', 'St Paul’s Churchyard'],
+    ['thames', 'River Thames'], ['lion', 'White Lion Hill']] };
 }

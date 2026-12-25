@@ -8,6 +8,7 @@ import { setupDriving } from './drive.js';
 import { buildingLayer, hideRows, treeLayer } from './layers.js';
 import { setupLight } from './light.js';
 import { createSurfaces, release } from './materials.js';
+import { setupInterface } from './interface.js';
 import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
@@ -16,7 +17,7 @@ import { setupTrims } from './trims.js';
 
 export function showMap(width, height, bounds, kinds, origin, area) {
   document.title = area.name + ' · 3D terrain';
-  document.querySelector('h1').textContent = area.name;
+  const ui = setupInterface();
   // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
   const renderer = new THREE.WebGLRenderer({ depth: false });
   let ratio = Math.min(devicePixelRatio, 2), slow = 0, previous;
@@ -198,8 +199,6 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     block.tiles.push(tile);
     block.box.union(tile.box);
   }
-  const status = document.querySelector('#status');
-  const hint = status.textContent;
   const frustum = new THREE.Frustum();
   const ray = new THREE.Raycaster();
   ray.ray.direction.set(0, -1, 0);
@@ -249,7 +248,7 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     } catch (error) {
       console.error(error);
       item.failed = true;
-      status.textContent = 'Tile load failed. Check the tiles folder beside map.html.';
+      ui.status('Tile load failed. Check the tiles folder beside map.html.');
     }
     pending--;
     item.loading = false;
@@ -264,9 +263,7 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     if (street && previous) {
       slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 30) {
-        const occlusion = document.querySelector('#occlusion');
-        if (occlusion.checked) occlusion.checked = false;
-        else if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
+        if (!render.simplify() && ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
         slow = 0;
       }
     }
@@ -274,7 +271,8 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     const target = controls.target;
     const ground = [...tiles, ...blocks].filter(t => t.mesh);
     const focus = ground.find(t => t.box.containsPoint(target));
-    buttons.drive.disabled = buttons.walk.disabled = !travel.active && !ground.some(t => t.box.distanceToPoint(target) < 60);
+    able = layers === 2 && (travel.active || ground.some(t => t.box.distanceToPoint(target) < 60));
+    ui.ready(able);
     if (focus && !travel.active && !(focus.mesh === settled.mesh && target.equals(settled.target))) {
       ray.ray.origin.set(target.x, 100, target.z);
       // Choose the level nearest the target, so that it can rest on a street under a bridge.
@@ -317,7 +315,11 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     }
     queue.sort((a, b) => a.box.distanceToPoint(target) - b.box.distanceToPoint(target));
     pump();
-    if (![...tiles, ...blocks].some(t => t.failed)) status.textContent = pending ? 'Loading terrain…' : hint;
+    const waiting = pending || layers < 2;
+    if (!broken && ![...tiles, ...blocks].some(t => t.failed)) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
+    // Tests wait for this sign that the page shows all it has for this view.
+    if (waiting) delete document.body.dataset.ready;
+    else document.body.dataset.ready = 'true';
     updateModels?.(camera.position);
     details.forEach(detail => detail.update(camera.position));
     const distance = controls.getDistance();
@@ -337,44 +339,34 @@ export function showMap(width, height, bounds, kinds, origin, area) {
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();
   }
-  const feature = document.querySelector('#feature');
-  function toggleLayer(name, create) {
-    const input = document.getElementById(name);
-    let layer;
-    input.onchange = () => {
-      feature.textContent = 'Click a surface to identify it';
-      if (layer) {
-        if (input.checked) scene.add(layer);
-        else scene.remove(layer);
-        redraw();
-        return;
-      }
-      input.disabled = true;
-      const script = document.createElement('script');
-      script.src = 'tiles/' + name + '.js';
-      script.loadLayer = rows => {
-        layer = create(rows);
-        layer.traverse(mesh => {
-          mesh.userData.kind = name;
-          mesh.castShadow = mesh.receiveShadow = true;
-        });
-        scene.add(layer);
-        input.disabled = false;
-        script.remove();
-        redraw();
-      };
-      script.onerror = () => {
-        input.checked = input.disabled = false;
-        feature.textContent = 'Unable to load ' + name + '. Check the tiles folder.';
-        script.remove();
-      };
-      document.head.append(script);
+  // Count the layers that have arrived, or failed. able says whether a trip can start here.
+  let layers = 0, broken = false, able = false;
+  function addLayer(name, create) {
+    const script = document.createElement('script');
+    script.src = 'tiles/' + name + '.js';
+    script.loadLayer = rows => {
+      const layer = create(rows);
+      layer.traverse(mesh => {
+        mesh.userData.kind = name;
+        mesh.castShadow = mesh.receiveShadow = true;
+      });
+      scene.add(layer);
+      layers++;
+      script.remove();
+      redraw();
     };
-    if (input.checked) input.onchange();
+    script.onerror = () => {
+      broken = true;
+      layers++;
+      ui.status('Unable to load the ' + name + '. Check the tiles folder beside map.html.');
+      script.remove();
+      redraw();
+    };
+    document.head.append(script);
   }
-  toggleLayer('trees', treeLayer);
+  addLayer('trees', treeLayer);
   let updateModels, details = [];
-  toggleLayer('buildings', rows => {
+  addLayer('buildings', rows => {
     const layer = buildingLayer(rows), cells = [...layer.children];
     const doors = setupDoors(rows, redraw);
     details = [doors, setupTrims(rows, redraw)];
@@ -388,37 +380,36 @@ export function showMap(width, height, bounds, kinds, origin, area) {
   });
   const groundMeshes = () => tiles.filter(t => t.mesh).map(t => t.mesh);
   const world = setupCollision(scene, groundMeshes);
-  const buttons = Object.fromEntries(['drive', 'walk', 'fly'].map(name => [name, document.getElementById(name)]));
-  const hud = document.querySelector('#travelHud');
   // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
   // a click on a viaduct prefers the same level.
-  let arriving = 0;
+  let arriving = false, arrivals = 0;
   function arrive(x, z, then) {
-    const id = ++arriving;
+    const id = ++arrivals;
+    arriving = true;
     controls.target.set(x, controls.target.y, z);
     camera.position.copy(controls.target).add(new THREE.Vector3(-24, 32, 34));
     controls.update();
     redraw();
-    hud.hidden = false;
-    hud.textContent = 'Loading streets…';
     let frames = 0;
     (function wait() {
-      if (id !== arriving) return;
+      if (id !== arrivals) return;
       if (++frames < 3 || pending || queue.length) return requestAnimationFrame(wait);
-      hud.hidden = true;
+      arriving = false;
       then();
+      redraw();
     })();
   }
   const driving = setupDriving({
-    renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut: () => roaming.getOut(), button: buttons.drive, hud
+    renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut: () => roaming.getOut(), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, buttons, hud, width, height
+    renderer, scene, camera, controls, world, redraw, arrive, driving, ui, width, height
   });
-  buttons.drive.addEventListener('click', () => roaming.stop(), { capture: true });
   const travel = {
     get active() { return driving.active || roaming.active; },
-    get flying() { return roaming.flying; },
+    get flight() { return roaming.flying && roaming.flight; },
+    get outlook() { return driving.heading ?? roaming.outlook; },
+    get pos() { return roaming.active ? roaming.pos : controls.target; },
     get heading() { return driving.heading ?? roaming.heading; },
     stop() {
       driving.stop();
@@ -429,6 +420,36 @@ export function showMap(width, height, bounds, kinds, origin, area) {
       driving.teleport(x, z);
     }
   };
-  const minimap = setupMinimap({ camera, controls, travel, width, height, origin });
-  setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel });
+  const minimap = setupMinimap({ travel, width, height, origin });
+  const { view, places, stopFocus } = setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel, ui });
+  ui.connect({
+    places, able: () => able,
+    go(mode) {
+      stopFocus();
+      if (mode !== 'drive') roaming.go(mode);
+      else if (!driving.active && !roaming.getIn()) {
+        // From the place of the walk or the flight, or from the middle of the view.
+        const { x, z } = travel.pos;
+        roaming.stop();
+        driving.start(x, z);
+      }
+    },
+    kind: mode => mode === 'drive' ? driving.kind : mode === 'fly' ? roaming.kind : '',
+    step(mode, by) {
+      if (mode === 'drive') driving.step(by);
+      else if (mode === 'fly') roaming.step(by);
+    },
+    place: name => view(name),
+    leave: () => travel.stop(),
+    resume: () => roaming.resume(),
+    restart: () => driving.active ? driving.restart() : roaming.restart(),
+    free: () => roaming.lookAround(),
+    camera: () => ['Near', 'Middle', 'Far'][(driving.active ? driving : roaming).look.reach],
+    nextCamera(by) {
+      (driving.active ? driving : roaming).look.next(by);
+      redraw();
+    },
+    light: () => light.chosen.title, nextLight: light.next,
+    muted: () => driving.muted, mute: () => driving.mute()
+  });
 }

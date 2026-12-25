@@ -8,28 +8,28 @@ export const vehicles = [
     model: sportsCar, colour: 0xe82a00, body: [.98, 2.22], height: 1.2, nose: 2.1, edge: .9,
     axles: [-1.3, 1.3], track: .84, radius: .34, tyre: .26, inertia: 1.9,
     distance: 7.6, eye: 3.1, aim: .95, ahead: 3,
-    speed: 41, acceleration: 15, brake: 24, reverse: 11, grip: 11, corner: 2.6, lean: 0,
+    name: 'Sports car', speed: 41, acceleration: 15, brake: 24, reverse: 11, grip: 11, corner: 2.6, lean: 0,
     gears: [7, 12, 18, 25, 32, 40], idle: 840, revs: 4800, tone: 320
   },
   {
     model: bus, colour: 0xb50305, body: [1.25, 5.5], height: 4.4, nose: 5.4, edge: 1.2,
     axles: [-2.95, 2.95], track: 1.09, radius: .5, tyre: .3, inertia: 10.6,
     distance: 16, eye: 7.8, aim: 2.7, ahead: 5,
-    speed: 22, acceleration: 4, brake: 10, reverse: 5, grip: 7, corner: .65, lean: .008,
+    name: 'London bus', speed: 22, acceleration: 4, brake: 10, reverse: 5, grip: 7, corner: .65, lean: .008,
     gears: [5, 9, 14, 21], idle: 630, revs: 2350, tone: 160
   },
   {
     model: smallCar, colour: 0x93cb00, body: [.7, 1.525], height: 1.35, nose: 1.48, edge: .66,
     axles: [-1.02, 1.02], track: .61, radius: .25, tyre: .16, inertia: .94,
     distance: 6.4, eye: 2.8, aim: .9, ahead: 2.4,
-    speed: 32, acceleration: 14, brake: 21, reverse: 9, grip: 13, corner: 2, lean: .002,
+    name: 'Small car', speed: 32, acceleration: 14, brake: 21, reverse: 9, grip: 13, corner: 2, lean: .002,
     gears: [7, 13, 21, 31], idle: 980, revs: 5500, tone: 425
   },
   {
     model: tourer, colour: 0x939da2, body: [.85, 2.3], height: 1.35, nose: 2.24, edge: .8,
     axles: [-1.32, 1.17], track: .73, radius: .335, tyre: .21, inertia: 2,
     distance: 8, eye: 3, aim: 1, ahead: 3.2,
-    speed: 52, acceleration: 16, brake: 23, reverse: 11, grip: 10, corner: 1.9, lean: .001,
+    name: 'Grand tourer', speed: 52, acceleration: 16, brake: 23, reverse: 11, grip: 10, corner: 1.9, lean: .001,
     gears: [10, 18, 27, 39, 51], idle: 750, revs: 4100, tone: 245
   }
 ];

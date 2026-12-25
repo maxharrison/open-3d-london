@@ -5,13 +5,13 @@ import { linear, sky, windows } from './materials.js';
 // from the sky and ground, and the sky itself. lit is the share of windows with a lamp on.
 // Sky colours are linear, before tone mapping.
 const lights = {
-  day: { exposure: .62, sun: [0xfff0d8, 7.2, 215, 40], fill: [0xa8c4f0, 0xa89a88, .8], reflection: .7,
+  day: { title: 'Clear day', exposure: .62, sun: [0xfff0d8, 7.2, 215, 40], fill: [0xa8c4f0, 0xa89a88, .8], reflection: .7,
     zenith: [.09, .24, .66], horizon: [.62, .82, 1.05], glow: [1, .8, .5], cloud: .85, haze: .3, saturation: 1.12, contrast: 1.04,
     lit: .012, lamp: 1 },
-  golden: { exposure: .72, sun: [0xff9a48, 9.5, 250, 14], fill: [0x9db0e4, 0xa08478, 1.5], reflection: .6,
+  golden: { title: 'Golden hour', exposure: .72, sun: [0xff9a48, 9.5, 250, 14], fill: [0x9db0e4, 0xa08478, 1.5], reflection: .6,
     zenith: [.12, .25, .46], horizon: [1.15, .7, .4], glow: [3.4, 1.5, .45], cloud: .9, haze: .42, saturation: 1.1, contrast: 1.05,
     lit: .08, lamp: 1 },
-  dusk: { exposure: .95, sun: [0x7f9be0, .5, 60, 38], fill: [0x7a94d8, 0x6a6480, 1.5], reflection: .3,
+  dusk: { title: 'Dusk', exposure: .95, sun: [0x7f9be0, .5, 60, 38], fill: [0x7a94d8, 0x6a6480, 1.5], reflection: .3,
     zenith: [.02, .055, .13], horizon: [.36, .25, .22], glow: [.02, .02, .04], cloud: .5, haze: .4, saturation: 1.1, contrast: 1.04,
     lit: .3, lamp: 4 }
 };
@@ -24,9 +24,9 @@ export function setupLight(renderer, scene, redraw) {
   sun.shadow.bias = -.00008;
   scene.add(sun, sun.target, fill);
   const light = { sun, sky, direction: sky.sunward.value };
-  const menu = document.querySelector('#light');
-  function apply() {
-    const chosen = light.chosen = lights[menu.value];
+  const all = Object.values(lights);
+  function apply(chosen) {
+    light.chosen = chosen;
     const [colour, strength, bearing, height] = chosen.sun, [above, below, share] = chosen.fill;
     sun.color.copy(linear(colour));
     sun.intensity = strength;
@@ -42,10 +42,10 @@ export function setupLight(renderer, scene, redraw) {
     windows.lit.value = chosen.lit;
     windows.lamp.value = chosen.lamp;
   }
-  menu.onchange = () => {
-    apply();
+  light.next = by => {
+    apply(all[(all.indexOf(light.chosen) + by + all.length) % all.length]);
     redraw();
   };
-  apply();
+  apply(lights.day);
   return light;
 }
