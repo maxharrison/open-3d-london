@@ -19,27 +19,37 @@ material.onBeforeCompile = shader => {
       q += dot(q, q.yzx + 33.33);
       return fract((q.x + q.y) * q.z);
     }
+    // Lit panes, in clusters that grow with the distance and get fainter, so that a district keeps its sparkle.
+    float lamps(vec2 pane, float size, float share) {
+      return share + (step(1.0 - share, blockHash(floor(pane / size) + 5.0)) - share) / sqrt(size);
+    }
   ` + shader.fragmentShader.replace('#include <color_fragment>', `
     vec3 across = normalize(cross(dFdx(place), dFdy(place)));
     float upright = step(abs(across.y), .5), glazed = paint.a * upright;
     vec2 spot = vec2(dot(place, normalize(vec3(-across.z, 0, across.x) + vec3(.00001, 0, 0))) / 3.0, place.y / 3.3);
-    float near = 1.0 - smoothstep(.12, .4, max(fwidth(spot.x), fwidth(spot.y)));
+    float grain = max(fwidth(spot.x), fwidth(spot.y)), near = 1.0 - smoothstep(.12, .4, grain);
     vec2 inside = abs(fract(spot) - .5) * 2.0;
     // Walls that are mostly glass have it in bands.
     vec2 side = glazed > .45 ? vec2(1, glazed) : vec2(sqrt(glazed));
     float pane = mix(glazed, step(inside.x, side.x) * step(inside.y, side.y), near * step(.01, glazed));
-    // Mortar, sills and grime make real walls darker and greyer than their paint.
-    vec3 wall = mix(paint.rgb, mix(vec3(dot(paint.rgb, vec3(.3, .6, .1))), paint.rgb, .85) * .95, upright);
-    diffuseColor.rgb = mix(wall, wall * .2 + vec3(.02, .028, .035), pane * step(paint.a, .98));
+    diffuseColor.rgb = mix(paint.rgb, paint.rgb * .2 + vec3(.02, .028, .035), pane * step(paint.a, .98));
     // Towers of glass mirror the sky.
     float tower = step(.98, paint.a);
-    diffuseColor.rgb *= 1.0 - .7 * tower;
-  `).replace('#include <lights_fragment_maps>', daylight)
+    diffuseColor.rgb *= 1.0 - .85 * tower;
+  `).replace('#include <lights_fragment_maps>', daylight + `
+      // Brick gets more light in the shade, as in layers.js. Its strong colour gives it away.
+      vec3 sunlit = reflectedLight.directDiffuse / max(material.diffuseContribution, vec3(.001));
+      float brick = upright * smoothstep(.35, .55, 1.0 - paint.b / max(paint.r, .001));
+      iblIrradiance *= mix(vec3(1), vec3(1.95, 1.9, 1.85), brick * (1.0 - smoothstep(0.0, .25, max(sunlit.r, sunlit.g))));
+    `)
     .replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      float on = mix(lit * .5, step(1.0 - lit, blockHash(floor(spot) + 5.0)) * .7, near);
-      totalEmissiveRadiance += vec3(.23, .135, .06) * lamp * on * pane * (1.0 - .75 * tower)
-        + horizon * tower * mix(.2, .15 + .1 * blockHash(floor(spot)), near);
+      float share = lit * (1.0 - .4 * tower), reach = log2(max(1.0, grain * 3.0)), size = exp2(floor(reach));
+      vec2 panes = spot * vec2(2, 1);
+      float on = .7 * mix(lamps(panes, size, share), lamps(panes, 2.0 * size, share), fract(reach));
+      totalEmissiveRadiance += vec3(.23, .135, .06) * lamp * on * pane * (1.0 - .2 * tower)
+        + horizon * vec3(.72, .91, 1.05) * tower * mix(.22, .21 + .2 * step(.94, blockHash(floor(panes))), near) * (1.0 - .35 * near * step(.8, fract(spot.y)))
+        + horizon * .05 * pane * (1.0 - tower);
     `);
 };
 
