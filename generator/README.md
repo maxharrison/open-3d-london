@@ -16,6 +16,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `profiles.py` | Road widths and kerbs, and the direction in which each street is read |
 | `kerbs.py` | Finds kerbs in the LiDAR ground |
 | `scenery.py` | Parks, water and other ground cover |
+| `airfield.py` | Runways, taxiways and aprons, with their paint |
 | `banks.py` | River walls, beaches, river stairs, slipways and piers |
 | `terraces.py` | Terraces at the end of a foot bridge, stairs that climb to a deck or a terrace, and walls beside bridge ends |
 | `levels.py` | Heights of bridges, viaducts and raised paths. By hand, it prints a report, and `--test` measures its accuracy. |
