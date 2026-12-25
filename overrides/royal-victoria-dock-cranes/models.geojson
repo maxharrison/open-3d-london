@@ -23,7 +23,7 @@
         "file": "models/royal-victoria-dock-crane.glb",
         "sha256": "de0a90f67339bb169d8a41cbffea74b39721fd33b332cefcdd10d3c900e4274f",
         "far": "models/royal-victoria-dock-crane-far.glb",
-        "far_sha256": "5ddd64c2fe115eeac10e7983d19b2fa291b0c7f923dc785f007412a1733a3b0f",
+        "far_sha256": "e7e6ce2f6eb56becc281eb881d91db7fad0903c4e0b2a42313d01d21c8ffa186",
         "places": [
           [
             540410.21,
@@ -216,7 +216,7 @@
         "file": "models/royal-victoria-dock-crane-lattice.glb",
         "sha256": "d82875a4d7a786e81b3749190782d6f0cae6ae6d73a837d5f54a9922d87bd0ca",
         "far": "models/royal-victoria-dock-crane-lattice-far.glb",
-        "far_sha256": "c31cfa7d416cbf78766924ff9030504ff3f294009f21f8235d898ec6092b2695",
+        "far_sha256": "e8d10fd13dc321184d55a36a2fb57a93bdf2741fa9b85694499dbb653e527923",
         "places": [
           [
             540295.61,
