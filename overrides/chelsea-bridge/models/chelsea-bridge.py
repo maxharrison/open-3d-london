@@ -394,7 +394,7 @@ def deck(m, q, far):
 
 # Match the open railings and the mix of red rope and white clamps at
 # the switch distance, where each cable is about one pixel deep.
-DISTANT = {"rail": (0x9695A4, .08, .64), "cable": (0xA45359, .17, .52)}
+DISTANT = {"rail": (0x707082, .08, .64), "cable": (0xA45359, .17, .52)}
 for q, name in ((-1, "chelsea-bridge"), (1, "chelsea-bridge-east")):
     for far in (False, True):
         model = Model(PAINT | DISTANT if far else PAINT)

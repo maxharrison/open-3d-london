@@ -36,8 +36,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
     "photos": [
       { "page": "https://commons.wikimedia.org/wiki/File:...", "author": "The wub", "date": "2022-06-03", "licence": "CC BY-SA 4.0" }
     ],
-    "reason": "Ornate front on a street people drive along",
-    "reviewed": false
+    "reason": "Ornate front on a street people drive along"
   }
 }
 ```
@@ -54,7 +53,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `ground` | Optional. The OSM ID that sets the ground level, from `replaces` or `on`. Without it, the largest outline does. |
 | `landmark` | Optional. `true` allows the landmark limits below. Set it only on a full model the user has agreed to as a landmark. |
 | `barriers` | Solid lines outside the building's outline, such as a front wall. `base` and `height` are the bottom and top in metres above the model's ground. `base` is 0 if left out. See [collisions](#collisions). |
-| `source`, `reason`, `reviewed` | As in every override |
+| `source`, `reason` | As in every override. A model has no `reviewed`. |
 | `photos` | Every photo used as a reference, with its page, author, date and licence |
 
 A building can be in the `replaces` list of one model only. It can also have an entry in `buildings.geojson`, because the generated building is still used from a distance and for collisions.
@@ -93,14 +92,12 @@ Generator sets the height. It uses the level it already works out for a generate
 
 A model with no building, such as a statue, is not covered yet. Bridges have [their own rules](#bridges).
 
-## Finish and preview
+## Finish a model
 
-A model needs no approval by the user. It is finished when it matches its photos, builds and has passed Engine's test.
+A model needs no approval by the user. It is finished when it matches its photos, builds and has passed Engine's test. Every entry is in the map, so keep an unfinished model on its own branch.
 
-- `reviewed: true` puts the model in the map and hides what it replaces.
-- `reviewed: false` leaves the generated building in place.
-- `MAP_PREVIEW=<folder>` includes that folder's pending models, as it does for other overrides.
-- Every entry is checked in every City or central build, including pending ones.
+- `./scripts/build.sh` shows a new model at once. Leave out `MAP_PREVIEW`, which stops for a folder that has only models.
+- Every entry is checked in every City or central build.
 - Any change to the GLB needs a new `sha256`.
 
 ## Checks
@@ -246,7 +243,7 @@ They have no generated deck. The top of the simple file is the floor. It meets t
 The build stops, and gives the place, when:
 
 - something in either file is between 0.1 m below the road and 2.4 m above it, inside the edge of the deck. The face of a parapet may lean in by 0.15 m. Leave at least 4.8 m over the road itself for buses, which is not checked.
-- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out. The models at `reviewed: true` also have to pass without the pending ones, so set all the models of a bridge together.
+- the simple files of all the models on a bridge together have no upright wall within 0.8 m of the edge, from the road or lower to at least 0.8 m above it. The ends where the road runs on are left out.
 - either file stops above -6 m
 - the simple file has more than 2,000 triangles or 100 KB.
 

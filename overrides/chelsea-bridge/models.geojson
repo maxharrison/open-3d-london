@@ -25,7 +25,7 @@
         "file": "models/chelsea-bridge.glb",
         "sha256": "24b3289b5488588b9252b98866023c7da4e92a0e027789a0ac6103a7e1de2638",
         "far": "models/chelsea-bridge-far.glb",
-        "far_sha256": "637ad1d462e4aa160c3e0d5d9580795f41140484bc9d7084e2bd5af30817c525",
+        "far_sha256": "efa42519ffbba7fede5f16c63fc486f2bd41777f3a1a011eed6a139ac7e08b13",
         "source": "OSM way/257000703 v15, supports 369911506 and 369911507, generated deck sections and edges, Environment Agency 1 m LiDAR Composite First Return DSM (2022) and the listed photographs.",
         "photos": [
           {
@@ -138,7 +138,6 @@
           }
         ],
         "reason": "Model the west half of Chelsea Bridge, including its suspension line, stiffening girder and separate outer footway.",
-        "reviewed": true,
         "on_deck": [
           {
             "line": [
@@ -200,7 +199,7 @@
         "file": "models/chelsea-bridge-east.glb",
         "sha256": "d4afc7becba3d836ecd3f6773e6ad182786028dacf0bed8087d1aa7dffeffdd2",
         "far": "models/chelsea-bridge-east-far.glb",
-        "far_sha256": "2405c699329fc6cef88e57251159c19fd4e97f46ba80db6ef75f26c802760e86",
+        "far_sha256": "ef417b6ff921a78881f270103d86e5d8223948fb083461b969d01b7842f74e66",
         "source": "OSM way/257000703 v15, supports 369911506 and 369911507, generated deck sections and edges, Environment Agency 1 m LiDAR Composite First Return DSM (2022) and the listed photographs.",
         "photos": [
           {
@@ -313,7 +312,6 @@
           }
         ],
         "reason": "Model the east half of Chelsea Bridge, including its suspension line, stiffening girder and separate outer footway. Move the east suspension 0.9 m out from its LiDAR position to clear the generated cycle track.",
-        "reviewed": true,
         "on_deck": [
           {
             "line": [

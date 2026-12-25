@@ -2,11 +2,9 @@
 
 The next task is first.
 
-- [ ] Fit Blackfriars Bridge to Generator's next deck edges, then set its `reviewed` to `true`.
-- [ ] Model the two station towers at Cannon Street.
+- [ ] Merge the two station towers at Cannon Street from `feat/cannon-street-towers`, once Engine has passed them.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
-- [ ] Open the parapets where stairs join a bridge, at the breaks in the edges of `decks.json`. The stairs are way/1348379526 and way/208169476 at Waterloo Bridge, and way/53762760 at Tower Bridge. Southwark Bridge is done. Make each opening 0.2 m longer at both ends than the break, because a person needs about 0.8 m.
-- [ ] Move the four towers of Albert Bridge inwards. They stand 3.7 to 3.9 m further out than the real ones, whose centres are 2.0 to 2.2 m inside the edge of the deck. `on_deck` needs 1.5 m free between a strip and the edge, so it does not allow them today. Ask Generator first.
+- [ ] Move the four towers of Albert Bridge inwards, to about 8.5 m from the middle of the road. They stand 3.7 to 3.9 m too far out. `on_deck` needs 1.5 m free towards the edge, where 0.5 to 1.3 m is left. About 2.7 m stays free towards the road. Generator has the request to accept that side.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 
 The user paused everything below. Do not start any of it without asking.
@@ -23,17 +21,23 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-24: Opened Waterloo Bridge and Tower Bridge at their stairs
+
+The parapet is open at both north stairs of Waterloo Bridge and at the south-west stairs of Tower Bridge. Each opening is 0.2 m longer at both ends than the break in `decks.json`, because a person needs about 0.8 m.
+
+Checked with a build of each area and in pictures. All models fit the deck. Problems left: Engine has not walked them yet. The corner of Brettenham House stands in the west opening at Waterloo and leaves about 0.8 m.
+
 ### 2026-12-24: Approved the bridges and the palace area
 
 33 bridge models and the 18 models of the palace area are in the map. The user then dropped approval for models. [AGENTS.md](AGENTS.md) has the new rule. Other overrides still need the user.
 
-Checked that both commits changed only the flags. Problems left: Blackfriars Bridge is pending, because Generator's newest deck edge does not fit it.
+Checked that both commits changed only the flags. Blackfriars Bridge followed when Generator had put its deck edge back in 7fa3e3e.
 
 ### 2026-12-24: Modelled 14 more Thames bridges
 
 Westminster, Waterloo, London, Southwark, Lambeth, Albert, Vauxhall, Battersea, Millennium, Hungerford with both Golden Jubilee footbridges, Blackfriars, Blackfriars Railway with the old red piers, Cannon Street and Grosvenor. Chelsea has its towers on `on_deck` strips. The parapet of Southwark is open at three stairs.
 
-Checked with a build of each bridge's area, with the new river banks and with photos. Engine drove, walked and flew through most of them. Later it passed Blackfriars, Chelsea, and the changed ends of London, Southwark, Millennium and Hungerford. Problems left: mapped stairs at Waterloo Bridge and Tower Bridge end at a closed parapet.
+Checked with a build of each bridge's area, with the new river banks and with photos. Engine drove, walked and flew through most of them. Later it passed Blackfriars, Chelsea, and the changed ends of London, Southwark, Millennium and Hungerford.
 
 ### 2026-12-24: Modelled Tower Bridge
 
