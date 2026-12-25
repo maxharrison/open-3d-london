@@ -15,8 +15,9 @@ Then stop, so the user can test.
 
 ## After the East
 
-- [ ] Build central and the four pieces again with the new trees, lawns and outlines, and join them. Before that, run the fit check of all bridge models with this code, since new parks and lawns can change the paving beside a deck.
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
+- [ ] The long side of a lawn can cut through a bank. `triangulate` in `tiles.py` adds points to a side only where it crosses the lines of the metre grid from north to south, so a long side that runs nearly from west to east has none. At E543268 N180879 this makes a ditch 2 m deep beside a deck. Parks and paving had the same fault before, and lawns do not raise the total by more than 1%.
+- [ ] The slipway at the Royal Albert Dock, E541713 N180655, does not touch the quay. The edge of the quay runs at a slant and the ramp ends straight, so a wedge of water up to 70 cm wide lies between them at N180662. People cannot get down. The one at Limehouse, E535480 N180592, works.
 - [ ] Ground beside buildings. The bare survey guesses the ground under a building, and the guess spills into the yard or quay beside it, such as at Flamsteed House, E538864 N177338, 1.9 m too low, and at Newfoundland, E537178 N180214. The first return has the right height there. A trial takes it where the ground runs on level from ground that both surveys agree on. In three samples of central it raises 0.4 to 1.4% of the area, mostly by 1 to 2 m. It moves the ground under models that are fitted, so Modeller has to check them again.
 - [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
 
@@ -68,7 +69,10 @@ Newest first.
 - In central up to E533618, 321 ha of 1,322 ha of open paving turn green: 34 ha by the map and 287 ha by the rule. This is counted from the layers, without a build. The sample of the City hardly changes, from 64.3% to 64.2% paving.
 - `build.sh` cuts OSM to the rectangle around the area, and `trim.py` trims it afterwards. relation/11940798 at West Brompton and relation/8307061 at the north edge are back in the layers of central.
 - The pontoon at E541160 N179228 has a railing, with openings where a gangway meets it. A shape snapped to a grid could vanish when it was shrunk.
-- Checked with seven small areas, their pictures and `check.py`. Not checked: the fit of the bridge models, a full build, and the memory of the viewer with more trees.
+- Central and the four pieces are built and joined again, 288 cells. 278 tile edges were compared, and the largest move is 14 cm. The map has 119,901 trees and before 79,497. The cell with the most has 2,598. The tiles take 2.24 GB and before 2.10 GB.
+- A lawn is simplified in each square of 768 m on its own. Simplified as a whole, its edge depended on where the piece ends, and differed by 45 cm on the line at E533618 N183334.
+- All 25 road bridge models pass the fit check, and the edges of the 38 bridges from the central build before are the same within 2 mm. The ground keeps its height on the metre grid. In the four pieces, `check.py` finds the same kinds of problem as before, with 9 more thin strips in the road, 2 more open deck edges in 4-1 and 2 fewer in 4-2.
+- Not checked: walking and driving, and the speed of the viewer with more trees.
 
 ### 2026-12-25: The East, with docks and City Airport
 

@@ -66,8 +66,7 @@ def polygons(geometry, least=0):
     """The polygons over a least area. Snapping to a centimetre keeps their outlines from crossing themselves, and
     needles about as thin as that are left out."""
     # A buffer of -1 cm can lose a good shape with four corners, so go by the mean width.
-    # A shape that keeps its grid can vanish when it is shrunk later, so drop the grid again.
-    return [p for p in s.get_parts(s.set_precision(s.set_precision(geometry, .01), 0))
+    return [p for p in s.get_parts(s.set_precision(geometry, .01))
             if p.geom_type == "Polygon" and p.area > least and 2 * p.area > .015 * p.length]
 
 
@@ -476,7 +475,8 @@ class Banks:
             yield p, under, over
         for p in polygons(edge.intersection(hull), .01):
             yield p, sunk, over
-        rim = part.buffer(-.1, join_style="mitre").boundary
+        # A shape that keeps its grid can vanish when it is shrunk.
+        rim = s.set_precision(part, 0).buffer(-.1, join_style="mitre").boundary
         rim = rim.difference(s.union_all([shore.buffer(.15), self.stairs.buffer(.15), others]))
         yield from railing(rim, field)
         if not floats:

@@ -36,7 +36,8 @@ def lawns(box, roads, others, buildings, housing, hard):
     free = area.difference(taken, grid_size=.01)
     homes = free.intersection(s.union_all(housing, grid_size=.01), grid_size=.01)
     found = [homes.buffer(-HOUSING).buffer(HOUSING), free.buffer(-ELSEWHERE).buffer(ELSEWHERE)]
-    return s.union_all(found, grid_size=.01).intersection(box, grid_size=.01)
+    # Simplify each square on its own, so that two pieces of the map get the same lawns on both sides of their line.
+    return s.union_all(found, grid_size=.01).simplify(.1).intersection(box, grid_size=.01)
 
 
 def draw(net):
@@ -66,5 +67,5 @@ def draw(net):
                 near = {name: tree.geometries[np.sort(tree.query(around))] for name, tree in trees.items()}
                 jobs.append(pool.submit(lawns, box, **near))
         found = s.union_all([job.result() for job in jobs], grid_size=.01)
-    net.layers["grass"].extend(part.simplify(.3) for part in s.get_parts(found)
+    net.layers["grass"].extend(part for part in s.get_parts(found)
                                if part.geom_type == "Polygon" and part.area > SMALLEST)
