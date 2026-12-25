@@ -4,6 +4,13 @@ The next task is first.
 
 - [ ] Correct what Engine finds at the Cannon Street towers, at the moved towers of Albert Bridge, and at the open stairs of Waterloo Bridge and Tower Bridge. They are in `main`, but there is no result for them yet.
 
+- [ ] When the survey of the East is here, put the real heights into the East models. All their ground levels and heights are invented or taken by proportion until then. Check first:
+  - Greenwich: the lawn of the Queen's House, about 1.85 m lower, and the ground north of the domes, about 2 m lower.
+  - Canary Wharf: the street level at One Canada Square, 210 m for Newfoundland, and the footway beside it, which has only 0.18 m to spare.
+  - Cable car: 85 m for the South Tower and 16 m for the south station.
+  - Blue Bridge: replace the table of road heights in the script. Then check the side of the deck, the abutments and the rack at the west tower, and add the low white rail in an `on_deck` strip.
+- [ ] Correct what Engine finds in the East. The arches in the towers of the Blue Bridge are 1.34 m wide, and the pavement runs through them.
+
 Start nothing below without asking.
 
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.

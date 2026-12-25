@@ -86,7 +86,7 @@ Others to judge after these are Southwark Cathedral, Westminster Cathedral, the 
 
 ## The East
 
-The first six are modelled. They wait for the bigger map and for the survey of the ground. 7 to 12 are in work, and the rest waits for the user.
+The first seven are modelled. They wait for the bigger map and for the survey of the ground. 8 to 12 are in work, and the rest waits for the user.
 
 | # | Place | Grid reference | What to model | Size |
 | --- | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ The first six are modelled. They wait for the bigger map and for the survey of t
 | 4 | One Canada Square and Newfoundland | E537548 N180304, E537164 N180216 | Pyramid roof, diamond frame | Done |
 | 5 | Old Royal Naval College and Queen's House | E538498 N177850, E538715 N177693 | Domes, colonnades, river fronts | Done |
 | 6 | Cutty Sark | E538305 N177867 | Hull, masts, rigging, glass canopy | Done |
-| 7 | Blue Bridge, Preston's Road | E538306 N179914 | Lifting frame over the road | Small |
+| 7 | Blue Bridge, Preston's Road | E538306 N179914 | Lifting frame over the road | Done |
 | 8 | Royal Victoria Dock footbridge | E540714 N180536 | Masts, stays and lift towers | Medium |
 | 9 | Footbridges at South Quay and Poplar | E537506 N179982, E537650 N180617 | Masts and stays | Small |
 | 10 | Royal Observatory | E538888 N177320 | Flamsteed House, telescope dome | Medium |
