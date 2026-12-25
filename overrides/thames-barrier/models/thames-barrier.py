@@ -2,7 +2,9 @@
 
 Local axes: x runs downstream along the piers from the west nose of pier 5, y runs across the river to the
 north, z is metres above Ordnance Datum. The outlines and the axis come from OSM. Every other size was measured in
-the photographs, with cameras fitted to those outlines. The tide board on pier 8 sets the datum."""
+the photographs, with cameras fitted to those outlines. The tide board on pier 8 sets the datum.
+Its zero is taken as chart datum, 3.35 m below Ordnance Datum at North Woolwich: Port of London Authority,
+Tide Tables and Port Information 2026, second edition, page 19, "Chart Datums & Standard Levels in the Port of London"."""
 
 import json
 import struct
@@ -13,7 +15,7 @@ import shapely as s
 from kit import Model
 from shapely import affinity
 
-MATERIALS = {"steel": (0xA9AEB1, .8, .38), "seam": (0x6C7274, .45, .55), "concrete": (0x78766E, 0, .88),
+MATERIALS = {"steel": (0xC3C8CB, .92, .27), "seam": (0x6C7274, .45, .55), "concrete": (0x5F615D, 0, .9),
              "green": (0x343C28, 0, .8), "yellow": (0xC68D1C, .1, .5), "iron": (0x33373B, .25, .6),
              "pale": (0xA7B1B7, .15, .55), "red": (0x5C332C, .1, .7)}
 # West nose of pier 5 and the bearing of the piers, then the model origin.
