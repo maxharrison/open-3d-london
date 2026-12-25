@@ -9,8 +9,8 @@ import shapely as s
 from kit import Front, Model
 
 MATERIALS = {"glass": (0x8FA9A4, 0, .08), "glass:blind": (0xDDE4DC, 0, .08), "glass:dark": (0x4F6567, 0, .08),
-             "dark": (0x343B3F, .2, .5), "steel": (0xA6ACB3, .28, .4), "rib": (0x878D93, .4, .38),
-             "roof": (0x767D86, .4, .4), "chrome": (0xB9BCC0, .75, .28)}
+             "dark": (0x343B3F, .2, .5), "steel": (0x9AA0A7, .28, .4), "rib": (0x7D838A, .4, .38),
+             "roof": (0x656B74, .4, .4), "chrome": (0xB9BCC0, .75, .28)}
 BAY, FLOOR = 2.96, 4.12
 SLAB, CORE, FACE = 21.7, 24.8, 27.9            # Half widths of a slab and the core, and the slab front from the centre
 ROWS = [(14.46 + FLOOR*k, 17.26 + FLOOR*k) for k in range(43)]
@@ -308,7 +308,7 @@ def simple(m):
 
 
 def tower(far):
-    m = Model({**MATERIALS, "mid": (0x8A9197, .15, .45)} if far else MATERIALS)
+    m = Model({**MATERIALS, "mid": (0x80878D, .15, .45)} if far else MATERIALS)
     rng = np.random.default_rng(1)
     if far:
         simple(m)
