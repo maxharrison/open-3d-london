@@ -1,6 +1,7 @@
 """One Canada Square. The plan is a square core with a slab of offices on each side, so every corner steps back.
 OSM way/5986754 and its parts, from E537550 N180304, give the axes, the slab width, the podium outline and the
-heights of 210 and 235 m. Photos 33 and 51 give the slab projection, the floor height and the pyramid."""
+tip at 235 m. The 1 m survey gives the roofs of the slabs and the core and the foot of the pyramid. Photo 49 gives
+the floor height between them and the street. Photos 33 and 51 give the slab projection."""
 from pathlib import Path
 
 import numpy as np
@@ -11,11 +12,11 @@ from kit import Front, Model
 MATERIALS = {"glass": (0x8FA9A4, 0, .08), "glass:blind": (0xDDE4DC, 0, .08), "glass:dark": (0x4F6567, 0, .08),
              "dark": (0x343B3F, .2, .5), "steel": (0x9AA0A7, .28, .4), "rib": (0x7D838A, .4, .38),
              "roof": (0x656B74, .4, .4), "chrome": (0xB9BCC0, .75, .28)}
-BAY, FLOOR = 2.96, 4.12
+BAY, FLOOR = 2.96, 4.04
 SLAB, CORE, FACE = 21.7, 24.8, 27.9            # Half widths of a slab and the core, and the slab front from the centre
 ROWS = [(14.46 + FLOOR*k, 17.26 + FLOOR*k) for k in range(43)]
-UPPER = [(192, 195.2), (196.3, 199.5), (200.6, 203.8), (204.9, 208.1)]
-SHOULDER, CROWN, EAVES, TIP = 192, 210, 213.7, 235
+UPPER = [(188, 191.2), (192.3, 195.5), (196.6, 199.8), (200.9, 204.1)]
+SHOULDER, CROWN, EAVES, TIP = 188, 206, 209.9, 235
 PODIUM, FEET, KNEE = 18.3, 9.1, 13.2           # Podium roof, and the bottom and top of the steel triangles
 END = SLAB - 7*BAY                             # Plain steel at each end of a slab
 TURNS = [np.array(v) for v in ((1, 0), (0, 1), (-1, 0), (0, -1))]     # East, north, west, south along the tower's axes
@@ -274,18 +275,25 @@ def roofs(m, far):
     m.prism("steel", square(CORE-.3), CROWN-.5, CROWN-.4 if not far else CROWN)
 
 
+def merged(cells, n):
+    """Join every n windows into one with the same area, so that the grid does not shimmer from far away."""
+    groups = [cells[k:k+n] for k in range(0, len(cells), n)]
+    bars = [sum(b[0]-a[1] for a, b in zip(g, g[1:]))/2 for g in groups]
+    return [(g[0][0] + bar, g[-1][1] - bar) for g, bar in zip(groups, bars)]
+
+
 def simple(m):
-    """The same grid, as flat bands and piers 0.5 m in front of dark walls."""
-    deep = -.5
+    """A calmer grid, as flat bands and piers 0.5 m in front of dark walls: one bar for three floors and two bays."""
+    deep, rows, cells = -.5, merged(ROWS, 3), merged(SLAB_CELLS, 2)
     for side in range(4):
         n, t = TURNS[side], np.array([-TURNS[side][1], TURNS[side][0]])
         f = wall(m, side, FACE, -SLAB, SLAB)
         w = f.length
         flat(f, "glass", 0, w, KNEE if side != 2 else -3, SHOULDER, deep)
-        edges = [KNEE if side != 2 else -3, *[z for row in ROWS for z in row], SHOULDER]
+        edges = [KNEE if side != 2 else -3, *[z for row in rows for z in row], SHOULDER]
         for a, b in zip(edges[::2], edges[1::2]):
             flat(f, "steel", 0, w, a, b, 0)
-        edges = [0, *[x for cell in SLAB_CELLS for x in cell], w]
+        edges = [0, *[x for cell in cells for x in cell], w]
         for a, b in zip(edges[::2], edges[1::2]):
             flat(f, "steel", a, b, KNEE, SHOULDER, 0)
         for sign in (-1, 1):
@@ -294,18 +302,18 @@ def simple(m):
             flat(g, "glass", 0, g.length, PODIUM-.1, SHOULDER, deep)
             flat(g, "steel", 0, .8, PODIUM-.1, SHOULDER, 0)
             flat(g, "steel", 2.7, g.length, PODIUM-.1, SHOULDER, 0)
-            edges = [z for row in ROWS[1:] for z in row]
+            edges = [z for row in rows[1:] for z in row]
             for lo, hi in zip(edges[1::2], [*edges[2::2], SHOULDER]):
                 flat(g, "steel", .8, 2.7, lo, hi, 0)
             c = wall(m, side, CORE, *((-CORE, -SLAB) if sign < 0 else (SLAB, CORE)))
             flat(c, "mid", 0, c.length, PODIUM-.1, SHOULDER, 0)
         u = wall(m, side, CORE, -CORE, CORE)
         flat(u, "glass", 0, u.length, SHOULDER-.1, CROWN, deep)
-        edges = [SHOULDER-.1, *[z for row in UPPER for z in row], CROWN]
+        edges = [SHOULDER-.1, *[z for row in merged(UPPER, 2) for z in row], CROWN]
         for a, b in zip(edges[::2], edges[1::2]):
             flat(u, "roof", 0, u.length, a, b, 0)
-        for x in CORE_RIBS:
-            flat(u, "roof", x-.3, x+.3, SHOULDER, CROWN, 0)
+        for x in CORE_RIBS[::2]:
+            flat(u, "roof", x-.6, x+.6, SHOULDER, CROWN, 0)
 
 
 def tower(far):

@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/one-canada-square.glb",
-        "sha256": "7737f05cd6dc71c9c12005c196d10869d95d1cbf40284f1abbcbc989c5f08070",
+        "sha256": "67d697af7860feb20277d4282a9e51c850538394b3ca8224e00029778a82c08b",
         "far": "models/one-canada-square-far.glb",
-        "far_sha256": "b05649f9499246521df01b810b4c40108d0d108d53cb36425563cc69fcb06049",
+        "far_sha256": "eabc70d5dcd456498e1bd2afaeb980af41b87fcebeea31ee64611a5f30632423",
         "landmark": true,
         "replaces": {
           "way/5986754": 31,
@@ -33,7 +33,7 @@
           "way/432777466": 2,
           "way/432777467": 4
         },
-        "source": "OSM way/5986754 for the axes, the podium outline and the 235 m tip, its parts 269726619 to 269726622 for the slab width and 432777467 for the 210 m core, and the listed photos for the slab projection, the floor height, the grid and the foot.",
+        "source": "OSM way/5986754 for the axes, the podium outline and the 235 m tip, its parts 269726619 to 269726622 for the slab width and 432777467 for the core, EA 1 m LiDAR (first return DSM) for the roofs of the slabs at 188 m and the core at 206 m, and the listed photos for the slab projection, the floor height, the grid and the foot.",
         "reason": "The generated blocks have no steel grid, no stepped corners at their true size, no triangles and columns at the foot, and a pyramid that is too small.",
         "photos": [
           {
@@ -172,14 +172,14 @@
       "properties": {
         "action": "add",
         "file": "models/newfoundland.glb",
-        "sha256": "5a76c4b16cea2227f98afb8023ecf7de2462dcb5c8ac96ebf41762bbc9727199",
+        "sha256": "6e00648030beefa71bc0390dbda613a9ef65ca5eb07df841b0d65517095526dd",
         "far": "models/newfoundland-far.glb",
-        "far_sha256": "d2a85c07b9fd8506b6730574e12368f1d0ebb1158317359330f6e5913fb89a08",
+        "far_sha256": "5d85d81b58eddc67c1a5e8acc2bf99f0505b6d46f2ace0500e360a43827716a8",
         "landmark": true,
         "replaces": {
           "way/532616070": 12
         },
-        "source": "OSM way/532616070 for the plan, and the listed photos for the frame, the floors and the foot. The height of 210 m comes from camera positions solved for photos 08 and 12 against the plan.",
+        "source": "OSM way/532616070 for the plan, and the listed photos for the frame, the floors and the foot. EA 1 m LiDAR (first return DSM) for the crown at 219.8 m and the roof. The heights below come from camera positions solved for photos 08 and 12, stretched to meet the crown.",
         "reason": "The steel diamonds, the open crown and the open legs that people know the tower by are missing, and the generated height is too low.",
         "photos": [
           {

@@ -2,7 +2,8 @@
 
 Local axes: x runs downstream along the piers from the west nose of pier 5, y runs across the river to the
 north, z is metres above Ordnance Datum. The outlines and the axis come from OSM. Every other size was measured in
-the photographs, with cameras fitted to those outlines. The tide board on pier 8 sets the datum.
+the photographs, with cameras fitted to those outlines. The 1 m survey sets the access bridges and, with the aerial
+photo 26, the place of the falling gates. The tide board on pier 8 sets the datum.
 Its zero is taken as chart datum, 3.35 m below Ordnance Datum at North Woolwich: Port of London Authority,
 Tide Tables and Port Information 2026, second edition, page 19, "Chart Datums & Standard Levels in the Port of London"."""
 
@@ -53,7 +54,9 @@ RINGS = {
 SIDES = {3: ("small", "fall"), 4: ("big", "small"), 5: ("big", "big"), 6: ("big", "big"), 7: ("big", "big"),
          8: ("small", "big"), 9: ("fall", "small")}
 WEST, EAST, SPINE, BED = 5.1, 8, 11.6, -6     # deck levels and the river bed
-TRUSS = (6.8, 10.6)                           # bottom and top of the access bridges
+TRUSS = (7.35, 11.15)                         # bottom and top of the access bridges
+FALL, CROWN = 39.3, 9.5                       # the middle of a falling gate along the pier, and its highest line
+HOUSE = (24.6, 34.4)                          # the ribbed housing beside it
 
 
 class Part:
@@ -357,7 +360,7 @@ def pier(p, n):
         else:
             p.plan("concrete", west, WEST, TRUSS[0])
         p.plan("concrete", east, WEST, 11.2)
-        p.box("concrete", 24, 43.5, y0 - 1.1, y0 + 1.1, WEST, 11.2)
+        p.box("concrete", 24, 43.5, y0 - 1.1, y0 + 1.1, WEST, 11.2, False)
         if not far:
             p.box("concrete", 23.2, 43.5, y0 - 1.4, y0 + 1.4, 10.75, 11.25)
             for side in (-1, 1):
@@ -380,7 +383,7 @@ def pier(p, n):
         cut, upper = [], []
         for side, kind in zip((-1, 1), kinds):
             y = sorted((y0 + side * deep[kind], y0 + side * 99))
-            cut.append(s.box(26.05 if kind != "fall" else 38, y[0], start[kind], y[1]))
+            cut.append(s.box(26.05 if kind != "fall" else HOUSE[1] + .6, y[0], start[kind], y[1]))
             y = sorted((y0, y0 + side * 99))
             upper.append(ring.intersection(s.box(start[kind], y[0], 99, y[1])))
         shape, upper = ring.difference(s.union_all(cut)), s.union_all(upper).buffer(0)
@@ -512,13 +515,13 @@ def pier(p, n):
         # The low rounded housing under the access bridge, and the pivot of the falling gate.
         out = y0 + side * (half - .15)
         roof = [(y0 + side * 2.4, WEST), (out, WEST), (out, 6.2), (out - side * .5, 6.9), (y0 + side * 2.4, 7.1)]
-        p.rim("pale", s.Polygon(roof), lambda y, z: (24.6, y, z), lambda y, z: (37.4, y, z))
-        for x, o in ((24.6, -1), (37.4, 1)):
+        p.rim("pale", s.Polygon(roof), lambda y, z: (HOUSE[0], y, z), lambda y, z: (HOUSE[1], y, z))
+        for x, o in ((HOUSE[0], -1), (HOUSE[1], 1)):
             p.flat("pale", s.Polygon(roof), lambda y, z: (x, y, z), (o, 0, 0))
         if not far:
-            for x in np.arange(26, 37, 2.2):
+            for x in np.arange(26, 34, 2.2):
                 p.box("concrete", x, x + .3, out, out + side * .45, -4, 4.2)
-            p.side("iron", s.Polygon([(39, 6.8), (46.5, 6.8), (44, 1.5), (41.6, 1.5)]), y0 + side * 3.1, y0 + side * (half - .3))
+            p.side("iron", s.Polygon([(FALL + x, z) for x, z in ((-3.7, 6.8), (3.8, 6.8), (1.3, 1.5), (-1.1, 1.5))]), y0 + side * 3.1, y0 + side * (half - .3))
     if far:   # The housings of both sides as one block.
         big = "big" in kinds
         shape = circle(38.2, -2.7, 12.1, 4.6, 5) if big else circle(31.1, -.8, 9.2, 4.6, 4)
@@ -529,23 +532,23 @@ def pier(p, n):
 
 
 def falling_gate(p, y0, y1):
-    """Held above the water between two piers: a half drum with a flat face down."""
+    """Held above the water between two piers: a half drum with a flat face down. It is dark, as in 26."""
     a = np.linspace(0, np.pi, 9)
     if p.far:
         a = a[[1, 3, 5, 7]]
     base = 6.6 if p.far else 7.05
-    top = s.Polygon([(38, base), (47.4, base), *zip(42.7 + 4.9 * np.cos(a), 7.3 + 1.65 * np.sin(a))])
+    top = s.Polygon([(FALL - 4.7, base), (FALL + 4.7, base), *zip(FALL + 4.9 * np.cos(a), 7.3 + (CROWN - 7.3) * np.sin(a))])
     ends = (y0, y1)
-    p.rim("seam", top, lambda x, z: (x, y0, z), lambda x, z: (x, y1, z))
-    for y, o in zip(ends, (-1, 1)):
-        p.flat("seam", top, lambda x, z: (x, y, z), (0, o, 0))
+    p.rim("iron", top, lambda x, z: (x, y0, z), lambda x, z: (x, y1, z))
+    for y, o in () if p.far else zip(ends, (-1, 1)):
+        p.flat("iron", top, lambda x, z: (x, y, z), (0, o, 0))
     if not p.far:
-        p.box("yellow", 37.8, 47.6, y0, y1, 6.6, 7.05)
+        p.box("yellow", FALL - 4.9, FALL + 4.9, y0, y1, 6.6, 7.05)
         for y in np.linspace(y0, y1, 5)[1:-1]:
-            line = np.c_[42.7 + 4.96 * np.cos(a), 7.3 + 1.72 * np.sin(a)]
+            line = np.c_[FALL + 4.96 * np.cos(a), 7.3 + (CROWN - 7.23) * np.sin(a)]
             for q, r in zip(line, line[1:]):
-                p.quad("iron", (q[0], y - .1, q[1]), (r[0], y - .1, r[1]), (r[0], y + .1, r[1]), (q[0], y + .1, q[1]), ((q[0] + r[0]) / 2 - 42.7, 0, (q[1] + r[1]) / 2 - 7))
-        for x in (39.6, 42.7, 45.8):
+                p.quad("seam", (q[0], y - .1, q[1]), (r[0], y - .1, r[1]), (r[0], y + .1, r[1]), (q[0], y + .1, q[1]), ((q[0] + r[0]) / 2 - FALL, 0, (q[1] + r[1]) / 2 - 7))
+        for x in (FALL - 3.1, FALL, FALL + 3.1):
             p.box("concrete", x - .3, x + .3, y0, y1, 6.35, 6.6)
 
 
@@ -554,8 +557,8 @@ def bridge(p, x, y0, y1):
     z0, z1 = TRUSS
     w = 2.6
     if p.far:
-        p.box("pale", x - w, x + w, y0, y1, z0, z1)
-        p.box("red", x - w - .25, x + w + .25, y0, y1, z1 - .5, z1)
+        p.plan("pale", s.box(x - w, y0, x + w, y1), z0, z1 - .5, "", True)
+        p.box("red", x - w - .25, x + w + .25, y0, y1, z1 - .5, z1, False)
         return
     p.box("pale", x - w + .3, x + w - .3, y0 + .2, y1 - .2, z0 + .5, z1 - .4)
     p.box("concrete", x - w, x + w, y0, y1, z1 - .15, z1)
@@ -585,11 +588,24 @@ def build(far):
         falling_gate(p, *y)
     bridge(p, 19.4, 117.9, 228.6)
     bridge(p, 20.6, -297.6, -261.4)
-    # Bearings at the banks.
-    p.box("concrete", 17.5, 23.7, -303, -297.6, BED, TRUSS[1])
+    # Bearings at the banks. A path goes through the southern one. The bridge at the northern one runs on as a ramp.
+    for y0, y1 in ((-301, -297.6), (-307.6, -305.6)):
+        p.plan("concrete", s.box(17.5, y0, 23.7, y1), BED, 10.2, "")
+    p.box("concrete", 17.5, 23.7, -307.6, -297.6, 10.2, TRUSS[1])
+    ramp = [(228.6, 11.15), (239, 10.4), (251, 9.2), (261, 8.4), (279, 6.95)][::2 if far else 1]
+    side = s.Polygon([(228.6, 3), *ramp, (279, 3)])
+    p.rim("concrete", side, lambda y, z: (17.8, y, z), lambda y, z: (23.2, y, z))
+    for x, o in ((17.8, -1), (23.2, 1)):
+        p.flat("concrete", side, lambda y, z: (x, y, z), (o, 0, 0))
+        for (a, h), (b, k) in [] if far else zip(ramp, ramp[1:]):
+            q = x - o * .15
+            p.box("seam", q - .06, q + .06, a, a + .12, h - .1, h + 1.1, False)
+            for z in (.55, 1.1):
+                p.bar("seam", (q, a, h + z), (q, b, k + z))
+    p.box("concrete", 23.4, 28.4, 231, 236, 3, 14.4, False)
     p.box("concrete", 16.8, 22, 226.6, 229.6, BED, TRUSS[0], False)
-    p.box("concrete", 37.4, 48, -296.4, -294.6, BED, 8, False)
-    p.box("concrete", 37.4, 48, 228.3, 230, BED, 8, False)
+    p.box("concrete", FALL - 5.3, FALL + 5.3, -296.4, -294.6, BED, 8, False)
+    p.box("concrete", FALL - 5.3, FALL + 5.3, 228.3, 230, BED, 8, False)
     c, t = np.cos(TURN), np.sin(TURN)
     dx, dy = START[0] - ORIGIN[0], START[1] - ORIGIN[1]
     for name, parts in p.m.tris.items():

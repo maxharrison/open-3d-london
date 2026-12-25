@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/cable-car.glb",
-        "sha256": "a1c44d9492ac3645d46253da4d1a9212fee8896be0861c7aecba9b902f7c1a28",
+        "sha256": "e7b9e8749aa612c7361a63db5623f863b6f3eddefd94cd83f2261f2ad838d3af",
         "far": "models/cable-car-far.glb",
-        "far_sha256": "54cc96992720e04991d633d50ec45ef6ba6d9c31f9931e73c3c20fe5ecc69ba8",
+        "far_sha256": "e292028af401143da339b840111a47482f9af8a2acf91bd873b743bf5e9457ec",
         "replaces": {
           "way/170081288": 18,
           "way/170081286": 23,
@@ -32,7 +32,7 @@
           "way/731759699": 3
         },
         "level": "sea",
-        "source": "OSM way/731763350 for the line, nodes 2358519511 to 2358519513 for the towers, node/2358519536 for the pylon at the south station, ways 170081286, 170081288, 731768689, 170081292 and 731759699 for the stations. The listed photos for shapes, sags, colours and the height of the South Tower, which they show as tall as the North Tower. The node says 60 m.",
+        "source": "OSM way/731763350 for the line, nodes 2358519511 to 2358519513 for the towers, node/2358519536 for the pylon at the south station, ways 170081286, 170081288, 731768689, 170081292 and 731759699 for the stations. The listed photos for shapes, sags, and colours. EA 1 m LiDAR (first return DSM) for the heads of the towers, the station roofs and fronts, and the wing. It shows the South Tower as tall as the North Tower. The node says 60 m.",
         "reason": "The map has no towers, cables or cabins, and plain blocks for the stations.",
         "photos": [
           {

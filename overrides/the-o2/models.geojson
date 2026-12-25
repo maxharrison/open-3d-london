@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/the-o2.glb",
-        "sha256": "c359522366601b31cfbfc1387d78cc623460fc7f4829d43a506fce669b66e302",
+        "sha256": "58c9155c25ca216a75b74d90b9b9030525d78f2536f45b93e77d446278aa38f6",
         "far": "models/the-o2-far.glb",
-        "far_sha256": "82e03c634d641664240772391b5ad62a8b977254270fc642f0be8a47a3186448",
+        "far_sha256": "d2d07de4fa0e7c89c13c6b86da38cd4349a3004edd35b30086950f8ef2bdfdbf",
         "landmark": true,
         "replaces": {
           "relation/1895281": 20,
@@ -42,7 +42,7 @@
           "way/1203940978": 2,
           "way/1203940979": 2
         },
-        "source": "OSM relation/1895281 for the membrane and vent opening, the twelve 100 m tower nodes around E539133 N180124 for the mast ring, ways 151983290 to 151983301 for the drums, ways 1203940978 and 1203940979 for the vent funnels, and the listed photos for proportions and finishes.",
+        "source": "OSM relation/1895281 for the membrane and vent opening, the twelve 100 m tower nodes around E539133 N180124 for the mast ring, ways 151983290 to 151983301 for the drums, ways 1203940978 and 1203940979 for the vent funnels, EA 1 m LiDAR (first return DSM) for the height of the cloth, the path, the masts, the drums and the funnels, and the listed photos for proportions and finishes.",
         "reason": "The generated 50 m walls hide the low scalloped roof, the open steel masts and the glazed entrance facing Peninsula Square.",
         "photos": [
           {

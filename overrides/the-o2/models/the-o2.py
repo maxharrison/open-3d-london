@@ -21,6 +21,16 @@ DRUMS = [(-152.99, 81.28), (47.95, 166.46), (120.65, -125.05), (-47.73, -167.11)
          (-146.92, -92.16), (6.13, -173.52), (-5.93, 173.19), (-120.22, 124.70)]
 UP = np.array([0., 1., 0.])
 MASTS = 8 + np.arange(12) * 30
+# Heights from the 1 m survey, in metres above the ground at 5.5 m. The cloth is (distance from the middle, height).
+CLOTH = PchipInterpolator(*np.array([
+    (0, 48.4), (21, 47.7), (33, 46.7), (39, 46.2), (45, 45.2), (57, 43.4), (69, 41.2), (81, 38.4), (93, 35.4), (105, 32),
+    (117, 28.2), (129, 23.7), (141, 18.7), (147, 15.9), (153, 13.1), (159, 10.1), (163, 7.95), (167, 5.9), (171, 3.75), (175, 1.7)]).T)
+# The climbing path, from the middle down to each side: the bearing, then (distance, height).
+PATHS = {113: [(5, 53.2), (20, 52.2), (40, 51.2), (60, 47.5), (80, 43.2), (100, 37.9), (120, 31.1), (140, 22.5), (158, 12.4), (181, 0)],
+         -67: [(5, 53.2), (20, 52.2), (40, 51.2), (60, 47.5), (80, 43.2), (100, 37.9), (120, 31.1), (140, 22.7), (170, 7.6), (176.5, 7.6)]}
+MAST_TOP, DRUM_TOP = 96, 21.2
+PLANT = [16.3, 18.8, 16.7, 16.4, 18.8, 20.7, 19, 19, 20.7, 16, 18.8, 16.3]     # The machinery inside each drum
+VENT, VENT_SIZE = np.array([-74.8, 0, 95]), np.array([25.8, 1, 23.2])
 
 
 def radial(angle):
@@ -55,41 +65,33 @@ def rod(m, name, a, b, width):
 
 
 def height(r):
-    return 50 - 46 * (r / 174)**2.14
+    return CLOTH(r)
 
 
 def eaves(m, far):
     # One large and one small arch per mast. The small arch turns sharply
     # back into the roof between the two low anchor pads.
-    profile = [(-15, 164.5, 7.4), (-12.5, 174.5, 4.5), (-10.5, 174, 4.5),
-               (-5, 161.8, 10.3), (5, 161.8, 10.3), (10.5, 174, 4.5), (12.5, 174.5, 4.5)]
+    profile = [(-15, 164.5), (-12.5, 174.5), (-10.5, 174), (-5, 162.5), (5, 162.5), (10.5, 174), (12.5, 174.5)]
     if not far:
         for sign in (-1, 1):
-            profile.extend((sign*a, r, y) for a, r, y in
-                           [(14, 165.2, 7.2), (13, 167.3, 6.5), (12.6, 170.5, 5.5),
-                            (7.5, 166, 8.4), (2.5, 160.2, 11.2)])
-        profile.append((0, 159.7, 11.4))
-    da, r, y = np.array(sorted(profile)).T
+            profile.extend((sign*a, r) for a, r in
+                           [(14, 165.2), (13, 167.3), (12.6, 170.5), (7.5, 166.8), (2.5, 160.5)])
+        profile.append((0, 159.9))
+    da, r = np.array(sorted(profile)).T
     if not far:
         # Round the folds beside the arches.
         fine = np.sort(np.concatenate([da, [-9, -7.8, -6.3, -3.8, 3.8, 6.3, 7.8, 9]]))
-        around = [np.concatenate([v[-3:] - 30*k, v, v[:3] + 30*k]) for v, k in ((da, 1), (r, 0), (y, 0))]
-        da, r, y = fine, *(PchipInterpolator(around[0], v)(fine) for v in around[1:])
+        around = [np.concatenate([v[-3:] - 30*k, v, v[:3] + 30*k]) for v, k in ((da, 1), (r, 0))]
+        da, r = fine, PchipInterpolator(*around)(fine)
     angles = (MASTS[:, None] + da).ravel()
     rays = radial(angles)
-    r, y = np.tile(r, 12)[:, None], np.tile(y, 12)[:, None]
+    r = np.tile(r, 12)[:, None]
+    y = height(r)          # The cloth runs on down to its edge without a bend.
     lip = rays * r + y * UP
     spring = 155 * rays + height(155) * UP
     wall = 155 * rays + (height(155) - .85) * UP
     base = 155 * rays - 3 * UP
-    if far:
-        strip(m, "fabric", lip, spring)
-    else:
-        # Between the two, the cloth follows the curve of the roof.
-        middle = 155 + .5*(r-155)
-        middle = rays * middle + (.6*height(middle) + .4*(y+height(155))/2) * UP
-        strip(m, "fabric", lip, middle)
-        strip(m, "fabric", middle, spring)
+    strip(m, "fabric", lip, spring)
     strip(m, "lining", lip - .65*UP, lip)
     strip(m, "shade", wall, lip - .65*UP)
     strip(m, "dark", base, wall)
@@ -107,17 +109,16 @@ def roof(m, far):
     spring, base = eaves(m, far)
     # Triangulate in plan, normalised so the vent rim is a circle.
     # The empty circumcircle leaves its boundary intact in both meshes.
-    centre = np.array([-74.6, 0, 93.8])
-    scale = np.array([25.1, 1, 21.6])
-    hole = centre + ring(14 if far else 32, 1, 0) * scale
+    centre, scale = VENT, VENT_SIZE
+    hole = centre + ring(12 if far else 32, 1, 0) * scale
     radius = np.linalg.norm(hole, axis=1)
     hole[:, 1] = height(radius)
-    rings = [(60, 20), (110, 32)] if far else [(r, 144) for r in (16, 38, 58, 78, 102, 126, 142)]
-    cloud = [np.array([[0, 50, 0]]), spring, hole]
+    rings = [(60, 14), (110, 24)] if far else [(r, 144) for r in (16, 38, 58, 78, 102, 126, 142)]
+    cloud = [np.array([[0, height(0), 0]]), spring, hole]
     for r, n in rings:
         row = ring(n, r, height(r), 10.5)
         if not far:
-            row[1::2, 1] -= .38 * r/155
+            row[:, 1] += np.where(np.arange(n) % 2, -.15, .15) * r/155
         d = ((row - centre)/scale)[:, [0, 2]]
         cloud.append(row[np.linalg.norm(d, axis=1) > 1.09])
     points = np.concatenate(cloud)
@@ -131,6 +132,22 @@ def roof(m, far):
     floor = s.Polygon(base[:, [0, 2]], [foot[:, [0, 2]]])
     for t in s.get_parts(s.constrained_delaunay_triangles(floor)):
         m.add("frame", [[x, -3, z] for x, z in list(s.geometry.polygon.orient(t).exterior.coords)[:3]])
+    # The raised cap over the middle ring, then the platform and the path across the crown on the line of
+    # ways 168484527 and 195459791. The path hangs about 4.5 m above the cloth.
+    n = 8 if far else 36
+    solid(m, "fabric", [ring(n, r, h) for r, h in [(16.8, 47.8), (15, 49), (13, 49.5), (6, 50)][::2 if far else 1]])
+    solid(m, "frame", [ring(n//3 + 2, r, h) for r, h in [(3, 51.5), (6.6, 53.6), (6.6, 53.9)][::2 if far else 1]])
+    for a, points in PATHS.items():
+        path = [radial(a)*r + (h-.2)*UP for r, h in points[::3 if far else 1]]
+        if far and points[-1] != points[::3][-1]:
+            path.append(radial(a)*points[-1][0] + (points[-1][1]-.2)*UP)
+        for p, q in zip(path, path[1:]):
+            m.beam("lining", p, q, 6.6, .4, UP)
+    end = radial(-67)
+    for r in (170.5, 176):
+        for side in (-3, 3):
+            p = end*r + radial(23)*side
+            m.beam("frame", p - 3*UP, p + 7.3*UP, .5, .5, end)
     if far:
         return
     rim = centre + (hole-centre)*[.977, 1, .977]
@@ -142,7 +159,7 @@ def roof(m, far):
         tangent = radial(a+90) * .14
         last = None
         for r in [row[0] for row in rings] + [155]:
-            p = radial(a)*r + (height(r)+.09)*UP
+            p = radial(a)*r + (height(r)+.15*r/155+.09)*UP
             if np.linalg.norm(((p-centre)/scale)[[0, 2]]) < 1.09:
                 last = None
                 continue
@@ -159,26 +176,20 @@ def roof(m, far):
             if np.linalg.norm(((p-centre)/scale)[[0, 2]]) > 1.09:
                 foot, tip = p + ring(3, .3, -.1, a), p + 1.5*UP
                 m.add("frame", [[u, v, tip] for u, v in zip(foot, np.roll(foot, -1, 0))])
-    # The climbing path crosses the crown on the line of ways 168484527
-    # and 195459791. Only its raised section shows against the skyline.
-    solid(m, "frame", [ring(12, r, h) for r, h in [(3, 49.5), (6, 52), (6, 52.5)]])
-    for a in (-67, 113):
-        path = [radial(a)*r + (height(r)+lift)*UP for r, lift in
-                [(5, 52-height(5)), (38, 1.8), (78, 2), (110, 1.6), (142, -.2)]]
-        for p, q in zip(path, path[1:]):
-            m.beam("lining", p, q, 2.8, .6, UP)
 
 
 def mast(m, a, far):
-    # In 22 and 25 the outermost uprights move out about 20 m in 67 m.
+    # In 22 and 25 the outermost uprights move out about 20 m in 67 m. The mast is drawn to 100 m and pressed to its height.
     direction = radial(a)
 
     def axis(h):
+        h = h if h < 34 else 34 + (h-34) * (MAST_TOP-34)/66
         return direction * (107 + .30*(h-34)) + h*UP
 
     if far:
-        solid(m, "mast", [axis(h) + ring(4, r, 0, a+45)
-                          for h, r in [(25, 1.9), (48, 2.45), (100, .57)]])
+        rows = [axis(h) + ring(4, r, 0, a+45) for h, r in [(25, 1.9), (48, 2.45), (100, .57)]]
+        strip(m, "mast", rows[0], rows[1])
+        solid(m, "mast", rows[1:])
         return
     # Six longitudinal tubes and triangular-section hoops, as in 01.
     profile = [(27, 1.43), (45, 1.92), (62, 1.77), (80, 1.30), (96, .65)]
@@ -199,49 +210,48 @@ def mast(m, a, far):
         ray = radial(a+offset)
         for r in (38, 78, 126):
             p = r*ray + height(r)*UP
-            if np.hypot(p[0]+74.6, p[2]-93.8) > 26:
-                rod(m, "wire", axis(97), p - .35*UP, .1)
+            if np.linalg.norm(((p-VENT)/VENT_SIZE)[[0, 2]]) > 1.04:
+                rod(m, "wire", axis(97), p + .1*UP, .1)
     for offset in (-11.5, 11.5):
         rod(m, "wire", axis(97), 181*radial(a+offset), .1)
 
 
-def drum(m, x, north, far):
+def drum(m, x, north, plant, far):
     c = np.array([x, 0, -north])
-    n = 8 if far else 16
+    n = 7 if far else 16
 
     def rim(h):
         return c + ring(n, 7.25, h)
     for v in radial(45 + np.arange(4)*90):
         leg = c + 4.8*v
-        solid(m, "frame", [leg + ring(3 if far else 4, .74, h) for h in (-3, 4.6)])
+        strip(m, "frame", *(leg + ring(3 if far else 4, .74, h) for h in (-3, 4.6)))
     if far:
-        solid(m, "shade", [rim(4.4), rim(20)])
+        solid(m, "shade", [rim(4.4), rim(DRUM_TOP)])
         return
     # An open cage of upright slats round the plant, in three tiers. The middle one is half closed (43).
-    core = [c + ring(8, 5.5, h) for h in (4.8, 18.6)]
+    core = [c + ring(8, 5.5, h) for h in (4.8, plant)]
     solid(m, "shade", core)
     solid(m, "frame", [rim(4.2), rim(4.75)])
-    for h in (9.4, 14.6, 19.7):
+    for h in (9.5, 15.3, DRUM_TOP-.4):
         rows = [c + ring(n, r, y) for r, y in ((7.42, h), (7.42, h+.4), (7, h+.4), (7, h))]
         for lo, hi in zip(rows, rows[1:]+rows[:1]):
             strip(m, "frame", lo, hi)
     slats = c + ring(36, 7.22, 0)
     for k, p in enumerate(slats):
-        for lo, hi in ((4.7, 9.45), (9.75, 14.65), (14.95, 19.75)):
-            w = .3 if lo != 9.75 or k > 17 else .5
+        for lo, hi in ((4.7, 9.55), (9.85, 15.35), (15.65, DRUM_TOP-.35)):
+            w = .3 if lo != 9.85 or k > 17 else .5
             base = p + ring(3, w/1.7, 0, 10*k)
             strip(m, "steel" if w < .4 else "shade", base + lo*UP, base + hi*UP)
 
 
 def vent(m, far):
-    """The two white funnels of the tunnel vent, ways 1203940978 and 1203940979. The simple file has the tall one."""
-    for x, north, r, top in ((-71, -93.6, 7.3, 32.5), (-82.6, -93.8, 5.4, 25)):
-        c = np.array([x, 0, -north])
-        rows = [(1.12, -3), (1.1, 1), (.95, .37*top), (.89, .62*top), (.92, .82*top), (1, top)]
-        if far:
-            solid(m, "lining", [c + ring(4, r, h, 45) for h in (-3, top)])
-            return
-        solid(m, "lining", [c + ring(20, r*k, h) for k, h in rows])
+    """The two oval white funnels of the tunnel vent, ways 1203940978 and 1203940979, on their flared feet."""
+    for x, north, east, along, foot, top in ((-72, -97, 3.1, 6.2, 10.5, 28), (-80.3, -96.8, 3.3, 5.4, 8.4, 15.9)):
+        # Part of the full size, metres added by the foot, and height.
+        rows = [(1, 0, -3), (1, 0, top)] if far else [
+            (1, 9, -3), (1, 8.5, 1), (1, 6, foot/2), (1, 3.6, .72*foot), (.95, 1.8, foot), (.9, .3, .55*top), (.92, 0, .82*top), (1, 0, top)]
+        solid(m, "lining", [np.array([x, 0, -north]) + ring(5 if far else 20, 1, 0) * [east*k + d, 0, along*k + .6*d] + h*UP
+                            for k, d, h in rows])
 
 
 def entrance(m, far):
@@ -249,7 +259,7 @@ def entrance(m, far):
     d = radial(-52)[[0, 2]] * [1, -1]
     f = Wall(m, (0, 0), (-d[1], d[0]), -d)
     f.box("dark", -14, 14, -3, 10.5, 153, 157.5)
-    f.box("frame", -12, 12, 5, 5.65, 157, 165)
+    f.box("frame", -12, 12, 5, 5.65, 157, 160.5)
     if not far:
         for x in range(-14, 15, 2):
             f.box("steel", x-.08, x+.08, 0, 10.6, 157.45, 157.7)
@@ -265,8 +275,8 @@ for far in (False, True):
     roof(m, far)
     for a in MASTS:
         mast(m, a, far)
-    for x, north in DRUMS:
-        drum(m, x, north, far)
+    for (x, north), plant in zip(DRUMS, PLANT):
+        drum(m, x, north, plant, far)
     vent(m, far)
     entrance(m, far)
     for parts in m.tris.values():
