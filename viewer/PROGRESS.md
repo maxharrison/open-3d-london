@@ -9,7 +9,7 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Measure positions from the middle of the loaded map before it grows beyond 16 km. The ground scans lose their sharpness there.
-- [ ] Land at City Airport, once the East block is there. The runway is in `landing.js`, from OSM.
+- [ ] Unload the far files of distant cells before the map grows beyond the East block. With 288 cells the page needs 2.5 GB after a rest and 4.1 GB at most in a fast flight, against 2.0 GB and 3.5 GB with 130 cells.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
@@ -17,6 +17,17 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-25: The East block
+
+- People can walk on models that stand on their own, such as footbridges. Their simple model is their solid shape.
+- The generated building no longer shows over the simple model. The O2 turned into a brown block from about 1 km on.
+- Trees need fewer triangles. Shadows use a simpler crown, and beyond 2 km a crown has eight faces. With three times the trees in a test map, a frame over St James's Park cost about as much as before.
+- City Airport is a landing place.
+
+Checked on the joined map of 288 cells. By keyboard, 6 of 6 landings at City Airport worked, and 24 of 24 rough ones by script. The lines between the pieces have no gap in the ground, and only three small steps beside kerbs. All walks over bridges, under the O2 and between the crane legs work with close waypoints. Planes fly between the piers of the Thames Barrier and under the cable car, and stop at masts and cranes. In 38 km of fast flight, 32 of 14,283 frames took over 20 ms.
+
+One ramp at the Royal Albert Dock is too narrow at the top for a person.
 
 ### 2026-12-25: Calmer parks and lighter shade
 
