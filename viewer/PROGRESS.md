@@ -9,7 +9,7 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Measure positions from the middle of the loaded map before it grows beyond 16 km. The ground scans lose their sharpness there.
-- [ ] Add City Airport to the landing places, once the East block is there.
+- [ ] Land at City Airport, once the East block is there. The runway is in `landing.js`, from OSM.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
