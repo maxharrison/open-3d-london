@@ -1,0 +1,152 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cutty-sark",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538307,
+          177867
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/cutty-sark.glb",
+        "sha256": "2c85838f66eef54bc3190ca03203085c6a576008da3bb7bb58ffba28908386af",
+        "far": "models/cutty-sark-far.glb",
+        "far_sha256": "de4484587cef56523a6304f7d4ff0e1d5dd3f8f3c7920f1fac5bfd6064bd1492",
+        "replaces": {
+          "way/25608663": 51,
+          "way/969672514": 10
+        },
+        "source": "OSM way/25608663 for the hull, way/969672514 for the canopy and way/1368457449 for the bridge to the ticket building. Heights and spar lengths come from the listed photos, fitted together on those outlines.",
+        "reason": "The generated blocks hide the clipper, her masts and rigging, and the glass canopy that she stands in.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_Greenwich,_London._-_panoramio_-_Pastor_Sam.jpg",
+            "author": "Pastor Sam",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_Greenwich,_London._-_panoramio.jpg",
+            "author": "Pastor Sam",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_Greenwich_-_panoramio_(1).jpg",
+            "author": "Lobster1",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_in_Greenwich_-_geograph.org.uk_-_8233137.jpg",
+            "author": "DS Pugh",
+            "date": "2026-01-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_2025-03-27.jpg",
+            "author": "Matt Brown",
+            "date": "2025-03-27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_2025-01-15.jpg",
+            "author": "martin_vmorris",
+            "date": "2025-01-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_lifeboat_2024-10-30.jpg",
+            "author": "Tom Page",
+            "date": "2024-10-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greater_London_-_Cutty_Sark_-_2025-09-11_12-36-56_001.JPG",
+            "author": "Stormy_Shark",
+            "date": "2024-10-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_-_geograph.org.uk_-_8136898.jpg",
+            "author": "N Chadwick",
+            "date": "2024-07-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_at_Greenwich_-_geograph.org.uk_-_7711659.jpg",
+            "author": "Gareth James",
+            "date": "2024-02-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_-_London,_England_2023-10-27_(01).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_-_London,_England_2023-10-27_(02).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_-_London,_England_2023-10-27_(03).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_-_geograph.org.uk_-_7736452.jpg",
+            "author": "N Chadwick",
+            "date": "2023-01-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_Fore_Deck-3284.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2022-09-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_Masts_and_Rigging-3300.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2022-09-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bowsprit_of_Cutty_Sark_points_over_Greenwich_Pier_-_geograph.org.uk_-_6931521.jpg",
+            "author": "Chris Morgan",
+            "date": "2021-08-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cutty_Sark_deck.jpg",
+            "author": "LondonHistoryatHome",
+            "date": "2016-02-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Masts_and_rigging_of_Cutty_Sark_-_geograph.org.uk_-_6931523.jpg",
+            "author": "Chris Morgan",
+            "date": "2021-08-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-royal-victoria-dock-crane",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          540410,
+          180435
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/royal-victoria-dock-crane.glb",
+        "sha256": "de0a90f67339bb169d8a41cbffea74b39721fd33b332cefcdd10d3c900e4274f",
+        "far": "models/royal-victoria-dock-crane-far.glb",
+        "far_sha256": "e7e6ce2f6eb56becc281eb881d91db7fad0903c4e0b2a42313d01d21c8ffa186",
+        "places": [
+          [
+            540410.21,
+            180435.28,
+            356.3
+          ],
+          [
+            540433.95,
+            180436.37,
+            356.3
+          ],
+          [
+            540532.94,
+            180443.84,
+            356.3
+          ],
+          [
+            540551.93,
+            180444.85,
+            356.3
+          ],
+          [
+            540650.4,
+            180450.72,
+            356.3
+          ],
+          [
+            540672.78,
+            180452.73,
+            356.3
+          ],
+          [
+            540411.08,
+            180656.3,
+            179.1
+          ],
+          [
+            540434.74,
+            180656.4,
+            179.1
+          ],
+          [
+            540532.84,
+            180658.19,
+            179.1
+          ],
+          [
+            540555.94,
+            180658.64,
+            179.1
+          ],
+          [
+            540644.74,
+            180659.79,
+            179.1
+          ],
+          [
+            540668.02,
+            180660.25,
+            179.1
+          ]
+        ],
+        "level": 6.0,
+        "source": "OSM nodes 282839083 to 282839086, 282843551, 282843552 and 2476566074 to 2476566079 for the places, and the houses behind for the scale. The listed photos for sizes, shapes, colours and the way the jibs point.",
+        "reason": "The map has no cranes, and these 12 with tubular legs stand along both quays.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crane_on_north_side_of_Royal_Victoria_Dock_viewed_from_below_in_March_2011.jpg",
+            "author": "Chris McKenna",
+            "date": "2011-03-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes_and_houses,_Royal_Victoria_Dock_-_geograph.org.uk_-_3031140.jpg",
+            "author": "David Anstiss",
+            "date": "2012-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes_by_Royal_Victoria_Dock_-_geograph.org.uk_-_3224893.jpg",
+            "author": "Gareth James",
+            "date": "2012-11-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes_on_south_side_of_Royal_Victoria_Dock_viewed_from_ExCeL_in_March_2011.jpg",
+            "author": "Chris McKenna",
+            "date": "2011-03-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes,_Excel_Centre_-_geograph.org.uk_-_2259095.jpg",
+            "author": "Jim Osley",
+            "date": "2011-02-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes,_Royal_Victoria_Dock_(2)_-_geograph.org.uk_-_3031123.jpg",
+            "author": "David Anstiss",
+            "date": "2012-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dock_cranes,_Royal_Victoria_Dock,_London.jpg",
+            "author": "Simon Burchell",
+            "date": "2023-04-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Skyward_Cranes_at_Britannia_Waterside_-_panoramio.jpg",
+            "author": "© Beckton Beach",
+            "date": "Taken on 9",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crane_at_Royal_Victoria_Dock_-_geograph.org.uk_-_2799561.jpg",
+            "author": "Thomas Nugent",
+            "date": "2012-02-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_cranes_-_geograph.org.uk_-_6730569.jpg",
+            "author": "Alison Nugent",
+            "date": "2019-03-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes,_Royal_Victoria_Dock_-_geograph.org.uk_-_6895624.jpg",
+            "author": "N Chadwick",
+            "date": "2020-09-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crane,_Victoria_Dock_-_geograph.org.uk_-_7278247.jpg",
+            "author": "N Chadwick",
+            "date": "2021-09-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Preserved_dock_cranes_at_ExCel_Marina_-_geograph.org.uk_-_7671644.jpg",
+            "author": "David Martin",
+            "date": "2023-12-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Docklands_walkway,_Excel_Centre_-_geograph.org.uk_-_2259124.jpg",
+            "author": "Jim Osley",
+            "date": "2011-02-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ExCeL_Marina,_looking_east_onto_Royal_Victoria_Dock,_2021.jpg",
+            "author": "TheFrog001",
+            "date": "2021-05-27",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dockside_cranes_and_apartments_from_Royal_Victoria_Dock_Bridge_2024-10-02.jpg",
+            "author": "Steve Knight",
+            "date": "2024-10-02",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PXL_20231211_092759120_Royal_Victoria_Dock_Footbridge_14.jpg",
+            "author": "Sourabh.biswas003",
+            "date": "2023-12-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes,_Royal_Victoria_Dock_-_geograph.org.uk_-_5738401.jpg",
+            "author": "N Chadwick",
+            "date": "2018-01-11",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-royal-victoria-dock-crane-lattice",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          540296,
+          180428
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/royal-victoria-dock-crane-lattice.glb",
+        "sha256": "d82875a4d7a786e81b3749190782d6f0cae6ae6d73a837d5f54a9922d87bd0ca",
+        "far": "models/royal-victoria-dock-crane-lattice-far.glb",
+        "far_sha256": "e8d10fd13dc321184d55a36a2fb57a93bdf2741fa9b85694499dbb653e527923",
+        "places": [
+          [
+            540295.61,
+            180428.28,
+            356.3
+          ],
+          [
+            540320.56,
+            180429.7,
+            356.3
+          ]
+        ],
+        "level": 5.84,
+        "source": "OSM nodes 282839081 and 282839082 for the places. The listed photos for sizes, shapes, colours and the way the jibs point.",
+        "reason": "The western pair on the south quay is another kind, with a lattice portal and a closely braced jib.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes,_Excel_Centre_-_geograph.org.uk_-_2259095.jpg",
+            "author": "Jim Osley",
+            "date": "2011-02-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes,_Victoria_Dock_-_geograph.org.uk_-_6421361.jpg",
+            "author": "N Chadwick",
+            "date": "2018-11-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Stothert_And_Pitt_Cranes_On_North_And_South_Sides_Of_The_Royal_Victoria_Dock.jpg",
+            "author": "Kayleigh Davies",
+            "date": "2017-09-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cranes,_Victoria_Dock_-_geograph.org.uk_-_6421362.jpg",
+            "author": "N Chadwick",
+            "date": "2018-11-29",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

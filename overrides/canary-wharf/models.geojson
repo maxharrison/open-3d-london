@@ -1,0 +1,249 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-one-canada-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537548.14,
+          180303.85
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-canada-square.glb",
+        "sha256": "67d697af7860feb20277d4282a9e51c850538394b3ca8224e00029778a82c08b",
+        "far": "models/one-canada-square-far.glb",
+        "far_sha256": "eabc70d5dcd456498e1bd2afaeb980af41b87fcebeea31ee64611a5f30632423",
+        "landmark": true,
+        "replaces": {
+          "way/5986754": 31,
+          "way/269726619": 8,
+          "way/269726620": 7,
+          "way/269726621": 8,
+          "way/269726622": 8,
+          "way/432777466": 2,
+          "way/432777467": 4
+        },
+        "source": "OSM way/5986754 for the axes, the podium outline and the 235 m tip, its parts 269726619 to 269726622 for the slab width and 432777467 for the core, EA 1 m LiDAR (first return DSM) for the roofs of the slabs at 188 m and the core at 206 m, and the listed photos for the slab projection, the floor height, the grid and the foot.",
+        "reason": "The generated blocks have no steel grid, no stepped corners at their true size, no triangles and columns at the foot, and a pyramid that is too small.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Canada_Square_-_panoramio.jpg",
+            "author": "Chris Sharman",
+            "date": "24 May 201",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Tower_Hamlets_-_One_Canada_Square_-_geograph.org.uk_-_7539102.jpg",
+            "author": "Lewis Clarke",
+            "date": "2023-02-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_Tower,_Canary_Wharf,_London_-_geograph.org.uk_-_5020332.jpg",
+            "author": "Christine Matthews",
+            "date": "2016-07-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_Development_London_(23045259433).jpg",
+            "author": "Loco Steve from Bromley , UK",
+            "date": "2015-12-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB1X0_1_Canada_Square.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-11-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB1V7_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-11-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB1R3_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-09-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_from_Kenwood,_Hampstead,_London_NW3_-_geograph.org.uk_-_4126087.jpg",
+            "author": "Christine Matthews",
+            "date": "2014-08-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0U9_River_Thames,_Old_Salt_Quay_and_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-05-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB050_1_Canada_Square.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-12-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB010_River_Thames_and_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-11-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%ABJ8_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-07-18",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_Y1_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-05-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_Q3_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-04-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_F7_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2012-04-18",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_G2_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2012-04-18",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_G8_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2012-04-18",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Churchill_Place_Shopping_Mall,_Canary_Wharf_-_geograph.org.uk_-_2806345.jpg",
+            "author": "David Anstiss",
+            "date": "2012-02-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_Time_(3338834546).jpg",
+            "author": "Garry Knight from London, England",
+            "date": "2009-03-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_London.jpg",
+            "author": "Tom Corser",
+            "date": "2003-09-20",
+            "licence": "CC BY-SA 2.0 uk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-newfoundland",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537164.14,
+          180215.85
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/newfoundland.glb",
+        "sha256": "6e00648030beefa71bc0390dbda613a9ef65ca5eb07df841b0d65517095526dd",
+        "far": "models/newfoundland-far.glb",
+        "far_sha256": "5d85d81b58eddc67c1a5e8acc2bf99f0505b6d46f2ace0500e360a43827716a8",
+        "landmark": true,
+        "replaces": {
+          "way/532616070": 12
+        },
+        "source": "OSM way/532616070 for the plan, and the listed photos for the frame, the floors and the foot. EA 1 m LiDAR (first return DSM) for the crown at 219.8 m and the roof. The heights below come from camera positions solved for photos 08 and 12, stretched to meet the crown.",
+        "reason": "The steel diamonds, the open crown and the open legs that people know the tower by are missing, and the generated height is too low.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland_and_1%265_Bank_Street_2026-01-14.jpg",
+            "author": "Sludge G",
+            "date": "2026-01-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland_from_West_India_Avenue,_Canary_Wharf_2024-11-02.jpg",
+            "author": "The wub",
+            "date": "2024-11-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland,_Canary_Wharf_2024-11-02.jpg",
+            "author": "The wub",
+            "date": "2024-11-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland.Reza_01.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland.Reza_02.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland.Reza_03.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland,_Canary_Wharf_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland,_Canary_Wharf_(02).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Newfoundland,_One_Bank_Street_and_Landmark_Pinnacle_geograph-6678817-by-Stephen-Richards.jpg",
+            "author": "Stephen Richards",
+            "date": "2020-11-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland_(33735566516).jpg",
+            "author": "Alan Myers from London Town, United Kingdom",
+            "date": "2017-03-31",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

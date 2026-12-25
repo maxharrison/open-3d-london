@@ -1,0 +1,200 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-royal-victoria-dock-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          540715,
+          180536
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/royal-victoria-dock-bridge.glb",
+        "sha256": "528794d11bb06ba5d7c3bf8f6c7266644c2d9c48b2151a75a7a7de3ca1643c97",
+        "far": "models/royal-victoria-dock-bridge-far.glb",
+        "far_sha256": "0102122de9717cb24795b1910dab6072984545f9aaca136967dfb49f3313974c",
+        "replaces": {
+          "way/235756018": 10
+        },
+        "level": "sea",
+        "source": "OSM way/17687654 v20 for the centre line and its scale, way/235756018 v10 for the walkway to the north tower, way/1114773148 v2 for the south platform, nodes 7843979231 and 7843979234 for the columns of the ties. EA LiDAR Composite First Return DSM 1m (2022) for the quays, the water and the deck tops. The listed photos for all other sizes, heights, shapes and colours. The cameras of five side views were solved together, and those of five near views fitted to the result.",
+        "reason": "The map has no deck, masts, stairs or walkway for this footbridge, so nobody can cross the dock here.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Close-up_of_Royal_Victoria_Dock_Bridge.jpg",
+            "author": "Senseiich",
+            "date": "2011-07-06",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge_over_Royal_Victoria_Dock_-_geograph.org.uk_-_8039469.jpg",
+            "author": "Alan Hughes",
+            "date": "2025-04-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Royal_Victoria_Dock_-_geograph.org.uk_-_6895495.jpg",
+            "author": "N Chadwick",
+            "date": "2020-09-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Royal_Victoria_Dock_-_geograph.org.uk_-_6895500.jpg",
+            "author": "N Chadwick",
+            "date": "2020-09-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Royal_Victoria_Dock_-_geograph.org.uk_-_6895577.jpg",
+            "author": "N Chadwick",
+            "date": "2020-09-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Victoria_Dock_-_geograph.org.uk_-_6430232.jpg",
+            "author": "N Chadwick",
+            "date": "2018-11-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Victoria_Dock_-_geograph.org.uk_-_8043544.jpg",
+            "author": "N Chadwick",
+            "date": "2023-09-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge_-_geograph.org.uk_-_3239519.jpg",
+            "author": "Phillip Perry",
+            "date": "2012-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge_-_geograph.org.uk_-_3461722.jpg",
+            "author": "Richard Rogerson",
+            "date": "2013-05-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge_-_geograph.org.uk_-_5922588.jpg",
+            "author": "Nigel Cox",
+            "date": "2018-07-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge_2011.jpg",
+            "author": "Senseiich",
+            "date": "2011-07-06",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge_2014-07.jpg",
+            "author": "Katie Chan",
+            "date": "2014-07-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge_upper_level_2011.jpg",
+            "author": "Senseiich",
+            "date": "2011-07-06",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge,_London,_E16_-_geograph.org.uk_-_4894788.jpg",
+            "author": "David Hallam-Jones",
+            "date": "2016-04-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge.jpg",
+            "author": "Liline sur Flickr",
+            "date": "2008-05-11",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Docks_Footbridge_-_geograph.org.uk_-_3022567.jpg",
+            "author": "David Anstiss",
+            "date": "2012-07-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Royal_Victoria_Dock_Footbridge_-_geograph.org.uk_-_401920.jpg",
+            "author": "Paul Whittington",
+            "date": "2006-07-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Royal_Victoria_Dock_-_geograph.org.uk_-_2579901.jpg",
+            "author": "N Chadwick",
+            "date": "2011-07-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Royal_Victoria_Dock_-_geograph.org.uk_-_3113990.jpg",
+            "author": "N Chadwick",
+            "date": "2012-05-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Victoria_Dock_Bridge_-_geograph.org.uk_-_3965048.jpg",
+            "author": "N Chadwick",
+            "date": "2014-04-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge_across_Royal_Victoria_Dock_-_geograph.org.uk_-_4805564.jpg",
+            "author": "N Chadwick",
+            "date": "2015-07-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Below_the_bridge,_Royal_Victoria_Dock_-_geograph.org.uk_-_5273640.jpg",
+            "author": "N Chadwick",
+            "date": "2016-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge,_Royal_Victoria_Dock_-_geograph.org.uk_-_7645183.jpg",
+            "author": "N Chadwick",
+            "date": "2022-09-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PXL_20231211_092759120_Royal_Victoria_Dock_Footbridge_06.jpg",
+            "author": "Sourabh.biswas003",
+            "date": "2023-12-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PXL_20231211_092759120_Royal_Victoria_Dock_Footbridge12.jpg",
+            "author": "Sourabh.biswas003",
+            "date": "2023-12-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PXL_20231211_092759120_Royal_Victoria_Dock_Footbridge_11.jpg",
+            "author": "Sourabh.biswas003",
+            "date": "2023-12-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:PXL_20231211_092759120_Royal_Victoria_Dock_Footbridge_13.jpg",
+            "author": "Sourabh.biswas003",
+            "date": "2023-12-11",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

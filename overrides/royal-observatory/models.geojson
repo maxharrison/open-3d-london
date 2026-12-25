@@ -1,0 +1,448 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-flamsteed-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538865,
+          177338
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/flamsteed-house.glb",
+        "sha256": "0d26e72eb331e29311ca99bcd00cf100e2a26b2e1dee703bd034bc18ad396811",
+        "far": "models/flamsteed-house-far.glb",
+        "far_sha256": "f594d32a91339eca9f857df823ff47c051fdbac8985cc89bc2f20aab7d4c03d1",
+        "alone": true,
+        "level": 47.45,
+        "replaces": {
+          "way/268533444": 16,
+          "way/268533443": 9
+        },
+        "source": "OSM way/268533444 v16 and way/268533443 v9 for the plan, and the photos listed for heights, windows and colours.",
+        "reason": "The oldest part of the Royal Observatory, seen from the whole park, with the time ball. It has its own level, because the ground round its outline is mostly the hillside, 2.6 m below the yard.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_Royal_Observatory_from_National_Maritime_Museum_colonnade_Greenwich_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_Royal_Observatory_from_National_Maritime_Museum_colonnade_Greenwich_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1358976_Royal_Observatory,_Flamsteed_House_01.JPG",
+            "author": "Katie Chan",
+            "date": "2013-08-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1358976_Royal_Observatory,_Flamsteed_House_02.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1358976_Royal_Observatory,_Flamsteed_House_03.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1358976_Royal_Observatory,_Flamsteed_House_04.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1358976_Royal_Observatory,_Flamsteed_House_05.jpg",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1358976_Royal_Observatory,_Flamsteed_House_06.jpg",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1358976_Royal_Observatory,_Flamsteed_House_07.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_(DSC07025).jpg",
+            "author": "Polibil",
+            "date": "2025-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_(DSC07029).jpg",
+            "author": "Polibil",
+            "date": "2025-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_(DSC07080).jpg",
+            "author": "Polibil",
+            "date": "2025-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_(DSC07082).jpg",
+            "author": "Polibil",
+            "date": "2025-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_-_geograph.org.uk_-_7844275.jpg",
+            "author": "David M Clark",
+            "date": "2024-08-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_-_Royal_Observatory_Greenwich_(8131031429)_(adjusted).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_-_Royal_Observatory_Greenwich_(8131031429).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_-_Royal_Observatory_Greenwich_(8131054114).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_2026-04-29.jpg",
+            "author": "Matt Brown",
+            "date": "2026-04-29",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Royal_Observatory_-_View_NW_on_Octagon_Room_%26_Time_Ball.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Park_,_London_,_UK_,_March_2015_._The_Mariners_Time_Ball_at_Flamsteed_House._The_time_ball_is_lifted_to_halfway_at_1255_GMT_(BST_in_Summer)_,_at_1258_it_is_raised_to_the_top_and_at_1300hrs_GMT_it_drops_to_-_panoramio.jpg",
+            "author": "originalpickaxe",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Time_Ball_on_Flamsteed_House_from_National_Maritime_Museum_colonnade_Greenwich_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Time_Ball_(4521599726).jpg",
+            "author": "Garry Knight from London, England",
+            "date": "2010-04-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_time_ball_2014.jpg",
+            "author": "Stanislav Kozlovskiy",
+            "date": "2014-08-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Observatory_Greenwich_(January_2024)_01.jpg",
+            "author": "DiscoA340",
+            "date": "2024-01-03",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-meridian-building",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538883,
+          177331
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/meridian-building.glb",
+        "sha256": "7fe9aa562c5ae813ae988f60684b28f86643b46ddb391da9ac8e47d39c6bb42b",
+        "far": "models/meridian-building-far.glb",
+        "far_sha256": "07d7aef17c2ea59590aac3a5d04b2de0a487edbfad5555e79e468223bade19b9",
+        "replaces": {
+          "way/268533454": 8,
+          "way/1459032942": 1,
+          "way/1459032943": 1,
+          "way/1459032944": 1,
+          "way/268533446": 11,
+          "way/268533457": 8,
+          "way/268533459": 6,
+          "way/268533517": 9
+        },
+        "source": "OSM way/268533454 v8 with its parts, way/268533446 v11, way/268533457 v8, way/268533459 v6 and way/268533517 v9 for the plan, and the photos listed for the tower, heights, windows and colours.",
+        "reason": "The home of the prime meridian, with the great dome that is wider than its tower. The overlap is 0.89 because the photos put the tower about a metre west of its circle in OSM and show a stair wing that OSM lacks.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Park_,_London_,_UK_,_March_2015_._The_Mariners_Time_Ball_at_Flamsteed_House._The_time_ball_is_lifted_to_halfway_at_1255_GMT_(BST_in_Summer)_,_at_1258_it_is_raised_to_the_top_and_at_1300hrs_GMT_it_drops_to_-_panoramio.jpg",
+            "author": "originalpickaxe",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Observatory_-_Greenwich_(4984063162).jpg",
+            "author": "Mark from Brighton",
+            "date": "2010-07-19",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:28_inch_telescope_dome,_greenwich.jpg",
+            "author": "Les Chatfield from Brighton, England",
+            "date": "2008-07-29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:28-inch_telescope,_Royal_Observatory_and_tree,_Greenwich,_London,_UK,_2015.jpg",
+            "author": "Benjamín Núñez González",
+            "date": "2015-01-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dome_covering_the_Great_Equatorial_Telescope_(35363015492).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2017-06-22",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1078998_Royal_Observatory_Former_Great_Equatorial_Building_02.JPG",
+            "author": "Katie Chan",
+            "date": "2013-08-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1078998_Royal_Observatory_Former_Great_Equatorial_Building_04.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1078998_Royal_Observatory_Former_Great_Equatorial_Building_07.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Great_Equatorial_Building,_Greenwich_Observatory_-_geograph.org.uk_-_3877764.jpg",
+            "author": "Paul Gillett",
+            "date": "2014-03-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Observatory_Greenwich_-_28-Inch_Telescope_Dome_and_Meridian_Building_(8128784575).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Great_Refractor_dome_2011.jpg",
+            "author": "Perituss",
+            "date": "2011-07-15",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Observatory_Greenwich_-_28-Inch_Telescope_Dome_and_Meridian_Building_(8128815256).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Observatory,_Greenwich,_The_Transit_House_-_geograph.org.uk_-_6110167.jpg",
+            "author": "Robin Webster",
+            "date": "2011-10-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1220877_Royal_Observatory_the_Transit_House_01.JPG",
+            "author": "Katie Chan",
+            "date": "2013-08-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1220877_Royal_Observatory_the_Transit_House_02.jpg",
+            "author": "Katie Chan",
+            "date": "2013-09-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greater_London_-_Transit_House_at_the_Royal_Observatory,_Greenwich_-_2025-09-01_21-18-31_001.jpeg",
+            "author": "Crashposition",
+            "date": "2025-01-09",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-altazimuth-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538926,
+          177278
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/altazimuth-pavilion.glb",
+        "sha256": "1a02150f64ae14daaf02c5b8c3603750fc83c2695b666b8d7fa55c469046fbb9",
+        "far": "models/altazimuth-pavilion-far.glb",
+        "far_sha256": "e971ad104a5bff90774db65cfd887f358e2503a97ebcb8ffaf4eaf2dd6455c03",
+        "landmark": true,
+        "replaces": {
+          "way/268533441": 6,
+          "way/1462323346": 1,
+          "way/1462323347": 1,
+          "way/1462323348": 1,
+          "way/1462323349": 1,
+          "way/1462323350": 1,
+          "way/1462323351": 1
+        },
+        "source": "OSM way/268533441 v6 with its parts way/1462323346 to way/1462323351 v1 for the plan and the height of the dome, and the photos listed for the rest.",
+        "reason": "A small domed pavilion that people walk around.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Observatory_Greenwich_(January_2024)_07.jpg",
+            "author": "DiscoA340",
+            "date": "2024-01-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Altaz_Pavillion,_Greenwich.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2009-07-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Altazimuth_2_(34688854114).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2017-06-22",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Altazimuth_pavilion_Greenwich,_London,_UK,_2015.jpg",
+            "author": "Benjamín Núñez González",
+            "date": "2015-01-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Altazimuth_Pavilion,_Royal_Observatory,_Greenwich_-_geograph.org.uk_-_7967620.jpg",
+            "author": "Martin Jeffries",
+            "date": "2016-10-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich,_The_Old_Royal_Observatory,_The_Altazimuth_Pavilion_-_geograph.org.uk_-_5925653.jpg",
+            "author": "Nigel Cox",
+            "date": "2018-09-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Observatory_Greenwich_-_Altazimuth_Pavilion_(8142814614).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Altazimuth_Pavilion.jpg",
+            "author": "Andres Rueda",
+            "date": "2012-03-04",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Peter_Harrison_Planetarium_-_geograph.org.uk_-_4282600.jpg",
+            "author": "Oast House Archive",
+            "date": "2014-12-18",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-planetarium",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538927,
+          177252
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/planetarium.glb",
+        "sha256": "3e10c24cc9facb98004da194868635bc8c4fe81b90d38b4dc5178a52119dc7a8",
+        "far": "models/planetarium-far.glb",
+        "far_sha256": "de06dad40e4897faa8b334c9a40b9944c3c8b348d3b251b9fcba3432a14623c5",
+        "replaces": {
+          "way/268533449": 6
+        },
+        "source": "OSM way/268533449 v6 for the foot, and the photos listed for the lean, the height and the mirror.",
+        "reason": "A leaning cone that no generated building can show. It gets narrower as it rises, so the part above 3 m covers only 0.67 of its outline.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich,_The_Old_Royal_Observatory,_The_Peter_Harrison_Planetarium_-_geograph.org.uk_-_5925899.jpg",
+            "author": "Nigel Cox",
+            "date": "2018-09-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Peter_Harisson_Planetarium_London_UK.JPG",
+            "author": "Alexander Klink",
+            "date": "2008-05-20",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Peter_Harrison_Planetarium_-_geograph.org.uk_-_4282600.jpg",
+            "author": "Oast House Archive",
+            "date": "2014-12-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Peter_Harrison_Planetarium_-_Greenwich_(4984065776).jpg",
+            "author": "Mark from Brighton",
+            "date": "2010-07-19",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
