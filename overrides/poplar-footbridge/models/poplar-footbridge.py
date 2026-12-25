@@ -18,6 +18,7 @@ from kit import Model
 GROUND_ROAD = 5.0                                      # beside Aspen Way, at the foot of the masts
 GROUND_SOUTH = 5.0                                     # the footpath at the foot of the south steps
 GROUND_NORTH = 5.0                                     # the paving at the foot of the north steps
+DEPTH = -6.2                                           # how far the masts go down, as every bridge has to
 
 POINT = np.array([537650, 180616])
 SOUTH = np.array([537642.05, 180573.65])               # the middle of the south edge of the mapped outline
@@ -376,7 +377,7 @@ STARTS = [(.6, -.62), (.95, -.42), (1.2, -.12)]       # where the stays leave th
 def masts(m):
     for side in (-1, 1):
         d = side * MAST_D
-        tube(m, [level(MAST, d, y) for y in (GROUND_ROAD - 1.5, GROUND_ROAD + 18, PLATE - .5)], MAST_R, 16)
+        tube(m, [level(MAST, d, y) for y in (DEPTH, GROUND_ROAD + 18, PLATE - .5)], MAST_R, 16)
         tube(m, [level(MAST, d, y) for y in (GROUND_ROAD - .3, GROUND_ROAD + .06)], MAST_R + .12, 12)
         for way in (-1, 1):
             shell(m, MAST, d, way, PLATE - .5, TOP, MAST_R, False)
@@ -583,7 +584,7 @@ def far_masts(m):
     for side in (-1, 1):
         d = side * MAST_D
         ring = [(MAST_R * 1.06 * np.cos(q), MAST_R * 1.06 * np.sin(q)) for q in a]
-        sweep(m, "steel", ring, [lambda u, v, y=y: level(MAST + u, d + v, y) for y in (GROUND_ROAD - 1.5, PLATE - .5)])
+        sweep(m, "steel", ring, [lambda u, v, y=y: level(MAST + u, d + v, y) for y in (DEPTH, PLATE - .5)])
         sweep(m, "steel", ring, [lambda u, v: level(MAST + u, d + v, PLATE - .5), lambda u, v: level(MAST + u * .68, d + v, TOP - .2)])
         sweep(m, "steel", [PLATE_RING[i] for i in (0, 1, 3, 5, 7, 9)], [lambda u, v, q=q: level(MAST + u, d + q, PLATE + v) for q in (-.25, .25)])
     inner = MAST_D - .3
