@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/royal-victoria-dock-bridge.glb",
-        "sha256": "528794d11bb06ba5d7c3bf8f6c7266644c2d9c48b2151a75a7a7de3ca1643c97",
+        "sha256": "5c321016fc9f4370e811e34d3d6b6f475095eb82c3f59f5a085b9bad14482f95",
         "far": "models/royal-victoria-dock-bridge-far.glb",
-        "far_sha256": "0102122de9717cb24795b1910dab6072984545f9aaca136967dfb49f3313974c",
+        "far_sha256": "d036f93339c3764d4cffe55c9a715aec0748d9fad9b4d6e181cccc0b329d495b",
         "replaces": {
           "way/235756018": 10
         },

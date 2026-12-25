@@ -2,7 +2,6 @@
 
 The next task is first.
 
-- [ ] Look at both ends of the Royal Victoria Dock Bridge and at the stone piers under the dock cranes when Generator has built the next East piece, 4-1, with upright dock walls.
 - [ ] Check the fitted models again when Generator corrects the ground beside buildings, also in central. The survey guesses the ground under a building, and the guess spills out beside it. Then take back the terrace floor of Flamsteed House, which covers ground that is 2.8 m too low, and its raised steps. Look also at Newfoundland and at the west colonnade of the Queen's House.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449), later. Photos 13 and 35 of the place show it.

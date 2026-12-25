@@ -57,17 +57,17 @@
           ],
           [
             540411.08,
-            180656.3,
+            180657.85,
             179.1
           ],
           [
             540434.74,
-            180656.4,
+            180658.0,
             179.1
           ],
           [
             540532.84,
-            180658.19,
+            180659.1,
             179.1
           ],
           [
@@ -87,7 +87,7 @@
           ]
         ],
         "level": 6.0,
-        "source": "OSM nodes 282839083 to 282839086, 282843551, 282843552 and 2476566074 to 2476566079 for the places, and the houses behind for the scale. The listed photos for sizes, shapes, colours and the way the jibs point.",
+        "source": "OSM nodes 282839083 to 282839086, 282843551, 282843552 and 2476566074 to 2476566079 for the places, and the houses behind for the scale. The listed photos for sizes, shapes, colours and the way the jibs point. The three western cranes on the north quay stand 0.9 to 1.6 m further north than mapped, because the survey has the edge of the quay below their front feet.",
         "reason": "The map has no cranes, and these 12 with tubular legs stand along both quays.",
         "photos": [
           {
