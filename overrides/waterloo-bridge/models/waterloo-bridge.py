@@ -24,9 +24,10 @@ SOUTH = {
     -1: [(382.82, 12.47), (409.38, 12.79), (409.75, 12.72), (410.07, 12.52), (410.5, 11.9), (411.2, 11.34), (411.55, 11.25), (412.55, 11.07)],
     1: [(382.63, 12.47), (409.9, 12.8), (410.47, 12.63), (411.1, 12.17), (411.78, 12.01), (413.27, 11.92)],
 }
-# The parapet is open between these stations, where the north stairs arrive. Each opening is
+# The parapet is open between these stations, where the north-east stairs arrive. The opening is
 # .2 m longer at both ends than the break in the deck edge, so that a person fits through.
-STAIRS = {-1: (-2, -.15), 1: (-.7, .45)}
+# The north-west stairs run through Brettenham House, which is solid. For those, use -1: (-2, -.15).
+STAIRS = {1: (-.7, .45)}
 LEVELS = [(-4, 14.59), (40, 14.7), (90, 14.83), (150, 14.92), (210, 14.94),
           (260, 14.91), (310, 14.83), (340, 14.73), (365, 14.57), (383, 14.34), (413.27, 13.75)]
 
@@ -87,8 +88,10 @@ def parapet(m, side, far):
     def level(z):
         return road(z) + max(0, z-355) * (.010 if side < 0 else .005)
 
-    a, b = STAIRS[side]
-    parts = [p for p in rim if p[0] <= a], [p for p in rim if p[0] >= b]
+    parts, caps = [rim], [NORTH[side]]
+    if side in STAIRS:
+        a, b = STAIRS[side]
+        parts, caps = ([[p for p in line if p[0] <= a], [p for p in line if p[0] >= b]] for line in (rim, NORTH[side]))
     if far:
         for part in parts:
             # Widen the section through the sharp turns to keep half a metre normal to the edge.
@@ -109,7 +112,7 @@ def parapet(m, side, far):
         band("facing", part, .24, .45, -.79, -.6)
         for h in (-.41, -.19, .03):
             band("trim", part, .32, .46, h, h+.11)
-    for path in (parts[0], [p for p in NORTH[side] if p[0] >= b], SOUTH[side]):
+    for path in (*caps, SOUTH[side]):
         band("facing", path, -.04, .37, .51, 1.26)
         band("trim", path, -.04, .42, 1.23, 1.37)
 
