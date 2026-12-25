@@ -42,7 +42,7 @@
           "way/1203940978": 2,
           "way/1203940979": 2
         },
-        "source": "OSM relation/1895281 for the membrane and vent opening, the twelve 100 m tower nodes around E539133 N180124 for the mast ring, ways 151983290 to 151983301 for the drums, ways 1203940978 and 1203940979 for the vent funnels, and the listed photos for proportions and finishes.",
+        "source": "OSM relation/1895281 for the membrane and vent opening, the twelve 100 m tower nodes around E539133 N180124 for the mast ring, ways 151983290 to 151983301 for the drums, ways 1203940978 and 1203940979 for the vent funnels, EA 1 m LiDAR (first return DSM) for the height of the cloth, the path, the masts, the drums and the funnels, and the listed photos for proportions and finishes.",
         "reason": "The generated 50 m walls hide the low scalloped roof, the open steel masts and the glazed entrance facing Peninsula Square.",
         "photos": [
           {

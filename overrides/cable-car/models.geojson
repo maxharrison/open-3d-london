@@ -32,7 +32,7 @@
           "way/731759699": 3
         },
         "level": "sea",
-        "source": "OSM way/731763350 for the line, nodes 2358519511 to 2358519513 for the towers, node/2358519536 for the pylon at the south station, ways 170081286, 170081288, 731768689, 170081292 and 731759699 for the stations. The listed photos for shapes, sags, colours and the height of the South Tower, which they show as tall as the North Tower. The node says 60 m.",
+        "source": "OSM way/731763350 for the line, nodes 2358519511 to 2358519513 for the towers, node/2358519536 for the pylon at the south station, ways 170081286, 170081288, 731768689, 170081292 and 731759699 for the stations. The listed photos for shapes, sags, and colours. EA 1 m LiDAR (first return DSM) for the heads of the towers, the station roofs and fronts, and the wing. It shows the South Tower as tall as the North Tower. The node says 60 m.",
         "reason": "The map has no towers, cables or cabins, and plain blocks for the stations.",
         "photos": [
           {

@@ -38,7 +38,7 @@
           "way/120359702": 4
         },
         "level": "sea",
-        "source": "OSM pier outlines way/4970600, 4970589, 4970587, 4970572, 4970577, 4970578, 4970580, 4970583 and 4970585, OSM bridge lines way/17506437 and way/120359702, and the photos listed.",
+        "source": "OSM pier outlines way/4970600, 4970589, 4970587, 4970572, 4970577, 4970578, 4970580, 4970583 and 4970585, OSM bridge lines way/17506437 and way/120359702, EA 1 m LiDAR (first return DSM) for the bridges, the northern ramp and the place of the side gates, and the photos listed.",
         "reason": "The row of steel hoods across the Thames is a landmark that no generated building can show.",
         "photos": [
           {
