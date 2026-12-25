@@ -6,14 +6,14 @@ import { glowTexture } from './vehicles.js';
 // Wing sections give distance out, height, leading edge and trailing edge.
 export const aircraft = [
   {
-    mass: 1050, area: 16.2, cruise: 52, max: 75, thrust: 3300, drag: .031, induced: .048, bank: 1.12, roll: 1.75, bite: 1, pitch: .32,
+    name: 'Trainer', mass: 1050, area: 16.2, cruise: 52, max: 75, thrust: 3300, drag: .031, induced: .048, bank: 1.12, roll: 1.75, bite: 1, pitch: .32,
     nose: 2.75, tail: 5.55, width: .64, top: 1.65, wheels: 1.28, track: 1.18, axle: -.37, front: 1.87, fixed: true,
     wing: [[0,.72,1,-.68], [2.95,.76,1,-.68], [5.28,.86,.85,-.28], [5.46,.88,.77,-.23], [5.5,.9,.61,-.12]],
     stabilizer: [[0,.27,-3.6,-5], [1.7,.29,-4,-5.14], [1.82,.3,-4.14,-5.09]],
     fin: [[.2,-3.14,-5.29], [.55,-3.96,-5.33], [1.56,-4.64,-5.5], [1.65,-4.78,-5.46]]
   },
   {
-    mass: 2900, area: 22.5, cruise: 86, max: 132, thrust: 13600, drag: .021, induced: .057, bank: 2.1, roll: 4.6, bite: 1.4, pitch: .55,
+    name: 'Fighter', mass: 2900, area: 22.5, cruise: 86, max: 132, thrust: 13600, drag: .021, induced: .057, bank: 2.1, roll: 4.6, bite: 1.4, pitch: .55,
     nose: 3.5, tail: 5.75, width: .54, top: 1.58, wheels: 1.62, track: 1.04, axle: .59, front: -4.88, tailwheel: true,
     wing: [[0,-.38,1.4,-1.69], [1,-.36,1.41,-1.45], [2,-.27,1.38,-1.29], [3.14,-.16,1.28,-1.04],
       [4.15,-.06,1.08,-.74], [5,.02,.82,-.43], [5.45,.07,.58,-.17], [5.6,.08,.41,.01], [5.63,.08,.26,.16]],
@@ -21,7 +21,7 @@ export const aircraft = [
     fin: [[.16,-4,-5.72], [.85,-4.54,-5.64], [1.32,-4.81,-5.46], [1.53,-4.99,-5.28], [1.58,-5.12,-5.2]]
   },
   {
-    mass: 4800, area: 24.4, cruise: 105, max: 148, thrust: 19000, drag: .024, induced: .044, bank: .93, roll: 1.15, bite: 1.15, pitch: .255,
+    name: 'Business jet', mass: 4800, area: 24.4, cruise: 105, max: 148, thrust: 19000, drag: .024, induced: .044, bank: .93, roll: 1.15, bite: 1.15, pitch: .255,
     nose: 5.98, tail: 7.12, width: .93, top: 2.9, wheels: 1.64, track: 1.96, axle: -.72, front: 4.25,
     wing: [[0,-.53,1.36,-1.94], [3.45,-.32,.16,-2], [6.97,-.02,-1.22,-2.2], [7.13,.08,-1.36,-2.22],
       [7.23,.25,-1.61,-2.26], [7.33,.96,-2.16,-2.49]],

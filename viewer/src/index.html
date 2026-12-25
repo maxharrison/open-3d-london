@@ -3,95 +3,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>City of London · 3D terrain</title>
 <style>
-  body { margin: 0; overflow: hidden; background: #12212b; color: #f4f3ea; font: 14px system-ui; }
+  :root { --warm: #ffb04a; --veil: #0c151bd9; }
+  body { margin: 0; overflow: hidden; background: #12212b; color: #fff; font: 15px/1.4 system-ui; }
   canvas { display: block; }
-  header, footer { position: absolute; left: 24px; right: 24px; display: flex; align-items: center;
-    justify-content: space-between; flex-wrap: wrap; gap: 10px; pointer-events: none; }
-  header { top: 22px; }
-  footer { bottom: 18px; font-size: 12px; color: #cfdbdf; text-shadow: 0 1px 3px #000; }
-  header > div, footer span { background: #12212be8; border-radius: 10px; padding: 10px 14px; }
-  h1 { font-size: 21px; margin: 0 0 3px; letter-spacing: -.5px; }
-  small { color: #cfdbdf; }
-  nav { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  @media (max-width: 1500px) { nav { flex: 1; justify-content: flex-end; } }
-  button, select, nav label { background: #203643; border: 1px solid #45606c; color: inherit; border-radius: 8px;
-    padding: 9px 12px; font: inherit; cursor: pointer; }
-  nav label { display: flex; align-items: center; gap: 7px; }
-  nav input { margin: 0; accent-color: #a7d8b6; }
-  nav label:has(:checked) { background: #274b42; border-color: #77a18e; }
-  button:hover { background: #305064; }
-  .travel { background: #a7d8b6; border-color: #a7d8b6; color: #102a22; font-weight: 650; }
-  .travel:hover { background: #c7efd3; }
-  .travel:disabled { opacity: .6; cursor: wait; }
-  .travel[aria-pressed="true"] { background: #274b42; color: white; }
-  #travelHud { font-variant-numeric: tabular-nums; font-size: 14px; }
-  #travelHud.flight { white-space: pre-wrap; line-height: 1.65; font-size: 13px; }
-  #travelHud.flight::first-line { color: #a7d8b6; font-size: 24px; font-weight: 650; }
-  #travelHud.flight.steep::first-line { color: #ffb04a; }
-  footer:has(.flight) { align-items: end; }
-  footer:has(#travelHud:not([hidden])) #status { display: none; }
-  #minimap { position: absolute; right: 24px; bottom: 58px; width: 180px; height: 180px; border-radius: 10px;
-    overflow: hidden; border: 1px solid #45606c; box-shadow: 0 2px 10px #0008; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  p { margin: 0; }
+  kbd { font: 600 13px/22px system-ui; display: inline-block; min-width: 10px; padding: 0 6px; margin-right: 7px; text-align: center;
+    border-radius: 6px; background: #0c151b99; box-shadow: inset 0 0 0 1px #ffffff73; }
+  /* Text stands on the picture itself. A soft shade below keeps it readable over sky and streets. */
+  body::after { content: ''; position: absolute; inset: auto 0 0; height: 210px; pointer-events: none;
+    background: linear-gradient(transparent, #060d1299); }
+  body > :not(canvas) { z-index: 1; }
+  #status, #note, #hud, #chips, #strip, footer { position: absolute; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
+  #status { top: 22px; left: 26px; }
+  #open { position: absolute; top: 16px; right: 20px; width: 44px; height: 44px; font-size: 22px; line-height: 44px; border-radius: 50%;
+    background: #0c151b66; }
+  #open:hover { background: #0c151bcc; }
+  footer { right: 26px; bottom: 12px; font-size: 11px; opacity: .85; }
+
+  #hud { left: 30px; bottom: 58px; font-variant-numeric: tabular-nums; }
+  #hud b { font-size: 60px; font-weight: 400; line-height: 1; letter-spacing: -1.5px; }
+  #hud small { font-size: 15px; margin: 0 22px 0 6px; }
+  #hud { text-shadow: 0 1px 2px #0008, 0 0 18px #000a; }
+  #hint { height: 21px; margin-top: 2px; }
+  #hud.alarm b { color: var(--warm); }
+  #chips { left: 30px; right: 30px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  #chips span { opacity: 0; transition: opacity .7s; white-space: nowrap; }
+  #chips.on span, #chips .keep { opacity: 1; transition-duration: .15s; }
+  #note { left: 0; right: 0; bottom: 27vh; text-align: center; font-size: 21px; font-weight: 600; opacity: 0; transition: opacity .3s; }
+  #note.on { opacity: 1; }
+  #note.alarm { color: var(--warm); }
+
+  #minimap { position: absolute; right: 26px; bottom: 60px; width: 190px; height: 190px; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 0 0 2px #ffffff80, 0 2px 16px #0008; }
   #minimap canvas { width: 100%; height: 100%; cursor: crosshair; }
-  #minimap div { position: absolute; top: 6px; right: 6px; display: flex; flex-direction: column; gap: 4px; }
-  #minimap button { width: 28px; height: 28px; padding: 0; background: #203643e8; font-size: 16px; line-height: 1; }
+  #strip { right: 26px; bottom: 34px; width: 190px; display: flex; justify-content: center; white-space: nowrap; font-size: 13px; }
+
+  /* The three ways to travel. They wait at the foot of the start page, and in the middle as the picker. */
+  #modes { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; gap: 14px; }
+  #modes > div { width: 190px; padding: 16px 0 13px; text-align: center; border-radius: 14px; background: #0c151b8c; transition: background .15s; }
+  #modes > div.chosen, #modes > div:hover { background: #f4f3eaf2; color: #101a20; }
+  #modes .go { display: block; width: 100%; font-size: 25px; font-weight: 600; letter-spacing: -.3px; }
+  #modes .go:disabled { opacity: .5; cursor: wait; }
+  #modes .kind { height: 25px; font-size: 14px; opacity: .8; }
+  #modes .kind button { padding: 0 9px; font-size: 18px; line-height: 25px; }
+  #modes kbd { font-size: 12px; line-height: 19px; vertical-align: 4px; margin: 0 9px 0 -9px; }
+  #modes > div:hover kbd { color: #fff; }
+  #pickHelp { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 14px; white-space: pre; pointer-events: none; text-shadow: 0 1px 2px #000b; }
+  body[data-open="picker"]::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #0c151b80; }
+  body[data-open="picker"] #modes { bottom: 42vh; }
+  body[data-open="picker"] #pickHelp { bottom: calc(42vh - 38px); }
+
+  /* The menu leaves the right of the picture free, to show the light as it changes. */
+  #menu { position: absolute; inset: 0; background: linear-gradient(90deg, var(--veil) 38%, transparent 72%); overflow: auto; }
+  #menu.wide { background: var(--veil); }
+  #menu > div { max-width: 440px; margin: 13vh 0 60px 6vw; padding: 0 24px; }
+  #menu.wide > div { max-width: 760px; margin-top: 7vh; }
+  .back { margin: 0 0 22px -4px; padding: 6px 4px; font-size: 17px; }
+  .help { margin: 22px 16px; font-size: 13px; opacity: .75; white-space: pre; }
+  .row { display: flex; justify-content: space-between; align-items: center; border-radius: 10px; padding: 0 16px; font-size: 19px; }
+  .row.chosen { background: #f4f3ea; color: #101a20; }
+  .row > button { flex: 1; text-align: left; padding: 11px 0; }
+  .row span { display: flex; align-items: center; opacity: .85; font-size: 16px; }
+  .row span button { padding: 8px 12px; font-size: 20px; line-height: 1; }
+  .row output { min-width: 150px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 26px; }
+  th { text-align: left; font-size: 18px; padding: 4px 0 8px; font-weight: 600; }
+  th + th { font-size: 13px; opacity: .7; font-weight: 400; }
+  td { padding: 5px 0; border-top: 1px solid #ffffff1f; width: 34%; vertical-align: top; }
+  td:first-child { width: 32%; padding-right: 12px; }
+
+  [hidden], body:not([data-mode]) :is(#hud, #chips, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
+  body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),
+  body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
+  /* Where there are neither keys nor a pad, the button for the menu stays. */
+  @media (pointer: fine) { body[data-mode] #open { display: none; } }
+  @media (max-width: 640px) {
+    #modes { gap: 8px; padding: 0 10px; bottom: 56px; }
+    #modes > div { width: 33%; padding: 12px 0 9px; }
+    #modes .go { font-size: 19px; }
+    #modes .kind { font-size: 12px; }
+    #modes .kind button { padding: 0 3px; }
+    #hud { left: 16px; bottom: 98px; }
+    #hud b { font-size: 42px; }
+    #hud small { margin-right: 12px; }
+    #chips { left: 16px; right: 16px; bottom: 32px; gap: 6px 12px; font-size: 13px; }
+    #minimap, #strip { width: 120px; right: 14px; }
+    #minimap { height: 120px; bottom: 122px; }
+    #strip { bottom: 100px; font-size: 11px; }
+    footer { left: 0; right: 0; text-align: center; bottom: 8px; font-size: 10px; }
+    #status { left: 16px; }
+    #menu { background: var(--veil); }
+    #menu > div { margin-left: 0; }
+    .row output { min-width: 110px; }
+    table { font-size: 13px; }
+  }
 </style>
-<header>
-  <div><h1>City of London</h1>
-    <small id="feature">Click a surface to identify it</small>
-  </div>
-  <nav>
-    <label><input type="checkbox" id="trees" autocomplete="off" checked>Trees</label>
-    <label><input type="checkbox" id="buildings" autocomplete="off" checked>Buildings</label>
-    <label><input type="checkbox" id="occlusion" autocomplete="off">Ambient occlusion</label>
-    <select id="light" aria-label="Light" autocomplete="off">
-      <option value="day">Clear day</option>
-      <option value="golden">Golden hour</option>
-      <option value="dusk">Dusk</option>
-    </select>
-    <select id="vehicle" aria-label="Vehicle" autocomplete="off">
-      <option>Sports car</option>
-      <option>London bus</option>
-      <option>Small car</option>
-      <option>Grand tourer</option>
-    </select>
-    <button id="drive" class="travel" aria-pressed="false" disabled>Drive</button>
-    <button id="walk" class="travel" aria-pressed="false" disabled>Walk</button>
-    <select id="aircraft" aria-label="Plane" autocomplete="off">
-      <option>Trainer</option>
-      <option>Fighter</option>
-      <option>Business jet</option>
-    </select>
-    <button id="fly" class="travel" aria-pressed="false">Fly</button>
-    <select id="junction" aria-label="Go to location">
-      <option value="">Go to location</option>
-      <option value="bank">Bank</option>
-      <option value="blackfriars">Blackfriars Bridge</option>
-      <option value="cannon">Cannon Street station</option>
-      <option value="finsbury">Finsbury Circus</option>
-      <option value="temple">Inner Temple Garden</option>
-      <option value="circus">Holborn Circus</option>
-      <option value="holborn">Holborn Viaduct</option>
-      <option value="farringdon">Farringdon Street below</option>
-      <option value="william">King William Street</option>
-      <option value="london">London Bridge</option>
-      <option value="ludgate">Ludgate Circus</option>
-      <option value="monument">Monument</option>
-      <option value="southwark">Southwark Bridge</option>
-      <option value="paul">St Paul’s Churchyard</option>
-      <option value="thames">River Thames</option>
-      <option value="lion">White Lion Hill</option>
-    </select>
-    <button id="topView">Top view</button>
-    <button id="reset">Reset</button>
-  </nav>
-</header>
-<div id="minimap" title="Click to drive from the nearest road · Scroll to zoom">
-  <canvas></canvas>
-  <div><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
+<p id="status" role="status">Loading…</p>
+<button id="open" aria-label="Menu">☰</button>
+<div id="hud">
+  <p><b id="speed"></b><small id="unit"></small><b id="height"></b><small id="climb"></small></p>
+  <p id="hint"></p>
 </div>
-<footer>
-  <span id="travelHud" hidden></span>
-  <span id="status">Right-click to copy coordinates · Double-click to focus · Drag to orbit · Arrows or right-drag to pan · Scroll to zoom</span>
-  <span>© Environment Agency 2022 · © OpenStreetMap contributors</span>
-</footer>
+<p id="note" role="status"></p>
+<div id="chips"></div>
+<div id="minimap" title="Click to drive from the nearest road · Scroll to zoom"><canvas></canvas></div>
+<p id="strip"></p>
+<div id="modes"></div>
+<p id="pickHelp"></p>
+<div id="menu" hidden><div></div></div>
+<footer>© Environment Agency 2022 · © OpenStreetMap contributors</footer>

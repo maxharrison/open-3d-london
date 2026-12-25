@@ -9,11 +9,11 @@ const LIFT = 1.44, INVERTED = -1.1, FLAPS = .9;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const Y = new THREE.Vector3(0, 1, 0);
 
-export function setupPlane({ world, scene, camera, width, height, menu }) {
+export function setupPlane({ world, scene, camera, width, height }) {
   const models = aircraft.map(buildAircraft);
   const plane = new THREE.Group(), pos = plane.position, eye = new THREE.Vector3(), aim = new THREE.Vector3();
   const start = new THREE.Vector3(), look = setupLook(-1.1, .9), boom = setupBoom(world);
-  let model, spec, heading, yaw, pitch, roll, speed, path, throttle, trim, landed, above, shake, warning, stalled;
+  let kind = 0, model, spec, heading, yaw, pitch, roll, speed, path, throttle, trim, landed, above, shake, warning, stalled;
   let stick, pull, rudder, gear, down, flap, setting, steer, returning, rolling, pitching, hold, approach, backing, free, calm, time = 0;
   // In the air the attitude is a rotation and the velocity a vector. yaw, pitch, roll and path are read from them.
   const attitude = plane.quaternion, velocity = new THREE.Vector3(), way = new THREE.Vector3();
@@ -54,8 +54,8 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
   const pressure = v => .6125 * spec.area * v * v / spec.mass;
   const thrust = v => spec.thrust / spec.mass * Math.max(0, 2 - 1.5 * v / spec.max);
   function begin(x, y, z, angle) {
-    spec = aircraft[menu.selectedIndex];
-    model = models[menu.selectedIndex];
+    spec = aircraft[kind];
+    model = models[kind];
     plane.clear().add(model.plane);
     pos.set(x, y, z);
     yaw = angle;
@@ -78,7 +78,7 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
   }
   // Clear the building cells along the first ten seconds of flight, including a turn near the boundary.
   function launch(x, z, angle) {
-    const run = aircraft[menu.selectedIndex].cruise * 10;
+    const run = aircraft[kind].cruise * 10;
     const ahead = new THREE.Vector3(x + run * Math.sin(angle), 0, z + run * Math.cos(angle));
     if (ahead.x < 0 || ahead.x > width || ahead.z < 0 || ahead.z > height) {
       angle = Math.atan2(width / 2 - x, height / 2 - z);
@@ -104,12 +104,23 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
     return !spec.fixed && Math.abs(left) < spec.wing.at(-1)[0] && along > -2.4 && along < spec.wing[0][2] + .3;
   }
   function command(action) {
-    if (action === 'gear' && !landed && !spec.fixed) down = !down;
+    if (action === 'gear' && !landed && !spec.fixed) {
+      down = !down;
+      return down ? 'Wheels down' : 'Wheels up';
+    }
     // The flaps set themselves until the pilot chooses. The fourth press hands them back.
-    if (action === 'flaps') setting = setting === undefined ? 0 : setting < 2 ? setting + 1 : undefined;
-    if (action === 'next') menu.selectedIndex = (menu.selectedIndex + 1) % aircraft.length;
-    if (action === 'change' || action === 'next') launch(pos.x, pos.z, yaw);
+    if (action === 'flaps') {
+      setting = setting === undefined ? 0 : setting < 2 ? setting + 1 : undefined;
+      return 'Flaps ' + (setting === undefined ? 'automatic' : setting * 15 + '°');
+    }
+    if (action === 'next' || action === 'last') {
+      choose(action === 'next' ? 1 : -1);
+      launch(pos.x, pos.z, yaw);
+    }
     if (action === 'restart') launch(start.x, start.z, heading);
+  }
+  function choose(by) {
+    kind = (kind + by + aircraft.length) % aircraft.length;
   }
   function move(dt, input) {
     const rate = input.keyboard ? 6 : 14, { power } = input;
@@ -414,17 +425,17 @@ export function setupPlane({ world, scene, camera, width, height, menu }) {
     mark.scale.setScalar(spec.wing.at(-1)[0] * (.55 + above * .008));
     mark.material.opacity = .42 * (1 - above / 70);
   }
-  function status() {
-    const state = landed ? (speed ? 'Rolling' : 'Parked') : stalled ? 'STALL · push forward' : warning > .1 && speed < approach * 1.2 ? 'Slow · more speed' : returning ? 'Turning back' : '';
-    const wheels = spec.fixed ? '' : ' · Wheels ' + (gear === 1 ? 'down' : gear === 0 ? 'up' : 'moving');
-    const sink = landed ? 0 : velocity.y;
-    return Math.round(Math.abs(speed) * 1.944) + ' kt' + (landed ? '' : '   ' + Math.max(0, Math.round(above)) + ' m   ' +
-      (sink < -.5 ? '▼ ' : sink > .5 ? '▲ ' : '') + Math.abs(sink).toFixed(1) + ' m/s') + (state ? '   ' + state : '') +
-      '\nLand at about ' + Math.round(approach * 1.944) + ' kt · Engine ' + Math.round(throttle * 100) + '% · Flaps ' +
-      Math.round(flap * 30) + '°' + (setting === undefined ? ' auto' : '') + wheels;
+  // The figures for the pilot, and a warning only when one is needed.
+  function figures() {
+    if (landed) return { speed: Math.abs(speed) };
+    const sink = -velocity.y, near = up.y > .7 && above < 200 && (sink > .5 || speed < approach * 1.4) && speed < approach * 2.2, steep = above < 60 && sink > 5;
+    return { speed, height: Math.max(0, above), climb: sink > .5 ? -1 : sink < -.5 ? 1 : 0, steep,
+      hint: near ? 'Land at ' + Math.round(approach * 3.6) + ' km/h' : '',
+      warning: stalled ? 'Stall · push forward' : warning > .1 && speed < approach * 1.2 ? 'Too slow' : returning ? 'Turning back to the city'
+        : steep && near ? 'Sinking too fast' : above < 30 && sink > .5 && near && speed > approach * 1.5 ? 'Too fast to land' : '' };
   }
-  return { plane, mark, pos, look, begin, launch, step, command, status, blocks, board() { menu.selectedIndex = aircraft.indexOf(spec); },
+  return { plane, mark, pos, look, begin, launch, step, command, choose, figures, blocks, board() { kind = aircraft.indexOf(spec); },
+    get kind() { return aircraft[kind].name; },
     get yaw() { return yaw; }, get above() { return above; },
-    get speed() { return speed; }, get landed() { return landed; }, get spec() { return spec; },
-    get steep() { return !landed && above < 60 && velocity.y < -5; } };
+    get speed() { return speed; }, get landed() { return landed; }, get spec() { return spec; } };
 }
