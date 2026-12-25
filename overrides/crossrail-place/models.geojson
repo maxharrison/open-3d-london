@@ -22,7 +22,7 @@
         "file": "models/crossrail-place.glb",
         "sha256": "c581d5086ee6c0f86b788240ca01fa592d428eb35ccb4df95e76f85e9d8f5ab2",
         "far": "models/crossrail-place-far.glb",
-        "far_sha256": "755631e69f3634f8b7134381b1458a517e605d8f5571be53957e1da4c59be954",
+        "far_sha256": "84f9cc171f3d15c6c7db3096790250f8c3155b6870331f0c8d377bf638451636",
         "landmark": true,
         "replaces": {
           "way/281015404": 21,

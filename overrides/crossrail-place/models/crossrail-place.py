@@ -664,8 +664,8 @@ def full():
 # ---- The simple file -------------------------------------------------------------------------------------------------
 def far():
     # Colours are the mean of what the full file shows there.
-    m = Model({"film": (0xA6ADB2, .25, .45), "timber": (0xBBA993, 0, .75), "steel": (0x858E94, .25, .5), "bronze": (0xA0978B, .1, .65),
-               "dark": (0x625E5A, .1, .7), "hoop": (0xCCCBC5, 0, .8), "mixed": (0x756F68, .1, .65), "leaf": (0x465A33, 0, .9)})
+    m = Model({"film": (0xB1B6B9, .1, .55), "timber": (0xBBA993, 0, .75), "steel": (0x989DA0, .15, .55), "bronze": (0xA4998D, .1, .65),
+               "dark": (0x625E5A, .1, .7), "hoop": (0xCCCBC5, 0, .8), "mixed": (0x827A70, 0, .75), "leaf": (0x465A33, 0, .9)})
     d = Draw(m)
     f, t = rim()
     # The section, with an extra point between the levels near the ridge so that the tip stays round.
