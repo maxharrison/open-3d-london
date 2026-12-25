@@ -2,8 +2,6 @@
 
 The next task is first.
 
-- [ ] Correct what Engine finds at the Cannon Street towers, at the moved towers of Albert Bridge, and at the open stairs of Waterloo Bridge and Tower Bridge. They are in `main`, but there is no result for them yet.
-
 - [ ] Build the Blue Bridge again when Generator's first East build gives its edges, and copy the table of the deck if it differs.
 - [ ] Look again at the banks when Generator gives docks upright walls: both ends of the South Quay and Royal Victoria Dock bridges, the abutments of the Blue Bridge, the walkways of Crossrail Place and the stone piers under the dock cranes.
 - [ ] Take the terrace floor of Flamsteed House and the raised steps back when Generator's ground is right there. The model covers a terrace that the ground lacks, 2.8 m deep.
@@ -13,6 +11,7 @@ The next task is first.
 
 Start nothing below without asking.
 
+- [ ] Open the parapet at the north-west stairs of Waterloo Bridge again, once Generator opens the passage through Brettenham House for them (way/1348379526). The stations are in a comment in `waterloo-bridge.py`.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 
@@ -36,6 +35,12 @@ All twelve places are modelled, in 22 models: the O2, the Thames Barrier, the ca
 
 Checked with a real build of all ten areas, with Generator's code for the bigger map and Engine's new viewer, and in pictures beside the photos. Problems left: the survey misses the cranes, masts, cables and the mirrored cone of the planetarium, so their heights come from photos.
 
+### 2026-12-25: Moved Grosvenor Bridge by 1.7 m
+
+Its sizes came from OSM outlines that were converted without the Ordnance Survey grid file, so the whole bridge lay 1.7 m too far east. It overlaps its mapped outline by 99% now, and by 93% before.
+
+Checked all 16 bridge folders and the palace gates against outlines converted with the grid. The other bridges and the railings are in place. The area builds with all three models. Problems left: Engine has not walked under the moved bridge.
+
 ### 2026-12-25: The Thames bridges and the palace area are in `main`
 
 `main` 5d44899 shows all 71 models. New in this milestone are all Thames bridges from Tower Bridge to Battersea Bridge in 34 models, the 18 models of the palace area and the two station towers at Cannon Street in one model. The user looked at the central build and said that all looks good.
@@ -46,13 +51,13 @@ The last changes:
 - The four towers of Albert Bridge stand on the pavement, where LiDAR shows them. The strips leave about 1.5 m to the road at the south-west tower and at least 2.9 m at the others. A small change at the south-west tower can stop the build.
 - The far railing of Chelsea Bridge is as dark as the detailed one. It turned pale at 723 m.
 
-Checked with builds of Albert Bridge, Chelsea Bridge and Cannon Street, with photos, and with the coordinator's central build. Problems left: the backs of the Cannon Street towers are estimated, and a plane hits the open arches at their top, because the solid shape is the generated tower.
+Checked with builds of Albert Bridge, Chelsea Bridge and Cannon Street, with photos, and with the coordinator's central build. Engine passed the Cannon Street towers, Albert Bridge, the north-east stairs at Waterloo Bridge and the south-west stairs at Tower Bridge. Problems left: the north-west stairs at Waterloo Bridge end inside Brettenham House, so the parapet is closed there again. The backs of the Cannon Street towers are estimated, and a plane hits the open arches at their top, because the solid shape is the generated tower.
 
 ### 2026-12-24: Opened Waterloo Bridge and Tower Bridge at their stairs
 
 The parapet is open at both north stairs of Waterloo Bridge and at the south-west stairs of Tower Bridge. Each opening is 0.2 m longer at both ends than the break in `decks.json`, because a person needs about 0.8 m.
 
-Checked with a build of each area and in pictures. All models fit the deck. Problems left: Engine has not walked them yet. The corner of Brettenham House stands in the west opening at Waterloo and leaves about 0.8 m.
+Checked with a build of each area and in pictures. All models fit the deck. Engine passed two of the three. The north-west opening at Waterloo is closed again, because those stairs run through Brettenham House, which is solid.
 
 ### 2026-12-24: Approved the bridges and the palace area
 

@@ -43,14 +43,14 @@ export const waterShader = `
       float depth = texture2D(sceneDepth, uv).x;
       behind = perspectiveDepthToViewZ(depth, cameraNear, cameraFar) - at.z;
       // Pass behind something that stands well in front of the ray, such as a bridge between it and the eye.
-      if (depth < 1.0 && behind > 0.0 && behind < 2.0 + reach * 1.5) {
+      if (!EMPTY(depth) && behind > 0.0 && behind < 2.0 + reach * 1.5) {
         for (int k = 0; k < 6; k++) {
           vec3 middle = (last + at) * .5;
           q = project * vec4(middle, 1.0);
           uv = q.xy / q.w * .5 + .5;
           depth = texture2D(sceneDepth, uv).x;
           behind = perspectiveDepthToViewZ(depth, cameraNear, cameraFar) - middle.z;
-          if (depth < 1.0 && behind > 0.0) at = middle;
+          if (!EMPTY(depth) && behind > 0.0) at = middle;
           else last = middle;
         }
         vec4 found = textureLod(colour, uv, clamp(log2(1.0 + rough * 220.0), 0.0, 5.0));

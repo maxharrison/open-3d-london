@@ -291,7 +291,8 @@ def join_squares(decks, areas, dsm, buildings):
                 off = dsm(xy) - heights_at(xy, [(row[0], row[1]) for row in deck.roads])
                 if abs(np.percentile(off, [10, 30])).max() < 1:
                     # It runs on a little way into the buildings that rise from its edge, which hide its walls there.
-                    for i in tree.query(shape, predicate="dwithin", distance=1.5):
+                    # The order counts, because the shape grows.
+                    for i in np.sort(tree.query(shape, predicate="dwithin", distance=1.5)):
                         edge = s.get_coordinates(s.segmentize(buildings[i].buffer(-1).boundary, 2))
                         edge = edge[s.dwithin(shape, s.points(edge), 5)]
                         if len(edge) and np.median(dsm(edge)) > np.median(dsm(xy)) + 2:
@@ -391,7 +392,7 @@ def edges(net, pieces, z, dsm, trust, buildings):
     points, facing = np.tile(net.xy[i], (2, 1)), np.concatenate(ahead)
     known, values = np.isfinite(found.ravel()), found.ravel()
     if known.any():
-        near = cKDTree(points[known]).query_ball_point(points[~known], 60)
+        near = cKDTree(points[known]).query_ball_point(points[~known], 60, return_sorted=True)
         for k, row in zip(np.flatnonzero(~known), near):
             row = np.flatnonzero(known)[row]
             row = row[facing[row] @ facing[k] > .8]

@@ -9,6 +9,7 @@ import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 from rasterio.features import rasterize
+from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d, median_filter
 from shapely import (STRtree, area, contains_xy, convex_hull, distance, get_parts, get_rings, intersection,
                      line_merge, linestrings, multipoints, points, prepare, segmentize, to_geojson, union_all)
@@ -16,9 +17,10 @@ from shapely import transform as shapely_transform
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
 
+from cells import edges, read_area
 from kerbs import Kerbs
 from decks import split
-from tiles import build_tiles
+from tiles import GUIDE, MAP, build_tiles
 from profiles import PATHS, ROADS, kerb_samples, metres, on_ground, road_profiles, way_width
 from scenery import cover, features
 
@@ -537,7 +539,8 @@ def fronted_surfaces(net, walls):
                 rays = linestrings(np.stack([start, xy + side * (8 if sidewalk else 12) * normal], axis=1))
                 i, k = tree.query(rays, predicate="intersects")
                 hit = distance(points(start[i]), intersection(rays[i], tree.geometries[k])) + .3
-                order = np.lexsort((hit, i))
+                # A wall and the edge of a park can be equally far. The tree finds them in any order.
+                order = np.lexsort((k, hit, i))
                 first, at = np.unique(i[order], return_index=True)
                 nearest, limit = hit[order][at], k[order][at] >= reached
                 if not sidewalk:
@@ -662,9 +665,7 @@ def street_guide(grid, carriageways, decks):
             junctions[grid.index(*point)] = True
     fade = np.clip((distance_transform_edt(~junctions) - 5) / 8, 0, 1)
     guide[2] += (np.rint(fade * 31).astype("uint8") << 3)
-    with rasterio.open("data/build/street-guide.png", "w", driver="PNG", count=3,
-                       width=grid.width, height=grid.height, dtype="uint8", transform=grid.transform) as dst:
-        dst.write(guide)
+    np.save(GUIDE, guide)
 
 
 def add_surfaces(net, geom, props, polygons, out=sys.stdout):
@@ -815,10 +816,12 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
 
 
 def paint_map(net, decks, shade):
-    """Write out/map.png and the street guide at half-metre pixels over the shade grid."""
+    """Write map.png at half-metre pixels over the cells that this build writes, and the street guide."""
     street_guide(shade, net.carriageways, decks)
-    size = (shade.height * 2, shade.width * 2)
-    transform = shade.transform * shade.transform.scale(.5)
+    about = read_area()
+    window = from_bounds(*edges(about["first"], about["last"]), shade.transform)
+    size = (int(window.height) * 2, int(window.width) * 2)
+    transform = shade.window_transform(window) * shade.transform.scale(.5)
     paint = []
     for level in [net.ground, *(net.decks[i] for i, _ in sorted(enumerate(decks), key=lambda row: row[1].layer))]:
         rows = [(poly, i) for i, layer in enumerate(level.layers.values(), 1) for poly in layer]
@@ -827,9 +830,9 @@ def paint_map(net, decks, shade):
         paint.extend((p, list(COLOURS).index("pavement") + 1) for p in level.constraints["islands"])
     classes = rasterize(paint,
                         out_shape=size, transform=transform, dtype="uint8")
-    light = shade.read(1, out_shape=size, resampling=Resampling.bilinear)
+    light = shade.read(1, window=window, out_shape=size, resampling=Resampling.bilinear)
     palette = np.array([COLOURS["plaza"], *COLOURS.values()], dtype="float32")
-    with rasterio.open("out/map.png", "w", driver="PNG", count=3, width=size[1], height=size[0],
+    with rasterio.open(MAP, "w", driver="PNG", count=3, width=size[1], height=size[0],
                        dtype="uint8", transform=transform, crs=shade.crs) as dst:
         for band in range(3):
             values = palette[classes, band] * (.55 + light / 400)

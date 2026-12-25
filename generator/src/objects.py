@@ -15,6 +15,7 @@ from scipy.spatial import cKDTree
 
 from building_styles import building_class, material, number, resolve, roof_finish, year
 from building_types import Look, dress, grand, load, pick_types, rises, storeys
+from cells import cell_of, edges, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
 from models import replaced, write_models
@@ -247,16 +248,13 @@ def body(polygon, height, parts):
 
 
 def write_objects(out, origin, terrain, layers, passages, decks):
+    """Work out the buildings, models and trees. Return what cells.py shares out: the values of all buildings, the cell
+    of each row and the trees. The rows of the models come last."""
     def local(xy):
         return (xy - origin) * [1, -1]
 
     def sample(xy):
         return map_coordinates(terrain, (xy[:, 1] - .5, xy[:, 0] - .5), order=1, mode="nearest")
-
-    def save(name, data, count=None):
-        payload = json.dumps(data, separators=(",", ":"), allow_nan=False)
-        (out / f"{name}.js").write_text(f"document.currentScript.loadLayer({payload})\n")
-        print(f"{len(data) if count is None else count} {name}", file=sys.stderr)
 
     # Stacked parts share the outline's ground datum, even on sloping streets.
     gone = replaced()
@@ -456,6 +454,15 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     # Which building each row belongs to, and the tags of each building.
     owners, owned, wanted, smoking = [], [], [], []
+    # A building belongs to the cell of a fixed point inside its outline.
+    homes = [cell_of(s.get_coordinates(row[0].representative_point())[0]) for row in outlines + detached]
+    # The piece of the map on the other side has to agree about those that cross its edge.
+    about = read_area()
+    edge = s.box(*edges(about["first"], about["last"])).boundary
+    shared = defaultdict(list)
+    for row, home in zip(outlines + detached, homes):
+        if row[0].intersects(edge):
+            shared[element(row[1])].append(home)
 
     # What each OSM building became, for the models that stand in for it.
     drawn = defaultdict(list)
@@ -582,8 +589,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     doors = place_doors(blocks, walls, owners, styles, facades, wanted, entrances, pavement)
     stacks = place_stacks(blocks, walls, owners, smoking)
-    save("buildings", [styles, blocks, plant, facades, doors, [], stacks], len(blocks))
-    save("models", write_models(out, local, drawn, inside))
+    models = write_models(out, drawn, inside, lambda point: float(sample(local(np.array([point], dtype=float)))[0]))
 
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
@@ -608,4 +614,5 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         row = [*xy[0].round(2).tolist(), seed, round(float(sample(xy)[0]), 2)]
         size = lidar and lidar.tree(point)
         trees.append(row + [round(v, 1) for v in size] if size else row)
-    save("trees", trees)
+    print(f"{len(blocks)} buildings, {len(models)} models, {len(trees)} trees", file=sys.stderr)
+    return [styles, blocks, plant, facades, doors, stacks], [homes[owner] for owner in owners], trees, models, shared

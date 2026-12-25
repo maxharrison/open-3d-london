@@ -8,7 +8,7 @@ const turnTo = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 // Walk as a person seen from behind, fly a plane, or look around with a free camera. All three share
 // the ground, walls and roofs that stop the car.
-export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, ui, width, height }) {
+export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, ui, width, height, highest }) {
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3(), wish = new THREE.Vector3(), ahead = new THREE.Vector3(),
     head = new THREE.Vector3(), seen = new THREE.Matrix4();
   const keys = new Set();
@@ -18,7 +18,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     new THREE.MeshStandardMaterial({ color: 0xd8451c, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
   canopy.position.y = 2.6;
   canopy.castShadow = true;
-  const flight = setupPlane({ world, scene, camera, width, height });
+  const flight = setupPlane({ world, scene, camera, width, height, highest });
   let parked, nextRumble = 0;
   // mode is walk, fly or look. back is what looking around returns to.
   let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car;

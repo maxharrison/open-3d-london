@@ -1,5 +1,5 @@
 import { Vector2 } from 'three';
-import { GLASS, measure, setupSquares } from './squares.js';
+import { GLASS, measure } from './parts.js';
 
 const PALE = 0xd9d2c3, LEAD = 0x5d6367;
 
@@ -196,31 +196,30 @@ function pots({ face, on, paint }, [x, z, angle, length], top) {
 }
 
 // What shows only from close by: ledges, window surrounds and chimney pots.
-export function setupTrims([styles, rows, , facades, doors, , stacks], redraw) {
-  return setupSquares(rows, {
-    size: 64, near: 150, far: 190, wanted: id => stacks[id] || rows[id][7] >= 0 && (facades[rows[id][7]][3].length || facades[rows[id][7]][4].length),
-    draw(parts, id) {
-      const row = rows[id], [, , top, base, , look, , front, , tall] = row, style = styles[look], facade = facades[front];
-      for (let i = 0; i < (stacks[id]?.length ?? 0); i += 4) pots(parts, stacks[id].slice(i, i + 4), top);
-      if (!facade) return;
-      const place = measure(row, style, facade, doors[id]), { walls, floors, end, foot, taken } = place, list = facade[4];
-      walls.tall = tall;
-      if (facade[3].length) ledges(parts, base, style, facade, place);
-      floors.forEach(({ from, height, window: [across, share, sill, head] }, level) => {
-        const [kind, colour] = list[level] ?? [0], y = from + height * sill, high = height * share;
-        if (!kind || head === 2 || y <= foot || y + high >= end) return;
-        parts.paint(colour);
-        walls.forEach(({ a, b, front, u, next, scale }, wall) => {
-          // Leave out strips, and windows too close to each other or to a corner.
-          if (!front || !scale || (across + .32) * scale > 1) return;
-          parts.on(a, b, base);
-          for (let k = Math.ceil(u - .5); k + .5 < next; k++) {
-            const s = (k + .5 - u) / scale, half = across / 2 + .13;
-            if (s < half || s > (next - u) / scale - half || (!level && taken.has(wall + ',' + k))) continue;
-            surround(parts, style[0], s, across, y, high, head, kind === 5 ? 3 + Math.abs(k % 2) : kind, colour);
-          }
-        });
+export const trims = {
+  size: 64,
+  wanted: ({ rows, facades, stacks }, id) => stacks[id] || rows[id][7] >= 0 && (facades[rows[id][7]][3].length || facades[rows[id][7]][4].length),
+  draw({ styles, rows, facades, doors, stacks }, parts, id) {
+    const row = rows[id], [, , top, base, , look, , front, , tall] = row, style = styles[look], facade = facades[front];
+    for (let i = 0; i < (stacks[id]?.length ?? 0); i += 4) pots(parts, stacks[id].slice(i, i + 4), top);
+    if (!facade) return;
+    const place = measure(row, style, facade, doors[id]), { walls, floors, end, foot, taken } = place, list = facade[4];
+    walls.tall = tall;
+    if (facade[3].length) ledges(parts, base, style, facade, place);
+    floors.forEach(({ from, height, window: [across, share, sill, head] }, level) => {
+      const [kind, colour] = list[level] ?? [0], y = from + height * sill, high = height * share;
+      if (!kind || head === 2 || y <= foot || y + high >= end) return;
+      parts.paint(colour);
+      walls.forEach(({ a, b, front, u, next, scale }, wall) => {
+        // Leave out strips, and windows too close to each other or to a corner.
+        if (!front || !scale || (across + .32) * scale > 1) return;
+        parts.on(a, b, base);
+        for (let k = Math.ceil(u - .5); k + .5 < next; k++) {
+          const s = (k + .5 - u) / scale, half = across / 2 + .13;
+          if (s < half || s > (next - u) / scale - half || (!level && taken.has(wall + ',' + k))) continue;
+          surround(parts, style[0], s, across, y, high, head, kind === 5 ? 3 + Math.abs(k % 2) : kind, colour);
+        }
       });
-    }
-  }, redraw);
-}
+    });
+  }
+};

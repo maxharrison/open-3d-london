@@ -12,7 +12,13 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | --- | --- |
 | `index.html` | The page |
 | `main.js` | Entry point |
-| `map.js` | Rendering and tile loading |
+| `map.js` | Rendering and the start of everything else |
+| `stream.js` | What to load, show and drop, by distance |
+| `worker.js` | Unpacks files and builds shapes, away from the page |
+| `format.js` | Reads the files that the generator writes |
+| `ground.js`, `buildings.js` | The shapes of the ground and of the generated buildings |
+| `far.js` | The simple blocks that stand for distant buildings |
+| `grid.js`, `list.js`, `parts.js` | Squares for collisions, growing lists, and boxes for close detail |
 | `controls.js` | Navigation |
 | `interface.js` | Figures, buttons, warnings, the picker and the menu |
 | `pad.js` | Reading a controller, its button names and turning the camera |
@@ -25,7 +31,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
 | `materials.js` | Shaders and lighting |
-| `layers.js`, `roofs.js` | Buildings, roofs and trees |
+| `layers.js`, `roofs.js` | Materials of buildings, roofs and trees |
 | `doors.js`, `trims.js`, `squares.js` | Doors, shopfronts, ledges, window surrounds, dormers and chimney pots near the camera |
 | `light.js` | The three lights in the Light menu |
 | `occlusion.js` | Ambient occlusion, sky, haze and tone |
@@ -33,7 +39,19 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 ## Levels of detail
 
-The page draws three levels of ground. Within about 350 m of the camera it uses the detailed tiles, and out to 1.4 km the coarse ones. Beyond that it merges each 4 × 4 group of coarse tiles into one simplified block. Trees also have three levels. Buildings have one, in 512 m cells.
+The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIECES.md`](../generator/PIECES.md) describes the files.
+
+| Distance from the camera | Ground | Buildings and trees |
+| --- | --- | --- |
+| Up to 320 m | Tiles in steps of 1 m, with the street guide | Full, with doors and trims up to 260 m |
+| Up to 950 m | Tiles in steps of 8 m | Full |
+| Beyond | The far file of the cell | Simple blocks and one crown for each tree |
+
+The far files of the whole map stay loaded. A cell shows its far file until all of its full version is there, and drops the full version again beyond 1,080 m. Two workers unpack the files and build all shapes, so that frames do not wait for them.
+
+One material draws all distant ground, except water and structures. It finds the kind of ground in the alpha of the colours. This keeps a tile at one or two draw calls instead of ten.
+
+The depth buffer is reversed and holds floating-point numbers. It keeps surfaces half a metre apart in order at 6 km, while the camera also sees what is 15 cm away. In your own shaders, a larger depth is nearer.
 
 A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. A bridge shows its simple model beyond that distance instead, and that simple model is always its solid shape. The format is in [`overrides/MODELS.md`](../overrides/MODELS.md).
 
@@ -146,4 +164,4 @@ After a stop, get out and walk around. The same plane waits for you. To take off
 
 ## Small map
 
-The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point. `build.py` cuts `out/map.png` into the squares in `out/minimap/`. Keep that folder beside `out/map.html`.
+The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point. `build.py` cuts the static map of each piece into one picture for each cell, in `out/minimap/`. Keep that folder beside `out/map.html`.

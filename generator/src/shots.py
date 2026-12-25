@@ -24,11 +24,11 @@ VIEWS = {
     "park": {"above": "529580,179890,5,-200,300,440", "lake": "529600,179830,3,60,45,-60"},
 }
 # Hide the controls, and say when the terrain, trees and buildings have loaded.
-EXTRA = """<style>header, footer, #minimap { display: none !important }</style>
+EXTRA = """<style>body > :not(canvas) { display: none !important }</style>
 <script>
-const waiting = () => document.querySelector('#status').textContent.startsWith('Loading')
-  || document.querySelector('#trees').disabled || document.querySelector('#buildings').disabled;
-setTimeout(() => console.log(waiting() ? 'shot: still loading' : 'shot: ready'), 25000);
+// Chrome's clock skips idle time, but the worker that reads the tiles needs real time.
+setInterval(() => { let sum = 0; for (let i = 0; i < 2e7; i++) sum += Math.sqrt(i); globalThis.kept = sum; }, 100);
+setTimeout(() => console.log(document.body.dataset.ready === 'true' ? 'shot: ready' : 'shot: still loading'), 25000);
 </script>"""
 
 

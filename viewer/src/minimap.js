@@ -6,16 +6,20 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Draw a round crop of the static overhead map, with the way ahead at the top. On the ground it stays close.
 // In the air it shows more of the city the higher and faster the plane is.
-// build.py cuts the map into 256 m squares, plus one small image of the whole area. Click to drive from the nearest road.
-export function setupMinimap({ travel, width, height, origin }) {
+// build.py cuts the map into two pictures for each cell of 768 m, plus one small one of everything. Click to drive from the nearest road.
+export function setupMinimap({ travel, cells, width, height, origin }) {
   const canvas = document.querySelector('#minimap canvas'), caption = document.querySelector('#strip');
   const context = canvas.getContext('2d');
   let zoom = 1, scale = 1, turn = 0, flew = false, last = 0, squares = new Map();
+  // Keep the pictures decoded. The browser would decode or send them anew for almost every frame.
   function load(name) {
-    const image = new Image();
-    image.onload = () => draw();
+    const image = new Image(), picture = {};
+    image.onload = async () => {
+      picture.bitmap = await createImageBitmap(image);
+      draw();
+    };
     image.src = 'minimap/' + name + '.webp';
-    return image;
+    return picture;
   }
   const overview = load('overview'), strips = landingStrips(origin, width, height);
   function draw() {
@@ -39,22 +43,26 @@ export function setupMinimap({ travel, width, height, origin }) {
     context.translate(half, half);
     context.rotate(turn);
     context.imageSmoothingEnabled = ratio < 4;
-    function place(image, east, south, metres) {
-      if (!image.complete || !image.naturalWidth) return;
+    function place({ bitmap }, east, south, metres) {
       // Overlap a little, so that no gaps show between squares.
-      context.drawImage(image, (east - px) * ratio, (south - pz) * ratio,
-        image.naturalWidth * metres * ratio + .7, image.naturalHeight * metres * ratio + .7);
+      if (bitmap) context.drawImage(bitmap, (east - px) * ratio, (south - pz) * ratio, bitmap.width * metres * ratio + .7, bitmap.height * metres * ratio + .7);
     }
-    place(overview, 0, 0, 4);
-    // Keep only the squares in view. The browser caches the files.
-    const shown = new Map();
-    if (ratio > .6) for (let u = Math.max(0, Math.floor((px - reach) / 256)); u * 256 < Math.min(width, px + reach); u++) {
-      for (let v = Math.max(0, Math.floor((pz - reach) / 256)); v * 256 < Math.min(height, pz + reach); v++) {
-        const name = u + '_' + v;
-        shown.set(name, squares.get(name) ?? load(name));
-        place(shown.get(name), u * 256, v * 256, .5);
+    if (ratio < .35) place(overview, 0, 0, 8);
+    // Keep only the pictures in view. The browser caches the files.
+    const shown = new Map(), close = ratio > 1;
+    if (ratio >= .35) for (const cell of cells.values()) {
+      if (cell.x > px + reach || cell.x + 768 < px - reach || cell.z > pz + reach || cell.z + 768 < pz - reach) continue;
+      const name = cell.name + (close ? '' : '_far');
+      shown.set(name, squares.get(name) ?? load(name));
+      // Until the sharp picture has come, show the small one if it is there.
+      const other = squares.get(cell.name + (close ? '_far' : ''));
+      if (other && !shown.get(name).bitmap) {
+        shown.set(cell.name + (close ? '_far' : ''), other);
+        place(other, cell.x, cell.z, close ? 2 : .5);
       }
+      place(shown.get(name), cell.x, cell.z, close ? .5 : 2);
     }
+    for (const [name, picture] of squares) if (!shown.has(name)) picture.bitmap?.close();
     squares = shown;
     if (flight) drawStrips(px, pz, half, ratio, dot);
     context.save();

@@ -13,7 +13,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `overrides.py` | Applies and checks local corrections |
 | `smooth.py` | Display terrain |
 | `streets.py` | Roads, pavements and markings, and the static map |
-| `profiles.py` | Road widths and kerbs |
+| `profiles.py` | Road widths and kerbs, and the direction in which each street is read |
 | `kerbs.py` | Finds kerbs in the LiDAR ground |
 | `scenery.py` | Parks, water and other ground cover |
 | `banks.py` | River walls, beaches, river stairs, slipways and piers |
@@ -29,6 +29,9 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `building_styles.py` | Material, colour and roof tags, and walls without floors of windows |
 | `lidar.py` | LiDAR heights |
 | `tiles.py` | Writes the 3D tiles |
+| `cells.py` | The grid of the map, and how its files are packed |
+| `far.py` | The coarse ground, simple blocks and tree crowns for far views |
+| `join.py` | The last step: joins the pieces of the map, and lists them in `index.js` and `models.js` |
 
 | Tool in `src/` | Purpose |
 | --- | --- |
@@ -44,9 +47,11 @@ Run `shots.py before`, make a change, then run `shots.py after`. Each run builds
 
 ## Changing the area
 
-Set `AREA` for both scripts to choose the map. `city`, the default, is the City of London relation `51800`. `central` is a rectangle set in [boundary.py](src/boundary.py) that holds every station in TfL fare zone 1 with a 300 m margin. The generator adds a 500 m margin for OSM ways and 10 m for LiDAR before clipping to the boundary.
+Set `AREA` for both scripts to choose the map. `city`, the default, is the City of London relation `51800`. `central` is a rectangle set in [boundary.py](src/boundary.py) that holds every station in TfL fare zone 1 with a 300 m margin. The generator adds a 500 m margin for OSM ways before clipping to the boundary.
 
-The LiDAR service returns at most 50 MB per request, so the download fetches 3 km squares, retries timeouts and merges them. A central download also covers the City, so `./scripts/build.sh` can rebuild the City from it. Both areas share `data/build/` and `out/`, so each build replaces the other.
+The LiDAR service returns at most 50 MB per request, so the download fetches 3 km squares and retries timeouts. They stay in `data/raw/lidar-tiles/`, and every area that touches a square uses it. Delete them to fetch them again. A central download also covers the City, so `./scripts/build.sh` can rebuild the City from it. Both areas share `data/build/` and `out/`, so each build replaces the other.
+
+A name such as `3-1` is a piece of the big map, by its column and row. [PIECES.md](PIECES.md) shows the grid. A piece keeps the tiles of the other pieces in `out/tiles/`, and the last step joins them. It moves points on the line between two pieces by up to 10 cm, and stops the build at any larger difference. The map in `out/terrain.tif` and the GIS files hold the last piece only, with its margin. `download.sh` keeps the OSM extract that is there, because all pieces need the same one.
 
 Central London is about 9.3 by 6.5 km. Its build takes about 7 minutes on 10 cores, writes about 1.3 GB of tiles and draws about 77,000 buildings. The viewer then needs about 3 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
 
@@ -87,7 +92,7 @@ Use OSM for what exists and where, and LiDAR for ground heights and for building
 - Steps climb evenly between the heights at the two ends of the way. An end is on the ground, a road deck or a terrace, whichever is nearest to the height that `levels.py` finds for it. Stairs that run on below a deck stay on the ground. `step_count` sets the number of treads, or 2.7 per metre where it is missing. The survey smooths out many short flights, so their risers are often too low.
 - Road markings follow the tags. Lines stop at junctions, crossings, stop lines and islands, and stretches under 15 m between those get none. Roads with two or more `lanes` get dashed lane lines unless `lane_markings=no`, with forward traffic on the left. `busway` and `lanes:bus` add red bus lanes with a solid edge line. Signal-controlled crossings get stop lines 1.7 m before them on the approach, parallel to the crossing. Crossings follow `crossing:markings`, and signal-controlled ones without it get studs. One marked by a change of `surface` is paved, whatever its colour. `turn:lanes` adds arrows 2 m before the lane lines end. `parking=no` and `no_parking` or `no_stopping` restrictions add double yellow lines, except on trunk roads, which are red routes. Give-way lines, stop lines and advanced stop lines for cyclists are drawn where OSM maps a point for them, and replace the estimated stop line within 10 m. The box for cyclists is 5 m deep. Stop lines at signals with neither a mapped crossing nor a mapped line are missing. So are box junctions, which OSM does not map.
 - Road bridges take their height from the first return of the LiDAR, and their width from a mapped outline or the edges in the survey. Beyond the ends of an outline, the survey decides. Under a flyover or a building, the height runs on from both sides. Walls, thickness and piers are plain guesses. Footbridges, highwalks, upper floors and railway decks are omitted. Where a foot bridge with a model ends above the bare ground, the first return gives the outline and height of the terrace there. It is drawn as a solid platform.
-- Unclassified ground is paved at pavement height, since open ground in the City is almost all hard standing. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides. It stands at the middle of the levels in the survey, which was flown near high water.
+- Unclassified ground is paved at pavement height, since open ground in the City is almost all hard standing. Parks default to grass. Water is flat at an estimated level. The Thames does not simulate tides. It stands at 3.11 m everywhere, the middle of the levels in the survey of central London, which was flown near high water. The survey has other levels elsewhere, because it was flown at other tides.
 - Every bank of a river is an upright wall along its mapped outline, with a parapet 1.1 m above the ground behind it. The survey blurs that edge, so the ground within 5 m of it takes the level from further back. A wall has no parapet at a pier, at the head of river stairs, under a road deck or where a building stands on the edge. A path or road mapped over the outline stands on solid ground, with the wall around it. Islands under 1,500 m² are the feet of bridges and keep a low flat top, unless a bridge model stands there.
 - Beaches appear only where OSM maps one. The survey shows water there, so their height is a guess: up to 0.7 m above the water at the wall, and below it further out. They are drawn as gravel.
 - Steps that end in the river go down to the beach or into the water. Slipways without a road class are drawn as very low steps.

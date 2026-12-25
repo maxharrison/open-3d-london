@@ -23,9 +23,9 @@
           "way/208169532": 13
         },
         "file": "models/waterloo-bridge.glb",
-        "sha256": "46c88764ed62e77e234cbf082205d95064a649c9807a9d7d57a33f9726de8257",
+        "sha256": "3bd7b2fdad35ff44a03b7c466b9e0cfc4972aa23a60f482e0acd250a19d094b0",
         "far": "models/waterloo-bridge-far.glb",
-        "far_sha256": "f027983614ea258d6344a6b1f3e76702ecb70c6577688932b42998542237eb10",
+        "far_sha256": "2e6aae6f831c4727a836cd272c0cf2c9d153ba0d8cc9c6832c3231ee6b96a794",
         "source": "OSM way/208169532 v13 and pier ways 1256346290 to 1256346293, generated deck, EA 1 m LiDAR DSM and DTM, and the listed photos.",
         "photos": [
           {
