@@ -36,13 +36,14 @@ LOW_END = 10.5                                        # the two lowest rows stop
 GAP = 183.5, 208.5                                    # Great Wharf Bridge
 PASSAGE = 25.9, 33.5                                  # upper passage between the two foot bridges
 LEDGE = 18.4
+CLEAR, CLEAR_LOW = 11., 5.                            # the see-through cushions of the hoops end this far from the end of the building
 # Platforms round the building at quay level, west and east of the road. They follow the OSM outline along the sides.
 DECKS = ([(0, LEDGE), (0, -LEDGE), (17.4, -LEDGE), (17.4, -17), (34.2, -17), (34.2, -19.5), (GAP[0], -19.5), (GAP[0], 17.6), (24, 17.6), (24, LEDGE)],
          [(GAP[1], 17.6), (GAP[1], -19.3), (217.6, -19.3), (217.6, -16.8), (253, -16.8), (253, -LEDGE), (LENGTH, -LEDGE), (LENGTH, LEDGE), (LENGTH - 24, LEDGE), (LENGTH - 24, 17.6)])
 
 MATERIALS = {   # eight at most, so several parts share one
-    "film": (0xA6ADB2, .3, .36), "pale": (0xBEBEB9, .05, .6), "timber": (0xB59C80, 0, .75), "steel": (0x858E94, .25, .5),
-    "bronze": (0x8E877C, .15, .6), "dark": (0x2C2F33, .15, .6), "glass": (0x6F8790, .1, .1), "leaf": (0x465A33, 0, .9)}
+    "film": (0xAAB0B4, .25, .36), "timber": (0xB59C80, 0, .75), "steel": (0x969EA3, .2, .5), "bronze": (0xACA295, .1, .65),
+    "dark": (0x524E4A, .1, .7), "glass": (0x6F8790, .1, .1), "clear": (0xC9D2D6, 0, .12), "leaf": (0x465A33, 0, .9)}
 
 
 def place(p, turn=False):
@@ -217,11 +218,19 @@ def hexagon(row, up, mid):
     return abs(mid - g) < .1 if (rise == 0 and up) or (rise == 1 and not up) else abs(mid - g) < .6 if rise in (0, 1) else False
 
 
-CUSHIONS = []                      # normals of the cushions, in the order they are drawn
+CUSHIONS = {"film": [], "clear": []}                      # normals of the cushions, in the order they are drawn
 
 
-def fill(d, corners, out, lift=BULGE):
-    """A cushion: raised in the middle, flat along its edges."""
+def open_air(row, corners):
+    """Whether a cushion belongs to the open hoop: between the edge and the building that starts behind it. Those are
+    see-through."""
+    u = np.mean([q[0] for q in corners])
+    rise = min(row, 13 - row)
+    return min(u, LENGTH - u) < (0 if rise < 2 else CLEAR_LOW if rise == 2 else CLEAR)
+
+
+def fill(d, name, corners, out, lift=BULGE):
+    """A cushion: raised in the middle, flat along its edges. The inside is a flat sheet."""
     p = np.array(corners)
     middle = p.mean(0)
     size = min(1, np.linalg.norm(np.cross(p[1] - p[0], p[2] - p[0])) / 2 / 17)
@@ -239,8 +248,16 @@ def fill(d, corners, out, lift=BULGE):
     keys = t.reshape(-1, 3).round(4)
     n = np.array([face[(abs(t - k) < 1e-3).all(2).any(1)].sum(0) for k in keys])
     n /= np.linalg.norm(n, axis=1)[:, None]
-    d.tris("film", t)
-    CUSHIONS.append(place(n, d.turn) - place(np.zeros(3), d.turn))
+    if name == "clear":
+        # One sheet towards the inside. Three more towards the outside, where the cushions look milky.
+        flat = p if np.cross(p[1] - p[0], p[2] - p[0]) @ out > 0 else p[::-1]
+        t = np.concatenate([t, [flat - out * h for h in (.03, .06, .09)], [flat[::-1] - out * .12]])
+        n = np.vstack([n, [out] * 9, [-out] * 3])
+    else:
+        flat = p if np.cross(p[1] - p[0], p[2] - p[0]) @ out < 0 else p[::-1]
+        t, n = np.concatenate([t, [flat - out * .12]]), np.vstack([n, [-out] * 3])
+    d.tris(name, t)
+    CUSHIONS[name].append(place(n, d.turn) - place(np.zeros(3), d.turn))
 
 
 def lattice(d):
@@ -262,8 +279,7 @@ def lattice(d):
             key = tuple(sorted((tri[i], tri[(i + 1) % 3])))
             edges.setdefault(key, []).append((what, p[i], p[(i + 1) % 3], out, p[(i + 2) % 3]))
         if what == "film":
-            fill(d, p, out)
-            d.tris("pale", [[q - out * .12 for q in p]], -out)
+            fill(d, "clear" if open_air(row, p) else "film", p, out)
         elif what in ("hood", "louvre"):
             vent(d, p, out, 1.3 if what == "hood" else .35, 5)
     for (a, b), sides in edges.items():
@@ -278,12 +294,13 @@ def vent(d, p, out, depth, slats):
     for i in range(3):
         j = (i + 1) % 3
         d.poly("steel", [p[i], p[j], back[j], back[i]], middle - (p[i] + p[j]) / 2)
+    if p[0][2] > 20:                                                # beside the ridge the bars are open to the sky
+        for k in range(7):
+            f, g = (k + .25) / 7.4, (k + .7) / 7.4
+            bar = [back[0] + (back[2] - back[0]) * f, back[1] + (back[2] - back[1]) * f, back[1] + (back[2] - back[1]) * g, back[0] + (back[2] - back[0]) * g]
+            d.poly("steel", bar, out); d.poly("steel", [b - out * .05 for b in bar], -out)
+        return
     d.tris("dark", [back], out)
-    if p[0][2] > 20:                                                # the two pairs of vents beside the ridge show from below
-        d.tris("dark", [back], -out)
-        for k in range(6):
-            f, g = (k + .3) / 6.6, (k + .75) / 6.6
-            d.poly("pale", [b - out * .06 for b in (back[0] + (back[2] - back[0]) * f, back[1] + (back[2] - back[1]) * f, back[1] + (back[2] - back[1]) * g, back[0] + (back[2] - back[0]) * g)], -out)
     base, apex = (back[0], back[1]), back[2]
     for k in range(slats):
         f = (k + .4) / (slats + .3)
@@ -305,15 +322,15 @@ def beam(d, a, b, sides):
         ends = [k for k in (a, b) if k[0] in (6, 8)]
         if not crossing(*ends[0]):
             return
-        d.bar("pale", p, q, .42, .95, out, 0, (0, 1))
+        d.bar("film", p, q, .42, .95, out, 0, (0, 1))
         return
     if len(sides) == 2 and all(w == "open" for w in what) and min(p[2], q[2]) < 11:
         return                                            # inside the way in
     o = np.sum([x[3] for x in sides], 0); o /= np.linalg.norm(o)
     d.bar("timber", p, q, .34, .95, o, .14, (0, 1, 4))
-    d.bar("pale" if any(crown) else "steel" if "open" in what and max(p[2], q[2]) < 17 else "pale", p, q, .22, .16, o, -.05, (0, 1, 2))
+    d.bar("steel", p, q, .22, .16, o, -.05, (0, 1, 2))
     # Cladding on every side that faces an opening, a vent or the open air.
-    faces = [(np.asarray(x[4]) - (p + q) / 2, "steel" if w == "hood" else "pale") for w, x in zip(what, sides) if w in ("open", "hood")]
+    faces = [(np.asarray(x[4]) - (p + q) / 2, "steel" if w == "hood" else "film") for w, x in zip(what, sides) if w in ("open", "hood")]
     if len(sides) == 1:
         faces.append(((p + q) / 2 - np.asarray(sides[0][4]), "steel"))
     for to, name in faces:
@@ -346,7 +363,7 @@ def hoop(d, segments=52, sides=8):
     # A pale band closes the gap above, and a timber beam follows the edge.
     A, B = chord + n * .03, centre + n * .37
     for i in range(segments):
-        d.poly("pale", [A[i], A[i + 1], B[i + 1], B[i]], n[i])
+        d.poly("steel", [A[i], A[i + 1], B[i + 1], B[i]], n[i])
         d.bar("timber", edge[i] + away[i] * .1, edge[i + 1] + away[i + 1] * .1, .3, .85, n[i], .3, (0, 1))
     for l in range(1, 14):
         at = lambda q: np.array([np.interp(t[l], x, q[:, k]) for k in range(3)])
@@ -368,7 +385,7 @@ INNER = 12.1                                 # half width of the wide stairs in 
 LANDING = 5.2, 3.5                           # front edge of the landing above them
 
 
-def stripes(d, bottom, top, count, share=.46, thick=.16, name="pale"):
+def stripes(d, bottom, top, count, share=.46, thick=.16, name="bronze"):
     """Pale treads across a slanted face from the edge bottom (a, b) to the edge top (c, d), over a dark face."""
     a, b, c, e = (np.asarray(q, float) for q in (*bottom, *top))
     out = np.cross(b - a, c - a); out /= np.linalg.norm(out)
@@ -398,7 +415,7 @@ def end(d, umbrella):
     top = GARDEN + .3
     # Wide stairs in the middle, the landing and the dark recess.
     stripes(d, [(fu, -INNER, 0), (fu, INNER, 0)], [(tu, -INNER, ty), (tu, INNER, ty)], 6)
-    d.poly("pale", [(tu - .15, -INNER, ty + .02), (tu - .15, INNER, ty + .02), (back + .3, INNER, ty + .02), (back + .3, -INNER, ty + .02)], (0, 0, 1))
+    d.poly("bronze", [(tu - .15, -INNER, ty + .02), (tu - .15, INNER, ty + .02), (back + .3, INNER, ty + .02), (back + .3, -INNER, ty + .02)], (0, 0, 1))
     a, b = np.array([back - .3, 0, ty]), np.array([4.6, 0, ly - .5])           # the slanted plane
     lean = b - a; reach = np.linalg.norm(lean); lean /= reach
     out = np.array([-lean[2], 0, lean[0]]); out = out if out[0] < 0 else -out
@@ -415,16 +432,16 @@ def end(d, umbrella):
             m = at(c, reach / 2)
             d.poly("bronze", [at(*ring[i]), at(*ring[j]), q, p], (p + q) / 2 - m)
             d.poly("bronze", [at(*hole[i], .1), at(*hole[j], .1), r, w], m - (r + w) / 2)
-        for k in range(14):
-            h = .85 + k * (reach - 2.0) / 14
-            d.poly("dark", [at(c - 3.45, h, .1), at(c + 3.45, h, .1), at(c + 3.45, h + .3, .3), at(c - 3.45, h + .3, .3)], out)
+        for k in range(20):
+            h = .8 + k * (reach - 1.9) / 20
+            d.poly("bronze", [at(c - 3.42, h, .14), at(c + 3.42, h, .14), at(c + 3.42, h + .06, .14), at(c - 3.42, h + .06, .14)], out)
     for z in (-1, 1):
         # Striped wings: up to the knee they lean in, above it they lean out to the lip as a triangle.
         iu = np.interp(ky, [0, ky], [fu, ku])
         stripes(d, [(fu, z * INNER, 0), (fu, z * fv, 0)], [(iu, z * INNER, ky), (iu, z * kv, ky)], 13)
-        stripes(d, [(ku, z * INNER, ky), (ku, z * kv, ky)], [(lu + .5, z * (INNER + .1), ly), (lu + .5, z * (lv - .1), ly)], 8, .46, .12, "bronze")
+        stripes(d, [(ku, z * INNER, ky), (ku, z * kv, ky)], [(lu + .5, z * (INNER + .1), ly), (lu + .5, z * (lv - .1), ly)], 8, .46, .12)
         for p, q in (((fu, z * fv, 0), (ku, z * kv, ky)), ((ku, z * kv, ky), (lu, z * lv, ly)), ((fu, z * INNER, 0), (iu, z * INNER, ky)), ((iu, z * INNER, ky), (lu + .5, z * INNER, ly))):
-            d.bar("pale", p, q, .5, .5, (-1, 0, .3), -.32)
+            d.bar("bronze", p, q, .5, .5, (-1, 0, .3), -.32)
         # The wall between a wing and the recess.
         d.poly("dark", [(fu + .1, z * INNER, .1), (iu, z * INNER, ky), (lu + .5, z * INNER, ly), (back, z * INNER, ly), (back, z * INNER, 0)], (0, -z, 0))
         # The side: upright below the knee, folded in above it.
@@ -442,12 +459,12 @@ def end(d, umbrella):
         for k in range(9):
             f = (k + .5) / 9
             d.box("steel", fu - .5 + (tu - fu) * f, fu - .1 + (tu - fu) * f, *sorted((z * (INNER - 1.7), z * (INNER - .6))), ty * f + .32, ty * f + .42, (0,))
-        d.bar("pale", (7.6, z * 15.6, 10.6), (4.4, z * 16.3, 11.2), .22, .22, (0, 0, 1))
+        d.bar("bronze", (7.6, z * 15.6, 10.6), (4.4, z * 16.3, 11.2), .22, .22, (0, 0, 1))
     # Lip and terrace.
     d.poly("bronze", [(lu, -lv, ly), (lu, lv, ly), (lu, lv, top), (lu, -lv, top)], (-1, 0, 0))
-    d.poly("pale", [(lu - .02, -lv, top - .35), (lu - .02, lv, top - .35), (lu - .02, lv, top), (lu - .02, -lv, top)], (-1, 0, 0))
+    d.poly("bronze", [(lu - .02, -lv, top - .35), (lu - .02, lv, top - .35), (lu - .02, lv, top), (lu - .02, -lv, top)], (-1, 0, 0))
     d.poly("bronze", [(lu, -lv, ly), (lu, lv, ly), (lu + .6, lv - .4, ly), (lu + .6, .4 - lv, ly)], (0, 0, -1))
-    d.poly("pale", [(lu, -lv, top - .1), (lu, lv, top - .1), (8.2, 15.0, top - .1), (13.2, 15.4, top - .1), (13.2, -15.4, top - .1), (8.2, -15.0, top - .1)], (0, 0, 1))
+    d.poly("bronze", [(lu, -lv, top - .1), (lu, lv, top - .1), (8.2, 15.0, top - .1), (13.2, 15.4, top - .1), (13.2, -15.4, top - .1), (8.2, -15.0, top - .1)], (0, 0, 1))
     rail(d, [(lu + .2, -lv + .2), (lu + .2, lv - .2)], top, 1.9)
     for z in (-1, 1):
         rail(d, [(lu + .2, z * (lv - .2)), (8.2, z * 14.8)], top, 2)
@@ -533,7 +550,7 @@ def below(d):
     """Platforms, promenades, the two mall floors and the floor of the garden, on both sides of the road."""
     west, east = GAP
     for ring in DECKS:
-        d.slab("bronze", ring, -.28, QUAY, True, "pale")
+        d.slab("bronze", ring, -.28, QUAY, True, "bronze")
         d.slab("dark", s.Polygon(ring).buffer(-1.1, join_style="mitre").exterior.coords[:-1], DEEP, -.28, False)
     # Fenders at the water line round both ends, and piles along the sides.
     for t in (d, Draw(d.m, True)):
@@ -561,7 +578,7 @@ def below(d):
     # The floor of the garden, with a pale edge.
     for a, b in ((13.0, west - 4), (west - 4, east + 4), (east + 4, LENGTH - 13.0)):
         d.box("bronze", a, b, -15.6, 15.6, SOFFIT, GARDEN - .2, (1, 3, 5) if a > 20 and b < 260 else (1, 3) if a < 20 else (1, 5))
-        d.poly("steel", [(a, -15.6, GARDEN - .2), (b, -15.6, GARDEN - .2), (b, 15.6, GARDEN - .2), (a, 15.6, GARDEN - .2)], (0, 0, 1))
+        d.poly("dark", [(a, -15.6, GARDEN - .2), (b, -15.6, GARDEN - .2), (b, 15.6, GARDEN - .2), (a, 15.6, GARDEN - .2)], (0, 0, 1))
     low0, low1 = TIP + PITCH * LOW_END, LENGTH - TIP - PITCH * LOW_END
     for z in (-1, 1):
         side = lambda k: sorted((z * 13.6, z * k))
@@ -570,7 +587,7 @@ def below(d):
             for k in range(n + 1):
                 u = a + (b - a) * k / n
                 if low0 < u < low1:                     # piers in front of the shops
-                    d.box("pale" if z > 0 else "bronze", u - .32, u + .32, *side(14.6), 0, 4.0, (0, 1, 4 if z < 0 else 2))
+                    d.box("bronze", u - .32, u + .32, *side(14.6), 0, 4.0, (0, 1, 4 if z < 0 else 2))
                 elif k % 2 == 0:                        # round columns under the shell
                     c = [(u + .42 * np.cos(q), z * 14.5 + .42 * np.sin(q)) for q in np.arange(8) * np.pi / 4]
                     walls(d, "bronze", c, 0, 3.7)
@@ -588,7 +605,7 @@ def below(d):
         for u in (low0, low1):                                      # the shell's lower rows end in an upright edge
             q = HALF[:3]
             for i in range(2):
-                d.hexa("pale", [(u - .35, z * (q[i][0] - 1.1), q[i][1]), (u + .35, z * (q[i][0] - 1.1), q[i][1]), (u + .35, z * (q[i][0] + .1), q[i][1]), (u - .35, z * (q[i][0] + .1), q[i][1]),
+                d.hexa("steel", [(u - .35, z * (q[i][0] - 1.1), q[i][1]), (u + .35, z * (q[i][0] - 1.1), q[i][1]), (u + .35, z * (q[i][0] + .1), q[i][1]), (u - .35, z * (q[i][0] + .1), q[i][1]),
                                  (u - .35, z * (q[i + 1][0] - 1.1), q[i + 1][1]), (u + .35, z * (q[i + 1][0] - 1.1), q[i + 1][1]), (u + .35, z * (q[i + 1][0] + .1), q[i + 1][1]), (u - .35, z * (q[i + 1][0] + .1), q[i + 1][1])])
     # Railings along the water, open where a bridge or a square meets the platform.
     e = LEDGE - .15
@@ -647,8 +664,8 @@ def full():
 # ---- The simple file -------------------------------------------------------------------------------------------------
 def far():
     # Colours are the mean of what the full file shows there.
-    m = Model({"film": (0xA6ADB2, .25, .45), "timber": (0xBBA993, 0, .75), "steel": (0x858E94, .25, .5), "bronze": (0x8E877C, .15, .6),
-               "dark": (0x2C2F33, .15, .6), "bright": (0xA8A69F, .1, .6), "mixed": (0x5F6163, .15, .6), "leaf": (0x465A33, 0, .9)})
+    m = Model({"film": (0xA6ADB2, .25, .45), "timber": (0xBBA993, 0, .75), "steel": (0x858E94, .25, .5), "bronze": (0xA0978B, .1, .65),
+               "dark": (0x625E5A, .1, .7), "hoop": (0xCCCBC5, 0, .8), "mixed": (0x756F68, .1, .65), "leaf": (0x465A33, 0, .9)})
     d = Draw(m)
     f, t = rim()
     # The section, with an extra point between the levels near the ridge so that the tip stays round.
@@ -666,7 +683,12 @@ def far():
         o0, o1, i0, i1 = outer[k], outer[k + 1], inner[k], inner[k + 1]
         up = np.array([0, *(n[k] + n[k + 1])])
         d.poly(name, [(a0, *o0), (b0, *o0), (b1, *o1), (a1, *o1)], up)
-        d.poly("timber", [(a0, *i0), (b0, *i0), (b1, *i1), (a1, *i1)], -up)
+        # The inside, with the colour of the sky seen through the hoops at either end.
+        x0, x1 = max(a0, CLEAR), min(b0, LENGTH - CLEAR)
+        y0, y1 = max(a1, CLEAR), min(b1, LENGTH - CLEAR)
+        for name_, p0, p1, q0, q1 in (("hoop", a0, a1, x0, y0), ("timber", x0, y0, x1, y1), ("hoop", x1, y1, b0, b1)):
+            if q0 - p0 > .01 or q1 - p1 > .01:
+                d.poly(name_, [(p0, *i0), (q0, *i0), (q1, *i1), (p1, *i1)], -up)
         if ends[0]:
             d.poly("steel", [(a0, *o0), (a1, *o1), (a1, *i1), (a0, *i0)], (-1, 0, 0))
         if ends[1]:
@@ -736,30 +758,35 @@ def simple_base(d):
     for t in (d, Draw(d.m, True)):
         fu, fv, _ = FOOT; ku, kv, ky = KNEE; lu, lv, ly = LIP; tu, ty = LANDING
         # The base as three closed blocks: the stairs, and the leaning blocks below and above the knee.
-        t.hexa("bright", [(fu, -INNER, 0), (9, -INNER, 0), (9, INNER, 0), (fu, INNER, 0), (tu, -INNER, ty), (9, -INNER, ty), (9, INNER, ty), (tu, INNER, ty)])
+        t.hexa("mixed", [(fu, -INNER, 0), (9, -INNER, 0), (9, INNER, 0), (fu, INNER, 0), (tu, -INNER, ty), (9, -INNER, ty), (9, INNER, ty), (tu, INNER, ty)])
         t.hexa("dark", [(9, -INNER, 0), (13.2, -INNER, 0), (13.2, INNER, 0), (9, INNER, 0), (9, -INNER, ty), (13.2, -INNER, ty), (13.2, INNER, ty), (9, INNER, ty)])
         t.hexa("dark", [(9, -INNER, ty), (13.2, -INNER, ty), (13.2, INNER, ty), (9, INNER, ty), (4.6, -INNER, ly), (13.2, -INNER, ly), (13.2, INNER, ly), (4.6, INNER, ly)])
         for z in (-1, 1):
             i = z * INNER
-            t.hexa("bright", [(fu, i, 0), (13.2, i, 0), (13.2, z * fv, 0), (fu, z * fv, 0), (ku, i, ky), (13.2, i, ky), (13.2, z * kv, ky), (ku, z * kv, ky)])
+            t.hexa("mixed", [(fu, i, 0), (13.2, i, 0), (13.2, z * fv, 0), (fu, z * fv, 0), (ku, i, ky), (13.2, i, ky), (13.2, z * kv, ky), (ku, z * kv, ky)])
             t.hexa("bronze", [(ku, i, ky), (13.2, i, ky), (13.2, z * kv, ky), (ku, z * kv, ky), (lu, i, ly), (13.2, i, ly), (13.2, z * 15.4, ly), (lu, z * lv, ly)])
         t.slab("bronze", [(lu, -lv), (lu, lv), (8.2, 15.0), (13.2, 15.4), (13.2, -15.4), (8.2, -15.0)], ly, GARDEN + .2)
         t.slab("dark", rounded(9.2, 46, -11.6, 11.6, 2.5, 1), GARDEN, 17.2)
         t.slab("dark", rounded(10.6, 45, -7.6, 7.6, 2.2, 1), 17.2, 21.3)
 
 
-def smooth(path, normals):
-    """Give the cushions their normals. The kit writes flat faces only."""
+def smooth(path, name, normals):
+    """Give the cushions their normals. The kit writes flat faces only. Faces of the same material that come after the
+    cushions stay flat."""
     raw = Path(path).read_bytes()
     size = int.from_bytes(raw[12:16], "little")
     doc, blob = json.loads(raw[20:20 + size]), raw[28 + size:]
-    part = doc["meshes"][0]["primitives"][[m["name"] for m in doc["materials"]].index("film")]
+    part = doc["meshes"][0]["primitives"][[m["name"] for m in doc["materials"]].index(name)]
     corner = doc["accessors"][part["indices"]]
     start = doc["bufferViews"][corner["bufferView"]]["byteOffset"]
     index = np.frombuffer(blob, {5123: "<u2", 5125: "<u4"}[corner["componentType"]], corner["count"], start)
     place_ = doc["accessors"][part["attributes"]["POSITION"]]
     points = np.frombuffer(blob, "<f4", place_["count"] * 3, doc["bufferViews"][place_["bufferView"]]["byteOffset"]).reshape(-1, 3)
-    both, index = np.unique(np.hstack([points[index], np.concatenate(normals).astype("<f4").round(3)]), axis=0, return_inverse=True)
+    normals = np.concatenate(normals)
+    flat = points[index][len(normals):].reshape(-1, 3, 3)
+    flat = np.cross(flat[:, 1] - flat[:, 0], flat[:, 2] - flat[:, 0])
+    normals = np.vstack([normals, np.repeat(flat / np.linalg.norm(flat, axis=1)[:, None], 3, axis=0)])
+    both, index = np.unique(np.hstack([points[index], normals.astype("<f4").round(3)]), axis=0, return_inverse=True)
     index = index.reshape(-1).astype("<u2")
     # Write every array again, so that nothing unused stays in the file.
     arrays = []
@@ -785,5 +812,6 @@ def smooth(path, normals):
 if __name__ == "__main__":
     here = Path(__file__).with_suffix("")
     full().save(f"{here}.glb")
-    smooth(f"{here}.glb", CUSHIONS)
+    for name, normals in CUSHIONS.items():
+        smooth(f"{here}.glb", name, normals)
     far().save(f"{here}-far.glb")
