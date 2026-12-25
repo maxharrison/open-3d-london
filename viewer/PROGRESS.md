@@ -25,9 +25,9 @@ Newest first.
 - Trees need fewer triangles. Shadows use a simpler crown, and beyond 2 km a crown has eight faces. With three times the trees in a test map, a frame over St James's Park cost about as much as before.
 - City Airport is a landing place.
 
-Checked on the joined map of 288 cells. By keyboard, 6 of 6 landings at City Airport worked, and 24 of 24 rough ones by script. The lines between the pieces have no gap in the ground, and only three small steps beside kerbs. All walks over bridges, under the O2 and between the crane legs work with close waypoints. Planes fly between the piers of the Thames Barrier and under the cable car, and stop at masts and cranes. In 38 km of fast flight, 32 of 14,283 frames took over 20 ms.
+Checked on the joined map of 288 cells. By keyboard, 6 of 6 landings at City Airport worked, and 24 of 24 rough ones by script. The lines between the pieces have no gap in the ground, and only three small steps beside kerbs. All walks over bridges, under the O2 and between the crane legs work with close waypoints. Planes fly between the piers of the Thames Barrier and under the cable car, and stop at masts and cranes. In 35 km of fast flight, 32 of 14,283 frames took over 20 ms.
 
-One ramp at the Royal Albert Dock is too narrow at the top for a person.
+At one ramp of the Royal Albert Dock a gap with water between quay and ramp stops people. That is for Generator.
 
 ### 2026-12-25: Calmer parks and lighter shade
 
