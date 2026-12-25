@@ -14,7 +14,7 @@ DEEP = -4                                       # the walls end here, below the 
 FLOOR, CAP, EAVES, RAIL = .05, 6.85, 8.3, 9.65  # colonnade: floor, column top, cornice top, balustrade top
 SILL, TOP, APEX = 11.4, 16.0, 19.3              # wings: upper sill, cornice top, pediment top
 MATERIALS = {
-    "stone": (0xCCC7BB, 0, .9), "stone:aged": (0xAFA78F, 0, .95), "lead": (0x767B81, 0, .75), "glass": (0x39444C, 0, .15),
+    "stone": (0xD6CFC0, 0, .86), "stone:aged": (0xB4AA94, 0, .92), "lead": (0x767B81, 0, .75), "glass": (0x39444C, 0, .15),
     "sash": (0xE2DCC4, 0, .7), "dark": (0x1D1E20, 0, .8), "gold": (0xE0A51E, .6, .35), "brick": (0x4B3C33, 0, .95)}
 AGED = "stone:aged"
 PITCH = 3.85                                    # one bay of the colonnade
