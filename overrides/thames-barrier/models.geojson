@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/thames-barrier.glb",
-        "sha256": "a9e293dfc0b07a8d450b921959e65ac576da4c04f1ec6f6d42bafbcf644fc285",
+        "sha256": "228b352d0741677b5b9a2ac12fcad9ea01c215d0a1307e99a932a47df7eebe66",
         "far": "models/thames-barrier-far.glb",
-        "far_sha256": "5e12af3a355a00ffb8b79c2028e35c4f429495bf3f5f12ac2cda1841b2ae7226",
+        "far_sha256": "578f3e8779cc74a28f37453110f9d6af2bbd01f0ce40287288a59083f390b990",
         "replaces": {
           "way/4970600": 14,
           "way/4970589": 13,
