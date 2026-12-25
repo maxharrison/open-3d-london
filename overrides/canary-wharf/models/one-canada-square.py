@@ -32,7 +32,7 @@ def flat(f, name, a, b, lo, hi, d):
     f.relief(name, s.box(a, lo, b, hi), d, d, "none")
 
 
-def curtain(f, cells, rows, lo, hi, rng, ribs=()):
+def curtain(f, cells, rows, lo, hi, rng, ribs=(), steel="steel"):
     """Windows behind a grid of steel. Bands and piers run the whole way, so each costs a few triangles."""
     w, deep = f.length, -.24
     flat(f, "glass", 0, w, lo, hi, deep)
@@ -51,17 +51,17 @@ def curtain(f, cells, rows, lo, hi, rng, ribs=()):
     edges = [lo, *[z for row in rows for z in row], hi]
     for a, b in zip(edges[::2], edges[1::2]):
         if b-a > .02:
-            f.box("steel", 0, w, a, b, deep, 0, (3, 4, 5))
+            f.box(steel, 0, w, a, b, deep, 0, (3, 4, 5))
     edges = [0, *[x for cell in cells for x in cell], w]
     for a, b in zip(edges[::2], edges[1::2]):
         if b-a > .02:
-            f.box("steel", a, b, lo, hi, deep, .02, (0, 1, 4))
+            f.box(steel, a, b, lo, hi, deep, .02, (0, 1, 4))
     for (_, a), (b, _) in zip(rows, rows[1:]):
         flat(f, "dark", 0, w, (a+b)/2 - .035, (a+b)/2 + .035, .035)
     for x in ribs:
         flat(f, "rib", x-.17, x+.17, lo, hi, .045)
         for c in (x-.09, x+.09):
-            f.box("steel", c-.05, c+.05, lo, hi, .04, .15, (0, 1, 4))
+            f.box(steel, c-.05, c+.05, lo, hi, .04, .15, (0, 1, 4))
 
 
 def bays(n, half, start):
@@ -107,8 +107,9 @@ def shaft(m, side, rng):
             cells = [(exposed-y, exposed-x) for x, y in reversed(cells)]
         curtain(c, cells, ROWS[1:], PODIUM-.4, SHOULDER-1, rng, (HALF if sign < 0 else exposed-HALF,))
     u = wall(m, side, CORE, -CORE, CORE)
-    curtain(u, CORE_CELLS, UPPER, SHOULDER-1, CROWN, rng, CORE_RIBS)
-    u.box("steel", 0, u.length, CROWN-.5, CROWN, -.4, 0, (0, 2, 3, 5))
+    # The four rows at the top are darker than the shaft in every photo.
+    curtain(u, CORE_CELLS, UPPER, SHOULDER-1, CROWN, rng, CORE_RIBS, "roof")
+    u.box("roof", 0, u.length, CROWN-.5, CROWN, -.4, 0, (0, 2, 3, 5))
 
 
 def triangles(m, side, far=False):
@@ -302,9 +303,9 @@ def simple(m):
         flat(u, "glass", 0, u.length, SHOULDER-.1, CROWN, deep)
         edges = [SHOULDER-.1, *[z for row in UPPER for z in row], CROWN]
         for a, b in zip(edges[::2], edges[1::2]):
-            flat(u, "steel", 0, u.length, a, b, 0)
+            flat(u, "roof", 0, u.length, a, b, 0)
         for x in CORE_RIBS:
-            flat(u, "steel", x-.3, x+.3, SHOULDER, CROWN, 0)
+            flat(u, "roof", x-.3, x+.3, SHOULDER, CROWN, 0)
 
 
 def tower(far):
@@ -315,7 +316,8 @@ def tower(far):
     else:
         for side in range(4):
             shaft(m, side, rng)
-        wall(m, 2, FACE, -SLAB, SLAB).box("steel", 0, 2*SLAB, -3, KNEE, -.3, 0, (0, 1, 3, 4, 5))
+        # No photo shows the west foot, where the shopping centre joins. The grid goes on down.
+        curtain(wall(m, 2, FACE, -SLAB, SLAB), SLAB_CELLS, [(.4, 3.8), (5.4, 8.2), (9.9, 12.7)], -3, KNEE, rng, SLAB_RIBS)
     for side in (0, 1, 3):
         triangles(m, side, far)
         if side == 0:
