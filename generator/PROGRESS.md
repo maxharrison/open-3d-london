@@ -19,6 +19,7 @@ Then stop, so the user can test.
    - `scripts/build.sh` reads only single mapped trees. The extract has 304 woods and 161 tree rows as well, and many park trees are not mapped at all.
    - `lidar.py` measures a crown only within 7 m of the trunk, so large crowns come out too narrow.
    - A test found the missing trees as peaks of the survey inside mapped green areas, and gave each bit of canopy to its nearest tree up to 12 m. It added about 6,400 trees and came close to the survey. The script is `data/archive/parks/plant.py` in the generator's worktree. It left a few trees beyond the edge of the map, so clip them.
+- [ ] Green open ground. In the outer East, large areas without a mapped cover are pale paving, such as south of Woolwich, E543400 N178700. Commons, heaths, meadows, woods, playing fields and cemeteries are mapped but not read.
 - [ ] Ground beside buildings. The bare survey guesses the ground under a building, and the guess spills into the yard or quay beside it, such as at Flamsteed House, E538864 N177338, 1.9 m too low, and at Newfoundland, E537178 N180214. The first return has the right height there. A trial takes it where the ground runs on level from ground that both surveys agree on. In three samples of central it raises 0.4 to 1.4% of the area, mostly by 1 to 2 m. It moves the ground under models that are fitted, so Modeller has to check them again.
 - [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
 
@@ -62,6 +63,16 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-25: The East, with docks and City Airport
+
+- The four pieces 3-1, 3-2, 4-1 and 4-2 and central up to E533618 are built and joined, 288 cells and 4,263 tiles. A piece takes 5 to 7 minutes and its checks 4 to 7. The checks need the most memory, about 29 GB of the whole Mac. In the join, 278 tile edges were compared, and the largest move is 14 cm. The limit is 15 cm.
+- Docks have upright walls, an open railing and their own water level from the survey. `banks.py` decides what a dock is by the height of the ground right behind its edge. A low gate parts two waters with different levels.
+- `airfield.py` draws runways, taxiways and aprons without kerbs, with their paint. The survey is smooth enough along the runway of City Airport, with steps of at most 3 cm per metre.
+- The survey of the East is in `data/raw/lidar-tiles/`, 25 squares for each of the two surveys.
+- Open: a pontoon without a railing at E541160 N179228. A service road that ends in the air at E535854 N178118. Four open edges of up to 5 m² on piers in St Katharine Docks and at bridges. Moored houseboats are drawn as brick houses.
+- Open: a building at West Brompton, relation/11940798, is missing in central up to E533618. Its outline crosses itself, and `ogr2ogr` loses such outlines when it cuts to an area that is not a rectangle. `-makevalid` does not help, because it repairs after the cut. Cut to the rectangle around the area, and trim afterwards.
+- Not tested: walking, driving and landing in the new pieces.
 
 ### 2026-12-25: The map in pieces
 
