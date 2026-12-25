@@ -8,15 +8,11 @@ The next task is first.
   - Greenwich: the lawn of the Queen's House, about 1.85 m lower, and the ground north of the domes, about 2 m lower.
   - Canary Wharf: the street level at One Canada Square, 210 m for Newfoundland, and the footway beside it, which has only 0.18 m to spare.
   - Cable car: 85 m for the South Tower and 16 m for the south station.
-  - Blue Bridge: replace the table of road heights in the script. Then check the side of the deck, the abutments and the rack at the west tower, and add the low white rail in an `on_deck` strip.
-  - South Quay Footbridge: the ground at both ends, 5.0 m in the script.
   - Royal Observatory: fit the four models to the hill, with [the list of all places](royal-observatory/README.md).
-  - Poplar footbridge: the ground at the road and at both ends, 5.0 m in the script. The south steps need a longer run where the ground is more than 0.25 m lower. The rails under the bridge are about 3.9 m below it at the north track.
-  - Crossrail Place: the level of the quay, the water 2.3 m below it, and the top of the roof 25.7 m above it. The 28 m in OSM match the photos only when counted from the water. Find the height of Great Wharf Bridge, which passes through the gap in the building. The gap is clear up to 11.2 m.
-  - Dock cranes: the ground under each crane, and the edge of the quay below their front feet. Photos put the crane at E540533 N180444 about 2.7 m further east than OSM does.
 - [ ] Make the window grid of the simple One Canada Square calmer, with the next change to it. It shimmers from about 1.5 km, because the bars are thinner than a pixel there. Engine suggests one bar for every two or three windows. The walls 0.5 m apart are fine in Engine's new viewer.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449), later. Photos 13 and 35 of the place show it.
+- [ ] Build the Blue Bridge again when Generator's first East build gives its edges, and copy the table of the deck if it differs.
 - [ ] Correct what Engine finds in the East. The arches in the towers of the Blue Bridge are 1.34 m wide, and the pavement runs through them.
 
 Start nothing below without asking.

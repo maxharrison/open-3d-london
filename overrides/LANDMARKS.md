@@ -86,7 +86,7 @@ Others to judge after these are Southwark Cathedral, Westminster Cathedral, the 
 
 ## The East
 
-The first seven are modelled. They wait for the bigger map and for the survey of the ground. 8 to 12 are in work, and the rest waits for the user.
+The first twelve are modelled. They wait for the bigger map and for Engine's test. The rest waits for the user.
 
 | # | Place | Grid reference | What to model | Size |
 | --- | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ The first seven are modelled. They wait for the bigger map and for the survey of
 | 5 | Old Royal Naval College and Queen's House | E538498 N177850, E538715 N177693 | Domes, colonnades, river fronts | Done |
 | 6 | Cutty Sark | E538305 N177867 | Hull, masts, rigging, glass canopy | Done |
 | 7 | Blue Bridge, Preston's Road | E538306 N179914 | Lifting frame over the road | Done |
-| 8 | Royal Victoria Dock footbridge | E540714 N180536 | Masts, stays and lift towers | Medium |
+| 8 | Royal Victoria Dock footbridge | E540714 N180536 | Masts, stays and lift towers | Done |
 | 9 | Footbridges at South Quay and Poplar | E537506 N179982, E537650 N180617 | Masts and stays | Done |
 | 10 | Royal Observatory | E538888 N177320 | Flamsteed House, telescope dome, Altazimuth Pavilion, planetarium | Done |
 | 11 | Crossrail Place | E537680 N180437 | Timber lattice roof | Done |
