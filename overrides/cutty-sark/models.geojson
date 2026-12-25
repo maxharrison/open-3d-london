@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/cutty-sark.glb",
-        "sha256": "b92c1892e0e72c561d36da4ec3c22ed5cbbc58134cfe3f927ef7c9d5fa38f2e5",
+        "sha256": "2c85838f66eef54bc3190ca03203085c6a576008da3bb7bb58ffba28908386af",
         "far": "models/cutty-sark-far.glb",
-        "far_sha256": "fabb9f3bd3108a1987d947e8e35c94b3cb4be2acebda139bf1caa553977a9ff6",
+        "far_sha256": "de4484587cef56523a6304f7d4ff0e1d5dd3f8f3c7920f1fac5bfd6064bd1492",
         "replaces": {
           "way/25608663": 51,
           "way/969672514": 10
