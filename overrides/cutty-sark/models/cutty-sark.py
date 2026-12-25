@@ -13,7 +13,7 @@ from kit import Model
 ORIGIN = np.array([538307, 177867])
 MATERIALS = {"black": (0x15181D, .1, .5), "white": (0xDFE2E2, 0, .55), "wood": (0x6A4634, 0, .6),
              "gold": (0xCB9A42, .35, .4), "deck": (0xA39580, 0, .85), "steel": (0x858D92, .3, .5),
-             "glass": (0x3A6E9E, .1, .15), "dark": (0x3A4C55, .1, .3)}
+             "glass": (0x3A6E9E, .1, .15), "dark": (0x454646, .05, .45)}
 # The viewer mirrors brick houses in upright glass. The real wall is dark, so it is not called glass.
 # The centre line runs through the bow and stern of way/25608663, moved 0.35 m to port to halve both outlines.
 AHEAD = np.array([-20.13, 64.67]) / np.hypot(20.13, 64.67)
