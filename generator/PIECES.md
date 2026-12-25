@@ -1,6 +1,6 @@
 # The bigger map
 
-Design for a map of 26.5 by 17.5 km, from E517500 N171000 to E544000 N188500. No code exists yet. Numbers marked with * are estimates that the East block has to confirm.
+Design for a map of 26.5 by 17.5 km, from E517500 N171000 to E544000 N188500. The user has agreed to the East block, and is asked again before the rest. Numbers marked with * are estimates that the East block has to confirm.
 
 ## Three sizes
 
@@ -39,34 +39,118 @@ Each piece writes one folder, `out/tiles/<piece>/`, and a new build replaces tha
 
 Engine's budget is 2 GB for page and graphics together, 2.5 GB at the peak, and a complete first view in 5 s, on a map of any size.
 
+## Layout of the files
+
+Format number 2. All text files hold one call with one value. `[...]` below is that value, and `gzip` means that it is gzipped and in base64, as a string.
+
+| File | Call |
+| --- | --- |
+| `out/tiles/index.js` | `showMap({...})` |
+| `out/tiles/models.js` | `document.currentScript.loadLayer([...])` |
+| `out/tiles/<piece>/<col>_<row>_1.js` and `_8.js` | `document.currentScript.tile(gzip)`, numbered by tile from the origin to the east and to the south |
+| `out/tiles/<piece>/near_<col>_<row>.js` | `document.currentScript.near(gzip)`, numbered by cell |
+| `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
+| `out/tiles/<piece>/model_<name>.js` and `model_<name>_far.js` | `document.currentScript.model(gzip)`, as today |
+| `out/tiles/<piece>/map.png` | Two pixels per metre, from the north-west corner of the first cell of the piece |
+| `out/tiles/<piece>/piece.json` | What the last step needs from the piece. The page does not read it. |
+
+A piece is named by its column and row, such as `3-1`. A small area such as the City has the name of the area. `x` runs east and `z` south. Cells and tiles always have their full size, also at the edge of a small area.
+
+### index.js
+
+```js
+{ format: 2, name: "London", origin: [517490, 188501], size: [columns, rows], kinds: [...], pieces: ["3-1", ...],
+  cells: [[col, row, piece, tiles, west, north, east, south, low, high], ...] }
+```
+
+- Every cell in the list has a near and a far file, also when it has no buildings or trees.
+- `size` counts cells from the origin to the last one in use. `piece` is an index into `pieces`.
+- `tiles` is a number with one bit for each of the 16 tiles that exist, row by row from the north-west. Bit 0 is the first.
+- `west` to `south` are metres from the corner of the cell to the box round everything in it, with buildings that hang over its edge. `low` and `high` are heights above sea level.
+
+### Tiles
+
+The header and the numbers are as today, and only their order in the file changes. Each number is the difference from the one before it, starting at 0, wrapped to 16 bits for coordinates, and zigzagged.
+
+1. The header: the count of vertices and the counts of indices, as Uint32
+2. All `x`, then all `z`, then all heights, in centimetres. Of each, first all low bytes and then all high bytes
+3. The indices, lowest bytes first, in three bytes each, or four from 65,536 vertices on
+4. In a 1 m tile only: the street guide of the tile, 192 by 192 pixels of 1 m, row by row from the north, first all red bytes, then all green and all blue. It has the values of today's `street-guide.png`, and is left out where they are all 0
+
+### Near file of a cell
+
+Gzipped JSON:
+
+```js
+[styles, rows, plant, facades, doors, stacks, trees]
+```
+
+The first six are those of today's `buildings.js`, without its empty sixth value, and `trees` is today's `trees.js`. Every `x` and `z` counts from the north-west corner of the cell. Indices into `styles`, `facades` and `rows` count within the cell.
+
+### Far file of a cell
+
+Bytes in this order:
+
+1. Five Uint32: the bytes of the ground part, the block vertices, the block indices, the block indices of the large buildings, and the trees
+2. The ground part: a tile as above with the same kinds, but with `x` and `z` from the centre of the cell, and all three in steps of 2 cm. It has no kerbs, and paint counts as road. Bridges and river walls are in it.
+3. The block vertices, packed like those of the ground part. Then all red bytes, all green, all blue, and all shares of glass. The colours are sRGB
+4. The block indices, packed like those of a tile. Buildings over 12 m high or 40 m long come first.
+5. The trees, tallest first: all `x` and then all `z` as Uint16 in decimetres from the north-west corner, all ground heights as Int16 in decimetres, all heights in steps of 20 cm, all radii in steps of 10 cm, and all seeds, in one byte each. Numbers of two bytes have all low bytes first and then all high bytes. They are not differences. The seed byte is the seed modulo 256.
+
+A wall has the paint of its style, and a share of glass from its windows. Only a glass front, where entry 20 of the style is set, has the glass colour and a share of 255. A roof has the colour of its covering, times 0.79 for gravel and 0.66 for bitumen. A tree without a measured size is `5.5 + 8 * abs(sin(0.017 * seed))` high, with a radius of `height * (0.23 + 0.11 * abs(cos(seed))) * 1.16`.
+
+A building that a model with a far version replaces is not in the far file.
+
+### models.js
+
+One row for each place where a model stands, so that 14 cranes are 14 rows with one file:
+
+```js
+[name, file, x, y, z, turn, radius, kind, far, rows, barriers]
+```
+
+| Value | Meaning |
+| --- | --- |
+| `name` | Names this place |
+| `file` | Path from `out/tiles/` without `.js`, such as `3-1/model_cranes` |
+| `x`, `y`, `z` | Position from the origin of the map. `y` is the height above sea level, and 0 for a bridge. |
+| `turn` | Degrees clockwise, seen from above |
+| `radius` | As today |
+| `kind` | 0 for a model on or in place of a building, 1 for a bridge, 2 for one that stands on its own |
+| `far` | 1 if there is a file with `_far` at the end of its name |
+| `rows` | The rows that it replaces, as `{"col_row": [row, ...]}` by cell |
+| `barriers` | As today, from the origin of the map |
+
 ## Pieces that join
 
 1. A piece reads only OSM, the survey and `overrides/`, and never the output of another piece. The last step always copies in the same direction. So the order of the builds does not matter.
-2. It builds 500 m* more on every side and writes only its own tiles. A bridge that touches this area comes in whole, with its ramps.
-3. A building belongs to the cell that holds a fixed point inside its outline, also where it crosses the line. Its neighbours in the margin still decide its type and its free walls.
-4. Three things depend on the whole area today and have to change:
-   - The level of the Thames is the median over the map. It becomes a fixed level in the code, 3.11 m as today in central. The survey was flown at other tides elsewhere, and shows 1.5 to 1.7 m at Kew and 2.6 to 3.1 m at Woolwich, with steps between flights. At both places 3.11 m stays below the banks, which are at about 5 m.
-   - Outlines of roads are simplified as one long line, so a cut far away can move a corner by up to 5 cm. They are simplified cell by cell, so that both pieces get the same corners. Central can change by up to 5 cm because of this, but not at the edges of a deck under a bridge model. Those stay as they are.
+2. It builds one cell more on every side, 768 m, and writes only its own tiles. A model or an override that reaches further than that stops the build.
+3. A building belongs to the cell that holds a fixed point inside its outline, also where it crosses the line. Its neighbours in the margin still decide its type and its free walls. A model belongs to the piece of its building, or of the point where it stands. Every piece that it touches leaves out the building that it replaces, and shapes the ground under it in the same way. The O2 crosses the cut at E538994.
+4. Four things depended on the whole area and changed:
+   - The level of the Thames was the median over the map. It is a fixed level in the code, 3.11 m as in central. The survey was flown at other tides elsewhere, and shows 1.5 to 1.7 m at Kew and 2.6 to 3.1 m at Woolwich, with steps between flights. At both places 3.11 m stays below the banks, which are at about 5 m.
+   - The width of a street was worked out along its whole length. Now a measured width has no influence beyond 768 m, and every street is read in one fixed direction. The edges of decks under a bridge model stay exact.
+   - The same numbers have to give the same tile in every piece. So a tile counts from its own corner, and not from that of the piece.
    - Heights of railways are solved as one network. Beyond the margin their influence fades to nothing that I expect to see, and the test below shows whether that is true.
 5. The OSM extract of Greater London covers the whole rectangle and its margin. The survey is stored in 3 km squares and downloaded once. Two pieces share a square. The whole map needs about 4 GB.
 
 ## Tests
 
-1. Compare small builds with central of the same commit, to see how far from a cut edge results still differ. This sets the 500 m, before any other work.
-2. Build two pieces that meet inside central, and compare every tile with today's. Heights have to be the same within 1 cm and outlines within 5 cm. All bridge models have to pass the fit check. Today's outer edge, about 500 m wide, does change, because the city goes on there.
-3. The last step compares both sides of every line between two pieces. Both sides need the same vertices. Where a height differs by 1 cm from rounding, it copies the height of the piece to the west or north, because even that gap shows at street level. It stops at any other difference, and if a building or override is missing or appears twice.
-4. Build the same cell in two pieces with different borders. The files have to be the same.
-5. Drive and walk across the line on a street, a flyover and a river wall, and fly over it.
+1. Done: small builds against central and against each other, to see how far from a cut edge results still differ. With 576 m the heights were the same, and outlines differed by at most 6 cm. The margin is 768 m, because a measured width has an influence that far along its street.
+2. Build two pieces that meet inside central, and compare every tile with today's. Heights have to be the same within 1 cm and outlines within 5 cm. All bridge models have to pass the fit check. Today's outer edge, about 768 m wide, does change, because the city goes on there.
+3. The last step compares both sides of every line between two pieces. Both sides need the same vertices. Where they differ by up to 10 cm, it moves the vertices of the piece to the east or south onto those of its neighbour, and adds one where only one side has it, because even a gap of 1 cm shows at street level. It stops at any larger difference, and where the pieces do not agree which of them holds a building that crosses the line.
+4. Build the same cell in two pieces with different borders. The edges of its tiles have to be the same. Inside, a few vertices can differ by centimetres.
+5. Repeat tests 2 to 4 with a cut through a model inside central, and with Tower Bridge, which lies near the west edge of the East block.
+6. Drive and walk across the line on a street, a flyover and a river wall, and fly over it.
 
 ## Order of work
 
-1. Generator measures the margin.
+1. Generator measures the margin. Done.
 2. Both write the new files for a map of one piece, the City. Engine measures memory and speed.
 3. Generator builds in pieces, with tests 2 to 4 on central.
-4. East block, which takes four pieces, 99 km². The estimates are set there.
+4. East block, which takes four pieces, 99 km². The estimates are set there. It includes City Airport, with a flat runway at E542746 N180479 and its taxiways, aprons and markings from OSM, on which a plane can land.
 5. The other pieces.
 
 ## Open
 
-- Peak memory and time of a build. Central took about 14 GB of the whole Mac at its worst, for half a minute. A piece with its margin has 36 km², against 61 km² for central, so I expect about 60% of that.
+- Peak memory and time of a build. Central took about 14 GB of the whole Mac at its worst, for half a minute. A piece with its margin has 42 km², against 61 km² for central, so I expect about 70% of that.
 - At Woolwich, a quarter of the land between 30 and 100 m from the river lies below 3.11 m. Water is drawn only where the river is mapped, so it stays dry, but the walls and slopes there need a look in the East block.

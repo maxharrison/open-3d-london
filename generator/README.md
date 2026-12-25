@@ -13,7 +13,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `overrides.py` | Applies and checks local corrections |
 | `smooth.py` | Display terrain |
 | `streets.py` | Roads, pavements and markings, and the static map |
-| `profiles.py` | Road widths and kerbs |
+| `profiles.py` | Road widths and kerbs, and the direction in which each street is read |
 | `kerbs.py` | Finds kerbs in the LiDAR ground |
 | `scenery.py` | Parks, water and other ground cover |
 | `banks.py` | River walls, beaches, river stairs, slipways and piers |
@@ -29,6 +29,9 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `building_styles.py` | Material, colour and roof tags, and walls without floors of windows |
 | `lidar.py` | LiDAR heights |
 | `tiles.py` | Writes the 3D tiles |
+| `cells.py` | The grid of the map, and how its files are packed |
+| `far.py` | The coarse ground, simple blocks and tree crowns for far views |
+| `join.py` | The last step: joins the pieces of the map, and lists them in `index.js` and `models.js` |
 
 | Tool in `src/` | Purpose |
 | --- | --- |
@@ -44,9 +47,11 @@ Run `shots.py before`, make a change, then run `shots.py after`. Each run builds
 
 ## Changing the area
 
-Set `AREA` for both scripts to choose the map. `city`, the default, is the City of London relation `51800`. `central` is a rectangle set in [boundary.py](src/boundary.py) that holds every station in TfL fare zone 1 with a 300 m margin. The generator adds a 500 m margin for OSM ways and 10 m for LiDAR before clipping to the boundary.
+Set `AREA` for both scripts to choose the map. `city`, the default, is the City of London relation `51800`. `central` is a rectangle set in [boundary.py](src/boundary.py) that holds every station in TfL fare zone 1 with a 300 m margin. The generator adds a 500 m margin for OSM ways before clipping to the boundary.
 
-The LiDAR service returns at most 50 MB per request, so the download fetches 3 km squares, retries timeouts and merges them. A central download also covers the City, so `./scripts/build.sh` can rebuild the City from it. Both areas share `data/build/` and `out/`, so each build replaces the other.
+The LiDAR service returns at most 50 MB per request, so the download fetches 3 km squares and retries timeouts. They stay in `data/raw/lidar-tiles/`, and every area that touches a square uses it. Delete them to fetch them again. A central download also covers the City, so `./scripts/build.sh` can rebuild the City from it. Both areas share `data/build/` and `out/`, so each build replaces the other.
+
+A name such as `3-1` is a piece of the big map, by its column and row. [PIECES.md](PIECES.md) shows the grid. A piece keeps the tiles of the other pieces in `out/tiles/`, and the last step joins them. It moves points on the line between two pieces by up to 10 cm, and stops the build at any larger difference. The map in `out/terrain.tif` and the GIS files hold the last piece only, with its margin. `download.sh` keeps the OSM extract that is there, because all pieces need the same one.
 
 Central London is about 9.3 by 6.5 km. Its build takes about 7 minutes on 10 cores, writes about 1.3 GB of tiles and draws about 77,000 buildings. The viewer then needs about 3 GB of memory. The boundary must fit within the Greater London extract. Location bookmarks are in British National Grid coordinates and cover the City only.
 

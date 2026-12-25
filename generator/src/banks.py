@@ -10,6 +10,8 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinat
 from shapely.ops import substring
 
 from decks import DEPTH, quads
+from models import replaced
+from objects import element
 from profiles import PATHS, metres, way_width
 from scenery import features, tidal
 from spans import feet
@@ -171,8 +173,11 @@ class Banks:
 
     def find_piers(self):
         """Outlines of the piers over the water, as (area, whether it floats)."""
-        parts = [(tags, s.transform(p, self.local)) for tags, shape in features("piers") for p in s.get_parts(shape)]
-        ways = [(tags, line) for tags, line in features("pier_lines") if tags.get("man_made") == "pier"]
+        gone = replaced()
+        parts = [(tags, s.transform(p, self.local)) for tags, shape in features("piers")
+                 if element(tags) not in gone for p in s.get_parts(shape)]
+        ways = [(tags, line) for tags, line in features("pier_lines")
+                if tags.get("man_made") == "pier" and f"way/{tags['osm_id']}" not in gone]
         parts += [(tags, s.transform(line, self.local).buffer(metres(tags.get("width"), 2.5) / 2, cap_style="flat"))
                   for tags, line in ways]
         parts = [(tags, shape) for tags, shape in parts if shape.intersects(self.river) and shape.area]

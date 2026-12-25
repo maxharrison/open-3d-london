@@ -1,23 +1,19 @@
 """Check the finished street tiles for shapes that cannot be real. Run it after scripts/build.sh."""
 
-import base64
-import gzip
 import json
-import re
 import sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
-from pathlib import Path
 
 import numpy as np
 import shapely as s
 
+from cells import ORIGIN, TILE, index, listed, load, read_mesh
 from decks import DEPTH
 from models import ENTRIES
 from spans import placed
 
-TILES = Path("out/tiles")
 ROADS = ("road", "paved_road", "sett_road", "bus_lane", "cycleway", "paved_cycleway")
 PAINT = ("marking", "yellow_marking", "crossing")
 WALKS = ("ground", "pavement", "asphalt_path", "plaza", "setts", "cobbles")
@@ -31,14 +27,11 @@ def merge_triangles(triangles):
         return s.union_all(triangles, grid_size=.01)
 
 
-def read(name, kinds):
+def read(tile, kinds):
     """Triangles of one full-detail tile by kind, in metres from its corner, for the ground and for the decks."""
-    raw = gzip.decompress(base64.b64decode(re.search(r'"(.+)"', (TILES / f"{name}_1.js").read_text())[1]))
-    count, *sizes = np.frombuffer(raw, "<u4", 2 * len(kinds) + 1)
-    start = 4 * (2 * len(kinds) + 1)
-    vertices = np.frombuffer(raw, "<i2", count * 3, start).reshape(-1, 3) / 100
-    faces = np.frombuffer(raw, "<u2" if count < 65536 else "<u4", offset=start + count * 6)
-    groups = [vertices[group].reshape(-1, 3, 3) for group in np.split(faces, np.cumsum(sizes)[:-1])]
+    folder, col, row = tile
+    groups, _ = read_mesh(load(folder / f"{col}_{row}_1.js"), 2 * len(kinds))
+    groups = [group / 100 for group in groups]
     return [{kind: group for kind, group in zip(kinds, half) if len(group)}
             for half in (groups[:len(kinds)], groups[len(kinds):])]
 
@@ -58,8 +51,10 @@ def parapets(origin):
 
 def problems(tile, kinds, models):
     """Yield (problem, area, x, y) for one tile."""
-    x, y, right, bottom = tile
-    ground, decks = read(f"{x}_{y}", kinds)
+    # Tiles and models count from the origin of the map.
+    x, y = np.multiply(tile[1:], TILE)
+    right, bottom = x + TILE, y + TILE
+    ground, decks = read(tile, kinds)
     layers = {kind: merge_triangles(s.polygons(group[..., :2])) for kind, group in ground.items() if kind != "kerb"}
 
     def merge(names):
@@ -211,12 +206,10 @@ def check(tile, kinds, models):
 
 
 def main():
-    head = (TILES / "index.js").read_text()
-    decoder = json.JSONDecoder()
-    tiles, end = decoder.raw_decode(head, head.index("[["))
-    kinds, _ = decoder.raw_decode(head, head.index("[", end))
-    left, top = map(float, re.search(r"\[([\d.]+), ([\d.]+)\],\{\"name\"", head[-200:]).groups())
-    found, models = defaultdict(list), parapets(np.array([left, top]))
+    pages = index()
+    tiles, kinds = list(listed(pages)), pages["kinds"]
+    left, top = ORIGIN
+    found, models = defaultdict(list), parapets(ORIGIN)
     with ProcessPoolExecutor() as pool:
         for rows in pool.map(partial(check, kinds=kinds, models=models), tiles, chunksize=8):
             for problem, area, x, y in rows:

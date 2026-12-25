@@ -6,10 +6,19 @@ mkdir -p out data/build/osm
 # Fail instead of falling back to a rougher conversion.
 export PROJ_USER_WRITABLE_DIRECTORY="$PWD/data/raw/proj" PROJ_ONLY_BEST_DEFAULT=YES
 bounds=$(uv run --locked generator/src/boundary.py)
-read -r osm_bounds _ <<< "$bounds"
+read -r osm_bounds cells <<< "$bounds"
 
-gdalwarp -overwrite -cutline data/build/city.gpkg -crop_to_cutline -tr 1 1 -tap \
-  -dstnodata -9999 data/raw/dtm.tif out/terrain.tif
+# Cut the two surveys to the area, from the squares that download.sh keeps and from whole files in data/raw.
+shopt -s nullglob
+survey() {
+  gdalbuildvrt -q -overwrite "data/build/$1.vrt" "${@:2}"
+  gdalwarp -q -overwrite -te $cells -tr 1 1 -dstnodata -9999 "data/build/$1.vrt" "data/build/$1.tif"
+}
+survey dtm data/raw/dtm*.tif data/raw/lidar-tiles/dtm_*.tif
+survey dsm data/raw/lidar-dsm/dsm*.tif data/raw/lidar-tiles/dsm_*.tif
+
+gdalwarp -overwrite -cutline data/build/city.gpkg -te $cells -tr 1 1 \
+  -dstnodata -9999 data/build/dtm.tif out/terrain.tif
 
 # The Thames multipolygons extend beyond the street extract. Assemble them first.
 osmium tags-filter data/raw/london.osm.pbf wr/water=river -O -o data/build/river.osm.pbf
@@ -82,6 +91,7 @@ if [[ ! data/raw/turned.json -nt data/raw/london.osm.pbf ]]; then
     -where "highway IS NOT NULL" | uv run --locked generator/src/profiles.py
 fi
 uv run --locked generator/src/streets.py > data/build/streets.geojsonl
+uv run --locked generator/src/join.py
 ogr2ogr -overwrite -s_srs EPSG:27700 -t_srs EPSG:27700 -nlt MULTIPOLYGON \
   -clipdst data/build/city.gpkg out/streets.gpkg data/build/streets.geojsonl -nln streets
 

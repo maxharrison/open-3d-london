@@ -5,6 +5,7 @@ as a level surface. Everything here is in the coordinates of the tiles unless it
 
 import json
 from collections import defaultdict
+from itertools import permutations
 
 import numpy as np
 import rasterio
@@ -466,10 +467,19 @@ def guards(decks, climbs, origin, land):
     # Close the gap to the wall of the deck, unless a way passes there.
     paths = s.STRtree(shapes[near][[shape.geom_type == "LineString" for shape in shapes[near]]])
     for corner in s.points(np.concatenate([s.get_coordinates(end)[[0, -1]] for end in ends])):
+        joined = []
         for run in list(runs):
-            tip = min((s.Point(xy) for xy in s.get_coordinates(run)[[0, -1]]), key=corner.distance)
+            tip, end = sorted((s.Point(xy) for xy in s.get_coordinates(run)[[0, -1]]), key=corner.distance)
             link = s.LineString([tip, corner])
             if .3 < link.length < 5 and not paths.query(link, predicate="intersects").size:
+                runs.append(link)
+                joined.append((tip, end))
+        # Where two walls lead to one corner, a ledge as high as the street can lie between them. Close the way onto it.
+        for (tip, _), (_, end) in permutations(joined, 2):
+            link, ledge = s.LineString([tip, end]), s.Polygon([tip, end, corner])
+            high = ground(s.get_coordinates(ledge.centroid)) > street(s.get_coordinates(corner)) - .5
+            if (link.length < 4 and ledge.area > 2 and high.all()
+                    and not paths.query(link, predicate="intersects").size):
                 runs.append(link)
     walls, tops = [np.empty((0, 6, 3))], [np.empty((0, 3, 3))]
     for run in runs:

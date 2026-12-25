@@ -28,7 +28,7 @@ Then stop, so the user can test.
    - The pavement at the south end of Tower Bridge tilts down towards the building at E533602 N180114, because the ground is smoothed over the lower street behind it. The largest pale sliver of paving there is 0.09 m², at E533615.7 N180111.1.
    - The ground steps by about 1 m at the south end of Chelsea Bridge, near E528595 N177680. Engine found it, and it is less than 1 m wide.
    - A piece of river wall about 2 m long stands alone beside the south-west corner of Blackfriars Bridge, near E531627 N180549. It blocks nothing.
-   - A person can fall 4 m at Tower Bridge Approach, E533732 N180471, through an opening of 1.8 m. The other bridge ends without a model can have sheer drops without a wall as well. On central that would be about 390 m of wall, and some of it looks clumsy.
+   - The bridge ends without a model can have sheer drops without a wall. On central that would be about 390 m of wall, and some of it looks clumsy.
    - The north-west stairs of Waterloo Bridge, way/1348379526, are a passage through Brettenham House, which is solid there. Stairs with `tunnel=building_passage` need an opening that follows their treads.
    - River stairs have no side walls, such as at E531672 N180551, where a person can fall 1.5 m onto the beach.
    - Stairs that turn back below their own upper flight end at a wall, at E532311 N180402 near Southwark Bridge.
@@ -53,6 +53,18 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-25: The map in pieces
+
+- `AREA=3-1` builds one piece of the big map, with one cell more on every side, and leaves the other pieces in `out/tiles/`. [PIECES.md](PIECES.md) has the grid and the rules. The last step gives both sides of the line between two pieces the same points, and stops at any difference over 10 cm.
+- Tested with two small pieces that meet at E533618, through the Tower of London and beside Tower Bridge, against one build of the same 48 tiles. All rows of buildings, all trees and all 17 models are the same. Four models stand on buildings on both sides of the line, and all of these are hidden. The surfaces differ on 0.9 m² in total, by up to 11 cm, at one junction in Southwark, E532259 N180147, 1.4 km from the line. Heights differ by up to 5 cm. On the line, 4 of 8 tile edges needed a change, of up to 5 cm. A later build of the first piece does not change the second one.
+- The survey of central ends 650 m east of the line, so the eastern piece had a shorter margin than a real one.
+- The test found three causes of differences far from the edge of the map. A river that fits into the area was drawn as a lake on top of the river, which lowered the ground beside it. Walls and parks at the same distance from a street, and buildings beside a square on a deck, were taken in any order. All three are fixed. On central, a lake goes away at the mouth of the Wandle, E526364 N176964.
+- Models can stand on their own, at one place or many. None is on the map yet. All 86 entries of Modeller's branch for the East pass the first checks.
+- From afar, a dome has rings, and round and gabled roofs are flat at half their rise. The backs and sides of a building have the paint of its back style, as they have close by.
+- The fall of 4 m at Tower Bridge Approach, E533732 N180471, is closed. Two walls there led to the same corner of the bridge, with a ledge between them. The rule for such a ledge adds this one wall of 2.7 m on central and no other.
+- All 25 road bridge models pass the fit check on central, and the edges of all 38 bridges in `decks.json` are the same as before within 2 mm.
+- Not tested yet: a cut through a flyover, a real piece of 42 km², and its memory.
 
 ### 2026-12-25: Three falls
 
