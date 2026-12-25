@@ -20,7 +20,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
 
   // Leave the sky transparent in the colour pass.
   renderer.setClearColor(0, 0);
-  const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1), samples: 4,
+  const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1, THREE.FloatType), samples: 4,
     type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const shade = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const sao = new FullScreenQuad(new THREE.ShaderMaterial({
@@ -79,6 +79,14 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       uniform mat4 unproject, toWorld;
       uniform float cameraNear, cameraFar, occluded, hazeNear, hazeFar, limit, haze, saturation, contrast;
       varying vec2 vUv;
+      // Nothing is drawn where the depth is that of the far end, which is 0 with reversed depth.
+      #ifdef USE_REVERSED_DEPTH_BUFFER
+        #define EMPTY(d) (d <= 0.0)
+        #define NEARER max
+      #else
+        #define EMPTY(d) (d >= 1.0)
+        #define NEARER min
+      #endif
 
       ${skyShader}
       uniform vec3 sunshine;
@@ -104,13 +112,13 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
         vec4 far = unproject * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
         vec3 ray = normalize(far.xyz / far.w), dir = normalize(mat3(toWorld) * ray);
         float depth = texture2D(sceneDepth, vUv).x;
-        if (depth == 1.0 && drawn.a > 0.0) {
+        if (EMPTY(depth) && drawn.a > 0.0) {
           // Depth keeps one sample of an edge. Where that is the sky, borrow a neighbour for the haze.
           vec2 e = .5 / size;
-          depth = min(min(texture2D(sceneDepth, vUv + vec2(e.x, 0)).x, texture2D(sceneDepth, vUv - vec2(e.x, 0)).x),
-                      min(texture2D(sceneDepth, vUv + vec2(0, e.y)).x, texture2D(sceneDepth, vUv - vec2(0, e.y)).x));
+          depth = NEARER(NEARER(texture2D(sceneDepth, vUv + vec2(e.x, 0)).x, texture2D(sceneDepth, vUv - vec2(e.x, 0)).x),
+                      NEARER(texture2D(sceneDepth, vUv + vec2(0, e.y)).x, texture2D(sceneDepth, vUv - vec2(0, e.y)).x));
         }
-        if (depth < 1.0) {
+        if (!EMPTY(depth)) {
           float distance = perspectiveDepthToViewZ(depth, cameraNear, cameraFar) / ray.z;
           #ifdef WATER
           float wet = smoothstep(1.7, ${RIVER}.0, mark);

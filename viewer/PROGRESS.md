@@ -7,8 +7,9 @@ The next task is first.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
-- [ ] Get the whole-city view under 16 ms. It takes 32 ms at 3200 × 1826 pixels, 19 ms of it for the ground. A third, simpler tile level from Generator would cut that, but it changes the tile format, so the user has to agree.
-- [ ] Shrink the street guide texture. It holds 243 MB for central London and only matters near the camera.
+- [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
+- [ ] Measure positions from the middle of the loaded map before it grows beyond 16 km. The ground scans lose their sharpness there.
+- [ ] Add City Airport to the landing places, once the East block is there.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
@@ -16,6 +17,30 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-25: A map of any size
+
+- The page reads the new tile format of `generator/PIECES.md`. It loads and drops cells, tiles and models by distance and shows the simple far files beyond 950 m.
+- Two workers unpack the files and build all shapes.
+- One material draws all distant ground. It cut the draw calls of a low flight from 2,145 to 765.
+- The depth buffer is reversed. Surfaces that lie close together no longer mix from 3 km on.
+- The street guide is 0.15 MB for each near tile and no longer one picture of 243 MB for the whole map.
+
+| Central London, 3200 × 1826 pixels | Before | Now |
+| --- | --- | --- |
+| Frame with the whole map in view | 45 ms | 16.6 ms, the limit of the screen |
+| Frame at 160 m over Charing Cross | 27 ms | 17.5 ms |
+| Frames over 20 ms in 15 km at 145 m/s and 90 m high | 1,089 | 0 |
+| Memory of page and graphics after a rest | 3.4 GB | 2.0 GB |
+| Most memory in that flight | 5.1 GB | 3.5 GB |
+
+The City needs 1.4 GB after a rest and 2.2 GB at most. The first complete view at Bank takes 2.8 s in the City and 3.5 s in central London.
+
+Checked with the City from Generator in the new format, and with the present tiles of central London, repacked. 12,000 questions to the ground, walls and ceilings got the same answers as before, but for 5. The interface passed all 37 steps. By keyboard, 6 of 6 landings worked. The jet landed 9 of 10 times on The Mall, against 8 of 10 before. The pictures match those of the old page in all three lights. In a fast flight there was never a hole. The ground within 150 m was coarse for 30 of 6,206 frames, and 9 cells showed their simple version for a moment within 800 m.
+
+Distant blocks keep the average colour of the full buildings to within 5 of 255 in all three lights, measured over the City from four sides. This needs far files that give the backs of buildings their own paint. Lit windows go on to the horizon at dusk. They change about half as much again from frame to frame in a fast flight as before.
+
+The peak of memory is over the goal of 2.5 GB. Not tried on a phone or on another computer.
 
 ### 2026-12-25: A quiet interface
 

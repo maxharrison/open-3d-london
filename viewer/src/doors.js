@@ -1,4 +1,4 @@
-import { GLASS, STONE, measure, setupSquares } from './squares.js';
+import { GLASS, STONE, measure } from './parts.js';
 import { cornice, dormers } from './trims.js';
 
 const BRASS = 0xb9975a, STEP = .17;
@@ -116,25 +116,24 @@ function shopfront({ face, box, paint }, length, height, [, sign, awning], frame
 }
 
 // What shows from across the street: doors, shopfronts, cornices and dormers.
-export function setupDoors([styles, rows, , facades, doors], redraw) {
-  return setupSquares(rows, {
-    size: 96, near: 260, far: 320, wanted: id => rows[id][7] >= 0,
-    draw(parts, id) {
-      const row = rows[id], [, bottom, , base, , look, , front, , , paint] = row, style = styles[look], facade = facades[front];
-      const list = doors[id] ?? [], [kind, colour, , , stall] = facade[2] || [], place = measure(row, style, facade), { walls, floors } = place;
-      for (const item of list) {
-        parts.on(walls[item[0]].a, walls[item[0]].b, base + item[8]);
-        door(parts, item, style, kind === 3 || kind === 4);
-      }
-      const height = floors[0].height;
-      if (paint && bottom <= base && height > 2.4) walls.forEach(({ a, b, length, front }, wall) => {
-        if (length < 1.5 || !front) return;
-        parts.on(a, b, base);
-        const gaps = list.filter(item => item[0] === wall).map(([, along, width]) => [along - width / 2 - .1, along + width / 2 + .1]);
-        shopfront(parts, length, height, paint, colour, stall, gaps);
-      });
-      cornice(parts, row, style, facade, place);
-      dormers(parts, row, style, facade, place);
+export const doors = {
+  size: 96,
+  wanted: ({ rows }, id) => rows[id][7] >= 0,
+  draw({ styles, rows, facades, doors }, parts, id) {
+    const row = rows[id], [, bottom, , base, , look, , front, , , paint] = row, style = styles[look], facade = facades[front];
+    const list = doors[id] ?? [], [kind, colour, , , stall] = facade[2] || [], place = measure(row, style, facade), { walls, floors } = place;
+    for (const item of list) {
+      parts.on(walls[item[0]].a, walls[item[0]].b, base + item[8]);
+      door(parts, item, style, kind === 3 || kind === 4);
     }
-  }, redraw);
-}
+    const height = floors[0].height;
+    if (paint && bottom <= base && height > 2.4) walls.forEach(({ a, b, length, front }, wall) => {
+      if (length < 1.5 || !front) return;
+      parts.on(a, b, base);
+      const gaps = list.filter(item => item[0] === wall).map(([, along, width]) => [along - width / 2 - .1, along + width / 2 + .1]);
+      shopfront(parts, length, height, paint, colour, stall, gaps);
+    });
+    cornice(parts, row, style, facade, place);
+    dormers(parts, row, style, facade, place);
+  }
+};
