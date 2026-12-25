@@ -13,7 +13,7 @@ from kit import Model
 
 # Heights above Ordnance Datum from the EA LiDAR survey: the ground where people step on at each end, and the
 # wooden walkway at the foot of the north tower.
-SOUTH_QUAY, NORTH_QUAY, NORTH_WALK = 5.88, 6.05, 6.05
+SOUTH_QUAY, NORTH_QUAY, NORTH_WALK = 5.95, 6.2, 6.2
 # Where z = 0 lies. The survey has the water at 3.9 and the top of the floor at 20 near the ends and 20.6 in the
 # middle, on the white hump. The heights from the photos fit those tops best from here, to 0.25 m.
 DATUM = 4.1
