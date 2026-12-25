@@ -6,11 +6,14 @@ import shapely as s
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from courts import DEEP, TOP, Court, rail, simple
+from courts import BALUSTRADE, DEEP, PARAPET, TOP, Court, rail, simple
 
 SIGN, POINT = 1, (538623, 177877)
 NORTH = [35.9 + 4.2 * k for k in range(9)]          # windows of the Chapel wing
 SOUTH = [37.5 + 4.07 * k for k in range(9)]         # windows of the south wing
+LOW, ATTIC = 16.25, 20.3                            # the gutters without a parapet, and the raised middle of the east range
+STACKS = [(u, v) for u in (38.3, 46.7, 59, 67.6, 72.2) for v in (-81.6, -73)] + [(74, -68), (79.8, -68), (74, -56), (80.2, -56), (75.7, -20.8), (76.4, -9.6)]
+ATTIC_STACKS = [(74.2, -29.2), (80.8, -29.2), (74.4, -48.4), (80.8, -48.4), (74.4, -41.9), (78.2, -42.8)]
 
 
 def wings(m):
@@ -34,7 +37,7 @@ def wings(m):
     for a, b in ((-3.1, -27.3), (-49.4, -73.7)):
         F = m.front((83.6, a), (83.6, b), (75, a))
         m.plain_bays(F, [2.05 + 4.04 * k for k in range(6)], 0, F.length, detail=False)
-        m.eaves((83.6, a), (83.6, b), (75, a))
+        m.eaves((83.6, a), (83.6, b), (75, a), high=LOW)
     F = m.front((84.2, -27.3), (84.2, -49.4), (75, -38))
     bays = [2.4 + 4.32 * k for k in range(5)]
     m.plain_bays(F, bays, 0, 22.1, door=bays[2])
@@ -42,11 +45,11 @@ def wings(m):
     m.order(F, [(.1, .9), (4.2, 4.9), (17.2, 17.9), (21.2, 22)], 3.5, 10.6, .14)
     for v, w, a in ((-3.1, -3, 83.95), (-27.3, -27.5, 84.2), (-49.4, -49.2, 84.2), (-73.7, -73.8, 84.2)):
         m.wall(m.front((83.5, v), (a, v), (80, v + (w - v) * 99)), "stone", 0, a - 83.5, DEEP, TOP)
-    m.box("stone", 70.4, 84.2, -49.4, -27.3, TOP - .1, 18.4, "lead")
+    m.box("stone", 70.4, 84.2, -49.4, -27.3, TOP - .1, ATTIC - .1, "lead")
     for u, k in ((84.2, 1), (70.4, -1)):
         G = m.front((u, -27.3), (u, -49.4), (77, -38))
-        m.lights(G, bays, 1.3, 16.5, 17.7)
-        G.box("stone", 0, 22.1, 18.2, 18.5, -.3, .3)
+        m.lights(G, bays, 1.3, 17.2, 19.1)
+        G.box("stone", 0, 22.1, ATTIC - .35, ATTIC, -.3, .3)
     # The road front
     F = m.front((34.9, -86.9), (84.2, -86.9), (50, -70))
     c = [u - 34.9 for u in SOUTH]
@@ -57,37 +60,36 @@ def wings(m):
     F = m.front((34.3, -9.95), (71, -9.95), (50, 0))
     c = [u - 34.3 for u in NORTH]
     m.great_bays(F, c, 0, 36.7, detail=False)
-    m.eaves((34.3, -9.95), (71, -9.95), (50, 0))
+    m.eaves((34.3, -9.95), (71, -9.95), (50, 0), high=LOW)
     F = m.front((34.9, -67), (71.1, -67), (50, -80))
     m.plain_bays(F, [u - 34.9 for u in SOUTH], 0, 36.2, detail=False)
-    m.eaves((34.9, -67), (71.1, -67), (50, -80))
+    m.eaves((34.9, -67), (71.1, -67), (50, -80), high=LOW)
     for a, b, u, n in ((-9.95, -27.3, 71, 4), (-27.3, -49.5, 70.4, 5), (-49.5, -67, 71, 4)):
         F = m.front((u, a), (u, b), (75, a))
         m.plain_bays(F, [F.length * (k + .5) / n for k in range(n)], 0, F.length, detail=False, door=F.length / 2 if n == 5 else None)
-        m.eaves((u, a), (u, b), (75, a), high=17.2 if n == 4 else 16.3)
+        m.eaves((u, a), (u, b), (75, a), high=LOW)
     for v, w in ((-27.3, -30), (-49.5, -45)):
         m.wall(m.front((70.4, v), (71.2, v), (70.8, w)), "stone", 0, .8, DEEP, TOP)
     # Roofs and chimneys
-    m.roof(34.2, 83.6, -9.6, 9.7, hip=(False, True))
-    m.roof(34.8, 83.8, -86.5, -67.4, hip=(False, True))
-    m.roof(71.4, 83.2, -71.2, -5.4, hip=(False, False), run=3.6)
-    for u in (47, 58.9, 66.7, 71.3):
-        m.chimney(u, -84.6)
-        m.chimney(u, -69.4)
-    for v in (-16, -55, -61):
-        m.chimney(81.6, v); m.chimney(73, v)
-    for v in (-32, -45):
-        m.chimney(77.3, v, 20.6, 1.1)
+    m.roof(34.2, 83.6, -9.6, 9.7, 15.5, 18.95, 7.2, (False, True))
+    m.roof(25.5, 83.8, -86.5, -67.4, 15.4, 19.6, 6.5, (False, True))
+    m.roof(71.4, 83.2, -74, -3, 15.5, 19.45, 5.2, (False, False))
+    m.roof(71.2, 83.4, -48.6, -28.1, ATTIC - .1, 21.15, 5.5)
+    for u, v in STACKS:
+        m.chimney(u, v, 20.6)
+    for u, v in ATTIC_STACKS:
+        m.chimney(u, v, 22.4)
 
 
 def far(m):
     for a in ((34.3, 83.95, -9.95, 10.1), (34.9, 84.2, -86.9, -67)):
-        m.box("stone", *a, DEEP, 16.9, "lead", True)
-        m.hip(a[0] - .2, a[1], a[2], a[3], 16.8, 19.7)
-    m.box("stone", 71, 83.6, -67.5, -9.5, DEEP, 16.9, "lead", True)
-    m.hip(71, 83.6, -71, -5.6, 16.8, 19.7, 3.6)
-    m.box("stone", 70.4, 84.2, -49.4, -27.3, DEEP, 18.5, "lead", True)
-    m.box("stone", 34.3, 71.2, 9.5, 10.12, 16.8, 18.3, under=True)
+        m.box("stone", *a, DEEP, LOW, "lead", True)
+        m.hip(a[0] - .2, a[1], a[2], a[3], 16.2, 19 if a[2] > -20 else 19.6, 6)
+    m.box("stone", 71, 83.6, -67.5, -9.5, DEEP, LOW, "lead", True)
+    m.hip(71, 83.6, -73, -4, 16.1, 19.45, 4.8)
+    m.box("stone", 70.4, 84.2, -49.4, -27.3, DEEP, ATTIC, "lead", True)
+    m.hip(71, 83.6, -49, -27.7, ATTIC - .1, 21.15, 5.5)
+    m.box("stone", 34.3, 71.2, 9.5, 10.12, 16.2, BALUSTRADE, under=True)
     m.gable((71, 10.6), (84.2, 10.6), (0, -6), TOP, 3.3)
     m.gable((71.3, -87.4), (84.4, -87.4), (0, 6), TOP, 3.3)
     m.gable((84.6, 10.4), (84.6, -3.3), (-6, 0), TOP, 3.3)
@@ -105,11 +107,9 @@ def far(m):
             for k in c:
                 if (abs(k - 48.4) < 11 or k > 83.7) == bool(i):
                     F.relief("glass", s.box(k - .7, a, k + .7, b), w, w, "none")
-    for u in (47, 58.9, 66.7, 71.3):
-        for v in (-84.6, -69.4):
-            m.box("stone", u - .8, u + .8, v - .8, v + .8, 16, 21, under=True)
-    for v in (-16, -58):
-        m.box("stone", 81, 82.6, v - .8, v + .8, 16, 21, under=True)
+    for stacks, low, top in ((STACKS, 16, 20.6), (ATTIC_STACKS, 20, 22.4)):
+        for u, v in stacks:
+            m.box("stone", u - .8, u + .8, v - .8, v + .8, low, top)
 
 
 if __name__ == "__main__":

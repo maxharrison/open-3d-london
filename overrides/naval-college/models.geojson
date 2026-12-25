@@ -20,10 +20,11 @@
       "properties": {
         "action": "add",
         "file": "models/king-william-court.glb",
-        "sha256": "00bb3213db23d6db40a91672bb093221f60dd43cac03df236a9da35b9d246c30",
+        "sha256": "329f1521e318173c089f26a3fbe6ed57a1f47d862c19029ef3fc0675aca7f14e",
         "far": "models/king-william-court-far.glb",
-        "far_sha256": "f4dbca0d49a164211d4c7c48b60e450230110f14a74564f8ee78da7ca2926719",
-        "landmark": true,
+        "far_sha256": "7edf382acba7a8bbe40e1eb3d23223d09d8d5a2ae83c2ad39abd6b140a44a7d1",
+        "alone": true,
+        "level": 7.45,
         "replaces": {
           "relation/3206882": 16,
           "way/1105881559": 9,
@@ -35,7 +36,7 @@
           "way/1125965433": 8
         },
         "source": "OSM relation/3206882 v16 and its parts for the plan, way/1125965433 v8 for the dome, way/1105881558 for the covered walk, and heights by proportion from the listed photos, scaled to the OSM distance of 56.2 m between the domes and to the OSM plans.",
-        "reason": "The generated building has no dome, no open colonnade and no brick west front. The two domes are the best known view in Greenwich.",
+        "reason": "The generated building has no dome, no open colonnade and no brick west front. The two domes are the best known view in Greenwich. It has its own level, because the open colonnade stands on the walk, 1.3 m above most of the ground round the outline.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:LONDON_2010_University_of_Greenwich_-_panoramio.jpg",
@@ -155,10 +156,11 @@
       "properties": {
         "action": "add",
         "file": "models/queen-mary-court.glb",
-        "sha256": "8c3e2bbfede759f4288d5dbcd1cce516edd91a431bb8f0a01238a87dbba8bc2e",
+        "sha256": "3157bcee5b24265f08c4e9e010c1e6df46a7b6d32d10499856656dd6422488e9",
         "far": "models/queen-mary-court-far.glb",
-        "far_sha256": "178551e077c3cdc2d63b023a3b2943153a6a46eab7b88ad04d633a2a03bc1631",
-        "landmark": true,
+        "far_sha256": "f6b6412504280275eb6d8cb0d234630d5b053c1694669a63e5f73d4ca9b581e4",
+        "alone": true,
+        "level": 7.45,
         "replaces": {
           "relation/14291264": 16,
           "way/1105881560": 9,
@@ -170,7 +172,7 @@
           "way/1125965439": 8
         },
         "source": "OSM relation/14291264 v16 and its parts for the plan, way/1125965439 v8 for the dome, way/1105881550 for the covered walk, and heights by proportion from the listed photos, scaled to the OSM distance of 56.2 m between the domes and to the OSM plans.",
-        "reason": "The generated building has no dome and no open colonnade. The two domes are the best known view in Greenwich.",
+        "reason": "The generated building has no dome and no open colonnade. The two domes are the best known view in Greenwich. It has its own level, because the open colonnade stands on the walk, 1.3 m above most of the ground round the outline.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:LONDON_2010_University_of_Greenwich_-_panoramio.jpg",

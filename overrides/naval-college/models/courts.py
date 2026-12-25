@@ -1,6 +1,7 @@
 """The parts that the two domed courts share: dome, colonnade, pavilions and wings.
 Plans are in metres in one local grid for both courts. u runs across from the middle of the walk towards a court, v runs north.
-King William Court is Queen Mary Court mirrored in u, except for the ends and the backs. y = 0 is the floor of the colonnade."""
+King William Court is Queen Mary Court mirrored in u, except for the ends, the backs and the roofs.
+y = 0 is the floor of the colonnade, 7.45 m above sea level. Roofs, parapets and chimneys have the heights of the 1 m LiDAR survey."""
 import numpy as np
 import shapely as s
 from shapely.affinity import rotate, translate
@@ -13,6 +14,7 @@ DOME = (28.1, 0)
 DEEP = -4                                       # the walls end here, below the lowest ground
 FLOOR, CAP, EAVES, RAIL = .05, 6.85, 8.3, 9.65  # colonnade: floor, column top, cornice top, balustrade top
 SILL, TOP, APEX = 11.4, 16.0, 19.3              # wings: upper sill, cornice top, pediment top
+PARAPET, BALUSTRADE = 16.9, 17.85               # wings: tops of a plain parapet and of a balustrade
 MATERIALS = {
     "stone": (0xD6CFC0, 0, .86), "stone:aged": (0xB4AA94, 0, .92), "lead": (0x767B81, 0, .75), "glass": (0x39444C, 0, .15),
     "sash": (0xE2DCC4, 0, .7), "dark": (0x1D1E20, 0, .8), "gold": (0xE0A51E, .6, .35), "brick": (0x4B3C33, 0, .95)}
@@ -419,6 +421,7 @@ class Court(Model):
         self.flat("sash", ROOF, 7.25, False)
         self.mould("stone", ROOF, [(.14, 7.7, 7.85), (.58, 7.85, EAVES)])
         self.flat("lead", ROOF, EAVES - .02)
+        self.leads()
         for v in SIDE:
             self.rib(18.2, 21.9, v - .5, v + .5)
         for a in wide:
@@ -435,6 +438,17 @@ class Court(Model):
             F = self.front((e, v), (e, 10 if n > 0 else -86.8), (20, v))
             length = 4.4
             self.rail(F, [(.2, 1.1), (length - .9, length)], EAVES, RAIL, -.2)
+
+    def leads(self):
+        """The lead roof behind the balustrade. On King William Court its middle rises towards the courtyard."""
+        inner = ROOF.buffer(-.75, join_style="mitre")
+        for v0, v1, y in ((-92, -57, 8.95), (-57, 15, 9.35)) if self.sign < 0 else ((-92, -50, 8.75), (-50, -27, 9.05), (-27, 15, 8.75)):
+            self.solid("lead", inner.intersection(s.box(0, v0, 99, v1)), EAVES - .1, y)
+        if self.sign < 0:
+            v0, v1 = -54.2, -23.5
+            self.box("lead", 22.3, 26.3, v0, v1, 9.3, 10.45)
+            slope = [(18.6, v0, 9.4), (22.3, v0, 10.45), (22.3, v1, 10.45), (18.6, v1, 9.4)]
+            self.hexa("lead", [self.x(u, v, 9.3) for u, v, _ in slope] + [self.x(*q) for q in slope])
 
     def low(self, F, a, b):
         F.box("stone", a, b, .6, .74, -.24, .24, (3, 5))
@@ -463,7 +477,8 @@ class Court(Model):
                     self.quoins(F, q, q + .8, .8, 6.4, .14, .93, AGED)
                     F.box(AGED, q - .1, q + .9, 0, .8, 0, .28, (4,))
                     F.box(AGED, q - .1, q + .9, 6.4, CAP, 0, .28, (4,))
-            self.turret(24.6, (a + b) / 2)
+            if a > -30 or self.sign < 0:                # Queen Mary Court has only the northern one (photos 13 and 26)
+                self.turret(24.6, (a + b) / 2)
             G = self.front((27.0, a), (27.0, b), (25, (a + b) / 2))
             self.wall(G, "stone", 0, 6.7 if a > -30 else 6.6, 0, 7.5, [self.window(G, 3.3, 1.5, 1.2, 5.2, 1, (3, 5), trim=.25)], .02)
         self.box(AGED, 27.6, 27.9, -49.6, -27.4, 0, 7.4)
@@ -479,12 +494,10 @@ class Court(Model):
         self.order(G, [(c - .4, c + .4) for c in (.5, 5.2, 8.9, 13.3, 17.0, 21.7)], 0, 6.8, .2)
         # The gable over the middle
         G = self.front((28.35, -27.4), (28.35, -49.6), (20, -40))
-        self.pediment(G, 11.1, 9.4, EAVES, 3.6, back=7.4)
-        H = self.front((21.0, -27.4), (21.0, -49.6), (30, -40))
-        self.wall(H, "stone", 1.7, 20.5, EAVES, EAVES + .01)
+        self.pediment(G, 11.1, 9.4, EAVES, 3.6, back=2)
+        H = self.front((26.35, -27.4), (26.35, -49.6), (30, -40))
         H.relief("stone", s.Polygon([(1.7, EAVES), (20.5, EAVES), (11.1, EAVES + 3.6)]), 0, 0, "none")
-        H.relief("stone", s.Polygon([(1.5, EAVES), (11.1, EAVES + 3.68), (20.7, EAVES), (20, EAVES), (11.1, EAVES + 3.35), (2.2, EAVES)]), -.2, .25)
-        self.box("stone", 21.0, 22.2, -39.1, -37.9, EAVES + 3, EAVES + 4.4)
+        self.box("stone", 27.0, 28.2, -39.1, -37.9, EAVES + 3, EAVES + 4)
 
     def turret(self, u, v):
         """The square open lanterns that stand on the colonnade roof."""
@@ -668,17 +681,17 @@ class Court(Model):
         F.box("stone", s0, s1, 3.2, 3.45, 0, .16, (4,))
         F.box("stone", s0, s1, 10.7, SILL, 0, .22, (4,))
 
-    def eaves(self, a, b, inside, high=17.2, rail=None, pitch=.6, past=(0, 0)):
+    def eaves(self, a, b, inside, high=PARAPET, rail=None, pitch=.6, past=(0, 0)):
         """The main cornice along one side of a wing, with a parapet on it."""
         F = self.front(a, b, inside)
         F.sweep("stone", [(0, 15.35), (.1, 15.35), (.2, 15.6), (.52, 15.64), (.62, 15.9), (.62, TOP), (-.7, TOP)], -past[0], F.length + past[1], any(past))
         if rail:
-            F.box("stone", 0, F.length, TOP, 16.9, -.62, -.12, (0,))
-            self.rail(F, rail, 16.9, 18.3, -.37, .2, pitch, pitch > 1)
+            F.box("stone", 0, F.length, TOP, 16.6, -.62, -.12, (0,))
+            self.rail(F, rail, 16.6, BALUSTRADE, -.37, .2, pitch, pitch > 1)
         else:
             F.sweep("stone", [(0, TOP), (0, high - .15), (.1, high - .15), (.1, high), (-.6, high), (-.6, TOP)], 0, F.length, any(past))
 
-    def roof(self, u0, u1, v0, v1, low=16.5, high=19.7, run=4.2, hip=(True, True)):
+    def roof(self, u0, u1, v0, v1, low, high, run, hip=(True, True)):
         """A lead roof with steep sides and a flat top."""
         a, b = (run if hip[0] else 0), (run if hip[1] else 0)
         A = [(u0, v0, low), (u1, v0, low), (u1, v1, low), (u0, v1, low)]
@@ -826,6 +839,9 @@ def simple(sign, point, extra):
     rim = ROOF.buffer(.1, join_style="mitre")
     edge = rim.difference(ROOF.buffer(-.45, join_style="mitre")).intersection(s.union_all([s.box(17, -92, 18.1, 15), s.box(17, 13.9, 39, 15), s.box(17, -92, 40, -90.8)]))
     m.solid("stone", edge, EAVES, RAIL, under=True)
+    box("lead", 18.3, 26.3, -90.6, 13.7, EAVES - .1, 9.2 if sign < 0 else 8.8)
+    if sign < 0:
+        box("lead", 22.3, 26.3, -54.2, -23.5, 9.1, 10.45)
     for a, b, c in (((21.9, 10), (21.9, -10.2), 5), ((22.1, -66.7), (22.1, -86.8), 5), ((21.9, 10.12), (34.3, 10.12), -5), ((22.1, -86.92), (34.9, -86.92), 5)):
         F = m.front(a, b, (27 if a[0] == b[0] else a[0], a[1] + c))      # the shaded walls behind the columns
         m.lights(F, [F.length / 2], F.length, FLOOR, CAP, AGED)
@@ -833,10 +849,11 @@ def simple(sign, point, extra):
         box(AGED, 22.3, 24.3, v - .9, v + .9, 0, 7)
     for a, b in ((-27.4, -20.7), (-56.2, -49.6)):
         box(AGED, 21.95, 27, a, b, 0, 7)
-        box("stone", 23.2, 26, (a + b) / 2 - 1.4, (a + b) / 2 + 1.4, EAVES - .1, 12.75)
-        m.turned("stone", (24.6, (a + b) / 2), [(1.95, 12.7), (1.95, 13.1), (.6, 14.3), (.02, 15.5)], 4, np.pi / 4)
+        if a > -30 or sign < 0:
+            box("stone", 23.2, 26, (a + b) / 2 - 1.4, (a + b) / 2 + 1.4, EAVES - .1, 12.75)
+            m.turned("stone", (24.6, (a + b) / 2), [(1.95, 12.7), (1.95, 13.1), (.6, 14.3), (.02, 15.5)], 4, np.pi / 4)
     box(AGED, 27.6, 28.3, -49.6, -27.4, 0, 7)
-    m.gable((21, -29.1), (21, -47.9), (7.3, 0), EAVES - .2, 3.7)
+    m.gable((26.35, -29.1), (26.35, -47.9), (2, 0), EAVES - .2, 3.7)
     # Dome
     m.solid("stone", OCTAGON.buffer(.1, join_style="mitre"), TOP - .5, 20.85, "lead", True)
     drum = disc(5.3, 4).union(corners([(3.3, 3.3), (3.75, 5.6), (4.6, 5.6), (5.6, 4.6), (5.6, 3.75)]))
@@ -845,10 +862,10 @@ def simple(sign, point, extra):
     for a in [a + b for a in range(0, 360, 90) for b in (-24, 0, 24)]:
         pts = [np.array(q.coords[0]) for q in (rotate(s.Point(DOME[0] + 5.45, b), a, origin=DOME) for b in (-.45, .45))]
         m.quad("glass", (*pts[0], 21.2), (*pts[1], 21.2), (*pts[1], 25.7), (*pts[0], 25.7), np.append((pts[0] + pts[1]) / 2 - DOME, 0))
-    m.turned("stone", DOME, [(5.4, 26.9), (5.45, 29.3), (0.02, 29.32)], 16)
-    m.turned("lead", DOME, [(5.4, 29.3), (5.4, 29.7), (4.8, 30.4), (4.5, 32), (3.4, 34.05), (1.6, 35.4), (1.5, 35.9)], 16)
-    m.turned("stone", DOME, [(1.5, 35.9), (.94, 35.92), (.94, 37.9), (1.2, 38.4), (1.2, 38.7), (.02, 38.72)], 8)
-    m.turned("gold", DOME, [(.8, 38.7), (.6, 39.6), (.33, 40), (.27, 42.9), (.02, 43)], 6)
+    m.turned("stone", DOME, [(5.4, 26.9), (5.45, 29.3), (0.02, 29.32)], 12)
+    m.turned("lead", DOME, [(5.4, 29.3), (5.4, 29.7), (4.8, 30.4), (4.5, 32), (3.4, 34.05), (1.6, 35.4), (1.5, 35.9)], 12)
+    m.turned("stone", DOME, [(1.5, 35.9), (.94, 35.92), (.94, 37.9), (1.2, 38.4), (1.2, 38.7), (.02, 38.72)], 6)
+    m.turned("gold", DOME, [(.8, 38.7), (.6, 39.6), (.33, 40), (.27, 42.9), (.02, 43)], 4)
     for n in (1, -1):
         F = m.front((26.6, 5.62 * n), (29.6, 5.62 * n), DOME)
         F.box("stone", -.2, 3.2, 27, 30, -1.5, 0)
@@ -902,7 +919,7 @@ def arch(self, u, width, v, y, rise):
     self.quad("stone", (u, line[0][0], y), (u, line[-1][0], y), (u - 7, line[-1][0], y), (u - 7, line[0][0], y), np.array([0, 0, -1.]))
 
 
-def hip(self, u0, u1, v0, v1, low, high, run=4.2):
+def hip(self, u0, u1, v0, v1, low, high, run):
     """A closed roof block with sloping long sides."""
     self.box("lead", u0, u1, v0, v1, low - .3, low, under=True)
     long = u1 - u0 > v1 - v0
