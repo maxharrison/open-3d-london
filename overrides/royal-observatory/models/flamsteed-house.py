@@ -22,9 +22,9 @@ PLINTH = (.5, .87)             # SURVEY white band round the brown block, at the
 BASEMENT = (-1.75, .1)         # SURVEY basement windows in the west wall, where the ground is lower
 RAILING = 0                    # SURVEY foot of the railings in front of the east door
 
-RED, STOCK = "brick:red", "brick:stock"                 # the viewer draws its brick on everything called brick
-MATERIALS = {RED: (0xA57866, 0, .9), STOCK: (0x8E7F69, 0, .9), "stucco": (0xF3EDE2, 0, .8), "glass": (0x4A555E, .5, .15),
-             "lead": (0x9A9FA5, .1, .6), "ball": (0xC4202A, .1, .45), "dark": (0x24262A, .1, .6), "gold": (0xD9AE48, .5, .4)}
+RED, BRIGHT, STOCK = "brick:red", "brick:bright", "brick:stock"   # the viewer draws its brick on everything called brick
+MATERIALS = {RED: (0x8C6D59, 0, .9), BRIGHT: (0xA57866, 0, .9), STOCK: (0x8E7F69, 0, .9), "stucco": (0xF3EDE2, 0, .8), "glass": (0x4A555E, .5, .15),
+             "lead": (0x9A9FA5, .1, .6), "ball": (0xC4202A, .1, .45), "dark": (0x24262A, .1, .6)}
 FAR = {**MATERIALS, "pane": (0x5F666B, 0, .5)}
 
 WEST, EAST, NORTH = -4.15, 6.9, 9.9
@@ -105,8 +105,8 @@ def summerhouse(m, box, foot, west):
     ring, (u0, v0, u1, v1) = box_ring(*box), box
     S, E, N, W = m.sides(ring)
     c, y = (u1 - u0) / 2, foot
-    small = lambda w, x=c: sash(w, x, .48, y + 3.68, y + 4.34, 3, 2)
-    big = lambda w, x=c: sash(w, x, .48, y + .92, y + 2.5, 3, 4)
+    small = lambda w, x=c: sash(w, x, .48, y + 3.68, y + 4.34, 3, 2, reveal=BRIGHT)
+    big = lambda w, x=c: sash(w, x, .48, y + .92, y + 2.5, 3, 4, reveal=BRIGHT)
     holes = {k: [] for k in "SENW"}
     holes["N"] = [small(N), big(N)]
     if west:
@@ -118,10 +118,10 @@ def summerhouse(m, box, foot, west):
         S.box("stucco", c - .5, c + .5, y + .85, y + .95, 0, .08)
     q = s.box(c - .45, y, c + .45, y + 2.35)
     flat(door, "dark", c - .45, c + .45, y, y + 2.35, -.2)
-    door.reveal(RED, q, -.2)
+    door.reveal(BRIGHT, q, -.2)
     holes["E" if west else "W"].append(q)
     for w, k in ((S, "S"), (E, "E"), (N, "N"), (W, "W")):
-        cut(w, RED, y, y + 4.95, holes[k])
+        cut(w, BRIGHT, y, y + 4.95, holes[k])
     m.extrude(STOCK, s.box(u0 - .04, v0 - .04, u1 + .04, v1 + .04), DEEP, y)
     for i in range(4):
         m.quoins("stucco", ring[i - 1], ring[i], ring[(i + 1) % 4], y, y + 2.88)
@@ -185,10 +185,10 @@ def turret(m, box, east):
     m.block("dark", cu - .75, cv - .05, cu + 1.05, cv + .05, y - .05, y + .05, bottom=True)
     w = m.front((cu - 2, cv), (cu + 2, cv))
     fan = s.Polygon([(1.0, y), (1.25, y - .2), (1.62, y - .2), (1.5, y), (1.62, y + .2), (1.25, y + .2)])
-    w.relief("gold", fan, -.05, .05)
-    w.m.face("gold", *[(cu - 2 + x, cv + .05, h) for x, h in ((1.62, y - .2), (1.25, y - .2), (1.0, y))])
-    w.m.face("gold", *[(cu - 2 + x, cv + .05, h) for x, h in ((1.0, y), (1.25, y + .2), (1.62, y + .2), (1.5, y))])
-    w.m.face("gold", *[(cu - 2 + x, cv + .05, h) for x, h in ((1.5, y), (1.62, y - .2), (1.0, y))])
+    w.relief("dark", fan, -.05, .05)
+    w.m.face("dark", *[(cu - 2 + x, cv + .05, h) for x, h in ((1.62, y - .2), (1.25, y - .2), (1.0, y))])
+    w.m.face("dark", *[(cu - 2 + x, cv + .05, h) for x, h in ((1.0, y), (1.25, y + .2), (1.62, y + .2), (1.5, y))])
+    w.m.face("dark", *[(cu - 2 + x, cv + .05, h) for x, h in ((1.5, y), (1.62, y - .2), (1.0, y))])
 
 
 def scroll(m, east):
@@ -490,7 +490,7 @@ def far():
     for box, y in SUMMER:
         ring = box_ring(*box)
         solid(STOCK, ring, DEEP, y)
-        solid(RED, ring, y, y + 5.0)
+        solid(BRIGHT, ring, y, y + 5.0)
         solid("stucco", s.box(*box).buffer(.24, join_style="mitre").exterior.coords, y + 5.0, y + 5.24, "lead")
         for w in m.sides(ring):
             for a, b in ((0, .54), (w.length - .54, w.length)):

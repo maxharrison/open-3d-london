@@ -13,7 +13,7 @@ FOOT = 0                       # SURVEY level of the terrace round the cone
 
 R, LEAN, LOW = 7.85, np.radians(51.5), 3.65            # LOW is the height of the rim on the north side
 TALL = 2 * R * np.tan(LEAN)                            # where the cone would end
-MATERIALS = {"bronze:a": (0x504E4A, .3, .55), "bronze:b": (0x545350, .3, .55), "bronze:c": (0x4D4A45, .3, .55), "glass": (0x5E6C78, .5, .1),
+MATERIALS = {"bronze:a": (0x40433D, .3, .55), "bronze:b": (0x444A43, .3, .55), "bronze:c": (0x3F3E38, .3, .55), "glass": (0x5E6C78, .5, .1),
              "dark": (0x1E1F22, .2, .6), "steel": (0xB9BDC0, .4, .4)}
 FAR = MATERIALS
 

@@ -20,7 +20,7 @@ SOUTH = 0                      # SURVEY sill of the south doors, towards the gar
 
 STOCK, ARCH = "brick:stock", "brick:arch"              # the viewer draws its brick on everything called brick
 MATERIALS = {STOCK: (0x8E7F69, 0, .9), ARCH: (0xA57A6A, 0, .9), "stucco": (0xEFE8DA, 0, .8), "glass": (0x56626A, .5, .15),
-             "lead": (0x92979C, .1, .6), "dome": (0xB7C0AF, .05, .5), "dark": (0x25272E, .1, .6), "tile": (0x866658, 0, .9)}
+             "lead": (0x92979C, .1, .6), "dome": (0xB7C0AF, .05, .5), "dark": (0x25272E, .1, .6), "tile": (0x5C443B, 0, .9)}
 FAR = {**MATERIALS, "pane": (0x62696D, 0, .5)}
 
 N0, S0 = 4.25, -4.05
