@@ -1,8 +1,8 @@
 """The Queen's House, Greenwich, with its terrace, curved stair and two colonnades.
 OSM relation/15327162 v5 and its parts, way/238208211 v11 and way/1031315329 v12.
-The plan is in a frame along the south front: u runs east, v north. y = 0 is the floor of the road under the house and
-of the colonnades. The lawn to the north lies about 1.85 m lower (photos 12, 20 and 44).
-Heights are proportions of photos 01 and 16, where the house is 35.2 m wide in OSM."""
+The plan is in a frame along the south front: u runs east, v north. y = 0 is the ground beside the road under the house.
+Heights of the fronts are proportions of photos 01 and 16, where the house is 35.2 m wide in OSM. The floors, the lawn and
+the roofs have the heights of the 1 m LiDAR survey. The survey does not show the chimneys, but photos up to 2024 do."""
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +14,9 @@ JOINT = "stucco:joint"
 MATERIALS = {"stucco": (0xF1EFE9, 0, .85), JOINT: (0xC9C5BB, 0, .9), "stone": (0xC2BCAE, 0, .85), "glass": (0x3C474F, .5, .15),
              "sash": (0xF6F4EE, 0, .7), "lead": (0x9AA0A5, 0, .85), "door": (0xB5802F, 0, .6), "dark": (0x47433D, 0, .8)}
 FAR = {**MATERIALS, "pane": (0x5A6266, 0, .6)}
-DEEP, LAWN = -4, -1.85
+DEEP, LAWN = -4, -2.02
+ROAD, WALK = .3, .55                                    # floors of the road under the house, just over the mapped paving, and of the colonnades
+LEADS = 12.85                                          # the flat roof
 STRING, LOGGIA, HEAD, CORNICE, PARAPET, TOP = 5.45, 5.6, 11.0, 11.95, 12.45, 13.46
 WEST, EAST, SOUTH, NORTH = -16.79, 18.41, -18.1, 17.6
 C = (WEST + EAST) / 2
@@ -337,16 +339,17 @@ def chimney(m, u, v, y1):
 
 def roofs(m, plain=False):
     m.deck("lead", PLAN.difference(s.union_all(COURTS)), 12.3)
-    m.hip(C - 6.6, 5.0, C + 6.6, 16.6, 12.3, 14.15, 4.4, 4.0)
-    m.hip(C - 5.2, -15.5, C + 5.2, -6.5, 12.3, 13.1, 4.2, 3.6)
+    m.extrude("lead", PLAN.buffer(-.8, join_style="mitre").difference(s.union_all(COURTS)), 12.3, LEADS, bottom=False)
+    m.hip(C - 7.4, 4.6, C + 7.4, 17, LEADS, 14.65, 6.2, 4.0)
+    m.hip(C - 5.2, -15.5, C + 5.2, -6.5, LEADS, 13.2, 4.2, 3.6)
     if plain:
         return
     for q in (-1, 1):
         for v0, v1 in ((-16.5, -6.5), (6.5, 16)):
             u = C + q * 14.2
-            m.hip(u - 2, v0, u + 2, v1, 12.3, 12.95, 1.9, 1.9)
+            m.hip(u - 2, v0, u + 2, v1, LEADS, 13.05, 1.9, 1.9)
     for court in COURTS:                               # low walls round the two wells
-        m.extrude("stucco", court.buffer(.35, join_style="mitre").difference(court), 12.2, 12.95, "stone", False)
+        m.extrude("stucco", court.buffer(.35, join_style="mitre").difference(court), 12.2, LEADS + .3, "stone", False)
 
 
 def inside(m):
@@ -357,10 +360,10 @@ def inside(m):
             w = m.front(u, v, f)
             if half:
                 holes = [pane(w, x, *y, .55) for x in (-1.5, 1.5) for y in ((1.15, 4.2), (7.0, 9.6))]
-                shape = s.box(-(u1 - u0) / 2, DEEP, (u1 - u0) / 2, 12.25)
+                shape = s.box(-(u1 - u0) / 2, DEEP, (u1 - u0) / 2, LEADS)
             else:
                 holes = [w.opening(MID, GATE, DEEP, GATE_TOP, True, 12), *[pane(w, x, 7.0, 9.6, .55) for x in (-2.6, 1.7)]]
-                shape = s.box(v0, DEEP, v1, 12.25)
+                shape = s.box(v0, DEEP, v1, LEADS)
             w.relief("stucco", shape.difference(s.union_all(holes)), -.2, 0, "holes")
     for u0, u1 in ((-17.27, -9.85), (-3.78, 4.66), (10.58, 18.87)):
         w = m.front(u0, 0, "W")
@@ -368,42 +371,46 @@ def inside(m):
 
 
 def paving(m, far=False):
-    """The floor of the road under the house. It stays level where the ground beside it falls to the north."""
-    m.extrude("stone", s.box(-17.3, MID - GATE, 18.9, MID + GATE), DEEP, .04, bottom=False)
+    """The floor of the road under the house, with three steps up to the colonnade at each end (photo 22)."""
+    m.extrude("stone", s.box(-17.3, MID - GATE, 18.9, MID + GATE), DEEP, ROAD, bottom=False)
+    for u, k in ((-17.27, 1), (18.87, -1)):
+        for i in (1.5,) if far else (1, 2):
+            m.extrude("stone", s.box(min(u, u + k * i * .32), MID - GATE, max(u, u + k * i * .32), MID + GATE), ROAD, WALK - (WALK - ROAD) * i / 3, bottom=False)
     for c in () if far else COURTS:
-        m.extrude("stone", c.difference(s.box(-20, MID - GATE, 20, MID + GATE)), DEEP, .04, bottom=False)
+        m.extrude("stone", c.difference(s.box(-20, MID - GATE, 20, MID + GATE)), DEEP, ROAD, bottom=False)
 
 
 def wing(m, ends, far=False):
     """One colonnade: pairs of Tuscan columns, a boarded ceiling, a low lead roof and steps down to the north."""
+    h = WALK - .04                                     # heights below count from just under the floor
     n0, n1, s0, s1 = (np.array(p) for p in ends[:4])
     line = lambda a, b, t: a + (b - a) * t
     # Along the house first, t runs from the house to the far end.
     plan = lambda k0, k1: s.Polygon([line(s0, n0, k0), line(s1, n1, k0), line(s1, n1, k1), line(s0, n0, k1)])
-    m.extrude("stone", plan(0, 1), DEEP, .04, bottom=False)
+    m.extrude("stone", plan(0, 1), DEEP, WALK, bottom=False)
     deep = np.linalg.norm(n0 - s0)
     for k in range(1, 7):                              # seven risers
         if not far:
-            m.extrude("stone", plan(.99, 1 + k * .34 / deep), DEEP, .04 - k * .155, bottom=False)
+            m.extrude("stone", plan(.99, 1 + k * .34 / deep), DEEP, WALK - k * .155, bottom=False)
             a, b = (line(e0, e1, 1 + (k - 1) * .34 / deep + .0015) for e0, e1 in ((s0, n0), (s1, n1)))
             a, b = (a, b) if a[0] > b[0] else (b, a)          # the shadow under each nosing
-            y = .04 - (k - 1) * .155
+            y = WALK - (k - 1) * .155
             A, B, D, E = m.p(*a, y - .06), m.p(*b, y - .06), m.p(*b, y - .02), m.p(*a, y - .02)
             m.add("dark", [[A, B, D], [A, D, E]])
     if far:
-        ramp = [m.p(*q, h) for q, h in ((n0, .04), (n1, .04), (line(s1, n1, 1 + 2.1 / deep), -1.05), (line(s0, n0, 1 + 2.1 / deep), -1.05))]
+        ramp = [m.p(*q, y) for q, y in ((n0, WALK), (n1, WALK), (line(s1, n1, 1 + 2.1 / deep), WALK - 1.09), (line(s0, n0, 1 + 2.1 / deep), WALK - 1.09))]
         low = [q * [1, 0, 1] + [0, DEEP, 0] for q in ramp]
         m.hexa("stone", low + ramp)
     r = .55 / deep
-    m.extrude("stucco", plan(.02, .98), 4.55 if not far else 4.15, 5.15, "lead")
+    m.extrude("stucco", plan(.02, .98), h + (4.15 if far else 4.55), h + 5.15, "lead")
     if not far:
         for a, b in ((.015, .015 + 2 * r), (.985 - 2 * r, .985)):   # the beams over each row
-            m.extrude("stucco", plan(a, b), 4.12, 4.6)
-        for a, b, y0, y1 in ((-.012, .02, 4.98, 5.15), (.98, 1.012, 4.98, 5.15)):
-            m.extrude("stucco", plan(a, b), y0, y1, "lead")
+            m.extrude("stucco", plan(a, b), h + 4.12, h + 4.6)
+        for a, b in ((-.012, .02), (.98, 1.012)):
+            m.extrude("stucco", plan(a, b), h + 4.98, h + 5.15, "lead")
     q0, q1 = (line(s0, n0, .5), line(s1, n1, .5))
-    A, B, D, E = (m.p(*q, 5.15) for q in (line(s0, n0, -.012), line(s1, n1, -.012), line(s1, n1, 1.012), line(s0, n0, 1.012)))
-    R, T = m.p(*q0, 5.6), m.p(*q1, 5.6)
+    A, B, D, E = (m.p(*q, h + 5.15) for q in (line(s0, n0, -.012), line(s1, n1, -.012), line(s1, n1, 1.012), line(s0, n0, 1.012)))
+    R, T = m.p(*q0, h + 5.69), m.p(*q1, h + 5.69)
     for t in ([A, B, T], [A, T, R], [D, E, R], [D, R, T], [B, D, T], [E, A, R]):
         up = np.cross(np.subtract(t[1], t[0]), np.subtract(t[2], t[0]))
         out = (np.mean(t, 0) - (A + B + D + E) / 4) * [1, 0, 1] + [0, 9, 0]
@@ -413,18 +420,18 @@ def wing(m, ends, far=False):
             c = line(line(s0, n0, k), line(s1, n1, k), t)
             w = m.front(*c, "S")
             if far:
-                w.box("stone", -.28, .28, 0, 4.2, -.28, .28, (0, 1))
+                w.box("stone", -.28, .28, h, h + 4.2, -.28, .28, (0, 1))
                 continue
-            w.box("stone", -.45, .45, .02, .16, -.45, .45, (0,))
-            w.lathe("stone", 0, 0, [(.45, .16), (.335, .38), (.275, 3.78), (.4, 4.0)], 10)
-            w.box("stone", -.42, .42, 4.0, 4.14, -.42, .42, (1,))
+            w.box("stone", -.45, .45, h + .02, h + .16, -.45, .45, (0,))
+            w.lathe("stone", 0, 0, [(.45, h + .16), (.335, h + .38), (.275, h + 3.78), (.4, h + 4.0)], 10)
+            w.box("stone", -.42, .42, h + 4.0, h + 4.14, -.42, .42, (1,))
     if far:
         return
     for t in (.17, .5, .83):                           # hanging lanterns
         w = m.front(*line(line(s0, n0, .5), line(s1, n1, .5), t), "S")
-        w.lathe("dark", 0, 0, [(.05, 3.72), (.05, 4.6)], 3)
-        w.lathe("glass", 0, 0, [(.1, 3.1), (.17, 3.55)], 6)
-        w.lathe("dark", 0, 0, [(.2, 3.55), (.08, 3.72), (.04, 3.8)], 6)
+        w.lathe("dark", 0, 0, [(.05, h + 3.72), (.05, h + 4.6)], 3)
+        w.lathe("glass", 0, 0, [(.1, h + 3.1), (.17, h + 3.55)], 6)
+        w.lathe("dark", 0, 0, [(.2, h + 3.55), (.08, h + 3.72), (.04, h + 3.8)], 6)
 
 
 def arc(q, r, a):
