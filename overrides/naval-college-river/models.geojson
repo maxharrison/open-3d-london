@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/king-charles-court.glb",
-        "sha256": "1bea31ed5f590e8734a4865bd30b5e585e1a5b6a6472e4f93736ce9ab767580d",
+        "sha256": "bf87df30545247a7a85cd5a95c105bb76007c54f876c17e835c3ccf89e755e11",
         "far": "models/king-charles-court-far.glb",
-        "far_sha256": "023e512d41ba8f53d588fe9344de4e49fed81571a2eb0af66740ffbc6e9454ee",
+        "far_sha256": "e20e108318debe6b7e3447bb0bda274b0f8c38caf805302c48d15af6bfbbec57",
         "replaces": {
           "relation/14291263": 11,
           "way/1183675921": 2,
@@ -141,9 +141,9 @@
         "action": "add",
         "alone": true,
         "file": "models/queen-anne-court.glb",
-        "sha256": "0d545653398ab1c5ac16fef41b326347f69710a7effebedd63461ec0d0ce8c3e",
+        "sha256": "c59eb9081a9d64fdb667cc46fcd48895812d5f9550107cdcf7cf0a1c141b4791",
         "far": "models/queen-anne-court-far.glb",
-        "far_sha256": "c66b24d67a2f5c70f7a000cf831d5c26df33aa0842e62ee895984cd2f6c11daa",
+        "far_sha256": "91022d63b44858f4cf23b3cf64babddae875ca0e5a53145135a481417233aaf7",
         "replaces": {
           "relation/3206883": 23
         },

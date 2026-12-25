@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely as s
-from court import CAP, DEEP, EAVES, FAR, MATERIALS, Block, Site, chimney, court_wall, far_block, far_range, hip, quads, range_front, save, slab, solid
+from court import CAP, DEEP, EAVES, FAR, MATERIALS, ROOF, Block, Site, chimney, court_wall, far_block, far_range, hip, quads, range_front, save, slab, solid
 from kit import Model
 
 POINT = (538617, 177998)
@@ -17,20 +17,24 @@ COURT = s.Polygon([(-30.23, -62.86), (-25.94, -62.86), (-25.94, GATES[1]), (-17.
 
 
 def blocks(site):
-    north = Block(site, C, 27, 6.7, NORTH, "N", 14.5, [(6.7, -3.1, 2.1, CAP, False), (-3.1, GATES[0], 1.6, 7.5, True)],
-                  [(21.9, 2.4, 22.6), (16.8, 2.6, 23.7), (10.3, 2.6, 23.7), (-11.3, 2.6, 23.7), (-17.7, 2.6, 23.7), (-23.5, 2.6, 22.6)], [(EAST - C, 26.55)], [24.2])
-    south = Block(site, C, 27, -83.15, SOUTH, "S", 14.5, [(-83.15, -73, 2.1, CAP, False), (-73, GATES[1], 1.6, 7.5, True)],
-                  [(21.9, 2.4, 22.6), (16.8, 2.4, 23.7), (10.3, 2.4, 23.7), (-11.3, 2.4, 23.7), (-17.7, 2.4, 23.7), (-23.5, 2.4, 22.6)], [(EAST - C, 26.55)], [24.2])
+    # Both ways through are open to the sky behind the front wall (photo 39 and the survey).
+    north = Block(site, C, 27, 6.7, NORTH, "N", 14.5, [(6.7, 3.9, 2.1, CAP, False), (3.9, -3.1, 2.1, ROOF, False), (-3.1, GATES[0], 1.6, 7.5, True)],
+                  [(22.5, 2.4, 21.5), (17.2, 2.6, 22.6), (10.6, 2.6, 22.6), (-11.3, 2.6, 22.6), (-17.3, 2.6, 22.6), (-23.5, 2.6, 21.6)], [(EAST - C, 26.55)], [24.2])
+    south = Block(site, C, 27, -83.15, SOUTH, "S", 14.5, [(-83.15, -80.3, 2.1, CAP, False), (-80.3, -73.6, 2.1, ROOF, False), (-73.6, GATES[1], 1.6, 7.5, True)],
+                  [(17.1, 2.4, 22.5), (10.9, 2.4, 22.5), (7.2, 1.6, 22.2), (-5.3, 1.6, 22.5), (-10.8, 2.4, 22.6), (-17.9, 2.4, 22.6), (-23.7, 2, 22.5)], [(EAST - C, 26.55)], [24.2])
     return north, south
 
 
 def roofs(site):
-    hip(site, WEST, SOUTH, -35, NORTH, EAVES, 17.4, 0)
-    hip(site, -13.32, SOUTH, EAST, NORTH, EAVES, 17.4, 0)
-    site.deck("lead", s.box(-35, SOUTH, -13.32, NORTH).difference(COURT), EAVES)
+    """Two ridges on the west range and one on the east range."""
+    site.deck("lead", s.box(WEST, SOUTH, EAST, NORTH).difference(COURT), EAVES - .1)
+    for u0, u1, y in ((-46.9, -39.7, 16.1), (-39.1, -31.9, 16.35), (-13.32, -.4, 16.4)):
+        hip(site, u0, SOUTH, u1, NORTH, EAVES - .15, y, 0)
+    site.deck("lead", s.box(-41, SOUTH, -38, NORTH), 14.5)
 
 
-STACKS = [(u, v) for u in (-39.4, -8.5) for v in (-25, -18, -11, 11, 18, 25)]
+# The survey has the chimneys of the west range only at its ends. Photos 10 and 19 show three on each half.
+STACKS = [(-39.1, v) for v in (-68, -59.9, -52.1, -24.3, -16.6, -8.6)] + [(-6.8, v) for v in (-60.1, -52.1, -24.3, -16.2)]
 
 
 def full():
@@ -46,8 +50,8 @@ def full():
     roofs(site)
     mid = (NORTH + SOUTH) / 2
     for u, v in STACKS:
-        chimney(site, u, mid + v, 1.3, 2, 15, 19.7)
-    chimney(site, -43.4, mid, .9, 1.3, 15, 18.3)
+        chimney(site, u, v, 1.3, 2, 14.3, 19.4)
+    chimney(site, -43.4, mid, .9, 1.3, 15, 17.4)
     return m
 
 
@@ -70,9 +74,8 @@ def far():
         for v, n in ((-22.2, (-1, 0, 1)), (-54, (-1, 0, 1))):
             quads(site.front(u, v, side), "pane", [4.3 * k for k in n], ((1.6, 4.0), (6.7, 9.2)), .6, 0)
     roofs(site)
-    mid = (NORTH + SOUTH) / 2
     for u, v in STACKS:
-        slab(site, "stone", s.box(u - .75, mid + v - 1.1, u + .75, mid + v + 1.1).exterior.coords[:-1], 14.5, 19.7)
+        slab(site, "stone", s.box(u - .75, v - 1.1, u + .75, v + 1.1).exterior.coords[:-1], 14, 19.4)
     return m
 
 

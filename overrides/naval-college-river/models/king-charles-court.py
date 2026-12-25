@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely as s
-from court import CAP, DEEP, EAVES, FAR, MATERIALS, TRIM, WALL, Block, Site, chimney, court_wall, far_block, far_range, hip, quads, range_front, save, slab
+from court import CAP, DEEP, EAVES, FAR, MATERIALS, MIDDLE, ROOF, TRIM, WALL, Block, Site, chimney, court_wall, far_block, far_range, hip, quads, range_front, save, slab
 from kit import Model
 
 POINT = (538500, 177930)
@@ -15,11 +15,11 @@ STAIR = s.box(-3.15, SOUTH, INNER_E, -78.2)           # a small projection in th
 def blocks(site):
     north = Block(site, C, 26.54, -4.2, NORTH, "N", 14.1,
                   [(-4.2, -5.2, 2.1, CAP, False), (-5.2, -7.2, 1.45, 4.5, True), (-7.2, NORTH, 1.6, 7.5, True)],
-                  [(18.4, 1.5, 23.7), (11.9, 1.5, 23.7), (-9.6, 1.6, 23.7), (-15.9, 1.6, 23.7), (-21.9, 2, 23.7)],
+                  [(17.2, 1.5, 22.7), (11.2, 1.5, 22.6), (-10.9, 1.6, 22.6), (-17.3, 1.6, 22.5), (-24.4, 2, 22.4)],
                   [(-26.1, -18.66), (INNER_W - C, INNER_E - C), (EAST - C, 26.09)], (-22.6, -4.3, 4.2, 8.3))
     south = Block(site, C, 26.7, -93.15, SOUTH, "S", 14.1,
                   [(-93.15, -86, 2.1, CAP, False), (-86, SOUTH, 1.6, 7.5, True)],
-                  [(18.4, 1.6, 23.7), (11.9, 1.6, 23.7), (-9.6, 1.6, 23.7), (-15.9, 1.6, 23.7), (22.4, 2, 22.4)],
+                  [(16.9, 1.6, 22.7), (10.2, 1.6, 22.7), (-6.4, 3, 22), (-20.1, 1.6, 22.2)],
                   [(-26.2, -18.66), (INNER_W - C, INNER_E - C), (EAST - C, 26.25)], (-22.6, -4.3))
     return north, south
 
@@ -46,6 +46,20 @@ def frontispiece(site):
     w.relief(WALL, s.box(-1.5, 9.3, 1.5, 11).difference(s.box(-1.3, 9.5, 1.3, 10.8)), 0, .08)
 
 
+def roofs(site):
+    """Two ridges on the east range, and three low ones behind the balustrade of the west range."""
+    for u0, u1 in ((INNER_E, EAST), (WEST, INNER_W)):
+        site.deck("lead", s.box(u0, SOUTH, u1, NORTH), EAVES - .1)
+    for u0, u1, y in ((INNER_E, 11.35, 16.4), (11.2, 19.4, 16.35), (WEST + .5, -20.2, 15.1), (-20.2, -16.3, 15.4), (-16.3, INNER_W, 15.1)):
+        hip(site, u0, SOUTH, u1, NORTH, EAVES - .1 if u0 > 0 else 14.3, y, 0)
+    site.deck("lead", s.box(9.7, SOUTH, 13.4, NORTH), 15.1)
+    slab(site, "lead", s.box(C - 6.3, NORTH + 1.5, C + 6.3, -5.7).exterior.coords[:-1], ROOF - .1, 19.4)      # over the river gate
+
+
+STACKS = [(11.2, v) for v in (-78.7, -75.1, -70.7, -61.2, -42.9, -39.3, -34.8, -26.8, -22.3, -18.7)]
+SMALL_STACKS = [(-21.4, -21.5, 14.3, 19), (-20.7, -54, MIDDLE - .1, 19.4), (-20.7, -42.3, MIDDLE - .1, 19.5), (-17, -44, MIDDLE - .1, 20.3)]
+
+
 def full():
     m = Model(MATERIALS)
     site = Site(m, (538481, 177975), 30.2, POINT)
@@ -59,14 +73,12 @@ def full():
     court_wall(site, (INNER_W, SOUTH), (INNER_W, NORTH), court)
     court_wall(site, (INNER_E, -78.2), (INNER_E, NORTH), court)
     slab(site, "stone", STAIR.exterior.coords[:-1], DEEP, 13.2, "lead")
-    hip(site, INNER_E, SOUTH, EAST, NORTH, EAVES, 17.4, 0)
-    hip(site, WEST, SOUTH, INNER_W, NORTH, EAVES - .02, 16.6, 0)
-    mid = (NORTH + SOUTH) / 2
-    for v in (-25, -18, -11, 11, 18, 25):
-        chimney(site, 10.6, mid + v, 1.2, 2, 15, 19.7)
-    chimney(site, 14.4, mid, .9, 1.3, 15, 18.3)
-    for v in (-22, 22):
-        chimney(site, -15.5, mid + v, 1.2, 2, 15, 18.9)
+    roofs(site)
+    for u, v in STACKS:
+        chimney(site, u, v, 1.2, 2, 14.8, 19.65)
+    for u, v, low, top in SMALL_STACKS:
+        chimney(site, u, v, 1.2, 1.2, low, top)
+    chimney(site, 14.4, (NORTH + SOUTH) / 2, .9, 1.3, 15, 17.4)
     pole = site.front(C + .8, -9.8, "N")
     pole.lathe("sash", 0, 0, [(.13, 19), (.09, 24), (.06, 29)], 5)
     return m
@@ -80,11 +92,10 @@ def far():
     far_range(site, EAST, SOUTH, NORTH, "E", INNER_E)
     far_range(site, WEST, SOUTH, NORTH, "W", INNER_W, order=True, bays=6)
     slab(site, "stone", STAIR.exterior.coords[:-1], DEEP, 13.2, "lead")
-    hip(site, INNER_E, SOUTH, EAST, NORTH, EAVES, 17.4, 0)
-    hip(site, WEST, SOUTH, INNER_W, NORTH, EAVES, 16.6, 0)
+    roofs(site)
     mid = (NORTH + SOUTH) / 2
-    for u, v, top in [(10.6, k, 19.7) for k in (-25, -18, -11, 11, 18, 25)] + [(-15.5, k, 18.9) for k in (-22, 22)]:
-        slab(site, "stone", s.box(u - .7, mid + v - 1.1, u + .7, mid + v + 1.1).exterior.coords[:-1], 14.5, top)
+    for u, v, low, deep, top in [(u, v, 14.5, 1.1, 19.65) for u, v in STACKS] + [(u, v, low, .7, top) for u, v, low, top in SMALL_STACKS]:
+        slab(site, "stone", s.box(u - .7, v - deep, u + .7, v + deep).exterior.coords[:-1], low, top)
     for u, side in ((INNER_W, "E"), (INNER_E, "W")):
         quads(site.front(u, mid, side), "pane", np.arange(-7, 8) * 4.1, ((1.6, 4.0), (6.7, 9.2)), .6, 0)
     return m
