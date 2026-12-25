@@ -2,10 +2,9 @@
 
 The next task is first.
 
-- [ ] Correct what Engine finds at the Cannon Street towers, at the moved towers of Albert Bridge, and at the open stairs of Waterloo Bridge and Tower Bridge. They are in `main`, but there is no result for them yet.
-
 Start nothing below without asking.
 
+- [ ] Open the parapet at the north-west stairs of Waterloo Bridge again, once Generator opens the passage through Brettenham House for them (way/1348379526). The stations are in a comment in `waterloo-bridge.py`.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 
@@ -33,13 +32,13 @@ The last changes:
 - The four towers of Albert Bridge stand on the pavement, where LiDAR shows them. The strips leave about 1.5 m to the road at the south-west tower and at least 2.9 m at the others. A small change at the south-west tower can stop the build.
 - The far railing of Chelsea Bridge is as dark as the detailed one. It turned pale at 723 m.
 
-Checked with builds of Albert Bridge, Chelsea Bridge and Cannon Street, with photos, and with the coordinator's central build. Problems left: the backs of the Cannon Street towers are estimated, and a plane hits the open arches at their top, because the solid shape is the generated tower.
+Checked with builds of Albert Bridge, Chelsea Bridge and Cannon Street, with photos, and with the coordinator's central build. Engine passed the Cannon Street towers, Albert Bridge, the north-east stairs at Waterloo Bridge and the south-west stairs at Tower Bridge. Problems left: the north-west stairs at Waterloo Bridge end inside Brettenham House, so the parapet is closed there again. The backs of the Cannon Street towers are estimated, and a plane hits the open arches at their top, because the solid shape is the generated tower.
 
 ### 2026-12-24: Opened Waterloo Bridge and Tower Bridge at their stairs
 
 The parapet is open at both north stairs of Waterloo Bridge and at the south-west stairs of Tower Bridge. Each opening is 0.2 m longer at both ends than the break in `decks.json`, because a person needs about 0.8 m.
 
-Checked with a build of each area and in pictures. All models fit the deck. Problems left: Engine has not walked them yet. The corner of Brettenham House stands in the west opening at Waterloo and leaves about 0.8 m.
+Checked with a build of each area and in pictures. All models fit the deck. Engine passed two of the three. The north-west opening at Waterloo is closed again, because those stairs run through Brettenham House, which is solid.
 
 ### 2026-12-24: Approved the bridges and the palace area
 
