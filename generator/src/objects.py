@@ -589,7 +589,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     doors = place_doors(blocks, walls, owners, styles, facades, wanted, entrances, pavement)
     stacks = place_stacks(blocks, walls, owners, smoking)
-    models = write_models(out, drawn, inside)
+    models = write_models(out, drawn, inside, lambda point: float(sample(local(np.array([point], dtype=float)))[0]))
 
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])

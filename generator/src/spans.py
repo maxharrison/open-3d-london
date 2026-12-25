@@ -117,9 +117,9 @@ def placed(entry, key, origin):
 
 
 def feet(origin, level):
-    """What the bridge models that are shown put into a river, by the level of its water."""
-    solids = [placed(entry, "far", origin) for entry in json.loads(ENTRIES.read_text())
-              if entry["role"] == "bridge" and entry["shown"]]
+    """What the shown models with heights above sea level put into a river, by the level of its water."""
+    solids = [placed(entry, "far" if "far" in entry else "file", origin) for entry in json.loads(ENTRIES.read_text())
+              if (entry["role"] == "bridge" or entry.get("level") == "sea") and entry["shown"]]
     return s.STRtree([shape for solid in solids for shape in
                       s.convex_hull(s.multipoints(solid[solid[..., 2].min(axis=1) < level][..., :2]))])
 

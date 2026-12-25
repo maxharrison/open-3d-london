@@ -309,8 +309,9 @@ def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edg
                    np.concatenate(soffits), guide)
 
 
-def build_cell(folder, cell, tiles, kinds, corner, near):
-    """Write both files of a cell from its finished tiles, and return its row for index.js without the piece."""
+def build_cell(folder, cell, tiles, kinds, corner, near, hidden):
+    """Write both files of a cell from its finished tiles, and return its row for index.js without the piece.
+    hidden has the numbers of the rows that a model replaces from far away as well."""
     heights = np.load(HEIGHTS, mmap_mode="r")
     first = np.multiply(cell, 4)
     mask, groups = 0, []
@@ -325,7 +326,8 @@ def build_cell(folder, cell, tiles, kinds, corner, near):
     styles, rows, _, facades, *_, trees = near
     name = f"{cell[0]}_{cell[1]}.js"
     save(folder / f"near_{name}", "near", json.dumps(near, separators=(",", ":"), allow_nan=False).encode())
-    save(folder / f"far_{name}", "far", far_file(groups, kinds, height, rows, styles, facades, trees))
+    seen = [row for number, row in enumerate(rows) if number not in hidden]
+    save(folder / f"far_{name}", "far", far_file(groups, kinds, height, seen, styles, facades, trees))
     points = np.concatenate([group.reshape(-1, 3) for soil in groups for group in soil])
     points = [points, *(np.column_stack((np.reshape(row[0][0], (-1, 2)), np.full(len(row[0][0]) // 2, level)))
                         for row in rows for level in row[1:3])]
@@ -391,6 +393,15 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
     objects, homes, trees, models, shared = write_objects(folder, origin, smoothed, layers, passages,
                                                           [*decks, *terraces])
     cells, places = split(objects, homes, trees, corner)
+    # A model can take the place of buildings in the cells of two pieces. With a simple file, it does so from far away.
+    gone, hidden = {}, defaultdict(set)
+    for model in models:
+        gone[model[0]] = used = defaultdict(list)
+        for cell, own in (places[number] for number in model[9]):
+            if inside(cell, about):
+                used["{}_{}".format(*cell)].append(own)
+            if model[8]:
+                hidden[cell].add(own)
 
     def index(layers, constraints):
         trees = {}
@@ -479,16 +490,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         for job in jobs:
             job.result()
         empty = [], [], {}, [], {}, {}, []
-        jobs = [pool.submit(build_cell, folder, cell, inside, names, corner, cells.get(cell, empty))
-                for cell, inside in sorted(tiles.items())]
+        jobs = [pool.submit(build_cell, folder, cell, own, names, corner, cells.get(cell, empty), hidden[cell])
+                for cell, own in sorted(tiles.items())]
         rows = [job.result() for job in jobs]
-    # A model can take the place of buildings in the cells of two pieces.
-    gone = {}
-    for model in models:
-        gone[model[0]] = used = defaultdict(list)
-        for cell, own in (places[number] for number in model[9]):
-            if inside(cell, about):
-                used["{}_{}".format(*cell)].append(own)
     kept = [model for model in models if inside(np.array(model[2:5:2]) // CELL, about)]
     (folder / "piece.json").write_text(json.dumps({"name": about["name"], "kinds": names, "cells": rows,
                                                    "models": kept, "gone": gone, "shared": shared}))
