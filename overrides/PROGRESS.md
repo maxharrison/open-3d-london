@@ -12,6 +12,7 @@ The next task is first.
   - South Quay Footbridge: the ground at both ends, 5.0 m in the script.
   - Royal Observatory: fit the four models to the hill, with [the list of all places](royal-observatory/README.md).
   - Poplar footbridge: the ground at the road and at both ends, 5.0 m in the script. The south steps need a longer run where the ground is more than 0.25 m lower. The rails under the bridge are about 3.9 m below it at the north track.
+  - Crossrail Place: the level of the quay, the water 2.3 m below it, and the top of the roof 25.7 m above it. The 28 m in OSM match the photos only when counted from the water. Check also that Great Wharf Bridge passes through the gap, which is clear up to 11.2 m.
   - Dock cranes: the ground under each crane, and the edge of the quay below their front feet. Photos put the crane at E540533 N180444 about 2.7 m further east than OSM does.
 - [ ] Make the window grid of the simple One Canada Square calmer, with the next change to it. It shimmers from about 1.5 km, because the bars are thinner than a pixel there. Engine suggests one bar for every two or three windows. The walls 0.5 m apart are fine in Engine's new viewer.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.

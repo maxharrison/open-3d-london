@@ -1,0 +1,158 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-crossrail-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537681,
+          180437
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/crossrail-place.glb",
+        "sha256": "c581d5086ee6c0f86b788240ca01fa592d428eb35ccb4df95e76f85e9d8f5ab2",
+        "far": "models/crossrail-place-far.glb",
+        "far_sha256": "755631e69f3634f8b7134381b1458a517e605d8f5571be53957e1da4c59be954",
+        "landmark": true,
+        "replaces": {
+          "way/281015404": 21,
+          "way/366028659": 6
+        },
+        "source": "OSM way/281015404 v21 and way/366028659 v6, and the photos listed.",
+        "reason": "Timber lattice roof that people know Canary Wharf station by.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_Water_Gardens_Canary_Wharf_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_Water_Gardens_Canary_Wharf_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cross_Rail_Station_Canary_Wharf_(35358024771).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2017-06-22",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cross_Rail_Station_Canary_Wharf_2_(35488564055).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2017-06-22",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Canary_Wharf_(15668456452).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2014-10-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Canary_Wharf_2_(15664948511).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2014-10-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_2025-08-13.jpg",
+            "author": "Matt Brown",
+            "date": "2025-08-13",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_2026-04-29.jpg",
+            "author": "Matt Brown",
+            "date": "2026-04-29",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_and_North_Dock_-_geograph.org.uk_-_7624497.jpg",
+            "author": "David Bremner",
+            "date": "2023-09-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_E14.jpg",
+            "author": "sludgegulper",
+            "date": "2016-03-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrailplace2024.jpg",
+            "author": "Vanmanyo",
+            "date": "2024-04-27",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Crossrail_Place.jpg",
+            "author": "Fred Romero from Paris, France",
+            "date": "Taken on 1",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_Crossrail_Place.JPG",
+            "author": "Jayflux",
+            "date": "2016-05-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_Roof_Garden_(42706946275).jpg",
+            "author": "Amanda Slater from Coventry, West Midlands, UK",
+            "date": "2018-07-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_Roof_Garden_-_25823257182.jpg",
+            "author": "sludgegulper",
+            "date": "2016-03-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_Roof_Garden_-_25823257352.jpg",
+            "author": "sludgegulper",
+            "date": "2016-03-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_Roof_Garden_-_Canary_Wharf_(48063455591).jpg",
+            "author": "Mark from Brighton",
+            "date": "2019-05-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crossrail_Place_Roof_Garden.jpg",
+            "author": "sludgegulper",
+            "date": "2016-03-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_Elizabeth_Line_station_-_geograph.org.uk_-_7249852.jpg",
+            "author": "DS Pugh",
+            "date": "2022-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_Elizabeth_Line_stn_25th_May_2022_07.jpg",
+            "author": "Sunil060902",
+            "date": "2022-05-25",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

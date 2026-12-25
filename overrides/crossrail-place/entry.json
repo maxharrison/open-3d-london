@@ -1,6 +1,0 @@
-[{"name": "crossrail-place", "point": [537681, 180437], "level": "ground",
-  "file": "models/crossrail-place.glb", "far": "models/crossrail-place-far.glb",
-  "replaces": {"way/281015404": 21, "way/366028659": 6},
-  "photos": ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg", "07.jpg", "08.jpg", "09.jpg", "10.jpg", "11.jpg", "13.jpg", "21.jpg", "24.jpg", "29.jpg", "30.jpg", "31.jpg", "32.jpg", "34.jpg", "35.jpg"],
-  "source": "OSM way/281015404 v21 and way/366028659 v6, and the photos listed",
-  "reason": "Timber lattice roof that people know Canary Wharf station by"}]

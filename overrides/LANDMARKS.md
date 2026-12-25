@@ -100,7 +100,7 @@ The first seven are modelled. They wait for the bigger map and for the survey of
 | 8 | Royal Victoria Dock footbridge | E540714 N180536 | Masts, stays and lift towers | Medium |
 | 9 | Footbridges at South Quay and Poplar | E537506 N179982, E537650 N180617 | Masts and stays | Done |
 | 10 | Royal Observatory | E538888 N177320 | Flamsteed House, telescope dome, Altazimuth Pavilion, planetarium | Done |
-| 11 | Crossrail Place | E537680 N180437 | Timber lattice roof | Medium |
+| 11 | Crossrail Place | E537680 N180437 | Timber lattice roof | Done |
 | 12 | 14 dock cranes, Royal Victoria Dock | E540318 to E540673, N180430 to N180660 | Two kinds of crane, placed 12 times and twice | Done |
 | 13 | Ravensbourne University, beside the O2 | E539308 N179988 | Facade with a bold pattern of tiles | Small |
 | 14 | Other lifting and swing bridges | Connaught, Woolwich Manor Way, Glengall, Marsh Wall, Creek Road, Greenwich Reach | Lifting parts | Small |
