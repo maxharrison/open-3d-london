@@ -378,7 +378,7 @@ export function createSurfaces(renderer, redraw) {
     ground: paving,
     grass: surface(turf, [.42, 1.06, .54], .65, 'LAWN'),
     garden: surface(turf, [.42, 1.06, .54], .65, 'LAWN'),
-    scrub: surface(turf, [.31, .77, .34], 1.15, 'LAWN'),
+    scrub: surface(turf, [.37, .93, .46], .9, 'LAWN'),
     flowerbed: surface(turf, [.65, .71, .37], 1.1, 'BEDS'),
     gravel: surface(gravel, [.81, .83, .82], .85),
     construction: surface(gravel, [.82, .66, .51], .95),
