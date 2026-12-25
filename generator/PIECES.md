@@ -147,8 +147,8 @@ One row for each place where a model stands, so that 14 cranes are 14 rows with 
 
 1. Generator measures the margin. Done.
 2. Both write the new files for a map of one piece, the City. Engine measures memory and speed.
-3. Generator builds in pieces, with tests 2 to 4 on central.
-4. East block, which takes four pieces, 99 km². The estimates are set there. It includes City Airport, with a flat runway at E542746 N180479 and its taxiways, aprons and markings from OSM, on which a plane can land.
+3. Generator builds in pieces, with tests 2 to 4 on central. Done.
+4. Done: East block, which takes four pieces, 99 km². The estimates are set there. It includes City Airport, with a flat runway at E542746 N180479 and its taxiways, aprons and markings from OSM, on which a plane can land.
 5. The other pieces.
 
 ## Open
