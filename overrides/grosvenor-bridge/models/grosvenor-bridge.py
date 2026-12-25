@@ -261,10 +261,11 @@ def build(m, far):
 for far in (False, True):
     m = Model(COLOURS)
     build(m, far)
-    # OSM west edge runs 4.59 m west in 252.45 m north.
+    # OSM west edge runs 4.59 m west in 252.45 m north. The offset includes 1.7 m to the west, because
+    # the sizes above were read from outlines that were converted without the survey grid.
     c, t = .999835, .01818
     for name, parts in m.tris.items():
         if parts:
-            m.tris[name] = [np.concatenate(parts) @ [[c, 0, -t], [0, 1, 0], [t, 0, c]] + [.1, 0, 0]]
+            m.tris[name] = [np.concatenate(parts) @ [[c, 0, -t], [0, 1, 0], [t, 0, c]] + [-1.6, 0, .15]]
     path = Path(__file__)
     m.save(path.with_name(path.stem + ("-far" if far else "") + ".glb"))
