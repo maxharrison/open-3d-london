@@ -99,7 +99,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const behind = facing + Math.PI;
     yaw = behind + slide(turnTo(yaw - behind), dt, quiet > WAIT && moved && input.forward >= 0);
     const x = Math.sin(facing), z = Math.cos(facing);
-    animate(dt, falling ? 0 : moved / dt, falling ? 0 : moved, !grounded, (forward, side) => {
+    // Two frames can come at the same time.
+    animate(dt, falling ? 0 : moved / (dt || 1), falling ? 0 : moved, !grounded, (forward, side) => {
       const under = world.floor(pos.x + x * forward + z * side, pos.z + z * forward - x * side, pos.y + .4)?.height;
       return under === undefined ? 0 : under - level;
     });

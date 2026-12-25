@@ -141,7 +141,8 @@ function clearMaterial() {
 }
 
 // Swap generated buildings for hand-made models near the camera, and back again far away.
-// A bridge has no building to swap with. Its simple model shows from afar, and is always its solid shape.
+// A bridge or a model that stands on its own has no building to swap with. Its simple model shows from afar, and is always
+// its solid shape.
 export function setupModels({ scene, west, north, hide, redraw }) {
   const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial(), solids = [];
   let models = [], pending = 0;
@@ -153,7 +154,7 @@ export function setupModels({ scene, west, north, hide, redraw }) {
     // kind is 1 for a bridge and 2 for a model that stands on its own, with no building to swap with.
     models = rows.map(([name, file, x, y, z, turn, radius, kind, simple, replaced, walls]) =>
       ({ name, file, position: new THREE.Vector3(x - west, y, z - north), turn: -THREE.MathUtils.degToRad(turn), radius, simple,
-        bridge: kind === 1, rows: Object.entries(replaced),
+        solid: kind > 0, rows: Object.entries(replaced),
         // Driving reads these as walls.
         walls: walls.map(([a, b, c, d, low, high]) => [a - west, b - north, c - west, d - north, low, high]) }));
     redraw();
@@ -200,7 +201,7 @@ export function setupModels({ scene, west, north, hide, redraw }) {
       if (full) show(model, mesh);
       else {
         model.far = mesh;
-        if (model.bridge) solids.push(mesh);
+        if (model.solid) solids.push(mesh);
         show(model, model.mesh);
       }
     } catch (error) {
@@ -224,7 +225,7 @@ export function setupModels({ scene, west, north, hide, redraw }) {
           model.mesh.traverse(part => part.geometry.dispose());
           show(model);
         } else if (!model.loading && !model.failed) {
-          // The simple shape of a bridge is also what stops people, so it comes first.
+          // The simple shape of a bridge is also what people walk on, so it comes first.
           if (model.simple && !model.far) wanted.push([distance - 1e5, model, false]);
           else if (!model.mesh && distance < reach) wanted.push([distance, model, true]);
         }
