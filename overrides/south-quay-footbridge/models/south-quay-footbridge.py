@@ -21,9 +21,9 @@ LANDING = QUAY_NORTH + 12 * STEP
 BED = -6.5
 
 POINT = np.array([537506, 179982])
-MATERIALS = {"steel": (0xB7BCBF, .15, .5), "floor": (0xA3A8AA, 0, .8), "screen": (0x9C9A90, .1, .65), "dark": (0x43474A, 0, .8),
+MATERIALS = {"steel": (0xB7BCBF, .15, .5), "floor": (0xA3A8AA, 0, .8), "clear": (0x9C9A90, .1, .65), "dark": (0x43474A, 0, .8),
              "stone": (0xCFC5AE, 0, .9), "concrete": (0x8F8D86, 0, .9), "steel:round": (0xB7BCBF, .15, .5)}
-FAR = {"steel": (0xB7BCBF, .15, .5), "floor": (0xA3A8AA, 0, .8), "screen": (0x8A8A83, 0, .7), "dark": (0x43474A, 0, .8),
+FAR = {"steel": (0xB7BCBF, .15, .5), "floor": (0xA3A8AA, 0, .8), "screen": (0x9BA0A1, 0, .7), "dark": (0x43474A, 0, .8),
        "stone": (0xCFC5AE, 0, .9), "concrete": (0x77766F, 0, .9), "rail": (0x9BA0A1, 0, .7)}
 UP = np.array([0., 1., 0.])
 
@@ -193,17 +193,14 @@ def deck_full(m):
     for h in (.32, .62, .92):
         tube(m, [deck(s, lean(h), h) for s in S], .058, 3, "steel")
 
-    # The screen on the west, with tapered dark studs and long holes on its outer face.
+    # The screen on the west is a sheet full of small holes that one can see through, between slim posts.
     S = np.linspace(NORTH_END, LENGTH - .3, 41)
-    loft(m, "screen", [[deck(s, d, h) for d, h in ((-1.72, -.1), (-HALF, -.1), (-HALF, SCREEN), (-1.72, SCREEN))] for s in S], ("screen", "screen"))
-    loft(m, "steel", [[deck(s, d, h) for d, h in ((-1.77, SCREEN - .02), (-1.55, SCREEN - .02), (-1.55, SCREEN + .07), (-1.77, SCREEN + .07))] for s in S])
-    for s in np.arange(NORTH_END + .5, LENGTH - .5, .94):
-        if abs(s - MAST_S) < .9:
-            continue
-        m.hexa("dark", [deck(s + q * w, d, h) for h, w in ((-.1, .23), (SCREEN - .03, .1)) for q, d in ((-1, -1.79), (1, -1.79), (1, -1.7), (-1, -1.7))], (0,))
-        for h0, h1, w in ((.2, .55, .09), (.67, .98, .07)):
-            a, b, c, d = (deck(s + q * w, -1.825, h) for q, h in ((-1, h0), (1, h0), (1, h1), (-1, h1)))
-            m.add("screen", [[a, b, c], [a, c, d]])
+    for a, b in zip(S, S[1:]):
+        sheet = [deck(a, -1.68, .1), deck(b, -1.68, .1), deck(b, -1.68, SCREEN), deck(a, -1.68, SCREEN)]
+        for q in (sheet, sheet[::-1]):
+            m.add("clear", [[q[0], q[1], q[2]], [q[0], q[2], q[3]]])
+        m.hexa("steel", [deck(a + q, d, h) for h in (-.1, SCREEN) for q, d in ((-.05, -1.77), (.05, -1.77), (.05, -1.62), (-.05, -1.62))])
+    loft(m, "steel", [[deck(s, d, h) for d, h in ((-1.77, SCREEN - .02), (-1.59, SCREEN - .02), (-1.59, SCREEN + .07), (-1.77, SCREEN + .07))] for s in S])
 
 
 def deck_far(m):
