@@ -35,21 +35,33 @@ PIECES = {f"{col}-{row}": ((7 * col, 6 * row), (7 * col + 6, min(6 * row + 5, 22
           for row in range(4) for col in range(5)}
 # A piece builds this many cells more on every side, and does not write them.
 MARGIN = 1
+# Central London up to the first pieces to its east. It has a margin only around the line that they share. Its last
+# row of tiles reaches a little further south than central does.
+CENTRE = 524978, 176789, 533618, 183509
 RELATION = "51800"
 AREA = os.environ.get("AREA", "city")
-if AREA not in AREAS | PIECES:
-    sys.exit(f"AREA must be one of {', '.join(AREAS | PIECES)}")
+JOINED = [*PIECES, "centre"]
+if AREA not in [*AREAS, *JOINED]:
+    sys.exit(f"AREA must be one of {', '.join([*AREAS, *JOINED])}")
 
 
+core = None
 if AREA in PIECES:
     name, (first, last) = "London", PIECES[AREA]
-    box = edges(np.subtract(first, MARGIN), np.add(last, MARGIN))
+    area = s.box(*edges(np.subtract(first, MARGIN), np.add(last, MARGIN)))
+elif AREA == "centre":
+    name, core = "London", CENTRE
+    line, reach = CENTRE[2], MARGIN * CELL
+    x0, y0, _, y1 = AREAS["central"][1]
+    area = s.box(x0, y0, line, y1) | s.box(line - reach, CENTRE[1] - reach, line + reach, y1 + reach)
+    first, last = cell_of((x0 + .01, y1 - .01)), cell_of((line - .01, CENTRE[1] + .01))
 else:
     name, box = AREAS[AREA]
+    area = box and s.box(*box)
 Path("data/build").mkdir(parents=True, exist_ok=True)
-if box:
+if area:
     Path("data/build/area.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
-        {"type": "Feature", "properties": {}, "geometry": json.loads(s.to_geojson(s.box(*box)))}]}))
+        {"type": "Feature", "properties": {}, "geometry": json.loads(s.to_geojson(area))}]}))
     subprocess.run(["ogr2ogr", "-overwrite", "-a_srs", "EPSG:27700", "data/build/city.gpkg",
                     "data/build/area.geojson", "-nln", "city"], check=True, stdout=sys.stderr)
 else:
@@ -64,12 +76,13 @@ city = shape(json.loads(geojson)["features"][0]["geometry"])
 x0, y0, x1, y1 = city.bounds
 # The build works on whole cells.
 start, end = cell_of((x0 + .01, y1 - .01)), cell_of((x1 - .01, y0 + .01))
-if AREA not in PIECES:
+if AREA not in JOINED:
     first, last = start, end
-# The corner of the build and the cells to write count from the origin of the map. A piece leaves the files of the
-# others in place.
+# The corner of the build and the cells to write count from the origin of the map. Only what lies in the core is
+# written. A piece leaves the files of the others in place.
 ABOUT.write_text(json.dumps({"name": name, "piece": AREA, "corner": np.multiply(start, CELL).tolist(),
-                             "first": first, "last": last, "beside": list(PIECES) if AREA in PIECES else []}))
+                             "first": first, "last": last, "core": core or edges(first, last),
+                             "beside": JOINED if AREA in JOINED else []}))
 
 # Allow a margin for complete ways.
 corners = "".join(f"{x} {y}\n" for x in (x0 - 500, x1 + 500) for y in (y0 - 500, y1 + 500))

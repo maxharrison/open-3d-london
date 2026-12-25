@@ -124,12 +124,13 @@ One row for each place where a model stands, so that 14 cranes are 14 rows with 
 ## Pieces that join
 
 1. A piece reads only OSM, the survey and `overrides/`, and never the output of another piece. The last step always copies in the same direction. So the order of the builds does not matter.
-2. It builds one cell more on every side, 768 m, and writes only its own tiles. A model or an override that reaches further than that stops the build.
+2. It builds one cell more on every side, 768 m, and writes only its own tiles. `centre`, which is central London up to the cut at E533618, has this margin only around the line that it shares with the East. A model or an override that reaches further than that stops the build.
 3. A building belongs to the cell that holds a fixed point inside its outline, also where it crosses the line. Its neighbours in the margin still decide its type and its free walls. A model belongs to the piece of its building, or of the point where it stands. Every piece that it touches leaves out the building that it replaces, and shapes the ground under it in the same way. The O2 crosses the cut at E538994.
-4. Four things depended on the whole area and changed:
+4. Five things depended on the whole area and changed:
    - The level of the Thames was the median over the map. It is a fixed level in the code, 3.11 m as in central. The survey was flown at other tides elsewhere, and shows 1.5 to 1.7 m at Kew and 2.6 to 3.1 m at Woolwich, with steps between flights. At both places 3.11 m stays below the banks, which are at about 5 m.
    - The width of a street was worked out along its whole length. Now a measured width has no influence beyond 768 m, and every street is read in one fixed direction. The edges of decks under a bridge model stay exact.
    - The same numbers have to give the same tile in every piece. So a tile counts from its own corner, and not from that of the piece.
+   - Shapes at equal distances were taken in the order that a search tree gave them, which changes with the area. Now they have a fixed order.
    - Heights of railways are solved as one network. Beyond the margin their influence fades to nothing that I expect to see, and the test below shows whether that is true.
 5. The OSM extract of Greater London covers the whole rectangle and its margin. The survey is stored in 3 km squares and downloaded once. Two pieces share a square. The whole map needs about 4 GB.
 

@@ -15,7 +15,7 @@ from scipy.spatial import cKDTree
 
 from building_styles import building_class, material, number, resolve, roof_finish, year
 from building_types import Look, dress, grand, load, pick_types, rises, storeys
-from cells import cell_of, edges, read_area
+from cells import cell_of, edges, inside as writes, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
 from models import replaced, write_models
@@ -455,7 +455,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     # Which building each row belongs to, and the tags of each building.
     owners, owned, wanted, smoking = [], [], [], []
     # A building belongs to the cell of a fixed point inside its outline.
-    homes = [cell_of(s.get_coordinates(row[0].representative_point())[0]) for row in outlines + detached]
+    points = [s.get_coordinates(row[0].representative_point())[0] for row in outlines + detached]
+    homes = [cell_of(point) for point in points]
     # The piece of the map on the other side has to agree about those that cross its edge.
     about = read_area()
     edge = s.box(*edges(about["first"], about["last"])).boundary
@@ -463,6 +464,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     for row, home in zip(outlines + detached, homes):
         if row[0].intersects(edge):
             shared[element(row[1])].append(home)
+    homes = [home if writes(point, about) else None for home, point in zip(homes, points)]
 
     # What each OSM building became, for the models that stand in for it.
     drawn = defaultdict(list)
