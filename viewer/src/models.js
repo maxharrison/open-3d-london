@@ -170,7 +170,8 @@ export function setupModels({ scene, west, north, hide, redraw }) {
     }
     if (!model.rows.length) return;
     const hidden = new Map();
-    for (const { mesh, rows } of models) if (mesh) for (const [cell, ids] of rows) hidden.set(cell, new Set([...hidden.get(cell) ?? [], ...ids]));
+    // A simple model stands for the building as well.
+    for (const { mesh, far, rows } of models) if (mesh || far) for (const [cell, ids] of rows) hidden.set(cell, new Set([...hidden.get(cell) ?? [], ...ids]));
     hide(hidden);
   }
   function read(model, suffix = '') {
