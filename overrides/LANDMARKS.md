@@ -86,7 +86,7 @@ Others to judge after these are Southwark Cathedral, Westminster Cathedral, the 
 
 ## The East
 
-The first six are modelled, as drafts in `entry.json`. They wait for the format for models that stand on their own and for the survey of the ground. The rest waits for the user.
+The first six are modelled. They wait for the bigger map and for the survey of the ground. 7 to 12 are in work, and the rest waits for the user.
 
 | # | Place | Grid reference | What to model | Size |
 | --- | --- | --- | --- | --- |

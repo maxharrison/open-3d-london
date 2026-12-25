@@ -1,10 +1,11 @@
 # 3D model format
 
-A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of three things:
+A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of four things:
 
 - A full model replaces one or more generated buildings, such as the City of London Club.
 - An add-on sits on a generated building and hides nothing, such as the steel frame on Broadgate Tower.
 - A [bridge model](#bridges) gives a generated road deck its arches, piers, towers and parapets, or makes a whole foot or railway bridge.
+- A model that [stands on its own](#models-that-stand-on-their-own), such as a cable car, a flood barrier or a dock crane.
 
 The format suits hundreds of models, not every building. Most buildings use detailed overrides instead.
 
@@ -48,6 +49,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `action` | Always `add` |
 | `file` | Path from the area folder |
 | `sha256` | Hash of the GLB. The build stops if it differs. |
+| `far`, `far_sha256` | Optional. Path and hash of a [simple file](#the-simple-file). With it, the model shows at every distance, the simple file is its solid shape, and the generated building is left out. `barriers` are then not used. |
 | `replaces` | OSM IDs and versions of the buildings to hide. List an outline and all its parts. It hides buildings only, never a bridge deck. |
 | `on` | OSM IDs and versions of the buildings an add-on sits on. Use `replaces` or `on`, never both. |
 | `ground` | Optional. The OSM ID that sets the ground level, from `replaces` or `on`. Without it, the largest outline does. |
@@ -90,7 +92,22 @@ Generator sets the height. It uses the level it already works out for a generate
 - A part uses the level of the outline it belongs to. A part in no outline uses its own.
 - The GLB never contains a height above sea level.
 
-A model with no building, such as a statue, is not covered yet. Bridges have [their own rules](#bridges).
+Bridges have [their own rules](#bridges).
+
+## Models that stand on their own
+
+These keys work in the build from Generator's commit for the bigger map on. Until then they stop it.
+
+| Field | Rule |
+| --- | --- |
+| `alone` | `true`. An entry has exactly one of `alone`, `on`, `bridge`, and `replaces` by itself. |
+| `replaces` | Optional with `alone`. What the model takes the place of: buildings, their parts, and piers (`man_made=pier`, or the feet of a bridge). They are not drawn at all, so `far` is needed. There is no overlap check. |
+| `level` | Where `y = 0` of the GLB lies. `"ground"` is the ground at the point, and the default. `"sea"` is 0 m above Ordnance Datum. A number is a height above it. |
+| `places` | Optional. A list of `[easting, northing, turn]`, to draw one file many times. `turn` is in degrees clockwise seen from above. The entry's point is then not used. |
+
+The limits are those of a landmark. A model with many places stays under 15,000 triangles and 300 KB, because many can be in view at once. The lowest point reaches at least 1 m below the ground, or 6 m below sea level where a part stands in water.
+
+Use `alone` with `replaces` for a full model that cannot reach an overlap of 0.90 for a good reason, such as a ship with masts, or a building with open colonnades.
 
 ## Finish a model
 

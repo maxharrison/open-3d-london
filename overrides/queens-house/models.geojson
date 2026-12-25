@@ -1,0 +1,149 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-queens-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538716.2,
+          177688.91
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/queens-house.glb",
+        "sha256": "4520f7f9c7911f311175bc7a7446f0eead24af2a912dcdd4428f41ca47603554",
+        "far": "models/queens-house-far.glb",
+        "far_sha256": "566223461de3b3cd62ef3d4a1eda7a9fb4ea7cab17b28fdfaac37a91b4361a0a",
+        "replaces": {
+          "relation/15327162": 5,
+          "relation/15327163": 1,
+          "way/1127317648": 3,
+          "way/238208211": 11,
+          "way/1031315329": 12
+        },
+        "source": "OSM relation/15327162 v5 and its parts, way/238208211 v11 and way/1031315329 v12 for the plan, way/1031315426 for the road under the house, ways 967287624 and 967287625 for the curved stair, and the listed photos for heights, proportions and finishes.",
+        "reason": "The generated walls close the colonnades and the loggia, and miss the curved stair, the balustrades and the chimneys.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queenshouse.jpg",
+            "author": "Tom k&amp;e at English Wikipedia",
+            "date": "30 January",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queens_House,_Greenwich_(DSC07019).jpg",
+            "author": "Polibil",
+            "date": "2025-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen%27s_House_-_geograph.org.uk_-_7844280.jpg",
+            "author": "David M Clark",
+            "date": "2024-08-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen%27s_House_colonnade,_Greenwich_-_2024-04-01.jpg",
+            "author": "The wub",
+            "date": "2024-04-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen%27s_House_and_Old_Royal_Naval_College,_Greenwich_(2)_-_2022-04-24.jpg",
+            "author": "The wub",
+            "date": "2022-04-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen%27s_House_-_Exterior_4.jpg",
+            "author": "MrsEllacott",
+            "date": "2019-09-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen%27s_House._Greenwich,_UK.jpg",
+            "author": "Ввласенко",
+            "date": "2019-06-06",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich,_The_Queen%27s_House_-_geograph.org.uk_-_5924940.jpg",
+            "author": "Nigel Cox",
+            "date": "2018-09-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen%27s_House,_Greenwich_-_geograph.org.uk_-_5511208.jpg",
+            "author": "Jim Osley",
+            "date": "2017-08-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Palladianism_on_The_Thames_-_Queen%27s_House,_Inigo_Jones,_1635_-_Greenwich,_London_SE10_(51693361073).jpg",
+            "author": "edk7",
+            "date": "2016-10-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen%27s_House,_front_view,_with_plantings.jpg",
+            "author": "Daniel Case",
+            "date": "2014-08-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_loggia_view_at_Queen%27s_House,_Greenwich.jpg",
+            "author": "Daniel Case",
+            "date": "2014-08-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Queen%27s_House_-_Greenwich_-_steps_(8148749770).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Queen%27s_House_-_geograph.org.uk_-_2753491.jpg",
+            "author": "Colin Smith",
+            "date": "2012-01-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Park_-_View_ENE_along_Queen%27s_House.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Park_-_Blackheath_Avenue_-_View_NNW_on_Queen%27s_House_1617_Inigo_Jones_%26_Greenwich_Hospital_1712_Sir_Christopher_Wren.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Westwing_Queen%27s_House_-_View_SSE_towards_Royal_Observatory_I.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Steps_by_Inigo_Jones,_the_Queen%27s_House_(1616-35),_Greenwich,_London_32016157030.jpg",
+            "author": "Spencer Means",
+            "date": "2007-05-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

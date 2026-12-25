@@ -1,0 +1,223 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-king-charles-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538498.2,
+          177929.91
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/king-charles-court.glb",
+        "sha256": "1bea31ed5f590e8734a4865bd30b5e585e1a5b6a6472e4f93736ce9ab767580d",
+        "far": "models/king-charles-court-far.glb",
+        "far_sha256": "023e512d41ba8f53d588fe9344de4e49fed81571a2eb0af66740ffbc6e9454ee",
+        "replaces": {
+          "relation/14291263": 11,
+          "way/1183675921": 2,
+          "way/1183675922": 1,
+          "way/1183675923": 1,
+          "way/1183675924": 1
+        },
+        "source": "OSM relation/14291263 v11 and its four parts for the plan, way/1073116908 and way/1073116909 for the two ways through, and the listed photos for heights, proportions and finishes.",
+        "reason": "The generated blocks have no giant order, pediments, attic or balustrade, which make up the river view of Greenwich.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:LONDON_2010_University_of_Greenwich_-_panoramio.jpg",
+            "author": "Nikolai Karaneschev",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College_2026-01-24.jpg",
+            "author": "The wub",
+            "date": "2026-01-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College,_Greenwich_Buildings_(2).jpg",
+            "author": "Ricardalovesmonuments",
+            "date": "2022-09-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Doorway_on_the_North_Face_of_King_Charles_Court,_Old_Royal_Naval_College,_Greenwich_(03).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_-_Queen_Mary_Building_-_geograph.org.uk_-_5984316.jpg",
+            "author": "N Chadwick",
+            "date": "2018-08-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Royal_Borough_of_Greenwich_-_Old_Royal_Naval_College_-_geograph.org.uk_-_4068017.jpg",
+            "author": "Lewis Clarke",
+            "date": "2014-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Old_Royal_Naval_College.jpg",
+            "author": "Nessy-Pic",
+            "date": "2013-12-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King_Charles_Court,_London_(112).jpg",
+            "author": "Mark Ahsmann",
+            "date": "2011-06-07",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_View_NNW_on_Old_Royal_Naval_College_1712.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trinity_College_of_Music%E6%A0%A1%E8%88%8E.JPG",
+            "author": "Goh kimura",
+            "date": "2007-11-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_from_the_river.JPG",
+            "author": "Sanne2yoo",
+            "date": "2014-06-14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Old_Royal_Naval_College_1712_Sir_Christopher_Wren_-_Bellot_Memorial_1853_on_the_Thames_riverbank_-_King_Charles_Court_04.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2011-06-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_View_WSW_along_Thames_%26_Queen_Anne_Court_-_Old_Royal_Naval_College.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College,_Greenwich_from_the_north_bank_of_the_Thames.jpg",
+            "author": "Chris mcdonn",
+            "date": "2013-02-15",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_Greenwich_view_from_the_Thames.jpg",
+            "author": "Dmitry Tonkonog",
+            "date": "2013-01-15",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-queen-anne-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538615.2,
+          177997.91
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/queen-anne-court.glb",
+        "sha256": "0d545653398ab1c5ac16fef41b326347f69710a7effebedd63461ec0d0ce8c3e",
+        "far": "models/queen-anne-court-far.glb",
+        "far_sha256": "c66b24d67a2f5c70f7a000cf831d5c26df33aa0842e62ee895984cd2f6c11daa",
+        "replaces": {
+          "relation/3206883": 23
+        },
+        "source": "OSM relation/3206883 v23 for the plan, and the listed photos for heights, proportions and finishes. The east side is not in any photo and repeats the west side.",
+        "reason": "The generated block has no giant order, pediments, attic or balustrade, which make up the river view of Greenwich.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:LONDON_2010_University_of_Greenwich_-_panoramio.jpg",
+            "author": "Nikolai Karaneschev",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College_2026-01-24.jpg",
+            "author": "The wub",
+            "date": "2026-01-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_Face_of_Queen_Anne%27s_Quarter,_Royal_Naval_College_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Queen_Anne_Court,_University_of_Greenwich_from_the_university_grounds_-_geograph.org.uk_-_5481000.jpg",
+            "author": "Robert Lamb",
+            "date": "2017-07-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Royal_Borough_of_Greenwich_-_Old_Royal_Naval_College_-_geograph.org.uk_-_4068017.jpg",
+            "author": "Lewis Clarke",
+            "date": "2014-07-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Old_Royal_Naval_College.jpg",
+            "author": "Nessy-Pic",
+            "date": "2013-12-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%ABR5_Royal_Naval_College,_Greenwich.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-08-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_View_West_on_Nicholas_Hawksmoor%27s_Queen_Anne_Court.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_from_the_river.JPG",
+            "author": "Sanne2yoo",
+            "date": "2014-06-14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College,_Greenwich_from_the_north_bank_of_the_Thames.jpg",
+            "author": "Chris mcdonn",
+            "date": "2013-02-15",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_Greenwich_view_from_the_Thames.jpg",
+            "author": "Dmitry Tonkonog",
+            "date": "2013-01-15",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}

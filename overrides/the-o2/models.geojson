@@ -1,0 +1,154 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-the-o2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          539133.14,
+          180125.87
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/the-o2.glb",
+        "sha256": "c359522366601b31cfbfc1387d78cc623460fc7f4829d43a506fce669b66e302",
+        "far": "models/the-o2-far.glb",
+        "far_sha256": "82e03c634d641664240772391b5ad62a8b977254270fc642f0be8a47a3186448",
+        "landmark": true,
+        "replaces": {
+          "relation/1895281": 20,
+          "way/151983290": 3,
+          "way/151983291": 3,
+          "way/151983292": 4,
+          "way/151983293": 3,
+          "way/151983294": 3,
+          "way/151983295": 3,
+          "way/151983296": 2,
+          "way/151983297": 3,
+          "way/151983298": 4,
+          "way/151983299": 2,
+          "way/151983300": 3,
+          "way/151983301": 4,
+          "way/140111163": 5,
+          "way/1203940978": 2,
+          "way/1203940979": 2
+        },
+        "source": "OSM relation/1895281 for the membrane and vent opening, the twelve 100 m tower nodes around E539133 N180124 for the mast ring, ways 151983290 to 151983301 for the drums, ways 1203940978 and 1203940979 for the vent funnels, and the listed photos for proportions and finishes.",
+        "reason": "The generated 50 m walls hide the low scalloped roof, the open steel masts and the glazed entrance facing Peninsula Square.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_The_O2_%E2%80%93_Millennium_Dome_(2).jpg",
+            "author": "Fred Romero from Paris, France",
+            "date": "Taken on 1",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:O2_Arena,_Greenwich,_from_the_Thames_Path_03.jpg",
+            "author": "Simon Burchell",
+            "date": "2023-04-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:O2_Dome_(35959914520).jpg",
+            "author": "Garry Knight from London, England",
+            "date": "2017-05-29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:O2_Centre_from_the_Emirates_Cable_Car,_London_E1_-_geograph.org.uk_-_4146310.jpg",
+            "author": "Christine Matthews",
+            "date": "2014-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB108_Millennium_Dome.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-06-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_O2_Arena_-_geograph.org.uk_-_3854952.jpg",
+            "author": "Steve Daniels",
+            "date": "2013-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%ABU2_River_Thames_and_Millennium_Dome.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-08-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%ABS0_Millennium_Dome.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-08-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%ABE7_Millennium_Dome.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-06-15",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_Z9_Millennium_Dome.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-05-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_V6_Millennium_Dome.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-05-18",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:O2_Arena.jpg",
+            "author": "Heuschrecke",
+            "date": "2013-01-15",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:O2_Arena_-_cropped.jpg",
+            "author": "Danesman1",
+            "date": "2012-09-07",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Dome_London_O2_8231.jpg",
+            "author": "Hynek Moravec",
+            "date": "2011-07-14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:O2_-_geograph.org.uk_-_2631279.jpg",
+            "author": "Ashley Martin",
+            "date": "2010-02-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:O2_Centre_and_Canary_Wharf_from_Cable_Car_across_The_Thames_-_geograph.org.uk_-_3032527.jpg",
+            "author": "Christine Matthews",
+            "date": "2012-07-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mast_supports,_O2_Arena_-_geograph.org.uk_-_2031615.jpg",
+            "author": "Chris Denny",
+            "date": "2010-08-16",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

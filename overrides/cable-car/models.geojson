@@ -1,0 +1,246 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cable-car",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          539821,
+          180232
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/cable-car.glb",
+        "sha256": "a1c44d9492ac3645d46253da4d1a9212fee8896be0861c7aecba9b902f7c1a28",
+        "far": "models/cable-car-far.glb",
+        "far_sha256": "54cc96992720e04991d633d50ec45ef6ba6d9c31f9931e73c3c20fe5ecc69ba8",
+        "replaces": {
+          "way/170081288": 18,
+          "way/170081286": 23,
+          "way/731768689": 9,
+          "way/170081292": 11,
+          "way/731759699": 3
+        },
+        "level": "sea",
+        "source": "OSM way/731763350 for the line, nodes 2358519511 to 2358519513 for the towers, node/2358519536 for the pylon at the south station, ways 170081286, 170081288, 731768689, 170081292 and 731759699 for the stations. The listed photos for shapes, sags, colours and the height of the South Tower, which they show as tall as the North Tower. The node says 60 m.",
+        "reason": "The map has no towers, cables or cabins, and plain blocks for the stations.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Cable_Car_Greenwich_2013_256.jpg",
+            "author": "The Basingstoker",
+            "date": "Taken on 9",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Air_Line_(12768114465).jpg",
+            "author": "Roel Hemkes",
+            "date": "Taken on 2",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Thames_Cable_Car_(9669628100).jpg",
+            "author": "James Petts from London, England",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Air_Line,_London_01-07-2012_(7551153810).jpg",
+            "author": "Karen Roe from Bury St Edmunds, Suffolk, UK",
+            "date": "Taken on 1",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Cable_Car_,_Royal_Victoria_Dock_,_London_,_July_2012_-_panoramio.jpg",
+            "author": "originalpickaxe",
+            "date": "Taken on 1",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Trip_16-7-2012_Emirates_Air_Line.jpg",
+            "author": "Martin Pettitt from Bury St Edmunds, UK",
+            "date": "Taken on 1",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Cable_Car_gondola_with_glass_floor_2025-08-13.jpg",
+            "author": "Matt Brown",
+            "date": "2025-08-13",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Cable_Car_-_2025-04-09.jpg",
+            "author": "Matt Brown",
+            "date": "2025-04-09",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Doppelmayr_London_Cable_Car_station.jpg",
+            "author": "Pieye Trains",
+            "date": "2024-04-19",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Cable_Car_car_-_2023-04-29.jpg",
+            "author": "The wub",
+            "date": "2023-04-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Cable_Car_-_geograph.org.uk_-_7274051.jpg",
+            "author": "N Chadwick",
+            "date": "2021-09-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Airline_Cable_Cars_from_below.jpg",
+            "author": "London Less Travelled",
+            "date": "2021-06-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_tower_Emirates_Airline_Cable_Car,_London_-_geograph.org.uk_-_6507940.jpg",
+            "author": "Ian S",
+            "date": "2020-01-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cable_car_over_the_Thames_-_geograph.org.uk_-_6436990.jpg",
+            "author": "Steve Fareham",
+            "date": "2018-04-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Emirates_Air_Line_cable_car_crossing_the_Thames_to_Docklands_-_geograph.org.uk_-_5600971.jpg",
+            "author": "Mike Pennington",
+            "date": "2017-11-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Airline_Cable_Car,_Docklands_-_geograph.org.uk_-_4787330.jpg",
+            "author": "Andrew Tryon",
+            "date": "2016-01-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Air_Line_-_geograph.org.uk_-_4681508.jpg",
+            "author": "Pete Rigby",
+            "date": "2015-08-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Cable_Car_-_View_to_Greenwich_Peninsula_-_geograph.org.uk_-_4150421.jpg",
+            "author": "Rob Farrow",
+            "date": "2014-08-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Cable_Car_across_the_Thames,_London_E1_-_geograph.org.uk_-_4146260.jpg",
+            "author": "Christine Matthews",
+            "date": "2014-08-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Airline_at_dusk_-_geograph.org.uk_-_3814190.jpg",
+            "author": "Stephen Craven",
+            "date": "2014-01-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cable_car_pylon,_Greenwich_Peninsula_-_geograph.org.uk_-_3767878.jpg",
+            "author": "Christine Johnstone",
+            "date": "2013-12-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Air_Line_2013_3.jpg",
+            "author": "Smiley.toerist",
+            "date": "2013-11-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Emirates_cable_car_crosses_Thames_Wharf_-_geograph.org.uk_-_3782367.jpg",
+            "author": "Steve Daniels",
+            "date": "2013-09-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%ABS5_Emirates_Airline.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-08-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Cable_Car_across_the_River_Thames_-_geograph.org.uk_-_3435974.jpg",
+            "author": "Christine Matthews",
+            "date": "2013-04-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Emirates_Cable_Car_-_geograph.org.uk_-_3435951.jpg",
+            "author": "Christine Matthews",
+            "date": "2013-04-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EAL_tower.jpg",
+            "author": "Tom Page from London, UK",
+            "date": "2012-04-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Air_Line_towers_24_May_2012.jpg",
+            "author": "Nick Cooper.",
+            "date": "2012-05-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Cable_Car_tower_-_2023-04-29.jpg",
+            "author": "The wub",
+            "date": "2023-04-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_Greenwich_Station,_London,_United_Kingdom_(Unsplash_0MXatotDoHY).jpg",
+            "author": "Adam Birkett abrkett",
+            "date": "2017-02-03",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_tower_Emirates_Airline_Cable_Car,_London_-_geograph.org.uk_-_6507928.jpg",
+            "author": "Ian S",
+            "date": "2020-01-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Support_Tower,_Emirates_Cable_Car_-_geograph.org.uk_-_3478107.jpg",
+            "author": "Chris Heaton",
+            "date": "2013-05-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:TFL_Emirates_Air_line_Support_Tower.jpg",
+            "author": "Daniel Fowler",
+            "date": "2012-10-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Emirates_Air_Line_RoyalDocks_Station_Inside_20120630.JPG",
+            "author": "159753",
+            "date": "Taken on 3",
+            "licence": "CC0"
+          }
+        ]
+      }
+    }
+  ]
+}

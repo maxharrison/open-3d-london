@@ -1,0 +1,287 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-king-william-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538600.2,
+          177864.91
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/king-william-court.glb",
+        "sha256": "00bb3213db23d6db40a91672bb093221f60dd43cac03df236a9da35b9d246c30",
+        "far": "models/king-william-court-far.glb",
+        "far_sha256": "f4dbca0d49a164211d4c7c48b60e450230110f14a74564f8ee78da7ca2926719",
+        "landmark": true,
+        "replaces": {
+          "relation/3206882": 16,
+          "way/1105881559": 9,
+          "way/1125965428": 3,
+          "way/1125965429": 3,
+          "way/1125965430": 4,
+          "way/1125965431": 4,
+          "way/1125965432": 3,
+          "way/1125965433": 8
+        },
+        "source": "OSM relation/3206882 v16 and its parts for the plan, way/1125965433 v8 for the dome, way/1105881558 for the covered walk, and heights by proportion from the listed photos, scaled to the OSM distance of 56.2 m between the domes and to the OSM plans.",
+        "reason": "The generated building has no dome, no open colonnade and no brick west front. The two domes are the best known view in Greenwich.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:LONDON_2010_University_of_Greenwich_-_panoramio.jpg",
+            "author": "Nikolai Karaneschev",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College_2026-01-24.jpg",
+            "author": "The wub",
+            "date": "2026-01-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_from_Greenwich_Hospital_at_dusk_Greenwich_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College_-_London,_England_-_DSC00989.jpg",
+            "author": "Daderot",
+            "date": "2024-05-20",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College,_south_west_building_King_William%27s_Quarter,_from_the_South_Greenwich_1211426_20230820_0158.jpg",
+            "author": "Tilman2007",
+            "date": "2023-08-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:KIng_William%27s_Quarter,_Greenwich_Hospital,_part_of_facade_1.jpg",
+            "author": "Poliphilo",
+            "date": "2019-03-26",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_from_the_Queen%27s_House,_Greenwich_-_geograph.org.uk_-_5643112.jpg",
+            "author": "Christine Matthews",
+            "date": "2018-01-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Colonnades,_Old_Royal_Naval_Hospital,_Greenwich_-_geograph.org.uk_-_4315721.jpg",
+            "author": "Christine Johnstone",
+            "date": "2015-01-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Old_Royal_Naval_College.jpg",
+            "author": "Nessy-Pic",
+            "date": "2013-12-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Naval_College.JPG",
+            "author": "Martin Falbisoner",
+            "date": "2013-03-28",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Processional_Route_-_View_NNW_towards_Old_Royal_Naval_College_1712_Sir_Christopher_Wren.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_View_NNW_towards_Greenwich_Hospital_%26_Canary_Wharf_Docklands.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_View_ENE_on_Greenwich_Hospital_1712_Sir_Christopher_Wren_II.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trinity_College_of_Music%E6%A0%A1%E8%88%8E.JPG",
+            "author": "Goh kimura",
+            "date": "2007-11-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dome,_Old_Royal_Naval_College_-_geograph.org.uk_-_2599903.jpg",
+            "author": "Jim Osley",
+            "date": "2011-09-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Old_Royal_Naval_College_1712_Sir_Christopher_Wren_-_Bellot_Memorial_1853_on_the_Thames_riverbank_-_King_Charles_Court_04.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2011-06-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_Greenwich_view_from_the_Thames.jpg",
+            "author": "Dmitry Tonkonog",
+            "date": "2013-01-15",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-queen-mary-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538621.2,
+          177876.91
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/queen-mary-court.glb",
+        "sha256": "8c3e2bbfede759f4288d5dbcd1cce516edd91a431bb8f0a01238a87dbba8bc2e",
+        "far": "models/queen-mary-court-far.glb",
+        "far_sha256": "178551e077c3cdc2d63b023a3b2943153a6a46eab7b88ad04d633a2a03bc1631",
+        "landmark": true,
+        "replaces": {
+          "relation/14291264": 16,
+          "way/1105881560": 9,
+          "way/1125965434": 3,
+          "way/1125965435": 3,
+          "way/1125965436": 3,
+          "way/1125965437": 3,
+          "way/1125965438": 3,
+          "way/1125965439": 8
+        },
+        "source": "OSM relation/14291264 v16 and its parts for the plan, way/1125965439 v8 for the dome, way/1105881550 for the covered walk, and heights by proportion from the listed photos, scaled to the OSM distance of 56.2 m between the domes and to the OSM plans.",
+        "reason": "The generated building has no dome and no open colonnade. The two domes are the best known view in Greenwich.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:LONDON_2010_University_of_Greenwich_-_panoramio.jpg",
+            "author": "Nikolai Karaneschev",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College_2026-01-24.jpg",
+            "author": "The wub",
+            "date": "2026-01-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Royal_Naval_College_-_London,_England_-_DSC00989.jpg",
+            "author": "Daderot",
+            "date": "2024-05-20",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College,_south_east_building_Queen_Mary%27s_Quarter,_from_the_North_Greenwich_1211384_20230820_0160.jpg",
+            "author": "Tilman2007",
+            "date": "2023-08-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Car_passing_Queen_Mary%27s_Quarter_in_the_Royal_Naval_College,_Greenwich.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-05-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Chapel_of_Saint_Peter_and_Saint_Paul,_Old_Royal_Naval_College.jpg",
+            "author": "Robert von Oliva (naruciakk)",
+            "date": "2020-02-11",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_from_the_Queen%27s_House,_Greenwich_-_geograph.org.uk_-_5643112.jpg",
+            "author": "Christine Matthews",
+            "date": "2018-01-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Colonnade_of_Queen_Mary_Court,_Old_Royal_Naval_College,_Greenwich,_London_28331722302.jpg",
+            "author": "Roman Hobler",
+            "date": "2016-05-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen_Mary%27s_Quarter,_Old_Royal_Naval_College,_Greenwich.jpg",
+            "author": "Daniel Case",
+            "date": "2014-08-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Old_Royal_Naval_College.jpg",
+            "author": "Nessy-Pic",
+            "date": "2013-12-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1211384_Royal_Naval_College_Queen_Mary%27s_Quarter_01.JPG",
+            "author": "Katie Chan",
+            "date": "2013-08-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Naval_College.JPG",
+            "author": "Martin Falbisoner",
+            "date": "2013-03-28",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_Naval_College_-_geograph.org.uk_-_3833885.jpg",
+            "author": "Wayland Smith",
+            "date": "2012-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Processional_Route_-_View_NNW_towards_Old_Royal_Naval_College_1712_Sir_Christopher_Wren.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Romney_Road_-_View_WSW_on_Greenwich_Hospital.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greenwich_-_Processional_Route_-_View_NNW_towards_Queen_Mary_Court_Dome_-_Greenwich_Hospital.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tourists_outside_Greenwich_Naval_Hospital_chapel_dome.jpg",
+            "author": "Daniel Case",
+            "date": "2014-08-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Naval_College_Greenwich_view_from_the_Thames.jpg",
+            "author": "Dmitry Tonkonog",
+            "date": "2013-01-15",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}
