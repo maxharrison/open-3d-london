@@ -215,7 +215,8 @@ def blocks(rows, styles, facades):
         way = np.array([np.cos(angle), np.sin(angle)])
         slope = (way, (shell @ way).min(), (shell @ way).max()) if leaning else None
         tip = row[2] if pointed else top
-        entry = shape, row[1], top, tip, wall, glass, (*roof, 255 * bool(glazed)), slope, RINGS.get(kind)
+        entry = (shape, row[1], top, tip, wall, glass, (*roof, 255 * bool(glazed)), slope, RINGS.get(kind),
+                 painted(row, style, styles, facades, (wall, glass)))
         # Only neighbours of about the same height and colour can become one block.
         key = len(groups) if pointed else (round(top), glass // 64, *(wall >> shift & 192 for shift in (16, 8, 0)))
         groups.setdefault(("pointed", key) if pointed else key, []).append(entry)
@@ -228,7 +229,8 @@ def blocks(rows, styles, facades):
             if simple.geom_type != "Polygon" or simple.area < 12 or not own:
                 continue
             largest = max(own, key=lambda entry: entry[0].area)
-            found.append((simple, min(entry[1] for entry in own), *largest[2:]))
+            walls = [edge for entry in own for edge in entry[-1]]
+            found.append((simple, min(entry[1] for entry in own), *largest[2:-1], walls))
 
     def large(block):
         x0, y0, x1, y1 = block[0].bounds
@@ -244,7 +246,8 @@ def blocks(rows, styles, facades):
     beside = s.STRtree([block[0] for block in found])
     tops, bottoms = (np.array([block[i] for block in found]) for i in (2, 1))
     for block in found:
-        shape, bottom, top, tip, wall, glass, roof, slope, rings = block
+        shape, bottom, top, tip, _, _, roof, slope, rings, walls = block
+        lines, paints = s.linestrings([edge[0] for edge in walls]), [edge[1] for edge in walls]
 
         def height(xy):
             if slope is None:
@@ -252,7 +255,6 @@ def blocks(rows, styles, facades):
             way, low, high = slope
             return top + (tip - top) * ((high - xy @ way) / (high - low)).clip(0, 1)
         shape = s.orient_polygons(shape, exterior_cw=False)
-        paint = (wall >> 16 & 255, wall >> 8 & 255, wall & 255, glass)
         for ring in s.get_rings(shape):
             xy = s.get_coordinates(ring)
             out = np.diff(xy, axis=0)[:, ::-1] * [1, -1]
@@ -264,6 +266,9 @@ def blocks(rows, styles, facades):
                 # A taller neighbour hides the wall.
                 if i in hidden:
                     continue
+                # The paint of the nearest wall of the buildings in the block.
+                wall, glass = paints[s.distance(lines, s.Point((a + b) / 2)).argmin()]
+                paint = (wall >> 16 & 255, wall >> 8 & 255, wall & 255, glass)
                 k = add([(*a, bottom), (*b, bottom), (*b, level[i + 1]), (*a, level[i])], paint)
                 index.extend((k, k + 2, k + 1, k, k + 3, k + 2))
         if tip > top and slope is None:
@@ -291,6 +296,25 @@ def blocks(rows, styles, facades):
     raw = b"".join(differences(axis, 2) for axis in vertices.T)
     raw += b"".join(planes(channel, 1) for channel in np.reshape(colours, (-1, 4)).T)
     return (len(vertices), len(index), first), raw + pack_index(index, len(vertices))
+
+
+def painted(row, style, styles, facades, front):
+    """The walls of a row with their paint and share of glass. Backs and sides have a style of their own, and a side
+    has no windows."""
+    paint = {"f": front, "": front}
+    if row[7] >= 0:
+        number, floors, *_ = facades[row[7]]
+        back = styles[number]
+        bay, across, high = back[2:5]
+        share = sum(part * min((.6 * bay if width > bay else width * across) / bay, 1) * height * high
+                    for part, width, height, *_ in floors[1:])
+        paint["b"] = abs(back[0]), min(250, round(255 * share))
+        paint["p"] = abs(back[0]), 0
+    edges, sides = [], row[8] or ""
+    for ring in row[0]:
+        points = np.reshape(ring, (-1, 2))
+        edges += zip(points, np.roll(points, -1, axis=0))
+    return [(edge, paint.get(sides[i:i + 1], front)) for i, edge in enumerate(edges)]
 
 
 def window_share(row, style, facades):
