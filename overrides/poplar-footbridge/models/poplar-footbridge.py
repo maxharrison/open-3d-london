@@ -14,16 +14,18 @@ import shapely as s_
 
 from kit import Model
 
-# Heights that need the survey. Everything else hangs from these three.
-GROUND_ROAD = 5.0                                      # beside Aspen Way, at the foot of the masts
-GROUND_SOUTH = 5.0                                     # the footpath at the foot of the south steps
-GROUND_NORTH = 5.0                                     # the paving at the foot of the north steps
+# From the 1 m LiDAR survey. Everything else hangs from these heights.
+DECK = 13.82                                           # the foot of the glass in the middle of the bridge
+GROUND_ROAD = 4.55                                     # beside Aspen Way, at the foot of the masts
+GROUND_SOUTH = 4.72                                    # the footpath at the foot of the south steps
+GROUND_NORTH = 2.45                                    # the paving at the foot of the north steps
 DEPTH = -6.2                                           # how far the masts go down, as every bridge has to
 
 POINT = np.array([537650, 180616])
-SOUTH = np.array([537642.05, 180573.65])               # the middle of the south edge of the mapped outline
 ALONG = np.array([10.5, 77.5]) / np.hypot(10.5, 77.5)
 EAST = np.array([ALONG[1], -ALONG[0]])
+ASIDE = 1.75                                           # the survey has the tube this much east of the mapped outline
+SOUTH = np.array([537642.05, 180573.65]) + EAST * ASIDE   # the middle of the south edge
 UP = np.array([0., 1., 0.])
 
 STEEL, VAULT, PANE, DARK, PAVING = 0xADB3B7, 0x839B91, 0x9DB5AA, 0x747A7F, 0x8A8780
@@ -46,16 +48,16 @@ FLOOR, HALF = -.25, 1.95                               # the paving below the fo
 
 # The masts and stays
 MAST, MAST_D, MAST_R = 35.4, 3.26, .43
-PLATE, TOP = GROUND_ROAD + 33.1, GROUND_ROAD + 38.1
-UPPER, LOWER = (GROUND_ROAD + 21.4, GROUND_ROAD + 20.1), (GROUND_ROAD + 7.7, GROUND_ROAD + 6.4)     # cross pieces
+PLATE, TOP = DECK + 24.19, DECK + 29.19
+UPPER, LOWER = (DECK + 12.49, DECK + 11.19), (DECK - 1.21, DECK - 2.51)     # cross pieces
 STAYS = (11.5, 22.8, 33.6)                             # distance of the deck anchors from the masts, both ways
 ANCHOR_D, ANCHOR_H = 2.85, -.4
 
 
 def foot(s):
-    """The height of the foot of the glass. The deck rises a little to the north and bends a little."""
+    """The height of the foot of the glass. The deck is highest in the middle."""
     t = (np.asarray(s, float) - 40) / 40
-    return GROUND_ROAD + 8.91 + .4 * t - .26 * t * t
+    return DECK - .14 * t - .38 * t * t
 
 
 def level(s, d, y):
@@ -490,14 +492,14 @@ class Steps:
                 shell(m, self.middle, -self.post, way, split - .3, top, .5, True, "white", .22, (0, .3))
 
 
-STEPS = [Steps(1.47, 2.55, 1.5, 4.9, GROUND_SOUTH, (1.52, 2.3, 2.09, 2.09), (GROUND_ROAD + 13.9, GROUND_ROAD + 12.6)),
-         Steps(83.45, 5.4, 5.4, 9.55, GROUND_NORTH, (1, 1, 1, 1), (GROUND_ROAD + 14.8, GROUND_ROAD + 12.4))]
+STEPS = [Steps(1.47, 2.55, 1.5, 4.9, GROUND_SOUTH, (1.62, 2.34, 2.34, 2.34), (DECK + 4.99, DECK + 3.69)),
+         Steps(83.45, 5.4, 5.4, 9.55, GROUND_NORTH, (1, 1, 1, 1), (DECK + 5.89, DECK + 3.49))]
 
 
 # The link to the station, the link to the north lift and the piers
 
 LINK = (46.6, 54.4)                                    # from the mapped outline
-LINK_END = 16.85                                       # the west wall of the generated station
+LINK_END = 16.85 - ASIDE                                 # the west wall of the generated station
 LIFT_LINK, LIFT_END = (76.75, 78.55), -5.85            # to way/170221206
 COLUMNS = [(46.3, 8.5), (54.9, 8.5), (46.3, 15.5), (54.9, 15.5)]       # between the tracks
 
@@ -523,9 +525,9 @@ def links(m, far):
     for s, d in COLUMNS:
         inside = s + (.6 if s < 50 else -.6)
         if far:
-            box(m, "steel", (s - .3, s + .3), (d - .3, d + .3), (GROUND_ROAD - 1.5, y - .5))
+            box(m, "steel", (s - .3, s + .3), (d - .3, d + .3), (GROUND_NORTH - 1.5, y - .5))
         else:
-            tube(m, [level(s, d, h) for h in (GROUND_ROAD - 1.5, y - .5)], .28, 12)
+            tube(m, [level(s, d, h) for h in (GROUND_NORTH - 1.5, y - .5)], .28, 12)
             tube(m, [level(inside, d - 1.5, h) for h in (y, y + 3.35)], .14, 10)
     for d in (8.5, 15.5):
         box(m, "steel", (46.0, 55.2), (d - .25, d + .25), (y - .85, y - .5))
