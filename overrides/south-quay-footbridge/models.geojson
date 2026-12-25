@@ -21,9 +21,12 @@
         "action": "add",
         "alone": true,
         "file": "models/south-quay-footbridge.glb",
-        "sha256": "dcc4a212825bb35cb0c44de203bdeb33a201bcc51833d22fd178e35ba026a1db",
+        "sha256": "fa80ebc3cfaecf81ada6df166d7747e55e71c08ba9525b0a869a54e07917dfd2",
         "far": "models/south-quay-footbridge-far.glb",
-        "far_sha256": "1fbe2785130d462df112bf39ac42b50c010ef57d4edf213cb2a45e5965ffd33c",
+        "far_sha256": "881e07d45891a5743f408e2866f9ccf74c7cd9114bc197e423a3987a072e1f0a",
+        "replaces": {
+          "way/366048395": 2
+        },
         "level": "sea",
         "source": "Plan from OSM way/188596213 v12, way/366048395 v2, way/1094511673 v3, way/1094511675 v5 and way/1094511677 v3. The mast, rods and deck from the photos listed, scaled by the mapped line.",
         "reason": "A curved swing footbridge with one leaning mast, a landmark of South Dock.",

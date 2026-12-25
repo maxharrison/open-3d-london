@@ -17,8 +17,8 @@ from kit import Model
 # From the 1 m LiDAR survey. Everything else hangs from these heights.
 DECK = 13.82                                           # the foot of the glass in the middle of the bridge
 GROUND_ROAD = 4.55                                     # beside Aspen Way, at the foot of the masts
-GROUND_SOUTH = 4.72                                    # the footpath at the foot of the south steps
-GROUND_NORTH = 2.45                                    # the paving at the foot of the north steps
+GROUND_SOUTH = 4.77                                    # the footpath at the foot of the south steps
+GROUND_NORTH = 2.60                                    # the paving at the foot of the north steps
 DEPTH = -6.2                                           # how far the masts go down, as every bridge has to
 
 POINT = np.array([537650, 180616])

@@ -13,10 +13,10 @@ from scipy.interpolate import CubicSpline
 
 from kit import Model
 
-# From the 1 m LiDAR survey. Everything else hangs from these heights.
-QUAY_SOUTH = 5.33                                      # South Quay Walk at the south end
-QUAY_NORTH = 7.42                                      # the promenade at the foot of the north steps
-STEP = .127                                            # 12 risers, from way/1094511675
+# From the 1 m LiDAR survey, with the paving of the map on top. Everything else hangs from these heights.
+QUAY_SOUTH = 5.53                                      # South Quay Walk at the south end
+QUAY_NORTH = 7.68                                      # the promenade at the foot of the north steps
+STEP = .105                                            # 12 risers, from way/1094511675
 LANDING = QUAY_NORTH + 12 * STEP
 BED = -6.5
 
@@ -35,7 +35,7 @@ SPLINE = CubicSpline(_s, LINE)
 NORTH_END = 2.9                                        # the swinging deck stops here, at the landing
 HALF = 1.6                                             # half the floor between screen and kerb
 FLOOR = CubicSpline((NORTH_END, 10, 18, 26, 34, 42, 50, 58, 66, 74, 80, LENGTH),    # the walkway in the survey
-                    (LANDING, 8.93, 8.82, 8.61, 8.32, 7.92, 7.42, 6.93, 6.40, 5.88, 5.55, QUAY_SOUTH + .05))
+                    (LANDING, 8.93, 8.82, 8.61, 8.32, 7.92, 7.42, 6.93, 6.40, 5.92, 5.68, QUAY_SOUTH + .05))
 TUBE, TUBE_D, TUBE_H = .48, -2.36, -.45                # the big tube on the west: radius, offset, height from the floor
 EDGE, EDGE_D, EDGE_H = .27, 2.0, -.2                   # the edge tube on the east
 SCREEN = 1.3

@@ -2,9 +2,8 @@
 
 The next task is first.
 
-- [ ] Build the Blue Bridge again when Generator's first East build gives its edges, and copy the table of the deck if it differs.
-- [ ] Look again at the banks when Generator gives docks upright walls: both ends of the South Quay and Royal Victoria Dock bridges, the abutments of the Blue Bridge, the walkways of Crossrail Place and the stone piers under the dock cranes.
-- [ ] Take the terrace floor of Flamsteed House and the raised steps back when Generator's ground is right there. The model covers a terrace that the ground lacks, 2.8 m deep.
+- [ ] Look at both ends of the Royal Victoria Dock Bridge and at the stone piers under the dock cranes when Generator has built the next East piece, 4-1, with upright dock walls.
+- [ ] Check the fitted models again when Generator corrects the ground beside buildings, also in central. The survey guesses the ground under a building, and the guess spills out beside it. Then take back the terrace floor of Flamsteed House, which covers ground that is 2.8 m too low, and its raised steps. Look also at Newfoundland and at the west colonnade of the Queen's House.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449), later. Photos 13 and 35 of the place show it.
 - [ ] Correct what Engine finds in the East. Nobody has walked, driven, sailed or flown there yet. The narrow places are the arches in the towers of the Blue Bridge (1.34 m wide), the footway beside Newfoundland (0.18 m to spare) and the stairs of the Royal Victoria Dock Bridge (1.5 m wide).
