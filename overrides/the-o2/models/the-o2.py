@@ -5,14 +5,16 @@ from pathlib import Path
 
 import numpy as np
 import shapely as s
+from scipy.interpolate import PchipInterpolator
 from scipy.spatial import Delaunay
 
 from kit import Model, Wall
 
 MATERIALS = {"fabric": (0xF4F3ED, 0, .8), "mast": (0xE6A739, .18, .52),
              "steel": (0xB4BBC2, .3, .5), "frame": (0x34435C, .2, .55),
-             "glass": (0x536474, .3, .18), "wire": (0x8C8B85, .18, .6),
+             "dark": (0x2B343D, .2, .35), "wire": (0x8C8B85, .18, .6),
              "shade": (0x777F89, .2, .6), "lining": (0xD0D1CE, 0, .78)}
+# The wall under the roof edge is not called glass, because the viewer would mirror houses in it.
 # Centres of ways 151983290 to 151983301, in order, from the fitted centre.
 DRUMS = [(-152.99, 81.28), (47.95, 166.46), (120.65, -125.05), (-47.73, -167.11),
          (147.28, 91.87), (-168.15, -42.11), (153.23, -81.47), (168.41, 41.95),
@@ -68,16 +70,29 @@ def eaves(m, far):
                             (7.5, 166, 8.4), (2.5, 160.2, 11.2)])
         profile.append((0, 159.7, 11.4))
     da, r, y = np.array(sorted(profile)).T
+    if not far:
+        # Round the folds beside the arches.
+        fine = np.sort(np.concatenate([da, [-9, -7.8, -6.3, -3.8, 3.8, 6.3, 7.8, 9]]))
+        around = [np.concatenate([v[-3:] - 30*k, v, v[:3] + 30*k]) for v, k in ((da, 1), (r, 0), (y, 0))]
+        da, r, y = fine, *(PchipInterpolator(around[0], v)(fine) for v in around[1:])
     angles = (MASTS[:, None] + da).ravel()
     rays = radial(angles)
-    lip = (rays.reshape(12, -1, 3) * r[:, None] + y[:, None] * UP).reshape(-1, 3)
+    r, y = np.tile(r, 12)[:, None], np.tile(y, 12)[:, None]
+    lip = rays * r + y * UP
     spring = 155 * rays + height(155) * UP
     wall = 155 * rays + (height(155) - .85) * UP
     base = 155 * rays - 3 * UP
-    strip(m, "fabric", lip, spring)
+    if far:
+        strip(m, "fabric", lip, spring)
+    else:
+        # Between the two, the cloth follows the curve of the roof.
+        middle = 155 + .5*(r-155)
+        middle = rays * middle + (.6*height(middle) + .4*(y+height(155))/2) * UP
+        strip(m, "fabric", lip, middle)
+        strip(m, "fabric", middle, spring)
     strip(m, "lining", lip - .65*UP, lip)
     strip(m, "shade", wall, lip - .65*UP)
-    strip(m, "glass", base, wall)
+    strip(m, "dark", base, wall)
     if not far:
         for h in (3.2, 6.4, 9.6):
             strip(m, "shade", ring(96, 155.15, h), ring(96, 155.15, h+.18))
@@ -176,7 +191,8 @@ def mast(m, a, far):
             strip(m, "mast", lo, hi)
     solid(m, "mast", [axis(h) + ring(6, r, 0, a) for h, r in
                       [(95.6, .8), (96.4, 1.23), (97.6, 1.23), (98, .46), (100, .31)]])
-    solid(m, "frame", [axis(h) + ring(6, r, 0, a) for h, r in [(30, 1.23), (40, 1.46)]])
+    # The dark ladder inside the yellow foot.
+    solid(m, "shade", [axis(h) + ring(4, r, 0, a) for h, r in [(30, .75), (40, .8)]])
     for d in radial(a + 45 + np.arange(4)*90):
         rod(m, "mast", axis(0) + d*6, axis(28) + d, .75)
     for offset in (-12.5, -7.5, -2.5, 2.5, 7.5, 12.5):
@@ -209,11 +225,11 @@ def drum(m, x, north, far):
         rows = [c + ring(n, r, y) for r, y in ((7.42, h), (7.42, h+.4), (7, h+.4), (7, h))]
         for lo, hi in zip(rows, rows[1:]+rows[:1]):
             strip(m, "frame", lo, hi)
-    slats = c + ring(44, 7.22, 0)
+    slats = c + ring(36, 7.22, 0)
     for k, p in enumerate(slats):
         for lo, hi in ((4.7, 9.45), (9.75, 14.65), (14.95, 19.75)):
-            w = .3 if lo != 9.75 or k % 44 > 21 else .5
-            base = p + ring(3, w/1.7, 0, 360*k/44)
+            w = .3 if lo != 9.75 or k > 17 else .5
+            base = p + ring(3, w/1.7, 0, 10*k)
             strip(m, "steel" if w < .4 else "shade", base + lo*UP, base + hi*UP)
 
 
@@ -232,7 +248,7 @@ def entrance(m, far):
     # The three footways across Peninsula Square meet the doors at E539232 N179998.
     d = radial(-52)[[0, 2]] * [1, -1]
     f = Wall(m, (0, 0), (-d[1], d[0]), -d)
-    f.box("glass", -14, 14, -3, 10.5, 153, 157.5)
+    f.box("dark", -14, 14, -3, 10.5, 153, 157.5)
     f.box("frame", -12, 12, 5, 5.65, 157, 165)
     if not far:
         for x in range(-14, 15, 2):
