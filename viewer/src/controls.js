@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export function setupControls({ renderer, scene, camera, controls, width, height, kinds, origin, redraw, travel, ui }) {
+export function setupControls({ renderer, scene, camera, controls, width, height, kinds, kindOf, origin, redraw, travel, ui }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     model: 'Building · hand-made model',
@@ -53,7 +53,7 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     if (travel.active) return;
     if (dragged || Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4 || e.detail > 1) return;
     const hit = pickSurface(e);
-    ui.say(hit ? labels[hit.object.userData.kind ?? kinds[hit.face.materialIndex]] : 'Outside the mapped area');
+    ui.say(hit ? labels[hit.object.userData.kind ?? kinds[kindOf(hit)]] : 'Outside the mapped area');
   });
 
   let focusFrame;

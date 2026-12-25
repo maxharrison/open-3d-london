@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { release } from './materials.js';
+import { List } from './list.js';
 
 // A second batch keeps all rooftop faces out of the driving wall index.
 export function roofDetails() {
-  const positions = [], colours = [], indices = [], uv = [], stacks = [];
+  const positions = new List(Float32Array), colours = new List(Float32Array), indices = new List(Uint32Array), uv = new List(Float32Array), stacks = [];
   function quad(a, b, c, d, tint, face = 0) {
     const i = positions.length / 3;
     for (const p of [a, b, c, d]) {
@@ -62,17 +62,16 @@ export function roofDetails() {
     });
     quad(...[0, 3, 2, 1].map(i => point(corners[i], high)), tint.clone().multiplyScalar(.7));
   }
-  function mesh(material) {
+  function geometry() {
     const geometry = new THREE.BufferGeometry();
-    geometry.setIndex(indices);
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geometry.setIndex(indices.attribute(1));
+    geometry.setAttribute('position', positions.attribute(3));
+    geometry.setAttribute('color', colours.attribute(3));
+    geometry.setAttribute('uv', uv.attribute(2));
     geometry.computeVertexNormals();
-    for (const name of ['color', 'uv', 'normal']) geometry.attributes[name].onUpload(release);
-    return new THREE.Mesh(geometry, material);
+    return geometry;
   }
-  return { parapet, stack, stacks, units, mesh, count: () => indices.length };
+  return { parapet, stack, stacks, units, geometry, count: () => indices.length };
 }
 
 export function roofMaterial() {

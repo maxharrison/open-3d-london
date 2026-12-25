@@ -9,7 +9,7 @@ const LIFT = 1.44, INVERTED = -1.1, FLAPS = .9;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const Y = new THREE.Vector3(0, 1, 0);
 
-export function setupPlane({ world, scene, camera, width, height }) {
+export function setupPlane({ world, scene, camera, width, height, highest }) {
   const models = aircraft.map(buildAircraft);
   const plane = new THREE.Group(), pos = plane.position, eye = new THREE.Vector3(), aim = new THREE.Vector3();
   const start = new THREE.Vector3(), look = setupLook(-1.1, .9), boom = setupBoom(world);
@@ -84,15 +84,9 @@ export function setupPlane({ world, scene, camera, width, height }) {
       angle = Math.atan2(width / 2 - x, height / 2 - z);
       ahead.set(x + run * Math.sin(angle), 0, z + run * Math.cos(angle));
     }
-    const buildings = scene.children.find(child => child.userData.kind === 'buildings');
-    let y = buildings ? 165 : 360;
     const route = new THREE.Box3().setFromPoints([start.set(x, 0, z), ahead]).expandByScalar(100);
-    for (const cell of buildings?.children ?? []) {
-      if (!cell.geometry) continue;
-      if (!cell.geometry.boundingBox) cell.geometry.computeBoundingBox();
-      const box = cell.geometry.boundingBox;
-      if (box.intersectsBox(route)) y = Math.max(y, box.max.y + 55);
-    }
+    route.max.y = 1000;
+    const y = Math.max(165, highest(route) + 55);
     start.set(x, y, z);
     heading = angle;
     begin(x, y, z, angle);
