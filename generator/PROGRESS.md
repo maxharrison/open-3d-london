@@ -16,8 +16,6 @@ Then stop, so the user can test.
 ## After the East
 
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
-- [ ] The long side of a lawn can cut through a bank. `triangulate` in `tiles.py` adds points to a side only where it crosses the lines of the metre grid from north to south, so a long side that runs nearly from west to east has none. At E543268 N180879 this makes a ditch 2 m deep beside a deck. Parks and paving had the same fault before, and lawns do not raise the total by more than 1%.
-- [ ] The slipway at the Royal Albert Dock, E541713 N180655, does not touch the quay. The edge of the quay runs at a slant and the ramp ends straight, so a wedge of water up to 70 cm wide lies between them at N180662. People cannot get down. The one at Limehouse, E535480 N180592, works.
 - [ ] Ground beside buildings. The bare survey guesses the ground under a building, and the guess spills into the yard or quay beside it, such as at Flamsteed House, E538864 N177338, 1.9 m too low, and at Newfoundland, E537178 N180214. The first return has the right height there. A trial takes it where the ground runs on level from ground that both surveys agree on. In three samples of central it raises 0.4 to 1.4% of the area, mostly by 1 to 2 m. It moves the ground under models that are fitted, so Modeller has to check them again.
 - [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
 
@@ -61,6 +59,13 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-25: A ditch beside a deck, and a slipway
+
+- A slanted side of a surface gets points on the metre grid from west to east as well, where the ground under it bends by more than 5 cm. Before, a long side could cut through a bank. The ditch at E543268 N180879 is gone. Tiles grow by 0.4 to 2.4%.
+- Solid ground closes the wedge of water behind the top of a slipway where the quay runs at a slant, as at the Royal Albert Dock, E541713 N180655.
+- Checked on five small areas against the last build. Walls and railings keep their area, apart from 2 m² more at the slipway. The slipway at Limehouse, E535480 N180592, looks the same. Two of the areas meet, and their join moves points by 1 cm at most.
+- Not checked: walking down the slipway, and a full build.
 
 ### 2026-12-25: Trees in parks, green open ground and lost outlines
 

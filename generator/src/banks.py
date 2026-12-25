@@ -140,6 +140,7 @@ class Banks:
         self.bank = self.river.boundary.difference(self.rim)
         self.valid = valid
 
+        slipways = len(flights)
         for tags, line in features("pier_lines"):
             if "slipway" in (tags.get("leisure"), tags.get("waterway")) and line.length > 2:
                 width = metres(tags.get("width"), 4)
@@ -150,7 +151,7 @@ class Banks:
         flats = s.union_all([shape.buffer(0) for tags, shape in features("areas") if tidal(tags)])
         layers["gravel"][:] = [p for p in layers["gravel"] if not flats.covers(p)]
         self.tidal = s.transform(flats, self.local)
-        self.find_stairs(flights)
+        self.find_stairs(flights, slipways)
         self.jetties = self.find_piers()
         self.open = self.river.difference(self.find_quays(layers, self.jetties)).buffer(0)
         self.raise_land(heights, valid, smoothed)
@@ -204,8 +205,9 @@ class Banks:
             return np.zeros(self.shape, dtype=bool)
         return rasterize([shape], out_shape=self.shape, all_touched=all_touched).astype(bool)
 
-    def find_stairs(self, flights):
-        """Pick out the flights that go down into the river, and which end of each is the foot."""
+    def find_stairs(self, flights, slipways):
+        """Pick out the flights that go down into the river, and which end of each is the foot. slipways is the number
+        of the first slipway among them."""
         def depth(point):
             """Metres out from the bank, below zero on land."""
             point = s.Point(point)
@@ -229,6 +231,10 @@ class Banks:
                 down = (xy[1] - xy[0]) / np.linalg.norm(xy[1] - xy[0]) * 2 * THICK
                 self.heads.append(s.LineString([xy[0] + .3 * down, xy[0] - down])
                                   .buffer(width / 2 + .4, cap_style="flat"))
+                if i >= slipways:
+                    # The bank can run at a slant there. Solid ground closes the wedge of water behind the top.
+                    back = down / (2 * THICK) * width / 2
+                    landings.append(s.LineString([xy[0], xy[0] - back]).buffer(width / 2, cap_style="flat"))
             # Stairs along the outside of the wall start from a landing.
             else:
                 top = s.Point(ends[1 - foot])
