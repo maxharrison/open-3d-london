@@ -2,9 +2,11 @@
 
 The next task is first.
 
-- [ ] Merge the two station towers at Cannon Street from `feat/cannon-street-towers`, once Engine has passed them.
+- [ ] Correct what Engine finds at the Cannon Street towers, at the moved towers of Albert Bridge, and at the open stairs of Waterloo Bridge and Tower Bridge. They are in `main`, but there is no result for them yet.
+
+Start nothing below without asking.
+
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
-- [ ] Move the four towers of Albert Bridge inwards, to about 8.5 m from the middle of the road. They stand 3.7 to 3.9 m too far out. `on_deck` needs 1.5 m free towards the edge, where 0.5 to 1.3 m is left. About 2.7 m stays free towards the road. Generator has the request to accept that side.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 
 The user paused everything below. Do not start any of it without asking.
@@ -20,6 +22,18 @@ The user paused everything below. Do not start any of it without asking.
 ## Done
 
 Newest first.
+
+### 2026-12-25: The Thames bridges and the palace area are in `main`
+
+`main` 5d44899 shows all 71 models. New in this milestone are all Thames bridges from Tower Bridge to Battersea Bridge in 34 models, the 18 models of the palace area and the two station towers at Cannon Street in one model. The user looked at the central build and said that all looks good.
+
+The last changes:
+
+- The Cannon Street towers replace only their own ten parts. The rest of the station stays generated. They have 7,900 triangles and overlap by 0.949.
+- The four towers of Albert Bridge stand on the pavement, where LiDAR shows them. The strips leave about 1.5 m to the road at the south-west tower and at least 2.9 m at the others. A small change at the south-west tower can stop the build.
+- The far railing of Chelsea Bridge is as dark as the detailed one. It turned pale at 723 m.
+
+Checked with builds of Albert Bridge, Chelsea Bridge and Cannon Street, with photos, and with the coordinator's central build. Problems left: the backs of the Cannon Street towers are estimated, and a plane hits the open arches at their top, because the solid shape is the generated tower.
 
 ### 2026-12-24: Opened Waterloo Bridge and Tower Bridge at their stairs
 
