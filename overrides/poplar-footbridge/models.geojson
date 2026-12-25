@@ -1,0 +1,119 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-poplar-footbridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537650,
+          180616
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/poplar-footbridge.glb",
+        "sha256": "5195c108239b3e8929daf1db46c680c65d6cab8d4d933c3e25038759fb7acc4e",
+        "far": "models/poplar-footbridge-far.glb",
+        "far_sha256": "b967183f0a4d8a1adcec72f3b1fe0c43bec1763a2fd18099289087f18520b187",
+        "level": "sea",
+        "source": "Plan from OSM way/170221171 v8, way/629682061 v9, way/629682063 v4, way/170221202 v5, way/170221193 v6, way/1120967867 v7, way/629682068 v8 and way/629682073 v8. Masts, stays, ribs, steps and heights from the photos listed, with their cameras solved against the mapped outline.",
+        "reason": "A glazed footbridge hung from two tall masts, the main way into Poplar station.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Aspen_Way_footbridge_detail_2025-03-28.jpg",
+            "author": "Tom Page",
+            "date": "2025-03-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Aspen_Way_footbridge_RedScale.jpg",
+            "author": "Tom Page",
+            "date": "2025-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_station_entrance_Aspen_Way_footbridge_RedScale.jpg",
+            "author": "Tom Page",
+            "date": "2025-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_stn_footbridge_from_Aspen_Way.JPG",
+            "author": "Sunil060902",
+            "date": "2008-12-20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_stn_footbridge_look_north.JPG",
+            "author": "Sunil060902",
+            "date": "2008-12-20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_stn_footbridge_look_south.JPG",
+            "author": "Sunil060902",
+            "date": "2008-12-20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Pedestrian_bridge_over_Aspen_Way_-_geograph.org.uk_-_868510.jpg",
+            "author": "ceridwen",
+            "date": "2008-06-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Footbridge_over_Aspen_Way_-_geograph.org.uk_-_870070.jpg",
+            "author": "ceridwen",
+            "date": "2008-06-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Docklands.jpg",
+            "author": "Scott Wylie from UK",
+            "date": "2013-07-05",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_station_MMB_06.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-06-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_station,_Docklands_Light_Railway_-_geograph.org.uk_-_1672346.jpg",
+            "author": "Dr Neil Clifton",
+            "date": "2010-01-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_station_MMB_04_103.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-11-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_station_MMB_03.jpg",
+            "author": "mattbuck (category)",
+            "date": "2013-11-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Poplar_DLR_station_2009_geograph-3968877-by-Ben-Brooksbank.jpg",
+            "author": "Ben Brooksbank",
+            "date": "2009-07-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

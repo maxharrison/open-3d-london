@@ -1,5 +1,0 @@
-[{"name": "poplar-footbridge", "point": [537650, 180616], "level": "sea", "alone": true,
-  "file": "models/poplar-footbridge.glb", "far": "models/poplar-footbridge-far.glb",
-  "photos": ["00.jpg", "01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg", "07.jpg", "11.jpg", "12.jpg", "18.jpg", "23.jpg", "24.jpg", "26.jpg"],
-  "source": "Plan from OSM way/170221171 v8, way/629682061 v9, way/629682063 v4, way/170221202 v5, way/170221193 v6, way/1120967867 v7, way/629682068 v8 and way/629682073 v8. Masts, stays, ribs, steps and heights from the photos listed, with their cameras solved against the mapped outline.",
-  "reason": "A glazed footbridge hung from two tall masts, the main way into Poplar station."}]
