@@ -6,7 +6,7 @@ import shapely as s
 from kit import Front
 
 MATERIALS = {"stone": (0xD9D3C5, 0, .82), "stone:wall": (0xC2B8A5, 0, .88), "stone:trim": (0xA79F8F, 0, .86),
-             "lead": (0x92979B, 0, .85), "glass": (0x46525C, .5, .15), "sash": (0xE6DFC6, 0, .7),
+             "lead": (0x656B72, 0, .85), "glass": (0x46525C, .5, .15), "sash": (0xE6DFC6, 0, .7),
              "dark": (0x62594C, 0, .9), "door": (0x3E2718, 0, .6)}
 FAR = {**MATERIALS, "pane": (0x707476, 0, .6), "recess": (0x5A5349, 0, .9)}
 WALL, TRIM = "stone:wall", "stone:trim"      # all three use the map's stone
