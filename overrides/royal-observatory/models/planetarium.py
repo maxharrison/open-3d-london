@@ -8,8 +8,9 @@ from parts import Site
 
 POINT = (538927, 177252)                               # on the terrace west of the cone
 CENTRE = (538935.85, 177248.95)
-DEEP = -5                      # SURVEY bottom of the cone below the terrace
-FOOT = 0                       # SURVEY level of the terrace round the cone
+DEEP = -5                      # bottom of the cone below the terrace
+FOOT = 0                       # level of the foot, in the middle of the terrace
+FALL = .028                    # how much the terrace falls for each metre to the north, from the 1 m LiDAR survey
 
 R, LEAN, LOW = 7.85, np.radians(51.5), 3.65            # LOW is the height of the rim on the north side
 TALL = 2 * R * np.tan(LEAN)                            # where the cone would end
@@ -85,7 +86,7 @@ def build(n=128, rows=6, detail=True):
     # A low steel edge round the foot.
     for a, b in zip(t, t[1:]):
         o = [side(q, FOOT, .22) for q in (a, b)]; k = [side(q, FOOT, -.05) for q in (a, b)]
-        z = lambda q, h: (q[0], q[1], FOOT + h)
+        z = lambda q, h: (q[0], q[1], FOOT + .08 - FALL * q[1] + h)
         m.face("dark", z(o[1], -.3), z(o[0], -.3), z(o[0], .05), z(o[1], .05))
         m.face("dark", z(o[1], .05), z(o[0], .05), z(k[0], .05), z(k[1], .05))
     return m

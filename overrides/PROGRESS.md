@@ -5,12 +5,10 @@ The next task is first.
 - [ ] Correct what Engine finds at the Cannon Street towers, at the moved towers of Albert Bridge, and at the open stairs of Waterloo Bridge and Tower Bridge. They are in `main`, but there is no result for them yet.
 
 - [ ] When the survey of the East is here, put the real heights into the East models. All their ground levels and heights are invented or taken by proportion until then. Check first:
-  - Greenwich: the lawn of the Queen's House, about 1.85 m lower, and the ground north of the domes, about 2 m lower.
   - Canary Wharf: the street level at One Canada Square, 210 m for Newfoundland, and the footway beside it, which has only 0.18 m to spare.
   - Cable car: 85 m for the South Tower and 16 m for the south station.
   - Blue Bridge: replace the table of road heights in the script. Then check the side of the deck, the abutments and the rack at the west tower, and add the low white rail in an `on_deck` strip.
   - South Quay Footbridge: the ground at both ends, 5.0 m in the script.
-  - Royal Observatory: fit the four models to the hill, with [the list of all places](royal-observatory/README.md).
   - Poplar footbridge: the ground at the road and at both ends, 5.0 m in the script. The south steps need a longer run where the ground is more than 0.25 m lower. The rails under the bridge are about 3.9 m below it at the north track.
   - Crossrail Place: the level of the quay, the water 2.3 m below it, and the top of the roof 25.7 m above it. The 28 m in OSM match the photos only when counted from the water. Find the height of Great Wharf Bridge, which passes through the gap in the building. The gap is clear up to 11.2 m.
   - Dock cranes: the ground under each crane, and the edge of the quay below their front feet. Photos put the crane at E540533 N180444 about 2.7 m further east than OSM does.
