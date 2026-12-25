@@ -365,7 +365,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         region = window.toslices()
         transform = src.window_transform(window)
         mask = rasterize([water], out_shape=heights[region].shape, transform=transform, all_touched=True).astype(bool)
-        level = np.percentile(heights[region][mask & valid[region]], 20)
+        # The survey can leave out all of a lake. Then the nearest ground counts.
+        surveyed = mask & valid[region]
+        level = np.percentile(heights[region][surveyed if surveyed.any() else mask], 20)
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     lay_out(decks, layers, origin, heights, smoothed)

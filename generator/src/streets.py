@@ -539,7 +539,8 @@ def fronted_surfaces(net, walls):
                 rays = linestrings(np.stack([start, xy + side * (8 if sidewalk else 12) * normal], axis=1))
                 i, k = tree.query(rays, predicate="intersects")
                 hit = distance(points(start[i]), intersection(rays[i], tree.geometries[k])) + .3
-                order = np.lexsort((hit, i))
+                # A wall and the edge of a park can be equally far. The tree finds them in any order.
+                order = np.lexsort((k, hit, i))
                 first, at = np.unique(i[order], return_index=True)
                 nearest, limit = hit[order][at], k[order][at] >= reached
                 if not sidewalk:
