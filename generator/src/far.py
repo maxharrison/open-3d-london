@@ -1,14 +1,23 @@
-"""The far file of a cell: coarse ground, simple blocks and tree crowns, for the view from over a kilometre away."""
+"""The far file of a cell: coarse ground, simple blocks and tree crowns, for the view from over a kilometre away.
 
+Run it by hand to write only the far files of the last build again, from its finished tiles."""
+
+import json
 import struct
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import shapely as s
 from scipy.spatial import cKDTree
 
-from cells import CELL, STEP, differences, pack_index, pack_mesh, planes
+from cells import (CELL, OUT, STEP, TILE, differences, index, listed, load, pack_index, pack_mesh, planes, read_area,
+                   read_mesh, save)
 from decks import polygonal
+from terraces import sample
 
+# The heights of the ground in the last build, in metres from its corner.
+HEIGHTS = "data/build/smoothed.npy"
 # Metres between the points of the ground, how far it can differ from the finer ground at the edge of a cell, and how
 # far that edge hangs down.
 SPACING = 32
@@ -17,7 +26,7 @@ SKIRT = 2
 # What the kinds of ground turn into. Others stay as they are.
 SIMPLE = {"bus_lane": "road", "cycleway": "road", "marking": "road", "yellow_marking": "road", "crossing": "road",
           "ground": "pavement", "paved_road": "pavement", "sett_road": "pavement", "paved_cycleway": "pavement",
-          "asphalt_path": "pavement", "steps": "pavement", "setts": "pavement", "cobbles": "pavement",
+          "steps": "pavement", "setts": "pavement", "cobbles": "pavement",
           "plaza": "pavement", "fountain": "lake", "flowerbed": "garden"}
 # Roofs with a covering are darker than their colour, by the finish in a style.
 DIM = {1: .79 ** (1 / 2.2), 2: .66 ** (1 / 2.2)}
@@ -127,9 +136,12 @@ def ground(tiles, kinds, height):
                 z[on] = np.interp(flat[on][:, 1 - axis], points[axis, side], points[axis, side, "level"])
         return np.dstack((flat, z))
 
-    for kind in sorted(set(shapes) - {"pavement", "road"}, key=lambda kind: kind != "lake") + ["road", "pavement"]:
+    covers = sorted(set(shapes) - {"pavement", "road"}, key=lambda kind: (kind != "lake", kind))
+    for kind in [*covers, "road", "pavement"]:
         shape = shapes.get(kind, s.Polygon())
-        area = left if kind == "pavement" else within(coarse(shape, 2, 60), left)
+        # As for the land, rounding off the corners must not pull the shape back from the edge of the cell.
+        whole = shape.union(shape.buffer(5).difference(cell))
+        area = left if kind == "pavement" else within(coarse(whole, 1 if kind == "asphalt_path" else 2, 60), left)
         left = polygonal(left.difference(area, grid_size=.02))
         if area.area:
             result[kind].append(lifted(triangles(area, points)))
@@ -343,3 +355,42 @@ def far_file(tiles, kinds, height, rows, styles, facades, trees):
     soil = ground(tiles, kinds, height)
     counts, built = blocks(rows, styles, facades)
     return struct.pack("<5I", len(soil), *counts, len(trees)) + soil + built + crowns(trees)
+
+
+def write_far(folder, cell, tiles, kinds, corner, near, hidden):
+    """Write the far file of a cell from its 8 m tiles and what its near file holds. hidden has the numbers of the rows
+    that a model replaces from far away as well. Return the ground of the tiles, from the corner of the cell."""
+    heights = np.load(HEIGHTS, mmap_mode="r")
+    groups = []
+    for col, row in tiles:
+        soil, _ = read_mesh(load(folder / f"{col}_{row}_8.js"), 2 * len(kinds))
+        groups.append([group / 100 + [(col - 4 * cell[0]) * TILE, (row - 4 * cell[1]) * TILE, 0] for group in soil])
+
+    def height(xy):
+        return sample(heights, xy + np.multiply(cell, CELL) - corner).astype(float)
+    styles, rows, _, facades, *_, trees = near
+    seen = [row for number, row in enumerate(rows) if number not in hidden]
+    save(folder / f"far_{cell[0]}_{cell[1]}.js", "far", far_file(groups, kinds, height, seen, styles, facades, trees))
+    return groups
+
+
+def main():
+    pages, corner = index(), np.array(read_area()["corner"])
+    tiles, hidden = defaultdict(list), defaultdict(set)
+    for folder, col, row in listed(pages):
+        tiles[col // 4, row // 4].append((col, row))
+    text = (OUT / "models.js").read_text()
+    for model in json.loads(text[text.index("(") + 1:text.rindex(")")]):
+        for name, rows in model[9].items() if model[8] else ():
+            hidden[tuple(map(int, name.split("_")))].update(rows)
+    with ProcessPoolExecutor() as pool:
+        jobs = [pool.submit(write_far, folder, cell, own, pages["kinds"], corner,
+                            json.loads(load(folder / f"near_{cell[0]}_{cell[1]}.js")), hidden[cell])
+                for cell, own in sorted(tiles.items())]
+        for job in jobs:
+            job.result()
+    print(f"{len(jobs)} far files written")
+
+
+if __name__ == "__main__":
+    main()

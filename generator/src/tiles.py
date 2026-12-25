@@ -14,9 +14,9 @@ from rasterio.features import rasterize, shapes
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 from banks import Banks, tread_areas
-from cells import CELL, OUT, TILE, inside, load, pack_mesh, planes, read_area, read_mesh, save, split
+from cells import CELL, OUT, TILE, inside, pack_mesh, planes, read_area, save, split
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
-from far import far_file
+from far import HEIGHTS, write_far
 from spans import join_models
 from terraces import climb, find_terraces, guards, sample, side_walls, without_modelled
 from objects import write_objects
@@ -25,7 +25,6 @@ from scenery import features
 SMOOTHING = 2
 GUIDE = Path("data/build/street-guide.npy")
 MAP = Path("data/build/map.png")
-HEIGHTS = Path("data/build/smoothed.npy")
 SHORE = Path("data/build/shore.npy")
 WALKS = ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
 
@@ -312,22 +311,11 @@ def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edg
 def build_cell(folder, cell, tiles, kinds, corner, near, hidden):
     """Write both files of a cell from its finished tiles, and return its row for index.js without the piece.
     hidden has the numbers of the rows that a model replaces from far away as well."""
-    heights = np.load(HEIGHTS, mmap_mode="r")
-    first = np.multiply(cell, 4)
-    mask, groups = 0, []
-    for tile in tiles:
-        at = np.subtract(tile, first)
-        mask |= 1 << int(at[0] + 4 * at[1])
-        soil, _ = read_mesh(load(folder / f"{tile[0]}_{tile[1]}_8.js"), 2 * len(kinds))
-        groups.append([group / 100 + [*at * TILE, 0] for group in soil])
-
-    def height(xy):
-        return sample(heights, xy + np.multiply(cell, CELL) - corner).astype(float)
-    styles, rows, _, facades, *_, trees = near
-    name = f"{cell[0]}_{cell[1]}.js"
-    save(folder / f"near_{name}", "near", json.dumps(near, separators=(",", ":"), allow_nan=False).encode())
-    seen = [row for number, row in enumerate(rows) if number not in hidden]
-    save(folder / f"far_{name}", "far", far_file(groups, kinds, height, seen, styles, facades, trees))
+    name = f"near_{cell[0]}_{cell[1]}.js"
+    save(folder / name, "near", json.dumps(near, separators=(",", ":"), allow_nan=False).encode())
+    groups = write_far(folder, cell, tiles, kinds, corner, near, hidden)
+    mask = sum(1 << col - 4 * cell[0] + 4 * (row - 4 * cell[1]) for col, row in tiles)
+    rows = near[1]
     points = np.concatenate([group.reshape(-1, 3) for soil in groups for group in soil])
     points = [points, *(np.column_stack((np.reshape(row[0][0], (-1, 2)), np.full(len(row[0][0]) // 2, level)))
                         for row in rows for level in row[1:3])]
