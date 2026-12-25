@@ -1,6 +1,7 @@
 """Newfoundland, Canary Wharf. The plan is OSM way/532616070, from E537166 N180216.
 U counts diamonds round the tower, anticlockwise from the south-east corner: six along each long side and
-one across each end. The heights come from camera positions solved for photos 08 and 12 against the OSM plan."""
+one across each end. The 1 m survey gives the heights of the crown and the roof. The heights below them come from camera
+positions solved for photos 08 and 12 against the OSM plan, stretched by 4.6% to meet the crown."""
 from pathlib import Path
 
 import numpy as np
@@ -11,8 +12,8 @@ from kit import Model
 MATERIALS = {"slate": (0x4C5E68, .1, .5), "glass": (0x7C97A6, 0, .08), "glass:curtain": (0xB9D0D6, 0, .08),
              "glass:dark": (0x3F5866, 0, .08), "louvre": (0x8F9598, .25, .55), "trim": (0xCDD0D0, .15, .5),
              "steel": (0xD3D5D3, .2, .45), "lamp": (0x75654E, 0, .7)}
-T, DIAMOND, FLOOR = 14.6, 26, 3.25     # Height of the first node, a diamond of eight floors, and one floor
-LOUVRE, RING, TOP = T + 7*DIAMOND, 208.9, 210.4
+T, DIAMOND, FLOOR = 15.25, 27.2, 3.4     # Height of the first node, a diamond of eight floors, and one floor
+LOUVRE, DECK, RING, TOP = T + 7*DIAMOND, 216.3, 218.3, 219.8     # The screen, its top and the open ring over it
 GLASS, BAND = -.55, -.15               # Depth of the glass and the floor bands, from the edge of the steel
 
 p = np.array([(1.14, -28.95), (11.9, -7.18), (13.44, 4.99), (10, 27.31),
@@ -156,7 +157,7 @@ class Tower:
             t = np.array([(v[0], v[1], v[2]), (v[0], v[2], v[3])])
             self.m.add("steel", t if turn > 0 else t[:, ::-1])
         for f, x, y in ((i, a, U[i+1]), (j, U[j], b)):
-            for h0, h1 in ((lo, T), (204, hi)):
+            for h0, h1 in ((lo, T), (DECK-1.2, hi)):
                 v = self.points(f, [(x, h0), (y, h0), (y, h1), (x, h1)], inner)
                 self.m.add("steel", [v[[2, 1, 0]], v[[3, 2, 0]]])
 
@@ -206,7 +207,7 @@ def lobby(t, far):
         return
     t.band("trim", T-.9, T-.3, .02, BAND, "")
     t.band("trim", T-.24, T+.4, .12, BAND, "tb")
-    for h in (4.75, 9.3):
+    for h in (4.95, 9.7):
         t.band("trim", h, h+.5, back+.12, back)
     for i in range(8):
         n = round((U[i+1]-U[i])*4)
@@ -237,23 +238,31 @@ def box(t, name, i, a, b, lo, hi, d0, d1):
 
 
 def top(t, far):
-    t.band("screen" if far else "louvre", LOUVRE, 205.2, -.8, None, "")
-    t.level("louvre", 204.6 if not far else 205.2, -.8)
+    t.band("screen" if far else "louvre", LOUVRE, DECK, -.8, None, "")
     if not far:
         t.level("trim", LOUVRE+.35, BAND, -.8)
         for i in range(8):                               # Upright blades of the screen, and the rail over it
             n = round(length[i]/.95)
             for k in range(n):
                 u, w = U[i] + (U[i+1]-U[i])*(k+.5)/n, (U[i+1]-U[i])/n*.27
-                t.quad("trim" if k % 3 == 0 else "steel", i, u-w, u+w, LOUVRE+.35, 204.3, -.7)
-            t.quad("slate", i, U[i], U[i+1], 204.3, 204.6, -.68)
+                t.quad("trim" if k % 3 == 0 else "steel", i, u-w, u+w, LOUVRE+.35, DECK-.9, -.7)
+            t.quad("slate", i, U[i], U[i+1], DECK-.9, DECK-.6, -.68)
         for i in range(8):
-            v = t.points(i, [(U[i], 204.6), (U[i+1], 204.6), (U[i+1], 205.2), (U[i], 205.2)], -.8)
+            v = t.points(i, [(U[i], DECK-.6), (U[i+1], DECK-.6), (U[i+1], DECK), (U[i], DECK)], -.8)
             t.m.add("louvre", [v[[2, 1, 0]], v[[3, 2, 0]]])
     t.band("steel", RING, TOP, .42 if not far else .3, -1.3, "tbi")
-    # The plant room behind the screen, below the open ring.
-    ring = [corner(i, -5) for i in range(8)]
-    t.m.prism("louvre", ring, 204.6, 206.2)
+    # Behind the screen: a flat roof with a sunken yard at each end and a raised middle.
+    inside = lambda d, y0, y1: s.Polygon([corner(i, d) for i in range(8)]).intersection(s.box(-99, y0, 99, y1))
+    yards = [inside(-5.5, -24, -10), inside(-5.5, 12, 24)]
+    for shape, h in [(inside(-.8, -99, 99).difference(s.union_all(yards)), DECK-.6), *[(yard, 210.2) for yard in yards]]:
+        for part in s.get_parts(s.constrained_delaunay_triangles(shape)):
+            t.m.add("louvre", [[(x, h, -y) for x, y in list(s.geometry.polygon.orient(part).exterior.coords)[:3]]])
+    for yard in yards:
+        ring = np.array(s.geometry.polygon.orient(yard).exterior.coords)
+        for (x, y), (z, w) in zip(ring, ring[1:]):
+            v = np.array([(x, 210.2, -y), (z, 210.2, -w), (z, DECK-.6, -w), (x, DECK-.6, -y)])
+            t.m.add("louvre", [v[[2, 1, 0]], v[[3, 2, 0]]])
+    t.m.prism("louvre", inside(-5, -9, 11).exterior.coords[:-1], DECK-.6, 217.8)
 
 
 def tower(far):
@@ -276,8 +285,8 @@ def tower(far):
     for k in range(14):
         for sign in (-1, 1):
             at = lambda h: k + sign*(h-T)/DIAMOND
-            t.member(k, T, at(203), 203, 1.4, far)
-            t.member(at(203), 203, at(RING), RING, 1.4, far, back=-.5)
+            t.member(k, T, at(DECK-1.6), DECK-1.6, 1.4, far)
+            t.member(at(DECK-1.6), DECK-1.6, at(RING), RING, 1.4, far, back=-.5)
     for k in (1, 3, 5, 8, 10, 12):
         for sign in (-1, 1):
             t.leg(k, k + sign*.88, 1.4, far)
