@@ -23,9 +23,37 @@
           "way/1378617284": 2
         },
         "file": "models/blue-bridge.glb",
-        "sha256": "a79e070c8e17dd9427593fde5573a6248719f43dd8d55b7ec40361e63f38eb33",
+        "sha256": "fa031ff851e19b46e0315a2d2f5b6b8c4d154186aba78dc33605d0b11826f007",
         "far": "models/blue-bridge-far.glb",
         "far_sha256": "2a2d7617b9aaad0d6f862d04b9144ebdb855341a033ae9b2c553abd6784f0adc",
+        "on_deck": [
+          {
+            "line": [
+              [
+                538300.986,
+                179901.642
+              ],
+              [
+                538302.719,
+                179926.783
+              ]
+            ],
+            "width": 0.24
+          },
+          {
+            "line": [
+              [
+                538309.924,
+                179901.026
+              ],
+              [
+                538311.658,
+                179926.167
+              ]
+            ],
+            "width": 0.24
+          }
+        ],
         "source": "OSM bridge way/1378617284 v2, the lock in way/189594736 v13, the generated road deck and the listed photographs. The cameras of five photographs were solved against the mapped deck to size the towers and the frame.",
         "photos": [
           {

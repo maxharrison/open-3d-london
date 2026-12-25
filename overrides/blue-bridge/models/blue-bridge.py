@@ -50,6 +50,7 @@ BASE = (ROAD[0, 1] + ROAD[-1, 1]) / 2
 EDGE = {q: local(DECK[q]) for q in SIDES}
 QUAY = -2.45
 END = ROAD[-1, 0] + .6
+GUARD = 2.6, 27.4                                      # the low rail beside the road
 
 # Towers: inner and outer face, south and north face, eaves and top. The cap leans in on three sides.
 VI, VO, US, UN, EAVES, TOP = 4.6, 8.4, -9, -5.18, 13.95, 16.8
@@ -384,6 +385,16 @@ def barrier(m, u, q, face, far):
         flat(f, "wall", s.Point(x, z).buffer(.125, quad_segs=3), .19)
 
 
+def guard(m, q):
+    """The low white rail on the leaf, between the road and the pavement. It stands in the on_deck strip of the entry."""
+    cut = np.linspace(*GUARD, 14)
+    for a, b in zip(cut, cut[1:]):
+        rings(m, "white", *([(u, q * v, level(u) + z) for v, z in ((4.38, .55), (4.58, .55), (4.58, .69), (4.38, .69))] for u in (a, b)),
+              [k for k, yes in ((0, a > cut[0]), (1, b < cut[-1])) if yes])
+    for u in cut:
+        box(m, "white", (u - .06, u + .06), (q * 4.43, q * 4.53), (level(u) + .1, level(u) + .56), (0, 1))
+
+
 def build(far):
     m = Model(FAR if far else MATERIALS)
     if far:
@@ -402,6 +413,8 @@ def build(far):
                 m.add(name, t + [SHIFT[q], 0, 0])
         rack(m, q, far)
         hanger(m, q, far)
+        if not far:
+            guard(m, q)
         line = [(u, v, level(u)) for u, v in EDGE[q]]
         rail(m, line, q, far)
         # The fixed railings: from the towers to the leaf, and on the ground beyond both ends.
