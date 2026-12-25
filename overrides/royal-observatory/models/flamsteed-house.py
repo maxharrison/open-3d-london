@@ -1,7 +1,7 @@
 """Flamsteed House with its two summerhouses, the terrace wall and the time ball.
 OSM way/268533444 v16 and way/268533443 v9. u runs east along the north front, v runs north.
 Heights and the widths of the blocks come from cameras solved from photos 04, 12, 16 and 17, on the outline of OSM.
-y = 0 is the yard at the foot of the east summerhouse."""
+y = 0 is the yard at the foot of the east summerhouse, 47.45 m above sea level in the 1 m LiDAR survey."""
 from pathlib import Path
 
 import numpy as np
@@ -11,16 +11,16 @@ from parts import Site, cut, flat, sash
 POINT, ORIGIN, ANGLE = (538865, 177338), (538850, 177336), 14.9
 
 # Everything that depends on the ground. Heights are above the yard.
-DEEP = -8                      # SURVEY bottom of all walls. The photos show 1 to 2 m of the north walls below the yard.
-SUMMERHOUSE_EAST = 0           # SURVEY foot of the quoins of the east summerhouse, in the yard
-SUMMERHOUSE_WEST = 0           # SURVEY foot of the quoins of the west summerhouse
-TERRACE_WALL = 1.05            # SURVEY top of the wall along the north terrace, about 1 m above its floor
-FRONT_DOOR = .7                # SURVEY sill of the east door, four steps above the yard
-PORCH_DOOR = .6                # SURVEY sill of the porch door, four steps above the yard
-GATE_SILL = -.6                # SURVEY bottom of the opening to the terrace. The path runs through it at yard level.
-PLINTH = (.5, .87)             # SURVEY white band round the brown block, at the level of its floor
-BASEMENT = (-1.75, .1)         # SURVEY basement windows in the west wall, where the ground is lower
-RAILING = 0                    # SURVEY foot of the railings in front of the east door
+DEEP = -8                      # bottom of all walls. The hill falls to 5 m below the yard in the west.
+SUMMERHOUSE_EAST = 0           # foot of the quoins of the east summerhouse, in the yard
+SUMMERHOUSE_WEST = 0           # foot of the quoins of the west summerhouse
+TERRACE = -.1                  # floor of the terrace behind its wall, nearly level with the yard. The hill below it is 2.8 m lower.
+TERRACE_WALL = 1.05            # top of the wall along the north terrace, about 1 m above its floor
+FRONT_DOOR = .7                # sill of the east door, four steps above the yard
+PORCH_DOOR = .6                # sill of the porch door, four steps above the yard
+PLINTH = (.5, .87)             # white band round the brown block, at the level of its floor
+BASEMENT = (-1.75, .1)         # basement windows in the west wall, where the ground is 3 m below the yard
+RAILING = 0                    # foot of the railings in front of the east door
 
 RED, BRIGHT, STOCK = "brick:red", "brick:bright", "brick:stock"   # the viewer draws its brick on everything called brick
 MATERIALS = {RED: (0x8C6D59, 0, .9), BRIGHT: (0xA57866, 0, .9), STOCK: (0x8E7F69, 0, .9), "stucco": (0xF3EDE2, 0, .8), "glass": (0x4A555E, .5, .15),
@@ -227,7 +227,7 @@ def low_wall(m, east):
     S = lambda u: (end - u) if east else (x - u)
     holes = [framed(w, S(7.95 if east else -5.4), .52, .95, 3.22)]
     if east:
-        gate = s.box(S(11.6), GATE_SILL, S(10.45), 3.2)
+        gate = s.box(S(11.6), TERRACE, S(10.45), 3.2)
         holes.append(gate)
         w.reveal("stucco", gate, -.4)
         w.surround("stucco", gate, .17, 0, .08, False)
@@ -330,7 +330,7 @@ def build():
     e.box("stucco", a - .3, b + .3, FRONT_DOOR + 2.75, FRONT_DOOR + 2.92, 0, .2)
     e.box("lead", a - .55, b + .55, FRONT_DOOR + 2.92, FRONT_DOOR + 3.08, 0, .55)
     for k in range(4):                                 # steps, and their rails
-        e.box("stucco", a - .45, b + .45, DEEP / 8, FRONT_DOOR * (1 - k / 4), .02 if k == 0 else .35 + .32 * k, .67 + .32 * k, (4,))
+        e.box("stucco", a - .45, b + .45, DEEP, FRONT_DOOR * (1 - k / 4), .02 if k == 0 else .35 + .32 * k, .67 + .32 * k, (4,))
     for q in (a - .38, b + .38):
         for d, h in ((.12, FRONT_DOOR), (.75, FRONT_DOOR * .75), (1.45, FRONT_DOOR * .25)):
             e.box("dark", q - .03, q + .03, h, h + .95, d - .03, d + .03)
@@ -367,7 +367,7 @@ def build():
     P.reveal("stucco", door, -.25)
     P.surround("stucco", door, .13, 0, .05, False)
     for k in range(4):
-        P.box("stucco", 0, 2.35, DEEP / 8, PORCH_DOOR * (1 - k / 4), .02 if k == 0 else .3 + .32 * k, .62 + .32 * k, (4,))
+        P.box("stucco", 0, 2.35, DEEP, PORCH_DOOR * (1 - k / 4), .02 if k == 0 else .3 + .32 * k, .62 + .32 * k, (4,))
     m.quoins("stucco", *ring, .65, BAND[0], .62, .42, .3)
     m.band("stucco", ring, *BAND, .08, False)
     m.band("stucco", ring, .5, .65, .08, False)
@@ -391,7 +391,7 @@ def build():
     m.face(STOCK, back[2], (7.1, v0 - .1, 5.78), r, back[0])
     # The yard side of the wall with the gate to the terrace.
     g = m.front((u1, FRONT - .4), (12.15, FRONT - .4))
-    gate = s.box(10.45 - u1, GATE_SILL, 11.6 - u1, 3.2)
+    gate = s.box(10.45 - u1, TERRACE, 11.6 - u1, 3.2)
     cut(g, RED, DEEP, CAP, [gate])
     m.deck("lead", s.box(u1, FRONT - .4, 12.15, FRONT), CAP + .01)
     g.box("lead", 0, 2.0, CAP - .06, CAP + .02, 0, .05, (4,))
@@ -399,12 +399,13 @@ def build():
     for (box, foot), side in zip(SUMMER, (False, True)):
         summerhouse(m, box, foot, side)
     m.block(STOCK, -9.2, 13.05, 12.15, 13.5, DEEP, TERRACE_WALL)
+    m.block(STOCK, -9.3, FRONT - .4, 12.25, 13.1, DEEP, TERRACE)
     m.block(STOCK, -9.2, 12.98, 12.15, 13.57, TERRACE_WALL, TERRACE_WALL + .1, bottom=True)
     # The railings between the steps, where OSM has a fence.
     for line in ([(10.8, -3.35), (12.5, -3.35), (12.5, -8.4), (11.9, -10.1)], [(7.5, 2.65), (10.85, 2.6), (12.3, 1.6), (12.55, 1.0), (12.55, -1.35), (10.8, -1.35)]):
         for a, b in zip(line, line[1:]):
             w = m.front(a, b)
-            w.box(STOCK, 0, w.length, RAILING - 1, RAILING + .12, -.14, .14)
+            w.box(STOCK, 0, w.length, DEEP, RAILING + .12, -.14, .14)
             for y in (.3, 1.15):
                 w.box("dark", 0, w.length, RAILING + y, RAILING + y + .05, -.05, .05, (4,))
             k = max(1, round(w.length / .32))
@@ -503,6 +504,7 @@ def far():
         m.block("lead", cu - .27, cv - .27, cu + .27, cv + .27, y + 7.55, y + 8.7)
         m.ball("lead", cu, cv, y + 8.87, .3, 6, 4)
     m.block(STOCK, -9.3, 13.0, 12.25, 13.55, DEEP, TERRACE_WALL + .1, "lead", True)
+    m.block(STOCK, -9.3, FRONT - .5, 12.25, 13.1, DEEP, TERRACE, bottom=True)
     return m
 
 

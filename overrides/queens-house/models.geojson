@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/queens-house.glb",
-        "sha256": "4520f7f9c7911f311175bc7a7446f0eead24af2a912dcdd4428f41ca47603554",
+        "sha256": "0693f6da5f6b3047611a0b63be5d091451570a390ae72fb5f0a8af9b700f8e59",
         "far": "models/queens-house-far.glb",
-        "far_sha256": "566223461de3b3cd62ef3d4a1eda7a9fb4ea7cab17b28fdfaac37a91b4361a0a",
+        "far_sha256": "47c3c8271ad6df761547296376b326335813c316b5f6d4021f68d0cf4b480fbc",
         "replaces": {
           "relation/15327162": 5,
           "relation/15327163": 1,

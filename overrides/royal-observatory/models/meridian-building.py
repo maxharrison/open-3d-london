@@ -1,7 +1,8 @@
 """The Meridian Building with the Transit House, the Telescope Gallery and the Great Equatorial Building with its dome.
 OSM way/268533454 v8 with its parts, way/268533446 v11, way/268533457 v8, way/268533459 v6 and way/268533517 v9.
 u runs east along the north fronts, v runs north. Heights and the place of the tower come from cameras solved from
-photos 28, 30, 33, 47 and 50, on the outline of OSM. y = 0 is the yard in front of the meridian line."""
+photos 28, 30, 33, 47 and 50, on the outline of OSM. y = 0 is the yard in front of the meridian line.
+The upper floors of the tower, its dome and the roofs of the low wings have the heights of the 1 m LiDAR survey."""
 from pathlib import Path
 
 import numpy as np
@@ -11,12 +12,13 @@ from parts import Site, cut, flat, sash
 POINT, ORIGIN, ANGLE = (538883, 177331), (538888, 177320), 1.3
 
 # Everything that depends on the ground. Heights are above the yard.
-DEEP = -5                      # SURVEY bottom of all walls
-BAND = 3.5                     # SURVEY top of the white band on all buildings. It is 3.4 to 3.5 m above the ground in photos 28 and 50.
-DOOR = 0                       # SURVEY sill of the doors to the yard, and the glass in the meridian slot
-PORCH = 0                      # SURVEY floor of the entrance porch on the north side
-TOWER_DOOR = .1                # SURVEY sill of the two doors of the dome tower
-SOUTH = 0                      # SURVEY sill of the south doors, towards the garden
+DEEP = -5                      # bottom of all walls
+BAND = 3.5                     # top of the white band on all buildings. It is 3.4 to 3.5 m above the ground in photos 28 and 50.
+DOOR = -.1                     # sill of the doors to the yard, and the glass in the meridian slot. The yard falls by 0.2 m to the east.
+PORCH = .08                    # floor of the entrance porch on the north side
+TOWER_DOOR = .15               # sill of the two doors of the dome tower
+SOUTH = 0                      # sill of the south door, towards the garden
+SOUTH_SLOT = -.35              # foot of the shutters on the garden side, where the ground is lower
 
 STOCK, ARCH = "brick:stock", "brick:arch"              # the viewer draws its brick on everything called brick
 MATERIALS = {STOCK: (0x8E7F69, 0, .9), ARCH: (0xA57A6A, 0, .9), "stucco": (0xEFE8DA, 0, .8), "glass": (0x56626A, .5, .15),
@@ -27,12 +29,13 @@ N0, S0 = 4.25, -4.05
 B1, MIDDLE, B2, TRANSIT = (9.2, 15.6), (3.85, 9.2), (-1.4, 3.85), (-8.25, -1.4)
 EAST_WING, CENTRE, WEST_WING = (-13.04, -8.25), (-19.15, -13.04), (-24.75, -19.15)
 CORNICE, APEX, PARAPET, ATTIC = 6.43, 8.2, 7.45, 8.6
-LOW, LOW_APEX = 4.47, 6.65                             # the Transit House
+LOW, LOW_APEX = 4.47, 6.3                              # the Transit House
+WING_RIDGE = 6.2, 6.5                                  # the low wings beside the Telescope Gallery, east and west
 SLOT = -4.83                                           # the meridian of 1851
 TOWER, SIDE, WALK = (17.2, -8.8), 4.3, 5.3             # middle of the tower, and its walls and balcony from there
 WING = (15.9, 19.1, -2.25)
-TOWER_TOP, FLOOR = 8.45, 6.65
-DOME, DOME_Y = 5.3, 10.6                              # radius and height of the middle of the great dome
+TOWER_TOP, FLOOR = 9.6, 7.85
+DOME, DOME_Y = 5.3, 11.8                              # radius and height of the middle of the great dome
 HOOD = 10                                              # the shutter stands ten degrees east of north, as in photos 28 and 47
 
 
@@ -138,7 +141,7 @@ def tower(m):
     for i, w in enumerate(walls):
         holes = []
         if i not in (1, 2):
-            holes.append(window(w, c, .62, BAND + .35, BAND + 2.1, 4, 4))
+            holes.append(window(w, c, .62, BAND + 1.5, BAND + 3.35, 4, 4))
             holes.append(window(w, c, .6, FLOOR + .12 if i == 4 else FLOOR + .5, FLOOR + 1.35, 4, 2))
             holes.append(door(w, c, .5, TOWER_DOOR, 2.6) if i == 0 else window(w, c, .62, .9, 2.75, 4, 4))
         cut(w, STOCK, DEEP, TOWER_TOP, holes)
@@ -155,7 +158,7 @@ def tower(m):
     x = lambda u: u1 - u
     doorway = door(N, x(17.95), .55, TOWER_DOOR, 2.55, .3)
     N.box("stucco", x(17.95) - 1.05, x(17.95) + 1.05, 2.85, 3.02, 0, .3)
-    holes = [window(N, x(17.65), .45, BAND + 3.8 - .05, BAND + 4.55, 3, 2), window(N, x(17.7), .45, BAND + .6, BAND + 2.35), doorway]
+    holes = [window(N, x(17.65), .45, FLOOR + .6, FLOOR + 1.4, 3, 2), window(N, x(17.7), .45, BAND + 1.5, BAND + 3.3), doorway]
     cut(N, STOCK, DEEP, TOWER_TOP, holes); cut(E, STOCK, DEEP, TOWER_TOP); cut(W, STOCK, DEEP, TOWER_TOP)
     m.band("stucco", box[1:] + box[:1], BAND - .3, BAND, .06, False)
     m.band("stucco", box[1:] + box[:1], FLOOR - .3, FLOOR, .06, False)
@@ -189,7 +192,7 @@ def tower(m):
                     for p, r in (((x, FLOOR - .3, -.95), (x, FLOOR - 1.25, -.98)), ((x, FLOOR - .35, -.1), (x, FLOOR - 1.2, -.95))):
                         m.beam("dark", w.at(*p), w.at(*r), .1, .14, w.normal)
     # The dome is wider than the tower.
-    rows = [(4.3, TOWER_TOP + .4), (4.75, 9.2), (5.12, 9.8)]
+    rows = [(4.3, TOWER_TOP + .4), (4.75, DOME_Y - 1.4), (5.12, DOME_Y - .8)]
     rows += [(DOME * np.cos(q), DOME_Y + DOME * np.sin(q)) for q in np.linspace(0, np.radians(76), 9)] + [(0, DOME_Y + DOME)]
     m.lathe("dome", *TOWER, rows, 48)
     for k in range(48):
@@ -336,7 +339,7 @@ def transit(m):
     gable(m, n, 0, n.length, LOW, LOW_APEX); gable(m, z, 0, z.length, LOW, LOW_APEX)
     for w in (n, z):
         w.box("stucco", 0, w.length, BAND - .3, BAND, 0, .06, (4,))
-    shutters(m, n, x(SLOT), LOW, LOW_APEX, DOOR); shutters(m, z, y(SLOT), LOW, LOW_APEX, SOUTH)
+    shutters(m, n, x(SLOT), LOW, LOW_APEX, DOOR); shutters(m, z, y(SLOT), LOW, LOW_APEX, SOUTH_SLOT)
     c = x(SLOT)
     n.box("glass", c - .42, c + .42, DOOR, DOOR + 2.1, .05, .08, (4,))
     n.box("stucco", c - .02, c + .02, DOOR, DOOR + 2.1, .08, .1, (4,))
@@ -375,7 +378,7 @@ def gallery(m):
     m.roll("lead", [[m.p(u - .2, v, APEX - .08), m.p(u, v, APEX + .07), m.p(u + .2, v, APEX - .08)] for v in (v1 + .38, v0 - .38)])
     chimney(m, b - .95, .3, b - .1, 1.3, CORNICE + .3, 8.9)
     top = 4.45
-    for (u0, u1), low, high in ((EAST_WING, -.42, 6.75), (WEST_WING, -.5, 6.85)):
+    for (u0, u1), low, high, ridge in ((EAST_WING, -.42, 6.75, WING_RIDGE[0]), (WEST_WING, -.5, 6.85, WING_RIDGE[1])):
         r = [(u0, low), (u1, low), (u1, high), (u0, high)]
         S, E, N, W = m.sides(r)
         c = N.length / 2
@@ -391,7 +394,7 @@ def gallery(m):
         S.box("stucco", 0, S.length, BAND - .3, BAND, 0, .06, (4,)); S.box("lead", 0, S.length, top - .06, top + .02, -.3, .05)
         if u0 == WEST_WING[0]:
             W.box("stucco", 0, W.length, BAND - .3, BAND, 0, .06, (4,)); W.box("lead", 0, W.length, top - .06, top + .02, -.3, .05)
-        mid, eave, ridge = (low + high) / 2, 3.8, 5.3
+        mid, eave = (low + high) / 2, 3.8
         for w in (m.front((u0, high - .3), (u1, high - .3)), m.front((u1, low + .3), (u0, low + .3))):
             flat(w, STOCK, 0, w.length, eave, top - .05, 0)
         if u0 == WEST_WING[0]:
@@ -437,11 +440,11 @@ def far():
     flat(e, "stucco", 0, e.length, CORNICE, CORNICE + .3, .05); flat(e, "stucco", 0, e.length, BAND - .3, BAND, .05)
     m.block(STOCK, B2[0], -1, B2[1], N0 - .35, CORNICE, ATTIC, "lead")
     m.lathe("lead", 1.2, 1.3, [(1.5, ATTIC), (1.5, ATTIC + .25), (1.3, ATTIC + 1.0), (.8, ATTIC + 1.5), (0, ATTIC + 1.76)], 10)
-    for (u0, u1), low, high in ((EAST_WING, -.42, 6.75), (WEST_WING, -.5, 6.85)):
+    for (u0, u1), low, high, ridge in ((EAST_WING, -.42, 6.75, WING_RIDGE[0]), (WEST_WING, -.5, 6.85, WING_RIDGE[1])):
         m.block(STOCK, u0, low, u1, high, DEEP, 4.45, "tile")
         v = (low + high) / 2
-        m.face("tile", (u0, low, 4.45), (u1, low, 4.45), (u1, v, 5.3), (u0, v, 5.3)); m.face("tile", (u1, high, 4.45), (u0, high, 4.45), (u0, v, 5.3), (u1, v, 5.3))
-        m.face("tile", (u0, high, 4.45), (u0, low, 4.45), (u0, v, 5.3)); m.face("tile", (u1, low, 4.45), (u1, high, 4.45), (u1, v, 5.3))
+        m.face("tile", (u0, low, 4.45), (u1, low, 4.45), (u1, v, ridge), (u0, v, ridge)); m.face("tile", (u1, high, 4.45), (u0, high, 4.45), (u0, v, ridge), (u1, v, ridge))
+        m.face("tile", (u0, high, 4.45), (u0, low, 4.45), (u0, v, ridge)); m.face("tile", (u1, low, 4.45), (u1, high, 4.45), (u1, v, ridge))
         for w in (m.front((u1, high), (u0, high)), m.front((u0, low), (u1, low))):
             flat(w, "stucco", 0, w.length, BAND - .3, BAND, .04)
             for q in (-1.45, 1.45):
@@ -463,8 +466,8 @@ def far():
     for q, h in ((-1.65, .3), (0, .58), (1.65, .3)):
         flat(w, "pane", w.length / 2 + q - h, w.length / 2 + q + h, BAND + .77, BAND + 2.3, .04)
     for w, c in ((m.front((TRANSIT[1], 7.35), (TRANSIT[0], 7.35)), TRANSIT[1] - SLOT), (m.front((TRANSIT[0], S0), (TRANSIT[1], S0)), SLOT - TRANSIT[0])):
-        flat(w, "stucco", c - .67, c + .67, 0, LOW, .06); flat(w, "dark", c - .5, c + .5, 0, LOW, .09)
-        w.relief("dark", s.Polygon([(c - .5, LOW + .3), (c + .5, LOW + .3), (c + .5, 6.0), (c, 6.2), (c - .5, 6.0)]), .42, .42, "none")
+        flat(w, "stucco", c - .67, c + .67, SOUTH_SLOT, LOW, .06); flat(w, "dark", c - .5, c + .5, SOUTH_SLOT, LOW, .09)
+        w.relief("dark", s.Polygon([(c - .5, LOW + .3), (c + .5, LOW + .3), (c + .5, LOW_APEX - .65), (c, LOW_APEX - .45), (c - .5, LOW_APEX - .65)]), .42, .42, "none")
         for q in (-1.95, 1.95):
             flat(w, "pane", c + q - .47, c + q + .47, .9, 2.7, .04)
     m.extrude(STOCK, s.Polygon(octagon(SIDE)), DEEP, TOWER_TOP, "lead")
@@ -472,7 +475,7 @@ def far():
     for i, w in enumerate(m.sides(octagon(SIDE))):
         if i not in (1, 2):
             flat(w, "stucco", 0, w.length, BAND - .3, BAND, .04); c = w.length / 2
-            flat(w, "pane", c - .62, c + .62, BAND + .35, BAND + 2.1, .04); flat(w, "pane", c - .62, c + .62, .9, 2.75, .04)
+            flat(w, "pane", c - .62, c + .62, BAND + 1.5, BAND + 3.35, .04); flat(w, "pane", c - .62, c + .62, .9, 2.75, .04)
     u0, u1, v1 = WING
     m.block(STOCK, u0, TOWER[1] + 3, u1, v1, DEEP, TOWER_TOP); m.block("stucco", u0 - .1, TOWER[1] + 3, u1 + .33, v1 + .33, TOWER_TOP, TOWER_TOP + .4, "lead", True)
     w = m.front((u1, v1), (u0, v1))
@@ -482,8 +485,8 @@ def far():
     m.extrude("stucco", plate.difference(s.Polygon(octagon(SIDE - .1))), FLOOR - .3, FLOOR, "lead", True)
     rim = plate.difference(s.Polygon(octagon(WALK - .5)))
     m.extrude("stucco", rim, FLOOR, FLOOR + 1.1)
-    m.lathe("dome", *TOWER, [(4.3, TOWER_TOP + .4), (5.1, 9.6), (5.35, 10.6), (5.22, 11.9), (4.6, 13.3), (3.45, 14.65), (2.0, 15.55), (2.0, 16.1), (0, 16.15)], 20)
-    m.lathe("dark", *TOWER, [(1.5, 16.1), (1.75, 16.15), (1.75, 17.1), (1.25, 17.1), (1.25, 16.1)], 12)
+    m.lathe("dome", *TOWER, [(4.3, TOWER_TOP + .4), *[(r, DOME_Y + h) for r, h in ((5.1, -1), (5.35, 0), (5.22, 1.3), (4.6, 2.7), (3.45, 4.05), (2.0, 4.95), (2.0, 5.5), (0, 5.55))]], 20)
+    m.lathe("dark", *TOWER, [(r, DOME_Y + h) for r, h in ((1.5, 5.5), (1.75, 5.55), (1.75, 6.5), (1.25, 6.5), (1.25, 5.5))], 12)
     return m
 
 

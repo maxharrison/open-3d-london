@@ -1,6 +1,7 @@
 """The Altazimuth Pavilion: a round room under a dome with an arm to the north and one to the south.
 OSM way/268533441 v6 with its parts way/1462323346 to way/1462323351 v1. u runs east, v north, from the middle of the dome.
-OSM gives the dome 7.8 m, which the photos confirm. The other heights are proportions of photos 34 to 38."""
+Heights in this file are proportions of photos 34 to 38, for a dome of 7.8 m as in OSM. The 1 m LiDAR survey has the dome
+8.9 m and the arms 5.6 m above the paving, so everything is made taller by one factor at the end."""
 from pathlib import Path
 
 import numpy as np
@@ -9,11 +10,12 @@ from parts import Site, cut, flat
 
 POINT, ORIGIN, ANGLE = (538926, 177278), (538926.45, 177269.85), 1.6
 
-# Everything that depends on the ground.
-DEEP = -5                      # SURVEY bottom of all walls
-LEDGE = .32                    # SURVEY top of the brick plinth, above the paving
-SOUTH_SILL = .12               # SURVEY sill of the south door, level with the paving but for a slab
-NORTH_SILL = .5                # SURVEY sill of the north door, three steps above the paving
+TALLER = 1.138                 # the survey over the proportions below
+# Everything that depends on the ground. The paving falls from 0.17 m above y = 0 at the south door to 0.17 m below it at the north door.
+DEEP = -5                      # bottom of all walls
+LEDGE = .32                    # top of the brick plinth, above the paving
+SOUTH_SILL = .2                # sill of the south door, level with the paving but for a slab
+NORTH_SILL = .5                # sill of the north door, three steps above the paving
 
 BRICK, CLAY = "brick:red", "terracotta"
 MATERIALS = {BRICK: (0xA8705A, 0, .9), CLAY: (0xB08E76, 0, .8), "lead": (0x969BA1, .1, .6), "sash": (0xF1F0EC, 0, .6), "glass": (0x6B767C, .5, .15),
@@ -233,7 +235,7 @@ def build():
     w = {tuple(PLAN[i]): side[i] for i in range(n)}
     south_gable(m, w[(-HALF, SOUTH)]); north_gable(m, w[(HALF, NORTH)])
     # Two rounded steps at the north door and one slab at the south.
-    for r, y in ((1.5, .17), (1.1, .34)):
+    for r, y in ((1.5, .06), (1.1, .28)):
         t = np.linspace(0, np.pi, 9)
         m.extrude("door", s.Polygon([(r * np.cos(q), NORTH + .1 + (r * .72) * np.sin(q)) for q in t]), -1, y)
     m.block("door", -.6, NORTH - .1, .6, NORTH + .45, -1, NORTH_SILL)
@@ -293,5 +295,8 @@ def far():
 
 if __name__ == "__main__":
     here = Path(__file__).with_suffix("")
-    build().save(f"{here}.glb")
-    far().save(f"{here}-far.glb")
+    for m, end in ((build(), ".glb"), (far(), "-far.glb")):
+        for parts in m.tris.values():
+            for t in parts:
+                t[..., 1] *= TALLER
+        m.save(f"{here}{end}")

@@ -20,16 +20,17 @@
       "properties": {
         "action": "add",
         "file": "models/flamsteed-house.glb",
-        "sha256": "381a7a0f0e289297a7a4a9e2288b2247f4db632be6a9aba9d212c95741f1f6c8",
+        "sha256": "0d26e72eb331e29311ca99bcd00cf100e2a26b2e1dee703bd034bc18ad396811",
         "far": "models/flamsteed-house-far.glb",
-        "far_sha256": "05ee043ed2608b2a379356b1034cf9a4dff5272fefaa1a9cd6c3f1cab750287e",
-        "landmark": true,
+        "far_sha256": "f594d32a91339eca9f857df823ff47c051fdbac8985cc89bc2f20aab7d4c03d1",
+        "alone": true,
+        "level": 47.45,
         "replaces": {
           "way/268533444": 16,
           "way/268533443": 9
         },
         "source": "OSM way/268533444 v16 and way/268533443 v9 for the plan, and the photos listed for heights, windows and colours.",
-        "reason": "The oldest part of the Royal Observatory, seen from the whole park, with the time ball.",
+        "reason": "The oldest part of the Royal Observatory, seen from the whole park, with the time ball. It has its own level, because the ground round its outline is mostly the hillside, 2.6 m below the yard.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_Royal_Observatory_from_National_Maritime_Museum_colonnade_Greenwich_London_England_01.jpg",
@@ -192,9 +193,9 @@
         "action": "add",
         "alone": true,
         "file": "models/meridian-building.glb",
-        "sha256": "195a2f99bbab67e48c7b2a443632968a8cf85dc7393528bae740a3c1759438c3",
+        "sha256": "7fe9aa562c5ae813ae988f60684b28f86643b46ddb391da9ac8e47d39c6bb42b",
         "far": "models/meridian-building-far.glb",
-        "far_sha256": "630c431b7060bbde9438ca02e6ede35424f99ba1327aacd033166ed97239120a",
+        "far_sha256": "07d7aef17c2ea59590aac3a5d04b2de0a487edbfad5555e79e468223bade19b9",
         "replaces": {
           "way/268533454": 8,
           "way/1459032942": 1,
@@ -320,9 +321,9 @@
       "properties": {
         "action": "add",
         "file": "models/altazimuth-pavilion.glb",
-        "sha256": "443d57fd1f4d106d0baa88025e41abc4faf7c836f5ff56664557989677996e18",
+        "sha256": "1a02150f64ae14daaf02c5b8c3603750fc83c2695b666b8d7fa55c469046fbb9",
         "far": "models/altazimuth-pavilion-far.glb",
-        "far_sha256": "e28c684b1ab539f9ed5e3b6f4ae85dd0d0469dad1b5d4fb88a384309fc61db14",
+        "far_sha256": "e971ad104a5bff90774db65cfd887f358e2503a97ebcb8ffaf4eaf2dd6455c03",
         "landmark": true,
         "replaces": {
           "way/268533441": 6,
@@ -407,7 +408,7 @@
         "action": "add",
         "alone": true,
         "file": "models/planetarium.glb",
-        "sha256": "a1ec87b6e4d7dec0c09e06845aa30206544ccfbb3ef220356ff870108bcb4ae5",
+        "sha256": "3e10c24cc9facb98004da194868635bc8c4fe81b90d38b4dc5178a52119dc7a8",
         "far": "models/planetarium-far.glb",
         "far_sha256": "de06dad40e4897faa8b334c9a40b9944c3c8b348d3b251b9fcba3432a14623c5",
         "replaces": {

@@ -8,12 +8,15 @@ import shapely as s
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from courts import AGED, DEEP, SILL, TOP, Court, rail, simple
+from courts import AGED, BALUSTRADE, DEEP, PARAPET, SILL, TOP, Court, rail, simple
 
 SIGN, POINT = -1, (538602, 177865)
 NORTH = [35.9 + 4.2 * k for k in range(11)]         # windows of the Painted Hall
 SOUTH = [37.5 + 4.07 * k for k in range(9)]         # windows of the south wing
 BAYS = (7.3, 11.2, 32.4, 36.3)                      # windows of the west range, along its front
+LINK = 10.6                                         # roof of the low links beside the west range
+STACKS = [(u, v) for u in (47.2, 59.3) for v in (-84.6, -69.4)]
+WEST_STACKS = [(82.3, -52.2), (82.3, -25.4), (73.2, -52), (73.2, -41.2), (73.2, -36.7), (73.2, -25.1), (73.2, -19.4)]
 
 
 def west_end(m, a, b, inside):
@@ -77,9 +80,9 @@ def west_front(m):
         F.box("stone", p, q, 1.8, 2.1, 0, .14, (4,))
     m.wall(F, "stone", 0, n, 13.7, TOP)
     F.box("stone", 0, n, 13.7, 14.3, 0, .32, (4,))
-    m.eaves((84.5, -16.7), (84.5, -60.3), (70, -38), high=17.4, past=(.62, .62))
+    m.eaves((84.5, -16.7), (84.5, -60.3), (70, -38), past=(.62, .62))
     for a, b in ((-17.1, -16.7), (-60.3, -59.9)):       # the ends of the range, above the lower links
-        m.box("stone", 69.9, 84.5, a, b, 15.4, 17.3)
+        m.box("stone", 69.9, 84.5, a, b, LINK - .2, PARAPET - .1)
     # Giant stone centre
     G = m.front((85.0, -30.5), (85.0, -46.6), (70, -38))
     holes = []
@@ -97,20 +100,23 @@ def west_front(m):
     for k in range(5):
         G.box("stone", .95 + k * 3.4, 1.65 + k * 3.4, 14.4, 15.4, 1.0, 1.12, (0, 1, 4))
     G.sweep("stone", [(1.0, 15.35), (1.2, 15.4), (1.35, 15.6), (1.75, 15.65), (1.9, 15.95), (1.9, 16.1), (0, 16.1)], 0, 16.1)
-    G.box("stone", 2.6, 13.5, 16.1, 18.3, -2.5, .75, (0,))
-    G.box("stone", 2.3, 13.8, 18.3, 18.75, -2.8, 1.05)
-    # The brick links on both sides
+    G.box("stone", 2.6, 13.5, 16.1, 19.2, -2.5, .75, (0,))
+    G.box("stone", 2.3, 13.8, 19.2, 19.65, -2.8, 1.05)
+    # The brick links on both sides, and the walls of the wings above them
     for a, b in ((-10.4, -16.7), (-60.3, -66.7)):
         F = m.front((82, a), (82, b), (70, (a + b) / 2))
         c = F.length / 2
-        m.wall(F, "brick", 0, F.length, DEEP, 15.4, [m.window(F, c, 2, 3.9, 9, 1, (4, 7), "lead", .35), m.window(F, c, 1.8, SILL, 13.6, .25, (4, 4), "lead", .3), m.window(F, c, 1.8, -.6, 2, .3, (3, 3), "lead")])
-        F.box("stone", 0, F.length, 3.3, 3.6, 0, .16, (4,)); F.box("stone", 0, F.length, 10.6, SILL, 0, .3, (4,)); F.box("stone", 0, F.length, 15.1, TOP, -.4, .4)
+        m.wall(F, "brick", 0, F.length, DEEP, LINK, [m.window(F, c, 2, 3.9, 9, 1, (4, 7), "lead", .35), m.window(F, c, 1.8, -.6, 2, .3, (3, 3), "lead")])
+        F.box("stone", 0, F.length, 3.3, 3.6, 0, .16, (4,)); F.box("stone", 0, F.length, LINK, 11.0, -.4, .3)
         v = b if a > -30 else a
         H = m.front((82, v), (84.5, v), (83, v - (1 if a > -30 else -1)))
         m.wall(H, "stone", 0, H.length, DEEP, TOP)
         G = m.front((82, a if a > -30 else b), (83.8, a if a > -30 else b), (83, a + 3 if a > -30 else b - 3))
         m.wall(G, "stone", 0, G.length, DEEP, TOP)
-        m.box("lead", 72, 82.1, b, a, 15.5, 15.8)
+        m.box("lead", 72, 82.1, b, a, LINK - .2, LINK)
+        w, k = (a, 5) if a > -30 else (b, -5)
+        m.wall(m.front((72.2, w), (82, w), (75, w + k)), "brick", 0, 9.8, LINK - .2, TOP)
+        m.eaves((72.2, w), (83.8, w), (75, w + k))
 
 
 def wings(m):
@@ -146,46 +152,44 @@ def wings(m):
     G.box("stone", -.3, 23.2, 15.4, 16.1, 0, 1.9, (4,))
     for a, b in ((-10.2, -16.8), (-60.4, -67.1)):
         F = m.front((72.2, a), (72.2, b), (75, a))
-        m.wall(F, "brick", 0, F.length, DEEP, 15.6)
+        m.wall(F, "brick", 0, F.length, DEEP, LINK); F.box("stone", 0, F.length, LINK, 11.0, -.4, .2)
         for v in (a, b):
             if abs(v + 38) < 25:
                 H = m.front((72.2, v), (69.9, v), (71, -38))
                 m.wall(H, "stone", 0, H.length, DEEP, TOP)
     # Roofs and chimneys
-    m.roof(34.2, 82.6, -9.8, 9.7, hip=(False, False))
-    m.roof(34.8, 82.4, -86.5, -67.4, hip=(False, False))
-    m.roof(70.4, 84.0, -60.0, -17.0, high=19.2)
-    for u in (47.2, 59.5, 69):
-        m.chimney(u, -84.6)
-        m.chimney(u, -69.4)
-    for v in (-19.4, -57.6):
-        m.chimney(82.6, v, 19.9, .9, 1.3)
+    m.roof(34.2, 82.6, -9.8, 9.7, 16.05, 19.2, 6.6, (False, False))
+    m.roof(25.5, 82.4, -86.5, -67.4, 16.1, 19.25, 6.6, (False, False))
+    m.roof(70.4, 84.0, -56.8, -20.2, 16.2, 19.05, 6.4)
+    m.flat("lead", s.box(70, -60.1, 84.4, -16.9), 16.5)
+    for u, v in STACKS + WEST_STACKS:
+        m.chimney(u, v, 19.8)
 
 
 def far(m):
     for a in ((34.3, 83.8, -10.2, 10.1), (34.9, 83.6, -87.1, -66.8)):
         m.box("stone", *a, DEEP, 16.9, "lead", True)
-        m.hip(a[0] - .2, a[1] - .2, a[2] + .3, a[3] - .3, 16.8, 19.7)
+        m.hip(a[0] - .2, a[1] - .2, a[2] + .3, a[3] - .3, 16.4, 19.2, 6.4)
         F = m.front((a[1] + .06, a[3]), (a[1] + .06, a[2]), (60, a[2] + 5))
         m.wall(F, "brick", 1.6, F.length - 1.6, .2, 10.5); m.wall(F, "brick", 1.6, F.length - 1.6, SILL, 15.4)
         n = F.length / 2
         for h, k, w in ((3.72, 9.2, 2.1), (SILL, 13.8, 2.2), (-.6, 2.2, 2.1)):
             m.lights(F, (n - 6.5, n, n + 6.5), w, h, k)
         m.arch(a[1] + .5, n * 2 - 2.6, (a[2] + a[3]) / 2, TOP - .1, 3.5)
-    m.box("brick", 70, 84.5, -60.4, -16.7, DEEP, 17.3, "lead", True)
-    m.hip(70.4, 84, -60, -17, 17.2, 19.2)
-    m.box("brick", 72.2, 82, -67, -10, DEEP, TOP, "lead", True)
+    m.box("brick", 70, 84.5, -60.4, -16.7, DEEP, PARAPET, "lead", True)
+    m.hip(70.4, 84, -56.8, -20.2, PARAPET, 19.05, 5.5)
+    m.box("brick", 72.2, 82, -67, -10, DEEP, 10.9, "lead", True)
     m.box("stone", 68.5, 86.1, -46.6, -30.5, 13.7, 16.1, under=True)
-    m.box("stone", 82.5, 85.9, -44, -33, 16, 18.75, under=True)
+    m.box("stone", 82.5, 85.9, -44, -33, 16, 19.65, under=True)
     m.box("stone", 80, 85, -46.6, -30.5, DEEP, 13.8)
     for v in (-31.85, -36.4, -40.7, -45.25):
         m.box("stone", 84.8, 85.9, v - .75, v + .75, DEEP, 13.8)
     for v in (-19.3, -57.7):
-        m.box("stone", 80, 84.85, v - 2.6, v + 2.6, DEEP, 17.4)
+        m.box("stone", 80, 84.85, v - 2.6, v + 2.6, DEEP, PARAPET)
     F = m.front((84.5, -16.7), (84.5, -60.3), (70, -38))
     for a, b in ((-.9, 1.7), (3.9, 7.2), (8.6, 9.8), (11.7, 13.1)):
         m.lights(F, BAYS, 1.4, a, b)
-    m.box("stone", 34.3, 81, 9.5, 10.12, 16.8, 18.3, under=True)
+    m.box("stone", 34.3, 81, 9.5, 10.12, 16.6, BALUSTRADE, under=True)
     m.gable((71, -87.4), (83.7, -87.4), (0, 6), TOP, 3.3)
     F = m.front((34.3, 10.1), (84, 10.1), (50, 0))
     c = [u - 34.3 for u in NORTH]
@@ -196,8 +200,8 @@ def far(m):
     F = m.front((34.3, -10.25), (72, -10.25), (50, 0))
     m.wall(F, "brick", 0, 37.7, 3.5, 15.3)
     m.lights(F, [u - 34.3 for u in NORTH[:9]], 2, 11.5, 14.1)
-    for u in (47.2, 59.5, 69):
-        m.box("stone", u - .8, u + .8, -85.4, -83.8, 16.8, 21)
+    for u, v in STACKS + WEST_STACKS:
+        m.box("stone", u - .8, u + .8, v - .8, v + .8, 16.4, 19.8)
 
 
 if __name__ == "__main__":
