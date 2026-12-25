@@ -1,6 +1,7 @@
 """The two river courts of the Old Royal Naval College, near mirror images of each other.
 Plans come from OSM, in a frame turned to the river: u runs along the front to the north-east, v towards the water.
-Heights are proportions of photo 24, where the front of Queen Anne Court is 54 m wide in OSM."""
+Heights up to the main cornice are proportions of photo 24, where the front of Queen Anne Court is 54 m wide in OSM.
+Everything above it has the heights of the 1 m LiDAR survey."""
 import numpy as np
 import shapely as s
 from kit import Front
@@ -11,13 +12,16 @@ MATERIALS = {"stone": (0xD9D3C5, 0, .82), "stone:wall": (0xC2B8A5, 0, .88), "sto
 FAR = {**MATERIALS, "pane": (0x707476, 0, .6), "recess": (0x5A5349, 0, .9)}
 WALL, TRIM = "stone:wall", "stone:trim"      # all three use the map's stone
 DEEP = -3
-CAP, EAVES, ATTIC, BLOCKING, TOP = 11.35, 13.9, 18.35, 19.4, 20.6
+CAP, EAVES, ATTIC, BLOCKING, TOP = 11.35, 13.9, 17.75, 18.65, 19.7
+ROOF, RIDGE = 18.75, 20.6                    # the end blocks: gutter and ridge
+ATTIC_WINDOW = (15.15, 17.0)
+PARAPET, MIDDLE, DEPTH = 15.55, 18.25, 12.2  # the west side of King Charles Court: its balustrade, and the height and depth of its middle block
 LOW, HIGH = (1.3, 4.0), (7.0, 9.8)          # the two rows of tall windows
 SIDES = {"N": ((1, 0), (0, 1)), "S": ((1, 0), (0, -1)), "E": ((0, 1), (1, 0)), "W": ((0, 1), (-1, 0))}
 # Entablature profiles: distance out from the wall and height.
 FRIEZE = [(0, CAP), (.06, CAP), (.06, 11.85), (.14, 11.9), (.14, 12.05), (.02, 12.1), (.02, 13.1)]
 CORNICE = [(.02, 13.05), (.2, 13.2), (.2, 13.45), (.85, 13.52), (.85, 13.7), (1, 13.9), (0, 13.98)]
-SMALL = [(0, 17.75), (.12, 17.85), (.12, 17.98), (.42, 18.1), (.5, 18.32), (.08, 18.36), (.08, BLOCKING), (0, BLOCKING)]
+SMALL = [(0, 17.23), (.12, 17.32), (.12, 17.43), (.42, 17.54), (.5, 17.73), (.08, 17.76), (.08, BLOCKING), (0, BLOCKING)]
 
 
 class Site:
@@ -232,13 +236,18 @@ def rail(w, s0, s1, d, piers, h0=BLOCKING, h1=TOP, pitch=.58, plain=False):
 
 
 def passage(site, c, sections, side):
-    """A way through a block. sections lists (v0, v1, half width, height, arched) from the outside in."""
+    """A way through a block. sections lists (v0, v1, half width, height, arched) from the outside in.
+    A section as high as the roof is open to the sky."""
     sign = 1 if side == "N" else -1
     shapes = []
     for v0, v1, half, top, arched in sections:
         w = site.front(c, v0, side)
         shape = w.opening(0, half, DEEP, top, arched, 10)
-        w.reveal("dark" if shapes else WALL, shape, -abs(v1 - v0), 0)
+        if top == ROOF:
+            for u, f in ((c - half, "E"), (c + half, "W")):
+                site.front(u, (v0 + v1) / 2, f).relief(WALL, s.box(-abs(v1 - v0) / 2, DEEP, abs(v1 - v0) / 2, top), 0, 0, "none")
+        else:
+            w.reveal("dark" if shapes else WALL, shape, -abs(v1 - v0), 0)
         shapes.append((v0, shape))
     for (_, a), (v, b) in zip(shapes, shapes[1:]):
         w = site.front(c, v, side)
@@ -270,7 +279,7 @@ class Block:
         p += [(H, f), (H, b)]
         return [(self.c + x, v) for x, v in p]
 
-    def attic_window(self, w, x, holes, half=.72, y0=15.35, y1=17.5):
+    def attic_window(self, w, x, holes, half=.72, y0=ATTIC_WINDOW[0], y1=ATTIC_WINDOW[1]):
         holes.append(s.box(x - half, y0, x + half, y1))
         pane(w, x, y0, y1, half, d=.2 - .24, rows=5 if half > .6 else 3, cols=4 if half > .6 else 3)
         w.surround("stone", holes[-1], .16, .2, .3, False)
@@ -373,14 +382,14 @@ class Block:
         for q in (-1, 1):
             if self.river:
                 for x in (g - 1.2, g + 1.2):
-                    self.attic_window(w, q * x, holes, .5, 16.45, 17.5)
+                    self.attic_window(w, q * x, holes, .5, 16.1, 17.0)
                 for x in (g - 3.55, g + 3.55):
-                    w.surround("stone", s.box(q * x - .4, 16.0, q * x + .4, 17.5), .12, d, d + .07, False)
+                    w.surround("stone", s.box(q * x - .4, 15.7, q * x + .4, 17.0), .12, d, d + .07, False)
             for x in strips:
-                w.box("stone", q * x - .52, q * x + .52, 14.95, 17.8, d, d + .22, (0, 1, 4))
-        wall(w, "stone", -H + .25, H - .25, EAVES, 17.8, holes, d, .24)
+                w.box("stone", q * x - .52, q * x + .52, 14.8, 17.28, d, d + .22, (0, 1, 4))
+        wall(w, "stone", -H + .25, H - .25, EAVES, 17.28, holes, d, .24)
         ring = self.ring(d, ends=.25)
-        site.sweep("stone", ring, [(0, EAVES), (.16, EAVES), (.16, 14.7), (.05, 14.95), (0, 14.95)])
+        site.sweep("stone", ring, [(0, EAVES), (.16, EAVES), (.16, 14.6), (.05, 14.8), (0, 14.8)])
         site.sweep(TRIM, ring, SMALL)
         every = [q * x for q in (-1, 1) for x in (*strips, *((g - 1.9, g + 1.9) if self.river else ()))]
         rail(w, -H + .6, H - .6, d - .1, sorted(every))
@@ -405,8 +414,8 @@ class Block:
                     hood(w, x, y1, 0, kind, 1.02)
                 else:
                     keys(w, x, y1, 0)
-            up.append(s.box(x - .7, 15.35, x + .7, 17.5))
-            pane(w, x, 15.35, 17.5, .7, -.44, rows=5)
+            up.append(s.box(x - .7, ATTIC_WINDOW[0], x + .7, ATTIC_WINDOW[1]))
+            pane(w, x, *ATTIC_WINDOW, .7, -.44, rows=5)
             w.surround("stone", up[-1], .16, -.2, -.1, False)
             disc = s.affinity.scale(s.Point(x, 12.6).buffer(.42, quad_segs=2), 1, .5)
             w.relief("dark", disc, .49, .49, "none")
@@ -416,9 +425,9 @@ class Block:
         joints(w, -a, a, .5, CAP - .1, 0, holes)
         wall(w, WALL, -D / 2, D / 2, DEEP, CAP, holes)
         w.box("stone", -D / 2, D / 2, DEEP, .95, 0, .2, (0, 4))
-        wall(w, "stone", -D / 2, D / 2 + 0, EAVES, 17.8, up, -.2, .24)
+        wall(w, "stone", -D / 2, D / 2 + 0, EAVES, 17.28, up, -.2, .24)
         for x in (-a, -b, b, a):
-            w.box("stone", x - .5, x + .5, 14.95, 17.8, -.2, -.07, (0, 1, 4))
+            w.box("stone", x - .5, x + .5, 14.8, 17.28, -.2, -.07, (0, 1, 4))
         blocks(w, -D / 2, D / 2, .65)
         rail(w, -D / 2 + .3, D / 2 - .1, -.3, [-b, b])
 
@@ -437,18 +446,19 @@ class Block:
                 w.box("stone", x0, x1, 5.7, 6.05, 0, .12, (4,))
         up = []
         for x in np.arange(-6, 7) * 3.75:
-            up.append(s.box(x - .65, 15.35, x + .65, 17.4))
-            pane(w, x, 15.35, 17.4, .65, -.5, 3, 3, False)
-        wall(w, "stone", -H + .25, H - .25, EAVES, 17.8, up, -.25)
+            up.append(s.box(x - .65, ATTIC_WINDOW[0], x + .65, ATTIC_WINDOW[1]))
+            pane(w, x, *ATTIC_WINDOW, .65, -.5, 3, 3, False)
+        wall(w, "stone", -H + .25, H - .25, EAVES, 17.28, up, -.25)
 
     def roof(self):
         site, c, g, H = self.site, self.c, self.g, self.half
         lo, hi = sorted((self.v, self.back))
-        site.deck("lead", s.box(c - H + .3, lo - .1, c + H - .3, hi + .1), BLOCKING - .3)
+        wells = [s.box(c - half, min(v0, v1), c + half, max(v0, v1)) for v0, v1, half, top, _ in self.gate if top == ROOF]
+        site.deck("lead", s.box(c - H + .3, lo - .1, c + H - .3, hi + .1).difference(s.union_all(wells)), ROOF)
         for q in (-1, 1):
-            hip(site, c + q * g - 8.2, lo + 1.3, c + q * g + 8.2, hi - 1.3, BLOCKING - .3, 21.8)
+            hip(site, c + q * g - 8.2, lo + 1.3, c + q * g + 8.2, hi - 1.3, ROOF, RIDGE)
         for x, wide, top in self.stacks:
-            chimney(site, c + x, (lo + hi) / 2 - .4 * self.sign, wide, 1.3, BLOCKING - .4, top)
+            chimney(site, c + x, (lo + hi) / 2 - .4 * self.sign, wide, 1.3, ROOF - .1, top)
 
 
 def range_front(site, u, v0, v1, side, order=False, bays=7, sculpture=False):
@@ -533,13 +543,13 @@ def range_front(site, u, v0, v1, side, order=False, bays=7, sculpture=False):
         w.box("stone", -4.4, 4.4, 12.15, 13.0, b, b + .1)
         for q in (-1, 1):
             x0, x1 = sorted((q * P, q * L))
-            w.box("stone", x0, x1, EAVES, 15.7, -.5, 0, (0,))
-            rail(w, x0, x1, -.2, [q * (P + .45 + k * pitch) for k in range(bays)], 15.7, 16.8, .85)
-        w.box("stone", -P + .3, P - .3, EAVES, 18.9, -5, front, (0,))
-        w.box("stone", -P + 1.9, P - 1.9, 15.6, 18.2, front, front + .1, (4,))
+            w.box("stone", x0, x1, EAVES, 14.6, -.5, 0, (0,))
+            rail(w, x0, x1, -.2, [q * (P + .45 + k * pitch) for k in range(bays)], 14.6, PARAPET, .85)
+        w.box("stone", -6.9, 6.9, EAVES, MIDDLE - .35, -DEPTH, front, (0,))      # it runs through to the court
+        w.box("stone", -5.3, 5.3, 14.9, 17.3, front, front + .1, (4,))
         for q in (-1, 1):
-            w.box("stone", *sorted((q * (P - 1.9), q * (P - .1))), EAVES, 18.9, -4.9, front + .25, (0,))
-        w.box(TRIM, -P, P, 18.9, 19.3, -5.2, front + .5)
+            w.box("stone", *sorted((q * 5.3, q * 7.0)), EAVES, MIDDLE - .35, -DEPTH + .1, front + .25, (0,))
+        w.box(TRIM, -7.2, 7.2, MIDDLE - .35, MIDDLE, -DEPTH - .1, front + .5)
     else:
         pediment(w, 0, P + 1.55, EAVES, 3.0, -6.5, b + 1.05, sculpture)
 
@@ -612,8 +622,8 @@ def far_block(b, sculpture=None):
     plan = lambda k, bump=0: b.ring(k, ends=k, bump=bump or None)
     slab(site, "stone", plan(.45, 1.0 if b.river else 0), CAP, EAVES - .7) if b.river else None
     slab(site, TRIM, plan(1.0, 2.0 if b.river else 0), EAVES - .7, EAVES)
-    slab(site, "stone", plan(.2), EAVES, 17.95)
-    slab(site, TRIM, plan(.65), 17.95, ATTIC)
+    slab(site, "stone", plan(.2), EAVES, 17.4)
+    slab(site, TRIM, plan(.65), 17.4, ATTIC)
     slab(site, "stone", plan(.25), ATTIC, TOP - .15, "lead")
     for q in (-1, 1):
         r = site.front(c + q * (H - .45), (b.v + b.back) / 2, "E" if q > 0 else "W")
@@ -622,8 +632,8 @@ def far_block(b, sculpture=None):
             r.box("stone", x - .56, x + .56, DEEP, CAP, 0, .45, (0, 1, 4))
         for x in (-D * .3, 0, D * .3):
             quads(r, "pane", [x], (LOW, HIGH), .66, 0)
-            quads(r, "pane", [x], ((15.35, 17.5),), .7, .2 - .45 + .47)
-        hip(site, c + q * g - 8.2, min(b.v, b.back) + 1.3, c + q * g + 8.2, max(b.v, b.back) - 1.3, TOP - .4, 21.8)
+            quads(r, "pane", [x], (ATTIC_WINDOW,), .7, .2 - .45 + .47)
+        hip(site, c + q * g - 8.2, min(b.v, b.back) + 1.3, c + q * g + 8.2, max(b.v, b.back) - 1.3, TOP - .4, RIDGE)
         if b.river:
             tri = s.Polygon([(q * g - 6.75, EAVES), (q * g + 6.75, EAVES), (q * g, EAVES + 2.95)])
             solid(w, TRIM, tri, 0, 1.9)
@@ -633,13 +643,13 @@ def far_block(b, sculpture=None):
             for x in (2.72, 4.75, H - 2.75, H - .62):
                 w.box("stone", q * x - .62, q * x + .62, DEEP, CAP, 0, .45, (0, 1, 4))
             quads(w, "pane", [q * (g - 7.35), q * g, q * (g + 7.15)], (LOW, HIGH), .68, 0)
-            quads(w, "pane", [q * (g - 7.35), q * (g + 7.15)], ((15.35, 17.5),), .72, .2)
+            quads(w, "pane", [q * (g - 7.35), q * (g + 7.15)], (ATTIC_WINDOW,), .72, .2)
         else:
-            quads(w, "pane", [q * 6.6, q * 13, q * 19.4], (LOW, HIGH, (15.35, 17.5)), .68, 0)
-    quads(w, "pane", [0], ((15.35, 17.5),), .72, .2)
+            quads(w, "pane", [q * 6.6, q * 13, q * 19.4], (LOW, HIGH, ATTIC_WINDOW), .68, 0)
+    quads(w, "pane", [0], (ATTIC_WINDOW,), .72, .2)
     r = site.front(c, b.back, "S" if b.river else "N")
     quads(r, "pane", b.rear_bays, ((1.6, 4.0), (6.7, 9.2)), .6, 0)
-    quads(r, "pane", np.arange(-6, 7) * 3.75, ((15.35, 17.4),), .65, 0)
+    quads(r, "pane", np.arange(-6, 7) * 3.75, (ATTIC_WINDOW,), .65, 0)
     for x, wide, top in b.stacks:
         u, v = c + x, (b.v + b.back) / 2 - .4 * b.sign
         slab(site, "stone", s.box(u - wide / 2 - .1, v - .75, u + wide / 2 + .1, v + .75).exterior.coords[:-1], TOP - .4, top)
@@ -665,8 +675,8 @@ def far_range(site, u, v0, v1, side, back, order=False, bays=7):
     quads(w, "pane", mid, (HIGH,), .66, front)
     quads(w, "recess", mid, ((0, 4.6),), .95, front)
     if order:
-        for x0, x1, top in ((-L, -P, 16.7), (-P, P, 19.3), (P, L, 16.7)):
-            solid(w, "stone", s.box(x0, EAVES, x1, top), -5 if top > 17 else -.6, 0 if top < 17 else front)
+        for x0, x1, top in ((-L, -7, PARAPET), (-7, 7, MIDDLE), (7, L, PARAPET)):
+            solid(w, "stone", s.box(x0, EAVES, x1, top), -DEPTH if top == MIDDLE else -.6, front if top == MIDDLE else 0)
         for x in [q * (P + k * pitch) for q in (-1, 1) for k in range(1, bays)]:
             w.box("stone", x - .45, x + .45, DEEP, CAP, 0, .35, (0, 1, 4))
     else:

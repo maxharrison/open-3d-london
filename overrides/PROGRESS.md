@@ -4,16 +4,12 @@ The next task is first.
 
 - [ ] Correct what Engine finds at the Cannon Street towers, at the moved towers of Albert Bridge, and at the open stairs of Waterloo Bridge and Tower Bridge. They are in `main`, but there is no result for them yet.
 
-- [ ] When the survey of the East is here, put the real heights into the East models. All their ground levels and heights are invented or taken by proportion until then. Check first:
-  - Greenwich: the lawn of the Queen's House, about 1.85 m lower, and the ground north of the domes, about 2 m lower.
-  - Canary Wharf: the street level at One Canada Square, 210 m for Newfoundland, and the footway beside it, which has only 0.18 m to spare.
-  - Cable car: 85 m for the South Tower and 16 m for the south station.
-  - Royal Observatory: fit the four models to the hill, with [the list of all places](royal-observatory/README.md).
-- [ ] Make the window grid of the simple One Canada Square calmer, with the next change to it. It shimmers from about 1.5 km, because the bars are thinner than a pixel there. Engine suggests one bar for every two or three windows. The walls 0.5 m apart are fine in Engine's new viewer.
+- [ ] Build the Blue Bridge again when Generator's first East build gives its edges, and copy the table of the deck if it differs.
+- [ ] Look again at the banks when Generator gives docks upright walls: both ends of the South Quay and Royal Victoria Dock bridges, the abutments of the Blue Bridge, the walkways of Crossrail Place and the stone piers under the dock cranes.
+- [ ] Take the terrace floor of Flamsteed House and the raised steps back when Generator's ground is right there. The model covers a terrace that the ground lacks, 2.8 m deep.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449), later. Photos 13 and 35 of the place show it.
-- [ ] Build the Blue Bridge again when Generator's first East build gives its edges, and copy the table of the deck if it differs.
-- [ ] Correct what Engine finds in the East. The arches in the towers of the Blue Bridge are 1.34 m wide, and the pavement runs through them.
+- [ ] Correct what Engine finds in the East. Nobody has walked, driven, sailed or flown there yet. The narrow places are the arches in the towers of the Blue Bridge (1.34 m wide), the footway beside Newfoundland (0.18 m to spare) and the stairs of the Royal Victoria Dock Bridge (1.5 m wide).
 
 Start nothing below without asking.
 
@@ -33,6 +29,12 @@ The user paused everything below. Do not start any of it without asking.
 ## Done
 
 Newest first.
+
+### 2026-12-25: Two groups of landmarks in the East, on the real ground
+
+All twelve places are modelled, in 22 models: the O2, the Thames Barrier, the cable car, Canary Wharf, Greenwich, the Blue Bridge, three footbridges, the Royal Observatory, Crossrail Place and 14 dock cranes. They were made from open photos and OSM, and then fitted to the 1 m LiDAR survey.
+
+Checked with a real build of all ten areas, with Generator's code for the bigger map and Engine's new viewer, and in pictures beside the photos. Problems left: the survey misses the cranes, masts, cables and the mirrored cone of the planetarium, so their heights come from photos.
 
 ### 2026-12-25: The Thames bridges and the palace area are in `main`
 
