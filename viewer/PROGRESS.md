@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-26: Tiny areas
+
+`horizon.py` no longer stops where a cell has no ground at any of its points every 64 m. A cell without buildings and trees no longer writes an error to the console.
+
+Checked with squares of 100 m and 400 m, on foot and in the air. The horizon of the big map is the same as before, byte for byte.
+
 ### 2026-12-26: The card shows and copies the prompt
 
 **Show prompt** on the start screen makes the card grow and show the prompt for AI agents. The button then says **Copy prompt**. The card stays open for the rest of the visit.

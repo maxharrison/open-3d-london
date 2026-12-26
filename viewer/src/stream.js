@@ -165,7 +165,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
     async near({ cell }) {
       const found = await ask(1, 'near', { file: await source(`tiles/${cell.piece}/near_${cell.name}.js`, 'near'), name: cell.name, share: detail.trees });
       const mesh = new THREE.Group(), facade = facadeMaterial(found.table), parts = found.parts.map(part => buildingPart(part, facade));
-      mesh.add(...parts, ...found.trees.map(treePart));
+      for (const part of [...parts, ...found.trees.map(treePart)]) mesh.add(part);
       mesh.position.set(cell.x, 0, cell.z);
       mesh.updateMatrixWorld();
       await prepare(mesh);
