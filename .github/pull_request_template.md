@@ -30,3 +30,4 @@ AI tools that I used, if any:
 - [ ] Every photo has a licence that allows reuse.
 - [ ] The model has no logos, brand names or registrations.
 - [ ] I have read the script and answer for it, also where an AI tool wrote it.
+- [ ] I may share this work under this repository's licences (MIT for code, CC BY-SA 4.0 for models, ODbL for map data).

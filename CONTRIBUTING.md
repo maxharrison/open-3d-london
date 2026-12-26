@@ -6,7 +6,7 @@ You need a little Python and some patience. You do not need to know 3D software.
 
 ## Licence of your work
 
-> **To be decided.** The owner has not chosen a licence for contributions yet. We can't merge a pull request before this section is filled in.
+Your work comes in under the same licences as the rest of this repository. That is MIT for code, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) for models and their scripts, and the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) for map data, such as `models.geojson`. You keep your copyright. Only send work that you may share under these licences.
 
 ## What is welcome
 

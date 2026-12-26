@@ -56,7 +56,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `replaces` | OSM IDs and versions of the buildings to hide. List an outline and all its parts. It hides buildings only, never a bridge deck. |
 | `on` | OSM IDs and versions of the buildings an add-on sits on. Use `replaces` or `on`, never both. |
 | `ground` | Optional. The OSM ID that sets the ground level, from `replaces` or `on`. Without it, the largest outline does. |
-| `landmark` | Optional. `true` allows the landmark limits below. Set it only on a full model the user has agreed to as a landmark. |
+| `landmark` | Optional. `true` allows the landmark limits below. Set it only on a full model that the maintainer has agreed to as a landmark. |
 | `barriers` | Solid lines outside the building's outline, such as a front wall. `base` and `height` are the bottom and top in metres above the model's ground. `base` is 0 if left out. See [collisions](#collisions). |
 | `source`, `reason` | As in every override. A model has no `reviewed`. |
 | `photos` | Every photo used as a reference, with its page, author, date and licence |
@@ -135,7 +135,7 @@ The pictures match those of a real build. Only moving water and fine edges can d
 
 ## Finish a model
 
-A model needs no approval by the user. It is finished when it matches its photos, builds and has passed Engine's test. Every entry is in the map, so keep an unfinished model on its own branch.
+A model has no `reviewed` flag. It is finished when it matches its photos, builds and has passed Engine's test. Every entry is in the map, so keep an unfinished model on its own branch.
 
 - `./scripts/build.sh` shows a new model at once. Leave out `MAP_PREVIEW`, which stops for a folder that has only models.
 - Every entry is checked in every City or central build.

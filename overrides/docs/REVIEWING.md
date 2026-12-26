@@ -58,4 +58,4 @@ The script makes the same bytes each time on one kind of computer. If the GLB di
 - Walk and drive past the model, and through its passages.
 - Look at the backs and the roof from the air.
 
-Merge only when the licence of the contribution is clear. See [CONTRIBUTING.md](../../CONTRIBUTING.md#licence-of-your-work).
+Merge only when the contributor has ticked the box about the [licences](../../CONTRIBUTING.md#licence-of-your-work).

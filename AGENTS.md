@@ -7,6 +7,6 @@ Before working in `generator/`, `overrides/` or `viewer/`, read the `AGENTS.md` 
 ## Rules for every stream
 
 - Stay in your stream's folder. If a task needs a change in another stream, add it to that stream's `PROGRESS.md`.
-- The generator writes `out/tiles/` and the viewer reads it. Agree any change to that format with the user, then change both sides together.
+- The generator writes `out/tiles/` and the viewer reads it. Agree any change to that format with the maintainer, then change both sides together.
 - `PROGRESS.md` lists open work in order, with the next task first. If the user names no task, take the first one.
 - Do one task at a time and check it as the stream's `AGENTS.md` describes. Then move it to **Done** at the bottom of `PROGRESS.md`, newest first. Give the date, what changed, how it was checked and any problems left.
