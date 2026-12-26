@@ -197,17 +197,18 @@ AI tools are welcome. Most models here were made with them. You answer for the r
 If you have an AI coding agent on your computer, such as Claude Code or Codex, you can give it this prompt:
 
 ```text
-Help me model a real building for Open 3D London, an open 3D model of London.
+Help me model a real building for Open 3D London.
 
-1. Clone https://github.com/maxharrison/open-3d-london, read CONTRIBUTING.md and follow it.
-2. Check that I have what it asks for, such as Nix and Google Chrome. Tell me what is missing and ask me before you install anything.
-3. Ask me which building or place I want to model. If I have no idea, suggest three small ones that nobody has modelled yet and that have open photos. Check overrides/places/, overrides/docs/LANDMARKS.md and the open issues first.
-4. Tell me how much there is to download and ask me first. Then build the small area around the place and show me how it looks today.
-5. Write the model with me. Use only OpenStreetMap, the LiDAR survey, my own photos and openly licensed photos. Never use Google Maps, Street View or other commercial maps. Look at a photo of the front before you start, because neither my memory nor yours is enough. Show me pictures after each round and ask me what looks wrong.
-6. When I am happy, run the checks in CONTRIBUTING.md and prepare a pull request. Show it to me before you send anything, with the name and email address that will become public.
-
-Explain things simply. I may not know Git, Python or 3D modelling.
+Clone https://github.com/maxharrison/open-3d-london and follow CONTRIBUTING.md. Ask me which building I want, or suggest three small ones. Show me pictures as you go and explain things simply. Use only open data and openly licensed photos, never Google Maps or Street View. Ask me before you install, download or send anything.
 ```
+
+If you are the agent:
+
+1. Check that the person has what [Set up](#set-up) asks for, and say what is missing.
+2. Suggest only places that nobody has modelled yet and that have open photos. Look in `overrides/places/`, [the list of landmarks](overrides/docs/LANDMARKS.md) and the open issues.
+3. Say how much there is to download. Then build the small area around the place and show how it looks today.
+4. Look at a photo of the front before you start. Neither the person's memory nor yours is enough. After each round, show pictures and ask what looks wrong.
+5. Run the build and its checks. Prepare the pull request and show it to the person before you send it, with the name and email address that will become public.
 
 ## Open a pull request
 
