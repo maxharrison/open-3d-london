@@ -1,5 +1,5 @@
 """Join the hand-made models of bridges to the road decks. The deck keeps its road, pavements, kerbs and markings, and
-the model brings everything else. overrides/MODELS.md has the rules."""
+the model brings everything else. overrides/docs/MODELS.md has the rules."""
 
 import json
 import sys

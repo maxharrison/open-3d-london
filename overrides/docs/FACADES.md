@@ -9,7 +9,7 @@
 | Drawing and tile format | Engine's answers are in |
 | Picking rules, tags and tile format | Generator's answers are in |
 
-Every ordinary building gets a type, such as a pub or a Victorian terrace. The type decides its windows, doors, shopfront, roof and colours. [building_types.json](building_types.json) holds the look of each type. This page says how the type is picked, what each setting means, how to correct one building, and the tile format.
+Every ordinary building gets a type, such as a pub or a Victorian terrace. The type decides its windows, doors, shopfront, roof and colours. [building_types.json](../rules/building_types.json) holds the look of each type. This page says how the type is picked, what each setting means, how to correct one building, and the tile format.
 
 | Building | How it is made |
 | --- | --- |
@@ -116,7 +116,7 @@ Steps 1 to 3 find a material for only 16% of terraces. The user agreed to mark t
 
 ### Stucco areas
 
-`overrides/districts.geojson` holds seven hand-drawn areas: Belgravia, Pimlico, Bayswater, Notting Hill, South Kensington, Little Venice and Regent's Park. Each has `map:wall=stucco` in its `tags`, and only reviewed ones count. They are drawn round named OSM streets. A building is in an area when the centre of its outline is.
+`overrides/rules/districts.geojson` holds seven hand-drawn areas: Belgravia, Pimlico, Bayswater, Notting Hill, South Kensington, Little Venice and Regent's Park. Each has `map:wall=stucco` in its `tags`, and only reviewed ones count. They are drawn round named OSM streets. A building is in an area when the centre of its outline is.
 
 - A terrace or Victorian house in an area, with no material from steps 1 to 3, becomes `stucco`.
 - Some whole blocks of houses are mapped as one outline, and the rules above call them `period`, `office`, `flats`, `mansion` or `estate`. In an area, such a block also becomes `stucco` when it is tagged only `yes` or `residential`, has no name, material or date, and is 7.6 to 24 m tall. Its front is split into houses of 6.5 m.

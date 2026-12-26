@@ -15,21 +15,27 @@ Start nothing below without asking.
 
 The user paused everything below. Do not start any of it without asking.
 
-- [ ] Decide what to do with the 43 pending entries in `cornhill/`. The user reviewed them and did not approve them, because they look too basic.
+- [ ] Decide what to do with the 43 pending entries in `places/cornhill/`. The user reviewed them and did not approve them, because they look too basic.
 - [ ] Model the rest of Cornhill to the standard of the three detailed fronts.
-- [ ] Cover the rest of the City in the agreed order in [the City plan](CITY.md), a street at a time.
+- [ ] Cover the rest of the City in the agreed order in [the City plan](docs/CITY.md), a street at a time.
 - [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, once Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
-- [ ] Model the rest of the landmarks in [the ordered list](LANDMARKS.md).
+- [ ] Model the rest of the landmarks in [the ordered list](docs/LANDMARKS.md).
 
 ## Done
 
 Newest first.
 
+### 2026-12-26: Sorted the folder
+
+The notes are in `docs/`, the looks and districts in `rules/`, `kit.py` and `preview.py` in `tools/`, and every place in `places/`. `MAP_PREVIEW` takes `places/<area>` now, or `rules` for the stucco districts.
+
+Checked with builds of Bishopsgate and Chelsea Bridge before and after: all tiles and the page are the same byte for byte, and the GIS files differ only in their time stamps. All 91 model scripts write the same files. No problems left.
+
 ### 2026-12-26: Pictures of a model without a build
 
-`preview.py` runs the script of a model and photographs it in a finished map, in about 7 seconds instead of 55. [MODELS.md](MODELS.md#look-at-a-model-while-you-work-on-it) says how to use it and when a real build is still needed.
+`preview.py` runs the script of a model and photographs it in a finished map, in about 7 seconds instead of 55. [MODELS.md](docs/MODELS.md#look-at-a-model-while-you-work-on-it) says how to use it and when a real build is still needed.
 
 Checked against real builds from the same four views: the Altazimuth Pavilion and the Queen's House have no different pixel, also in a map that never had the pavilion, and Grosvenor Bridge differs only in the moving water. Two previews at once from the same map work and leave its files as they were. Now and then two pictures of the same real build differ along fine edges, probably because the viewer drops effects when it is slow. Problems left: a tree can stand in the way of a fixed view, so add one with `--view`.
 
@@ -77,19 +83,19 @@ Checked with a build of each bridge's area, with the new river banks and with ph
 
 ### 2026-12-24: Modelled Tower Bridge
 
-Four models in `tower-bridge/`: the towers, the middle, and the north and south spans. Each has a simple file for far views and for collisions.
+Four models in `places/tower-bridge/`: the towers, the middle, and the north and south spans. Each has a simple file for far views and for collisions.
 
 Checked with a real build of the `tower-bridge` area from `generator-roofs` a6c9172. All four fit the deck. Compared with 8 photos, and looked at from the river, the road and 1.1 km away with Engine's `engine-roofs`. Engine drove, walked and flew through an earlier version (1165a20). It later passed the changed ends too.
 
 ### 2026-12-24: Modelled the barracks, St James's Palace and its neighbours
 
-Five models: Wellington Barracks and the Guards Chapel in `wellington-barracks/`, and St James's Palace, Lancaster House and Clarence House in `st-james/`.
+Five models: Wellington Barracks and the Guards Chapel in `places/wellington-barracks/`, and St James's Palace, Lancaster House and Clarence House in `places/st-james/`.
 
 Checked by building the whole palace group of 18 models together from `generator-roofs`. Overlaps are 0.904, 0.921, 0.985, 0.958 and 0.938 in that order. Compared 16 views with photos. No wall blocks a mapped road or path beside the five, and the arcade on Marlborough Road is open with 2.4 m of height. Problems left: nobody has walked or driven it, and hidden sides are estimated.
 
 ### 2026-12-24: Modelled Buckingham Palace, the Victoria Memorial and the gates
 
-13 models in `buckingham-palace/`, `victoria-memorial/` and `palace-gates/`. Gates that a mapped road or path goes through are open. The two gates on Buckingham Gate stay generated, because no open photo shows them well.
+13 models in `places/buckingham-palace/`, `places/victoria-memorial/` and `places/palace-gates/`. Gates that a mapped road or path goes through are open. The two gates on Buckingham Gate stay generated, because no open photo shows them well.
 
 Checked by building all 13 together with `generator-bridges`, which has the overlap rule that the memorial needs. The palace scores 0.949, the memorial 0.917 and the piers 0.964. Compared 25 views with photos. In a plan of all barriers, people and cars reach The Mall, the forecourt and Constitution Hill, and no barrier comes within 1 m of the middle of a mapped road. Problems left: nobody has walked or driven it, and the garden steps of the palace are blocked, because models are solid.
 
@@ -107,13 +113,13 @@ Checked beside #907d5e and #857966 in five views of the City and Pimlico, in sun
 
 ### 2026-12-23: Gave fewer buildings a garage door
 
-Central had about 12,500 garage doors, because the share was per bay and covered every shed. Now only buildings tagged as garages have a door in every bay, and other outbuildings have none. A mews house has one at most, in 60% of cases. [FACADES.md](FACADES.md) also has Generator's rules for tall buildings and parts, fronts on paths, and the final format of doors.
+Central had about 12,500 garage doors, because the share was per bay and covered every shed. Now only buildings tagged as garages have a door in every bay, and other outbuildings have none. A mews house has one at most, in 60% of cases. [FACADES.md](docs/FACADES.md) also has Generator's rules for tall buildings and parts, fronts on paths, and the final format of doors.
 
 The 60% comes from 68 houses in open photos of 16 mews streets, counted by eye. OSM has only 24 mapped garage entrances on central buildings, and none on a mews house, so it cannot settle the share. Generator built central with this: 4,051 garage doors, about 2,600 on garages and carports and 1,440 on mews houses.
 
 ### 2026-12-23: Tuned the brick and concrete colours in the viewer
 
-Sunlit brick showed brighter and more orange than the approved styles page, and concrete 18 to 30 levels brighter. All 19 brick and 8 concrete wall colours in `building_types.json` are now darker, so that a wall in the sun shows within 2 levels of the page. A pending entry in `fleet-street/` removes a lemon colour from C. Hoare and Company, which drew as lime yellow. The seven stucco areas are here too, all pending.
+Sunlit brick showed brighter and more orange than the approved styles page, and concrete 18 to 30 levels brighter. All 19 brick and 8 concrete wall colours in `building_types.json` are now darker, so that a wall in the sun shows within 2 levels of the page. A pending entry in `places/fleet-street/` removes a lemon colour from C. Hoare and Company, which drew as lime yellow. The seven stucco areas are here too, all pending.
 
 Checked with colours measured in one City view, before and after pictures of the City and Pimlico, and builds of both with the pending entries. Stone was already within 12 levels of the page. Problems left: colours mapped in OSM and Generator's own brick colours still show too bright, and Generator has to change those. Shaded brick is very dark. No central build.
 
@@ -131,9 +137,9 @@ Checked beside the photos from the street and the air, with a preview build of e
 
 ### 2026-12-23: Designed the building styles, stucco areas and construction sites
 
-- [FACADES.md](FACADES.md) gives every building one of 25 types, with rules to pick it, and [building_types.json](building_types.json) holds the looks. The rules were run on 67,634 mapped buildings in the central area. The types were not checked against streets.
+- [FACADES.md](docs/FACADES.md) gives every building one of 25 types, with rules to pick it, and [building_types.json](rules/building_types.json) holds the looks. The rules were run on 67,634 mapped buildings in the central area. The types were not checked against streets.
 - Seven stucco areas are drawn round named streets, for about 3,200 buildings. One open photo was checked in each.
-- [SITES.md](SITES.md) fills construction sites with buildings at five stages. The rules were run on all 222 sites, and a prototype drew two of them.
+- [SITES.md](docs/SITES.md) fills construction sites with buildings at five stages. The rules were run on all 222 sites, and a prototype drew two of them.
 
 ### 2026-12-23: Blocked closed passages in the Cornhill models
 
@@ -145,7 +151,7 @@ All 12 entries are in the map, and the user tested them.
 
 ### 2026-12-23: Listed the bridges and landmarks worth modelling
 
-[LANDMARKS.md](LANDMARKS.md) gives 20 entries for bridges and 30 for landmarks in order, each with what it needs and a rough size. Lengths and part counts were measured from the OSM data. The descriptions are from general knowledge and were not checked against photos.
+[LANDMARKS.md](docs/LANDMARKS.md) gives 20 entries for bridges and 30 for landmarks in order, each with what it needs and a rough size. Lengths and part counts were measured from the OSM data. The descriptions are from general knowledge and were not checked against photos.
 
 ### 2026-12-23: Tried detailed models on Cornhill and improved Broadgate and the club
 

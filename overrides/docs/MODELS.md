@@ -13,13 +13,13 @@ The format suits hundreds of models, not every building. Most buildings use deta
 
 | Path | Contents |
 | --- | --- |
-| `overrides/kit.py` | Helpers shared by all model scripts |
-| `overrides/preview.py` | Shows a model without a build |
-| `overrides/<area>/models.geojson` | One entry per model |
-| `overrides/<area>/models/<name>.py` | The script. Edit this, never the GLB. |
-| `overrides/<area>/models/<name>.glb` | The script's output, committed with it |
+| `overrides/tools/kit.py` | Helpers shared by all model scripts |
+| `overrides/tools/preview.py` | Shows a model without a build |
+| `overrides/places/<area>/models.geojson` | One entry per model |
+| `overrides/places/<area>/models/<name>.py` | The script. Edit this, never the GLB. |
+| `overrides/places/<area>/models/<name>.glb` | The script's output, committed with it |
 
-`PYTHONPATH=overrides uv run --locked overrides/<area>/models/<name>.py` writes the GLB beside the script. The same script always gives the same bytes. The map build does not run the scripts.
+`PYTHONPATH=overrides/tools uv run --locked overrides/places/<area>/models/<name>.py` writes the GLB beside the script. The same script always gives the same bytes. The map build does not run the scripts.
 
 ## Entry
 
@@ -111,7 +111,7 @@ Use `alone` with `replaces` for a full model that cannot reach an overlap of 0.9
 ## Look at a model while you work on it
 
 ```sh
-uv run --locked overrides/preview.py overrides/<area>/models/<name>.py --map <folder with a finished out/ and data/raw/>
+uv run --locked overrides/tools/preview.py overrides/places/<area>/models/<name>.py --map <folder with a finished out/ and data/raw/>
 ```
 
 It runs the script, writes the new hashes into `models.geojson` and photographs the model in the finished map. This takes about 7 seconds. A build of one cell takes about 55. The sheet `data/preview/<name>/sheet.jpg` shows the front, the back, the view from above and the view from the street.

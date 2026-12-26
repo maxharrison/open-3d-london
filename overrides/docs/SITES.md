@@ -89,7 +89,7 @@ All sizes are in metres. Everything is plain, with no logos, names or lettering.
 | Floor slab | 0.28 thick | Each floor |
 | Column | 0.45 square, about 7.5 apart | Under each slab |
 | Edge screen | 1.1 high, orange | Stage 3, top 3 floors |
-| Walls | The look of `office` or `flats` in [building_types.json](building_types.json), or `glass` for a tower | Stages 4 and 5 |
+| Walls | The look of `office` or `flats` in [building_types.json](../rules/building_types.json), or `glass` for a tower | Stages 4 and 5 |
 | Scaffolding | 1.3 deep, posts 2.4 apart, boards every 2, 1.2 above the roof | Stage 4, the two longest sides. Stage 5, 30% of one side. |
 | Netting | White, green or blue. A fine mesh of holes, not a see-through surface. | Stage 4, over the part with no walls yet |
 | Tower crane | Mast 1.8 square on a 6 square base. Its jib is 10 above the final roof, 28 to 48 long, with a 14 counter-jib. | Beside a building at stages 2 to 4, at least 38 apart, up to 4 per site. Each is 4 higher than the last, so jibs clear each other. |
@@ -140,7 +140,7 @@ Generator writes `buildings.js` and `sites.js` together, because they share `sty
 
 ## Overrides
 
-`overrides/<area>/areas.geojson` can set these on a site:
+`overrides/places/<area>/areas.geojson` can set these on a site:
 
 | Key | Values |
 | --- | --- |

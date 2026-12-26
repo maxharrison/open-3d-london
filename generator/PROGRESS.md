@@ -6,8 +6,8 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 Both start once the road bridges are merged with Engine's side.
 
-- [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. The user has approved all of them. Modeller's `overrides/FACADES.md` has the rules, the format and the build order.
-- [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/SITES.md`.
+- [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. The user has approved all of them. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
+- [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/docs/SITES.md`.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
@@ -266,7 +266,7 @@ The pavements of Tower Bridge stopped at a wall 6 m short of its south end. A de
 
 ### 2026-12-24: Bridge models on road decks
 
-A bridge with a hand-made model keeps only its road, pavements, kerbs and markings. The model brings the walls, the underside, the piers and the buildings on the bridge. `spans.py` joins them, and `overrides/MODELS.md` has the rules.
+A bridge with a hand-made model keeps only its road, pavements, kerbs and markings. The model brings the walls, the underside, the piers and the buildings on the bridge. `spans.py` joins them, and `overrides/docs/MODELS.md` has the rules.
 
 - The build stops when a model comes within 0.1 m of the road from below, stands in the 2.4 m above it, or leaves a gap in the parapet of its simple file.
 - Every build writes `data/build/decks.json`, with the edges and heights of each road bridge for the modellers.
@@ -295,10 +295,10 @@ Every wall is now a front, a back or a party wall, and buildings have doors, sho
 
 ### 2026-12-23: Building styles, step 1
 
-Every building has one of the 25 types in `overrides/FACADES.md`, with the wall, colours, windows, bays and ground floor of its look. `building_types.py` picks them. The tile layout is the final one from FACADES.md, with the later parts empty, and Engine's branch `engine-styles` draws it. Both sides have to merge together, with Modeller's `building_types.json` and `districts.geojson`.
+Every building has one of the 25 types in `overrides/docs/FACADES.md`, with the wall, colours, windows, bays and ground floor of its look. `building_types.py` picks them. The tile layout is the final one from FACADES.md, with the later parts empty, and Engine's branch `engine-styles` draws it. Both sides have to merge together, with Modeller's `building_types.json` and `districts.geojson`.
 
 - Central gives 68,108 buildings a type in about a second, and the counts are close to the trial in FACADES.md: 17,639 Victorian terraces, 9,151 Georgian ones and 4,032 in stucco. `buildings.js` grows from 12.5 MB to 14 MB.
-- The stucco areas count only once they are reviewed. `MAP_PREVIEW=.` shows them before that.
+- The stucco areas count only once they are reviewed. `MAP_PREVIEW=rules` shows them before that.
 - Floor counts that give floors under 2.2 m or over 5.5 m are ignored. Floors in a roof that is drawn flat count as floors of the wall.
 - Glass buildings, monuments, columns, shafts and walls tagged without windows are drawn as before. That is 3,162 of 83,437 rows on central.
 - The type goes by the height that half of a building's ground area stays below, not by its tallest part. Before that, the Palace of Westminster, the Royal Courts of Justice and the Old Bailey became glass towers.
@@ -438,7 +438,7 @@ The override check now lists every entry whose version, expected tags or target 
 
 ### 2026-12-23: Hand-made 3D models
 
-The build reads `models.geojson`, checks each entry as `overrides/MODELS.md` describes, and writes `models.js` and one `model_<name>.js` per model. `overrides.py` checks the entry and the GLB. The checks that need the generated buildings run when those are written. `models.js` is always written, with an empty list when there are no models.
+The build reads `models.geojson`, checks each entry as `overrides/docs/MODELS.md` describes, and writes `models.js` and one `model_<name>.js` per model. `overrides.py` checks the entry and the GLB. The checks that need the generated buildings run when those are written. `models.js` is always written, with an empty list when there are no models.
 
 - Built the City with Modeller's two entries, marked as reviewed in a scratch copy. The club overlaps its building by 0.963 and needs walls 1.57 m deep. The Broadgate Tower frame needs 1.23 m. Modeller had worked out 0.962, 1.58 m and 1.23 m.
 - Tried 15 broken entries. Each one stopped with a message that named the entry and the fault. The four that need the generated buildings ran against made-up ground levels.

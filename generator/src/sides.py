@@ -1,5 +1,5 @@
 """Sort the walls of the buildings into fronts, backs and party walls, and place the doors on the fronts.
-overrides/FACADES.md has the rules. Everything here is in the coordinates of the tiles."""
+overrides/docs/FACADES.md has the rules. Everything here is in the coordinates of the tiles."""
 
 from collections import defaultdict
 

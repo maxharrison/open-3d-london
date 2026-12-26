@@ -1,6 +1,6 @@
 """Show a model in a finished map, without a build. MODELS.md says when a real build is still needed.
 
-uv run --locked overrides/preview.py overrides/<area>/models/<name>.py --map <folder with a finished out/ and data/raw/>
+uv run --locked overrides/tools/preview.py overrides/places/<area>/models/<name>.py --map <folder with a finished out/ and data/raw/>
 
 It runs the script, writes the new hashes into models.geojson, puts the model into a map of its own in data/preview/ and
 photographs it from the front, the back, above and the street on one sheet. The finished map is only read, so several
@@ -18,7 +18,7 @@ import warnings
 from hashlib import sha256
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "generator/src"))
 
 import numpy as np
@@ -50,7 +50,7 @@ def value(path):
 def rebuild(script):
     """Run the script of a model and return the entries that use its files, with new hashes."""
     started, folder = time.time(), script.parents[1]
-    subprocess.run([sys.executable, script], env=os.environ | {"PYTHONPATH": str(ROOT / "overrides")}, check=True)
+    subprocess.run([sys.executable, script], env=os.environ | {"PYTHONPATH": str(ROOT / "overrides/tools")}, check=True)
     path = folder / "models.geojson"
     text, entries = path.read_text(), []
     for feature in json.loads(text)["features"]:

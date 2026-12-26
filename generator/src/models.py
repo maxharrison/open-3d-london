@@ -1,4 +1,4 @@
-"""Hand-made 3D models. overrides/MODELS.md describes the format and the limits checked here."""
+"""Hand-made 3D models. overrides/docs/MODELS.md describes the format and the limits checked here."""
 
 import hashlib
 import json

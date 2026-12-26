@@ -4,7 +4,7 @@ The next task is first.
 
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Look at the final river banks on Generator's tiles for central.
-- [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
+- [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.

@@ -1,5 +1,5 @@
 """Give every building a type, such as a pub or a Victorian terrace, and the look that goes with it.
-overrides/FACADES.md has the rules, and overrides/building_types.json the looks."""
+overrides/docs/FACADES.md has the rules, and overrides/rules/building_types.json the looks."""
 
 import json
 import re
@@ -52,7 +52,7 @@ LOCAL = {"convenience", "newsagent", "laundry", "dry_cleaning", "alcohol", "supe
 
 def load():
     """The looks of each type, and the colour of a plain back wall."""
-    data = json.loads(Path("overrides/building_types.json").read_text())
+    data = json.loads(Path("overrides/rules/building_types.json").read_text())
     types = data["types"]
     if set(types) != set(NAMES):
         raise ValueError(f"building_types.json: check the types {', '.join(sorted(set(types) ^ set(NAMES)))}")

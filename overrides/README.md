@@ -2,6 +2,13 @@
 
 Make specific places right, by correcting their data or modelling them directly. This stream owns `overrides/`.
 
+| Folder | Contents |
+| --- | --- |
+| `docs/` | [MODELS.md](docs/MODELS.md) and [FACADES.md](docs/FACADES.md) are the guides. [LANDMARKS.md](docs/LANDMARKS.md), [CITY.md](docs/CITY.md) and [SITES.md](docs/SITES.md) are plans. |
+| `rules/` | The look of each type of building, and the stucco districts |
+| `tools/` | The helpers for model scripts, and `preview.py` |
+| `places/` | A folder for each place, with its models and corrections |
+
 ## Local map corrections
 
 Use this directory to correct geographic data for the local map. Keep rendering fixes in the generator or viewer. The build never edits the original OSM download or publishes changes to OpenStreetMap.
@@ -10,14 +17,14 @@ Use this directory to correct geographic data for the local map. Keep rendering 
 
 1. Run `./scripts/build.sh` from the repository root once to create the unmodified layers in `data/build/osm/`. Inspect those files, including `other_tags`. Check the downloaded OSM element and its neighbours before proposing a change.
 2. Find the typed ID and version. For example, `osmium getid data/raw/london.osm.pbf w320247388 -f opl` prints the way and its version as `v5` in the current extract. Use `n` for nodes and `r` for relations. Match by ID, never by name alone.
-3. Search this directory for the ID. Keep one correction per element across all files. Put related features in `overrides/<area>/<layer>.geojson`, for example `overrides/bank/roads.geojson`. Assign a feature crossing an area boundary to one area only.
+3. Search this directory for the ID. Keep one correction per element across all files. Put related features in `overrides/places/<area>/<layer>.geojson`, for example `overrides/places/bank/roads.geojson`. Assign a feature crossing an area boundary to one area only.
 4. Record the evidence and set `reviewed` to `false`. Agents must leave their own proposals pending. If the evidence is inconclusive, report the issue without making up a value.
 5. Run `uv run --locked generator/src/overrides.py --check`. Report the ID, previous and proposed values, source, uncertainty and validation result.
-6. A human reviewer checks the evidence and sets `reviewed` to `true` to include the change. [Models](MODELS.md) do not need this step. Run `./scripts/build.sh` and inspect the affected area in the viewer. Revert the entry and rebuild to undo a correction.
+6. A human reviewer checks the evidence and sets `reviewed` to `true` to include the change. [Models](docs/MODELS.md) do not need this step. Run `./scripts/build.sh` and inspect the affected area in the viewer. Revert the entry and rebuild to undo a correction.
 
 ## Preview a layout
 
-Run `MAP_PREVIEW=st-pauls ./scripts/build.sh` to include pending changes from [st-pauls/areas.geojson](st-pauls/areas.geojson) in the local outputs. Replace `st-pauls` with another override folder to preview its pending entries. Approval status stays unchanged. Run `./scripts/build.sh` again to restore the normal map.
+Run `MAP_PREVIEW=places/st-pauls ./scripts/build.sh` to include pending changes from [st-pauls/areas.geojson](places/st-pauls/areas.geojson) in the local outputs. Replace `places/st-pauls` with another folder to preview its pending entries. Approval status stays unchanged. Run `./scripts/build.sh` again to restore the normal map.
 
 The St Paul’s example approximates the junction. The approaches were aligned visually to the surrounding streets. Use it for local testing only. Do not approve it as a current layout or upload it to OSM.
 
@@ -79,7 +86,7 @@ Edit `properties.tags` in `buildings.geojson`. Use the outline for shared defaul
 
 | Key | Supported values |
 | --- | --- |
-| `map:building:class` | A type: `victorian`, `terrace`, `period`, `shop`, `office`, `cafe`, `mews`, `estate`, `mansion`, `house`, `stucco`, `flats`, `pub`, `school`, `hotel`, `church`, `glass`, `hospital`, `corner_shop`, `tower_flats`, `theatre`, `bank`, `warehouse`, `station`, `outbuilding`. Older values still work: `plain`, `stone`, `brick`, `mixed`, `monument`. See [the list of types](FACADES.md). |
+| `map:building:class` | A type: `victorian`, `terrace`, `period`, `shop`, `office`, `cafe`, `mews`, `estate`, `mansion`, `house`, `stucco`, `flats`, `pub`, `school`, `hotel`, `church`, `glass`, `hospital`, `corner_shop`, `tower_flats`, `theatre`, `bank`, `warehouse`, `station`, `outbuilding`. Older values still work: `plain`, `stone`, `brick`, `mixed`, `monument`. See [the list of types](docs/FACADES.md). |
 | `map:brick:type` | `red`, `stock`, `brown` |
 | `map:window:pattern` | `none`, `punched`, `curtain`, `sash`, `arch`, `ribbon`, `multi`, `clerestory` |
 | `map:bay:width` | 0.5 to 20 m. The viewer fits whole bays between corners. |

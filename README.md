@@ -95,7 +95,7 @@ cp -Rc data out ../map-generator/
 | Directory | Purpose |
 | --- | --- |
 | `scripts/` | Shell commands for downloading data, building the map and packaging the viewer |
-| [`overrides/`](overrides/README.md) | Local geographic corrections and review instructions for people and agents. Only reviewed entries affect the map. |
+| [`overrides/`](overrides/README.md) | Local geographic corrections and review instructions for people and agents. Only reviewed entries affect the map. `docs/` holds the guides and plans, `rules/` the looks and districts, `tools/` the helpers for models, and `places/` a folder for each place. |
 | [`generator/`](generator/README.md) | Python code for the boundary, terrain, streets, bridges, ground cover, objects and tiles |
 | [`viewer/`](viewer/README.md) | JavaScript for the page, rendering, controls and driving |
 | `data/` | Downloads in `raw/`, cached textures in `materials/`, intermediate files in `build/` and unused experiments in `archive/` |

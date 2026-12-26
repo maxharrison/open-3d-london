@@ -5,7 +5,7 @@ import { buildingScans, daylight, masonry, release, sky } from './materials.js';
 // Materials with these names use the map's own wall scans.
 const SCANS = { brick: 1, stone: 2, stucco: 4 };
 
-// Read the one kind of GLB that overrides/MODELS.md allows: plain triangles with flat colours.
+// Read the one kind of GLB that overrides/docs/MODELS.md allows: plain triangles with flat colours.
 // Merge its materials into one mesh, with the colour and finish on each vertex. Clear glass comes last and is a
 // mesh of its own over the same vertices, because it casts no shadow.
 function modelMesh(buffer, material, clear) {
