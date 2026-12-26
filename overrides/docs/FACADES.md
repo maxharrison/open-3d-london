@@ -142,7 +142,8 @@ How they are drawn:
 
 - One pair or row draws one look, with the same colours. Only the colour of the door differs.
 - The roof covers the whole pair or row. A hipped roof on each half would make two pyramids.
-- A house is about 6.8 m wide and has two bays of windows. The front door is in the outer one and the bay window in the inner one, so the halves of a pair mirror each other. In a row, the middle houses all have the same order.
+- A house is about 6.8 m wide and has two bays of windows. The front door is in one and the bay window in the other. Houses mirror each other two by two: door, bay, bay, door. The third house of a row is like the first.
+- The width of a window bay is that of the house divided by 2, whatever `bay` says. A row of four houses of 5.2 m then has eight windows on each floor, and not six. A window is at most 0.68 of its bay wide, and at most as wide as the look says.
 - The side walls have the material of the upper floor, because the gap beside a pair shows them from the street.
 - With `material` in its `base`, the ground floor is brick below render. The viewer paints a ground floor in another colour only for `rusticated`, so the base has that type. Its joints hardly show on brick.
 
@@ -163,6 +164,7 @@ A bay is one more row in `rows`, so the tile format and the viewer stay as they 
 | Style | As the house, but with a bay of 1.25 m, panes of 2x2 and a `cap` of 12 cm |
 | Facade | As the house, with windows 99 m wide, which fill each wall. They are 0.56 of the ground floor and 0.52 of the upper floor high. No ledges. |
 
+- In narrow houses, make the outline smaller by one factor, so that it is at most 0.82 of a window bay wide at the wall. A house of 5.2 m gets one of 2.13 m by 0.56 m. Leave it out below a factor of 0.7, which is a house of 4.85 m.
 - Give the bay no door, chimney or plant, and leave it out of the far file.
 - Leave it out where the front is within 1.5 m of a pavement or road, or where the outline already has a bay.
 - A square bay needs only the same outline without the slant. It looked like a box, so all looks use the slanted one.
