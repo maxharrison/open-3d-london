@@ -8,8 +8,8 @@ Open and finished work is in [PROGRESS.md](PROGRESS.md).
 
 - Fix a street or building with an override first. Model it by hand only when tags and shapes cannot describe it.
 - If the same problem appears in many places, add it to the [Generator](../generator/README.md) list.
-- Leave your own proposals at `reviewed: false`. Only the user approves them.
-- Models need no approval and have no `reviewed`. Keep a model on its own branch until it matches its photos, builds and has passed Engine's test. Then send its pictures to the coordinator, who merges it.
+- Leave your own proposals at `reviewed: false`. Only the maintainer approves them.
+- Models need no approval and have no `reviewed`. Keep a model on its own branch until it matches its photos, builds and has passed Engine's test. Then show its pictures to the maintainer, who merges it.
 - Hand-made models follow [MODELS.md](docs/MODELS.md).
 
 ## Check a change

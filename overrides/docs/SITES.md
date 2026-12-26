@@ -4,7 +4,7 @@
 
 | Part | State |
 | --- | --- |
-| The design, the mix of stages and the heights | Approved by the user on 2026-12-23 |
+| The design, the mix of stages and the heights | Agreed on 2026-12-23 |
 | Drawing and tile format | Engine's answers are in |
 | Sorting and placing rules, heights and pits | Generator's answers are in |
 

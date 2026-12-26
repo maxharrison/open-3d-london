@@ -1,11 +1,11 @@
 # Building styles
 
-**Nothing here is built.**
+Steps 1 to 3 of [the build order](#order-to-build) are built.
 
 | Part | State |
 | --- | --- |
-| The 24 styles and the seven glass types | Approved by the user on 2026-12-23 |
-| The seven stucco areas | Approved by the user on 2026-12-23. The flags wait until Generator can read the file. |
+| The 24 styles and the seven glass types | Agreed on 2026-12-23 |
+| The seven stucco areas | Agreed on 2026-12-23 |
 | Drawing and tile format | Engine's answers are in |
 | Picking rules, tags and tile format | Generator's answers are in |
 
@@ -112,7 +112,7 @@ Only 5,797 buildings have `building:material`. For a terrace, use the first of t
 4. The stucco area it stands in.
 5. Brick.
 
-Steps 1 to 3 find a material for only 16% of terraces. The user agreed to mark the stucco areas by hand, so step 4 uses them.
+Steps 1 to 3 find a material for only 16% of terraces. The stucco areas are marked by hand, and step 4 uses them.
 
 ### Stucco areas
 
@@ -324,7 +324,7 @@ In a terrace, each house has one chimney stack on a party wall. A chimney that i
 - Blinds and lit are the share of panes. Print is the strength of pale lines on the glass.
 - Examples: `silver` is 22 Bishopsgate, 100 Bishopsgate; `mirror` is The Scalpel; `clear` is Broadgate Tower, Heron Tower; `fins` is 99 Bishopsgate, Tower 42; `bronze` is 140 London Wall; `grid` is America Square, 8 Bishopsgate; `dotted` is 20 Fenchurch Street.
 
-I read the look of each from open photos of these buildings. The numbers are a first guess, to tune once Engine can show them. Deeper fins and diagonal frames need a 3D model.
+The look of each comes from open photos of these buildings. The numbers are a first guess, to tune once Engine can show them. Deeper fins and diagonal frames need a 3D model.
 
 | Key | Values | Default |
 | --- | --- | --- |
@@ -455,4 +455,4 @@ Generator expects the central `buildings.js` to grow from 12.5 MB to between 18 
 
 ## Later
 
-- The Historic England list, after a check of its licence. OSM marks only 661 listed buildings in the central area, so rule 19 misses most of them. I matched 463 City buildings to the list by position.
+- The Historic England list, after a check of its licence. OSM marks only 661 listed buildings in the central area, so rule 19 misses most of them. 463 City buildings match the list by position.
