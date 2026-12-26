@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-26: A card for people who want to help
+
+The links below the list of places are now a card over the picture. The arrow keys and a controller reach it to the right of the list. **Enter** three times still drives.
+
+Checked with the mouse, keys and a made-up controller in windows from 1600 by 913 to 800 by 800, and on an imitated phone, where the card stands below the list. It covers neither the list nor the credits.
+
 ### 2026-12-26: The big map is tested
 
 Tested on the first join of all 20 pieces, with 805 cells.

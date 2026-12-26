@@ -124,7 +124,7 @@ The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when abo
 
 The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** three times drives over Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Drive**, **Walk** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
 
-Below the list are links to the article about the map, to **Help build it** and to GitHub. They are also in the menu. **Help build it** has a prompt that people paste into an AI coding agent to model a building. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
+Beside the list of places is a card with **Help build it**, a link to GitHub and one to the article about the map. In a narrow window it stands below the list. The right arrow key goes to it, and the left one back. **Help build it** and the article are also in the menu. The first one has a prompt that people paste into an AI coding agent to model a building. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds the text of the card and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
 
