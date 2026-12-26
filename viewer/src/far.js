@@ -55,15 +55,15 @@ material.onBeforeCompile = shader => {
     `);
 };
 
-export function blocksMesh({ positions, colour, index, large, bounds }) {
+export function blocksMesh({ positions, colour, index, step, bounds }) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
   geometry.setAttribute('paintwork', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   bound(geometry, bounds);
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.scale.setScalar(32767 * .02);
+  mesh.scale.setScalar(32767 * step);
   mesh.castShadow = mesh.receiveShadow = true;
-  mesh.userData = { kind: 'buildings', large };
+  mesh.userData.kind = 'buildings';
   return mesh;
 }

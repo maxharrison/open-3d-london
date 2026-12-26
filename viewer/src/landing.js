@@ -8,7 +8,7 @@ const strips = [
 ];
 
 // Return those inside the map, in its own metres.
-export function landingStrips(origin, width, height) {
+export function landingStrips(origin, area) {
   return strips.map(([name, ...ends]) => ({ name, ends: ends.map((v, i) => i % 2 ? origin[1] - v : v - origin[0]) }))
-    .filter(({ ends }) => ends.every((v, i) => v > 0 && v < (i % 2 ? height : width)));
+    .filter(({ ends }) => ends.every((v, i) => i % 2 ? v > area.north && v < area.south : v > area.west && v < area.east));
 }

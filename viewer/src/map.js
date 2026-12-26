@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { setupCollision } from './collide.js';
 import { setupControls } from './controls.js';
+import { detail, setupDetail } from './detail.js';
 import { setupDriving } from './drive.js';
 import { setupLight } from './light.js';
 import { createSurfaces } from './materials.js';
@@ -10,17 +11,21 @@ import { setupInterface } from './interface.js';
 import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
+import { read } from './read.js';
 import { setupRoaming } from './roam.js';
+import { testSpeed } from './speed.js';
 import { setupStream } from './stream.js';
 
 const CELL = 768;
 
-// Coordinates here are metres east and south of the north-west corner of this map. The tiles count from the corner of
-// the whole grid, west and north of it.
+// Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
+// counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
 export function showMap({ name, origin: [easting, northing], kinds, pieces, cells }) {
   document.title = name + ' · 3D terrain';
-  const [west, north, east, south] = [0, 1, 0, 1].map((axis, i) => cells.reduce((edge, cell) => i < 2 ? Math.min(edge, cell[axis] * CELL) : Math.max(edge, (cell[axis] + 1) * CELL), i < 2 ? Infinity : 0));
-  const width = east - west, height = south - north, origin = [easting + west, northing - north];
+  const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
+  const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
+  const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
+  const origin = [easting + west, northing - north];
   const ui = setupInterface();
   // Reversed depth stays exact for many kilometres, though the camera also has to see what is 15 cm away.
   // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
@@ -28,8 +33,17 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   // With reversed depth, three.js darkens all that lies beyond the reach of the sun's shadows.
   const { ShaderChunk } = THREE;
   ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replaceAll('shadowCoord.z <= 1.0', 'shadowCoord.z <= 1.0 && shadowCoord.z >= 0.0');
-  let ratio = Math.min(devicePixelRatio, 2), slow = 0, previous;
-  renderer.setPixelRatio(ratio);
+  const setting = setupDetail(renderer.getContext(), () => {
+    resolve();
+    light.resize();
+    render.reset();
+    if (sharp) surfaces.sharpen(detail.pictures);
+    stream.refresh();
+    redraw();
+  });
+  let ratio, slow = 0, previous;
+  function resolve() { renderer.setPixelRatio(ratio = Math.min(devicePixelRatio, detail.ratio)); }
+  resolve();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -37,13 +51,13 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   document.body.append(renderer.domElement);
   const scene = new THREE.Scene();
   // Canary Wharf by Andreas Mischok, CC0 https://polyhaven.com/a/canary_wharf
-  new HDRLoader().load(scans.sky, sky => {
+  async function loadSky() {
+    const sky = await new HDRLoader().loadAsync('data:image/vnd.radiance;base64,' + await read('textures/sky.js', 'picture'));
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromEquirectangular(sky).texture;
     sky.dispose();
     pmrem.dispose();
-    redraw();
-  });
+  }
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 18000);
   const light = setupLight(renderer, scene, () => redraw());
   const render = setupOcclusion(renderer, scene, camera, light, redraw);
@@ -54,6 +68,19 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   controls.maxDistance = 14000;
 
   const surfaces = createSurfaces(renderer, redraw);
+  // Draw nothing until the small pictures are there. The large ones wait for the first view.
+  let pictured = false, sharp = false;
+  const lit = Promise.all([loadSky(), surfaces.load(512)]);
+  // The shaders depend on the light of the sky.
+  const prepare = object => lit.then(() => render.prepare(object));
+  lit.then(render.start).then(() => {
+    performance.mark('shaders');
+    pictured = true;
+    redraw();
+  }).catch(error => {
+    console.error(error);
+    ui.status('Unable to load the textures folder beside map.html.');
+  });
   // Reload if the browser drops the GPU context, because release() empties the arrays to restore it from.
   renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
@@ -65,18 +92,27 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
   }
+  // The time that a frame took so far, with the work of the graphics chip. The time between frames says little, because a
+  // browser may draw only 30 a second to save power.
+  const gl = renderer.getContext(), pixel = new Uint8Array(4);
+  function cost(start) {
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    return performance.now() - start;
+  }
+  let timing = location.hash === '#speed' && (() => {});
+  // Once all has come, time a few frames in a row to see whether the setting suits this computer.
+  let costs = [];
+  function measure(start) {
+    costs.push(cost(start));
+    if (costs.length < 12) return redraw();
+    const middle = costs.slice(4).sort((a, b) => a - b)[4];
+    costs = middle > 20 && setting.lower() ? [] : null;
+  }
   function update(now) {
     frame = 0;
-    // At street level, turn off ambient occlusion and then lower the resolution
-    // in steps until frames keep up with 48 fps.
+    const start = performance.now();
     const street = driving.active || roaming.walking;
-    if (street && previous) {
-      slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 30) {
-        if (!render.simplify() && ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
-        slow = 0;
-      }
-    }
+    if (street && previous) slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
     previous = street ? now : undefined;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
@@ -102,24 +138,31 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, controls.getDistance() * .01);
     // While driving or walking, draw only the nearest 1.6 km. Distant tiles then fall
     // outside the frustum, so they neither load nor draw.
-    camera.far = street ? 1600 : 18000;
+    camera.far = street ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       camera.coordinateSystem, camera.reversedDepth);
     stream.update(camera.position, frustum);
-    models.update(camera.position);
-    // A trip can start once the ground and the houses round the middle of the view have come.
-    const waiting = !stream.settled(frustum);
-    able = travel.active || under.length > 0 && !waiting;
+    models.update(camera.position, sharp);
+    const waiting = !pictured || !stream.settled(frustum);
+    if (!waiting && !sharp) {
+      sharp = true;
+      performance.mark('complete');
+      surfaces.sharpen(detail.pictures);
+    }
+    // A trip can start before the distance has come.
+    able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
+    if (able && !began) began = performance.mark('able');
     ui.ready(able);
-    if (!stream.failed) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
+    if (pictured && !stream.failed && !timing) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';
     const distance = controls.getDistance();
     const { sun } = light;
-    sun.castShadow = distance < 3200;
+    renderer.shadowMap.autoUpdate = distance < 3200;
+    sun.shadow.intensity = Number(distance < 3200);
     const extent = Math.max(240, distance * .8);
     Object.assign(sun.shadow.camera, {
       left: -extent, right: extent, top: extent, bottom: -extent, near: 1, far: 400 + 2 * extent
@@ -130,12 +173,24 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     // Move the haze back with the camera so the whole map stays legible from above.
     // At street level it hides the edge of what is drawn.
     const water = ground.some(mesh => mesh.userData.water && frustum.intersectsObject(mesh));
+    if (!pictured) return;
     if (street) render(now, 100, 1500, water, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();
+    // At street level, turn off ambient occlusion, then lower the resolution in steps, and then the setting, until frames
+    // keep up with 48 a second.
+    if (slow > 30) {
+      slow = 0;
+      if (cost(start) > 16 && !render.simplify()) {
+        if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
+        else setting.lower();
+      }
+    }
+    if (timing) timing(cost(start));
+    else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
   }
-  let able = false;
-  const place = { scene, west, north, redraw };
+  let able = false, began;
+  const place = { renderer, scene, prepare, west, north, redraw };
   const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
   const models = setupModels({ ...place, hide: stream.hide });
   const world = setupCollision(stream, models), groundMeshes = stream.detailed;
@@ -162,7 +217,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut: () => roaming.getOut(), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, ui, width, height, highest: stream.highest
+    renderer, scene, camera, controls, world, redraw, arrive, driving, ui, area, highest: stream.highest
   });
   const travel = {
     get active() { return driving.active || roaming.active; },
@@ -179,8 +234,8 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
       driving.teleport(x, z);
     }
   };
-  const minimap = setupMinimap({ travel, cells: stream.cells, width, height, origin });
-  const { view, places, stopFocus } = setupControls({ renderer, scene, camera, controls, width, height, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
+  const { view, look, places, stopFocus } = setupControls({ renderer, scene, camera, controls, area, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   ui.connect({
     places, able: () => able,
     go(mode) {
@@ -208,7 +263,24 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
       (driving.active ? driving : roaming).look.next(by);
       redraw();
     },
-    light: () => light.chosen.title, nextLight: light.next,
+    light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
     muted: () => driving.muted, mute: () => driving.mute()
+  });
+  if (timing) testSpeed({
+    gl, ui, setting, look,
+    async ready() {
+      do await new Promise(requestAnimationFrame);
+      while (!document.body.dataset.ready || stream.pending);
+      redraw();
+    },
+    time: count => new Promise(resolve => {
+      const list = [];
+      timing = ms => {
+        if (list.push(ms) < count) return redraw();
+        timing = () => {};
+        resolve(list);
+      };
+      redraw();
+    })
   });
 }

@@ -24,7 +24,7 @@ export function readGround(bytes, kinds, at = 0) {
   found.at = unpack(bytes, found.at, found.index.length, vertices < 65536 ? 3 : 4, found.index);
   return { ...found, sizes };
 }
-// Simple blocks: large ones first, with a colour and a share of glass on each corner.
+// Simple blocks, with a colour and a share of glass on each corner.
 function readBlocks(bytes, at, vertices, corners) {
   const found = mesh(bytes, at, vertices, corners);
   const colour = new Uint8Array(4 * vertices);
@@ -44,6 +44,25 @@ function readTrees(bytes, at, count) {
 }
 // The far file of a cell: its ground, its blocks and its trees.
 export function readFar(bytes, kinds) {
-  const [ground, vertices, corners, large, trees] = [0, 4, 8, 12, 16].map(at => word(bytes, at)), blocks = readBlocks(bytes, 20 + ground, vertices, corners);
-  return { ground: readGround(bytes, kinds, 20), blocks: { ...blocks, large }, trees: readTrees(bytes, blocks.at, trees) };
+  const [ground, vertices, corners, , trees] = [0, 4, 8, 12, 16].map(at => word(bytes, at)), blocks = readBlocks(bytes, 20 + ground, vertices, corners);
+  return { ground: readGround(bytes, kinds, 20), blocks, trees: readTrees(bytes, blocks.at, trees) };
+}
+
+// A square of the horizon, which horizon.py writes: its picture, the height of the ground at size by size points, and for
+// each of the cells its tall blocks and a box for each other large building, as 14 numbers each.
+export function readHorizon(bytes, cells, size) {
+  const shown = bytes.slice(8, 8 + word(bytes, 0)), heights = new Int16Array(size * size);
+  let at = 8 + shown.length;
+  const counts = Array.from({ length: cells }, (_, i) => [0, 4, 8].map(k => word(bytes, at + 12 * i + k)));
+  at = unpack(bytes, at + 12 * cells, heights.length, 2, heights);
+  const solid = counts.map(([vertices, corners]) => {
+    const blocks = readBlocks(bytes, at, vertices, corners);
+    at = blocks.at;
+    return blocks;
+  });
+  const all = counts.reduce((sum, [, , boxes]) => sum + boxes, 0), numbers = new Int32Array(14 * all);
+  for (let k = 0; k < 4; k++) at = unpack(bytes, at, all, 2, numbers, k, 14);
+  for (let k = 4; k < 14; k++) for (let i = 0; i < all; i++) numbers[14*i+k] = bytes[at++];
+  let first = 0;
+  return { shown, water: word(bytes, 4) > 0, heights, cells: solid.map((blocks, i) => ({ blocks, boxes: numbers.subarray(14 * first, 14 * (first += counts[i][2])) })) };
 }

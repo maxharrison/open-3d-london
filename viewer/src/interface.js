@@ -129,6 +129,7 @@ export function setupInterface() {
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
+      ['Detail', 0, does.detail, by => does.nextDetail(by)],
       (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
       (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
       ['Controls', () => { show('controls'); drawControls(); }],
@@ -175,6 +176,13 @@ export function setupInterface() {
       return table;
     }));
     menu.scrollTop = 0;
+  }
+  // Text for the person to copy.
+  function report(text) {
+    show('controls');
+    page.replaceChildren(element('button', 'back', '‹ Back', back), element('button', 'back', 'Copy', () => {
+      navigator.clipboard.writeText(text).then(() => say('Copied'), () => getSelection().selectAllChildren(page.lastChild));
+    }), element('pre', '', text));
   }
   function back() {
     if (open === 'controls') openMenu();
@@ -271,7 +279,7 @@ export function setupInterface() {
     // Nothing moves behind the picker or the menu.
     get paused() { return Boolean(open || waiting); },
     get open() { return open; },
-    openMenu, say, flash,
+    openMenu, say, flash, report,
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },

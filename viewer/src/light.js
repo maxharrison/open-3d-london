@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { detail } from './detail.js';
 import { linear, sky, windows } from './materials.js';
 
 // Each light sets the sun, as a colour, strength, compass bearing and height in degrees, the fill
@@ -19,9 +20,9 @@ const lights = {
 // Return the sun, the direction towards it and the chosen light.
 export function setupLight(renderer, scene, redraw) {
   const sun = new THREE.DirectionalLight(), fill = new THREE.HemisphereLight();
-  sun.shadow.mapSize.set(4096, 4096);
-  sun.shadow.normalBias = .2;
   sun.shadow.bias = -.00008;
+  // Shadows always count as on, or all shaders would have to be built again. map.js fades them out from afar.
+  sun.castShadow = true;
   scene.add(sun, sun.target, fill);
   const light = { sun, sky, direction: sky.sunward.value };
   const all = Object.values(lights);
@@ -42,6 +43,14 @@ export function setupLight(renderer, scene, redraw) {
     windows.lit.value = chosen.lit;
     windows.lamp.value = chosen.lamp;
   }
+  light.resize = () => {
+    sun.shadow.mapSize.setScalar(detail.shadows);
+    // Larger pixels need more room, or walls get stripes.
+    sun.shadow.normalBias = .2 * 4096 / detail.shadows;
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+  };
+  light.resize();
   light.next = by => {
     apply(all[(all.indexOf(light.chosen) + by + all.length) % all.length]);
     redraw();

@@ -1,17 +1,21 @@
 import * as THREE from 'three';
+import { detail } from './detail.js';
 import { blocksMesh } from './far.js';
 import { bound, buildingPart, crowns, crownShapes, facadeMaterial, hideRows, treePart } from './layers.js';
+import { horizonMesh, show } from './horizon.js';
 import { release } from './materials.js';
+import { read } from './read.js';
 import { setupSquares } from './squares.js';
 
-const CELL = 768, TILE = 192, FILES = 8, NONE = new Set();
+const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, NONE = new Set();
 
-// Hold only what is near the camera in full, and the rest of the map as one simple file for each cell of 768 m.
+// Hold only what is near the camera in full, the cells of 768 m round that as one simple file each, and the whole map as
+// a horizon.
 // A tile is a square of 192 m of ground, in steps of 1 m near the camera and of 8 m beyond.
-export function setupStream({ scene, cells: list, pieces, kinds, west, north, surfaces, ui, redraw, changed }) {
+export function setupStream({ renderer, scene, prepare, cells: list, pieces, kinds, west, north, surfaces, ui, redraw, changed }) {
   const materials = [...kinds.map(kind => surfaces[kind]), surfaces.distant(kinds)], flat = kinds.indexOf('structure');
   const wet = ['river', 'lake', 'fountain'].map(kind => kinds.indexOf(kind));
-  const cells = new Map();
+  const cells = new Map(), horizon = new Map();
   for (const [column, row, piece, tiles, x0, z0, x1, z1, low, high] of list) {
     const x = column * CELL, z = row * CELL;
     const cell = { name: column + '_' + row, piece: pieces[piece], x: x - west, z: z - north, high, hidden: NONE, squares: [], parts: [],
@@ -24,6 +28,13 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
         box: new THREE.Box3(new THREE.Vector3(tx - west, low, tz - north), new THREE.Vector3(tx - west + TILE, high, tz - north + TILE)) };
     });
     cells.set(cell.name, cell);
+    const name = Math.floor(column / SQUARE) + '_' + Math.floor(row / SQUARE);
+    if (!horizon.has(name)) horizon.set(name, { job: 'horizon', name, cells: [], places: [], box: new THREE.Box3(),
+      x: (Math.floor(column / SQUARE) + .5) * SQUARE * CELL - west, z: (Math.floor(row / SQUARE) + .5) * SQUARE * CELL - north });
+    const square = cell.square = horizon.get(name);
+    square.cells.push(cell);
+    square.places.push([column % SQUARE, row % SQUARE]);
+    square.box.union(cell.box);
   }
 
   // Two workers, so that the ground does not wait for the buildings.
@@ -45,23 +56,6 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
       workers[which].postMessage({ id: asks, job, ...data });
     });
   }
-  // Each file calls the script that holds it, with what it is: tile, near or far.
-  function read(piece, name, kind) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'tiles/' + piece + '/' + name + '.js';
-      script.onerror = () => {
-        script.remove();
-        reject(new Error('Unable to load ' + script.src));
-      };
-      script[kind] = encoded => {
-        script.remove();
-        resolve(encoded);
-      };
-      document.head.append(script);
-    });
-  }
-
   function groundMesh({ positions, colour, normals, index, levels, split, step, distant, bounds }, x, z) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
@@ -94,7 +88,7 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
     mesh.receiveShadow = true;
     return mesh;
   }
-  const dispose = mesh => mesh.traverse(part => part.geometry?.dispose());
+  const dispose = mesh => mesh.traverse(part => part.isInstancedMesh ? part.dispose() : part.geometry?.dispose());
   // Free places in the street guide, one for each detailed tile.
   const layers = Array.from({ length: surfaces.guideLayers }, (_, i) => i + 1);
 
@@ -103,6 +97,7 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
     scene.remove(item.mesh);
     dispose(item.mesh);
     if (item.layer) layers.push(item.layer);
+    if (item.job === 'far') item.ground = item.trees = null;
     if (item.job === 'near') {
       const { cell } = item;
       squares.drop(cell);
@@ -119,50 +114,63 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
   const makers = {
     async tile(tile, step) {
       const detailed = step === 1, layer = detailed ? layers.pop() : 0;
-      const found = await ask(0, 'tile', { encoded: await read(tile.cell.piece, tile.name + '_' + step, 'tile'), kinds, layer, detailed });
+      const found = await ask(0, 'tile', { encoded: await read(`tiles/${tile.cell.piece}/${tile.name}_${step}.js`, 'tile'), kinds, layer, detailed });
       if (found.guides && layer) surfaces.setGuide(layer, found.guides);
+      const mesh = groundMesh(found, tile.x, tile.z);
+      await prepare(mesh);
       return () => {
         drop(tile);
         tile.layer = layer;
-        tile.mesh = groundMesh(found, tile.x, tile.z);
-        tile.mesh.visible = !tile.cell.away;
+        tile.mesh = mesh;
+        tile.mesh.visible = tile.cell.shown === 'near';
         tile.mesh.userData.index = found.solid;
       };
     },
     async far({ cell }) {
-      const found = await ask(0, 'far', { encoded: await read(cell.piece, 'far_' + cell.name, 'far'), kinds });
+      const found = await ask(0, 'far', { encoded: await read(`tiles/${cell.piece}/far_${cell.name}.js`, 'far'), kinds, share: detail.trees });
+      const mesh = new THREE.Group(), x = cell.x + CELL / 2, z = cell.z + CELL / 2, ground = groundMesh(found.ground, x, z);
+      let trees;
+      mesh.add(ground);
+      if (found.blocks.index.length) {
+        const blocks = blocksMesh(found.blocks);
+        blocks.position.set(x, 0, z);
+        mesh.add(blocks);
+      }
+      if (found.trees.matrices.length) {
+        trees = crowns(found.trees);
+        trees.computeBoundingSphere();
+        for (const list of [trees.instanceMatrix, trees.instanceColor]) list.onUpload(release);
+        trees.raycast = () => {};
+        trees.position.set(x, 0, z);
+        mesh.add(trees);
+      }
+      await prepare(mesh);
       return () => {
-        const mesh = cell.far.mesh = new THREE.Group(), x = cell.x + CELL / 2, z = cell.z + CELL / 2;
-        cell.far.ground = groundMesh(found.ground, x, z);
-        mesh.add(cell.far.ground);
-        if (found.blocks.index.length) {
-          cell.far.blocks = blocksMesh(found.blocks);
-          cell.far.blocks.position.set(x, 0, z);
-          mesh.add(cell.far.blocks);
-        }
-        if (found.trees.matrices.length) {
-          const trees = crowns(found.trees);
-          trees.computeBoundingSphere();
-          for (const list of [trees.instanceMatrix, trees.instanceColor]) list.onUpload(release);
-          trees.raycast = () => {};
-          trees.position.set(x, 0, z);
-          mesh.add(cell.far.trees = trees);
-          trees.userData.all = trees.count;
-        }
-        mesh.visible = Boolean(cell.away);
+        Object.assign(cell.far, { mesh, ground, trees });
+        mesh.visible = cell.shown === 'far';
+      };
+    },
+    async horizon(square) {
+      const found = await ask(0, 'horizon', { encoded: await read(`horizon/${square.name}.js`, 'horizon'), cells: square.places });
+      const mesh = await horizonMesh(found, renderer);
+      await prepare(mesh);
+      return () => {
+        square.mesh = mesh;
+        mesh.position.set(square.x, 0, square.z);
+        square.stale = true;
       };
     },
     async near({ cell }) {
-      const found = await ask(1, 'near', { encoded: await read(cell.piece, 'near_' + cell.name, 'near'), name: cell.name });
+      const found = await ask(1, 'near', { encoded: await read(`tiles/${cell.piece}/near_${cell.name}.js`, 'near'), name: cell.name, share: detail.trees });
+      const mesh = new THREE.Group(), facade = facadeMaterial(found.table), parts = found.parts.map(part => buildingPart(part, facade));
+      mesh.add(...parts, ...found.trees.map(treePart));
+      mesh.position.set(cell.x, 0, cell.z);
+      mesh.updateMatrixWorld();
+      await prepare(mesh);
       return () => {
-        const mesh = cell.near.mesh = new THREE.Group();
-        const facade = cell.near.facade = facadeMaterial(found.table);
-        cell.near.table = facade.userData.table;
-        cell.parts = found.parts.map(part => buildingPart(part, facade));
-        mesh.add(...cell.parts, ...found.trees.map(treePart));
-        mesh.position.set(cell.x, 0, cell.z);
-        mesh.updateMatrixWorld();
-        mesh.visible = !cell.away;
+        Object.assign(cell.near, { mesh, facade, table: facade.userData.table });
+        cell.parts = parts;
+        mesh.visible = cell.shown === 'near';
         cell.squares = found.squares;
         if (cell.hidden.size) for (const part of cell.parts) hideRows(part, cell.hidden);
       };
@@ -205,37 +213,40 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
       item.wanted = wanted;
       if (wanted && !item.loading && !item.failed && (!item.mesh || item.job === 'tile' && item.step !== wanted)) queue.push([distance, item]);
     };
+    // The horizon is small and shows the whole city, so it comes first.
+    for (const square of horizon.values()) want(square, true, square.box.distanceToPoint(eye) + (frustum.intersectsBox(square.box) ? 0 : 4000));
     for (const cell of cells.values()) {
-      const distance = cell.box.distanceToPoint(eye), seen = frustum.intersectsBox(cell.box);
-      const close = cell.close = distance < (cell.close ? 1080 : 950), late = seen ? 0 : 4000;
-      want(cell.far, true, distance + late + (close ? 3000 : 0));
+      const distance = cell.distance = cell.box.distanceToPoint(eye), late = frustum.intersectsBox(cell.box) ? 0 : 4000;
+      const close = cell.close = distance < detail.full * (cell.close ? 1.14 : 1);
+      want(cell.far, distance < detail.far * (cell.far.mesh ? 1.1 : 1), distance + late + (close ? 3000 : 0));
       want(cell.near, close, distance + late);
       for (const tile of cell.tiles) {
         const away = tile.box.distanceToPoint(eye), looked = frustum.intersectsBox(tile.box);
-        const detailed = away < (tile.step === 1 ? 390 : 320) && (looked || away < 180);
+        const keep = tile.step === 1 && away < 1.22 * detail.fine;
+        const detailed = (keep || away < detail.fine) && (looked || away < 180);
         // Turning round finds coarse ground everywhere, and detailed ground a moment later.
-        want(tile, close && (detailed || tile.step === 1 && away < 390 ? 1 : 8), away + (looked ? 0 : 4000) + (detailed && tile.mesh ? 100 : 0));
+        want(tile, close && (detailed || keep ? 1 : 8), away + (looked ? 0 : 4000) + (detailed && tile.mesh ? 100 : 0));
       }
       const full = cell.near.mesh && cell.tiles.every(tile => tile.mesh), simple = cell.far.mesh;
-      const away = close ? !full && Boolean(simple) : Boolean(simple) || !full;
-      if (away !== cell.away) {
-        cell.away = away;
-        for (const item of [cell.near, ...cell.tiles]) if (item.mesh) item.mesh.visible = !away;
-        if (simple) simple.visible = away;
+      const shown = full && (close || !simple) ? 'near' : simple && cell.far.wanted ? 'far' : 'horizon';
+      if (shown !== cell.shown) {
+        cell.shown = shown;
+        for (const item of [cell.near, ...cell.tiles]) if (item.mesh) item.mesh.visible = shown === 'near';
+        if (simple) simple.visible = shown === 'far';
+        cell.square.stale = true;
         changed();
       }
-      if (cell.far.blocks) cell.far.blocks.geometry.setDrawRange(0, distance > 5000 ? cell.far.blocks.userData.large : Infinity);
-      if (cell.far.trees) {
-        const { trees } = cell.far;
-        trees.geometry = distance > 2000 ? crownShapes.speck : crownShapes.blob;
-        // The tallest come first.
-        trees.count = Math.ceil(trees.userData.all * (distance > 5000 ? .5 : 1));
-      }
-      if (!close && away) for (const item of [cell.near, ...cell.tiles]) drop(item);
+      if (cell.far.trees) cell.far.trees.geometry = distance > 2000 ? crownShapes.speck : crownShapes.blob;
+      if (!close && shown !== 'near') for (const item of [cell.near, ...cell.tiles]) drop(item);
+      if (!cell.far.wanted) drop(cell.far);
+    }
+    for (const square of horizon.values()) if (square.stale && square.mesh) {
+      show(square.mesh, square.cells.map(cell => cell.shown === 'horizon'));
+      square.stale = false;
     }
     queue = queue.sort((a, b) => a[0] - b[0]).map(([, item]) => item);
     pump();
-    squares.update(eye, [...cells.values()].filter(cell => cell.near.mesh && !cell.away && cell.box.distanceToPoint(eye) < 400));
+    squares.update(eye, [...cells.values()].filter(cell => cell.shown === 'near' && cell.box.distanceToPoint(eye) < 400));
   }
   const nearby = (point, reach) => [...cells.values()].filter(cell => cell.box.distanceToPoint(new THREE.Vector3(point.x, cell.box.min.y, point.z)) < reach);
 
@@ -243,13 +254,17 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
     cells, update, nearby, porches: squares.group,
     get pending() { return pending + queue.length; },
     get failed() { return failed; },
-    // Whether everything for this view has arrived. The far files behind the camera can still be on their way.
-    settled(frustum) {
+    // Whether everything for this view has arrived, or all that is near. The rest can still be on its way.
+    settled(frustum, near = false) {
       return ![...cells.values()].some(cell => frustum.intersectsBox(cell.box) &&
-        (cell.close ? cell.away || cell.tiles.some(tile => tile.step !== tile.wanted) : !cell.far.mesh));
+        (cell.close ? cell.shown !== 'near' || cell.tiles.some(tile => tile.step !== tile.wanted) :
+          !near && !(cell.far.wanted ? cell.far.mesh : cell.square.mesh)));
     },
-    ground: () => [...cells.values()].flatMap(cell => cell.away ? [cell.far.ground] : cell.tiles.map(tile => tile.mesh)).filter(Boolean),
-    detailed: () => [...cells.values()].flatMap(cell => cell.away ? [] : cell.tiles.map(tile => tile.mesh)).filter(Boolean),
+    ground: () => [...[...cells.values()].flatMap(cell => cell.shown === 'far' ? [cell.far.ground] : cell.shown === 'near' ? cell.tiles.map(tile => tile.mesh) : []),
+      ...[...horizon.values()].filter(square => square.mesh?.visible).map(square => square.mesh.children[0])].filter(Boolean),
+    detailed: () => [...cells.values()].flatMap(cell => cell.shown === 'near' ? cell.tiles.map(tile => tile.mesh) : []).filter(Boolean),
+    // Load buildings and trees again, after a change of the setting.
+    refresh() { for (const { near, far } of cells.values()) for (const item of [near, far]) drop(item); },
     // The highest point of the cells that a box crosses.
     highest: box => Math.max(0, ...[...cells.values()].filter(cell => cell.box.intersectsBox(box)).map(cell => cell.high)),
     // Leave out the buildings that models replace now: a map from a cell's name to its rows.
