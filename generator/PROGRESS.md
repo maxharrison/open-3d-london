@@ -16,9 +16,10 @@ Then stop, so the user can test.
 ## After the East
 
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
-- [ ] The ground beside buildings is corrected on the branch `generator-yards`. Before it goes into a build, Modeller has to check the 32 models whose ground moves by more than 10 cm within 5 m.
+- [ ] Two small places of the corrected ground, which Modeller found. A short piece of retaining wall stands across the end of the slope at Chelsea Bridge, E528556 N177917. The ground rises to the surface of the access ramp at the Thames Barrier, E541443 N179850, by 1.8 m.
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
-- [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
+- [ ] Poplar station, way/170221172, is a brick block of five floors on the ground, E537674 N180621. The real one is a hall across the tracks, on a viaduct. The tracks stand at about 7.4 m, the platforms at 8.5 m and the roof at 16 to 19 m, over ground at about 3 m. The hall cannot be lifted before the viaduct and the platforms are drawn, which is stage 3 of [LEVELS.md](LEVELS.md). 20 stations in central and the East have tracks on a raised layer through them, such as Westferry, Pudding Mill Lane and Canary Wharf.
+- [ ] A building without a mapped material can take the wall of its mapped neighbours, as terraces already do. In central, 16,154 of 55,406 buildings without a mapped material or colour draw a red wall by chance.
 
 ## Next, in order
 
@@ -73,6 +74,7 @@ Newest first.
 - The fill of `smooth.py` still goes by the bare survey. With the corrected ground it raised the quay beside Crossrail Place by 3.5 m.
 - Checked with four small areas and 37 models in them. One model changes its own level by more than 10 cm, `river-gates` at the Tower, by 18 cm. The share of ground is counted for all five parts from the terrain alone.
 - All 25 road bridge models pass the fit check with this ground, and the deck edges stay the same, apart from 2 m at the south end of Albert Bridge.
+- Modeller compared the 32 models whose ground moves by more than 10 cm within 5 m. None has to be fitted again.
 - Not checked: a full build, and walking.
 
 ### 2026-12-25: A ditch beside a deck, and a slipway
