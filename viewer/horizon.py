@@ -81,7 +81,9 @@ def read_far(path, kinds):
     points, at = read_mesh(data, 20 + ground, count, corners)
     paint = np.frombuffer(data, np.uint8, 4 * count, at).reshape(4, count).T
     index, at = unpack(data, at + 4 * count, corners, 3 if count < 65536 else 4)
-    x, z = np.frombuffer(data, "<u2", 2 * trees, at).reshape(2, trees) / 10
+    # Low bytes come before high ones here too, but these are no differences.
+    halves = np.frombuffer(data, np.uint8, 4 * trees, at).reshape(2, 2, trees).astype(int)
+    x, z = (halves[:, 0] + 256 * halves[:, 1]) / 10
     radius = np.frombuffer(data, np.uint8, trees, at + 7 * trees) / 10
     return soil, (points, paint, index.reshape(-1, 3)), (x, z, radius)
 
