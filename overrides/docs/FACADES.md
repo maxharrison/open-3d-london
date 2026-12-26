@@ -138,6 +138,8 @@ The depth tells old pairs from new ones, because older houses have a long wing a
 - The older districts have newer houses in their gaps, so not all of their share is wrong. Nobody has counted those.
 - It gives `semi` to about 25,900 of the 284,500 mapped homes in the whole map, before the height.
 
+Detached houses stay `house`, also between semis. No rule told the new ones from the old ones well enough. The best one took a low and shallow house where at least 7 of the 10 nearest homes are `semi` or stand alone. By outlines alone it found 68% between the wars, but also 30% in the older districts, with 52% in Brockley and 60% near Kew station.
+
 How they are drawn:
 
 - One pair or row draws one look, with the same colours. Only the colour of the door differs.
