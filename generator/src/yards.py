@@ -62,7 +62,7 @@ def yards(bare, first, house, above):
 def main():
     house = [shape for tags, shape in features("buildings") if tags.get("location") != "underground"]
     above = [shape.buffer(6) for tags, shape in features("ways")
-             if level(tags) > 0 or tags.get("covered", "no") != "no" or tags.get("tunnel") == "building_passage"]
+             if level(tags) > 0 or tags.get("covered", "no") != "no" or tags.get("tunnel", "no") != "no"]
     # The first return cannot tell a railway viaduct from an embankment.
     above += [shape.buffer(8) for tags, shape in features("rails") if level(tags) >= 0]
     above += [shape.buffer(3) for _, shape in features("bridges")] + [shape for _, shape in features("river")]
