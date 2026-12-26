@@ -224,9 +224,9 @@ export function setupInterface() {
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
       if (step === 'where') head.lastChild.insertAdjacentHTML('beforeend', github);
-      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London at true scale, made with AI from open data. On a computer you can also drive, walk and fly.'
-        : 'An open 3D model of London at true scale, made with AI from open data. Drive, walk or fly around it.'),
-        element('p', 'intro goal', 'The goal is to get the whole city right, down to your street and your local pub. Anyone can help.'));
+      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. On a computer you can also drive, walk and fly.'
+        : 'An open 3D model of London, made with AI from open data. Drive, walk or fly around it.'),
+        element('p', 'intro goal', 'The goal is to model London accurately enough to build on. For now it is something fun to play with. One day it could be the base for games, films or simulations.'));
       head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
     }
     page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
