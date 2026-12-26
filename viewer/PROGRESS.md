@@ -16,6 +16,19 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-26: The big map is tested
+
+Tested on the first join of all 20 pieces, with 805 cells.
+
+- Three flights right across the map on High, 65 km in all at 90 m above the ground: 1 of 26,622 frames took longer than 20 ms. At double sharpness, none of 6,913 did. No ground was missing at any moment.
+- From a server, the most memory in a fast flight is 2.5 GB on High and 1.8 GB on Low.
+- On a line of 20 Mbit/s, the first view is complete after 8.9 to 10.2 s and 21 MB. **Enter** three times drives after 5.4 s and 11 MB. An imitated phone needs 5.1 s and 11 MB.
+- A car drove over 60 of the longest road bridges. No bridge stopped it.
+- On the lines between the pieces, 4 of 73,312 points have no ground.
+- All 42 starts work, and all three planes land at City Airport.
+
+One hole was found, the water of the marina at Gallions Reach. The start of the flight at Crystal Palace moved to the west, away from the mast.
+
 ### 2026-12-26: An invitation to help
 
 - The start screen says that you can drive, walk or fly. With only a touch screen it says that this needs a computer.
