@@ -29,6 +29,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
   const origin = [easting + west, northing - north];
+  // What the view of the whole map shows. approach() makes it smaller.
+  const seen = { ...area };
   const ui = setupInterface();
   // Reversed depth stays exact for many kilometres, though the camera also has to see what is 15 cm away.
   // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
@@ -196,6 +198,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       sharp = true;
       performance.mark('complete');
       surfaces.sharpen(detail.pictures);
+      approach();
     }
     // A trip can start before the distance has come.
     able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
@@ -226,6 +229,13 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (timing) timing(cost(start));
     else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
     else pace.frame(now, () => cost(start));
+  }
+  // A small map covers only a part of its cells. Once all of its ground is there, go closer, so that it fills the window.
+  function approach() {
+    if (![...stream.cells.values()].every(cell => cell.shown !== 'horizon')) return;
+    const { min, max } = stream.ground().reduce((box, mesh) => box.expandByObject(mesh), new THREE.Box3());
+    Object.assign(seen, { west: min.x, east: max.x, north: min.z, south: max.z });
+    if (!location.hash && !ui.open && !travel.active) view('city');
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
@@ -278,7 +288,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), drive: spot(place.drive), fly: spot(place.fly) };
   }).filter(({ drive: { x, z } }) => stream.has(x, z));
-  const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   ui.connect({
     able: () => able, places: spots,
     look: spot => {

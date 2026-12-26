@@ -20,7 +20,9 @@ Newest first.
 
 `horizon.py` no longer stops where a cell has no ground at any of its points every 64 m. A cell without buildings and trees no longer writes an error to the console.
 
-Checked with squares of 100 m and 400 m, on foot and in the air. The horizon of the big map is the same as before, byte for byte.
+A small map opens close enough to fill most of the window. The page measures its ground once all of it has come.
+
+Checked with squares of 100 m and 400 m, on foot and in the air. The big map opens as before. The horizon of the big map is the same as before, byte for byte.
 
 ### 2026-12-26: The card shows and copies the prompt
 
