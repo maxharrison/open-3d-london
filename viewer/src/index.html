@@ -90,9 +90,9 @@
   .head h1 { margin: 0 16px 6px; font-size: 34px; letter-spacing: -.5px; }
   .head p { margin: 0 16px 18px; opacity: .85; }
   .head .back { margin-left: 14px; }
-  #menu.start > div { margin-top: 9vh; }
   #menu.wide { background: var(--veil); }
   #menu > div { max-width: 440px; margin: 13vh 0 60px 6vw; padding: 0 24px; }
+  #menu.start > div { margin: 5vh 0 0 6vw; }
   #menu.wide > div { max-width: 760px; margin-top: 7vh; }
   #menu h2 { margin: 26px 0 8px; font-size: 19px; font-weight: 600; }
   #menu .about p { margin-bottom: 11px; }
@@ -103,6 +103,8 @@
   .row { display: flex; justify-content: space-between; align-items: center; border-radius: 10px; padding: 0 16px; font-size: 19px; }
   .row.chosen { background: #f4f3ea; color: #101a20; }
   .row > button { flex: 1; text-align: left; padding: 11px 0; }
+  /* All places fit on a screen of 620 pixels or more. */
+  .start .row > button { padding: clamp(2px, 3.1vh - 18px, 11px) 0; }
   .row span { display: flex; align-items: center; opacity: .85; font-size: 16px; }
   .row span button { padding: 8px 12px; font-size: 20px; line-height: 1; }
   .row output { min-width: 150px; text-align: center; }
