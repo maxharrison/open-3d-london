@@ -125,7 +125,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
       surfaces.sharpen(1024);
     }
     // A trip can start before the distance has come.
-    able = travel.active || pictured && under.length > 0 && stream.settled(frustum, true);
+    able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
     ui.ready(able);
     if (pictured && !stream.failed) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
@@ -150,7 +150,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     minimap.draw();
   }
   let able = false;
-  const place = { scene, west, north, redraw };
+  const place = { renderer, scene, west, north, redraw };
   const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
   const models = setupModels({ ...place, hide: stream.hide });
   const world = setupCollision(stream, models), groundMeshes = stream.detailed;

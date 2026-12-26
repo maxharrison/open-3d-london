@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import warnings
 from pathlib import Path
 
@@ -46,6 +47,9 @@ for path in [*Path("data/materials").glob("*_1k.jpg"), *walls]:
                 with file.open(driver="WEBP", count=3, dtype="uint8", width=size, height=size, QUALITY=85) as picture:
                     picture.write(pixels)
                 script(f"{size}/{path.stem.removesuffix('_1k')}", file.read())
+
+# The simplest level of the map, for all that is far away.
+subprocess.run([sys.executable, viewer.parent / "horizon.py"], check=True)
 
 # Cut the static maps of the pieces into one picture for each cell of 768 m, at half a metre and at two metres a pixel.
 # One small picture at eight metres a pixel shows the whole map.

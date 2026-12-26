@@ -6,7 +6,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 ## Files
 
-`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes, and the small map to `out/minimap/`. Keep both folders beside the page.
+`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes, the small map to `out/minimap/`, and with `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
 
 | File in `src/` | Contents |
 | --- | --- |
@@ -19,6 +19,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `format.js` | Reads the files that the generator writes |
 | `ground.js`, `buildings.js` | The shapes of the ground and of the generated buildings |
 | `far.js` | The simple blocks that stand for distant buildings |
+| `horizon.js`, `horizon-shape.js` | All that lies more than 5 km away |
 | `grid.js`, `list.js`, `parts.js` | Squares for collisions, growing lists, and boxes for close detail |
 | `controls.js` | Navigation |
 | `interface.js` | Figures, buttons, warnings, the picker and the menu |
@@ -46,9 +47,10 @@ The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIE
 | --- | --- | --- |
 | Up to 320 m | Tiles in steps of 1 m, with the street guide | Full, with doors and trims up to 260 m |
 | Up to 950 m | Tiles in steps of 8 m | Full |
-| Beyond | The far file of the cell | Simple blocks and one crown for each tree |
+| Up to 5 km | The far file of the cell | Simple blocks and one crown for each tree |
+| Beyond | The horizon: a point every 64 m, with a picture from above of 8 m a pixel | The blocks that reach 30 m, and a box for each other one that reaches 12 m. Others are in the picture. |
 
-The far files of the whole map stay loaded. A cell shows its far file until all of its full version is there, and drops the full version again beyond 1,080 m. Two workers unpack the files and build all shapes, so that frames do not wait for them.
+A cell shows its far file until all of its full version is there, and drops the full version again beyond 1,080 m. It drops the far file beyond 5.5 km. The horizon stays loaded for the whole map, in squares of 8 by 8 cells, and leaves out the cells that show something better. `horizon.py` makes it from the far files, so the generator does not need to know of it. Its colours of the ground are averages of those in `materials.js`, so change both together. Two workers unpack the files and build all shapes, so that frames do not wait for them.
 
 One material draws all distant ground, except water and structures. It finds the kind of ground in the alpha of the colours. This keeps a tile at one or two draw calls instead of ten.
 
@@ -58,9 +60,9 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 ## What loads first
 
-The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Then the files come from near to far, and those in sight before the rest. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
+The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and those in sight before the rest. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
 
-Three things wait until the first view is complete: the large pictures of 1,024 pixels, the hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
+Three things wait until the first view is complete: the large pictures of 1,024 pixels, the full hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
 
 ## Open at a fixed view
 

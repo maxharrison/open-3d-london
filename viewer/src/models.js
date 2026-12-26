@@ -201,7 +201,8 @@ export function setupModels({ scene, west, north, hide, redraw }) {
   return {
     solids,
     near: point => models.filter(({ walls, position, radius }) => walls.length && Math.hypot(position.x - point.x, position.z - point.z) < radius + 150),
-    // Distant models wait until the first view is complete.
+    // The simple models come at once, because the far view has gaps in their places. The full ones farther away wait until the
+    // first view is complete.
     update(eye, complete) {
       const wanted = [];
       for (const model of models) {
@@ -210,10 +211,10 @@ export function setupModels({ scene, west, north, hide, redraw }) {
           model.mesh.removeFromParent();
           model.mesh.traverse(part => part.geometry.dispose());
           show(model);
-        } else if (!model.loading && !model.failed && (complete || distance < 400 + model.radius)) {
+        } else if (!model.loading && !model.failed) {
           // The simple shape of a bridge is also what people walk on, so it comes first.
           if (model.simple && !model.far) wanted.push([distance - 1e5, model, false]);
-          else if (!model.mesh && distance < reach) wanted.push([distance, model, true]);
+          else if (!model.mesh && distance < reach && (complete || distance < 400 + model.radius)) wanted.push([distance, model, true]);
         }
       }
       wanted.sort((a, b) => a[0] - b[0]);

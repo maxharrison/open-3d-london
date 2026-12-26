@@ -9,7 +9,6 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Measure positions from the middle of the loaded map before it grows beyond 16 km. The ground scans lose their sharpness there.
-- [ ] Unload the far files of distant cells before the map grows beyond the East block. With 288 cells the page needs 2.5 GB after a rest and 4.1 GB at most in a fast flight, against 2.0 GB and 3.5 GB with 130 cells.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
@@ -17,6 +16,15 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-26: The horizon
+
+- All that lies more than 5 km away is now one small file for each square of 8 by 8 cells. Far files load within 5 km only, so memory no longer grows with the map.
+- The files for 288 cells are 1.6 MB together.
+
+Checked in pictures of the old and the new view from a plane, a tower and above the whole map, by day and at dusk. The whole map is complete after 3.3 s and 7 MB on a line of 20 Mbit/s, against 11 s and 27 MB before. At Bank the page needs 210 MB less memory after a clean-up.
+
+Not measured yet: frame times and memory in a fast flight.
 
 ### 2026-12-26: A smaller first download
 

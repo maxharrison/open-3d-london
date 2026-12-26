@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { buildingPart, facadeTable } from './buildings.js';
 import { doors } from './doors.js';
-import { readFar, readGround } from './format.js';
+import { readFar, readGround, readHorizon } from './format.js';
 import { indexBuildings, indexGround } from './grid.js';
 import { shapeGround } from './ground.js';
+import { shapeHorizon } from './horizon-shape.js';
 import { builder } from './parts.js';
 import { trims } from './trims.js';
 
@@ -96,8 +97,11 @@ const jobs = {
       box[i%4] = Math.min(box[i%4], v / 32767);
       box[i%4+3] = Math.max(box[i%4+3], v / 32767);
     });
-    return { ground: shapeGround(ground, .02, kinds), blocks: { positions: blocks.positions, colour: blocks.colour, index: blocks.index, large: blocks.large, bounds: box },
+    return { ground: shapeGround(ground, .02, kinds), blocks: { positions: blocks.positions, colour: blocks.colour, index: blocks.index, step: .02, bounds: box },
       trees: { matrices: whole.matrices, colours: whole.colours } };
+  },
+  async horizon({ encoded, cells }) {
+    return shapeHorizon(readHorizon(await open(encoded), cells.length, 97), cells);
   },
   async near({ encoded, name }) {
     const [styles, rows, plants, facades, doors, stacks, trees] = JSON.parse(new TextDecoder().decode(await open(encoded)));
