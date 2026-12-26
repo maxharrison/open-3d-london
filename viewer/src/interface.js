@@ -1,4 +1,4 @@
-import { about, ARTICLE, card, help } from './about.js';
+import { about, ARTICLE, card, help, github } from './about.js';
 import { gamepad, names } from './pad.js';
 
 const MODES = [['drive', 'Drive'], ['walk', 'Walk'], ['fly', 'Fly']];
@@ -223,8 +223,10 @@ export function setupInterface() {
       const title = { where: 'Open 3D London', how: spot?.title, vehicle: `${MODES[chosen][1]} · ${spot?.title}` }[step];
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
-      if (step === 'where') head.append(element('p', 'intro', touch ? 'Look around the city at true scale. On a computer you can also drive, walk and fly. Made with AI from open data.'
-        : 'Drive, walk or fly around London, at true scale. Made with AI from open data.'));
+      if (step === 'where') head.lastChild.insertAdjacentHTML('beforeend', github);
+      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London at true scale, made with AI from open data. On a computer you can also drive, walk and fly.'
+        : 'An open 3D model of London at true scale, made with AI from open data. Drive, walk or fly around it.'),
+        element('p', 'intro goal', 'The goal is to get the whole city right, down to your street and your local pub. Anyone can help.'));
       head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
     }
     page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
