@@ -119,7 +119,7 @@ Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf
 
 A pull request is shared under the licence of the files it changes.
 
-If you meet us in a pub on this map, you may buy us a pint. This is a wish, not a term of the licence.
+If you meet me in a pub on this map, you may buy me a pint. This is a wish, not a term of the licence.
 
 ## Sources and licences
 
