@@ -111,9 +111,9 @@ Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf
 
 | Part | Licence |
 | --- | --- |
-| Code in `generator/`, `viewer/`, `scripts/` and `overrides/tools/` | [MIT](LICENSE) |
+| Code in `generator/`, `viewer/`, `scripts/` and `overrides/tools/`, and `overrides/rules/building_types.json` | [MIT](LICENSE) |
 | Hand-made models in `overrides/places/*/models/`, their scripts and GLB files | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Map corrections in `overrides/places/`, the built tiles, `roads.gpkg` and `streets.gpkg` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because they contain OSM data |
+| Map corrections in `overrides/places/`, `overrides/rules/districts.geojson`, the built tiles, `roads.gpkg` and `streets.gpkg` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because they contain OSM data |
 | `terrain.tif` | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), like the LiDAR it comes from |
 | Text and pictures about the project | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Pictures of the map also need the OSM and Environment Agency credits below. |
 
