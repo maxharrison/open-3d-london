@@ -17,7 +17,7 @@ Install [Nix](https://nixos.org/download/), [turn on flakes](https://wiki.nixos.
 ./scripts/build.sh
 ```
 
-Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/` and `out/minimap/` beside it. No server is needed.
+Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/`, `out/horizon/`, `out/textures/` and `out/minimap/` beside it. No server is needed.
 
 | When you want to… | Run |
 | --- | --- |
