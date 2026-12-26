@@ -13,6 +13,8 @@ The next task is first.
 Ask the maintainer before you start one of these.
 
 - [ ] Model the rest of the landmarks in [the ordered list](docs/LANDMARKS.md).
+- [ ] Model the places in [the rest of London](docs/LANDMARKS.md#the-rest-of-london), by piece.
+- [ ] Give the houses of the 1980s a look of their own, such as at Beckton, in Rotherhithe and on the Isle of Dogs. The first two have the plain look of `semi` until then.
 - [ ] Model the rest of Cornhill to the standard of the three detailed fronts.
 - [ ] Draw the Aldersgate layout from the 700 m of mapped OSM kerbs. Part of the mapped kerb looks newer than the LiDAR, so trust the kerb there.
 - [ ] Correct Camomile Street, Minories and the south of Gresham Street once Generator finds kerbs in LiDAR.
@@ -27,6 +29,7 @@ Newest first. Git has the details.
 - 2026-12-26: Removed 78 corrections: 34 street layouts and one traffic island without an open source, and 43 drafts for Cornhill that were too basic. Only the island was in the map.
 - 2026-12-26: Added a prompt for AI agents to [CONTRIBUTING.md](../CONTRIBUTING.md), and tested a first wording with a fresh agent and a pub in Bush Lane. `preview.py` now shows the top of a building from the front and the back, hides large buildings from the next cell that stand in the way, and takes pictures without a model. A new agent has not tried the final wording.
 - 2026-12-26: Wrote [CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](docs/REVIEWING.md), added `outline.py`, and made `preview.py` run model scripts in a sandbox. Checked by following the guide in a fresh clone. Not tried on Linux yet.
+- 2026-12-26: Added the type `semi` for the houses of the suburbs, gave detached houses brown tiles, and listed the landmarks in the rest of London. The rule for `semi` finds 75% of the pairs in seven districts from between the wars, and also takes 17% in nine older ones.
 - 2026-12-26: Sorted this folder into `docs/`, `rules/`, `tools/` and `places/`. The tiles stayed the same byte for byte.
 - 2026-12-26: Added `preview.py`, which shows a model in a finished map without a build. Its pictures match those of a real build.
 - 2026-12-25: Modelled twelve places in the East, in 22 models, and fitted them to the LiDAR survey. Cranes, masts, cables and the cone of the planetarium are missing in the survey, so their heights come from photos.
