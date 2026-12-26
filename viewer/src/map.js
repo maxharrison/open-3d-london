@@ -33,6 +33,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Reversed depth stays exact for many kilometres, though the camera also has to see what is 15 cm away.
   // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
   const renderer = new THREE.WebGLRenderer({ depth: false, reversedDepthBuffer: true });
+  // Firefox builds the shaders one after another, and the page stands still meanwhile. It keeps them for the next visit.
+  if (!renderer.extensions.has('KHR_parallel_shader_compile')) ui.status('Preparing the graphics. The first visit takes a few seconds longer.');
   // With reversed depth, three.js darkens all that lies beyond the reach of the sun's shadows.
   const { ShaderChunk } = THREE;
   ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replaceAll('shadowCoord.z <= 1.0', 'shadowCoord.z <= 1.0 && shadowCoord.z >= 0.0');

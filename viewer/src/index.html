@@ -32,8 +32,10 @@
   body > :not(canvas) { z-index: 1; }
   #status, #note, #hud, #chips, #strip, footer { position: absolute; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   #status { top: 22px; left: 26px; }
+  body:has(.start) #status { left: auto; right: 26px; }
   /* Until the first picture is there, say so in the middle. */
   body:not([data-shown]) #status { top: 44vh; left: 0; right: 0; text-align: center; font-size: 19px; }
+  body:not([data-shown]):has(.start) #status { left: 48vw; }
   #touch { display: none; position: absolute; left: 0; right: 0; bottom: 64px; padding: 0 24px; text-align: center; font-size: 16px; pointer-events: none;
     text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   body[data-touch]:not([data-mode], [data-open]) #touch { display: block; }
@@ -135,6 +137,7 @@
     /* On a phone, the list lies below the place that it shows. */
     #menu.start { inset: auto 0 28px; max-height: 58vh; background: linear-gradient(transparent, #0c151be6 70px); }
     #menu.start > div { margin: 0; padding: 60px 12px 0; }
+    body:not([data-shown]):has(.start) #status { top: 18vh; left: 16px; right: 16px; }
     .start .row > button { padding: 9px 0; }
     .start .help { display: none; }
     body:has(.start) footer { bottom: 0; padding: 6px 0 8px; background: #0c151be6; }

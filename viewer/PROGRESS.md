@@ -24,7 +24,7 @@ Newest first.
 
 Checked by going through the screen with keys, a made-up controller, the mouse and touch. From all 33 starts, a car, a person and a plane moved off without a hit. On a line of 20 Mbit/s, pressing **Enter** three times at once drives after 4.7 s and 10 MB. The first view is complete after 6.7 s and 16 MB, and on an imitated phone after 3.6 s and 8 MB.
 
-Also checked from a local server in Firefox 162 and in WebKit, the engine of Safari, both on a Mac and without a window on the screen. The start screen, driving, walking and flying work in both, without errors. The first view is complete after about 1.5 s. The very first start of Firefox took 9.8 s. The likely reason is that Firefox builds its shaders one by one, and keeps them for the next visit.
+Also checked from a local server in Firefox 162 and in WebKit, the engine of Safari, both on a Mac and without a window on the screen. The start screen, driving, walking and flying work in both, without errors. The first view is complete after about 1.5 s. The first visit with Firefox takes 4 to 6 s longer than later ones, because it builds the shaders one after another. A message says so now. **Loading…** also moved out of the shade of the start screen.
 
 Not checked: Safari itself, and Firefox on Windows.
 
