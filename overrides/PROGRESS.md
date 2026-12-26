@@ -6,6 +6,7 @@ The next task is first.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449), later. Photos 13 and 35 of the place show it.
 - [ ] Correct what Engine finds in the East. Nobody has walked, driven, sailed or flown there yet. The narrow places are the arches in the towers of the Blue Bridge (1.34 m wide), the footway beside Newfoundland (0.18 m to spare) and the stairs of the Royal Victoria Dock Bridge (1.5 m wide).
+- [ ] Tune the look of semi-detached houses with Generator's first pictures from Kew and Crystal Palace. Then show it to the user.
 
 Start nothing below without asking.
 
@@ -22,10 +23,18 @@ The user paused everything below. Do not start any of it without asking.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
 - [ ] Model the rest of the landmarks in [the ordered list](docs/LANDMARKS.md).
+- [ ] Model the places in [the rest of London](docs/LANDMARKS.md#the-rest-of-london), by piece. The user has not seen the list yet.
 
 ## Done
 
 Newest first.
+
+### 2026-12-26: The suburbs: semi-detached houses and a list of landmarks
+
+- [FACADES.md](docs/FACADES.md#semi-detached-houses) has a new type, `semi`, with five looks. 10% of its walls are red. Generator writes the code.
+- [LANDMARKS.md](docs/LANDMARKS.md#the-rest-of-london) lists 107 rows for the pieces outside central and the East, 36 full and 71 simple.
+
+Checked the rule for `semi` on districts of known age, with outlines from OSM and heights from the survey in the East. It is not sharp: it also takes 18 to 43% of the pairs in three Victorian districts. All 125 OSM IDs in the list exist and lie in their piece. Problems left: the looks and descriptions come from general knowledge, and nothing has been drawn.
 
 ### 2026-12-26: Sorted the folder
 
