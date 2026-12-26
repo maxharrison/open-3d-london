@@ -51,6 +51,7 @@ export const masonry = `
 export function createSurfaces(renderer, redraw) {
   // The pictures come in two sizes, the small ones first. pictures holds a way to fill each texture with those of a size.
   const pictures = [];
+  let across = 512;
   // Walls need more samples than the ground does to stay sharp at a slant.
   function repeat(keys, samples = 16, combine = ([picture]) => picture) {
     const texture = new THREE.Texture();
@@ -207,13 +208,14 @@ export function createSurfaces(renderer, redraw) {
       side: THREE.DoubleSide, shadowSide: THREE.BackSide, vertexColors: true
     });
     material.userData = { maps, tint, relief, style };
+    // Set these before the first use, or three.js takes the material for a new one and builds its shader twice.
+    for (const name of STYLES) material.defines[name] = String(name === style);
     // Anchor weathering to metres across the whole city, independent of tile LOD.
     material.onBeforeCompile = shader => {
       worldUv(shader);
       shader.uniforms.dirt = { value: soil.map };
       shader.uniforms.streetGuide = { value: guide };
       shader.uniforms.scaleMetres = { value: 1 / maps.map.repeat.x };
-      for (const name of STYLES) shader.defines[name] = String(name === style);
       shader.fragmentShader = `
         uniform highp sampler2DArray streetGuide;
         uniform float scaleMetres;
@@ -379,6 +381,8 @@ export function createSurfaces(renderer, redraw) {
     load: size => Promise.all(pictures.map(fill => fill(size))),
     // One at a time, so that no frame has to take them all.
     async sharpen(size) {
+      if (size <= across) return;
+      across = size;
       for (const fill of pictures) await fill(size);
     },
     river: water(0x4b4a37, RIVER), lake, fountain: lake,

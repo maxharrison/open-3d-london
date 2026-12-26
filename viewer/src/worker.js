@@ -76,6 +76,9 @@ function plant([x0, z0, trees]) {
   return { x: x0, z: z0, trunk: { matrices: trunk.matrices }, leaves: arrays(leaves), whole: arrays(whole) };
 }
 
+// A share of the trees, the same ones near and far.
+const some = (trees, share) => trees.filter(([, , seed]) => seed % 4 < 4 * share);
+
 const jobs = {
   async tile({ encoded, kinds, layer, detailed }) {
     const bytes = await open(encoded), ground = readGround(bytes, kinds.length), guide = detailed && bytes.length - ground.at === 3 * 192 ** 2;
@@ -87,8 +90,8 @@ const jobs = {
     const shape = shapeGround(ground, .01, kinds, guide ? layer : 0, !detailed);
     return { ...shape, guides, solid: indexGround(shape, kinds) };
   },
-  async far({ encoded, kinds }) {
-    const { ground, blocks, trees } = readFar(await open(encoded), kinds.length);
+  async far({ encoded, kinds, share }) {
+    const { ground, blocks, trees: all } = readFar(await open(encoded), kinds.length), trees = some(all, share);
     const whole = copies(trees.length);
     trees.forEach(([x, z, seed, y, height, spread], i) => crown(whole, i, x - CELL / 2, y, z - CELL / 2, seed, height, spread / 1.16));
     const box = [1, 1, 1, -1, -1, -1];
@@ -103,7 +106,7 @@ const jobs = {
   async horizon({ encoded, cells }) {
     return shapeHorizon(readHorizon(await open(encoded), cells.length, 97), cells);
   },
-  async near({ encoded, name }) {
+  async near({ encoded, name, share }) {
     const [styles, rows, plants, facades, doors, stacks, trees] = JSON.parse(new TextDecoder().decode(await open(encoded)));
     const data = { styles, rows, plant: plants, facades, doors, stacks };
     // A door on a corner has no distance along its wall. Stand it just beside the corner.
@@ -114,7 +117,7 @@ const jobs = {
       const { walls, details, stacks, ...rest } = buildingPart(data, list.map(id => [id, data.rows[id]]));
       return { ...rest, walls: plain(walls), details: plain(details), solid: indexBuildings(walls.attributes.position.array, walls.index.array, stacks) };
     });
-    return { parts, table: facadeTable(data.facades, data.styles), trees: squares(trees, tree => tree, GROVE).map(plant),
+    return { parts, table: facadeTable(data.facades, data.styles), trees: squares(some(trees, share), tree => tree, GROVE).map(plant),
       squares: Object.entries(KINDS).flatMap(([kind, { size, wanted }]) => squares(ids.filter(id => wanted(data, id)), spot, size)
         .map(([x, z, ids]) => ({ kind, x, z, ids }))) };
   },

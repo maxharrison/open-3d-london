@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { detail } from './detail.js';
 import { glassShader, skyShader } from './glass.js';
 import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
 import { roofMaterial, roofShader } from './roofs.js';
@@ -57,6 +58,7 @@ export function facadeMaterial(table) {
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide, roughness: .82
   });
+  if (detail.simple) material.defines.SIMPLE = 1;
   material.userData.table = facades;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, buildingScans, windows, sky, { facades: { value: facades } });
@@ -190,8 +192,10 @@ export function facadeMaterial(table) {
           else if (scan < 3.5) finish = masonry(concrete, metres / 2.0, .434, 3.8);
           else finish = masonry(render, metres, .494, .3) * vec3(1, .15, .15);
           finish = mix(vec3(1, 0, 0), finish, nearWall);
+          #ifndef SIMPLE
           // Broad stains keep one wall from looking the same all over.
           finish.x *= 1.0 + (scan < 3.5 ? 1.3 : .35) * nearWall * (texture2D(render, vec2(facade.z + seed * 71.0, y) / 8.7).r - .494);
+          #endif
         }
         if (trimStone) diffuseColor.rgb = vec3(.67,.60,.5);
         diffuseColor.rgb *= finish.x;
@@ -275,12 +279,13 @@ export function facadeMaterial(table) {
               ray.xy += (vec2(rand, paneHash(id + 41.0)) - .5) * (curtain ? .035 : .06) * fade;
               ray = normalize(ray);
               vec3 outward = inverseTransformDirection(vNormal, viewMatrix);
+              vec3 world = normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z);
+              #ifdef SIMPLE
+              vec3 mirrored = air(world), inside = vec3(.05);
+              #else
               // A block that stands on another starts its own heights at 0, so work from sea level there.
               float street = surface.w > .5 ? y : cameraPosition.y - eye.y - 13.0;
-              vec3 mirrored = reflection(ray, normalize(vec3(-outward.z, 0, outward.x) * ray.x + vec3(0, ray.y, 0) + outward * ray.z),
-                outward, vec2(facade.z, street), surface.y, footprint);
-              float shine = curtain ? .28 : .13;
-              shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
+              vec3 mirrored = reflection(ray, world, outward, vec2(facade.z, street), surface.y, footprint);
               // Offices share a room behind three bays. Other windows have one each.
               float bays = curtain ? 3.0 : 1.0, metres = pixel.z / pixel.x;
               vec2 house = vec2(floor(facade.x / bays), floor(cell.y));
@@ -290,6 +295,9 @@ export function facadeMaterial(table) {
                 vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.5, use)), fade);
               // Up close, a lit window shows the shapes in its room.
               glow *= mix(1.0, clamp(dot(inside, vec3(4.0)), .3, 1.5), close);
+              #endif
+              float shine = curtain ? .28 : .13;
+              shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
               vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
               inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
               mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);

@@ -129,6 +129,7 @@ export function setupInterface() {
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
+      ['Detail', 0, does.detail, by => does.nextDetail(by)],
       (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
       (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
       ['Controls', () => { show('controls'); drawControls(); }],

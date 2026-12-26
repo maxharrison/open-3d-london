@@ -144,7 +144,7 @@ function clearMaterial() {
 // Swap generated buildings for hand-made models near the camera, and back again far away.
 // A bridge or a model that stands on its own has no building to swap with. Its simple model shows from afar, and is always
 // its solid shape.
-export function setupModels({ scene, west, north, hide, redraw }) {
+export function setupModels({ scene, prepare, west, north, hide, redraw }) {
   const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial(), solids = [];
   let models = [], pending = 0;
   scene.add(group);
@@ -176,6 +176,7 @@ export function setupModels({ scene, west, north, hide, redraw }) {
     mesh.position.copy(model.position);
     mesh.rotation.y = model.turn;
     mesh.updateMatrixWorld();
+    await prepare(mesh);
     return mesh;
   }
   async function load(model, full) {

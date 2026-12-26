@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { setupCollision } from './collide.js';
 import { setupControls } from './controls.js';
+import { detail, setupDetail } from './detail.js';
 import { setupDriving } from './drive.js';
 import { setupLight } from './light.js';
 import { createSurfaces } from './materials.js';
@@ -29,8 +30,17 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   // With reversed depth, three.js darkens all that lies beyond the reach of the sun's shadows.
   const { ShaderChunk } = THREE;
   ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replaceAll('shadowCoord.z <= 1.0', 'shadowCoord.z <= 1.0 && shadowCoord.z >= 0.0');
-  let ratio = Math.min(devicePixelRatio, 2), slow = 0, previous;
-  renderer.setPixelRatio(ratio);
+  const setting = setupDetail(renderer.getContext(), () => {
+    resolve();
+    light.resize();
+    render.reset();
+    if (sharp) surfaces.sharpen(detail.pictures);
+    stream.refresh();
+    redraw();
+  });
+  let ratio, slow = 0, previous;
+  function resolve() { renderer.setPixelRatio(ratio = Math.min(devicePixelRatio, detail.ratio)); }
+  resolve();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -57,10 +67,13 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   const surfaces = createSurfaces(renderer, redraw);
   // Draw nothing until the small pictures are there. The large ones wait for the first view.
   let pictured = false, sharp = false;
-  Promise.all([loadSky(), surfaces.load(512)]).then(() => {
+  const lit = Promise.all([loadSky(), surfaces.load(512)]);
+  // The shaders depend on the light of the sky.
+  const prepare = object => lit.then(() => render.prepare(object));
+  lit.then(render.start).then(() => {
     pictured = true;
     redraw();
-  }, error => {
+  }).catch(error => {
     console.error(error);
     ui.status('Unable to load the textures folder beside map.html.');
   });
@@ -75,18 +88,26 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
   }
+  // The time that a frame took so far, with the work of the graphics chip. The time between frames says little, because a
+  // browser may draw only 30 a second to save power.
+  const gl = renderer.getContext(), pixel = new Uint8Array(4);
+  function cost(start) {
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    return performance.now() - start;
+  }
+  // Once all has come, time a few frames in a row to see whether the setting suits this computer.
+  let costs = [];
+  function measure(start) {
+    costs.push(cost(start));
+    if (costs.length < 12) return redraw();
+    const middle = costs.slice(4).sort((a, b) => a - b)[4];
+    costs = middle > 20 && setting.lower() ? [] : null;
+  }
   function update(now) {
     frame = 0;
-    // At street level, turn off ambient occlusion and then lower the resolution
-    // in steps until frames keep up with 48 fps.
+    const start = performance.now();
     const street = driving.active || roaming.walking;
-    if (street && previous) {
-      slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 30) {
-        if (!render.simplify() && ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
-        slow = 0;
-      }
-    }
+    if (street && previous) slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
     previous = street ? now : undefined;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
@@ -122,7 +143,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     const waiting = !pictured || !stream.settled(frustum);
     if (!waiting && !sharp) {
       sharp = true;
-      surfaces.sharpen(1024);
+      surfaces.sharpen(detail.pictures);
     }
     // A trip can start before the distance has come.
     able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
@@ -133,7 +154,8 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     else document.body.dataset.ready = 'true';
     const distance = controls.getDistance();
     const { sun } = light;
-    sun.castShadow = distance < 3200;
+    renderer.shadowMap.autoUpdate = distance < 3200;
+    sun.shadow.intensity = Number(distance < 3200);
     const extent = Math.max(240, distance * .8);
     Object.assign(sun.shadow.camera, {
       left: -extent, right: extent, top: extent, bottom: -extent, near: 1, far: 400 + 2 * extent
@@ -148,9 +170,19 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     if (street) render(now, 100, 1500, water, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();
+    // At street level, turn off ambient occlusion, then lower the resolution in steps, and then the setting, until frames
+    // keep up with 48 a second.
+    if (slow > 30) {
+      slow = 0;
+      if (cost(start) > 16 && !render.simplify()) {
+        if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
+        else setting.lower();
+      }
+    }
+    if (costs && !waiting && !stream.pending && !travel.active) measure(start);
   }
   let able = false;
-  const place = { renderer, scene, west, north, redraw };
+  const place = { renderer, scene, prepare, west, north, redraw };
   const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
   const models = setupModels({ ...place, hide: stream.hide });
   const world = setupCollision(stream, models), groundMeshes = stream.detailed;
@@ -223,7 +255,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
       (driving.active ? driving : roaming).look.next(by);
       redraw();
     },
-    light: () => light.chosen.title, nextLight: light.next,
+    light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
     muted: () => driving.muted, mute: () => driving.mute()
   });
 }
