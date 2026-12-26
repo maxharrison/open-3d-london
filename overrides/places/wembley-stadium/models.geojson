@@ -1,0 +1,137 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-wembley-stadium",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          519366,
+          185530
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/wembley-stadium.glb",
+        "sha256": "5609daab86fc70b11c7b5942132573ccc9a381790eba77714a3cd9d9ceb469e7",
+        "far": "models/wembley-stadium-far.glb",
+        "far_sha256": "06c1e664403682d58c7d585af0ddc71b9aeec2f073e3b28bf056eb51ca7533d9",
+        "alone": true,
+        "replaces": {
+          "relation/912489": 34,
+          "way/116537666": 15,
+          "way/377915368": 8,
+          "way/27784957": 16
+        },
+        "level": 40,
+        "source": "OSM relation/912489 v34 for the walls, ways 116537666 v15 and 377915368 v8 for the two halves of the roof, way 27784957 v16 for the arch, EA 1 m LiDAR (first return DSM) for all heights and the line of the arch, and the listed photos for the facade, the stands and the lattice.",
+        "reason": "The generated building is a closed block with office windows, and its arch is a solid wall.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium_from_the_air_-_geograph.org.uk_-_5891299.jpg",
+            "author": "Mike Pennington",
+            "date": "2018-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium._London_(26986246028).jpg",
+            "author": "Mike McBey",
+            "date": "2012-03-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Arch_CloseUp.jpg",
+            "author": "Htmlland",
+            "date": "2010-06-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Arch_Detail.jpg",
+            "author": "No machine-readable author provided. Briho assumed (based on copyright claims).",
+            "date": "27 May 200",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_the_Wembley_Stadium_arch_from_the_perimeter_walkway_-_geograph.org.uk_-_5965993.jpg",
+            "author": "Robert Lamb",
+            "date": "2018-11-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_arch_(7826897124).jpg",
+            "author": "Ivan Bandura",
+            "date": "2012-07-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley-Stadion_2013.jpg",
+            "author": "Wikiolo",
+            "date": "2013-08-07",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium,_London,_UK.jpg",
+            "author": "Jonmolo",
+            "date": "2016-08-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Wembley_-_Olympic_Way_%5E_Stadium_-_geograph.org.uk_-_2112564.jpg",
+            "author": "Lewis Clarke",
+            "date": "2010-10-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium,_From_the_Outside.JPG",
+            "author": "Marc Schulz",
+            "date": "2009-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_(14817809815).jpg",
+            "author": "salomon10 from Germany",
+            "date": "Taken on 3",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium_without_the_fans_-_geograph.org.uk_-_6547729.jpg",
+            "author": "Steve Daniels",
+            "date": "2020-07-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium_without_the_fans_-_geograph.org.uk_-_6579359.jpg",
+            "author": "Steve Daniels",
+            "date": "2020-07-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium%27s_retractable_roof_-_geograph.org.uk_-_2952317.jpg",
+            "author": "Stanley Howe",
+            "date": "2012-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Stade_Wembley_-_Londres_UK_(2012-07-29)_-_14.jpg",
+            "author": "Chabe01",
+            "date": "2012-07-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium,_north_stand_and_the_arch_-_geograph.org.uk_-_6440986.jpg",
+            "author": "Christopher Hilton",
+            "date": "2017-05-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

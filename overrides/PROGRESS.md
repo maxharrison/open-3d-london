@@ -23,6 +23,7 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-26: Modelled Wembley Stadium and the Crystal Palace transmitter, each with a simple file for afar. Both build. The deck round the stadium is not in the map, so its wall shows down to the ground. The sliding roof is open, as OSM maps it. In the LiDAR survey it is partly closed. The middle levels of the mast come from photos. `preview.py` now also hides a building with a courtyard.
 - 2026-12-26: Removed 78 corrections: 34 street layouts and one traffic island without an open source, and 43 drafts for Cornhill that were too basic. Only the island was in the map.
 - 2026-12-26: Wrote [CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](docs/REVIEWING.md), added `outline.py`, and made `preview.py` run model scripts in a sandbox. Checked by following the guide in a fresh clone. Not tried on Linux yet.
 - 2026-12-26: Sorted this folder into `docs/`, `rules/`, `tools/` and `places/`. The tiles stayed the same byte for byte.
