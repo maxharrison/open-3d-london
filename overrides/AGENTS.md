@@ -1,5 +1,7 @@
 # Modeller instructions
 
+If you help someone from outside to model a place, follow [CONTRIBUTING.md](../CONTRIBUTING.md) instead of this file.
+
 Read @README.md first for how this folder works.
 
 Open and finished work is in [PROGRESS.md](PROGRESS.md).

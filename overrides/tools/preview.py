@@ -4,7 +4,7 @@ uv run --locked overrides/tools/preview.py overrides/places/<area>/models/<name>
 
 It runs the script, writes the new hashes into models.geojson, puts the model into a map of its own in data/preview/ and
 photographs it from the front, the back, above and the street on one sheet. The finished map is only read, so several
-agents can use the same one."""
+agents can use the same one. Without a script, it photographs the map as it is, from each --view."""
 
 import argparse
 import base64
@@ -113,10 +113,12 @@ class Finished:
 
     def buildings(self, shape, touching=False):
         """The rows of the buildings in an outline, or touching it, as (cell, number, ground level)."""
-        west, south, east, north = shape.bounds
         found, near = [], shape.buffer(.3)
-        for cell in sorted({cell_of(point) for point in ((west, south), (west, north), (east, south), (east, north))}):
-            if cell not in self.cells:
+        # A building is in the cell of its middle, so a large one can reach in from the cell beside it.
+        west, south, east, north = shape.buffer(150).bounds
+        first, last = cell_of((west, north)), cell_of((east, south))
+        for cell in self.cells:
+            if not all(low <= at <= high for low, at, high in zip(first, cell, last)):
                 continue
             corner = ORIGIN + np.multiply(cell, CELL) * [1, -1]
             for number, row in enumerate(json.loads(load(self.cells[cell] / f"near_{cell[0]}_{cell[1]}.js"))[1]):
@@ -230,10 +232,13 @@ def cameras(row, path, front):
     size = max(np.hypot(*(high - low)[[0, 2]]), 1.6 * high[1], 12)
     way = np.radians(front)
 
+    # The page always looks at the ground, so only a camera this far away has the top in its picture.
+    back = max(1.35 * size, 3.1 * high[1])
+
     def seen(turn, away, up):
         angle = way + np.radians(turn)
         return f"{target},{np.sin(angle) * away:.1f},{up:.1f},{-np.cos(angle) * away:.1f}"
-    return footprint, {"front": seen(0, 1.35 * size, .35 * size), "back": seen(180, 1.35 * size, .35 * size),
+    return footprint, {"front": seen(0, back, .35 * size), "back": seen(180, back, .35 * size),
                        "above": seen(20, .5 * size, 1.5 * size), "street": seen(35, .55 * size + 12, 2)}
 
 
@@ -292,7 +297,7 @@ class Browser:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("script", type=Path, help="the script of the model")
+    parser.add_argument("script", type=Path, nargs="?", help="the script of the model. Without it, --view shows the map as it is")
     parser.add_argument("--map", type=Path, required=True, help="a worktree with a finished out/ and data/raw/")
     parser.add_argument("--front", type=float, default=180, help="where the front looks, in degrees clockwise from north")
     parser.add_argument("--view", action="append", default=[], help="another view: easting,northing,height,east,up,south")
@@ -300,18 +305,20 @@ def main():
     options = parser.parse_args()
     warnings.simplefilter("ignore", NotGeoreferencedWarning)
     started = time.time()
-    folder, entries = rebuild(options.script.resolve())
-    if not entries:
+    if not options.script and not options.view:
+        sys.exit("Give the script of a model, or a --view of the map as it is")
+    folder, entries = rebuild(options.script.resolve()) if options.script else (None, [])
+    if options.script and not entries:
         sys.exit("The script wrote no file that an entry of models.geojson names")
     finished = Finished(options.map)
-    out = Path("data/preview") / options.script.stem
+    out = Path("data/preview") / (options.script.stem if options.script else "map")
     (out / "tiles/preview").mkdir(parents=True, exist_ok=True)
     rows = [row for entry in entries for row in place(folder, entry, finished, options.map / "data/raw", out / "tiles/preview", options.far)]
     for row in rows:
         row[1] = f"preview/{row[1].split('/')[1]}"
     rows += [row for name, row in finished.models.items() if name not in {row[0] for row in rows}]
     placed, pictures = time.time(), []
-    footprint, views = cameras(rows[0], folder / entries[0]["properties"]["file"], options.front)
+    footprint, views = cameras(rows[0], folder / entries[0]["properties"]["file"], options.front) if entries else (None, {})
     views |= {f"view {number}": view for number, view in enumerate(options.view, 1)}
     with Browser() as browser:
         for name, view in views.items():
