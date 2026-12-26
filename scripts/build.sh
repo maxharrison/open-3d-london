@@ -97,9 +97,12 @@ uv run --locked generator/src/trim.py
 
 # Apply reviewed edits before both GIS export and terrain generation.
 uv run --locked generator/src/overrides.py
-ogr2ogr -overwrite -nlt MULTILINESTRING out/roads.gpkg data/build/ways.geojson -nln roads -select osm_id,name,highway \
+roads=(-select osm_id,name,highway
   -where "highway IN ('motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary','secondary_link',
-    'tertiary','tertiary_link','residential','unclassified','living_street','service','pedestrian')"
+    'tertiary','tertiary_link','residential','unclassified','living_street','service','pedestrian')")
+# Without any way, the layer has no fields to ask for.
+grep -q '"highway"' data/build/ways.geojson || roads=()
+ogr2ogr -overwrite -nlt MULTILINESTRING out/roads.gpkg data/build/ways.geojson -nln roads ${roads[@]+"${roads[@]}"}
 
 uv run --locked generator/src/yards.py
 ogr2ogr -f GeoJSON /vsistdout/ out/roads.gpkg | uv run --locked generator/src/smooth.py
@@ -112,7 +115,11 @@ if [[ ! data/raw/turned.json -nt data/raw/london.osm.pbf ]]; then
 fi
 uv run --locked generator/src/streets.py > data/build/streets.geojsonl
 uv run --locked generator/src/join.py
-ogr2ogr -overwrite -s_srs EPSG:27700 -t_srs EPSG:27700 -nlt MULTIPOLYGON \
-  -clipdst data/build/city.gpkg out/streets.gpkg data/build/streets.geojsonl -nln streets
+# A tiny area can have no streets at all, and then there is no layer to write.
+rm -f out/streets.gpkg
+if [[ -s data/build/streets.geojsonl ]]; then
+  ogr2ogr -overwrite -s_srs EPSG:27700 -t_srs EPSG:27700 -nlt MULTIPOLYGON \
+    -clipdst data/build/city.gpkg out/streets.gpkg data/build/streets.geojsonl -nln streets
+fi
 
 ./scripts/viewer.sh

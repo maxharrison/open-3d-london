@@ -54,7 +54,7 @@ Run `shots.py before`, make a change, then run `shots.py after`. Each run builds
 
 Set `AREA` for both scripts to choose the map. `city`, the default, is the City of London relation `51800`. `central` is a rectangle set in [boundary.py](src/boundary.py) that holds every station in TfL fare zone 1 with a 300 m margin. The generator adds a 500 m margin for OSM ways before clipping to the boundary.
 
-`AREA=530000,180000,600` is a square of 600 m around a point, by its easting, northing and size in metres. The place has to lie in the Greater London extract.
+`AREA=530000,180000,600` is a square of 600 m around a point, by its easting, northing and size in metres, which is at least 100. The place has to lie in the Greater London extract.
 
 `download.sh` fetches the newest OSM extract. When somebody has edited an element since a correction or a model in `overrides/` was made for it, the build leaves that entry out and prints a warning. A bridge model that no longer fits its deck is left out as well. Set `STRICT=1` to stop the build there instead. `overrides.py --check` always stops.
 
