@@ -13,6 +13,8 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `index.html` | The page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
+| `detail.js` | The settings Low, Medium and High, and which one suits the computer |
+| `speed.js` | The speed test |
 | `stream.js` | What to load, show and drop, by distance |
 | `read.js` | Reads a file from disk as a script |
 | `worker.js` | Unpacks files and builds shapes, away from the page |
@@ -45,12 +47,12 @@ The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIE
 
 | Distance from the camera | Ground | Buildings and trees |
 | --- | --- | --- |
-| Up to 320 m | Tiles in steps of 1 m, with the street guide | Full, with doors and trims up to 260 m |
-| Up to 950 m | Tiles in steps of 8 m | Full |
-| Up to 5 km | The far file of the cell | Simple blocks and one crown for each tree |
+| Up to 320 m, or 200 m on Low | Tiles in steps of 1 m, with the street guide | Full, with doors and trims up to 260 m |
+| Up to 950 m, 750 m on Medium or 550 m on Low | Tiles in steps of 8 m | Full |
+| Up to 5 km, 4 km on Medium or 3 km on Low | The far file of the cell | Simple blocks and one crown for each tree |
 | Beyond | The horizon: a point every 64 m, with a picture from above of 8 m a pixel | The blocks that reach 30 m, and a box for each other one that reaches 12 m. Others are in the picture. |
 
-A cell shows its far file until all of its full version is there, and drops the full version again beyond 1,080 m. It drops the far file beyond 5.5 km. The horizon stays loaded for the whole map, in squares of 8 by 8 cells, and leaves out the cells that show something better. `horizon.py` makes it from the far files, so the generator does not need to know of it. Its colours of the ground are averages of those in `materials.js`, so change both together. Two workers unpack the files and build all shapes, so that frames do not wait for them.
+A cell shows its far file until all of its full version is there, and drops the full version again 14% farther out than it loads it. It drops the far file 10% farther out. The horizon stays loaded for the whole map, in squares of 8 by 8 cells, and leaves out the cells that show something better. `horizon.py` makes it from the far files, so the generator does not need to know of it. Its colours of the ground are averages of those in `materials.js`, so change both together. Two workers unpack the files and build all shapes, so that frames do not wait for them.
 
 One material draws all distant ground, except water and structures. It finds the kind of ground in the alpha of the colours. This keeps a tile at one or two draw calls instead of ten.
 
@@ -58,9 +60,27 @@ The depth buffer is reversed and holds floating-point numbers. It keeps surfaces
 
 A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. A bridge shows its simple model beyond that distance instead, and that simple model is always its solid shape. The format is in [`overrides/MODELS.md`](../overrides/MODELS.md).
 
+## Settings
+
+**Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows.
+
+**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames and goes down one setting if one takes over 20 ms. At street level, slow frames turn off ambient occlusion first, then lower the resolution, and then the setting. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
+
+## Test another computer
+
+1. Copy `map.html` with `tiles/`, `horizon/`, `textures/` and `minimap/` to the computer, or open the hosted page.
+2. Plug the computer in, and close other programs and tabs.
+3. Open `map.html#speed` in a new window of full size. Leave it in front until the table appears, which takes one or two minutes.
+4. Press **Copy** and paste the text into a message. The page sends nothing itself.
+5. Open the page again without `#speed`. Drive, walk and fly for a minute each.
+6. Look up the memory of the page: in Chrome or Edge under **More tools**, then **Task manager**. Note the figures of the tab and of the GPU process.
+7. Write down what you saw: black or missing parts, flicker, stripes, long pauses, and whether the setting that the page chose felt right.
+
+The most useful computers are a Windows laptop with Intel graphics, a Mac with 8 GB of memory, and a computer with an older NVIDIA or AMD card.
+
 ## What loads first
 
-The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and those in sight before the rest. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
+The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Shaders build in the background, and nothing shows before its shader is ready, so the page never stands still for them. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and those in sight before the rest. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
 
 Three things wait until the first view is complete: the large pictures of 1,024 pixels, the full hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
 

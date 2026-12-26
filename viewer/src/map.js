@@ -13,6 +13,7 @@ import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
 import { read } from './read.js';
 import { setupRoaming } from './roam.js';
+import { testSpeed } from './speed.js';
 import { setupStream } from './stream.js';
 
 const CELL = 768;
@@ -71,6 +72,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   // The shaders depend on the light of the sky.
   const prepare = object => lit.then(() => render.prepare(object));
   lit.then(render.start).then(() => {
+    performance.mark('shaders');
     pictured = true;
     redraw();
   }).catch(error => {
@@ -95,6 +97,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
     return performance.now() - start;
   }
+  let timing = location.hash === '#speed' && (() => {});
   // Once all has come, time a few frames in a row to see whether the setting suits this computer.
   let costs = [];
   function measure(start) {
@@ -143,12 +146,14 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     const waiting = !pictured || !stream.settled(frustum);
     if (!waiting && !sharp) {
       sharp = true;
+      performance.mark('complete');
       surfaces.sharpen(detail.pictures);
     }
     // A trip can start before the distance has come.
     able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
+    if (able && !began) began = performance.mark('able');
     ui.ready(able);
-    if (pictured && !stream.failed) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
+    if (pictured && !stream.failed && !timing) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';
@@ -179,9 +184,10 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
         else setting.lower();
       }
     }
-    if (costs && !waiting && !stream.pending && !travel.active) measure(start);
+    if (timing) timing(cost(start));
+    else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
   }
-  let able = false;
+  let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
   const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
   const models = setupModels({ ...place, hide: stream.hide });
@@ -227,7 +233,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     }
   };
   const minimap = setupMinimap({ travel, cells: stream.cells, width, height, origin });
-  const { view, places, stopFocus } = setupControls({ renderer, scene, camera, controls, width, height, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  const { view, look, places, stopFocus } = setupControls({ renderer, scene, camera, controls, width, height, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   ui.connect({
     places, able: () => able,
     go(mode) {
@@ -257,5 +263,22 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     },
     light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
     muted: () => driving.muted, mute: () => driving.mute()
+  });
+  if (timing) testSpeed({
+    gl, ui, setting, look,
+    async ready() {
+      do await new Promise(requestAnimationFrame);
+      while (!document.body.dataset.ready || stream.pending);
+      redraw();
+    },
+    time: count => new Promise(resolve => {
+      const list = [];
+      timing = ms => {
+        if (list.push(ms) < count) return redraw();
+        timing = () => {};
+        resolve(list);
+      };
+      redraw();
+    })
   });
 }

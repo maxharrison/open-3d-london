@@ -17,6 +17,16 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-26: Settings for weaker computers
+
+- The menu has Low, Medium, High and Auto. Auto goes by the graphics chip and a short test, and goes down when frames stay slow.
+- Shaders build in the background while the page shows **Loading…**. The same shader is no longer built twice.
+- `map.html#speed` tests the speed with each setting and shows the result as text to copy.
+
+Checked by changing the setting in the menu, in pictures of Low and High, and with the test of the menus. The page stood still for shaders for 5 ms in all at the start, against 125 ms before.
+
+Not checked: real computers with weaker chips, and Windows. Frame times on mains power are still to come.
+
 ### 2026-12-26: The horizon
 
 - All that lies more than 5 km away is now one small file for each square of 8 by 8 cells. Far files load within 5 km only, so memory no longer grows with the map.

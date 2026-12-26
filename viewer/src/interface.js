@@ -177,6 +177,13 @@ export function setupInterface() {
     }));
     menu.scrollTop = 0;
   }
+  // Text for the person to copy.
+  function report(text) {
+    show('controls');
+    page.replaceChildren(element('button', 'back', '‹ Back', back), element('button', 'back', 'Copy', () => {
+      navigator.clipboard.writeText(text).then(() => say('Copied'), () => getSelection().selectAllChildren(page.lastChild));
+    }), element('pre', '', text));
+  }
   function back() {
     if (open === 'controls') openMenu();
     else close();
@@ -272,7 +279,7 @@ export function setupInterface() {
     // Nothing moves behind the picker or the menu.
     get paused() { return Boolean(open || waiting); },
     get open() { return open; },
-    openMenu, say, flash,
+    openMenu, say, flash, report,
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },

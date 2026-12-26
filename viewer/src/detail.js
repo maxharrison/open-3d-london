@@ -6,7 +6,8 @@ const SETTINGS = {
   // reach in metres, the share of the trees, pixels across the materials, and whether walls leave out what windows show.
   high: { title: 'High', ratio: 2, shadows: 4096, full: 950, fine: 320, far: 5000, trees: 1, pictures: 1024, occlusion: true, simple: false }
 };
-const NAMES = Object.keys(SETTINGS), CHOICES = ['auto', ...NAMES];
+export const NAMES = Object.keys(SETTINGS);
+const CHOICES = ['auto', ...NAMES];
 export const detail = {};
 
 // The name of the graphics chip, as far as the browser tells.
@@ -35,6 +36,8 @@ export function setupDetail(gl, changed) {
     changed();
   }
   return {
+    use,
+    get name() { return name; },
     get title() { return (choice === 'auto' ? 'Auto · ' : '') + detail.title; },
     next(by) {
       choice = CHOICES[(CHOICES.indexOf(choice) + by + CHOICES.length) % CHOICES.length];
