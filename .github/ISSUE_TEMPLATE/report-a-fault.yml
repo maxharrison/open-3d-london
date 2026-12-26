@@ -1,0 +1,30 @@
+name: Report a fault
+description: Something in the map is wrong, such as a building at the wrong height or a road with a hole.
+title: "Fault: "
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: Right-click the spot in the map. That copies its grid coordinates. Paste them here.
+      placeholder: BNG E532687.0 N180941.0 · height 13.7 m
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: What you see, and what is there in reality.
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Picture
+      description: Drag a screenshot of the map into this box. Do not add pictures from Google Maps or Street View.
+  - type: input
+    id: computer
+    attributes:
+      label: Browser and computer
+      description: Only if the page is slow, stays empty or does not react.
+      placeholder: Chrome on a MacBook Air M2

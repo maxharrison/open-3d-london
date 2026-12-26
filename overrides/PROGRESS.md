@@ -27,6 +27,12 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-26: A guide for people who want to model a place
+
+[CONTRIBUTING.md](../CONTRIBUTING.md) goes from a clone to a pull request, with a small model to copy. [REVIEWING.md](docs/REVIEWING.md) says how to check one. `outline.py` prints the outline and the IDs that an entry needs. `preview.py` works with the new viewer again, leaves out buildings that stand in the way, and runs scripts in a sandbox on macOS.
+
+Checked by following the guide word for word in a fresh clone, with a real download and builds of `bank`. A script that tries 19 forbidden things got none of them. All 91 scripts run in the sandbox and write the same files. Problems left: only tried on one Mac, not on Linux. The licence of contributions is open.
+
 ### 2026-12-26: Sorted the folder
 
 The notes are in `docs/`, the looks and districts in `rules/`, `kit.py` and `preview.py` in `tools/`, and every place in `places/`. `MAP_PREVIEW` takes `places/<area>` now, or `rules` for the stucco districts.

@@ -14,7 +14,9 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | Path | Contents |
 | --- | --- |
 | `overrides/tools/kit.py` | Helpers shared by all model scripts |
+| `overrides/tools/outline.py` | Prints the outline of a building, and its IDs and versions for `replaces` |
 | `overrides/tools/preview.py` | Shows a model without a build |
+| `overrides/tools/model.sb` | What a script may do when `preview.py` runs it on macOS |
 | `overrides/places/<area>/models.geojson` | One entry per model |
 | `overrides/places/<area>/models/<name>.py` | The script. Edit this, never the GLB. |
 | `overrides/places/<area>/models/<name>.glb` | The script's output, committed with it |
@@ -46,7 +48,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | Field | Rule |
 | --- | --- |
 | `id` | `local:model-<name>`, unique across all override files |
-| `geometry` | The model's origin in British National Grid. Use whole metres, in or beside the building. The file needs the same `crs` as other files with geometry. |
+| `geometry` | The model's origin in British National Grid. Use whole metres, in or beside the building. The file needs the same `crs` as other files with geometry, `urn:ogc:def:crs:EPSG::27700`. |
 | `action` | Always `add` |
 | `file` | Path from the area folder |
 | `sha256` | Hash of the GLB. The build stops if it differs. |
@@ -114,10 +116,11 @@ Use `alone` with `replaces` for a full model that cannot reach an overlap of 0.9
 uv run --locked overrides/tools/preview.py overrides/places/<area>/models/<name>.py --map <folder with a finished out/ and data/raw/>
 ```
 
-It runs the script, writes the new hashes into `models.geojson` and photographs the model in the finished map. This takes about 7 seconds. A build of one cell takes about 55. The sheet `data/preview/<name>/sheet.jpg` shows the front, the back, the view from above and the view from the street.
+It runs the script, writes the new hashes into `models.geojson` and photographs the model in the finished map. On macOS the script runs in a [sandbox](REVIEWING.md#3-run-it-in-the-sandbox). It can only read `overrides/` and write GLB files in its own place. This takes about 7 seconds. A build of one cell takes about 55. The sheet `data/preview/<name>/sheet.jpg` shows the front, the back, the view from above and the view from the street.
 
 - The entry must exist first. Give each hash of a new entry a word of its own, such as `new-1`.
 - `--front 90` says that the front looks east. South is the default.
+- The front, the back and the street leave out buildings and models that stand between the camera and the model. The view from above and your own views show everything.
 - `--view "easting,northing,height,east,up,south"` adds a picture. The first three numbers are the point to look at, the last three are the way from there to the camera, in metres.
 - `--far` shows the simple file from close by.
 - The finished map is only read, so several agents can use one at the same time, each from its own worktree.

@@ -4,7 +4,7 @@
 
 The aim is to recreate London in as much detail as possible, down to your street, your local pub and the park around the corner. So far the model covers 61 km² of central London and around 77,000 buildings. It runs offline.
 
-Soon, we want anyone to be able to donate their leftover AI tokens to help build the city. Contributions aren't open yet.
+You can help. Pick one building or place, model it, and open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how. Later, we want anyone to be able to donate their leftover AI tokens too.
 
 The model is generated from [OpenStreetMap](https://www.openstreetmap.org) (OSM) and 1 m LiDAR, at true scale. By default it builds the [City of London](https://www.openstreetmap.org/relation/51800), and it can also build all of central London. The build also produces a static map and GIS files.
 
