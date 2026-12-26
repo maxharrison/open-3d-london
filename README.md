@@ -34,7 +34,7 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 
 ## Explore the map
 
-The page opens on the start screen, over Tower Bridge. Choose a place, then **Drive**, **Walk** or **Fly**, then a vehicle. **Enter** three times drives over Tower Bridge. **Look around freely** goes to the map without a trip.
+The page opens on the start screen, over Tower Bridge. Choose a place, then **Drive**, **Walk**, **Fly** or **Look around freely**, then a vehicle. **Enter** three times drives over Tower Bridge.
 
 You need a keyboard or a game controller to travel. A phone or tablet alone can look around.
 

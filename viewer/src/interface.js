@@ -168,7 +168,7 @@ export function setupInterface() {
         if (!body.dataset.mode) does.look(place);
       };
       const at = Math.max(0, does.places.indexOf(spot));
-      rows = [...does.places.map(place => [place.title, () => { go(place)(); touch ? close() : ask('how'); }, , , go(place)]), ['Look around freely', close]];
+      rows = does.places.map(place => [place.title, () => { go(place)(); touch ? close() : ask('how'); }, , , go(place)]);
       row = at;
     },
     how() {
@@ -177,6 +177,8 @@ export function setupInterface() {
         chosen = MODES.findIndex(([name]) => name === mode);
         ask('vehicle');
       }]);
+      // Leave a trip that goes on, and show the place.
+      rows.push(['Look around freely', () => { does.leave(); close(); does.look(spot); }]);
       row = Math.min(chosen, 2);
     },
     vehicle() {
