@@ -23,7 +23,13 @@ function guess(chip) {
 
 // Choose a setting for this computer, unless the person chose one before. changed runs after each change.
 export function setupDetail(gl, changed) {
-  const best = guess(chipOf(gl));
+  let best = guess(chipOf(gl));
+  // Phones and tablets have little memory for a page. map.js asks for Low after the graphics have stopped.
+  try { if (sessionStorage.low) best = 'low'; } catch {}
+  if (!matchMedia('(any-pointer: fine)').matches) {
+    best = 'low';
+    Object.assign(SETTINGS.low, { full: 400, fine: 120, far: 2000 });
+  }
   let choice = 'auto', name = best;
   // Storage can be blocked.
   try { choice = localStorage.detail ?? choice; } catch {}

@@ -57,7 +57,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
     });
   }
   // Only a script can read a file from disk. From a server the worker fetches it.
-  const source = async (path, kind) => location.protocol === 'file:' ? { encoded: await read(path, kind) } : { url: new URL(path, location).href };
+  const source = async (path, kind) => location.protocol === 'file:' ? { encoded: await read(path, kind) } : { url: new URL(path, document.baseURI).href };
   function groundMesh({ positions, colour, normals, index, levels, split, step, distant, bounds }, x, z) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
@@ -196,8 +196,17 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
       if (!item.wanted) drop(item);
     } catch (error) {
       console.error(error);
-      item.failed = failed = true;
-      ui.status('Tile load failed. Check the tiles folder beside map.html.');
+      // A line can drop for a moment, so try three more times.
+      item.failed = true;
+      item.tries = (item.tries ?? 0) + 1;
+      if (item.tries < 4) setTimeout(() => {
+        item.failed = false;
+        redraw();
+      }, 1500 * item.tries);
+      else {
+        failed = true;
+        ui.status('Some of the map did not load. ' + MISSING);
+      }
     }
     pending--;
     item.loading = false;

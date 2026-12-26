@@ -17,6 +17,17 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-26: Ready for strangers
+
+- Clear messages say what is wrong when the page cannot draw, start or load, or when the graphics stop. Missing tiles are tried again.
+- On phones and tablets, people can look around by touch.
+- The menu has an **About** page with all sources. The page has a description, a preview picture and an icon.
+- `site.py` gathers the public page with its cache rules.
+
+Checked from a local server with the same headers, gzip and 20 Mbit/s, in Chrome on a Mac. The start view is complete after 2.4 s and 5 MB, and Bank after 5.8 s and 13 MB. The page loads nothing from other sites. Eight faults were made on purpose, and each showed its message or went away by itself. Touch was tried with a phone of 390 by 760 points that Chrome plays.
+
+Not checked: a real phone or tablet, Windows, and Cloudflare itself.
+
 ### 2026-12-26: Ready for all of London on the web
 
 - From a server, the workers fetch the tiles themselves. The page no longer piles up the text of files.

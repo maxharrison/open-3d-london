@@ -10,7 +10,9 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 | File in `src/` | Contents |
 | --- | --- |
-| `index.html` | The page |
+| `index.html` | The page, and the messages for browsers that cannot draw it |
+| `about.js` | The credits in the menu |
+| `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
 | `detail.js` | The settings Low, Medium and High, and which one suits the computer |
@@ -66,6 +68,26 @@ A hand-made model replaces its generated building when the camera comes within 2
 **Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows.
 
 **Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames, and goes down one setting if they take over 20 ms three times in 10 seconds. After that, eight slow seconds in a row turn off ambient occlusion first, then lower the resolution, and then the setting. After 20 fast seconds all of it comes back, at most twice, so a computer that was only busy does not stay low. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
+
+## Phones, and when something goes wrong
+
+Without a mouse or trackpad, the page starts on Low with a shorter view, and offers to look around by touch. A key or a controller brings **Drive**, **Walk** and **Fly**.
+
+`problem()` in `index.html` puts a message over the page, with a button to load it again. It says so when the browser has no WebGL 2, when the page does not start, when its first files are missing and when the browser takes the graphics chip away. After the last one, the page starts again on Low by itself, once. A tile that does not load is tried three more times.
+
+## Put the map online
+
+```sh
+./scripts/viewer.sh
+uv run --locked viewer/site.py
+npx wrangler@4.177.0 deploy --config viewer/wrangler.jsonc
+```
+
+`site.py` gathers what the page needs in `out/site/`. It stops if a file is larger than 25 MiB or there are more than 100,000, which is what the paid plan of Cloudflare Workers takes. Wrangler needs version 4.34 or newer for that many files.
+
+All files but the page and the preview lie in a folder named after their contents, such as `v-6e399bfcf9`. Browsers keep them for a year, and ask for the page itself every time. A new map gets a new folder, so a visitor never sees a mix of two maps. If only the page changes, the folder keeps its name and visitors keep their files. A page that stays open during an update can miss files. It then asks the visitor to load it again.
+
+`_headers` sets the cache rules. It also lets the page run only its own scripts and load only its own files.
 
 ## Test another computer
 

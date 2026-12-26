@@ -21,8 +21,7 @@ const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ name, origin: [easting, northing], kinds, pieces, cells }) {
-  document.title = name + ' · 3D terrain';
+export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -43,7 +42,11 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     redraw();
   });
   let ratio;
-  function resolve() { renderer.setPixelRatio(ratio = Math.min(devicePixelRatio, detail.ratio)); }
+  // A small screen gets sharper, as far as its pixels stay few.
+  function resolve() {
+    const most = Math.min(2, Math.sqrt(1.4e6 / (innerWidth * innerHeight)));
+    renderer.setPixelRatio(ratio = Math.min(devicePixelRatio, Math.max(detail.ratio, most)));
+  }
   resolve();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -76,14 +79,25 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   const prepare = object => lit.then(() => render.prepare(object));
   lit.then(render.start).then(() => {
     performance.mark('shaders');
-    pictured = true;
+    pictured = running = true;
+    document.body.dataset.shown = '';
     redraw();
   }).catch(error => {
     console.error(error);
-    ui.status('Unable to load the textures folder beside map.html.');
+    problem('The map did not load', MISSING);
   });
-  // Reload if the browser drops the GPU context, because release() empties the arrays to restore it from.
-  renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
+  // The browser can take the graphics chip away, often when memory runs out. release() has emptied the arrays to go on from,
+  // so start again, on Low. If that happens twice, leave it to the person.
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    problem('The graphics stopped', 'The browser took the graphics chip away, often because memory ran out. The map starts again with less detail.');
+    let again = true;
+    try {
+      again = !sessionStorage.low;
+      sessionStorage.low = 1;
+      delete localStorage.detail;
+    } catch {}
+    if (again) renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
+  });
 
   const frustum = new THREE.Frustum();
   const ray = new THREE.Raycaster();
