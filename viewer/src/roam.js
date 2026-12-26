@@ -254,6 +254,17 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       if (start) stand(start.position.x, start.position.y, start.position.z, start.angle);
     });
   }
+  // Start at a place that is known to be good.
+  function startAt(name, { x, y, z, heading }) {
+    if (mode) stop();
+    if (name === 'fly') launch(x, z, heading);
+    else arrive(x, z, () => {
+      world.prepare(new THREE.Vector3(x, y, z));
+      const floor = world.floor(x, z, y + 3);
+      if (floor?.wet === false) stand(x, floor.height, z, heading);
+      else startWalk(x, z);
+    }, y, heading);
+  }
   function launch(x, z, heading) {
     parked = false;
     flight.launch(x, z, heading);
@@ -412,7 +423,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode && !ui.open && document.pointerLockElement !== canvas) ui.openMenu();
   });
   return {
-    stop, getOut, getIn, go, lookAround, pos,
+    stop, getOut, getIn, go, startAt, lookAround, pos,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },

@@ -131,9 +131,5 @@ export function setupControls({ renderer, scene, camera, controls, area, kinds, 
   }
   const numbers = hash.split(',').map(Number);
   if (numbers.length === 6 && !numbers.some(Number.isNaN)) look(...numbers);
-  return { view, look, stopFocus, places: [['city', 'Whole map'], ['top', 'From above'], ['bank', 'Bank'], ['blackfriars', 'Blackfriars Bridge'],
-    ['cannon', 'Cannon Street station'], ['finsbury', 'Finsbury Circus'], ['temple', 'Inner Temple Garden'], ['circus', 'Holborn Circus'],
-    ['holborn', 'Holborn Viaduct'], ['farringdon', 'Farringdon Street'], ['william', 'King William Street'], ['london', 'London Bridge'],
-    ['ludgate', 'Ludgate Circus'], ['monument', 'Monument'], ['southwark', 'Southwark Bridge'], ['paul', 'St Paul’s Churchyard'],
-    ['thames', 'River Thames'], ['lion', 'White Lion Hill']] };
+  return { view, look, stopFocus };
 }

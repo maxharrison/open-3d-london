@@ -11,7 +11,8 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | File in `src/` | Contents |
 | --- | --- |
 | `index.html` | The page, and the messages for browsers that cannot draw it |
-| `about.js` | The credits in the menu |
+| `about.js` | The credits in the menu, and the address of the source code |
+| `places.js` | The places on the start screen |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
@@ -111,7 +112,7 @@ Three things wait until the first view is complete: the large pictures of 1,024 
 
 ## Open at a fixed view
 
-Add a camera position to the address to open the page there, such as `map.html#532705,181116,14,-28,60,42`. The numbers are the target's easting, northing and height, then the camera's offset from it in metres to the east, up and to the south. The view settles onto the ground or bridge nearest that height. A location name also works, such as `map.html#bank`.
+Add a camera position to the address to open the page there, such as `map.html#532705,181116,14,-28,60,42`. The numbers are the target's easting, northing and height, then the camera's offset from it in metres to the east, up and to the south. The view settles onto the ground or bridge nearest that height. A location name also works, such as `map.html#bank`, or `map.html#city` for the whole map. All of these skip the start screen.
 
 ## Light
 
@@ -119,9 +120,15 @@ The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when abo
 
 ## Interface
 
-`interface.js` draws everything on the page but the picture and the small map. The start page offers **Drive**, **Walk** and **Fly**. While you travel, the page shows the speed in km/h, the height when flying, and the small map. A row of buttons fades after seven seconds and comes back after a change. A warning shows only while you need it.
+`interface.js` draws everything on the page but the picture and the small map.
 
-**Esc** or Options opens the menu with places, light, camera, sound, all controls and the way back to the map. D-pad down opens the picker for **Drive**, **Walk** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
+The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** three times drives over Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Drive**, **Walk** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
+
+`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
+
+While you travel, the page shows the speed in km/h, the height when flying, and the small map. A row of buttons fades after seven seconds and comes back after a change. A warning shows only while you need it.
+
+**Esc** or Options opens the menu with the start screen under **Places**, the whole map, light, camera, sound, all controls and the way back to the map. D-pad down opens the picker for **Drive**, **Walk** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
 
 On the start page, drag to turn the map, right-drag to move it and scroll to zoom. Click to name what is there, double-click to go closer, and right-click to copy the coordinates.
 

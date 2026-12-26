@@ -542,10 +542,10 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     if (groundMeshes().some(mesh => near(mesh, controls.target))) begin();
     else teleport(x, z);
   }
-  // Start on the nearest road to a point.
-  function teleport(x, z) {
+  // Start on the nearest road to a point, if possible along a heading.
+  function teleport(x, z, y, heading) {
     stop();
-    arrive(x, z, begin);
+    arrive(x, z, begin, y, heading);
   }
   const commands = { KeyF: 'out', KeyR: 'restart', KeyQ: 'last', KeyE: 'next', KeyV: 'camera' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',

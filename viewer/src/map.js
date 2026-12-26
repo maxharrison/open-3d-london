@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { aircraft } from './aircraft.js';
 import { setupCollision } from './collide.js';
 import { setupControls } from './controls.js';
 import { detail, setupDetail } from './detail.js';
@@ -12,9 +13,11 @@ import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupPace } from './pace.js';
+import { places } from './places.js';
 import { read } from './read.js';
 import { setupRoaming } from './roam.js';
 import { testSpeed } from './speed.js';
+import { vehicles } from './vehicles.js';
 import { setupStream } from './stream.js';
 
 const CELL = 768;
@@ -175,6 +178,10 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, controls.getDistance() * .01);
     // While driving or walking, draw only the nearest 1.6 km. Distant tiles then fall
     // outside the frustum, so they neither load nor draw.
+    // The start screen covers the left, or the foot of a phone. Move the middle of the picture into the free part.
+    const wide = innerWidth > 640;
+    if (ui.open === 'start') camera.setViewOffset(innerWidth, innerHeight, wide ? -.17 * innerWidth : 0, wide ? 0 : .24 * innerHeight, innerWidth, innerHeight);
+    else camera.clearViewOffset();
     camera.far = street ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -226,11 +233,11 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;
-  function arrive(x, z, then) {
+  function arrive(x, z, then, y = controls.target.y, heading = 2.53) {
     const id = ++arrivals;
     arriving = true;
-    controls.target.set(x, controls.target.y, z);
-    camera.position.copy(controls.target).add(new THREE.Vector3(-24, 32, 34));
+    controls.target.set(x, y, z);
+    camera.position.copy(controls.target).add(new THREE.Vector3(-42 * Math.sin(heading), 32, -42 * Math.cos(heading)));
     controls.update();
     redraw();
     let frames = 0;
@@ -264,9 +271,28 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     }
   };
   const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
-  const { view, look, places, stopFocus } = setupControls({ renderer, scene, camera, controls, area, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  // The places of the start screen that this map holds.
+  const spots = places.map(place => {
+    const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
+    return { ...place, walk: spot(place.walk), drive: spot(place.drive), fly: spot(place.fly) };
+  }).filter(({ drive: { x, z } }) => stream.has(x, z));
+  const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   ui.connect({
-    places, able: () => able,
+    able: () => able, places: spots,
+    look: spot => {
+      stopFocus();
+      look(...spot.view);
+      stream.expect(spot.drive);
+    },
+    start(mode, spot) {
+      stopFocus();
+      travel.stop();
+      stream.expect();
+      const { x, y, z, heading } = spot[mode];
+      if (mode === 'drive') driving.teleport(x, z, y, heading);
+      else roaming.startAt(mode, spot[mode]);
+    },
+    kinds: mode => (mode === 'drive' ? vehicles : aircraft).map(({ name }) => name),
     go(mode) {
       stopFocus();
       if (mode !== 'drive') roaming.go(mode);
@@ -282,7 +308,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       if (mode === 'drive') driving.step(by);
       else if (mode === 'fly') roaming.step(by);
     },
-    place: name => view(name),
+    whole: () => view('city'),
     leave: () => travel.stop(),
     resume: () => roaming.resume(),
     restart: () => driving.active ? driving.restart() : roaming.restart(),
@@ -295,6 +321,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
     muted: () => driving.muted, mute: () => driving.mute()
   });
+  if (!location.hash && spots.length) ui.openStart();
   if (timing) testSpeed({
     gl, ui, setting, look,
     async ready() {

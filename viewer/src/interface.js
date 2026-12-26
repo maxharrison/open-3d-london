@@ -27,7 +27,7 @@ const TABLE = [
 export function setupInterface() {
   const $ = id => document.getElementById(id), body = document.body;
   const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
-  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, place = 0, shown = '', chipList = [], flashing, saying, alarm = '';
+  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, spot, step = '', shown = '', chipList = [], flashing, saying, alarm = '';
 
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
   const element = (tag, name, text = '', click) => {
@@ -57,7 +57,7 @@ export function setupInterface() {
     if (now) travels();
     drawModes();
     if (open === 'controls') drawControls();
-    if (open === 'menu') drawMenu();
+    if (listing()) drawMenu();
     drawChips();
     flash();
   }
@@ -106,6 +106,7 @@ export function setupInterface() {
     set($('pickHelp'), n ? `◀ ▶ choose   ▲ ▼ change   ${n.a} go   ` + (open ? `${n.b} back` : `${n.menu} menu`) : '');
   }
   function start(mode) {
+    if (open === 'start') return begin(mode);
     close();
     does.go(mode);
   }
@@ -113,14 +114,16 @@ export function setupInterface() {
   function show(name) {
     if (!open && name) document.exitPointerLock?.();
     open = name;
-    if (name) body.dataset.open = name === 'controls' ? 'menu' : name;
+    if (name) body.dataset.open = name === 'picker' ? name : 'menu';
     else delete body.dataset.open;
     menu.hidden = !name || name === 'picker';
     menu.classList.toggle('wide', name === 'controls');
+    menu.classList.toggle('start', name === 'start');
   }
   // Hold the buttons back from the car, person or plane until they are let go.
   function close() {
     if (!open) return;
+    clearTimeout(resting);
     show('');
     waiting = Boolean(pad);
     flash();
@@ -132,11 +135,12 @@ export function setupInterface() {
     drawModes();
   }
   function openMenu() {
-    const mode = body.dataset.mode, places = does.places;
+    const mode = body.dataset.mode;
     // Each row runs something, or has values to step through.
     rows = [
       mode && ['Continue', close],
-      ['Places', () => { close(); does.place(places[place][0]); }, () => places[place][1], by => { place = (place + by + places.length) % places.length; }],
+      does.places.length && ['Places', openStart],
+      ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
@@ -151,8 +155,67 @@ export function setupInterface() {
     show('menu');
     drawMenu();
   }
+  // The start screen asks where to go, then how, then with which vehicle. Enter alone drives over Tower Bridge.
+  const asks = {
+    where() {
+      const go = place => () => {
+        spot = place;
+        // A trip that goes on keeps its place until the new one starts.
+        if (!body.dataset.mode) does.look(place);
+      };
+      const at = Math.max(0, does.places.indexOf(spot));
+      rows = [...does.places.map(place => [place.title, () => { go(place)(); touch ? close() : ask('how'); }, , , go(place)]), ['Look around freely', close]];
+      row = at;
+    },
+    how() {
+      rows = MODES.map(([mode, title]) => [title, () => {
+        if (mode === 'walk') return begin(mode);
+        chosen = MODES.findIndex(([name]) => name === mode);
+        ask('vehicle');
+      }]);
+      row = Math.min(chosen, 2);
+    },
+    vehicle() {
+      const [mode] = MODES[chosen], kinds = does.kinds(mode), now = kinds.indexOf(does.kind(mode));
+      rows = kinds.map((kind, i) => [kind, () => {
+        does.step(mode, i - now);
+        begin(mode);
+      }]);
+      row = now;
+    }
+  };
+  function ask(what) {
+    step = what;
+    asks[what]();
+    if (what === 'where') rows[row][4]?.();
+    drawMenu();
+  }
+  function begin(mode) {
+    close();
+    does.start(mode, spot);
+  }
+  function openStart() {
+    show('start');
+    ask('where');
+  }
+  // Show the place of a row once the choice rests on it for a moment.
+  let resting;
+  function rest() {
+    clearTimeout(resting);
+    const look = open === 'start' && rows[row][4];
+    if (look) resting = setTimeout(look, 250);
+  }
+  const listing = () => open === 'menu' || open === 'start';
   function drawMenu() {
-    page.replaceChildren(...rows.map(([title, run, value, step], i) => {
+    const head = element('div', 'head');
+    if (open === 'start') {
+      const title = { where: 'Open 3D London', how: spot?.title, vehicle: `${MODES[chosen][1]} · ${spot?.title}` }[step];
+      if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
+      head.append(element('h1', '', title));
+      if (step === 'where') head.append(element('p', '', 'A model of London at true scale, made with AI from open data. Where do you want to go?'));
+      else head.append(element('p', '', step === 'how' ? 'How do you want to go?' : 'With which one?'));
+    }
+    page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
       const line = element('div', 'row' + (i === row ? ' chosen' : ''));
       const act = by => () => {
         row = i;
@@ -167,12 +230,14 @@ export function setupInterface() {
       }
       line.onpointerenter = () => {
         if (row === i) return;
-        page.children[row].classList.remove('chosen');
+        page.children[row+1].classList.remove('chosen');
         line.classList.add('chosen');
         row = i;
+        rest();
       };
       return line;
-    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    page.children[row+1].scrollIntoView({ block: 'nearest' });
   }
   function drawControls() {
     const known = pad || { id: 'playstation' };
@@ -204,15 +269,17 @@ export function setupInterface() {
   }
   function back() {
     if (open === 'controls') openMenu();
+    else if (open === 'start' && step !== 'where') ask(step === 'how' ? 'where' : 'how');
     else close();
   }
   // Move through what is open, or through the start page.
   function move(across, down) {
     if (open === 'controls') menu.scrollBy(0, down * 160);
-    else if (open === 'menu') {
+    else if (listing()) {
       if (down) row = (row + down + rows.length) % rows.length;
       else rows[row][3]?.(across);
       drawMenu();
+      if (down) rest();
     } else {
       if (across) chosen = (chosen + across + 3) % 3;
       else does.step(MODES[chosen][0], down);
@@ -220,7 +287,7 @@ export function setupInterface() {
     }
   }
   function enter() {
-    if (open === 'menu') {
+    if (listing()) {
       if (rows[row][1]) rows[row][1]();
       else move(1, 0);
     } else if (open !== 'controls' && does.able()) start(MODES[chosen][0]);
@@ -289,6 +356,8 @@ export function setupInterface() {
     e.stopImmediatePropagation();
   }, true);
   $('open').onclick = openMenu;
+  // A click beside the list goes to the map.
+  menu.onclick = e => { if (open === 'start' && e.target === menu) close(); };
 
   return {
     connect(actions) {
@@ -300,7 +369,7 @@ export function setupInterface() {
     // Nothing moves behind the picker or the menu.
     get paused() { return Boolean(open || waiting); },
     get open() { return open; },
-    openMenu, say, flash, report,
+    openMenu, openStart, say, flash, report,
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },
