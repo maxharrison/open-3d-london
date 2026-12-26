@@ -7,11 +7,13 @@ from rasterio.windows import from_bounds
 
 DSM = "data/build/dsm.tif"
 DTM = "data/build/dtm.tif"
+# The bare survey, corrected beside buildings by yards.py.
+GROUND = "data/build/ground.tif"
 
 
 class Lidar:
     def __init__(self):
-        with rasterio.open(DSM) as dsm, rasterio.open(DTM) as dtm:
+        with rasterio.open(DSM) as dsm, rasterio.open(GROUND) as dtm:
             self.transform = dsm.transform
             self.dsm = np.where(dsm.read(1) > -1000, dsm.read(1), np.nan)
             window = from_bounds(*dsm.bounds, dtm.transform)

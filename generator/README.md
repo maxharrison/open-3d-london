@@ -12,6 +12,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `boundary.py` | The map area |
 | `trim.py` | Trims the OSM layers to an area that is not a rectangle |
 | `overrides.py` | Applies and checks local corrections |
+| `yards.py` | Corrects the bare survey beside buildings |
 | `smooth.py` | Display terrain |
 | `streets.py` | Roads, pavements and markings, and the static map |
 | `profiles.py` | Road widths and kerbs, and the direction in which each street is read |
@@ -89,6 +90,7 @@ Import `grid.py` in any Python tool that converts coordinates, and convert with 
 
 Use OSM for what exists and where, and LiDAR for ground heights and for building heights that OSM lacks. Missing tags can leave gaps.
 
+- The bare survey guesses the ground under buildings, and the guess can sink a whole yard or street between them. There the ground takes the height of the first return, where that runs on in steps under 12 cm per metre from at least 30 m² on which both surveys agree. Bridges, railways, water and covered ways are left out. A tower that hangs over a yard hides it from both surveys, so its ground stays a guess.
 - The display terrain uses 2 m smoothing, and bridge decks keep their estimated heights. It fills local dips while preserving road samples. Near a road bridge it fills no higher than the nearest street in view of the survey. This can hide real excavations and sunken courtyards. Use `out/terrain.tif` for measurements.
 - Roads use `width` where mapped. Elsewhere, consistent pairs of kerbs set both edges along runs of at least 12 samples, roughly one per metre. Gaps fall back to `lanes` at 3.3 m per lane with a 4 m minimum, then road class. One-way class defaults are capped at 4.5 m. Nearby kerbs refine individual edges, and can widen one-way and lane-count widths by up to 4 m on each side. Kerb points mapped at crossings then correct the edges that no kerb line sets, by up to 4 m. Kerbs found in the LiDAR ground do the same, away from those points. A find needs a steady rise of at least 4 cm along 10 m or more, within 4 m of the expected edge. Corrections run straight from one to the next and fade over about 100 m past the last one. The survey ended in 2020, so an unmapped change since then is drawn as it was.
 - Pavements require sidewalk tags or mapped paths. Where a road side has no sidewalk of its own, pavement fills up to 6 m beyond the edge to a parallel sidewalk line, the edge of a park or other cover, or across a median to the next carriageway. Enclosed pockets under 100 m² between street surfaces are paved. Without a `width`, a mapped sidewalk keeps its own surface out to its road and to buildings within 8 m, and a pedestrian street reaches sidewalks or buildings within 12 m on each side. Neither crosses the edge of a park or other cover. A pedestrian street keeps within 1 m of its usual width over about 50 m, so corners and side streets do not make it bulge. Connected runs of asphalt footway under 50 m are drawn as paving. Kerbs drop at every crossing, except beside a point tagged `kerb=raised`. Corner radii, dropped kerb ramps and marking dimensions are estimates.
