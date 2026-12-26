@@ -1865,6 +1865,390 @@
     }
    ]
   },
+  "semi": {
+   "name": "Semi-detached house",
+   "count": 44741,
+   "looks": [
+    {
+     "weight": 4,
+     "wall": {
+      "material": "render",
+      "colours": [
+       "#e2dac7",
+       "#d9cfb8",
+       "#d3cdc0",
+       "#c4baa6"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       2.3,
+       0.52,
+       "square"
+      ],
+      "first": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "top": [
+       0.95,
+       2.2,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 3.3,
+     "panes": "4x2",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#24402f",
+       "#4a1f22",
+       "#1f2f45",
+       "#6b4a34",
+       "#ddd6c6"
+      ],
+      "steps": 1,
+      "porch": "hood"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.35,
+      "height": 0.2
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "tile",
+      "dormer": null,
+      "colours": [
+       "#7f5140",
+       "#74503f",
+       "#6b5546"
+      ]
+     },
+     "bay_windows": {
+      "kind": "canted",
+      "floors": "1;2",
+      "share": 0.85
+     },
+     "chimneys": true,
+     "base": {
+      "type": "plain",
+      "material": "brick",
+      "colours": [
+       "#735042",
+       "#7b5b4a",
+       "#857966"
+      ]
+     }
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "render",
+      "colours": [
+       "#e2dac7",
+       "#d9cfb8",
+       "#d3cdc0",
+       "#c4baa6"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       2.3,
+       0.52,
+       "square"
+      ],
+      "first": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "top": [
+       0.95,
+       2.2,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 3.3,
+     "panes": "4x2",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#24402f",
+       "#4a1f22",
+       "#1f2f45",
+       "#6b4a34",
+       "#ddd6c6"
+      ],
+      "steps": 1,
+      "porch": "hood"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.35,
+      "height": 0.2
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "tile",
+      "dormer": null,
+      "colours": [
+       "#7f5140",
+       "#74503f",
+       "#6b5546"
+      ]
+     },
+     "bay_windows": {
+      "kind": "canted",
+      "floors": "1;2",
+      "share": 0.85
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#7b5b4a",
+       "#857966"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       2.3,
+       0.52,
+       "square"
+      ],
+      "first": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "top": [
+       0.95,
+       2.2,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 3.3,
+     "panes": "4x2",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#24402f",
+       "#4a1f22",
+       "#1f2f45",
+       "#6b4a34",
+       "#ddd6c6"
+      ],
+      "steps": 1,
+      "porch": "hood"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.35,
+      "height": 0.2
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "tile",
+      "dormer": null,
+      "colours": [
+       "#7f5140",
+       "#74503f",
+       "#6b5546"
+      ]
+     },
+     "bay_windows": {
+      "kind": "canted",
+      "floors": "1;2",
+      "share": 0.85
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 1,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#815042",
+       "#77473c"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       2.3,
+       0.52,
+       "square"
+      ],
+      "first": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "top": [
+       0.95,
+       2.2,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 3.3,
+     "panes": "4x2",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "arch",
+      "colours": [
+       "#24402f",
+       "#4a1f22",
+       "#1f2f45",
+       "#6b4a34",
+       "#ddd6c6"
+      ],
+      "steps": 1,
+      "porch": "none"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.35,
+      "height": 0.2
+     },
+     "roof": {
+      "shape": "hipped",
+      "finish": "tile",
+      "dormer": null,
+      "colours": [
+       "#7f5140",
+       "#74503f",
+       "#6b5546"
+      ]
+     },
+     "bay_windows": {
+      "kind": "canted",
+      "floors": "1;2",
+      "share": 0.85
+     },
+     "chimneys": true
+    },
+    {
+     "weight": 2,
+     "wall": {
+      "material": "brick",
+      "colours": [
+       "#93846d",
+       "#857966",
+       "#7b5b4a"
+      ]
+     },
+     "floors": {
+      "ground": [
+       1.05,
+       2.3,
+       0.52,
+       "square"
+      ],
+      "first": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "middle": [
+       1.0,
+       2.2,
+       0.5,
+       "square"
+      ],
+      "top": [
+       0.95,
+       2.2,
+       0.5,
+       "square"
+      ]
+     },
+     "bay": 3.3,
+     "panes": "3x1",
+     "frame": "#efece3",
+     "surround": "none",
+     "first_surround": "none",
+     "door": {
+      "type": "single",
+      "colours": [
+       "#24402f",
+       "#4a1f22",
+       "#1f2f45",
+       "#6b4a34",
+       "#ddd6c6"
+      ],
+      "steps": 1,
+      "porch": "hood"
+     },
+     "top": {
+      "type": "fascia",
+      "depth": 0.25,
+      "height": 0.25
+     },
+     "roof": {
+      "shape": "gabled",
+      "finish": "tile",
+      "dormer": null,
+      "colours": [
+       "#6b5546",
+       "#5f544b"
+      ]
+     },
+     "chimneys": true
+    }
+   ]
+  },
   "stucco": {
    "name": "Stucco terrace",
    "count": 4200,
