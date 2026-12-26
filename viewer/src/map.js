@@ -284,6 +284,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     look: spot => {
       stopFocus();
       look(...spot.view);
+      // The picture moves beside the list, even if the view was the same before.
+      redraw();
       stream.expect(spot.drive);
     },
     start(mode, spot) {

@@ -22,6 +22,12 @@ Newest first.
 
 Checked with squares of 100 m and 400 m, on foot and in the air. The horizon of the big map is the same as before, byte for byte.
 
+### 2026-12-26: The card shows and copies the prompt
+
+**Show prompt** on the start screen makes the card grow and show the prompt for AI agents. The button then says **Copy prompt**. The card stays open for the rest of the visit.
+
+Checked with keys and clicks in windows of 1600 by 913, 1280 by 621 and 800 by 800 and on an imitated phone, also with copying refused.
+
 ### 2026-12-26: A card for people who want to help
 
 The links below the list of places are now a card over the picture. The arrow keys and a controller reach it to the right of the list. **Enter** three times still drives.
