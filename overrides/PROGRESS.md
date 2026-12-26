@@ -25,6 +25,7 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-26: Tested the short prompt for AI agents with a fresh agent, up to the first pictures of the clock tower at Clapham Common. It asked before each download and did not start without an open photo. CONTRIBUTING.md now builds the area of a place with `AREA=easting,northing,size`. `preview.py` now also hides the buildings in front of a model that is less than 2 m wide.
 - 2026-12-26: Modelled Wembley Stadium and the Crystal Palace transmitter, each with a simple file for afar. Both build. The deck round the stadium is not in the map, so its wall shows down to the ground. The sliding roof is open, as OSM maps it. In the LiDAR survey it is partly closed. The middle levels of the mast come from photos. `preview.py` now also hides a building with a courtyard.
 - 2026-12-26: Removed 78 corrections: 34 street layouts and one traffic island without an open source, and 43 drafts for Cornhill that were too basic. Only the island was in the map.
 - 2026-12-26: Added a prompt for AI agents to [CONTRIBUTING.md](../CONTRIBUTING.md), and tested a first wording with a fresh agent and a pub in Bush Lane. `preview.py` now shows the top of a building from the front and the back, hides large buildings from the next cell that stand in the way, and takes pictures without a model. A new agent has not tried the final wording.
