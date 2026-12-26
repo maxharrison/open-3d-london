@@ -107,6 +107,20 @@ Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf
 
 `flake.nix` supplies curl, esbuild, GDAL, Osmium, uv and Three.js 0.187, and `flake.lock` pins their versions. Run `nix flake update nixpkgs` to update the tools. Add new project tools to `flake.nix` and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with `pyproject.toml`, which pins Python 3.15, and `uv.lock` to manage `.venv/`.
 
+## Licence
+
+| Part | Licence |
+| --- | --- |
+| Code in `generator/`, `viewer/`, `scripts/` and `overrides/tools/` | [MIT](LICENSE) |
+| Hand-made models in `overrides/places/*/models/`, their scripts and GLB files | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Map corrections in `overrides/places/`, the built tiles, `roads.gpkg` and `streets.gpkg` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because they contain OSM data |
+| `terrain.tif` | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), like the LiDAR it comes from |
+| Text and pictures about the project | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Pictures of the map also need the OSM and Environment Agency credits below. |
+
+A pull request is shared under the licence of the files it changes.
+
+If you meet us in a pub on this map, you may buy us a pint. This is a wish, not a term of the licence.
+
 ## Sources and licences
 
 [Environment Agency 1 m LiDAR composite](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc) and [first return DSM](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb) © Environment Agency copyright and/or database right 2022. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
