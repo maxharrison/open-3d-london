@@ -122,9 +122,9 @@ class Finished:
                 continue
             corner = ORIGIN + np.multiply(cell, CELL) * [1, -1]
             for number, row in enumerate(json.loads(load(self.cells[cell] / f"near_{cell[0]}_{cell[1]}.js"))[1]):
-                ring = np.reshape(row[0][0], (-1, 2)) * [1, -1] + corner
+                ring, *holes = [np.reshape(ring, (-1, 2)) * [1, -1] + corner for ring in row[0]]
                 if len(ring) > 2:
-                    solid = s.Polygon(ring).buffer(0)
+                    solid = s.Polygon(ring, [hole for hole in holes if len(hole) > 2]).buffer(0)
                     if near.intersects(solid) if touching else near.contains(solid.representative_point()):
                         found.append((cell, number, row[3]))
         return found

@@ -1,0 +1,115 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-crystal-palace-transmitter",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533940,
+          171220
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/crystal-palace-transmitter.glb",
+        "sha256": "94a4613f1b5abcc53c239b20bebd936e52406ea63e5bfa413beab5774ec64228",
+        "far": "models/crystal-palace-transmitter-far.glb",
+        "far_sha256": "3a853fef8f656e9417840d6af3698e08f42e6842256d4a48cca1df1e22ff139d",
+        "alone": true,
+        "replaces": {
+          "way/4960820": 20
+        },
+        "source": "OSM way/4960820 v20 for the foot and its angle, EA 1 m LiDAR (first return DSM) for the height of the tip and the galleries, and the listed photos for the other levels, the bracing and the aerials.",
+        "reason": "The generated building is a solid glass tower of 219 m. The real one is an open steel mast that is seen from much of south London.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2005-07-01_-_United_Kingdom_-_England_-_London_-_Crystal_Palace_-_Crystal_Palace_Transmitter.jpg",
+            "author": "C. G. P. Grey",
+            "date": "2005",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_(33657336328).jpg",
+            "author": "Mike McBey",
+            "date": "2019-03-18",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_Mast_-_geograph.org.uk_-_3656104.jpg",
+            "author": "Martin Addison",
+            "date": "2013-09-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_Tower_-_geograph.org.uk_-_3756431.jpg",
+            "author": "Len Williams",
+            "date": "2013-11-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_transmitter_-_geograph.org.uk_-_3594623.jpg",
+            "author": "Bikeboy",
+            "date": "2013-07-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_Transmitter_2024-11-20.jpg",
+            "author": "Matt Brown",
+            "date": "2024-11-20",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_Transmitting_Station_-_geograph.org.uk_-_7062107.jpg",
+            "author": "Peter Trimming",
+            "date": "2022-01-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_Transmitter_-_geograph.org.uk_-_8137138.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-08-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_transmitter_from_the_air_-_geograph.org.uk_-_6248316.jpg",
+            "author": "Thomas Nugent",
+            "date": "2019-08-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:DM2025_Crystal_Palace_Transmitter_with_the_Croydon_transmitter_in_the_distance.jpg",
+            "author": "Dm4244",
+            "date": "2025-04-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_TV_transmission_mast_-_geograph.org.uk_-_2505276.jpg",
+            "author": "Robert Lamb",
+            "date": "2011-07-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Crystal_Palace_TV_mast_from_Crystal_Palace_Park_-_geograph.org.uk_-_6156438.jpg",
+            "author": "Robert Lamb",
+            "date": "2019-05-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_transmitter_from_Alleyn_Road_-_geograph.org.uk_-_3594618.jpg",
+            "author": "Bikeboy",
+            "date": "2013-07-24",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
