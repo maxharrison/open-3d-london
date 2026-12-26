@@ -18,6 +18,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-25: The woodland ground
+
+- The ground under trees and scrub is closer to the green of the lawns. Its dark patches had hard, straight edges in Kensington Gardens.
+
+Checked in pictures on the map with 119,901 trees. Speed and memory did not change with the trees: 1 of 14,316 frames took over 20 ms in 35 km of fast flight, and the page needs 4.2 GB at most.
+
 ### 2026-12-25: The East block
 
 - People can walk on models that stand on their own, such as footbridges. Their simple model is their solid shape.
