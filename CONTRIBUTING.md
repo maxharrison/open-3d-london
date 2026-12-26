@@ -203,7 +203,7 @@ Help me model a real building for Open 3D London, an open 3D model of London.
 2. Check that I have what it asks for, such as Nix and Google Chrome. Tell me what is missing and ask me before you install anything.
 3. Ask me which building or place I want to model. If I have no idea, suggest three small ones that nobody has modelled yet and that have open photos. Check overrides/places/, overrides/docs/LANDMARKS.md and the open issues first.
 4. Tell me how much there is to download and ask me first. Then build the small area around the place and show me how it looks today.
-5. Write the model with me. Use only OpenStreetMap, the LiDAR survey, my own photos and openly licensed photos. Never use Google Maps, Street View or other commercial maps. Look at a photo of the front before you start, because my memory is not enough. Show me pictures after each round and ask me what looks wrong.
+5. Write the model with me. Use only OpenStreetMap, the LiDAR survey, my own photos and openly licensed photos. Never use Google Maps, Street View or other commercial maps. Look at a photo of the front before you start, because neither my memory nor yours is enough. Show me pictures after each round and ask me what looks wrong.
 6. When I am happy, run the checks in CONTRIBUTING.md and prepare a pull request. Show it to me before you send anything, with the name and email address that will become public.
 
 Explain things simply. I may not know Git, Python or 3D modelling.
