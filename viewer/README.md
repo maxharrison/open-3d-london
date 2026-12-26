@@ -130,7 +130,7 @@ While you travel, the page shows the speed in km/h, the height when flying, and 
 
 **Esc** or Options opens the menu with the start screen under **Places**, the whole map, light, camera, sound, all controls and the way back to the map. D-pad down opens the picker for **Drive**, **Walk** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
 
-On the start page, drag to turn the map, right-drag to move it and scroll to zoom. Click to name what is there, double-click to go closer, and right-click to copy the coordinates.
+While you do not travel, drag to turn the map, right-drag to move it and scroll to zoom. Click to name what is there, double-click to centre it, and right-click to copy the coordinates.
 
 Scripts can wait for `document.body.dataset.ready === 'true'`. It is set while the trees, the buildings and all ground for the view are loaded.
 
@@ -168,7 +168,7 @@ Choose a **Sports car**, **London bus**, **Small car** or **Grand tourer**, then
 
 The arrow keys also drive. The next vehicle appears on the spot. If it does not fit, you keep the current one. The bus needs 4.4 m of headroom and takes wider turns.
 
-Get out, walk back beside the vehicle and press the same button to get in. The vehicle can leave the road and cross pavements, grass and bare ground at the selected level. Try **Holborn Viaduct** and **Farringdon Street below** to drive above and below the same junction.
+Get out, walk back beside the vehicle and press the same button to get in. The vehicle can leave the road and cross pavements, grass and bare ground at the selected level. Open `map.html#holborn` or `map.html#farringdon` and choose **Drive** to drive above or below the same junction.
 
 The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. Bridge parapets and piers stop it. Buildings stop the car, and a glancing hit turns it along the wall. Water and the map edge also stop it. The camera moves in when a wall is in its way. Driving mode does not simulate traffic.
 

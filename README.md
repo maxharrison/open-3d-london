@@ -2,6 +2,8 @@
 
 **An open 3D model of London, built with AI and open data. Drive, walk and fly around it in your browser.**
 
+**Open the map: [open-3d-london.maxharrison.me](https://open-3d-london.maxharrison.me)**
+
 The aim is to recreate London in as much detail as possible, down to your street, your local pub and the park around the corner. So far the model covers 61 km² of central London and around 77,000 buildings. It runs offline.
 
 You can help. Pick one building or place, model it, and open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how. Later, we want anyone to be able to donate their leftover AI tokens too.
@@ -32,19 +34,40 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 
 ## Explore the map
 
+The page opens on the start screen, over Tower Bridge. Choose a place, then **Drive**, **Walk** or **Fly**, then a vehicle. **Enter** three times drives over Tower Bridge. **Look around freely** goes to the map without a trip.
+
+You need a keyboard or a game controller to travel. A phone or tablet alone can look around.
+
+| Action | Keyboard and mouse | PlayStation controller | Xbox controller |
+| --- | --- | --- | --- |
+| Choose in a list | Arrow keys, then **Enter**, or the mouse | D-pad, then Cross | D-pad, then A |
+| Open the menu, or go back | **Esc** | Options | Menu |
+| Drive, walk or fly | **1**, **2**, **3** | D-pad down | D-pad down |
+| Move | **WASD** | Left stick, R2 and L2 | Left stick, RT and LT |
+| Look around | Mouse, or drag while driving | Right stick | Right stick |
+| Get in, get out, or jump from a plane | **F** | Triangle | Y |
+| Change the camera distance | **V** | Create | View |
+
+A plane also needs the arrow keys to climb, dive and roll. The [driving](viewer/README.md#drive) and [walking and flying](viewer/README.md#walk-and-fly) guides have all the controls, and so does **Controls** in the menu.
+
+The menu also has:
+
+- **Places**, to go back to the start screen.
+- **Whole map**, to see all of it at once.
+- **Light**, for a clear day, golden hour or dusk.
+- **Detail**, which the page sets for your computer. Choose **Low** if it runs slowly, or **High** if you have a fast graphics chip.
+- **About**, with all sources.
+
+When you are not travelling, use the mouse or your fingers on the map:
+
 | Action | Control |
 | --- | --- |
-| Orbit | Drag or use one finger |
-| Pan | Arrow keys, right-drag, Shift-drag or two-finger drag |
+| Turn the map | Drag, or use one finger |
+| Move the map | Right-drag, Shift-drag, arrow keys, or drag with two fingers |
 | Zoom | Scroll or pinch |
-| Identify a surface | Click |
-| Copy British National Grid coordinates and the selected surface height | Right-click |
-| Centre the view without changing the angle or zoom | Double-click |
-| Look straight down or return to the starting view | **Top view** or **Reset** |
-
-Use **Go to location** to compare **Holborn Viaduct** with **Farringdon Street below**. Try **Bank** for junctions or **Finsbury Circus** for the **Trees** and **Buildings** layers. Both layers start on.
-
-Choose **Drive**, **Walk** or **Fly**, and use the keyboard or a game controller. Press **F** to move between them. See [driving](viewer/README.md#drive) and [walking and flying](viewer/README.md#walk-and-fly) for the controls.
+| Name what is there | Click |
+| Centre a point | Double-click |
+| Copy the British National Grid coordinates and the height | Right-click |
 
 ## Outputs
 
@@ -52,7 +75,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 
 | File | Contents |
 | --- | --- |
-| `out/map.html` and `out/tiles/` | Offline Three.js viewer, terrain tiles and optional layers |
+| `out/map.html` and `out/tiles/` | Offline Three.js viewer, and the tiles that it loads |
 | `out/map.png` | Static overhead map at two pixels per metre. The viewer build cuts it into `out/minimap/`. |
 | `out/terrain.tif` | Original clipped 1 m LiDAR grid for measurements, with NoData set to `-9999` |
 | `out/roads.gpkg` | 2D road centrelines with OSM IDs, names and road classes |
