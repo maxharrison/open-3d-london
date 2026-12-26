@@ -128,6 +128,8 @@ About 3,200 buildings turn to stucco this way. The review page said 4,500, from 
 
 A type has one or more `looks`, each with a `weight`. Pick the look, and every colour and optional part, from the building's seed, so that neighbours differ and rebuilds stay the same. A mapped colour or material wins over the look's, and prefers a look with that material. A look with `like` copies the first look of another type and changes only the listed settings.
 
+A building draws a number and takes it modulo the sum of the weights. To give a type more looks without changing buildings that are fine, make the new sum a multiple of the old one and repeat the old looks in the same places. `hotel`, `period`, `office` and `estate` do this, so some of their looks are in the list twice.
+
 | Setting | Meaning |
 | --- | --- |
 | `wall` | Material, and the colours to pick from. Sunlight in the viewer makes brick and concrete brighter, and brick more orange, so their colours are set darker than they look. Multiply the red, green and blue that you want by 0.84, 0.87 and 0.92 for brick, and all three by 0.84 for concrete. |

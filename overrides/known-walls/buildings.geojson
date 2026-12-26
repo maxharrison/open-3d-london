@@ -1,0 +1,401 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/26706806",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 20,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "The Ritz London. The hotel is faced in pale stone. The map draws it in red brick.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/190845971",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 22,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "The Athenaeum Hotel. A pale front on Piccadilly. This one is less sure than the others, so check a photo first.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/20336311",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Intercontinental London Park Lane. The block of the 1970s is faced in pale Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/230384426",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 25,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Sheraton Grand London Park Lane Hotel. The front of the 1920s on Piccadilly is pale stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/237702955",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Cambridge House. The old mansion at 94 Piccadilly is faced in Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/120316250",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 20,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Apsley House. The house at Hyde Park Corner is faced in Bath stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/314225410",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 23,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "concrete"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "London Hilton on Park Lane. The tower of 1963 is pale concrete.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/39814415",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 38,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Selfridges. The long front with giant columns on Oxford Street is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/10811256",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 25,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "BBC Broadcasting House. The rounded front of 1932 is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/78291",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 58,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Foreign, Commonwealth and Development Office. The government palace on Whitehall is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/133153176",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 16,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Horse Guards. Both fronts are Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/4266524",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 12,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Lancaster House. The house beside Green Park is Bath stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/2147869",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "stucco"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "The Travellers Club. The club on Pall Mall is stucco.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/30734455",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 11,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "South Africa House. The front on Trafalgar Square is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/25895232",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 21,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "The Security Service, Thames House. The front on Millbank is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/116368181",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 9,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Goldsmiths' Hall. The livery hall is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/539317283",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 31,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Guildhall. The medieval hall and its porch are stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/81071485",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 40,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "stucco"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Theatre Royal, Drury Lane. The front and the portico are stucco.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/153661824",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 13,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "stucco"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Theatre Royal Haymarket. The front with the portico by Nash is stucco.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/148386208",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 8,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Aldwych Theatre. The front is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/322465230",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 11,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Novello Theatre. The front is Portland stone.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/5987419",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 19,
+        "expect": {
+          "building:material": null
+        },
+        "tags": {
+          "building:material": "limestone"
+        },
+        "source": "General knowledge of the building. No photo was looked at for this entry.",
+        "reason": "Royal Festival Hall. The walls that are not glass are Portland stone.",
+        "reviewed": false
+      }
+    }
+  ]
+}
