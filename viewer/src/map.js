@@ -18,12 +18,14 @@ import { setupStream } from './stream.js';
 
 const CELL = 768;
 
-// Coordinates here are metres east and south of the north-west corner of this map. The tiles count from the corner of
-// the whole grid, west and north of it.
+// Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
+// counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
 export function showMap({ name, origin: [easting, northing], kinds, pieces, cells }) {
   document.title = name + ' · 3D terrain';
-  const [west, north, east, south] = [0, 1, 0, 1].map((axis, i) => cells.reduce((edge, cell) => i < 2 ? Math.min(edge, cell[axis] * CELL) : Math.max(edge, (cell[axis] + 1) * CELL), i < 2 ? Infinity : 0));
-  const width = east - west, height = south - north, origin = [easting + west, northing - north];
+  const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
+  const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
+  const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
+  const origin = [easting + west, northing - north];
   const ui = setupInterface();
   // Reversed depth stays exact for many kilometres, though the camera also has to see what is 15 cm away.
   // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
@@ -136,7 +138,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, controls.getDistance() * .01);
     // While driving or walking, draw only the nearest 1.6 km. Distant tiles then fall
     // outside the frustum, so they neither load nor draw.
-    camera.far = street ? 1600 : 18000;
+    camera.far = street ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
@@ -215,7 +217,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut: () => roaming.getOut(), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, ui, width, height, highest: stream.highest
+    renderer, scene, camera, controls, world, redraw, arrive, driving, ui, area, highest: stream.highest
   });
   const travel = {
     get active() { return driving.active || roaming.active; },
@@ -232,8 +234,8 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
       driving.teleport(x, z);
     }
   };
-  const minimap = setupMinimap({ travel, cells: stream.cells, width, height, origin });
-  const { view, look, places, stopFocus } = setupControls({ renderer, scene, camera, controls, width, height, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
+  const { view, look, places, stopFocus } = setupControls({ renderer, scene, camera, controls, area, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   ui.connect({
     places, able: () => able,
     go(mode) {

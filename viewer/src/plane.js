@@ -9,7 +9,8 @@ const LIFT = 1.44, INVERTED = -1.1, FLAPS = .9;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const Y = new THREE.Vector3(0, 1, 0);
 
-export function setupPlane({ world, scene, camera, width, height, highest }) {
+export function setupPlane({ world, scene, camera, area, highest }) {
+  const middle = { x: (area.west + area.east) / 2, z: (area.north + area.south) / 2 };
   const models = aircraft.map(buildAircraft);
   const plane = new THREE.Group(), pos = plane.position, eye = new THREE.Vector3(), aim = new THREE.Vector3();
   const start = new THREE.Vector3(), look = setupLook(-1.1, .9), boom = setupBoom(world);
@@ -80,8 +81,8 @@ export function setupPlane({ world, scene, camera, width, height, highest }) {
   function launch(x, z, angle) {
     const run = aircraft[kind].cruise * 10;
     const ahead = new THREE.Vector3(x + run * Math.sin(angle), 0, z + run * Math.cos(angle));
-    if (ahead.x < 0 || ahead.x > width || ahead.z < 0 || ahead.z > height) {
-      angle = Math.atan2(width / 2 - x, height / 2 - z);
+    if (ahead.x < area.west || ahead.x > area.east || ahead.z < area.north || ahead.z > area.south) {
+      angle = Math.atan2(middle.x - x, middle.z - z);
       ahead.set(x + run * Math.sin(angle), 0, z + run * Math.cos(angle));
     }
     const route = new THREE.Box3().setFromPoints([start.set(x, 0, z), ahead]).expandByScalar(100);
@@ -209,10 +210,10 @@ export function setupPlane({ world, scene, camera, width, height, highest }) {
     const brush = above < 5 && Math.abs(roll) < .6 && above + spec.wheels + rise < reach * Math.abs(Math.sin(roll)) + .6;
     if (brush) turnRate = -roll * 6;
     // Steer back towards the city outside the map. Give the faster planes a tighter turn here.
-    const out = Math.max(-pos.x, pos.x - width, -pos.z, pos.z - height);
+    const out = Math.max(area.west - pos.x, pos.x - area.east, area.north - pos.z, pos.z - area.south);
     if (out > 100) returning = true;
     if (returning) {
-      const home = wrap(Math.atan2(width / 2 - pos.x, height / 2 - pos.z) - yaw);
+      const home = wrap(Math.atan2(middle.x - pos.x, middle.z - pos.z) - yaw);
       free += dt;
       turnRate = clamp((clamp(home * 2, -.95, .95) - roll) * 3, -1.5, 1.5);
       spin.setFromAxisAngle(Y, clamp(home, -.5, .5) * dt);

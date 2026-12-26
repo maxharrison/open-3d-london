@@ -7,7 +7,7 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // Draw a round crop of the static overhead map, with the way ahead at the top. On the ground it stays close.
 // In the air it shows more of the city the higher and faster the plane is.
 // build.py cuts the map into two pictures for each cell of 768 m, plus one small one of everything. Click to drive from the nearest road.
-export function setupMinimap({ travel, cells, width, height, origin }) {
+export function setupMinimap({ travel, cells, area, origin }) {
   const canvas = document.querySelector('#minimap canvas'), caption = document.querySelector('#strip');
   const context = canvas.getContext('2d');
   let zoom = 1, scale = 1, turn = 0, flew = false, last = 0, squares = new Map(), overview;
@@ -21,7 +21,7 @@ export function setupMinimap({ travel, cells, width, height, origin }) {
     image.src = 'minimap/' + name + '.webp';
     return picture;
   }
-  const strips = landingStrips(origin, width, height);
+  const strips = landingStrips(origin, area);
   function draw() {
     if (!travel.active) return;
     const now = performance.now(), dt = Math.min(.1, (now - last) / 1000), dot = devicePixelRatio;
@@ -47,7 +47,7 @@ export function setupMinimap({ travel, cells, width, height, origin }) {
       // Overlap a little, so that no gaps show between squares.
       if (bitmap) context.drawImage(bitmap, (east - px) * ratio, (south - pz) * ratio, bitmap.width * metres * ratio + .7, bitmap.height * metres * ratio + .7);
     }
-    if (ratio < .35) place(overview ??= load('overview'), 0, 0, 8);
+    if (ratio < .35) place(overview ??= load('overview'), area.west, area.north, 8);
     // Keep only the pictures in view. The browser caches the files.
     const shown = new Map(), close = ratio > 1;
     if (ratio >= .35) for (const cell of cells.values()) {

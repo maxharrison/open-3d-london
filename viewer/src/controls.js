@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export function setupControls({ renderer, scene, camera, controls, width, height, kinds, kindOf, origin, redraw, travel, ui }) {
+export function setupControls({ renderer, scene, camera, controls, area, kinds, kindOf, origin, redraw, travel, ui }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     model: 'Building · hand-made model', horizon: 'Too far away to name · zoom in',
@@ -92,8 +92,9 @@ export function setupControls({ renderer, scene, camera, controls, width, height
     if (travel.active) travel.stop();
     stopFocus();
     const top = mode === 'top';
-    const distance = Math.max(height, width / camera.aspect) * (top ? 1.62 : 1.85);
-    controls.target.set(width / 2, 0, height / 2);
+    const distance = Math.max(area.south - area.north, (area.east - area.west) / camera.aspect) * (top ? 1.62 : 1.85);
+    controls.maxDistance = Math.max(14000, distance);
+    controls.target.set((area.west + area.east) / 2, 0, (area.north + area.south) / 2);
     if (places[mode]) {
       const [east, north, y = 14] = places[mode];
       controls.target.set(east - origin[0], y, origin[1] - north);

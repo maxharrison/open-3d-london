@@ -8,7 +8,7 @@ The next task is first.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
-- [ ] Measure positions from the middle of the loaded map before it grows beyond 16 km. The ground scans lose their sharpness there.
+- [ ] Test the change to positions from the middle of the map and to smaller lists for collisions, by driving, walking and landing. Both are written but have not run yet.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
