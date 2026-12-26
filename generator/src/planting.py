@@ -16,20 +16,43 @@ WOODED = {"leisure": ("park", "garden", "common", "golf_course", "nature_reserve
 LOWEST, HIGHEST = 3, 36
 # Metres from a trunk to the edge of the widest crown, and what a new tree keeps from a mapped one.
 WIDEST, APART = 12, 3.5
+# How far a new tree can move to get off a road or a path, and how far it stands from the edge, in metres.
+ASIDE, CLEAR = 2, .5
 # Metres between the trees of a mapped row, and around each square of the map that count for the trees in it.
 ROW, AROUND = 8, 30
 
 
-def grow(trees, lidar, corner, solid, roads, ground):
+def aside(points, solid, ways):
+    """New trees, moved off the roads and paths. One that is too far in, or that would land in something else, is
+    left out. solid and ways are STRtrees in British National Grid, as the points are."""
+    kept = []
+    for xy in points:
+        near = ways.geometries[ways.query(s.Point(xy).buffer(ASIDE + CLEAR), predicate="intersects")]
+        way = s.union_all(near, grid_size=.01)
+        if s.contains_xy(way, *xy):
+            edge = s.get_coordinates(s.shortest_line(s.Point(xy), way.boundary))[1]
+            depth = np.linalg.norm(edge - xy)
+            if not 0 < depth <= ASIDE:
+                continue
+            xy = edge + (edge - xy) / depth * CLEAR
+            if s.contains_xy(way, *xy):
+                continue
+        if not solid.query(s.Point(xy), predicate="within").size:
+            kept.append(xy)
+    return np.reshape(kept, (-1, 2))
+
+
+def grow(trees, lidar, corner, solid, roads, paths, ground):
     """Add the missing trees to the rows of objects.py and measure the crowns of all of them. solid is what no tree
-    grows in, and roads what it keeps 4 m from, as STRtrees in British National Grid. ground gives the level of the
-    terrain at points in the coordinates of the tiles, which start at corner."""
+    grows in, roads what it keeps 4 m from, and paths what it does not stand on, as STRtrees in British National Grid.
+    ground gives the level of the terrain at points in the coordinates of the tiles, which start at corner."""
     def local(xy):
         return (np.asarray(xy) - corner) * [1, -1]
     green = s.STRtree([geom for tags, geom in features("areas")
                        if any(tags.get(key) in values for key, values in WOODED.items())])
+    ways = s.STRtree([*roads.geometries, *paths.geometries])
     mapped = np.array([tree[:2] for tree in trees]).reshape(-1, 2)
-    rows = [local(s.get_coordinates(line.interpolate(np.arange(ROW / 2, line.length, ROW))))
+    rows = [local(aside(s.get_coordinates(line.interpolate(np.arange(ROW / 2, line.length, ROW))), solid, ways))
             for _, line in features("tree_rows")]
     lined = np.concatenate([np.empty((0, 2)), *rows])
     height, width = lidar.dsm.shape
@@ -54,12 +77,13 @@ def grow(trees, lidar, corner, solid, roads, ground):
             def here(points):
                 return points[((points >= [x0, y0]) & (points < [x1, y1])).all(axis=1)] - [x0, y0]
             found = np.argwhere(peak)[:, ::-1] + .5
+            found = here(local(aside(corner + (found + [x0, y0]) * [1, -1], solid, ways)))
             old, wild = here(mapped), here(lined)
             if len(old) and len(wild):
                 wild = wild[cKDTree(old).query(wild)[0] > ROW / 2]
             fixed = np.concatenate([old, wild])
             if len(fixed) and len(found):
-                tall = smooth[peak]
+                tall = smooth[tuple(found[:, ::-1].astype(int).T)]
                 found = found[cKDTree(fixed).query(found)[0] > np.maximum(APART, .25 * tall)]
             stems = np.concatenate([fixed, found])
             if not len(stems):

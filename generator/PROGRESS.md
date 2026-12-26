@@ -16,9 +16,8 @@ Then stop, so the user can test.
 ## After the East
 
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
-- [ ] The ground beside buildings is corrected on the branch `generator-yards`. Before it goes into a build, Modeller has to check the 32 models whose ground moves by more than 10 cm within 5 m, and all bridge models need the fit check.
+- [ ] The ground beside buildings is corrected on the branch `generator-yards`. Before it goes into a build, Modeller has to check the 32 models whose ground moves by more than 10 cm within 5 m.
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
-- [ ] New trees on paths and roads. In the build of 25 December, 134 new trees stand on a road, 617 on an asphalt path, 118 on a cycle track and 12 on steps, such as at E528123 N177818 and E529050 N179798. Leave them out, or move them to a lawn within 2 m. 31 trees stand in the river and 17 in lakes, and most of those are older.
 - [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
 
 ## Next, in order
@@ -62,12 +61,19 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-26: Trees off the roads and paths
+
+- A tree that comes from the survey or from a mapped row moves up to 2 m to get off a road, a path, a cycle track or steps, and is left out where that is not enough. A tree that OSM maps as a point stays, unless it stands in a carriageway, as before.
+- In three parks, trees on a road go from 61 to 1, and on paths, cycle tracks and steps from 62 to 11. Those 11 are mapped points. 17 of 2,406 trees are gone. The one on a road stands at E527796 N177740, where the corner of a junction is rounded later.
+- Checked on small areas in Battersea Park, Green Park and Kensington Gardens. Not checked: a full build.
+
 ### 2026-12-26: Ground beside buildings
 
 - `yards.py` corrects the bare survey where it sinks yards, streets and terraces between buildings. In central and the East, 208 ha of 11,870 ha of open ground rise by more than 10 cm, half of that by more than 34 cm, and 0.18% of the ground by more than 1 m. No ground sinks. A street in Mayfair, E528598 N180320, was 2 m too low, and the terrace at Flamsteed House up to 2.4 m.
 - The fill of `smooth.py` still goes by the bare survey. With the corrected ground it raised the quay beside Crossrail Place by 3.5 m.
 - Checked with four small areas and 37 models in them. One model changes its own level by more than 10 cm, `river-gates` at the Tower, by 18 cm. The share of ground is counted for all five parts from the terrain alone.
-- Not checked: the fit of the bridge models, a full build, and walking.
+- All 25 road bridge models pass the fit check with this ground, and the deck edges stay the same, apart from 2 m at the south end of Albert Bridge.
+- Not checked: a full build, and walking.
 
 ### 2026-12-25: A ditch beside a deck, and a slipway
 
