@@ -117,23 +117,25 @@ One outline tagged `terrace` holds several houses. Split its front into houses o
 - The highest part of its roof is at most 9.5 m above the ground. Use the height that 95% of the roof is below.
 - It has no date before 1919.
 
+Then a whole pair or row gets one type: `semi` when at least half of its homes pass, and `victorian` otherwise.
+
 A tag `semidetached_house` alone is not enough, because Victorian pairs have it too. 1,529 houses with that tag are one outline that holds both homes. For them, use the shorter side as the depth. That part is not tried.
 
 The depth tells old pairs from new ones, because older houses have a long wing at the back. OSM has a date for almost no house, so the rule was tried on districts whose age is known by name and from general knowledge. This is the share of homes in groups of 2 to 4 that gets `semi`:
 
 | Built between the wars | Share | Older | Share |
 | --- | --- | --- | --- |
-| Neasden | 95% | Barnes, Castelnau | 36% |
-| Downham estate | 92% | Brockley | 30% |
-| Kingsbury | 91% | Walthamstow | 26% |
-| Hanger Hill | 78% | Leyton | 14% |
-| Kidbrooke and Shooters Hill | 65% | Kew, near its station | 13% |
-| Wembley Park | 55% | East Dulwich | 11% |
-| Mottingham and New Eltham | 33% | Crouch End | 6% |
+| Downham estate | 98% | Barnes, Castelnau | 38% |
+| Neasden | 97% | Brockley | 32% |
+| Kingsbury | 91% | Walthamstow | 27% |
+| Hanger Hill | 80% | Leyton | 19% |
+| Kidbrooke and Shooters Hill | 68% | Kew, near its station | 14% |
+| Wembley Park | 55% | East Dulwich | 10% |
+| Mottingham and New Eltham | 36% | Crouch End | 7% |
 | | | Forest Gate, Woodgrange | 5% |
 | | | Bedford Park | 0% |
 
-- The average is 73% against 16%. Without the neighbours it is 83% against 32%.
+- The average is 75% against 17%. Without the neighbours it is 83% against 32%, and with each home on its own 73% against 16%.
 - The height was tried only where the survey is here: Downham, Kidbrooke, Mottingham, Brockley, East Dulwich and Forest Gate.
 - The older districts have newer houses in their gaps, so not all of their share is wrong. Nobody has counted those.
 - It gives `semi` to about 25,900 of the 284,500 mapped homes in the whole map, before the height.
