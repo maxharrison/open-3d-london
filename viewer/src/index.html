@@ -86,7 +86,10 @@
   body[data-open="picker"] #pickHelp { bottom: calc(42vh - 38px); }
 
   /* The menu leaves the right of the picture free, to show the light as it changes. */
-  #menu { position: absolute; inset: 0; background: linear-gradient(90deg, var(--veil) 38%, transparent 72%); overflow: auto; }
+  #menu { position: absolute; inset: 0; /* The steps follow a soft curve, so that no edge shows in the fade. */
+    background: linear-gradient(90deg, var(--veil) 30%, color-mix(in srgb, var(--veil) 96%, transparent) 38%, color-mix(in srgb, var(--veil) 85%, transparent) 46%, color-mix(in srgb, var(--veil) 69%, transparent) 53%,
+      color-mix(in srgb, var(--veil) 50%, transparent) 61%, color-mix(in srgb, var(--veil) 31%, transparent) 69%, color-mix(in srgb, var(--veil) 15%, transparent) 76%,
+      color-mix(in srgb, var(--veil) 4%, transparent) 84%, transparent 92%); overflow: auto; }
   .head h1 { margin: 0 16px 6px; font-size: 34px; letter-spacing: -.5px; }
   .head p { margin: 0 16px 18px; opacity: .85; }
   .head .intro { margin-bottom: 1.6vh; }
