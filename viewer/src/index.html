@@ -89,6 +89,7 @@
   #menu { position: absolute; inset: 0; background: linear-gradient(90deg, var(--veil) 38%, transparent 72%); overflow: auto; }
   .head h1 { margin: 0 16px 6px; font-size: 34px; letter-spacing: -.5px; }
   .head p { margin: 0 16px 18px; opacity: .85; }
+  .head .intro { margin-bottom: 1.6vh; }
   .head .back { margin-left: 14px; }
   #menu.wide { background: var(--veil); }
   #menu > div { max-width: 440px; margin: 13vh 0 60px 6vw; padding: 0 24px; }
@@ -97,14 +98,21 @@
   #menu h2 { margin: 26px 0 8px; font-size: 19px; font-weight: 600; }
   #menu .about p { margin-bottom: 11px; }
   .back + .back { margin-left: 28px; }
+  #menu .copy { padding: 8px 18px; border-radius: 10px; background: #f4f3ea; color: #101a20; }
+  #menu .about pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 10px; background: #0006; }
   #menu pre { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; user-select: text; }
   .back { margin: 0 0 22px -4px; padding: 6px 4px; font-size: 17px; }
   .help { margin: 22px 16px; font-size: 13px; opacity: .75; white-space: pre; }
   .row { display: flex; justify-content: space-between; align-items: center; border-radius: 10px; padding: 0 16px; font-size: 19px; }
   .row.chosen { background: #f4f3ea; color: #101a20; }
   .row > button { flex: 1; text-align: left; padding: 11px 0; }
-  /* All places fit on a screen of 620 pixels or more. */
-  .start .row > button { padding: clamp(2px, 3.1vh - 18px, 11px) 0; }
+  /* All places and links fit on a screen of 620 pixels or more. */
+  .start .head p:last-child { margin-bottom: 1.4vh; }
+  .start .row { font-size: clamp(15px, 1.8vh + 4px, 19px); }
+  .start .row > button { padding: clamp(1px, 2.1vh - 11.6px, 11px) 0; }
+  .links { display: flex; gap: 4px 20px; margin: 1.8vh 16px 0; font-size: 14px; white-space: nowrap; opacity: .8; }
+  .links button { text-decoration: underline; text-underline-offset: 2px; }
+  .start .help { margin: 1.4vh 16px; }
   .row span { display: flex; align-items: center; opacity: .85; font-size: 16px; }
   .row span button { padding: 8px 12px; font-size: 20px; line-height: 1; }
   .row output { min-width: 150px; text-align: center; }
@@ -140,8 +148,10 @@
     #menu.start { inset: auto 0 28px; max-height: 58vh; background: linear-gradient(transparent, #0c151be6 70px); }
     #menu.start > div { margin: 0; padding: 60px 12px 0; }
     body:not([data-shown]):has(.start) #status { top: 18vh; left: 16px; right: 16px; }
+    .start .row { font-size: 19px; }
     .start .row > button { padding: 9px 0; }
     .start .help { display: none; }
+    .links { flex-wrap: wrap; margin-bottom: 10px; }
     body:has(.start) footer { bottom: 0; padding: 6px 0 8px; background: #0c151be6; }
     .head h1 { font-size: 27px; }
     .row output { min-width: 110px; }

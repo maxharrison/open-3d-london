@@ -23,6 +23,14 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-26: An invitation to help
+
+- The start screen says that you can drive, walk or fly. With only a touch screen it says that this needs a computer.
+- Below the places and in the menu are **How it was built** and **Help build it**. The start screen also links to GitHub. They show once `ARTICLE` and `SOURCE` in `about.js` have an address.
+- **Help build it** has a prompt for an AI coding agent, with a button that copies it.
+
+Checked with both addresses set and with both empty. With 14 places, all of it fits without scrolling on five sizes from 1280 by 621 to 1920 by 1080. On an imitated phone the links are at the end of the list. Copying, selecting by hand, **Esc** and **Enter** on a link work.
+
 ### 2026-12-26: Kew Gardens on the start screen
 
 - Kew Gardens is the twelfth place. It shows once the map holds it.

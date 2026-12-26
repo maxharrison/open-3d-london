@@ -11,7 +11,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | File in `src/` | Contents |
 | --- | --- |
 | `index.html` | The page, and the messages for browsers that cannot draw it |
-| `about.js` | The credits in the menu, and the address of the source code |
+| `about.js` | The credits, the page that invites people to help, and the addresses of the source code and the article |
 | `places.js` | The places on the start screen |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
@@ -123,6 +123,8 @@ The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when abo
 `interface.js` draws everything on the page but the picture and the small map.
 
 The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** three times drives over Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Drive**, **Walk** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
+
+Below the list are links to the article about the map, to **Help build it** and to GitHub. They are also in the menu. **Help build it** has a prompt that people paste into an AI coding agent to model a building. `about.js` holds the prompt and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
 
