@@ -142,8 +142,9 @@ How they are drawn:
 
 - One pair or row draws one look, with the same colours. Only the colour of the door differs.
 - The roof covers the whole pair or row. A hipped roof on each half would make two pyramids.
-- A house is about 6.8 m wide and has two bays of windows. The front door is in one and the bay window in the other. Houses mirror each other two by two: door, bay, bay, door. The third house of a row is like the first.
-- The width of a window bay is that of the house divided by 2, whatever `bay` says. A row of four houses of 5.2 m then has eight windows on each floor, and not six. A window is at most 0.68 of its bay wide, and at most as wide as the look says.
+- The number of houses is the number of homes that were joined, and not a share of the front. Homes are 5 to 9.5 m wide, so a pair can have a front of 18.6 m. Only one outline that holds several homes is divided by 6.8 m.
+- The front door is at one end of each house and the bay window at the other. Houses mirror each other two by two: door, bay, bay, door. The third house of a row is like the first.
+- Each house has its own window bays, whatever `bay` says: its width divided by 3.4 m and rounded, but at least 2. A house of 9.3 m has three: door, window, bay window. A row of four houses of 5.2 m then has eight windows on each floor, and not six. A window is at most 0.68 of its bay wide, and at most as wide as the look says.
 - The side walls have the material of the upper floor, because the gap beside a pair shows them from the street.
 - With `material` in its `base`, the ground floor is brick below render. The viewer paints a ground floor in another colour only for `rusticated`, so the base has that type. Its joints hardly show on brick.
 
@@ -155,7 +156,7 @@ A bay is one more row in `rows`, so the tile format and the viewer stay as they 
 
 | Part | Size |
 | --- | --- |
-| Place | Centred on the window that it covers, which is the inner one of each house |
+| Place | Centred on the window that it covers, at the end of the house away from the door |
 | Outline | 2.84 m wide at the wall, 1.54 m wide in front, and 0.75 m deep, with slanted sides |
 | Into the wall | It starts 0.3 m behind the wall. The slanted sides start 6 cm behind it, or a thin line of light shows. |
 | Height | From the bottom of the house to 12 cm below its eaves, over both floors |
