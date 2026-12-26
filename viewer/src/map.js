@@ -312,7 +312,11 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     },
     whole: () => view('city'),
     leave: () => travel.stop(),
-    resume: () => roaming.resume(),
+    resume() {
+      // Without the start screen, the picture moves back to the middle.
+      redraw();
+      roaming.resume();
+    },
     restart: () => driving.active ? driving.restart() : roaming.restart(),
     free: () => roaming.lookAround(),
     camera: () => ['Near', 'Middle', 'Far'][(driving.active ? driving : roaming).look.reach],

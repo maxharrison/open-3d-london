@@ -27,6 +27,7 @@ Newest first.
 
 - Kew Gardens is the twelfth place. It shows once the map holds it.
 - The rows of the start screen move closer together on low screens, so that all places and the keys fit from 620 pixels.
+- When the start screen closes, the picture moves back to the middle at once. **1**, **2** and **3** start a trip there also while a place still loads.
 - The **About** page says that houses are missing where OpenStreetMap has none.
 
 Checked on a map of 757 cells, mixed from the new outer pieces and the middle of today. From all 42 starts, with those of Wembley and Crystal Palace, a car, a person and a plane moved off. At Battersea the person faces the river wall and has to turn.
