@@ -100,6 +100,7 @@ ogr2ogr -overwrite -nlt MULTILINESTRING out/roads.gpkg data/build/ways.geojson -
   -where "highway IN ('trunk','trunk_link','primary','primary_link','secondary','secondary_link',
     'tertiary','tertiary_link','residential','unclassified','living_street','service','pedestrian')"
 
+uv run --locked generator/src/yards.py
 ogr2ogr -f GeoJSON /vsistdout/ out/roads.gpkg | uv run --locked generator/src/smooth.py
 gdaldem hillshade data/build/display.tif data/build/shade.tif -compute_edges
 # The direction of each street, from the whole extract, so that it does not depend on the area.

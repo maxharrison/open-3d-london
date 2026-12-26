@@ -23,15 +23,17 @@ from objects import write_objects
 from scenery import features
 
 SMOOTHING = 2
+# How far a slanted edge can stray from the ground before it gets another point, in metres.
+BEND = .05
 GUIDE = Path("data/build/street-guide.npy")
 MAP = Path("data/build/map.png")
 SHORE = Path("data/build/shore.npy")
 WALKS = ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
 
 
-def triangulate(area, bounds, step):
-    # Cut into horizontal strips. Insert grid vertices along the shared edges,
-    # retaining exact street outlines, including holes and narrow markings.
+def triangulate(area, bounds, step, height):
+    # Cut into horizontal strips. Insert grid vertices along the shared edges, retaining exact street outlines,
+    # including holes and narrow markings. height gives the level at a point.
     x, y, right, bottom = bounds
     rows = np.r_[y, np.arange(y + .5, bottom, step), bottom]
     strips = s.box(x, rows[:-1], right, rows[1:])
@@ -44,18 +46,30 @@ def triangulate(area, bounds, step):
     horizontal = a[:, 1] == b[:, 1]
     # Both LODs use metre spacing on tile boundaries.
     edge = ((a[:, 0] == b[:, 0]) & np.isin(a[:, 0], [x, right])) | (horizontal & np.isin(a[:, 1], [y, bottom]))
+    # A slanted edge that stays in one strip can still run through a bank, so it goes by its longer axis too.
+    along = horizontal | ~edge
     spacing = np.where(edge, 1, step)
-    start = (np.where(horizontal, a[:, 0], a[:, 1]) - .5) / spacing
-    end = (np.where(horizontal, b[:, 0], b[:, 1]) - .5) / spacing
+    start = (np.where(along, a[:, 0], a[:, 1]) - .5) / spacing
+    end = (np.where(along, b[:, 0], b[:, 1]) - .5) / spacing
     lo, hi = np.minimum(start, end), np.maximum(start, end)
     count = np.maximum(0, np.ceil(hi) - np.floor(lo) - 1).astype(int)
-    count[(ids[1:] != ids[:-1]) | ~(horizontal | edge)] = 0
+    count[ids[1:] != ids[:-1]] = 0
     if count.sum():
         i = np.repeat(np.arange(len(count)), count)
         j = np.arange(len(i)) - np.repeat(count.cumsum() - count, count)
         v = np.where(start[i] < end[i], np.floor(start[i]) + j + 1, np.ceil(start[i]) - j - 1)
         extra = a[i].copy()
-        extra[np.arange(len(i)), (~horizontal[i]).astype(int)] = v * spacing[i] + .5
+        extra[np.arange(len(i)), (~along[i]).astype(int)] = v * spacing[i] + .5
+        # The surface on the other side runs along the same edge the other way round, and needs the same points.
+        slanted = along[i] & ~horizontal[i]
+        turn = (a[i, 0] > b[i, 0])[:, None]
+        low, high = np.where(turn, b[i], a[i]), np.where(turn, a[i], b[i])
+        share = (extra[:, 0] - low[:, 0]) / np.where(slanted, high[:, 0] - low[:, 0], 1)
+        extra[slanted, 1] = (low[:, 1] + share * (high[:, 1] - low[:, 1]))[slanted]
+        # Where the ground is even, it does not need them.
+        straight = height(low) + share * (height(high) - height(low))
+        kept = ~slanted | (abs(height(extra) - straight) > BEND)
+        i, extra = i[kept], extra[kept]
         rings = s.linearrings(np.insert(xy, i + 1, extra, axis=0), indices=np.insert(ids, i + 1, ids[i]))
         parts = s.polygons(rings, indices=polygons)
     # GEOS can set the floating-point invalid flag on collinear ring vertices.
@@ -112,7 +126,7 @@ def surface_groups(areas, bounds, height, step, drops, treads, rim=None):
             for tread, level in treads:
                 part = polygonal(area.intersection(tread, grid_size=.01))
                 if part.area:
-                    xy = triangulate(part, bounds, step)
+                    xy = triangulate(part, bounds, step, height)
                     flat.append(np.dstack((xy, np.full(xy.shape[:2], level))))
                     area = polygonal(area.difference(tread, grid_size=.01))
             raised.extend(flat)
@@ -121,9 +135,9 @@ def surface_groups(areas, bounds, height, step, drops, treads, rim=None):
             ramp = area.intersection(outer, grid_size=.01).buffer(0)
             parts = [area.difference(outer, grid_size=.01), ramp.intersection(drops, grid_size=.01),
                      ramp.difference(drops, grid_size=.01)]
-            xy = np.concatenate([triangulate(p.buffer(0), bounds, step) for p in parts if p.area])
+            xy = np.concatenate([triangulate(p.buffer(0), bounds, step, height) for p in parts if p.area])
         else:
-            xy = triangulate(area, bounds, step)
+            xy = triangulate(area, bounds, step, height)
         xyz = np.dstack((xy, height(xy)))
         if walk:
             rise = np.full(xy.shape[:2], .14)
@@ -292,13 +306,13 @@ def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edg
         levels.append((areas, field, drops, [], rim))
         walls.append(faces)
         if covered.area:
-            xy = triangulate(covered, bounds, 8)[:, ::-1]
+            xy = triangulate(covered, bounds, 8, field)[:, ::-1]
             soffits.append(np.dstack((xy, field(xy) - DEPTH)))
     for step in (8, 1):
         ground, *raised = [surface_groups(areas, bounds, height, step, drops, flights, rim)
                            for areas, height, drops, flights, rim in levels]
         for kind, area, height in wet:
-            xy = triangulate(area, bounds, step)
+            xy = triangulate(area, bounds, step, height)
             place = ["ground", *kinds].index(kind)
             ground[place] = np.concatenate([ground[place], np.dstack((xy, height(xy)))])
         raised = [np.concatenate(group) for group in zip(*raised)] or [np.empty((0, 3, 3))] * len(ground)

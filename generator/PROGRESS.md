@@ -16,10 +16,10 @@ Then stop, so the user can test.
 ## After the East
 
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
-- [ ] The long side of a lawn can cut through a bank. `triangulate` in `tiles.py` adds points to a side only where it crosses the lines of the metre grid from north to south, so a long side that runs nearly from west to east has none. At E543268 N180879 this makes a ditch 2 m deep beside a deck. Parks and paving had the same fault before, and lawns do not raise the total by more than 1%.
-- [ ] The slipway at the Royal Albert Dock, E541713 N180655, does not touch the quay. The edge of the quay runs at a slant and the ramp ends straight, so a wedge of water up to 70 cm wide lies between them at N180662. People cannot get down. The one at Limehouse, E535480 N180592, works.
-- [ ] Ground beside buildings. The bare survey guesses the ground under a building, and the guess spills into the yard or quay beside it, such as at Flamsteed House, E538864 N177338, 1.9 m too low, and at Newfoundland, E537178 N180214. The first return has the right height there. A trial takes it where the ground runs on level from ground that both surveys agree on. In three samples of central it raises 0.4 to 1.4% of the area, mostly by 1 to 2 m. It moves the ground under models that are fitted, so Modeller has to check them again.
-- [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
+- [ ] Two small places of the corrected ground, which Modeller found. A short piece of retaining wall stands across the end of the slope at Chelsea Bridge, E528556 N177917. The ground rises to the surface of the access ramp at the Thames Barrier, E541443 N179850, by 1.8 m.
+- [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
+- [ ] Poplar station, way/170221172, is a brick block of five floors on the ground, E537674 N180621. The real one is a hall across the tracks, on a viaduct. The tracks stand at about 7.4 m, the platforms at 8.5 m and the roof at 16 to 19 m, over ground at about 3 m. The hall cannot be lifted before the viaduct and the platforms are drawn, which is stage 3 of [LEVELS.md](LEVELS.md). 20 stations in central and the East have tracks on a raised layer through them, such as Westferry, Pudding Mill Lane and Canary Wharf.
+- [ ] A building without a mapped material can take the wall of its mapped neighbours, as terraces already do. In central, 16,154 of 55,406 buildings without a mapped material or colour draw a red wall by chance.
 
 ## Next, in order
 
@@ -61,6 +61,28 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-26: Trees off the roads and paths
+
+- A tree that comes from the survey or from a mapped row moves up to 2 m to get off a road, a path, a cycle track or steps, and is left out where that is not enough. A tree that OSM maps as a point stays, unless it stands in a carriageway, as before.
+- In three parks, trees on a road go from 61 to 1, and on paths, cycle tracks and steps from 62 to 11. Those 11 are mapped points. 17 of 2,406 trees are gone. The one on a road stands at E527796 N177740, where the corner of a junction is rounded later.
+- Checked on small areas in Battersea Park, Green Park and Kensington Gardens. Not checked: a full build.
+
+### 2026-12-26: Ground beside buildings
+
+- `yards.py` corrects the bare survey where it sinks yards, streets and terraces between buildings. In central and the East, 208 ha of 11,870 ha of open ground rise by more than 10 cm, half of that by more than 34 cm, and 0.18% of the ground by more than 1 m. No ground sinks. A street in Mayfair, E528598 N180320, was 2 m too low, and the terrace at Flamsteed House up to 2.4 m.
+- The fill of `smooth.py` still goes by the bare survey. With the corrected ground it raised the quay beside Crossrail Place by 3.5 m.
+- Checked with four small areas and 37 models in them. One model changes its own level by more than 10 cm, `river-gates` at the Tower, by 18 cm. The share of ground is counted for all five parts from the terrain alone.
+- All 25 road bridge models pass the fit check with this ground, and the deck edges stay the same, apart from 2 m at the south end of Albert Bridge.
+- Modeller compared the 32 models whose ground moves by more than 10 cm within 5 m. None has to be fitted again.
+- Not checked: a full build, and walking.
+
+### 2026-12-25: A ditch beside a deck, and a slipway
+
+- A slanted side of a surface gets points on the metre grid from west to east as well, where the ground under it bends by more than 5 cm. Before, a long side could cut through a bank. The ditch at E543268 N180879 is gone. Tiles grow by 0.4 to 2.4%.
+- Solid ground closes the wedge of water behind the top of a slipway where the quay runs at a slant, as at the Royal Albert Dock, E541713 N180655.
+- Checked on five small areas against the last build. Walls and railings keep their area, apart from 2 m² more at the slipway. The slipway at Limehouse, E535480 N180592, looks the same. Two of the areas meet, and their join moves points by 1 cm at most.
+- Not checked: walking down the slipway, and a full build.
 
 ### 2026-12-25: Trees in parks, green open ground and lost outlines
 

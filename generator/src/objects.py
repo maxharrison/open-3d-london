@@ -114,8 +114,8 @@ def footprints(buildings):
             continue
         target = parts if is_part else outlines
         for polygon in s.get_parts(geom.buffer(0)):
-            # Spires and columns can be much smaller than a standalone building.
-            if is_part or polygon.area >= 2:
+            # Spires and columns can be much smaller than a standalone building. The edge of the map can leave less.
+            if polygon.area >= (.01 if is_part else 2):
                 target.append((polygon, tags, floors, height, clearance))
 
     # A site outline without a height can repeat the measured buildings inside it.
@@ -597,6 +597,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
+    paths = s.STRtree(layers["asphalt_path"] + layers["cycleway"] + layers["paved_cycleway"] + layers["steps"])
     trees = []
     for tags, point in features("trees"):
         if tags.get("natural") != "tree":
@@ -619,6 +620,6 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         size = lidar and lidar.tree(point)
         trees.append(row + [round(v, 1) for v in size] if size else row)
     if lidar:
-        trees = grow(trees, lidar, np.array(origin), solid, roads, sample)
+        trees = grow(trees, lidar, np.array(origin), solid, roads, paths, sample)
     print(f"{len(blocks)} buildings, {len(models)} models, {len(trees)} trees", file=sys.stderr)
     return [styles, blocks, plant, facades, doors, stacks], [homes[owner] for owner in owners], trees, models, shared

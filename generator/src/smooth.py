@@ -9,7 +9,7 @@ from rasterio.features import rasterize
 from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing
 
-from lidar import DSM
+from lidar import DSM, GROUND
 from profiles import ROADS
 from scenery import features
 
@@ -43,6 +43,9 @@ with rasterio.open("out/terrain.tif") as src:
         away = distance_transform_edt(~rasterize(spans, out_shape=ground.shape, transform=src.transform).astype(bool))
         nearest = distance_transform_edt(~seen, return_distances=False, return_indices=True)
         floor = np.minimum(floor, ground[tuple(nearest)] + .05 * np.maximum(away - 30, 0))
+    # The fill goes by the bare survey, so the ground that yards.py raised lifts nothing around it.
+    with rasterio.open(GROUND) as corrected:
+        ground = np.where(valid, corrected.read(1), ground)
     np.maximum(ground, floor, out=ground, where=valid & ~roads)
     with rasterio.open("data/build/display.tif", "w", **src.profile) as dst:
         dst.write(ground, 1)
