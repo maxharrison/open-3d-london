@@ -7,7 +7,7 @@ import { release } from './materials.js';
 import { read } from './read.js';
 import { setupSquares } from './squares.js';
 
-const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, NONE = new Set();
+const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, LATE = 10000, NONE = new Set();
 
 // Hold only what is near the camera in full, the cells of 768 m round that as one simple file each, and the whole map as
 // a horizon.
@@ -56,6 +56,8 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
       workers[which].postMessage({ id: asks, job, ...data });
     });
   }
+  // Only a script can read a file from disk. From a server the worker fetches it.
+  const source = async (path, kind) => location.protocol === 'file:' ? { encoded: await read(path, kind) } : { url: new URL(path, location).href };
   function groundMesh({ positions, colour, normals, index, levels, split, step, distant, bounds }, x, z) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
@@ -114,7 +116,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
   const makers = {
     async tile(tile, step) {
       const detailed = step === 1, layer = detailed ? layers.pop() : 0;
-      const found = await ask(0, 'tile', { encoded: await read(`tiles/${tile.cell.piece}/${tile.name}_${step}.js`, 'tile'), kinds, layer, detailed });
+      const found = await ask(0, 'tile', { file: await source(`tiles/${tile.cell.piece}/${tile.name}_${step}.js`, 'tile'), kinds, layer, detailed });
       if (found.guides && layer) surfaces.setGuide(layer, found.guides);
       const mesh = groundMesh(found, tile.x, tile.z);
       await prepare(mesh);
@@ -127,7 +129,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
       };
     },
     async far({ cell }) {
-      const found = await ask(0, 'far', { encoded: await read(`tiles/${cell.piece}/far_${cell.name}.js`, 'far'), kinds, share: detail.trees });
+      const found = await ask(0, 'far', { file: await source(`tiles/${cell.piece}/far_${cell.name}.js`, 'far'), kinds, share: detail.trees });
       const mesh = new THREE.Group(), x = cell.x + CELL / 2, z = cell.z + CELL / 2, ground = groundMesh(found.ground, x, z);
       let trees;
       mesh.add(ground);
@@ -151,7 +153,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
       };
     },
     async horizon(square) {
-      const found = await ask(0, 'horizon', { encoded: await read(`horizon/${square.name}.js`, 'horizon'), cells: square.places });
+      const found = await ask(0, 'horizon', { file: await source(`horizon/${square.name}.js`, 'horizon'), cells: square.places });
       const mesh = await horizonMesh(found, renderer);
       await prepare(mesh);
       return () => {
@@ -161,7 +163,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
       };
     },
     async near({ cell }) {
-      const found = await ask(1, 'near', { encoded: await read(`tiles/${cell.piece}/near_${cell.name}.js`, 'near'), name: cell.name, share: detail.trees });
+      const found = await ask(1, 'near', { file: await source(`tiles/${cell.piece}/near_${cell.name}.js`, 'near'), name: cell.name, share: detail.trees });
       const mesh = new THREE.Group(), facade = facadeMaterial(found.table), parts = found.parts.map(part => buildingPart(part, facade));
       mesh.add(...parts, ...found.trees.map(treePart));
       mesh.position.set(cell.x, 0, cell.z);
@@ -214,9 +216,9 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
       if (wanted && !item.loading && !item.failed && (!item.mesh || item.job === 'tile' && item.step !== wanted)) queue.push([distance, item]);
     };
     // The horizon is small and shows the whole city, so it comes first.
-    for (const square of horizon.values()) want(square, true, square.box.distanceToPoint(eye) + (frustum.intersectsBox(square.box) ? 0 : 4000));
+    for (const square of horizon.values()) want(square, true, square.box.distanceToPoint(eye) + (frustum.intersectsBox(square.box) ? 0 : LATE));
     for (const cell of cells.values()) {
-      const distance = cell.distance = cell.box.distanceToPoint(eye), late = frustum.intersectsBox(cell.box) ? 0 : 4000;
+      const distance = cell.distance = cell.box.distanceToPoint(eye), late = frustum.intersectsBox(cell.box) ? 0 : LATE;
       const close = cell.close = distance < detail.full * (cell.close ? 1.14 : 1);
       want(cell.far, distance < detail.far * (cell.far.mesh ? 1.1 : 1), distance + late + (close ? 3000 : 0));
       want(cell.near, close, distance + late);
@@ -224,8 +226,9 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
         const away = tile.box.distanceToPoint(eye), looked = frustum.intersectsBox(tile.box);
         const keep = tile.step === 1 && away < 1.22 * detail.fine;
         const detailed = (keep || away < detail.fine) && (looked || away < 180);
-        // Turning round finds coarse ground everywhere, and detailed ground a moment later.
-        want(tile, close && (detailed || keep ? 1 : 8), away + (looked ? 0 : 4000) + (detailed && tile.mesh ? 100 : 0));
+        // A cell shows once all of its tiles are there. Turning round finds coarse ground everywhere, and detailed ground a
+        // moment later.
+        want(tile, close && (detailed || keep ? 1 : 8), away + late + (detailed && tile.mesh ? 100 : 0));
       }
       const full = cell.near.mesh && cell.tiles.every(tile => tile.mesh), simple = cell.far.mesh;
       const shown = full && (close || !simple) ? 'near' : simple && cell.far.wanted ? 'far' : 'horizon';
@@ -254,11 +257,12 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
     cells, update, nearby, porches: squares.group,
     get pending() { return pending + queue.length; },
     get failed() { return failed; },
-    // Whether everything for this view has arrived, or all that is near. The rest can still be on its way.
+    // Whether this view is complete, or at least what is near. Simple blocks beyond 2.5 km can still be on their way, because
+    // the horizon shows nearly the same.
     settled(frustum, near = false) {
       return ![...cells.values()].some(cell => frustum.intersectsBox(cell.box) &&
         (cell.close ? cell.shown !== 'near' || cell.tiles.some(tile => tile.step !== tile.wanted) :
-          !near && !(cell.far.wanted ? cell.far.mesh : cell.square.mesh)));
+          !near && !(cell.distance < 2500 ? cell.far.mesh : cell.square.mesh)));
     },
     ground: () => [...[...cells.values()].flatMap(cell => cell.shown === 'far' ? [cell.far.ground] : cell.shown === 'near' ? cell.tiles.map(tile => tile.mesh) : []),
       ...[...horizon.values()].filter(square => square.mesh?.visible).map(square => square.mesh.children[0])].filter(Boolean),

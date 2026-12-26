@@ -23,7 +23,8 @@ function guess(chip) {
 
 // Choose a setting for this computer, unless the person chose one before. changed runs after each change.
 export function setupDetail(gl, changed) {
-  let choice = 'auto', name = guess(chipOf(gl));
+  const best = guess(chipOf(gl));
+  let choice = 'auto', name = best;
   // Storage can be blocked.
   try { choice = localStorage.detail ?? choice; } catch {}
   if (NAMES.includes(choice)) name = choice;
@@ -42,14 +43,15 @@ export function setupDetail(gl, changed) {
     next(by) {
       choice = CHOICES[(CHOICES.indexOf(choice) + by + CHOICES.length) % CHOICES.length];
       try { localStorage.detail = choice; } catch {}
-      use(choice === 'auto' ? guess(chipOf(gl)) : choice);
+      use(choice === 'auto' ? best : choice);
     },
-    // Go down one setting, if the page may choose. Return whether it did.
+    // Go down one setting or back to the first one, if the page may choose. lower returns whether it did.
     lower() {
       const at = NAMES.indexOf(name);
       if (choice !== 'auto' || !at) return false;
       use(NAMES[at-1]);
       return true;
-    }
+    },
+    restore() { if (choice === 'auto') use(best); }
   };
 }

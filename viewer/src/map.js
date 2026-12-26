@@ -11,6 +11,7 @@ import { setupInterface } from './interface.js';
 import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
+import { setupPace } from './pace.js';
 import { read } from './read.js';
 import { setupRoaming } from './roam.js';
 import { testSpeed } from './speed.js';
@@ -41,7 +42,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     stream.refresh();
     redraw();
   });
-  let ratio, slow = 0, previous;
+  let ratio;
   function resolve() { renderer.setPixelRatio(ratio = Math.min(devicePixelRatio, detail.ratio)); }
   resolve();
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -100,20 +101,42 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     return performance.now() - start;
   }
   let timing = location.hash === '#speed' && (() => {});
-  // Once all has come, time a few frames in a row to see whether the setting suits this computer.
-  let costs = [];
+  // When frames stay slow, turn off ambient occlusion, then lower the resolution, and then the setting.
+  const pace = setupPace({
+    down() {
+      if (render.simplify()) return;
+      if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .5));
+      else setting.lower();
+    },
+    up() {
+      setting.restore();
+      resolve();
+      render.reset();
+    }
+  });
+  // Once all has come, time a few frames in a row to see whether the setting suits this computer. It may just be busy, so
+  // look three times, unless it is far too slow.
+  let costs = [], strikes = 0;
   function measure(start) {
     costs.push(cost(start));
     if (costs.length < 12) return redraw();
     const middle = costs.slice(4).sort((a, b) => a - b)[4];
-    costs = middle > 20 && setting.lower() ? [] : null;
+    costs = null;
+    strikes += middle > 40 ? 3 : 1;
+    if (middle < 20 || strikes > 2 && !setting.lower()) return;
+    if (strikes > 2) {
+      strikes = 0;
+      pace.lowered();
+    }
+    setTimeout(() => {
+      costs = [];
+      redraw();
+    }, 4000);
   }
   function update(now) {
     frame = 0;
     const start = performance.now();
     const street = driving.active || roaming.walking;
-    if (street && previous) slow = now - previous > 21 ? slow + 1 : Math.max(0, slow - 1);
-    previous = street ? now : undefined;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
       const x = target.x - mesh.position.x, z = target.z - mesh.position.z;
@@ -177,17 +200,9 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     if (street) render(now, 100, 1500, water, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();
-    // At street level, turn off ambient occlusion, then lower the resolution in steps, and then the setting, until frames
-    // keep up with 48 a second.
-    if (slow > 30) {
-      slow = 0;
-      if (cost(start) > 16 && !render.simplify()) {
-        if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .25));
-        else setting.lower();
-      }
-    }
     if (timing) timing(cost(start));
     else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
+    else pace.frame(now, () => cost(start));
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };

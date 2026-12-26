@@ -14,9 +14,10 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
 | `detail.js` | The settings Low, Medium and High, and which one suits the computer |
+| `pace.js` | Notices when frames stay slow, or are fast again |
 | `speed.js` | The speed test |
 | `stream.js` | What to load, show and drop, by distance |
-| `read.js` | Reads a file from disk as a script |
+| `read.js` | Reads a file as a script, which also works from disk |
 | `worker.js` | Unpacks files and builds shapes, away from the page |
 | `format.js` | Reads the files that the generator writes |
 | `ground.js`, `buildings.js` | The shapes of the ground and of the generated buildings |
@@ -64,7 +65,7 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 **Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows.
 
-**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames and goes down one setting if one takes over 20 ms. At street level, slow frames turn off ambient occlusion first, then lower the resolution, and then the setting. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
+**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames, and goes down one setting if they take over 20 ms three times in 10 seconds. After that, eight slow seconds in a row turn off ambient occlusion first, then lower the resolution, and then the setting. After 20 fast seconds all of it comes back, at most twice, so a computer that was only busy does not stay low. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
 
 ## Test another computer
 
@@ -80,7 +81,9 @@ The most useful computers are a Windows laptop with Intel graphics, a Mac with 8
 
 ## What loads first
 
-The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Shaders build in the background, and nothing shows before its shader is ready, so the page never stands still for them. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and those in sight before the rest. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
+The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Shaders build in the background, and nothing shows before its shader is ready, so the page never stands still for them. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and all those in sight before the rest. **Loading…** goes away once everything within 2.5 km is there. Simple blocks beyond that replace the horizon a moment later. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
+
+From a server, the workers fetch the tiles and cells themselves. As scripts, the page would keep their text for long, which took up to 0.9 GB in a fast flight. From disk, only scripts can read the files.
 
 Three things wait until the first view is complete: the large pictures of 1,024 pixels, the full hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
 

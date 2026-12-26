@@ -147,7 +147,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
 
   const dry = finish(false), wet = finish(true);
   let waves = false;
-  let slow = 0, last = 0;
+  let last = 0;
   // Haze starts at near and thickens towards far. Nothing shows beyond limit. water says whether any is in view.
   function render(now, near, far, water, limit = 1e9) {
     const blend = shared, { chosen } = light;
@@ -185,16 +185,6 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
     }
     renderer.setRenderTarget(null);
     (water && waves ? wet : dry).render(renderer);
-
-    // Measure the next frame, excluding idle time between on-demand redraws.
-    if (on) requestAnimationFrame(next => {
-      slow = next - now > 34 ? slow + 1 : 0;
-      if (slow >= 8) {
-        on = false;
-        slow = 0;
-        redraw();
-      }
-    });
   }
   // Drop the occlusion. Return whether that was still possible.
   render.simplify = () => on && !(on = false);
