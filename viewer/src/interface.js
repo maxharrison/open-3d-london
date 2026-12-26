@@ -27,7 +27,7 @@ const TABLE = [
 export function setupInterface() {
   const $ = id => document.getElementById(id), body = document.body;
   const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
-  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, beside = -1, spot, step = '', before = '', shown = '', chipList = [], flashing, saying, alarm = '';
+  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, beside = -1, grown = false, spot, step = '', before = '', shown = '', chipList = [], flashing, saying, alarm = '';
 
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
   const element = (tag, name, text = '', click) => {
@@ -191,6 +191,7 @@ export function setupInterface() {
   function ask(what) {
     step = what;
     beside = -1;
+    grown = false;
     asks[what]();
     if (what === 'where') rows[row][4]?.();
     drawMenu();
@@ -212,7 +213,7 @@ export function setupInterface() {
   }
   const listing = () => open === 'menu' || open === 'start';
   // The buttons of the card beside the list. beside is the one that the keys or the pad have chosen, or -1 for the list.
-  const buttons = () => [...page.querySelectorAll('.card :is(button, a)')];
+  const buttons = () => ['.card > .copy, .card > a, .card > p a', '.card.grown .more a'].flatMap(which => [...page.querySelectorAll(which)]);
   function mark() {
     page.querySelectorAll('.row').forEach((line, i) => line.classList.toggle('chosen', beside < 0 && i === row));
     buttons().forEach((button, i) => button.classList.toggle('chosen', i === beside));
@@ -250,9 +251,16 @@ export function setupInterface() {
       return line;
     }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
     if (card && open === 'start' && step === 'where') {
-      const box = element('div', 'card');
+      const box = element('div', 'card' + (grown ? ' grown' : '')), button = box => box.querySelector('.copy');
       box.innerHTML = card;
-      box.querySelector('button').onclick = () => drawText(help);
+      box.querySelector('.less').onclick = back;
+      button(box).onclick = () => {
+        grown = true;
+        box.classList.add('grown');
+        copy(button(box), box.querySelector('pre'));
+        // On a phone it grows out of sight.
+        setTimeout(() => box.scrollIntoView({ block: 'end' }), 300);
+      };
       page.append(box);
     }
     mark();
@@ -279,15 +287,21 @@ export function setupInterface() {
     text.innerHTML = html;
     page.replaceChildren(element('button', 'back', '‹ Back', back), text);
     menu.scrollTop = 0;
-    const copy = text.querySelector('.copy'), box = text.querySelector('pre');
-    if (copy) copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(box.textContent);
-        copy.textContent = 'Copied';
-      } catch {
-        getSelection().selectAllChildren(box);
-      }
-    };
+    const button = text.querySelector('.copy');
+    if (button) button.onclick = () => copy(button, text.querySelector('pre'));
+  }
+  // Copy the prompt, or select it for the person to copy.
+  let copied;
+  async function copy(button, box) {
+    clearTimeout(copied);
+    try {
+      await navigator.clipboard.writeText(box.textContent);
+      button.textContent = 'Copied ✓';
+      copied = setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
+    } catch {
+      getSelection().selectAllChildren(box);
+      button.textContent = /mac/i.test(navigator.platform) ? 'Press ⌘C' : 'Press Ctrl+C';
+    }
   }
   // Text for the person to copy.
   function report(text) {
@@ -302,6 +316,13 @@ export function setupInterface() {
       drawMenu();
     } else if (open === 'controls') openMenu();
     else if (open === 'start' && step !== 'where') ask(step === 'how' ? 'where' : 'how');
+    else if (grown) {
+      grown = false;
+      beside = Math.min(beside, 0);
+      mark();
+      page.querySelector('.card').classList.remove('grown');
+      page.querySelector('.card > .copy').textContent = 'Copy prompt';
+    }
     else close();
   }
   // Move through what is open, or through the start page.
@@ -312,7 +333,10 @@ export function setupInterface() {
       const last = buttons().length - 1;
       if (last >= 0 && (beside >= 0 || across > 0)) {
         beside = Math.min(last, beside + (across || down));
-        return drawMenu();
+        // Enter must reach the chosen button, not the one that the mouse clicked before.
+        document.activeElement.blur();
+        mark();
+        return page.querySelector('.chosen').scrollIntoView({ block: 'nearest' });
       }
       if (down) row = (row + down + rows.length) % rows.length;
       else rows[row][3]?.(across);
