@@ -16,9 +16,9 @@ The next task is first.
 
 Newest first.
 
-### 2026-12-26: The card copies the prompt
+### 2026-12-26: The card shows and copies the prompt
 
-**Copy prompt** on the start screen copies the prompt for AI agents at once. The card then grows and shows it, and **Esc** or × makes it small again.
+**Show prompt** on the start screen makes the card grow and show the prompt for AI agents. The button then says **Copy prompt**. The card stays open for the rest of the visit.
 
 Checked with keys and clicks in windows of 1600 by 913, 1280 by 621 and 800 by 800 and on an imitated phone, also with copying refused.
 

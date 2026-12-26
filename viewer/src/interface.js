@@ -191,7 +191,6 @@ export function setupInterface() {
   function ask(what) {
     step = what;
     beside = -1;
-    grown = false;
     asks[what]();
     if (what === 'where') rows[row][4]?.();
     drawMenu();
@@ -251,15 +250,23 @@ export function setupInterface() {
       return line;
     }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
     if (card && open === 'start' && step === 'where') {
-      const box = element('div', 'card' + (grown ? ' grown' : '')), button = box => box.querySelector('.copy');
+      const box = element('div', 'card' + (grown ? ' grown' : ''));
       box.innerHTML = card;
-      box.querySelector('.less').onclick = back;
-      button(box).onclick = () => {
+      const button = box.querySelector('.copy'), copies = () => { button.onclick = () => copy(button, box.querySelector('pre')); };
+      if (grown) {
+        button.textContent = 'Copy prompt';
+        copies();
+      } else button.onclick = () => {
         grown = true;
         box.classList.add('grown');
-        copy(button(box), box.querySelector('pre'));
-        // On a phone it grows out of sight.
-        setTimeout(() => box.scrollIntoView({ block: 'end' }), 300);
+        button.textContent = 'Copy prompt';
+        // A double click must not copy.
+        button.onclick = null;
+        setTimeout(() => {
+          copies();
+          // On a phone it grows out of sight.
+          box.scrollIntoView({ block: 'end' });
+        }, 400);
       };
       page.append(box);
     }
@@ -293,14 +300,16 @@ export function setupInterface() {
   // Copy the prompt, or select it for the person to copy.
   let copied;
   async function copy(button, box) {
+    const later = time => { copied = setTimeout(() => { button.textContent = 'Copy prompt'; }, time); };
     clearTimeout(copied);
     try {
       await navigator.clipboard.writeText(box.textContent);
       button.textContent = 'Copied ✓';
-      copied = setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
+      later(2000);
     } catch {
       getSelection().selectAllChildren(box);
       button.textContent = /mac/i.test(navigator.platform) ? 'Press ⌘C' : 'Press Ctrl+C';
+      later(10000);
     }
   }
   // Text for the person to copy.
@@ -316,13 +325,6 @@ export function setupInterface() {
       drawMenu();
     } else if (open === 'controls') openMenu();
     else if (open === 'start' && step !== 'where') ask(step === 'how' ? 'where' : 'how');
-    else if (grown) {
-      grown = false;
-      beside = Math.min(beside, 0);
-      mark();
-      page.querySelector('.card').classList.remove('grown');
-      page.querySelector('.card > .copy').textContent = 'Copy prompt';
-    }
     else close();
   }
   // Move through what is open, or through the start page.
