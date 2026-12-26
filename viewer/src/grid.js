@@ -4,6 +4,8 @@
 const ROADS = new Set(['road', 'paved_road', 'sett_road', 'bus_lane', 'cycleway', 'paved_cycleway', 'crossing', 'marking', 'yellow_marking']);
 const WATER = new Set(['river', 'lake', 'fountain']);
 
+// Numbers below a limit, in as few bytes as they need.
+const whole = (limit, list) => new (limit < 65536 ? Uint16Array : Uint32Array)(list);
 // List for each square what touches it. bounds(i) gives the west, north, east and south edge of a thing.
 function squares(count, bounds) {
   const boxes = new Int32Array(4 * count);
@@ -25,13 +27,13 @@ function squares(count, bounds) {
   };
   each(square => { starts[square + 1]++; });
   for (let i = 1; i < starts.length; i++) starts[i] += starts[i-1];
-  const items = new Uint32Array(starts.at(-1)), next = starts.slice();
+  const items = whole(count, starts.at(-1)), next = starts.slice();
   each((square, i) => { items[next[square]++] = i; });
   return { west, north, across, down: south - north + 1, starts, items };
 }
 // Triangles as the numbers of their three corners in a list of points, with what they are: 1 for a road, 2 for water.
 function triangles(corners, kinds, at) {
-  const list = Uint32Array.from(corners);
+  const list = whole(corners.reduce((most, corner) => Math.max(most, corner), 0), corners);
   return { corners: list, kinds: Uint8Array.from(kinds), grid: squares(list.length / 3, i => {
     const [a, b, c] = [at(list[3*i]), at(list[3*i+1]), at(list[3*i+2])];
     return [Math.min(a[0], b[0], c[0]), Math.min(a[2], b[2], c[2]), Math.max(a[0], b[0], c[0]), Math.max(a[2], b[2], c[2])];
@@ -39,7 +41,7 @@ function triangles(corners, kinds, at) {
 }
 // A wall is a straight line on the plan and two heights: x, z, x, z, bottom, top.
 export function wallGrid(list) {
-  const walls = Float64Array.from(list);
+  const walls = Float32Array.from(list);
   return { walls, grid: squares(walls.length / 6, i => {
     const [x, z, u, w] = walls.subarray(6 * i, 6 * i + 4);
     return [Math.min(x, u), Math.min(z, w), Math.max(x, u), Math.max(z, w)];

@@ -6,18 +6,25 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 ## Files
 
-`build.py` bundles the modules in `src/` with esbuild into `out/map.html`.
+`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes, the small map to `out/minimap/`, and with `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
 
 | File in `src/` | Contents |
 | --- | --- |
-| `index.html` | The page |
+| `index.html` | The page, and the messages for browsers that cannot draw it |
+| `about.js` | The credits in the menu |
+| `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
+| `detail.js` | The settings Low, Medium and High, and which one suits the computer |
+| `pace.js` | Notices when frames stay slow, or are fast again |
+| `speed.js` | The speed test |
 | `stream.js` | What to load, show and drop, by distance |
+| `read.js` | Reads a file as a script, which also works from disk |
 | `worker.js` | Unpacks files and builds shapes, away from the page |
 | `format.js` | Reads the files that the generator writes |
 | `ground.js`, `buildings.js` | The shapes of the ground and of the generated buildings |
 | `far.js` | The simple blocks that stand for distant buildings |
+| `horizon.js`, `horizon-shape.js` | All that lies more than 5 km away |
 | `grid.js`, `list.js`, `parts.js` | Squares for collisions, growing lists, and boxes for close detail |
 | `controls.js` | Navigation |
 | `interface.js` | Figures, buttons, warnings, the picker and the menu |
@@ -43,17 +50,64 @@ The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIE
 
 | Distance from the camera | Ground | Buildings and trees |
 | --- | --- | --- |
-| Up to 320 m | Tiles in steps of 1 m, with the street guide | Full, with doors and trims up to 260 m |
-| Up to 950 m | Tiles in steps of 8 m | Full |
-| Beyond | The far file of the cell | Simple blocks and one crown for each tree |
+| Up to 320 m, or 200 m on Low | Tiles in steps of 1 m, with the street guide | Full, with doors and trims up to 260 m |
+| Up to 950 m, 750 m on Medium or 550 m on Low | Tiles in steps of 8 m | Full |
+| Up to 5 km, 4 km on Medium or 3 km on Low | The far file of the cell | Simple blocks and one crown for each tree |
+| Beyond | The horizon: a point every 64 m, with a picture from above of 8 m a pixel | The blocks that reach 30 m, and a box for each other one that reaches 12 m. Others are in the picture. |
 
-The far files of the whole map stay loaded. A cell shows its far file until all of its full version is there, and drops the full version again beyond 1,080 m. Two workers unpack the files and build all shapes, so that frames do not wait for them.
+A cell shows its far file until all of its full version is there, and drops the full version again 14% farther out than it loads it. It drops the far file 10% farther out. The horizon stays loaded for the whole map, in squares of 8 by 8 cells, and leaves out the cells that show something better. `horizon.py` makes it from the far files, so the generator does not need to know of it. Its colours of the ground are averages of those in `materials.js`, so change both together. Two workers unpack the files and build all shapes, so that frames do not wait for them.
 
 One material draws all distant ground, except water and structures. It finds the kind of ground in the alpha of the colours. This keeps a tile at one or two draw calls instead of ten.
 
 The depth buffer is reversed and holds floating-point numbers. It keeps surfaces half a metre apart in order at 6 km, while the camera also sees what is 15 cm away. In your own shaders, a larger depth is nearer.
 
 A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. A bridge shows its simple model beyond that distance instead, and that simple model is always its solid shape. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
+
+## Settings
+
+**Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows.
+
+**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames, and goes down one setting if they take over 20 ms three times in 10 seconds. After that, eight slow seconds in a row turn off ambient occlusion first, then lower the resolution, and then the setting. After 20 fast seconds all of it comes back, at most twice, so a computer that was only busy does not stay low. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
+
+## Phones, and when something goes wrong
+
+Without a mouse or trackpad, the page starts on Low with a shorter view, and offers to look around by touch. A key or a controller brings **Drive**, **Walk** and **Fly**.
+
+`problem()` in `index.html` puts a message over the page, with a button to load it again. It says so when the browser has no WebGL 2, when the page does not start, when its first files are missing and when the browser takes the graphics chip away. After the last one, the page starts again on Low by itself, once. A tile that does not load is tried three more times.
+
+## Put the map online
+
+```sh
+./scripts/viewer.sh
+uv run --locked viewer/site.py
+npx wrangler@4.177.0 deploy --config viewer/wrangler.jsonc
+```
+
+`site.py` gathers what the page needs in `out/site/`. It stops if a file is larger than 25 MiB or there are more than 100,000, which is what the paid plan of Cloudflare Workers takes. Wrangler needs version 4.34 or newer for that many files.
+
+All files but the page and the preview lie in a folder named after their contents, such as `v-6e399bfcf9`. Browsers keep them for a year, and ask for the page itself every time. A new map gets a new folder, so a visitor never sees a mix of two maps. If only the page changes, the folder keeps its name and visitors keep their files. A page that stays open during an update can miss files. It then asks the visitor to load it again.
+
+`_headers` sets the cache rules. It also lets the page run only its own scripts and load only its own files.
+
+## Test another computer
+
+1. Copy `map.html` with `tiles/`, `horizon/`, `textures/` and `minimap/` to the computer, or open the hosted page.
+2. Plug the computer in, and close other programs and tabs.
+3. Open `map.html#speed` in a new window of full size. Leave it in front until the table appears, which takes one or two minutes.
+4. Press **Copy** and paste the text into a message. The page sends nothing itself.
+5. Open the page again without `#speed`. Drive, walk and fly for a minute each.
+6. Look up the memory of the page: in Chrome or Edge under **More tools**, then **Task manager**. Note the figures of the tab and of the GPU process.
+7. Write down what you saw: black or missing parts, flicker, stripes, long pauses, and whether the setting that the page chose felt right.
+
+The most useful computers are a Windows laptop with Intel graphics, a Mac with 8 GB of memory, and a computer with an older NVIDIA or AMD card.
+
+## What loads first
+
+The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Shaders build in the background, and nothing shows before its shader is ready, so the page never stands still for them. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and all those in sight before the rest. **Loading…** goes away once everything within 2.5 km is there. Simple blocks beyond that replace the horizon a moment later. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
+
+From a server, the workers fetch the tiles and cells themselves. As scripts, the page would keep their text for long, which took up to 0.9 GB in a fast flight. From disk, only scripts can read the files.
+
+Three things wait until the first view is complete: the large pictures of 1,024 pixels, the full hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
 
 ## Open at a fixed view
 

@@ -47,10 +47,22 @@ def value(path):
     return json.loads(text[text.index("(") + 1:text.rindex(")")])
 
 
+def sandbox(folder):
+    """What keeps the script of a model away from the network and from your files. Only macOS has it."""
+    if sys.platform != "darwin":
+        return []
+    python = Path(sys.executable).resolve().parents[1]
+    places = {"PLACE": folder, "OVERRIDES": ROOT / "overrides", "PYTHON": python, "VENV": sys.prefix}
+    return ["/usr/bin/sandbox-exec", "-f", ROOT / "overrides/tools/model.sb",
+            *(part for name, path in places.items() for part in ("-D", f"{name}={Path(path).resolve()}"))]
+
+
 def rebuild(script):
     """Run the script of a model and return the entries that use its files, with new hashes."""
     started, folder = time.time(), script.parents[1]
-    subprocess.run([sys.executable, script], env=os.environ | {"PYTHONPATH": str(ROOT / "overrides/tools")}, check=True)
+    # The script does not see the environment either, which can hold keys.
+    subprocess.run([*sandbox(folder), sys.executable, script], cwd=ROOT / "overrides", check=True,
+                   env={"PYTHONPATH": str(ROOT / "overrides/tools"), "PYTHONDONTWRITEBYTECODE": "1"})
     path = folder / "models.geojson"
     text, entries = path.read_text(), []
     for feature in json.loads(text)["features"]:
@@ -99,8 +111,8 @@ class Finished:
             sys.exit(f"The finished map does not reach E{point[0]:.0f} N{point[1]:.0f}")
         return self.cells[cell]
 
-    def buildings(self, shape):
-        """The rows of the buildings in an outline as (cell, number, ground level)."""
+    def buildings(self, shape, touching=False):
+        """The rows of the buildings in an outline, or touching it, as (cell, number, ground level)."""
         west, south, east, north = shape.bounds
         found, near = [], shape.buffer(.3)
         for cell in sorted({cell_of(point) for point in ((west, south), (west, north), (east, south), (east, north))}):
@@ -109,8 +121,10 @@ class Finished:
             corner = ORIGIN + np.multiply(cell, CELL) * [1, -1]
             for number, row in enumerate(json.loads(load(self.cells[cell] / f"near_{cell[0]}_{cell[1]}.js"))[1]):
                 ring = np.reshape(row[0][0], (-1, 2)) * [1, -1] + corner
-                if len(ring) > 2 and near.contains(s.Polygon(ring).buffer(0).representative_point()):
-                    found.append((cell, number, row[3]))
+                if len(ring) > 2:
+                    solid = s.Polygon(ring).buffer(0)
+                    if near.intersects(solid) if touching else near.contains(solid.representative_point()):
+                        found.append((cell, number, row[3]))
         return found
 
     def ground(self, point):
@@ -177,25 +191,40 @@ def place(folder, entry, finished, raw, out, far):
     return rows
 
 
+def clear(finished, rows, footprint, view):
+    """The rows of a map without the buildings and models between a model and the camera of a view."""
+    east, north, _, x, _, south = map(float, view.split(","))
+    gap = s.union(footprint.buffer(-1), s.Point(east + x, north - south).buffer(3)).convex_hull
+    others = [row for row in rows[1:] if row[7] == 1 or gap.distance(s.Point(ORIGIN + [row[2], -row[4]])) > row[6]]
+    hidden = {cell: set(numbers) for cell, numbers in rows[0][9].items()}
+    for cell, number, _ in finished.buildings(gap, touching=True):
+        hidden.setdefault("{}_{}".format(*cell), set()).add(number)
+    return [[*rows[0][:9], {cell: sorted(numbers) for cell, numbers in hidden.items()}, *rows[0][10:]], *others]
+
+
 def overlay(finished, rows, out):
     """A map of its own that borrows everything but the models from the finished one."""
-    tiles, names = out / "tiles", {row[0] for row in rows}
-    borrowed = {tiles / path.name: path for path in finished.tiles.iterdir() if path.name != "models.js"}
-    for link, path in (borrowed | {out / "minimap": finished.tiles.parent / "minimap"}).items():
+    tiles = out / "tiles"
+    borrowed = {tiles / path.name: path for path in finished.tiles.iterdir() if path.name != "models.js"} | {
+        out / path.name: path for path in finished.tiles.parent.iterdir() if path.is_dir() and path != finished.tiles}
+    for link, path in borrowed.items():
         link.unlink(missing_ok=True)
         link.symlink_to(path.resolve())
-    others = [row for row in finished.models.values() if row[0] not in names]
-    (tiles / "models.js").write_text(f"document.currentScript.loadLayer({json.dumps(others + rows)})\n")
+    (tiles / "models.js").write_text(f"document.currentScript.loadLayer({json.dumps(rows)})\n")
     (out / "map.html").write_text((finished.tiles.parent / "map.html").read_text() + CLEAN)
 
 
 def cameras(row, path, front):
-    """The fixed views of a model, each with a target and the camera's offset from it to the east, up and to the south."""
+    """The footprint of a model and its fixed views, each with a target and the camera's offset from it to the east, up
+    and to the south."""
     solid = triangles(path)
     solid = solid[solid[..., 1].max(axis=1) > 0]
     low, high = solid.min(axis=(0, 1)), solid.max(axis=(0, 1))
     turn = np.radians(-row[5])
-    x, z = (low + high)[[0, 2]] / 2 @ np.array([[np.cos(turn), -np.sin(turn)], [np.sin(turn), np.cos(turn)]])
+    turned = np.array([[np.cos(turn), -np.sin(turn)], [np.sin(turn), np.cos(turn)]])
+    x, z = (low + high)[[0, 2]] / 2 @ turned
+    corner = ORIGIN + np.array([row[2], -row[4]])
+    footprint = s.MultiPoint(corner + solid[..., [0, 2]].reshape(-1, 2) @ turned * [1, -1]).convex_hull
     ground = row[3] if row[7] != 1 and row[3] else max(0, low[1])
     target = f"{ORIGIN[0] + row[2] + x:.1f},{ORIGIN[1] - row[4] - z:.1f},{ground + 1:.1f}"
     size = max(np.hypot(*(high - low)[[0, 2]]), 1.6 * high[1], 12)
@@ -204,8 +233,8 @@ def cameras(row, path, front):
     def seen(turn, away, up):
         angle = way + np.radians(turn)
         return f"{target},{np.sin(angle) * away:.1f},{up:.1f},{-np.cos(angle) * away:.1f}"
-    return {"front": seen(0, 1.35 * size, .35 * size), "back": seen(180, 1.35 * size, .35 * size),
-            "above": seen(20, .5 * size, 1.5 * size), "street": seen(35, .55 * size + 12, 2)}
+    return footprint, {"front": seen(0, 1.35 * size, .35 * size), "back": seen(180, 1.35 * size, .35 * size),
+                       "above": seen(20, .5 * size, 1.5 * size), "street": seen(35, .55 * size + 12, 2)}
 
 
 class Browser:
@@ -280,12 +309,16 @@ def main():
     rows = [row for entry in entries for row in place(folder, entry, finished, options.map / "data/raw", out / "tiles/preview", options.far)]
     for row in rows:
         row[1] = f"preview/{row[1].split('/')[1]}"
-    overlay(finished, rows, out)
-    placed = time.time()
-    views = cameras(rows[0], folder / entries[0]["properties"]["file"], options.front) | {
-        f"view {number}": view for number, view in enumerate(options.view, 1)}
+    rows += [row for name, row in finished.models.items() if name not in {row[0] for row in rows}]
+    placed, pictures = time.time(), []
+    footprint, views = cameras(rows[0], folder / entries[0]["properties"]["file"], options.front)
+    views |= {f"view {number}": view for number, view in enumerate(options.view, 1)}
     with Browser() as browser:
-        pictures = [browser.look((out / "map.html").resolve(), view) for view in views.values()]
+        for name, view in views.items():
+            # In a dense street, the neighbours would stand in the way of these.
+            free = name in ("front", "back", "street")
+            overlay(finished, clear(finished, rows, footprint, view) if free else rows, out)
+            pictures.append(browser.look((out / "map.html").resolve(), view))
     pictures += [np.zeros_like(pictures[0])] * (len(pictures) % 2)
     sheet = np.concatenate([np.concatenate(pair, axis=2) for pair in zip(pictures[::2], pictures[1::2])], axis=1)
     path = out / "sheet.jpg"

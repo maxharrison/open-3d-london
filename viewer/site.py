@@ -1,0 +1,59 @@
+"""Gather what the public page needs in out/site/, ready for Cloudflare.
+
+The page itself is small and always fresh. Everything else lies in a folder named after its contents, so browsers may
+keep it for a year, and a new map never mixes with files of an old one."""
+
+import base64
+import hashlib
+import shutil
+from pathlib import Path
+
+OUT, SITE, SOURCE = Path("out"), Path("out/site"), Path(__file__).parent
+# What the paid plan of Cloudflare Workers takes.
+MOST_FILES, MOST_BYTES = 100_000, 25 * 2 ** 20
+PARTS = {"tiles": "*.js", "horizon": "*.js", "textures": "*.js", "minimap": "*.webp"}
+
+files = sorted(path for part, kind in PARTS.items() for path in (OUT / part).rglob(kind))
+for part in PARTS:
+    if not any(path.is_relative_to(OUT / part) for path in files):
+        raise SystemExit(f"out/{part}/ is empty. Run ./scripts/viewer.sh first.")
+large = [path for path in files if path.stat().st_size > MOST_BYTES]
+if large:
+    raise SystemExit("Larger than 25 MiB: " + ", ".join(map(str, large)))
+# Leave room for the page, the preview and the headers.
+if len(files) + 3 > MOST_FILES:
+    raise SystemExit(f"{len(files) + 3:,} files, and Cloudflare takes {MOST_FILES:,}.")
+
+digest = hashlib.blake2b(digest_size=5)
+for path in files:
+    digest.update(str(path.relative_to(OUT)).encode())
+    digest.update(path.read_bytes())
+version = "v-" + digest.hexdigest()
+
+shutil.rmtree(SITE, ignore_errors=True)
+for path in files:
+    copy = SITE / version / path.relative_to(OUT)
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    # A link takes no room on the disk.
+    copy.hardlink_to(path)
+
+page = (OUT / "map.html").read_text()
+head = '<meta charset="utf-8">\n'
+assert page.count(head) == 1
+page = page.replace(head, f'{head}<base href="/{version}/">\n')
+(SITE / "index.html").write_text(page)
+shutil.copy(SOURCE / "src/preview.jpg", SITE / "preview.jpg")
+
+# Only the scripts that are in the page now may run, besides those in its own files.
+scripts = [part.split("</script>")[0] for part in page.split("<script>")[1:]]
+hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()}'" for script in scripts)
+(SITE / "_headers").write_text(f"""/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' {hashes}; worker-src blob:; connect-src 'self' data:; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+/{version}/*
+  Cache-Control: public, max-age=31536000, immutable
+""")
+print(f"out/site/ has {len(files) + 3:,} files and {sum(path.stat().st_size for path in files) / 1e9:.2f} GB, in {version}.")

@@ -77,8 +77,8 @@ export function roofDetails() {
 export function roofMaterial() {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78,
     envMapIntensity: .36, shadowSide: THREE.BackSide });
+  material.defines.USE_UV = 1;
   material.onBeforeCompile = shader => {
-    shader.defines.USE_UV = 1;
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       vec2 fw = fwidth(vUv);

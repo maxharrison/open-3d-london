@@ -5,18 +5,98 @@ The next task is first.
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Look at the final river banks on Generator's tiles for central.
 - [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts.
-- [ ] Improve materials and trees. Show the user the same views side by side.
-- [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
-- [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
-- [ ] Measure positions from the middle of the loaded map before it grows beyond 16 km. The ground scans lose their sharpness there.
-- [ ] Unload the far files of distant cells before the map grows beyond the East block. With 288 cells the page needs 2.5 GB after a rest and 4.1 GB at most in a fast flight, against 2.0 GB and 3.5 GB with 130 cells.
-- [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
+- [ ] Improve materials and trees. Show the maintainer the same views side by side.
+- [ ] Compare the frame times of the leafy trees (variant C on the branch `engine-trees2`), the lumps (A) and today's trees on a quiet Mac on mains power, in St James's Park and along The Mall. The maintainer keeps today's trees until the numbers are there, and then chooses.
+- [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
+- [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
+- [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
 ## Done
 
 Newest first.
+
+### 2026-12-26: Ready for strangers
+
+- Clear messages say what is wrong when the page cannot draw, start or load, or when the graphics stop. Missing tiles are tried again.
+- On phones and tablets, people can look around by touch.
+- The menu has an **About** page with all sources. The page has a description, a preview picture and an icon.
+- `site.py` gathers the public page with its cache rules.
+
+Checked from a local server with the same headers, gzip and 20 Mbit/s, in Chrome on a Mac. The start view is complete after 2.4 s and 5 MB, and Bank after 5.8 s and 13 MB. The page loads nothing from other sites. Eight faults were made on purpose, and each showed its message or went away by itself. Touch was tried with a phone of 390 by 760 points that Chrome plays.
+
+Not checked: a real phone or tablet, Windows, and Cloudflare itself.
+
+### 2026-12-26: Ready for all of London on the web
+
+- From a server, the workers fetch the tiles themselves. The page no longer piles up the text of files.
+- All that is in sight loads first, and simple blocks beyond 2.5 km no longer hold up the view.
+- **Auto** waits eight slow seconds before it takes something away, and brings it back after 20 fast ones, at most twice.
+
+Measured on a line of 20 Mbit/s with gzip, on a fake map of 805 cells made from copies:
+
+| | Before | Now |
+| --- | --- | --- |
+| View at Bank | 14.4 s, 35 MB | 6.5 s, 15 MB |
+| A trip at Bank can start | 8.9 s, 21 MB | 4.9 s, 11 MB |
+| Whole map | 3.7 s, 9 MB | 3.7 s, 8 MB |
+
+| Most memory in a fast flight, from a server | Before | Now |
+| --- | --- | --- |
+| Low, 288 cells | 2.5 GB | 1.6 GB |
+| Low, 805 cells | | 1.7 GB |
+| High, 288 cells | | 2.7 GB |
+
+The automatic setting was tested with made-up frame times: short and long busy times, a browser that draws 30 a second, and slow computers. The test of the menus passes.
+
+Not measured: frame times, because builds were running. From disk, memory is as before.
+
+### 2026-12-26: Positions from the middle of the map
+
+- Positions count from a corner near the middle of the map, so that shaders keep their digits when the map grows. The view of the whole map moves back as far as it needs.
+- The lists for collisions use smaller numbers.
+
+Checked by driving two roads, a walk of 131 m in Kensington Gardens, 3 of 3 landings by keyboard at City Airport, and the test of the menus.
+
+Measured for all the steps of this day together, on mains power on the map of 288 cells. In 35 km of fast flight, 1 of 14,317 frames took over 20 ms, and no cell was missing. In seven views a frame takes about as long as before, or up to 2 ms less.
+
+| | Before | High | Medium | Low |
+| --- | --- | --- | --- | --- |
+| Most memory in the flight | 4.2 GB | 3.6 GB | 3.2 GB | 2.4 GB |
+| Memory 12 s after it | 2.6 GB | 2.3 GB | 1.9 GB | 1.4 GB |
+| Frame at Bank | | 15 ms | 13 ms | 12 ms |
+
+### 2026-12-26: Settings for weaker computers
+
+- The menu has Low, Medium, High and Auto. Auto goes by the graphics chip and a short test, and goes down when frames stay slow.
+- Shaders build in the background while the page shows **Loading…**. The same shader is no longer built twice.
+- `map.html#speed` tests the speed with each setting and shows the result as text to copy.
+
+Checked by changing the setting in the menu, in pictures of Low and High, and with the test of the menus. The page stood still for shaders for 5 ms in all at the start, against 125 ms before.
+
+Not checked: real computers with weaker chips, and Windows.
+
+### 2026-12-26: The horizon
+
+- All that lies more than 5 km away is now one small file for each square of 8 by 8 cells. Far files load within 5 km only, so memory no longer grows with the map.
+- The files for 288 cells are 1.6 MB together.
+
+Checked in pictures of the old and the new view from a plane, a tower and above the whole map, by day and at dusk. The whole map is complete after 3.3 s and 7 MB on a line of 20 Mbit/s, against 11 s and 27 MB before. At Bank the page needs 210 MB less memory after a clean-up.
+
+### 2026-12-26: A smaller first download
+
+- The pictures for materials are files in `out/textures/`, as WebP in two sizes. `map.html` shrank from 34.5 MB to 1.3 MB.
+- The small pictures come first, and the large ones after the first view. The page frees each picture once the graphics chip has it.
+- Distant hand-made models and the small map wait as well. A trip can start before the distance has loaded.
+
+Measured on the map of 288 cells with gzip and a line slowed to 20 Mbit/s. At Bank the view is complete after 8.8 s and 22 MB, where the page sent 65 MB before. A trip can start after 7.4 s. The whole map is complete after 11 s and 27 MB, nearly all of it far files. The page needs 220 MB less memory at rest. Pictures of three views look the same as before, and the test of the menus passes.
+
+### 2026-12-25: The woodland ground
+
+- The ground under trees and scrub is closer to the green of the lawns. Its dark patches had hard, straight edges in Kensington Gardens.
+
+Checked in pictures on the map with 119,901 trees. Speed and memory did not change with the trees: 1 of 14,316 frames took over 20 ms in 35 km of fast flight, and the page needs 4.2 GB at most.
 
 ### 2026-12-25: The East block
 
@@ -240,7 +320,7 @@ Pictures of the corner and the towers before and after differ by about 0.1 of 25
 
 ### 2026-12-23: The river, lakes and docks
 
-Water is now a murky colour with waves at four sizes, each turned to its own angle, so no grid shows from above. It reflects the sky and what is on the screen, glints in the sun, and is paler and calmer at the bank. Lakes and docks are greener and calmer. The water moves while the view does. `water.js` holds the shader, which runs in the last pass. The user agreed the look.
+Water is now a murky colour with waves at four sizes, each turned to its own angle, so no grid shows from above. It reflects the sky and what is on the screen, glints in the sun, and is paler and calmer at the bank. Lakes and docks are greener and calmer. The water moves while the view does. `water.js` holds the shader, which runs in the last pass.
 
 | Central map, best of three runs | Before | After |
 | --- | --- | --- |
@@ -299,7 +379,7 @@ Both builds cancelled jumps from rest and logged a missing `tiles/models.js` wit
 
 ### 2026-12-23: Windows with rooms and reflections, and sharper walls
 
-The user found the walls blurry and the buildings flat close up.
+The walls looked blurry and the buildings flat close up.
 
 - Windows were painted panes. You now see into a room behind each one, and the glass reflects the sky, its clouds and an invented street opposite. Each pane sits at a slightly different angle. Models use the same glass.
 - The wall and roof scans were shrunk to 512 pixels. `build.py` now uses the full 1024, and faint stains vary each wall.
@@ -328,7 +408,7 @@ In the view where the fault was seen, near-white pixels fell from 7,277 to 0 and
 
 ### 2026-12-23: Light menu
 
-A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. The user picked these from a side-by-side comparison, with Clear day as the default.
+A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. They were picked from a side-by-side comparison, with Clear day as the default.
 
 | Central map, two runs each | Before | After |
 | --- | --- | --- |
@@ -351,7 +431,7 @@ Problems left: each hidden building splits its cell into more draw calls, up to 
 
 ### 2026-12-23: Quicker, calmer steering
 
-The user found the old steering twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. The user tried three settings and picked this one.
+The old steering was twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. This is the best of three settings that were tried.
 
 | Simulated stick | Before | After |
 | --- | --- | --- |
@@ -369,7 +449,7 @@ The car and camera also ride smoothly over kerbs. The ramming test still found n
 - Driving no longer starts at a spot that touches a wall.
 - Collision moved from `drive.js` to `collide.js`, so that walking and flying can use it.
 
-Checked with the central map by driving flat out from Bank and Finsbury Circus in 24 directions each, at up to 70 mph. The body was inside a wall in 33% of frames before, up to 5.2 m deep, and in none after. The camera was behind a wall in 297 of 11,559 frames before and in none after. An autopilot drove through eight building passages: seven end to end without touching a wall, and it got stuck on a projecting wall in Salisbury Place. Driving held 60 frames a second and the console had no errors. I had no real controller.
+Checked with the central map by driving flat out from Bank and Finsbury Circus in 24 directions each, at up to 70 mph. The body was inside a wall in 33% of frames before, up to 5.2 m deep, and in none after. The camera was behind a wall in 297 of 11,559 frames before and in none after. An autopilot drove through eight building passages: seven end to end without touching a wall, and it got stuck on a projecting wall in Salisbury Place. Driving held 60 frames a second and the console had no errors. No real controller was at hand.
 
 Problems left: trees and bridge parapets do not stop the car. Walls cross the road in 41 of 649 drivable passages, which is on Generator's list.
 
@@ -394,7 +474,7 @@ At Bank a frame went from 21 ms to 8 ms, and at Holborn from 27 ms to 14 ms. Dri
 - The page no longer casts the ray that finds the ground height on frames where the view centre has not moved.
 - Haze no longer leaves a white line along the edge of the map.
 
-Checked in headless Chrome with the central map: screenshots of eight views before and after, picking, driving into a wall, driving from the whole-city view and zooming between detail levels. The console had no errors. Another build was running for some of the timings, so I repeated them.
+Checked in headless Chrome with the central map: screenshots of eight views before and after, picking, driving into a wall, driving from the whole-city view and zooming between detail levels. The console had no errors. Another build was running for some of the timings, so they were repeated.
 
 Problems left: a block shows for a fraction of a second after a jump from afar to street level, without road markings. If the browser drops the GPU context, the page now reloads at its starting view.
 
@@ -404,4 +484,4 @@ Problems left: a block shows for a fraction of a second after a jump from afar t
 
 ### 2026-12-22: Driving model and controller support
 
-Merged [PR 2](https://github.com/maxharrison/map/pull/2) with the new driving model, sounds, minimap driving and gamepad support. Checked in a browser with the keyboard and a simulated controller.
+Merged the new driving model, sounds, minimap driving and gamepad support. Checked in a browser with the keyboard and a simulated controller.

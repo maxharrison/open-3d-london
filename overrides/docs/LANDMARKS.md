@@ -1,6 +1,6 @@
 # Bridges and landmarks worth modelling
 
-The Thames bridges and the palace area are modelled. The user paused the rest on 2026-12-23. The order is a proposal: the best known and most visible first, then those the generator gets most wrong.
+The Thames bridges and the palace area are modelled. The rest waits. The order is a proposal: the best known and most visible first, then those the generator gets most wrong.
 
 | Need | Meaning |
 | --- | --- |
@@ -86,7 +86,7 @@ Others to judge after these are Southwark Cathedral, Westminster Cathedral, the 
 
 ## The East
 
-The first twelve are modelled. They wait for the bigger map and for Engine's test. The rest waits for the user.
+The first twelve are modelled. The rest waits.
 
 | # | Place | Grid reference | What to model | Size |
 | --- | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ The first twelve are modelled. They wait for the bigger map and for Engine's tes
 
 ## The rest of London
 
-A proposal of 2026-12-26, for the pieces of the big map outside central and the East, Kew first. Nothing is started, and the user has not seen it. The places inside each piece are in order, the most useful first.
+A proposal of 2026-12-26, for the pieces of the big map outside central and the East, Kew first. Nothing is started. The places inside each piece are in order, the most useful first.
 
 It has 107 rows: 36 full and 71 simple.
 

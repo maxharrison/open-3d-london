@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { detail } from './detail.js';
 import { skyShader } from './glass.js';
 import { LAKE, RIVER, waterShader } from './water.js';
 import { SAOShader } from 'three/addons/shaders/SAOShader.js';
@@ -16,7 +17,7 @@ THREE.ShaderChunk.tonemapping_fragment = THREE.ShaderChunk.tonemapping_fragment.
 // Finish the picture: ambient occlusion, sky, haze and tone. Reuse the colour pass's depth buffer. The stock SAOPass renders the whole scene again.
 export function setupOcclusion(renderer, scene, camera, light, redraw) {
   // Leave out the occlusion once frames are too slow for it.
-  let on = true;
+  let on = detail.occlusion;
 
   // Leave the sky transparent in the colour pass.
   renderer.setClearColor(0, 0);
@@ -145,7 +146,8 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
   }));
 
   const dry = finish(false), wet = finish(true);
-  let slow = 0, last = 0;
+  let waves = false;
+  let last = 0;
   // Haze starts at near and thickens towards far. Nothing shows beyond limit. water says whether any is in view.
   function render(now, near, far, water, limit = 1e9) {
     const blend = shared, { chosen } = light;
@@ -182,19 +184,26 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       renderer.setClearColor(0, 0);
     }
     renderer.setRenderTarget(null);
-    (water ? wet : dry).render(renderer);
-
-    // Measure the next frame, excluding idle time between on-demand redraws.
-    if (on) requestAnimationFrame(next => {
-      slow = next - now > 34 ? slow + 1 : 0;
-      if (slow >= 8) {
-        on = false;
-        slow = 0;
-        redraw();
-      }
-    });
+    (water && waves ? wet : dry).render(renderer);
   }
   // Drop the occlusion. Return whether that was still possible.
   render.simplify = () => on && !(on = false);
+  render.reset = () => { on = detail.occlusion; };
+  // Build the shaders of something before it shows. That can take seconds, and the page would stand still for them.
+  render.prepare = object => {
+    renderer.setRenderTarget(colour);
+    const built = renderer.compileAsync(object, camera, scene);
+    renderer.setRenderTarget(null);
+    return built;
+  };
+  // Those of the picture itself. Without the water it can start.
+  const own = pass => renderer.compileAsync(new THREE.Mesh(new THREE.PlaneGeometry().deleteAttribute('normal'), pass.material), camera);
+  render.start = () => {
+    own(wet).then(() => {
+      waves = true;
+      redraw();
+    });
+    return own(dry);
+  };
   return render;
 }

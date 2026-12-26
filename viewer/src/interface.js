@@ -1,3 +1,4 @@
+import { about } from './about.js';
 import { gamepad, names } from './pad.js';
 
 const MODES = [['drive', 'Drive'], ['walk', 'Walk'], ['fly', 'Fly']];
@@ -39,11 +40,21 @@ export function setupInterface() {
   // A button by its name on the pad in use, or its key.
   const label = (button, key) => pad ? button.split(' ').map(name => names(pad)[name] ?? name).join(' ') : key;
 
+  // With only a touch screen, people can look around. A key or a controller brings the ways to travel.
+  let touch = !matchMedia('(any-pointer: fine)').matches;
+  body.toggleAttribute('data-touch', touch);
+  function travels() {
+    if (!touch) return;
+    touch = false;
+    delete body.dataset.touch;
+  }
+
   // Remember what the person used last, a pad or the keys, and name its buttons.
   function using(now) {
     const id = now?.id ?? false;
     if (id === (pad?.id ?? false)) return;
     pad = now ? { id } : false;
+    if (now) travels();
     drawModes();
     if (open === 'controls') drawControls();
     if (open === 'menu') drawMenu();
@@ -129,9 +140,11 @@ export function setupInterface() {
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
+      ['Detail', 0, does.detail, by => does.nextDetail(by)],
       (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
       (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
-      ['Controls', () => { show('controls'); drawControls(); }],
+      !touch && ['Controls', () => { show('controls'); drawControls(); }],
+      ['About', () => { show('controls'); drawAbout(); }],
       mode && ['Back to the map', () => { close(); does.leave(); }]
     ].filter(Boolean);
     row = 0;
@@ -159,7 +172,7 @@ export function setupInterface() {
         row = i;
       };
       return line;
-    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : '↑ ↓ choose   ← → change   Enter go   Esc back'));
   }
   function drawControls() {
     const known = pad || { id: 'playstation' };
@@ -175,6 +188,19 @@ export function setupInterface() {
       return table;
     }));
     menu.scrollTop = 0;
+  }
+  function drawAbout() {
+    const text = element('div', 'about');
+    text.innerHTML = about;
+    page.replaceChildren(element('button', 'back', '‹ Back', back), text);
+    menu.scrollTop = 0;
+  }
+  // Text for the person to copy.
+  function report(text) {
+    show('controls');
+    page.replaceChildren(element('button', 'back', '‹ Back', back), element('button', 'back', 'Copy', () => {
+      navigator.clipboard.writeText(text).then(() => say('Copied'), () => getSelection().selectAllChildren(page.lastChild));
+    }), element('pre', '', text));
   }
   function back() {
     if (open === 'controls') openMenu();
@@ -238,8 +264,11 @@ export function setupInterface() {
   addEventListener('gamepadconnected', listen);
   addEventListener('pointerdown', () => using());
   addEventListener('keydown', e => {
-    if (!does || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab') return;
     using();
+    travels();
+    // Let the keys reach the links and buttons of a page in the menu.
+    if (open === 'controls' && (e.code === 'Enter' || e.code === 'Space')) return;
     const mode = { Digit1: 'drive', Digit2: 'walk', Digit3: 'fly' }[e.code];
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (mode) {
@@ -271,7 +300,7 @@ export function setupInterface() {
     // Nothing moves behind the picker or the menu.
     get paused() { return Boolean(open || waiting); },
     get open() { return open; },
-    openMenu, say, flash,
+    openMenu, say, flash, report,
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },

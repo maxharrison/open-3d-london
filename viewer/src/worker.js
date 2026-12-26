@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { buildingPart, facadeTable } from './buildings.js';
 import { doors } from './doors.js';
-import { readFar, readGround } from './format.js';
+import { readFar, readGround, readHorizon } from './format.js';
 import { indexBuildings, indexGround } from './grid.js';
 import { shapeGround } from './ground.js';
+import { shapeHorizon } from './horizon-shape.js';
 import { builder } from './parts.js';
 import { trims } from './trims.js';
 
@@ -14,8 +15,28 @@ const CELL = 768, PART = CELL / 2, GROVE = CELL / 4, KINDS = { doors, trims };
 // What the loaded cells hold, for the detail near the camera.
 const cells = new Map();
 
-async function open(encoded) {
-  const stream = new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+// From a server, fetch a file here, and decode its base64 without making strings. The page would keep the text of each for
+// long. From disk only the page can read, and passes on what it got.
+const DIGITS = new Uint8Array(128);
+[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'].forEach((digit, i) => { DIGITS[digit.charCodeAt(0)] = i; });
+async function bytesAt(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Unable to load ' + url);
+  const text = new Uint8Array(await response.arrayBuffer()), quote = 34, equals = 61;
+  let from = text.indexOf(quote) + 1, to = text.lastIndexOf(quote);
+  while (text[to-1] === equals) to--;
+  const bytes = new Uint8Array(Math.floor((to - from) * 3 / 4));
+  for (let at = 0; from < to; from += 4) {
+    const four = DIGITS[text[from]] << 18 | DIGITS[text[from+1]] << 12 | (from + 2 < to ? DIGITS[text[from+2]] << 6 : 0) | (from + 3 < to ? DIGITS[text[from+3]] : 0);
+    bytes[at++] = four >> 16;
+    bytes[at++] = four >> 8;
+    bytes[at++] = four;
+  }
+  return bytes;
+}
+async function open({ url, encoded }) {
+  const bytes = url ? await bytesAt(url) : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 function plain(geometry) {
@@ -75,9 +96,12 @@ function plant([x0, z0, trees]) {
   return { x: x0, z: z0, trunk: { matrices: trunk.matrices }, leaves: arrays(leaves), whole: arrays(whole) };
 }
 
+// A share of the trees, the same ones near and far.
+const some = (trees, share) => trees.filter(([, , seed]) => seed % 4 < 4 * share);
+
 const jobs = {
-  async tile({ encoded, kinds, layer, detailed }) {
-    const bytes = await open(encoded), ground = readGround(bytes, kinds.length), guide = detailed && bytes.length - ground.at === 3 * 192 ** 2;
+  async tile({ file, kinds, layer, detailed }) {
+    const bytes = await open(file), ground = readGround(bytes, kinds.length), guide = detailed && bytes.length - ground.at === 3 * 192 ** 2;
     let guides;
     if (guide) {
       guides = new Uint8Array(4 * 192 ** 2);
@@ -86,8 +110,8 @@ const jobs = {
     const shape = shapeGround(ground, .01, kinds, guide ? layer : 0, !detailed);
     return { ...shape, guides, solid: indexGround(shape, kinds) };
   },
-  async far({ encoded, kinds }) {
-    const { ground, blocks, trees } = readFar(await open(encoded), kinds.length);
+  async far({ file, kinds, share }) {
+    const { ground, blocks, trees: all } = readFar(await open(file), kinds.length), trees = some(all, share);
     const whole = copies(trees.length);
     trees.forEach(([x, z, seed, y, height, spread], i) => crown(whole, i, x - CELL / 2, y, z - CELL / 2, seed, height, spread / 1.16));
     const box = [1, 1, 1, -1, -1, -1];
@@ -96,11 +120,14 @@ const jobs = {
       box[i%4] = Math.min(box[i%4], v / 32767);
       box[i%4+3] = Math.max(box[i%4+3], v / 32767);
     });
-    return { ground: shapeGround(ground, .02, kinds), blocks: { positions: blocks.positions, colour: blocks.colour, index: blocks.index, large: blocks.large, bounds: box },
+    return { ground: shapeGround(ground, .02, kinds), blocks: { positions: blocks.positions, colour: blocks.colour, index: blocks.index, step: .02, bounds: box },
       trees: { matrices: whole.matrices, colours: whole.colours } };
   },
-  async near({ encoded, name }) {
-    const [styles, rows, plants, facades, doors, stacks, trees] = JSON.parse(new TextDecoder().decode(await open(encoded)));
+  async horizon({ file, cells }) {
+    return shapeHorizon(readHorizon(await open(file), cells.length, 97), cells);
+  },
+  async near({ file, name, share }) {
+    const [styles, rows, plants, facades, doors, stacks, trees] = JSON.parse(new TextDecoder().decode(await open(file)));
     const data = { styles, rows, plant: plants, facades, doors, stacks };
     // A door on a corner has no distance along its wall. Stand it just beside the corner.
     for (const door of Object.values(data.doors).flat()) door[1] ||= door[2] / 2 + .3;
@@ -110,7 +137,7 @@ const jobs = {
       const { walls, details, stacks, ...rest } = buildingPart(data, list.map(id => [id, data.rows[id]]));
       return { ...rest, walls: plain(walls), details: plain(details), solid: indexBuildings(walls.attributes.position.array, walls.index.array, stacks) };
     });
-    return { parts, table: facadeTable(data.facades, data.styles), trees: squares(trees, tree => tree, GROVE).map(plant),
+    return { parts, table: facadeTable(data.facades, data.styles), trees: squares(some(trees, share), tree => tree, GROVE).map(plant),
       squares: Object.entries(KINDS).flatMap(([kind, { size, wanted }]) => squares(ids.filter(id => wanted(data, id)), spot, size)
         .map(([x, z, ids]) => ({ kind, x, z, ids }))) };
   },

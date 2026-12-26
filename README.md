@@ -4,7 +4,7 @@
 
 The aim is to recreate London in as much detail as possible, down to your street, your local pub and the park around the corner. So far the model covers 61 km² of central London and around 77,000 buildings. It runs offline.
 
-Soon, we want anyone to be able to donate their leftover AI tokens to help build the city. Contributions aren't open yet.
+You can help. Pick one building or place, model it, and open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how. Later, we want anyone to be able to donate their leftover AI tokens too.
 
 The model is generated from [OpenStreetMap](https://www.openstreetmap.org) (OSM) and 1 m LiDAR, at true scale. By default it builds the [City of London](https://www.openstreetmap.org/relation/51800), and it can also build all of central London. The build also produces a static map and GIS files.
 
@@ -17,7 +17,7 @@ Install [Nix](https://nixos.org/download/), [turn on flakes](https://wiki.nixos.
 ./scripts/build.sh
 ```
 
-Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/` and `out/minimap/` beside it. No server is needed.
+Open **`out/map.html`** directly in a modern browser. Keep `out/tiles/`, `out/horizon/`, `out/textures/` and `out/minimap/` beside it. No server is needed.
 
 | When you want to… | Run |
 | --- | --- |
@@ -107,11 +107,25 @@ Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf
 
 `flake.nix` supplies curl, esbuild, GDAL, Osmium, uv and Three.js 0.187, and `flake.lock` pins their versions. Run `nix flake update nixpkgs` to update the tools. Add new project tools to `flake.nix` and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with `pyproject.toml`, which pins Python 3.15, and `uv.lock` to manage `.venv/`.
 
+## Licence
+
+| Part | Licence |
+| --- | --- |
+| Code in `generator/`, `viewer/`, `scripts/` and `overrides/tools/` | [MIT](LICENSE) |
+| Hand-made models in `overrides/places/*/models/`, their scripts and GLB files | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Map corrections in `overrides/places/`, the built tiles, `roads.gpkg` and `streets.gpkg` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because they contain OSM data |
+| `terrain.tif` | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), like the LiDAR it comes from |
+| Text and pictures about the project | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Pictures of the map also need the OSM and Environment Agency credits below. |
+
+A pull request is shared under the licence of the files it changes.
+
+If you meet me in a pub on this map, you may buy me a pint. This is a wish, not a term of the licence.
+
 ## Sources and licences
 
 [Environment Agency 1 m LiDAR composite](https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc) and [first return DSM](https://environment.data.gov.uk/dataset/df4e3ec3-315e-48aa-aaaf-b5ae74d7b2bb) © Environment Agency copyright and/or database right 2022. All rights reserved. [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
-Coordinates are converted with the [Ordnance Survey's OSTN15 grid](https://www.ordnancesurvey.co.uk/business-and-government/help-and-support/navigation-technology/os-net/formats-for-developers.html), converted by the [PROJ data collection](https://cdn.proj.org/uk_os_README.txt). Derived from work by Ordnance Survey. [2-Clause BSD licence](https://opensource.org/licenses/bsd-license.php).
+Coordinates are converted with the [Ordnance Survey's OSTN15 grid](https://www.ordnancesurvey.co.uk/geodesy-positioning/coordinate-transformations/resources), converted by the [PROJ data collection](https://cdn.proj.org/uk_os_README.txt). Derived from work by Ordnance Survey. [2-Clause BSD licence](https://opensource.org/licenses/bsd-license.php).
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under the ODbL. [Greater London extract from Geofabrik](https://download.geofabrik.de/europe/united-kingdom/england/greater-london.html).
 

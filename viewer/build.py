@@ -1,25 +1,22 @@
-"""Bundle the viewer and textures for offline use alongside out/tiles/."""
+"""Bundle the viewer, its textures and the small map for offline use alongside out/tiles/."""
 
 import base64
 import json
 import os
 import shutil
 import subprocess
+import sys
 import warnings
 from pathlib import Path
 
 import numpy as np
 import rasterio
 from rasterio.enums import Resampling
+from rasterio.io import MemoryFile
 from rasterio.windows import Window
 
 viewer = Path(__file__).parent / "src"
 three = Path(os.environ["THREE"])
-
-
-def image(path, kind):
-    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
-    return f"data:image/{kind};base64,{encoded}"
 
 
 sky = Path("data/materials/canary_wharf_1k.hdr")
@@ -27,17 +24,35 @@ if not sky.exists() or not sky.stat().st_size:
     subprocess.run(["curl", "-fsSL", "--remove-on-error", "-o", sky,
                     f"https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/{sky.name}"], check=True)
 
-scans = {"sky": image(sky, "vnd.radiance")}
-for path in sorted(Path("data/materials").glob("*_1k.jpg")):
-    scans[path.stem.removesuffix("_1k")] = image(path, "jpeg")
-# The wall and roof scans at their full 1024 pixels. materials.sh keeps them beside the smaller copies.
-for path in sorted(Path("data/materials").glob("*_512.jpg")):
-    name = path.stem.removesuffix("_512")
-    scans[name] = image(path.with_name(name + ".jpg"), "jpeg")
+# Pictures for WebGL have to be scripts as well, because a page opened from disk may not read image files into it.
+textures = Path("out/textures")
+shutil.rmtree(textures, ignore_errors=True)
+
+
+def script(name, content):
+    path = textures / f"{name}.js"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f'document.currentScript.picture("{base64.b64encode(content).decode("ascii")}")')
+
+
+warnings.simplefilter("ignore", rasterio.errors.NotGeoreferencedWarning)
+script("sky", sky.read_bytes())
+# The wall and roof scans are 1024 pixels wide as well. materials.sh keeps smaller copies beside them.
+walls = [path.with_name(path.name.replace("_512", "")) for path in Path("data/materials").glob("*_512.jpg")]
+for path in [*Path("data/materials").glob("*_1k.jpg"), *walls]:
+    with rasterio.open(path) as src:
+        for size in (512, 1024):
+            pixels = src.read(out_shape=(3, size, size), resampling=Resampling.average)
+            with MemoryFile() as file:
+                with file.open(driver="WEBP", count=3, dtype="uint8", width=size, height=size, QUALITY=85) as picture:
+                    picture.write(pixels)
+                script(f"{size}/{path.stem.removesuffix('_1k')}", file.read())
+
+# The simplest level of the map, for all that is far away.
+subprocess.run([sys.executable, viewer.parent / "horizon.py"], check=True)
 
 # Cut the static maps of the pieces into one picture for each cell of 768 m, at half a metre and at two metres a pixel.
 # One small picture at eight metres a pixel shows the whole map.
-warnings.simplefilter("ignore", rasterio.errors.NotGeoreferencedWarning)
 squares = Path("out/minimap")
 shutil.rmtree(squares, ignore_errors=True)
 squares.mkdir()
@@ -90,5 +105,4 @@ with Path("out/map.html").open("w") as page:
     # The page starts its workers from this text, because it cannot load them from a file either.
     print("const workerCode =", json.dumps(bundle("worker.js")).replace("</", "<\\/"), ";", file=page)
     print(bundle("main.js"), file=page)
-    print("const scans =", json.dumps(scans), ";", file=page)
     print('</script><script src="tiles/index.js"></script>', file=page)
