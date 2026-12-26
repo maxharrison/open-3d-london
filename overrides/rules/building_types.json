@@ -1854,7 +1854,12 @@
      "roof": {
       "shape": "hipped",
       "finish": "tile",
-      "dormer": null
+      "dormer": null,
+      "colours": [
+       "#5f4a40",
+       "#66544a",
+       "#6b5546"
+      ]
      },
      "bay_windows": {
       "kind": "square",

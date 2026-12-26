@@ -5,7 +5,7 @@
 | Part | State |
 | --- | --- |
 | The 24 styles and the seven glass types | Approved by the user on 2026-12-23 |
-| The style of semi-detached houses | A draft of 2026-12-26. The user has not seen it. |
+| The style of semi-detached houses, and brown tiles on detached houses | Approved by the user on 2026-12-26 |
 | The seven stucco areas | Approved by the user on 2026-12-23. The flags wait until Generator can read the file. |
 | Drawing and tile format | Engine's answers are in |
 | Picking rules, tags and tile format | Generator's answers are in |

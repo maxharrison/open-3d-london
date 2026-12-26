@@ -6,7 +6,6 @@ The next task is first.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449), later. Photos 13 and 35 of the place show it.
 - [ ] Correct what Engine finds in the East. Nobody has walked, driven, sailed or flown there yet. The narrow places are the arches in the towers of the Blue Bridge (1.34 m wide), the footway beside Newfoundland (0.18 m to spare) and the stairs of the Royal Victoria Dock Bridge (1.5 m wide).
-- [ ] Tune the look of semi-detached houses with Generator's first pictures from Kew and Crystal Palace. Then show it to the user.
 
 Start nothing below without asking.
 
@@ -34,7 +33,7 @@ Newest first.
 - [FACADES.md](docs/FACADES.md#semi-detached-houses) has a new type, `semi`, with five looks. 10% of its walls are red. Generator writes the code.
 - [LANDMARKS.md](docs/LANDMARKS.md#the-rest-of-london) lists 107 rows for the pieces outside central and the East, 36 full and 71 simple.
 
-Checked the rule for `semi` on districts of known age, with outlines from OSM and heights from the survey in the East. A home that is not clearly from between the wars stays Victorian. On average the rule finds 73% of the pairs in seven districts from that time, and takes 16% in nine older ones. All 125 OSM IDs in the list exist and lie in their piece. Test houses in a copy of the Greenwich tiles show the look, with bay windows as ordinary rows and no change to the format or the viewer. Problems left: the looks and descriptions come from general knowledge, and no real street has the look yet.
+Checked the rule for `semi` on districts of known age, with outlines from OSM and heights from the survey in the East. A home that is not clearly from between the wars stays Victorian. On average the rule finds 75% of the pairs in seven districts from that time, and takes 17% in nine older ones. All 125 OSM IDs in the list exist and lie in their piece. Test houses in a copy of the Greenwich tiles show the look, with bay windows as ordinary rows and no change to the format or the viewer. Generator's build round Kew has it on real streets, with one door for each home in all 645 pairs and rows, and the user approved it. The tiles of detached houses are brown now and no longer orange. Problems left: the looks and descriptions come from general knowledge, and pairs from the 1980s, such as at Beckton, get this look too.
 
 ### 2026-12-26: Sorted the folder
 
