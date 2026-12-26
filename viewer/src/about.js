@@ -1,6 +1,6 @@
 // The page about the map in the menu: what it is, and whom to thank. The README has the same credits.
 // The address of the source code, https://github.com/maxharrison/open-3d-london, once it is public. Empty leaves it out.
-export const SOURCE = '';
+export const SOURCE = 'https://github.com/maxharrison/open-3d-london';
 // The article about how the map was made, https://maxharrison.me/posts/open-3d-london/, once it is public. Empty leaves it out.
 export const ARTICLE = '';
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
