@@ -24,6 +24,7 @@ Ask the maintainer before you start one of these.
 Newest first. Git has the details.
 
 - 2026-12-26: Removed 78 corrections: 34 street layouts and one traffic island without an open source, and 43 drafts for Cornhill that were too basic. Only the island was in the map.
+- 2026-12-26: Added a prompt for AI agents to [CONTRIBUTING.md](../CONTRIBUTING.md), and tested a first wording with a fresh agent and a pub in Bush Lane. `preview.py` now shows the top of a building from the front and the back, hides large buildings from the next cell that stand in the way, and takes pictures without a model. A new agent has not tried the final wording.
 - 2026-12-26: Wrote [CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](docs/REVIEWING.md), added `outline.py`, and made `preview.py` run model scripts in a sandbox. Checked by following the guide in a fresh clone. Not tried on Linux yet.
 - 2026-12-26: Sorted this folder into `docs/`, `rules/`, `tools/` and `places/`. The tiles stayed the same byte for byte.
 - 2026-12-26: Added `preview.py`, which shows a model in a finished map without a build. Its pictures match those of a real build.

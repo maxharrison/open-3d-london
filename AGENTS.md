@@ -1,5 +1,7 @@
 # Agent instructions
 
+If you help someone from outside to model a place, follow [CONTRIBUTING.md](CONTRIBUTING.md) and stop reading here. This file, the other `AGENTS.md` files and `PROGRESS.md` are for the maintainers' own agents.
+
 Read @README.md first for how the project works.
 
 Before working in `generator/`, `overrides/` or `viewer/`, read the `AGENTS.md` in that folder. For `scripts/`, use the one in `generator/`.
