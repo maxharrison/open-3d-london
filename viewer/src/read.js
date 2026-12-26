@@ -1,0 +1,18 @@
+// A page opened from disk may not read other files, so each file is a script. It calls the element that loads it, with what it is:
+// tile, near, far, model or picture.
+export function read(path, kind) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = path;
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('Unable to load ' + script.src));
+    };
+    script[kind] = content => {
+      script.remove();
+      resolve(content);
+    };
+    document.head.append(script);
+  });
+}
+export const bytesOf = encoded => Uint8Array.from(atob(encoded), c => c.charCodeAt(0));

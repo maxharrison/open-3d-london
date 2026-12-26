@@ -18,6 +18,16 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-26: A smaller first download
+
+- The pictures for materials are files in `out/textures/`, as WebP in two sizes. `map.html` shrank from 34.5 MB to 1.3 MB.
+- The small pictures come first, and the large ones after the first view. The page frees each picture once the graphics chip has it.
+- Distant hand-made models and the small map wait as well. A trip can start before the distance has loaded.
+
+Measured on the map of 288 cells with gzip and a line slowed to 20 Mbit/s. At Bank the view is complete after 8.8 s and 22 MB, where the page sent 65 MB before. A trip can start after 7.4 s. The whole map is complete after 11 s and 27 MB, nearly all of it far files. The page needs 220 MB less memory at rest. Pictures of three views look the same as before, and the test of the menus passes.
+
+Not measured: frame times, because the computer ran on battery.
+
 ### 2026-12-25: The woodland ground
 
 - The ground under trees and scrub is closer to the green of the lawns. Its dark patches had hard, straight edges in Kensington Gardens.

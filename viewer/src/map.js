@@ -10,6 +10,7 @@ import { setupInterface } from './interface.js';
 import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
 import { setupOcclusion } from './occlusion.js';
+import { read } from './read.js';
 import { setupRoaming } from './roam.js';
 import { setupStream } from './stream.js';
 
@@ -37,13 +38,13 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   document.body.append(renderer.domElement);
   const scene = new THREE.Scene();
   // Canary Wharf by Andreas Mischok, CC0 https://polyhaven.com/a/canary_wharf
-  new HDRLoader().load(scans.sky, sky => {
+  async function loadSky() {
+    const sky = await new HDRLoader().loadAsync('data:image/vnd.radiance;base64,' + await read('textures/sky.js', 'picture'));
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromEquirectangular(sky).texture;
     sky.dispose();
     pmrem.dispose();
-    redraw();
-  });
+  }
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 18000);
   const light = setupLight(renderer, scene, () => redraw());
   const render = setupOcclusion(renderer, scene, camera, light, redraw);
@@ -54,6 +55,15 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
   controls.maxDistance = 14000;
 
   const surfaces = createSurfaces(renderer, redraw);
+  // Draw nothing until the small pictures are there. The large ones wait for the first view.
+  let pictured = false, sharp = false;
+  Promise.all([loadSky(), surfaces.load(512)]).then(() => {
+    pictured = true;
+    redraw();
+  }, error => {
+    console.error(error);
+    ui.status('Unable to load the textures folder beside map.html.');
+  });
   // Reload if the browser drops the GPU context, because release() empties the arrays to restore it from.
   renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
@@ -108,12 +118,16 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       camera.coordinateSystem, camera.reversedDepth);
     stream.update(camera.position, frustum);
-    models.update(camera.position);
-    // A trip can start once the ground and the houses round the middle of the view have come.
-    const waiting = !stream.settled(frustum);
-    able = travel.active || under.length > 0 && !waiting;
+    models.update(camera.position, sharp);
+    const waiting = !pictured || !stream.settled(frustum);
+    if (!waiting && !sharp) {
+      sharp = true;
+      surfaces.sharpen(1024);
+    }
+    // A trip can start before the distance has come.
+    able = travel.active || pictured && under.length > 0 && stream.settled(frustum, true);
     ui.ready(able);
-    if (!stream.failed) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
+    if (pictured && !stream.failed) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';
@@ -130,6 +144,7 @@ export function showMap({ name, origin: [easting, northing], kinds, pieces, cell
     // Move the haze back with the camera so the whole map stays legible from above.
     // At street level it hides the edge of what is drawn.
     const water = ground.some(mesh => mesh.userData.water && frustum.intersectsObject(mesh));
+    if (!pictured) return;
     if (street) render(now, 100, 1500, water, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();

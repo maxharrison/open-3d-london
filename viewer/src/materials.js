@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bytesOf, read } from './read.js';
 import { LAKE, RIVER } from './water.js';
 
 export const buildingScans = {};
@@ -48,54 +49,55 @@ export const masonry = `
 `;
 
 export function createSurfaces(renderer, redraw) {
-  // Use the same world coordinates across tile boundaries, at each scan's scale.
-  const loader = new THREE.TextureLoader();
+  // The pictures come in two sizes, the small ones first. pictures holds a way to fill each texture with those of a size.
+  const pictures = [];
   // Walls need more samples than the ground does to stay sharp at a slant.
-  function repeat(key, samples = 16) {
-    const texture = loader.load(scans[key], redraw);
+  function repeat(keys, samples = 16, combine = ([picture]) => picture) {
+    const texture = new THREE.Texture();
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.anisotropy = Math.min(samples, renderer.capabilities.getMaxAnisotropy());
-    return texture;
-  }
-  // Pack a wall scan's brightness and the two slopes of its surface into one texture. A shader can read only 16.
-  function pack(paint, relief) {
-    const canvas = document.createElement('canvas'), texture = new THREE.Texture(canvas);
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
-    const image = key => Object.assign(new Image(), { src: scans[key] });
-    const sources = [image(paint), image(relief)];
-    Promise.all(sources.map(source => source.decode())).then(() => {
-      canvas.width = sources[0].width;
-      canvas.height = sources[0].height;
-      const context = canvas.getContext('2d', { willReadFrequently: true });
-      const [value, slope] = sources.map(source => {
-        context.drawImage(source, 0, 0, canvas.width, canvas.height);
-        return context.getImageData(0, 0, canvas.width, canvas.height);
-      });
-      for (let i = 0; i < value.data.length; i += 4) {
-        value.data[i] = (value.data[i] + value.data[i+1] + value.data[i+2]) / 3;
-        value.data[i+1] = slope.data[i];
-        value.data[i+2] = slope.data[i+1];
-      }
-      context.putImageData(value, 0, 0);
+    // The GPU has its own copy.
+    texture.onUpdate = () => texture.image.close();
+    pictures.push(async size => {
+      const image = await combine(await Promise.all(keys.map(async key =>
+        createImageBitmap(new Blob([bytesOf(await read(`textures/${size}/${key}.js`, 'picture'))]),
+          { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))));
+      texture.dispose();
+      texture.image = image;
       texture.needsUpdate = true;
       redraw();
     });
     return texture;
   }
+  // Pack a wall scan's brightness and the two slopes of its surface into one texture. A shader can read only 16.
+  function pack(sources) {
+    const [{ width, height }] = sources, context = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
+    const [value, slope] = sources.map(source => {
+      context.drawImage(source, 0, 0);
+      source.close();
+      return context.getImageData(0, 0, width, height);
+    });
+    for (let i = 0; i < value.data.length; i += 4) {
+      value.data[i] = (value.data[i] + value.data[i+1] + value.data[i+2]) / 3;
+      value.data[i+1] = slope.data[i];
+      value.data[i+2] = slope.data[i+1];
+    }
+    return createImageBitmap(value, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  }
   // The building shader reads relative brightness, so leave these scans unconverted. Plaster borrows the concrete relief.
   for (const [name, paint, relief] of [
     ['brick', 'brick_wall_09', 'brick_wall_09'], ['stone', 'sandstone_blocks_08', 'sandstone_blocks_08'],
     ['concrete', 'concrete_wall_004', 'concrete_wall_004'], ['render', 'grey_plaster_02', 'concrete_wall_004']
-  ]) buildingScans[name] = { value: pack(paint + '_diff', relief + '_nor_gl') };
+  ]) buildingScans[name] = { value: repeat([paint + '_diff', relief + '_nor_gl'], 16, pack) };
   for (const [name, source] of Object.entries({
     ballast: 'gravel_stones', felt: 'bitumen', slate: 'roof_slates_02', clay: 'clay_roof_tiles_02'
   })) {
-    buildingScans[name] = { value: repeat(source + '_diff') };
+    buildingScans[name] = { value: repeat([source + '_diff']) };
   }
+  // Use the same world coordinates across tile boundaries, at each scan's scale.
   function scan(name, metres) {
     function channel(key) {
-      const texture = repeat(name + '_' + key, 8);
+      const texture = repeat([name + '_' + key], 8);
       texture.repeat.setScalar(1 / metres);
       return texture;
     }
@@ -374,6 +376,11 @@ export function createSurfaces(renderer, redraw) {
   };
   const surfaces = {
     guideLayers, setGuide, distant,
+    load: size => Promise.all(pictures.map(fill => fill(size))),
+    // One at a time, so that no frame has to take them all.
+    async sharpen(size) {
+      for (const fill of pictures) await fill(size);
+    },
     river: water(0x4b4a37, RIVER), lake, fountain: lake,
     ground: paving,
     grass: surface(turf, [.42, 1.06, .54], .65, 'LAWN'),

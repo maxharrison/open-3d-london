@@ -6,7 +6,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 ## Files
 
-`build.py` bundles the modules in `src/` with esbuild into `out/map.html`.
+`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes, and the small map to `out/minimap/`. Keep both folders beside the page.
 
 | File in `src/` | Contents |
 | --- | --- |
@@ -14,6 +14,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
 | `stream.js` | What to load, show and drop, by distance |
+| `read.js` | Reads a file from disk as a script |
 | `worker.js` | Unpacks files and builds shapes, away from the page |
 | `format.js` | Reads the files that the generator writes |
 | `ground.js`, `buildings.js` | The shapes of the ground and of the generated buildings |
@@ -54,6 +55,12 @@ One material draws all distant ground, except water and structures. It finds the
 The depth buffer is reversed and holds floating-point numbers. It keeps surfaces half a metre apart in order at 6 km, while the camera also sees what is 15 cm away. In your own shaders, a larger depth is nearer.
 
 A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. A bridge shows its simple model beyond that distance instead, and that simple model is always its solid shape. The format is in [`overrides/MODELS.md`](../overrides/MODELS.md).
+
+## What loads first
+
+The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Then the files come from near to far, and those in sight before the rest. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
+
+Three things wait until the first view is complete: the large pictures of 1,024 pixels, the hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
 
 ## Open at a fixed view
 

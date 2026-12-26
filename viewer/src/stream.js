@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { blocksMesh } from './far.js';
 import { bound, buildingPart, crowns, crownShapes, facadeMaterial, hideRows, treePart } from './layers.js';
 import { release } from './materials.js';
+import { read } from './read.js';
 import { setupSquares } from './squares.js';
 
 const CELL = 768, TILE = 192, FILES = 8, NONE = new Set();
@@ -45,23 +46,6 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
       workers[which].postMessage({ id: asks, job, ...data });
     });
   }
-  // Each file calls the script that holds it, with what it is: tile, near or far.
-  function read(piece, name, kind) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'tiles/' + piece + '/' + name + '.js';
-      script.onerror = () => {
-        script.remove();
-        reject(new Error('Unable to load ' + script.src));
-      };
-      script[kind] = encoded => {
-        script.remove();
-        resolve(encoded);
-      };
-      document.head.append(script);
-    });
-  }
-
   function groundMesh({ positions, colour, normals, index, levels, split, step, distant, bounds }, x, z) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
@@ -119,7 +103,7 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
   const makers = {
     async tile(tile, step) {
       const detailed = step === 1, layer = detailed ? layers.pop() : 0;
-      const found = await ask(0, 'tile', { encoded: await read(tile.cell.piece, tile.name + '_' + step, 'tile'), kinds, layer, detailed });
+      const found = await ask(0, 'tile', { encoded: await read(`tiles/${tile.cell.piece}/${tile.name}_${step}.js`, 'tile'), kinds, layer, detailed });
       if (found.guides && layer) surfaces.setGuide(layer, found.guides);
       return () => {
         drop(tile);
@@ -130,7 +114,7 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
       };
     },
     async far({ cell }) {
-      const found = await ask(0, 'far', { encoded: await read(cell.piece, 'far_' + cell.name, 'far'), kinds });
+      const found = await ask(0, 'far', { encoded: await read(`tiles/${cell.piece}/far_${cell.name}.js`, 'far'), kinds });
       return () => {
         const mesh = cell.far.mesh = new THREE.Group(), x = cell.x + CELL / 2, z = cell.z + CELL / 2;
         cell.far.ground = groundMesh(found.ground, x, z);
@@ -153,7 +137,7 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
       };
     },
     async near({ cell }) {
-      const found = await ask(1, 'near', { encoded: await read(cell.piece, 'near_' + cell.name, 'near'), name: cell.name });
+      const found = await ask(1, 'near', { encoded: await read(`tiles/${cell.piece}/near_${cell.name}.js`, 'near'), name: cell.name });
       return () => {
         const mesh = cell.near.mesh = new THREE.Group();
         const facade = cell.near.facade = facadeMaterial(found.table);
@@ -244,9 +228,9 @@ export function setupStream({ scene, cells: list, pieces, kinds, west, north, su
     get pending() { return pending + queue.length; },
     get failed() { return failed; },
     // Whether everything for this view has arrived. The far files behind the camera can still be on their way.
-    settled(frustum) {
+    settled(frustum, near = false) {
       return ![...cells.values()].some(cell => frustum.intersectsBox(cell.box) &&
-        (cell.close ? cell.away || cell.tiles.some(tile => tile.step !== tile.wanted) : !cell.far.mesh));
+        (cell.close ? cell.away || cell.tiles.some(tile => tile.step !== tile.wanted) : !near && !cell.far.mesh));
     },
     ground: () => [...cells.values()].flatMap(cell => cell.away ? [cell.far.ground] : cell.tiles.map(tile => tile.mesh)).filter(Boolean),
     detailed: () => [...cells.values()].flatMap(cell => cell.away ? [] : cell.tiles.map(tile => tile.mesh)).filter(Boolean),

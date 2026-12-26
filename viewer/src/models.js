@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { glassShader, skyShader } from './glass.js';
 import { buildingScans, daylight, masonry, release, sky } from './materials.js';
+import { bytesOf, read } from './read.js';
 
 // Materials with these names use the map's own wall scans.
 const SCANS = { brick: 1, stone: 2, stucco: 4 };
@@ -147,10 +148,7 @@ export function setupModels({ scene, west, north, hide, redraw }) {
   const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial(), solids = [];
   let models = [], pending = 0;
   scene.add(group);
-  const script = document.createElement('script');
-  script.src = 'tiles/models.js';
-  script.loadLayer = rows => {
-    script.remove();
+  read('tiles/models.js', 'loadLayer').then(rows => {
     // kind is 1 for a bridge and 2 for a model that stands on its own, with no building to swap with.
     models = rows.map(([name, file, x, y, z, turn, radius, kind, simple, replaced, walls]) =>
       ({ name, file, position: new THREE.Vector3(x - west, y, z - north), turn: -THREE.MathUtils.degToRad(turn), radius, simple,
@@ -158,9 +156,7 @@ export function setupModels({ scene, west, north, hide, redraw }) {
         // Driving reads these as walls.
         walls: walls.map(([a, b, c, d, low, high]) => [a - west, b - north, c - west, d - north, low, high]) }));
     redraw();
-  };
-  script.onerror = () => script.remove();
-  document.head.append(script);
+  }, () => {});
   function show(model, mesh) {
     model.mesh = mesh;
     if (mesh) group.add(mesh);
@@ -174,31 +170,19 @@ export function setupModels({ scene, west, north, hide, redraw }) {
     for (const { mesh, far, rows } of models) if (mesh || far) for (const [cell, ids] of rows) hidden.set(cell, new Set([...hidden.get(cell) ?? [], ...ids]));
     hide(hidden);
   }
-  function read(model, suffix = '') {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'tiles/' + model.file + suffix + '.js';
-      script.onerror = () => reject(new Error('Unable to load ' + script.src));
-      script.model = async encoded => {
-        script.remove();
-        try {
-          const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
-          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-          const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear);
-          mesh.position.copy(model.position);
-          mesh.rotation.y = model.turn;
-          mesh.updateMatrixWorld();
-          resolve(mesh);
-        } catch (error) { reject(error); }
-      };
-      document.head.append(script);
-    });
+  async function build(model, suffix) {
+    const stream = new Blob([bytesOf(await read(`tiles/${model.file}${suffix}.js`, 'model'))]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear);
+    mesh.position.copy(model.position);
+    mesh.rotation.y = model.turn;
+    mesh.updateMatrixWorld();
+    return mesh;
   }
   async function load(model, full) {
     model.loading = true;
     pending++;
     try {
-      const mesh = await read(model, full ? '' : '_far');
+      const mesh = await build(model, full ? '' : '_far');
       if (full) show(model, mesh);
       else {
         model.far = mesh;
@@ -217,7 +201,8 @@ export function setupModels({ scene, west, north, hide, redraw }) {
   return {
     solids,
     near: point => models.filter(({ walls, position, radius }) => walls.length && Math.hypot(position.x - point.x, position.z - point.z) < radius + 150),
-    update(eye) {
+    // Distant models wait until the first view is complete.
+    update(eye, complete) {
       const wanted = [];
       for (const model of models) {
         const distance = model.position.distanceTo(eye), reach = 250 + 4 * model.radius;
@@ -225,7 +210,7 @@ export function setupModels({ scene, west, north, hide, redraw }) {
           model.mesh.removeFromParent();
           model.mesh.traverse(part => part.geometry.dispose());
           show(model);
-        } else if (!model.loading && !model.failed) {
+        } else if (!model.loading && !model.failed && (complete || distance < 400 + model.radius)) {
           // The simple shape of a bridge is also what people walk on, so it comes first.
           if (model.simple && !model.far) wanted.push([distance - 1e5, model, false]);
           else if (!model.mesh && distance < reach) wanted.push([distance, model, true]);
