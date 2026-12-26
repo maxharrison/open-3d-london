@@ -6,6 +6,7 @@ The next task is first.
 - [ ] Look at the final river banks on Generator's tiles for central.
 - [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
+- [ ] Compare the frame times of the leafy trees (variant C on the branch `engine-trees2`), the lumps (A) and today's trees on a quiet Mac on mains power, in St James's Park and along The Mall. The user keeps today's trees until the numbers are there, and then chooses.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
