@@ -7,8 +7,7 @@ The next task is first.
 - [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
-- [ ] Lower the peak of memory in a fast, low flight. It reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
-- [ ] Test a fake map of all London, about 805 cells: memory, first download and frame times.
+- [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
@@ -16,6 +15,30 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-26: Ready for all of London on the web
+
+- From a server, the workers fetch the tiles themselves. The page no longer piles up the text of files.
+- All that is in sight loads first, and simple blocks beyond 2.5 km no longer hold up the view.
+- **Auto** waits eight slow seconds before it takes something away, and brings it back after 20 fast ones, at most twice.
+
+Measured on a line of 20 Mbit/s with gzip, on a fake map of 805 cells made from copies:
+
+| | Before | Now |
+| --- | --- | --- |
+| View at Bank | 14.4 s, 35 MB | 6.5 s, 15 MB |
+| A trip at Bank can start | 8.9 s, 21 MB | 4.9 s, 11 MB |
+| Whole map | 3.7 s, 9 MB | 3.7 s, 8 MB |
+
+| Most memory in a fast flight, from a server | Before | Now |
+| --- | --- | --- |
+| Low, 288 cells | 2.5 GB | 1.6 GB |
+| Low, 805 cells | | 1.7 GB |
+| High, 288 cells | | 2.7 GB |
+
+The automatic setting was tested with made-up frame times: short and long busy times, a browser that draws 30 a second, and slow computers. The test of the menus passes.
+
+Not measured: frame times, because builds were running. From disk, memory is as before.
 
 ### 2026-12-26: Positions from the middle of the map
 
