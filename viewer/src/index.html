@@ -85,6 +85,10 @@
 
   /* The menu leaves the right of the picture free, to show the light as it changes. */
   #menu { position: absolute; inset: 0; background: linear-gradient(90deg, var(--veil) 38%, transparent 72%); overflow: auto; }
+  .head h1 { margin: 0 16px 6px; font-size: 34px; letter-spacing: -.5px; }
+  .head p { margin: 0 16px 18px; opacity: .85; }
+  .head .back { margin-left: 14px; }
+  #menu.start > div { margin-top: 9vh; }
   #menu.wide { background: var(--veil); }
   #menu > div { max-width: 440px; margin: 13vh 0 60px 6vw; padding: 0 24px; }
   #menu.wide > div { max-width: 760px; margin-top: 7vh; }
@@ -108,7 +112,7 @@
 
   [hidden], body:not([data-mode]) :is(#hud, #chips, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
   body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),
-  body[data-open="menu"] footer, body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
+  body[data-open="menu"]:not(:has(.start)) footer, body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
   /* Where there are neither keys nor a pad, the button for the menu stays. */
   @media (pointer: fine) { body[data-mode] #open { display: none; } }
   @media (max-width: 640px) {
@@ -128,6 +132,13 @@
     #status { left: 16px; }
     #menu { background: var(--veil); }
     #menu > div { margin-left: 0; }
+    /* On a phone, the list lies below the place that it shows. */
+    #menu.start { inset: auto 0 28px; max-height: 58vh; background: linear-gradient(transparent, #0c151be6 70px); }
+    #menu.start > div { margin: 0; padding: 60px 12px 0; }
+    .start .row > button { padding: 9px 0; }
+    .start .help { display: none; }
+    body:has(.start) footer { bottom: 0; padding: 6px 0 8px; background: #0c151be6; }
+    .head h1 { font-size: 27px; }
     .row output { min-width: 110px; }
     table { font-size: 13px; }
   }

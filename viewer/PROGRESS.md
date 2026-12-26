@@ -10,12 +10,19 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
-- [ ] Add location bookmarks for central London. They cover the City only.
+- [ ] Add Kew, Wembley, Crystal Palace and other outer places to `places.js` once the map holds them.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
 ## Done
 
 Newest first.
+
+### 2026-12-26: The start screen
+
+- The page opens over Tower Bridge and asks where to go, how and with which vehicle. It has 11 places, each with a start in the lane, on foot in sight of the place, and in the air.
+- On phones, the page no longer shows **Loading…** forever near the ground.
+
+Checked by going through the screen with keys, a made-up controller, the mouse and touch. From all 33 starts, a car, a person and a plane moved off without a hit. On a line of 20 Mbit/s, pressing **Enter** three times at once drives after 4.7 s and 10 MB. The first view is complete after 6.7 s and 16 MB, and on an imitated phone after 3.6 s and 8 MB.
 
 ### 2026-12-26: Ready for strangers
 

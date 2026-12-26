@@ -1,4 +1,6 @@
 // The page about the map in the menu: what it is, and whom to thank. The README has the same credits.
+// The address of the source code, https://github.com/maxharrison/open-3d-london, once it is public. Empty leaves it out.
+const SOURCE = '';
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
 const haven = names => names.map(name => link('https://polyhaven.com/a/' + name.toLowerCase().replaceAll(' ', '_'), name)).join(', ');
 
@@ -7,7 +9,7 @@ export const about = `
   <p>A model of London at true scale, made with AI from open data. Drive, walk and fly around it.</p>
   <p>Parts of it are estimates, such as fronts, roofs, trees and street markings. Do not use it to find your way, or for
     anything where safety counts.</p>
-  <p>${link('https://github.com/maxharrison/open-3d-london', 'Source code on GitHub')} · ${link('https://maxharrison.me', 'maxharrison.me')}</p>
+  <p>${SOURCE && link(SOURCE, 'Source code on GitHub') + ' · '}${link('https://maxharrison.me', 'maxharrison.me')}</p>
   <h2>Sources</h2>
   <p>Map data © ${link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors')}, licensed under the ODbL.
     ${link('https://download.geofabrik.de/europe/united-kingdom/england/greater-london.html', 'Greater London extract from Geofabrik')}.</p>
@@ -21,6 +23,6 @@ export const about = `
   <p>Textures from ${link('https://polyhaven.com/license', 'Poly Haven under CC0')}: ${haven(['Clean Asphalt', 'Concrete Pavement 02', 'Brown Mud Dry',
     'Grass Ground', 'Gravel Ground 01', 'Square Cobblestone', 'Brick Wall 09', 'Sandstone Blocks 08', 'Concrete Wall 004', 'Grey Plaster 02',
     'Gravel Stones', 'Bitumen', 'Roof Slates 02', 'Clay Roof Tiles 02'])}. The light of the sky comes from ${haven(['Canary Wharf'])}.</p>
-  <p>Some landmarks are modelled by hand after photographs, which the source code lists with their authors and licences.</p>
+  <p>Some landmarks are modelled by hand after photographs${SOURCE && ', which the source code lists with their authors and licences'}.</p>
   <p>Drawn with ${link('https://threejs.org', 'Three.js')} under the ${link('https://github.com/mrdoob/three.js/blob/dev/LICENSE', 'MIT licence')}.
     The page sets no cookies, tracks nobody and loads nothing from other sites.</p>`;

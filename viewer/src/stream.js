@@ -181,7 +181,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
   const squares = setupSquares((cell, { kind, ids }, hidden) => ask(1, 'square', { name: cell.name, kind, ids, hidden }), redraw);
   scene.add(squares.group);
 
-  let queue = [], pending = 0, failed = false;
+  let queue = [], pending = 0, failed = false, soon;
   async function load(item) {
     const step = item.wanted;
     item.loading = true;
@@ -228,7 +228,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
     for (const square of horizon.values()) want(square, true, square.box.distanceToPoint(eye) + (frustum.intersectsBox(square.box) ? 0 : LATE));
     for (const cell of cells.values()) {
       const distance = cell.distance = cell.box.distanceToPoint(eye), late = frustum.intersectsBox(cell.box) ? 0 : LATE;
-      const close = cell.close = distance < detail.full * (cell.close ? 1.14 : 1);
+      const close = cell.close = distance < detail.full * (cell.close ? 1.14 : 1) || Boolean(soon) && cell.box.distanceToPoint(soon) < 120;
       want(cell.far, distance < detail.far * (cell.far.mesh ? 1.1 : 1), distance + late + (close ? 3000 : 0));
       want(cell.near, close, distance + late);
       for (const tile of cell.tiles) {
@@ -237,7 +237,8 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
         const detailed = (keep || away < detail.fine) && (looked || away < 180);
         // A cell shows once all of its tiles are there. Turning round finds coarse ground everywhere, and detailed ground a
         // moment later.
-        want(tile, close && (detailed || keep ? 1 : 8), away + late + (detailed && tile.mesh ? 100 : 0));
+        tile.ahead = !detailed && !keep && Boolean(soon) && tile.box.distanceToPoint(soon) < 120;
+        want(tile, close && (detailed || keep || tile.ahead ? 1 : 8), (tile.ahead ? LATE - 1000 : away + late) + (detailed && tile.mesh ? 100 : 0));
       }
       const full = cell.near.mesh && cell.tiles.every(tile => tile.mesh), simple = cell.far.mesh;
       const shown = full && (close || !simple) ? 'near' : simple && cell.far.wanted ? 'far' : 'horizon';
@@ -260,18 +261,21 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
     pump();
     squares.update(eye, [...cells.values()].filter(cell => cell.shown === 'near' && cell.box.distanceToPoint(eye) < 400));
   }
+  const has = (x, z) => [...cells.values()].some(cell => x >= cell.x && x < cell.x + CELL && z >= cell.z && z < cell.z + CELL);
   const nearby = (point, reach) => [...cells.values()].filter(cell => cell.box.distanceToPoint(new THREE.Vector3(point.x, cell.box.min.y, point.z)) < reach);
 
   return {
-    cells, update, nearby, porches: squares.group,
+    cells, update, nearby, has,
+    // Where a trip will probably start, so that it is there by then. It comes after what is in sight.
+    expect(point) { soon = point && new THREE.Vector3(point.x, point.y, point.z); }, porches: squares.group,
     get pending() { return pending + queue.length; },
     get failed() { return failed; },
     // Whether this view is complete, or at least what is near. Simple blocks beyond 2.5 km can still be on their way, because
     // the horizon shows nearly the same.
     settled(frustum, near = false) {
       return ![...cells.values()].some(cell => frustum.intersectsBox(cell.box) &&
-        (cell.close ? cell.shown !== 'near' || cell.tiles.some(tile => tile.step !== tile.wanted) :
-          !near && !(cell.distance < 2500 ? cell.far.mesh : cell.square.mesh)));
+        (cell.close ? cell.shown !== 'near' || cell.tiles.some(tile => tile.step !== tile.wanted && !tile.ahead) :
+          !near && !(cell.far.wanted && cell.distance < 2500 ? cell.far.mesh : cell.square.mesh)));
     },
     ground: () => [...[...cells.values()].flatMap(cell => cell.shown === 'far' ? [cell.far.ground] : cell.shown === 'near' ? cell.tiles.map(tile => tile.mesh) : []),
       ...[...horizon.values()].filter(square => square.mesh?.visible).map(square => square.mesh.children[0])].filter(Boolean),
