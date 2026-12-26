@@ -1,10 +1,12 @@
 """Extract the map boundary and print the OSM box, the edges of the cells that hold it and its own edges.
 
 AREA selects the boundary: city (the default) is the City of London relation, a name such as 3-1 is a piece of the
-big map, and the others are rectangles. The small ones are for testing."""
+big map, and the others are rectangles. The small ones are for testing. AREA=530000,180000,600 is a square of 600 m
+around a point in British National Grid."""
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -41,8 +43,12 @@ CENTRE = 524978, 176789, 533618, 183509
 RELATION = "51800"
 AREA = os.environ.get("AREA", "city")
 JOINED = [*PIECES, "centre"]
+if square := re.fullmatch(r"(\d{6}),(\d{6}),(\d{2,5})", AREA):
+    x, y, size = map(int, square.groups())
+    AREA = f"{x}-{y}-{size}"
+    AREAS[AREA] = f"E{x} N{y}", (x - size / 2, y - size / 2, x + size / 2, y + size / 2)
 if AREA not in [*AREAS, *JOINED]:
-    sys.exit(f"AREA must be one of {', '.join([*AREAS, *JOINED])}")
+    sys.exit(f"AREA must be a place such as 530000,180000,600, or one of {', '.join([*AREAS, *JOINED])}")
 
 
 core = None

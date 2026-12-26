@@ -1,6 +1,6 @@
 # Levels plan
 
-**The user agreed this plan on 2026-12-23.** Counts are for the central London rectangle.
+Counts are for the central London rectangle.
 
 ## Goal
 
@@ -71,7 +71,7 @@ Decks go in the ordinary map tiles, with the same surface kinds as the ground, p
 
 Engine reads walls from the upright faces of the structure, so side walls and piers are solid without an extra list.
 
-## What the user decided
+## Scope
 
 1. The order is roads, railways, paths, then underpasses.
 2. Ordinary bridges stay plain: deck, side walls and simple piers, with no bridge types. The effort goes into correct deck heights, widths and surfaces to drive on. Modeller replaces the look of any bridge that matters with a hand-made model, and the generated deck stays as the surface the car drives on.

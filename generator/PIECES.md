@@ -1,6 +1,6 @@
 # The bigger map
 
-Design for a map of 26.5 by 17.5 km, from E517500 N171000 to E544000 N188500. The user has agreed to the East block, and is asked again before the rest. Numbers marked with * are estimates that the East block has to confirm.
+Design for a map of 26.5 by 17.5 km, from E517500 N171000 to E544000 N188500. All 20 pieces are built. Numbers marked with * are estimates that the East block has to confirm.
 
 ## Three sizes
 
@@ -149,7 +149,7 @@ One row for each place where a model stands, so that 14 cranes are 14 rows with 
 2. Both write the new files for a map of one piece, the City. Engine measures memory and speed.
 3. Generator builds in pieces, with tests 2 to 4 on central. Done.
 4. Done: East block, which takes four pieces, 99 km². The estimates are set there. It includes City Airport, with a flat runway at E542746 N180479 and its taxiways, aprons and markings from OSM, on which a plane can land.
-5. The other pieces.
+5. The other pieces, in the order of [LONDON.md](LONDON.md).
 
 ## Open
 

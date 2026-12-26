@@ -55,6 +55,15 @@ def polygonal(geometry):
     return s.union_all(parts[s.get_type_id(parts) == 3])
 
 
+def joined(a, b):
+    """Two shapes as one, on a grid of a centimetre."""
+    try:
+        return polygonal(a.union(b, grid_size=.01))
+    except s.errors.GEOSException:
+        # Edges that nearly meet can break the union, unless both are on the grid before.
+        return polygonal(s.set_precision(a, .01).union(s.set_precision(b, .01), grid_size=.01))
+
+
 def without_hairlines(area):
     """Taking one shape from another can leave hairlines and small holes, which would pass for the edge of a deck."""
     holes = [s.Polygon(ring) for part in s.get_parts(area) for ring in part.interiors]
@@ -133,33 +142,47 @@ def number(net, z, up, layer, outlines):
     across = abs(((net.xy[a] - net.xy[b]) * net.normal[a, ::-1] * [-1, 1]).sum(axis=1)) < 1.5
     apart = level & across & (away < net.half[a] + net.half[b] + 2 * VERGE) & (net.way[a] != net.way[b])
     apart &= drop > np.where(link[a] | link[b], .15, .8)
-    apart &= whole[a] == whole[b]
-    slip = np.zeros(len(up), dtype=bool)
-    slip[np.where((link[a] > link[b]) | (link[a] == link[b]) & (z[a] < z[b]), a, b)[apart]] = True
-    # Leave out runs of a few metres.
-    for part in (up & ~slip, up & slip):
-        run, length = groups(net, part)
-        slip[part & (length[run] < 12)] ^= True
-    for value in np.unique(layer[up]):
-        for part, on in enumerate((up & ~slip, up & slip)):
-            on = on & (layer == value)
-            label[on] = groups(net, on)[0][on] + size * (2 * int(value) + part)
-    found, label[up] = np.unique(label[up], return_inverse=True)
-    # Two carriageways side by side share a deck, and so do all of them on one mapped bridge.
+    # Two carriageways side by side at one height share a deck, and so do all of them on one mapped bridge. They need not
+    # connect, and can part further along.
     bridge = np.full(len(up), -1)
     k, on = s.STRtree([geom for _, geom in outlines]).query(s.points(net.xy[i]), predicate="within")
     bridge[i[k]] = on
-    beside = level & (drop < .4) & (label[a] != label[b])
+    beside = level & (drop < .4)
     beside &= (away < net.half[a] + net.half[b] + 1.5) | (bridge[a] == bridge[b]) & (bridge[a] >= 0)
-    beside &= slip[a] == slip[b]
+    shared = connected_components(csr_matrix((np.ones(beside.sum()), (whole[a[beside]], whole[b[beside]])),
+                                             shape=(size, size)), directed=False)[1]
+    apart &= shared[whole[a]] == shared[whole[b]]
+    lower = np.where((link[a] > link[b]) | (link[a] == link[b]) & (z[a] < z[b]), a, b)
+    # Those that leave can lie beside each other at different heights too.
+    rank = np.zeros(len(up), dtype=int)
+    for turn in range(3):
+        on, slip = up & (rank == turn), np.zeros(len(up), dtype=bool)
+        slip[lower[apart & on[a] & on[b]]] = True
+        # Leave out runs of a few metres.
+        for part in (on & ~slip, on & slip):
+            run, length = groups(net, part)
+            slip[part & (length[run] < 12)] ^= True
+        rank[on & slip] += 1
+    for value in np.unique(layer[up]):
+        for turn in range(4):
+            on = up & (rank == turn) & (layer == value)
+            label[on] = groups(net, on)[0][on] + size * (4 * int(value) + turn)
+    found, label[up] = np.unique(label[up], return_inverse=True)
+    beside &= (label[a] != label[b]) & (rank[a] == rank[b])
     pairs, count = np.unique(np.column_stack((label[a], label[b]))[beside], axis=0, return_counts=True)
-    joined = [pairs[count > 5]]
-    # A few metres with a layer of their own belong to the deck they join.
+    # A few metres of their own belong to the longest deck that they join, and never link two others.
     length = np.bincount(label[i]) * levels.STEP
     order = i[np.argsort(net.node[i])]
-    a, b = order[:-1], order[1:]
-    stub = (net.node[a] == net.node[b]) & (label[a] != label[b]) & (np.minimum(length[label[a]], length[label[b]]) < 12)
-    joined.append(np.column_stack((label[a], label[b]))[stub])
+    along = i[:-1][(np.diff(i) == 1) & (net.way[i[:-1]] == net.way[i[1:]])]
+    a, b = np.r_[order[:-1], along], np.r_[order[1:], along + 1]
+    met = (net.node[a] == net.node[b]) | (net.way[a] == net.way[b]) & (b - a == 1)
+    met = np.column_stack((label[a], label[b]))[met & (label[a] != label[b])]
+    longest = {}
+    for stub, other in np.concatenate([met, met[:, ::-1]]).tolist():
+        if length[stub] < 12:
+            longest[stub] = max(longest.get(stub, other), other, key=lambda deck: (length[deck], deck))
+    pairs = pairs[(count > 5) & ~np.isin(pairs, list(longest)).any(axis=1)]
+    joined = [pairs, np.array(list(longest.items()), dtype=int).reshape(-1, 2)]
     joined = np.concatenate(joined)
     graph = csr_matrix((np.ones(len(joined)), joined.T), shape=(len(found),) * 2)
     label[up] = connected_components(graph, directed=False)[1][label[up]]
@@ -553,7 +576,7 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 for slit in s.get_parts(polygonal(both.buffer(.4, quad_segs=2).buffer(-.4, quad_segs=2).difference(both))):
                     xy = s.get_coordinates(slit)
                     if not slit.buffer(-.01).is_empty and slit.intersects(deck.area.buffer(.05)) and abs(deck.field(xy) - other.field(xy)).max() < .3:
-                        deck.area = polygonal(deck.area.union(slit.buffer(.01), grid_size=.01))
+                        deck.area = joined(deck.area, slit.buffer(.01))
     # Pave the wedge where a slip road leaves its main road.
     for i, deck in enumerate(decks):
         for (point, _, _, other) in deck.joints:
@@ -561,7 +584,7 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 both = deck.area.union(decks[other].area)
                 wedge = both.buffer(2.5, quad_segs=4).buffer(-2.5, quad_segs=4).difference(both)
                 wedge = polygonal(wedge.intersection(s.Point(point).buffer(20)))
-                deck.area = polygonal(deck.area.union(wedge, grid_size=.01))
+                deck.area = joined(deck.area, wedge)
         deck.area = without_hairlines(deck.area)
     for deck in decks:
         raise_streets(deck, local, heights, smoothed)
@@ -680,6 +703,11 @@ def structure(deck, decks, ground, below):
             if other is not deck:
                 on = s.dwithin(s.points(middle), other.area, .15)
                 apart[on] &= abs(other.field(middle[on]) - field(middle[on])) > .2
+            # Nor does one stand on a road, where a road runs on from deck to deck.
+            on = np.zeros(len(middle), dtype=bool)
+            for (xy, _), (_, _, half, _) in zip(other.lines, other.roads):
+                on |= s.dwithin(s.points(middle), s.LineString(xy), half - .5)
+            apart[on] &= abs(other.field(middle[on]) - field(middle[on])) > 1
         # Where the ground beside it is at the level of the road, a deck has an edge but no wall.
         away = (outer - inner) / np.linalg.norm(outer - inner, axis=1, keepdims=True)
         beyond = inner + 2 * away

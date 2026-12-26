@@ -11,10 +11,14 @@ from scipy.ndimage import correlate, uniform_filter
 # Share of the roof that has to be a clean slope, and share of the box around an outline that it has to fill.
 SLOPED = .2
 FILLED = .8
+# How steep a roof is where the survey does not show it, in metres of rise for each metre.
+SLOPE = .7
 # How far the steep side of a mansard leans in for each metre that it rises.
 LEAN = .36
-# How long a chimney stack is, and how far apart two of them stand at least, in metres.
+# How long a chimney stack is, and the one of a semi-detached pair, and how far apart two of them stand at least, in
+# metres.
 STACK = 2.0
+PAIR = 1.3
 APART = 3.0
 
 
@@ -67,11 +71,26 @@ class Roofs:
         if front is None:
             return {}
         sloped = self.sloped[cells]
+        if usual == "hipped" and not joined and sloped.mean() > self.flat[cells].mean():
+            return self.hipped(polygon, height)
         if sloped.mean() > SLOPED and sloped.mean() > self.flat[cells].mean():
             return self.pitched(cells, sloped, box, height, usual, front if joined else None)
         if usual == "mansard":
             return self.stepped(front, height)
         return {}
+
+    def hipped(self, polygon, height):
+        """A roof that slopes to all sides, for a house on its own or a pair."""
+        rise = self.rise(polygon, height)
+        return {"roof:shape": "hipped", "roof:height": f"{rise:.1f}"} if rise >= .8 else {}
+
+    def rise(self, polygon, height):
+        """How high a roof with two or more slopes rises over an outline, from its slope in the survey."""
+        span = min(np.linalg.norm(np.diff(s.get_coordinates(polygon.oriented_envelope)[:3], axis=0), axis=1))
+        inner = polygon.buffer(-1.3)
+        cells = self.cells(polygon if inner.is_empty else inner)
+        grade = self.grade[cells][self.sloped[cells]]
+        return min((float(np.median(grade)) if len(grade) > 3 else SLOPE) * span / 2, 6, .45 * height)
 
     def pitched(self, cells, sloped, box, height, usual, front):
         fall = -self.east[cells][sloped], -self.north[cells][sloped]
@@ -147,21 +166,22 @@ def inset(rings, rise):
 
 def place_stacks(blocks, walls, owners, wanted):
     """The chimney stacks of each row, four numbers each: the middle, the direction of the long side and its length.
-    wanted holds the width of one house, 0 for a building with a single stack and None for one without."""
+    wanted holds the width of one house, 0 for a building with a single stack, "middle" where that stands on the ridge,
+    and None for one without."""
     tops = {}
     for k in walls:
         if wanted[owners[k]] is not None and (owners[k] not in tops or blocks[k][2] > blocks[tops[owners[k]]][2]):
             tops[owners[k]] = k
     stacks, placed = {}, {}
 
-    def add(k, middle, along):
+    def add(k, middle, along, long=STACK):
         cell = tuple((middle // APART).astype(int))
         beside = [placed.get((cell[0] + i, cell[1] + j), ()) for i in (-1, 0, 1) for j in (-1, 0, 1)]
         if any(np.linalg.norm(middle - other) < APART for group in beside for other in group):
             return False
         placed.setdefault(cell, []).append(middle)
         angle = np.arctan2(along[1], along[0]) % np.pi
-        stacks.setdefault(str(k), []).extend(np.round([*middle, angle, STACK], 2).tolist())
+        stacks.setdefault(str(k), []).extend(np.round([*middle, angle, long], 2).tolist())
         return True
 
     # A stack on a shared wall belongs to the higher house, so that it does not start in the air.
@@ -170,6 +190,10 @@ def place_stacks(blocks, walls, owners, wanted):
         front = max((wall for wall in ring if wall.kind == "f"), key=lambda wall: wall.length, default=None)
         shared = sorted((wall for wall in ring if wall.kind == "p" and wall.length > 3), key=lambda wall: -wall.length)
         area = s.Polygon([wall.a for wall in ring]).area
+        if house == "middle":
+            box = s.get_coordinates(s.Polygon([wall.a for wall in ring]).oriented_envelope)
+            add(k, box[:4].mean(axis=0), min(np.diff(box[:3], axis=0), key=np.linalg.norm), PAIR)
+            continue
         if house and front and front.length > 1.6 * house:
             count = int(front.length / house + .5)
             deep = min(5, area / front.length / 2)

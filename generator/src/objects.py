@@ -14,7 +14,7 @@ from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
 from building_styles import building_class, material, number, resolve, roof_finish, year
-from building_types import Look, dress, grand, load, pick_types, rises, storeys
+from building_types import Look, dress, grand, load, looks_at, pick_types, rises, storeys
 from cells import cell_of, edges, inside as writes, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
@@ -23,7 +23,7 @@ from planting import grow
 from profiles import ROADS
 from roofs import Roofs, inset, place_stacks
 from scenery import features
-from sides import place_doors, sort_walls
+from sides import fit_windows, place_bays, place_doors, place_walls, sort_walls
 
 # The viewer draws these roof shapes. Rarer shapes use the closest one.
 SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "pyramidal",
@@ -33,6 +33,8 @@ SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "py
 COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split())}
 # Storey height in metres for converting mapped levels into a height or clearance.
 FLOOR = 3.4
+# How high the eaves of a semi-detached house are in the survey, in metres.
+EAVES = 5.4
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
 
@@ -249,6 +251,22 @@ def body(polygon, height, parts):
     return float(heights[np.searchsorted(areas.cumsum(), areas.sum() / 2)])
 
 
+def couples(outlines, children, kinds, rowed):
+    """The semi-detached houses that share a roof, as the first one, the others and the outline of them all."""
+    groups = defaultdict(list)
+    for i, (row, parts) in enumerate(zip(outlines, children)):
+        if kinds[i] == "semi" and not parts:
+            groups[rowed[i]].append(i)
+    for members in groups.values():
+        heights = [outlines[i][3] for i in members]
+        whole = s.union_all([outlines[i][0] for i in members]).buffer(.3, join_style="mitre")
+        whole = whole.buffer(-.3, join_style="mitre")
+        # Halves of very different heights keep their own roofs.
+        if len(members) > 1 and max(heights) - min(heights) < 3 and whole.geom_type == "Polygon":
+            first, *others = sorted(members, key=lambda i: element(outlines[i][1]))
+            yield first, others, s.Polygon(whole.exterior)
+
+
 def write_objects(out, origin, terrain, layers, passages, decks):
     """Work out the buildings, models and trees. Return what cells.py shares out: the values of all buildings, the cell
     of each row and the trees. The rows of the models come last."""
@@ -280,7 +298,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         shown = tags | {"map:building:class": kind} if kind in ("church", "glass", "station", "warehouse") and (
             "map:building:class" not in tags and building_class(tags, {}, None) != "monument") else tags
         whole = resolve(shown)
-        look = None if kind == "glass" else Look(kind, looks, key, tags, likely)
+        ours = looks | {kind: looks_at(kind, looks, members[-1][0][0])}
+        look = None if kind == "glass" else Look(kind, ours, key, tags, likely)
         result, fronts = [], []
         for (polygon, own, floors, height, _), shaped in members:
             part = own is not tags
@@ -299,7 +318,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             pitched = shaped and roof(own, flat_rings(polygon))
             wall = height - (min(pitched[1], height) if pitched else 0)
             tall = wall - (min(style[12], .3 * wall) if style[11] else 0)
-            result.append([plain[0], plain[1], style, use.look["roof"]["finish"], None])
+            result.append([plain[0], plain[1], style, (use.look["roof"]["finish"], use.tiles()), None])
             # Floors inside a roof that is drawn flat are part of the wall.
             floors += 0 if pitched or not floors else number(own.get("roof:levels"))
             values = tags | own
@@ -315,7 +334,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             facade = use.facade(values, result[i][2], count, tall, steep)
             facade[0] = styles.setdefault((*use.back(values, result[i][2], stately), 0, -1), len(styles))
             result[i][4] = facade, tall, use.paint(values, result[i][2])
-        return result, zlib.crc32(key.encode()) % 256, look and look.door(tags), look and look.stack(tags)
+        return (result, zlib.crc32(key.encode()) % 256, look and look.door(tags), look and look.stack(tags),
+                look and look.bays())
 
     def flat_rings(polygon):
         return [local(np.asarray(r.coords)[:-1]).round(2) for r in s.get_rings(polygon)]
@@ -383,7 +403,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         pitched = shaped and roof(tags, rings)
         rise = min(pitched[1], top - bottom) if pitched else 0
         parent = parent or {}
-        mat, style = roof_finish(tags, parent, name, style, rise > .1, seed, usual)
+        mat, style = roof_finish(tags, parent, name, style, rise > .1, seed, *(usual or ()))
         # A glass roof on a curtain wall that spans several storeys is part of the facade.
         glazed = mat == "glass" and style[-2] and rise >= 3 * pitch
         wall = height if glazed else height - rise
@@ -455,19 +475,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
                 plant[len(blocks) - 1] = local(units).round(1).ravel().tolist()
 
     # Which building each row belongs to, and the tags of each building.
-    owners, owned, wanted, smoking = [], [], [], []
-    # A building belongs to the cell of a fixed point inside its outline.
-    points = [s.get_coordinates(row[0].representative_point())[0] for row in outlines + detached]
-    homes = [cell_of(point) for point in points]
-    # The piece of the map on the other side has to agree about those that cross its edge.
-    about = read_area()
-    edge = s.box(*edges(about["first"], about["last"])).boundary
-    shared = defaultdict(list)
-    for row, home in zip(outlines + detached, homes):
-        if row[0].intersects(edge):
-            shared[element(row[1])].append(home)
-    homes = [home if writes(point, about) else None for home, point in zip(homes, points)]
-
+    owners, owned, wanted, smoking, bayed, homes_in = [], [], [], [], [], []
     # What each OSM building became, for the models that stand in for it.
     drawn = defaultdict(list)
     inside = defaultdict(set)
@@ -499,19 +507,62 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     names = [(tags["name"], line) for tags, line in features("ways")
              if tags.get("name") and (tags["highway"] in ROADS or tags["highway"] in ("pedestrian", "footway"))]
     bodies = [body(row[0], row[3], rows) if rows else row[3] for row, rows in zip(outlines, children)]
-    kinds, stucco = pick_types(
+    kinds, stucco, rowed = pick_types(
         outlines + detached, bodies + [row[3] for row in detached],
         [*features("use_points"), *features("use_areas")], names, [area for _, area in features("districts")])
+
+    # A pair of houses has one roof and one face, so draw it as one building.
+    spare, homed = set(), {}
+    for first, others, whole in couples(outlines, children, kinds, rowed):
+        members = [outlines[i] for i in (first, *others)]
+        bodies[first] = float(np.mean([row[3] for row in members]))
+        # The ridge runs along the whole pair.
+        tags = {key: value for key, value in members[0][1].items() if key != "roof:orientation"}
+        outlines[first] = whole, tags, max(row[2] for row in members), bodies[first], members[0][4]
+        spare |= set(others)
+        homed[element(tags)] = 1 + len(others)
+    # A home whose neighbour is of another type is an older house, and not half of a pair.
+    kinds = ["victorian" if kind == "semi" and (i >= len(outlines) or element(outlines[i][1]) not in homed) else kind
+             for i, kind in enumerate(kinds)]
+    left = [i for i in range(len(kinds)) if i not in spare]
+    kinds, stucco = ([values[i] for i in left] for values in (kinds, stucco))
+    left = [i for i in left if i < len(outlines)]
+    outlines, children, bodies, mapped_heights = ([rows[i] for i in left]
+                                                  for rows in (outlines, children, bodies, mapped_heights))
+    index = s.STRtree([row[0] for row in outlines])
+
+    # A building belongs to the cell of a fixed point inside its outline.
+    points = [s.get_coordinates(row[0].representative_point())[0] for row in outlines + detached]
+    homes = [cell_of(point) for point in points]
+    # The piece of the map on the other side has to agree about those that cross its edge.
+    about = read_area()
+    edge = s.box(*edges(about["first"], about["last"])).boundary
+    shared = defaultdict(list)
+    for row, home in zip(outlines + detached, homes):
+        if row[0].intersects(edge):
+            shared[element(row[1])].append(home)
+    homes = [home if writes(point, about) else None for home, point in zip(homes, points)]
 
     # An outline without a mapped roof or parts takes what the survey shows.
     if lidar:
         roofs, near = Roofs(lidar), s.STRtree([line for _, line in names])
         for i, (row, rows, kind) in enumerate(zip(outlines, children, kinds)):
             if not rows and "roof:shape" not in row[1] and kind != "glass" and names:
-                usual = looks[kind][0]["roof"]["shape"]
+                usual = looks_at(kind, looks, row[0])[0]["roof"]["shape"]
                 street = near.geometries[near.nearest(row[0])]
                 joined = len(index.query(row[0], predicate="dwithin", distance=.4)) > 1
-                outlines[i] = row[0], row[1] | roofs.read(row[0], row[3], usual, street, joined), *row[2:]
+                seen = roofs.read(row[0], row[3], usual, street, joined)
+                if kind == "semi" and "roof:shape" not in seen and (seen := roofs.hipped(row[0], row[3])):
+                    seen["roof:shape"] = usual
+                outlines[i] = row[0], row[1] | seen, *row[2:]
+            elif SHAPES.get(row[1].get("roof:shape")) in ("gabled", "hipped", "pyramidal") and not any(
+                    number(row[1].get(f"roof:{size}")) for size in ("height", "levels", "angle")):
+                rise = roofs.rise(row[0], row[3])
+                outlines[i] = row[0], row[1] | {"roof:height": f"{rise:.1f}"}, *row[2:]
+            if kind == "semi" and "roof:height" in outlines[i][1]:
+                # Two floors fit below the eaves.
+                rise = max(1.5, min(number(outlines[i][1]["roof:height"]), row[3] - EAVES))
+                outlines[i] = row[0], outlines[i][1] | {"roof:height": f"{rise:.1f}"}, *row[2:]
 
     minsters = s.STRtree([row[0] for row, kind in zip(outlines, kinds) if kind == "church" and row[0].area > 2000])
 
@@ -530,7 +581,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         whole = polygon, tags, floors, height, clearance
         likely, stately = standing(kind, polygon, tags, plastered)
         members = [((*row[:3], row[3] or height, row[4]), True) for row in rows] + [(whole, not rows)]
-        worn, seed, door, stack = wear(kind, likely, stately, tags, members, storey, low)
+        worn, seed, door, stack, bay = wear(kind, likely, stately, tags, members, storey, low)
         for row, look in zip(rows, worn):
             first = len(blocks)
             block(row, base, look, seed, height, parent=tags, siblings=rows, storey=storey)
@@ -552,16 +603,20 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         owned.append(sided(kind, tags, stately))
         wanted.append(door)
         smoking.append(stack)
+        bayed.append(bay)
+        homes_in.append(homed.get(element(tags), 0) if kind == "semi" else 0)
     for row, kind, plastered in zip(detached, kinds[len(outlines):], stucco[len(outlines):]):
         base, first = float(np.median(ground_at(row[0]))), len(blocks)
         likely, stately = standing(kind, row[0], row[1], plastered)
-        worn, seed, door, stack = wear(kind, likely, stately, row[1], [(row, True)])
+        worn, seed, door, stack, bay = wear(kind, likely, stately, row[1], [(row, True)])
         block(row, base, worn[0], seed)
         record(row[1], row[0], base, first)
         owners += [len(owned)] * (len(blocks) - len(owners))
         owned.append(sided(kind, row[1], stately))
         wanted.append(door)
         smoking.append(stack)
+        bayed.append(bay)
+        homes_in.append(0)
     walks = [geom for tags, geom in [*features("ways"), *features("areas")]
              if (tags.get("area:highway") or tags.get("highway")) in ("pedestrian", "footway", "path", "steps")
              and tags.get("tunnel", "no") == "no" and tags.get("indoor", "no") == "no" and layer(tags) >= 0
@@ -592,8 +647,15 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         return min([float(sample(point[None])[0]), *(float(decks[i].field(point[None])[0]) for i in found)],
                    key=lambda level: abs(level - base))
 
+    fit_windows(blocks, walls, owners, homes_in, styles, facades)
+    wanted = [door and door | {"homes": homes} for door, homes in zip(wanted, homes_in)]
     doors = place_doors(blocks, walls, owners, styles, facades, wanted, entrances, pavement)
     stacks = place_stacks(blocks, walls, owners, smoking)
+    carriageways = s.STRtree([s.transform(shape, local) for kind in ("road", "paved_road", "sett_road")
+                              for shape in layers[kind]])
+    place_bays(blocks, walls, owners, homes_in, bayed, styles, facades, carriageways)
+    lawns = s.STRtree([s.transform(shape, local) for shape in layers["grass"]])
+    place_walls(blocks, walls, owners, homes_in, styles, facades, carriageways, lawns, sample)
     models = write_models(out, drawn, inside, lambda point: float(sample(local(np.array([point], dtype=float)))[0]))
 
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])

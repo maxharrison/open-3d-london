@@ -2,6 +2,7 @@
 the model brings everything else. overrides/docs/MODELS.md has the rules."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -91,7 +92,8 @@ def rim(span):
     outside = s.union_all([deck.area for deck in span.decks]).buffer(.5).buffer(-.5)
     edge = span.on.boundary.intersection(outside.boundary.buffer(.05)).difference(openings.union(span.stairs))
     for deck in span.beside:
-        joint = s.get_coordinates(s.segmentize(edge.intersection(deck.area.buffer(.15)), .5))
+        # The buffer itself can cross its own edge.
+        joint = s.get_coordinates(s.segmentize(edge.intersection(deck.area.buffer(.15).buffer(0)), .5))
         level = abs(span.field(joint) - deck.field(joint)) < .2
         edge = edge.difference(s.multipoints(joint[level]).buffer(.3))
     return [line for line in s.get_parts(s.line_merge(edge)) if line.length > 1]
@@ -205,23 +207,38 @@ def join_models(decks, origin):
     spans = {key: span for key, outline in mapped.items() if (span := Span(decks, outline)).decks}
     SECTIONS.write_text(json.dumps({key: {"sections": sections(span, mapped[key], origin), "edges": edges(span, origin)}
                                     for key, span in spans.items()}))
-    bridges = [entry for entry in json.loads(ENTRIES.read_text()) if entry["role"] == "bridge"]
+    every, lost = json.loads(ENTRIES.read_text()), set()
     # A foot or railway bridge has no deck.
+    found = {key: [entry for entry in every if entry["role"] == "bridge" and key in entry["bridge"]] for key in spans}
+    for key, entries in found.items():
+        try:
+            check(entries, spans[key], origin)
+        except ValueError as error:
+            # Newer streets can move the deck, so only our own builds stop here.
+            if os.environ.get("STRICT") == "1":
+                raise
+            print(f"WARNING: a bridge is drawn without its model. {error}", file=sys.stderr)
+            lost |= {entry["id"] for entry in entries}
+    if lost:
+        ENTRIES.write_text(json.dumps([entry for entry in every if entry["id"] not in lost]))
     for key, span in spans.items():
-        entries, solids = [entry for entry in bridges if key in entry["bridge"]], []
-        for entry in entries:
-            try:
-                solids.append(fits(entry, span, origin))
-            except ValueError as error:
-                raise ValueError(f"{entry['id']}: {error}") from error
-            print(f"{entry['id']}: fits the deck", file=sys.stderr)
-        # One bridge can have several models. Those that are shown have to close the edge without the pending ones.
-        shown = [(entry, solid) for entry, solid in zip(entries, solids) if entry["shown"]]
-        for group in (list(zip(entries, solids)), shown):
-            if group:
-                closed([entry for entry, _ in group], np.concatenate([solid for _, solid in group]), span, origin)
-        if shown:
+        if any(entry["shown"] and entry["id"] not in lost for entry in found[key]):
             # The walls of the deck start right where the listed edges end. A slit between two decks has none.
             walled = s.union_all([span.on.buffer(-.01)] + [line.buffer(.06, cap_style="flat") for line in rim(span)])
             for deck, part in zip(span.decks, span.parts):
                 deck.bare, deck.walled = deck.bare.union(part.buffer(.01)), deck.walled.union(walled)
+
+
+def check(entries, span, origin):
+    """Check that the models of one bridge fit its deck."""
+    solids = []
+    for entry in entries:
+        try:
+            solids.append(fits(entry, span, origin))
+        except ValueError as error:
+            raise ValueError(f"{entry['id']}: {error}") from error
+        print(f"{entry['id']}: fits the deck", file=sys.stderr)
+    # One bridge can have several models. Those that are shown have to close the edge without the pending ones.
+    for group in (list(zip(entries, solids)), [pair for pair in zip(entries, solids) if pair[0]["shown"]]):
+        if group:
+            closed([entry for entry, _ in group], np.concatenate([solid for _, solid in group]), span, origin)

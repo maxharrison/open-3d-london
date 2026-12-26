@@ -61,10 +61,16 @@ def triangles(path):
     return np.concatenate(corners)
 
 
+class Stale(ValueError):
+    """OSM has changed since somebody made a correction or a model."""
+
+
 def known(ids, current):
     for key, version in ids.items():
-        require(key in current, f"{key} is missing from the London OSM extract")
-        require(version == current[key], f"check {key}, current version is {current[key]}")
+        if key not in current:
+            raise Stale(f"{key} is missing from the London OSM extract")
+        if version != current[key]:
+            raise Stale(f"check {key}, current version is {current[key]}")
 
 
 def credited(props):

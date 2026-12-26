@@ -90,9 +90,9 @@ def material(tags, surface):
     return ROOF_ALIASES.get(value, value) if surface == "roof" else value
 
 
-def roof_finish(tags, parent, name, style, pitched, seed, usual=None):
+def roof_finish(tags, parent, name, style, pitched, seed, usual=None, paint=None):
     """Keep explicit paint and choose the scan once the actual roof shape is known. usual is the finish of a
-    pitched roof on this type of building."""
+    pitched roof on this type of building, and paint its colour where that is not the one of the finish."""
     mat = material(tags, "roof") or material(parent, "roof")
     if not mat and name != "monument":
         if usual:
@@ -109,6 +109,8 @@ def roof_finish(tags, parent, name, style, pitched, seed, usual=None):
             mat = ("gravel", "bitumen", "gravel", "paving", "gravel")[seed % 5]
     scan = {"copper": "metal", "lead": "metal", "zinc": "metal", "concrete": "paving"}.get(mat, mat)
     covering = -ROOFS[mat] if style[1] < 0 and mat in ROOFS else style[1]
+    if style[1] < 0 and paint is not None and mat == usual:
+        covering = -paint
     return mat, (style[0], covering, *style[2:], ROOF_FINISHES.index(scan) if scan in ROOF_FINISHES else 0)
 
 

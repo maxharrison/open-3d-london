@@ -11,7 +11,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from scipy.spatial import cKDTree
 
 # Default widths in metres.
-ROADS = {"trunk": 12, "primary": 11, "secondary": 10, "tertiary": 8.5,
+ROADS = {"motorway": 12, "trunk": 12, "primary": 11, "secondary": 10, "tertiary": 8.5,
          "unclassified": 7, "residential": 7, "living_street": 6, "service": 4.5, "busway": 7}
 # Which ways are turned round, by their OSM ID, where every street of London is read as a whole.
 TURNED = Path("data/raw/turned.json")
@@ -272,18 +272,24 @@ def crossing_edges(xy, normal, half, points, corridors, centrelines):
 
 def fit_edge(xy, normal, half, guess, kerbs, mode, paired, loose, ground):
     tree, direction = kerbs
-    if not tree.n:
-        return guess
-    distance, i = tree.query(xy + normal * half[:, None])
-    offset = ((tree.data[i] - xy) * normal).sum(axis=1)
-    # Reject perpendicular returns, islands near the centre and unrelated parallel streets.
-    reach = np.where(loose & (offset > half), 4, 1.8)
-    match = ground & (distance < reach) & (offset > 1.5) & (abs((direction[i] * normal).sum(axis=1)) < .45)
-    edge = np.where(np.isfinite(paired), paired, np.where(match, offset, np.nan))
-    # Bridge short gaps between fitted kerbs instead of dropping back to the guess.
+    edge = np.full(len(xy), np.nan)
+    if tree.n:
+        distance, i = tree.query(xy + normal * half[:, None])
+        offset = ((tree.data[i] - xy) * normal).sum(axis=1)
+        # Reject perpendicular returns, islands near the centre and unrelated parallel streets.
+        reach = np.where(loose & (offset > half), 4, 1.8)
+        match = ground & (distance < reach) & (offset > 1.5) & (abs((direction[i] * normal).sum(axis=1)) < .45)
+        edge = np.where(np.isfinite(paired), paired, np.where(match, offset, np.nan))
     known = np.flatnonzero(np.isfinite(edge))
+    # The survey moves an edge in steps of 25 cm, and parked cars and drives bend it. Away from mapped kerbs only the
+    # long run of it counts. The bridge models stand on the edges as they are, so nothing changes near a bridge.
+    fixed = np.isfinite(edge) | ~ground
+    away = distance_transform_edt(~fixed) if fixed.any() else np.inf
+    even = half + gaussian_filter1d(guess - half, 10, mode=mode)
+    guess = guess + (even - guess) * np.clip((away - 100) / 50, 0, 1)
     if not known.size:
         return guess
+    # Bridge short gaps between fitted kerbs instead of dropping back to the guess.
     near = distance_transform_edt(np.isnan(edge)) <= 4
     edge = np.where(near, np.interp(np.arange(len(edge)), known, edge[known]), guess)
     return half + gaussian_filter1d(edge - half, 3, mode=mode)

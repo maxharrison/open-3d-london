@@ -7,12 +7,13 @@ from collections import Counter, defaultdict
 
 import numpy as np
 import rasterio
+import shapely
 from rasterio.enums import Resampling
 from rasterio.features import rasterize
 from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d, median_filter
 from shapely import (STRtree, area, contains_xy, convex_hull, distance, get_parts, get_rings, intersection,
-                     line_merge, linestrings, multipoints, points, prepare, segmentize, to_geojson, union_all)
+                     line_merge, linestrings, multipoints, points, prepare, segmentize, to_geojson)
 from shapely import transform as shapely_transform
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, shape
 from shapely.ops import substring
@@ -26,6 +27,8 @@ from tiles import GUIDE, MAP, build_tiles
 from profiles import PATHS, ROADS, kerb_samples, metres, on_ground, road_profiles, way_width
 from scenery import cover, features
 
+# A longer driveway, in metres, is a street.
+DRIVE = 40
 # Clear height in metres of a passage through a building. Other roads get 4.5.
 HEADROOM = {"service": 3.2, "residential": 4, "unclassified": 4, "living_street": 4} | dict.fromkeys(PATHS, 2.6)
 # Paint order keeps pavements under intersections and crossings over the road.
@@ -105,8 +108,10 @@ def material(kind, tags):
             return "sett_road"
         if kind == "pavement":
             return "setts" if surface == "sett" else "cobbles"
-    if kind == "pavement" and surface in ("gravel", "fine_gravel", "compacted"):
+    if kind == "pavement" and surface in ("gravel", "fine_gravel", "compacted", "dirt", "earth", "ground", "unpaved"):
         return "gravel"
+    if kind == "pavement" and surface == "grass":
+        return "grass"
     if kind == "pavement" and surface == "asphalt":
         return "asphalt_path"
     if kind in ("cycleway", "road") and surface in ("paving_stones", "sett", "tiles", "concrete:plates"):
@@ -114,11 +119,20 @@ def material(kind, tags):
     return kind
 
 
+def union_all(shapes, grid_size=None):
+    """The union of some shapes. Edges that nearly meet can break it, unless it works on a grid."""
+    try:
+        return shapely.union_all(shapes, grid_size=grid_size)
+    except shapely.errors.GEOSException:
+        return shapely.union_all(shapely.buffer(shapes, 0), grid_size=.01)
+
+
 def strip(xy, normal, a, b, part=slice(None)):
     """Polygon between two offsets from the left of a sampled centreline."""
     first = (xy + normal * a[:, None])[part]
     last = (xy + normal * b[:, None])[part]
-    return Polygon(np.vstack((first, last[::-1]))).buffer(0).simplify(.025)
+    # Simplifying can make the outline cross itself.
+    return Polygon(np.vstack((first, last[::-1]))).buffer(0).simplify(.025).buffer(0)
 
 
 def paint(xy, normal, offset, clear, zone, width, mark=0, period=0):
@@ -418,7 +432,7 @@ def surfaces(net, geom, tags):
             net.borders.append(geom.boundary)
             yield kind, geom
             return
-        if hw in ("pedestrian", "footway", "sidewalk") or tags.get("place") == "square":
+        if hw in ("pedestrian", "footway", "sidewalk", "path") or tags.get("place") == "square":
             yield material("pavement", tags), geom
         return
     for line in get_parts(geom):
@@ -843,11 +857,36 @@ def paint_map(net, decks, shade):
             dst.write(values.clip(0, 255).astype("uint8"), band + 1)
 
 
+def simple(ways):
+    """Short driveways are strips of paving and not streets, so they have no kerb. Tracks and bridleways are paths, and
+    of earth where OSM names no surface. A covered way is like a passage through a building."""
+    for tags, geom in ways:
+        if tags.get("tunnel") in ("covered", "passage"):
+            tags = tags | {"tunnel": "building_passage"}
+        if tags.get("highway") in ("track", "bridleway"):
+            tags = {"surface": "dirt", "width": "3"} | tags | {"highway": "path"}
+        if tags.get("service") == "driveway" and geom.length < DRIVE:
+            tags = tags | {"highway": "footway", "width": tags.get("width") or "3"}
+        yield tags, geom
+
+
+def car_parks(areas):
+    """Leave the beds and lawns inside a car park free of asphalt."""
+    beds = [geom.buffer(0) for tags, geom in areas if cover(tags) in ("grass", "scrub", "flowerbed")]
+    tree = STRtree(beds)
+    for tags, geom in areas:
+        if cover(tags) == "asphalt_path":
+            geom = geom.buffer(0)
+            inside = [beds[i] for i in tree.query(geom, predicate="intersects") if beds[i].area < geom.area / 2]
+            geom = geom.difference(union_all(inside))
+        yield tags, geom
+
+
 def main():
     with open("data/build/river.geojson") as file:
         river = [p for row in json.load(file)["features"] for p in get_parts(shape(row["geometry"])) if p.area > 0]
-    ways, areas, decks, steps = split(list(features("ways")), list(features("areas")), list(features("bridges")),
-                                     union_all(river))
+    ways, areas, decks, steps = split(list(simple(features("ways"))), list(car_parks(list(features("areas")))),
+                                     list(features("bridges")), union_all(river))
     net = build_network(ways, areas, features("kerbs"), features("kerb_points"),
                         features("stop_points"), features("buildings"))
     net.layers["river"].extend(river)
