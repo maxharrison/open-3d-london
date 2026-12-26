@@ -150,7 +150,7 @@ export function setupInterface() {
       (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
       !touch && ['Controls', () => { show('controls'); drawControls(); }],
       ARTICLE && ['How it was built', () => window.open(ARTICLE, '_blank', 'noopener')],
-      help && ['Help build it', () => drawText(help)],
+      help && ['Help model London', () => drawText(help)],
       ['About', () => drawText(about)],
       mode && ['Back to the map', () => { close(); does.leave(); }]
     ].filter(Boolean);

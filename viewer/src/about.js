@@ -33,18 +33,23 @@ export const about = `
 
 // build.py puts in PROMPT, which people can paste into an AI coding agent, from CONTRIBUTING.md. It needs the public source code.
 export const help = SOURCE && `
-  <h2>Help build London</h2>
-  <p>Most buildings here are made by rules. You can model a real one, such as your local pub, your school or your station,
-    and send it in. You do not need to know 3D software. An AI coding agent, such as Claude Code or Codex, can do it with you.</p>
-  <p>Copy this prompt into your agent:</p>
+  <h2>Help model London</h2>
+  <p>Most of the city is generated from OpenStreetMap and a laser survey, so most buildings are only an estimate of how they
+    really look. The latest AI models are very good at 3D modelling. With open data and openly licensed photos, we can model
+    London accurately, building by building.</p>
+  <p>Everything is on ${link(SOURCE, 'GitHub')}, and contributions are very welcome. The code is under the MIT licence, the
+    models under CC BY-SA 4.0 and the map data under the ODbL.</p>
+  <p>Pick any place you like. Copy this prompt into your AI coding agent, such as Claude Code or Codex. It models the place
+    with you and prepares a pull request:</p>
   <pre>${PROMPT}</pre>
   <p><button class="copy">Copy</button></p>
   <p>${link(SOURCE + '/blob/main/CONTRIBUTING.md', 'Contributing guide')} · ${link(SOURCE, 'Source code')}</p>`;
 
 // The card beside the list of places.
 export const card = SOURCE && `
-  <h2>Is your street missing something?</h2>
-  <p>Most buildings here are made by rules. Model a real one, such as your local pub, with an AI agent. No 3D skills needed.</p>
-  <button>Help build it</button>
+  <h2>Help model London</h2>
+  <p>Most of the city is generated from OpenStreetMap, so most buildings are only an estimate. The latest AI models are very good
+    at 3D modelling. With open data and photos, we can get London right, building by building.</p>
+  <button>Get the AI prompt</button>
   <a class="github" href="${SOURCE}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   ${ARTICLE && `<p>${link(ARTICLE, 'How it was built')}</p>`}`;
