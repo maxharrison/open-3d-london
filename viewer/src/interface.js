@@ -1,4 +1,4 @@
-import { about } from './about.js';
+import { about, ARTICLE, help, SOURCE } from './about.js';
 import { gamepad, names } from './pad.js';
 
 const MODES = [['drive', 'Drive'], ['walk', 'Walk'], ['fly', 'Fly']];
@@ -27,7 +27,7 @@ const TABLE = [
 export function setupInterface() {
   const $ = id => document.getElementById(id), body = document.body;
   const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
-  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, spot, step = '', shown = '', chipList = [], flashing, saying, alarm = '';
+  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, spot, step = '', before = '', shown = '', chipList = [], flashing, saying, alarm = '';
 
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
   const element = (tag, name, text = '', click) => {
@@ -112,6 +112,7 @@ export function setupInterface() {
   }
 
   function show(name) {
+    if (name === 'controls') before = open;
     if (!open && name) document.exitPointerLock?.();
     open = name;
     if (name) body.dataset.open = name === 'picker' ? name : 'menu';
@@ -148,7 +149,9 @@ export function setupInterface() {
       (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
       (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
       !touch && ['Controls', () => { show('controls'); drawControls(); }],
-      ['About', () => { show('controls'); drawAbout(); }],
+      ARTICLE && ['How it was built', () => window.open(ARTICLE, '_blank', 'noopener')],
+      help && ['Help build it', () => drawText(help)],
+      ['About', () => drawText(about)],
       mode && ['Back to the map', () => { close(); does.leave(); }]
     ].filter(Boolean);
     row = 0;
@@ -212,8 +215,9 @@ export function setupInterface() {
       const title = { where: 'Open 3D London', how: spot?.title, vehicle: `${MODES[chosen][1]} · ${spot?.title}` }[step];
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
-      if (step === 'where') head.append(element('p', '', 'A model of London at true scale, made with AI from open data. Where do you want to go?'));
-      else head.append(element('p', '', step === 'how' ? 'How do you want to go?' : 'With which one?'));
+      if (step === 'where') head.append(element('p', 'intro', touch ? 'Look around the city at true scale. On a computer you can also drive, walk and fly. Made with AI from open data.'
+        : 'Drive, walk or fly around London, at true scale. Made with AI from open data.'));
+      head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
     }
     page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
       const line = element('div', 'row' + (i === row ? ' chosen' : ''));
@@ -236,7 +240,7 @@ export function setupInterface() {
         rest();
       };
       return line;
-    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    }), ...(open === 'start' && step === 'where' ? [links()] : []), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
     page.children[row+1].scrollIntoView({ block: 'nearest' });
   }
   function drawControls() {
@@ -254,11 +258,29 @@ export function setupInterface() {
     }));
     menu.scrollTop = 0;
   }
-  function drawAbout() {
+  function drawText(html) {
+    show('controls');
     const text = element('div', 'about');
-    text.innerHTML = about;
+    text.innerHTML = html;
     page.replaceChildren(element('button', 'back', '‹ Back', back), text);
     menu.scrollTop = 0;
+    const copy = text.querySelector('.copy'), box = text.querySelector('pre');
+    if (copy) copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(box.textContent);
+        copy.textContent = 'Copied';
+      } catch {
+        getSelection().selectAllChildren(box);
+      }
+    };
+  }
+  // The quiet links below the list of places.
+  function links() {
+    const line = element('p', 'links'), link = (href, text) => Object.assign(element('a', '', text), { href, target: '_blank', rel: 'noopener' });
+    if (ARTICLE) line.append(link(ARTICLE, 'How it was built'));
+    if (help) line.append(element('button', '', 'Help build it', () => drawText(help)));
+    if (SOURCE) line.append(link(SOURCE, 'GitHub: contributions very welcome'));
+    return line;
   }
   // Text for the person to copy.
   function report(text) {
@@ -268,7 +290,10 @@ export function setupInterface() {
     }), element('pre', '', text));
   }
   function back() {
-    if (open === 'controls') openMenu();
+    if (open === 'controls' && before === 'start') {
+      show('start');
+      drawMenu();
+    } else if (open === 'controls') openMenu();
     else if (open === 'start' && step !== 'where') ask(step === 'how' ? 'where' : 'how');
     else close();
   }
@@ -335,7 +360,7 @@ export function setupInterface() {
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.
-    if (open === 'controls' && (e.code === 'Enter' || e.code === 'Space')) return;
+    if ((open === 'controls' || e.target.closest?.('.links')) && (e.code === 'Enter' || e.code === 'Space')) return;
     const mode = { Digit1: 'drive', Digit2: 'walk', Digit3: 'fly' }[e.code];
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (mode) {

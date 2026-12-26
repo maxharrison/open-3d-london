@@ -1,6 +1,8 @@
 // The page about the map in the menu: what it is, and whom to thank. The README has the same credits.
 // The address of the source code, https://github.com/maxharrison/open-3d-london, once it is public. Empty leaves it out.
-const SOURCE = '';
+export const SOURCE = '';
+// The article about how the map was made, https://maxharrison.me/posts/open-3d-london/, once it is public. Empty leaves it out.
+export const ARTICLE = '';
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
 const haven = names => names.map(name => link('https://polyhaven.com/a/' + name.toLowerCase().replaceAll(' ', '_'), name)).join(', ');
 
@@ -28,3 +30,13 @@ export const about = `
   <p>Some landmarks are modelled by hand after photographs${SOURCE && ', which the source code lists with their authors and licences'}.</p>
   <p>Drawn with ${link('https://threejs.org', 'Three.js')} under the ${link('https://github.com/mrdoob/three.js/blob/dev/LICENSE', 'MIT licence')}.
     The page sets no cookies, tracks nobody and loads nothing from other sites.</p>`;
+
+// build.py puts in PROMPT, which people can paste into an AI coding agent, from CONTRIBUTING.md. It needs the public source code.
+export const help = SOURCE && `
+  <h2>Help build London</h2>
+  <p>Most buildings here are made by rules. You can model a real one, such as your local pub, your school or your station,
+    and send it in. You do not need to know 3D software. An AI coding agent, such as Claude Code or Codex, can do it with you.</p>
+  <p>Copy this prompt into your agent:</p>
+  <pre>${PROMPT}</pre>
+  <p><button class="copy">Copy</button></p>
+  <p>${link(SOURCE + '/blob/main/CONTRIBUTING.md', 'Contributing guide')} · ${link(SOURCE, 'Source code')}</p>`;
