@@ -341,14 +341,19 @@ class Banks:
         self.build_walls(decks)
         free = self.open.difference(self.islets)
         bodies = [(self.thames, TIDE), *self.docks]
+        # OSM can map a marina inside a dock. The first one has what both cover.
+        own = []
+        for body, _ in bodies:
+            covering = [other for other in own if other.intersection(body).area > 1]
+            own.append(body.difference(s.union_all(covering)) if covering else body)
         # Each runs on under its banks, but not over another one.
         waters = []
-        for body, _ in bodies:
-            taken = s.union_all([*waters, *(other for other, _ in bodies if other is not body)])
+        for body in own:
+            taken = s.union_all([*waters, *(other for other in own if other is not body)])
             waters.append(free.intersection(body).buffer(BLUR).difference(taken))
         self.water = waters[0]
         self.basins = [(water, level) for water, (_, level) in zip(waters[1:], self.docks)]
-        self.build_gates(bodies)
+        self.build_gates([(body, level) for body, (_, level) in zip(own, bodies)])
         self.dry = polygonal_union(self.map.difference(self.open.difference(self.islets)),
                                    # A sliver beside a tread would stand at the level of the street.
                                    self.stairs.intersection(self.open).buffer(-.03))
