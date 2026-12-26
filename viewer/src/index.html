@@ -1,7 +1,22 @@
 <!doctype html>
+<html lang="en-GB">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>City of London · 3D terrain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Open 3D London</title>
+<meta name="description" content="Drive, walk and fly around a 3D model of London in your browser, made with AI from OpenStreetMap and open LiDAR data.">
+<link rel="canonical" href="https://open-3d-london.maxharrison.me/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open 3D London">
+<meta property="og:title" content="Open 3D London">
+<meta property="og:description" content="Drive, walk and fly around a 3D model of London in your browser.">
+<meta property="og:url" content="https://open-3d-london.maxharrison.me/">
+<meta property="og:image" content="https://open-3d-london.maxharrison.me/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The model from the air: the Thames, Tower Bridge and the towers of the City">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12212b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312212b'/%3E%3Cpath d='M6 26V16h5v10zm7 0V6l3-3 3 3v20zm8 0V12h5v14z' fill='%23ffb04a'/%3E%3C/svg%3E">
 <style>
   :root { --warm: #ffb04a; --veil: #0c151bd9; }
   body { margin: 0; overflow: hidden; background: #12212b; color: #fff; font: 15px/1.4 system-ui; }
@@ -17,6 +32,18 @@
   body > :not(canvas) { z-index: 1; }
   #status, #note, #hud, #chips, #strip, footer { position: absolute; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   #status { top: 22px; left: 26px; }
+  /* Until the first picture is there, say so in the middle. */
+  body:not([data-shown]) #status { top: 44vh; left: 0; right: 0; text-align: center; font-size: 19px; }
+  #touch { display: none; position: absolute; left: 0; right: 0; bottom: 64px; padding: 0 24px; text-align: center; font-size: 16px; pointer-events: none;
+    text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
+  body[data-touch]:not([data-mode], [data-open]) #touch { display: block; }
+  body[data-touch] #modes { display: none; }
+  #problem { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: #12212bf2; }
+  #problem h1 { margin: 0; font-size: 25px; font-weight: 600; }
+  #problem p { max-width: 460px; }
+  #problem button { padding: 10px 20px; border-radius: 10px; background: #f4f3ea; color: #101a20; }
+  a { color: inherit; text-underline-offset: 2px; }
+  footer a { pointer-events: auto; }
   #open { position: absolute; top: 16px; right: 20px; width: 44px; height: 44px; font-size: 22px; line-height: 44px; border-radius: 50%;
     background: #0c151b66; }
   #open:hover { background: #0c151bcc; }
@@ -61,6 +88,8 @@
   #menu.wide { background: var(--veil); }
   #menu > div { max-width: 440px; margin: 13vh 0 60px 6vw; padding: 0 24px; }
   #menu.wide > div { max-width: 760px; margin-top: 7vh; }
+  #menu h2 { margin: 26px 0 8px; font-size: 19px; font-weight: 600; }
+  #menu .about p { margin-bottom: 11px; }
   .back + .back { margin-left: 28px; }
   #menu pre { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; user-select: text; }
   .back { margin: 0 0 22px -4px; padding: 6px 4px; font-size: 17px; }
@@ -79,7 +108,7 @@
 
   [hidden], body:not([data-mode]) :is(#hud, #chips, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
   body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),
-  body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
+  body[data-open="menu"] footer, body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
   /* Where there are neither keys nor a pad, the button for the menu stays. */
   @media (pointer: fine) { body[data-mode] #open { display: none; } }
   @media (max-width: 640px) {
@@ -103,6 +132,7 @@
     table { font-size: 13px; }
   }
 </style>
+<noscript><div id="problem"><h1>The map needs JavaScript</h1><p>Turn it on for this page to drive, walk and fly around London.</p></div></noscript>
 <p id="status" role="status">Loading…</p>
 <button id="open" aria-label="Menu">☰</button>
 <div id="hud">
@@ -115,5 +145,33 @@
 <p id="strip"></p>
 <div id="modes"></div>
 <p id="pickHelp"></p>
+<p id="touch">Drag to look around, and pinch to zoom. Driving, walking and flying need a keyboard or a controller.</p>
 <div id="menu" hidden><div></div></div>
-<footer>© Environment Agency 2022 · © OpenStreetMap contributors</footer>
+<footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · © <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Environment Agency 2022</a></footer>
+<script>
+  // Say what is wrong instead of leaving a dark page. Old browsers run this too, so keep the language simple.
+  function problem(title, text) {
+    if (document.getElementById('problem')) return;
+    var box = document.createElement('div'), head = document.createElement('h1'), body = document.createElement('p'), again = document.createElement('button');
+    box.id = 'problem';
+    box.setAttribute('role', 'alert');
+    head.textContent = title;
+    body.textContent = text;
+    again.textContent = 'Load the page again';
+    again.onclick = function () { location.reload(); };
+    box.appendChild(head);
+    box.appendChild(body);
+    box.appendChild(again);
+    document.body.appendChild(box);
+  }
+  var MISSING = location.protocol === 'file:' ? 'Keep the folders tiles, horizon, textures and minimap beside this page.' : 'Check your connection, and then load the page again.';
+  // running turns true with the first picture. After that, one error need not stop the map.
+  var running = false;
+  addEventListener('error', function (e) {
+    if (e.target && /tiles\/index\.js/.test(e.target.src || '')) problem('The map did not load', MISSING);
+    else if (!running && e.message && (e.filename || '').split('#')[0] === location.href.split('#')[0]) problem('The map did not start', 'Try the newest version of Chrome, Edge, Firefox or Safari.');
+  }, true);
+  if (!document.createElement('canvas').getContext('webgl2')) {
+    problem('This browser cannot draw the map', 'It needs WebGL 2. Turn on hardware acceleration in the settings of the browser, or try the newest version of Chrome, Edge, Firefox or Safari.');
+  }
+</script>
