@@ -114,8 +114,8 @@ def footprints(buildings):
             continue
         target = parts if is_part else outlines
         for polygon in s.get_parts(geom.buffer(0)):
-            # Spires and columns can be much smaller than a standalone building.
-            if is_part or polygon.area >= 2:
+            # Spires and columns can be much smaller than a standalone building. The edge of the map can leave less.
+            if polygon.area >= (.01 if is_part else 2):
                 target.append((polygon, tags, floors, height, clearance))
 
     # A site outline without a height can repeat the measured buildings inside it.
