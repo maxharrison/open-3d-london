@@ -22,6 +22,7 @@ The user paused everything below. Do not start any of it without asking.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
 - [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
 - [ ] Model the rest of the landmarks in [the ordered list](docs/LANDMARKS.md).
+- [ ] Give the houses of the 1980s a look of their own, such as at Beckton, in Rotherhithe and on the Isle of Dogs. The first two have the plain look of `semi` until then.
 - [ ] Model the places in [the rest of London](docs/LANDMARKS.md#the-rest-of-london), by piece. The user has not seen the list yet.
 
 ## Done
@@ -33,7 +34,7 @@ Newest first.
 - [FACADES.md](docs/FACADES.md#semi-detached-houses) has a new type, `semi`, with five looks. 10% of its walls are red. Generator writes the code.
 - [LANDMARKS.md](docs/LANDMARKS.md#the-rest-of-london) lists 107 rows for the pieces outside central and the East, 36 full and 71 simple.
 
-Checked the rule for `semi` on districts of known age, with outlines from OSM and heights from the survey in the East. A home that is not clearly from between the wars stays Victorian. On average the rule finds 75% of the pairs in seven districts from that time, and takes 17% in nine older ones. All 125 OSM IDs in the list exist and lie in their piece. Test houses in a copy of the Greenwich tiles show the look, with bay windows as ordinary rows and no change to the format or the viewer. Generator's build round Kew has it on real streets, with one door for each home in all 645 pairs and rows, and the user approved it. The tiles of detached houses are brown now and no longer orange. Problems left: the looks and descriptions come from general knowledge, and pairs from the 1980s, such as at Beckton, get this look too.
+Checked the rule for `semi` on districts of known age, with outlines from OSM and heights from the survey in the East. A home that is not clearly from between the wars stays Victorian. On average the rule finds 75% of the pairs in seven districts from that time, and takes 17% in nine older ones. All 125 OSM IDs in the list exist and lie in their piece. Test houses in a copy of the Greenwich tiles show the look, with bay windows as ordinary rows and no change to the format or the viewer. Generator's build round Kew has it on real streets, with one door for each home in all 645 pairs and rows, and the user approved it. The tiles of detached houses are brown now and no longer orange. Problems left: the looks and descriptions come from general knowledge, and pairs from the 1980s have no look of their own yet.
 
 ### 2026-12-26: Sorted the folder
 

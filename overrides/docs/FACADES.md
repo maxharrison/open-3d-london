@@ -140,7 +140,17 @@ The depth tells old pairs from new ones, because older houses have a long wing a
 - The older districts have newer houses in their gaps, so not all of their share is wrong. Nobody has counted those.
 - It gives `semi` to about 25,900 of the 284,500 mapped homes in the whole map, before the height.
 
-Detached houses stay `house`, also between semis. No rule told the new ones from the old ones well enough. The best one took a low and shallow house where at least 7 of the 10 nearest homes are `semi` or stand alone. By outlines alone it found 68% between the wars, but also 30% in the older districts, with 52% in Brockley and 60% near Kew station.
+A detached house gets `semi` only among semis from the same time, when all of these are true:
+
+- Of the 20 nearest joined homes, at least 14 are `semi`, and all 20 are within 200 m. Use the types after the rule for whole pairs.
+- Its shorter side is at most 11.5 m, and its roof at most 9.5 m high, measured as above.
+- It is `house` by the other rules, and outside a stucco area.
+
+It draws a look as one home, with one door and one bay window. An outline with a front longer than 10.9 m holds more than one home, as above. By outlines alone, the rule takes 10% of the low detached houses between the wars and 2% of the older ones. It changes no house in central and 276 in the East. All other detached houses stay `house`, because no rule told new from old well enough. The best of those found 68% between the wars, but also 30% in the older districts.
+
+#### Houses of the 1980s
+
+`late` in `building_types.json` names areas that were built mostly in the 1980s, each as west, south, east and north. In them, `semi` always takes its last look: plain brick, a gabled roof and no bay window. They are Beckton and the old Surrey Docks in Rotherhithe, going by general knowledge. OSM has a date for only 8 of these houses in the whole map, so dates do not help. The Isle of Dogs is not in the list, because streets from the 1920s stand between the newer ones.
 
 How they are drawn:
 

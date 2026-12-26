@@ -1,5 +1,9 @@
 {
  "back": "#7b7161",
+ "late": {
+  "Beckton": [541550, 180850, 543700, 182000],
+  "Surrey Docks": [535600, 178950, 536700, 180260]
+ },
  "types": {
   "victorian": {
    "name": "Victorian terrace",
