@@ -27,6 +27,12 @@ The user paused everything below. Do not start any of it without asking.
 
 Newest first.
 
+### 2026-12-26: Pictures of a model without a build
+
+`preview.py` runs the script of a model and photographs it in a finished map, in about 7 seconds instead of 55. [MODELS.md](MODELS.md#look-at-a-model-while-you-work-on-it) says how to use it and when a real build is still needed.
+
+Checked against real builds from the same four views: the Altazimuth Pavilion and the Queen's House have no different pixel, also in a map that never had the pavilion, and Grosvenor Bridge differs only in the moving water. Two previews at once from the same map work and leave its files as they were. Now and then two pictures of the same real build differ along fine edges, probably because the viewer drops effects when it is slow. Problems left: a tree can stand in the way of a fixed view, so add one with `--view`.
+
 ### 2026-12-25: Two groups of landmarks in the East, on the real ground
 
 All twelve places are modelled, in 22 models: the O2, the Thames Barrier, the cable car, Canary Wharf, Greenwich, the Blue Bridge, three footbridges, the Royal Observatory, Crossrail Place and 14 dock cranes. They were made from open photos and OSM, and then fitted to the 1 m LiDAR survey.

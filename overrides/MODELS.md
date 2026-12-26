@@ -14,6 +14,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | Path | Contents |
 | --- | --- |
 | `overrides/kit.py` | Helpers shared by all model scripts |
+| `overrides/preview.py` | Shows a model without a build |
 | `overrides/<area>/models.geojson` | One entry per model |
 | `overrides/<area>/models/<name>.py` | The script. Edit this, never the GLB. |
 | `overrides/<area>/models/<name>.glb` | The script's output, committed with it |
@@ -106,6 +107,28 @@ Bridges have [their own rules](#bridges).
 The limits are those of a landmark. A model with many places stays under 15,000 triangles and 300 KB, because many can be in view at once. The lowest point reaches at least 1 m below the ground, or 6 m below sea level where a part stands in water.
 
 Use `alone` with `replaces` for a full model that cannot reach an overlap of 0.90 for a good reason, such as a ship with masts, or a building with open colonnades.
+
+## Look at a model while you work on it
+
+```sh
+uv run --locked overrides/preview.py overrides/<area>/models/<name>.py --map <folder with a finished out/ and data/raw/>
+```
+
+It runs the script, writes the new hashes into `models.geojson` and photographs the model in the finished map. This takes about 7 seconds. A build of one cell takes about 55. The sheet `data/preview/<name>/sheet.jpg` shows the front, the back, the view from above and the view from the street.
+
+- The entry must exist first. Give each hash of a new entry a word of its own, such as `new-1`.
+- `--front 90` says that the front looks east. South is the default.
+- `--view "easting,northing,height,east,up,south"` adds a picture. The first three numbers are the point to look at, the last three are the way from there to the camera, in metres.
+- `--far` shows the simple file from close by.
+- The finished map is only read, so several agents can use one at the same time, each from its own worktree.
+- It uses Google Chrome without a window. Set `CHROME` if it is somewhere else.
+
+The pictures match those of a real build. Only moving water and fine edges can differ, as they do between two pictures of the same build. A real build is still needed:
+
+- once for every model before it goes in, because only the build runs the [checks](#checks), such as the overlap, the depth of the walls and the hashes
+- for a road bridge, after every change to its deck, strips or parapets, because only the build fits the road to it
+- after a change to an override that is not a model, or to the generator
+- for the plain building that stands in for a model without a simple file from afar.
 
 ## Finish a model
 
