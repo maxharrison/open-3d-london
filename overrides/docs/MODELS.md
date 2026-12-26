@@ -123,6 +123,7 @@ It runs the script, writes the new hashes into `models.geojson` and photographs 
 - The front, the back and the street leave out buildings and models that stand between the camera and the model. The view from above and your own views show everything.
 - `--view "easting,northing,height,east,up,south"` adds a picture. The first three numbers are the point to look at, the last three are the way from there to the camera, in metres.
 - `--far` shows the simple file from close by.
+- Without a script, it photographs the map as it is, from each `--view`.
 - The finished map is only read, so several agents can use one at the same time, each from its own worktree.
 - It uses Google Chrome without a window. Set `CHROME` if it is somewhere else.
 

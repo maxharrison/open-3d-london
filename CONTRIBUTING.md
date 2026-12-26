@@ -62,6 +62,16 @@ echo "-0.09145 51.51146" | gdaltransform -s_srs EPSG:4326 -t_srs EPSG:27700
 
 Do not commit this line.
 
+### See how it looks today
+
+`preview.py` takes pictures of the finished map without opening a window. This one looks down at an office near Cannon Street:
+
+```sh
+uv run --locked overrides/tools/preview.py --map . --view "532687,180941,14,50,100,60"
+```
+
+The first three numbers are the point to look at: easting, northing and height above sea level. The last three say where the camera stands from there, in metres east, up and south. Add more `--view` for more pictures. They are in `data/preview/map/sheet.jpg`. The same six numbers work in the browser, after a `#` at the end of the address of `out/map.html`.
+
 ## Make a model
 
 This example replaces a plain office near Cannon Street. It stands in the `bank` area, so you can try it as it is.
@@ -174,6 +184,7 @@ You may measure and compare. You may not copy.
 
 - Good sources are OpenStreetMap, the LiDAR survey, your own photos and open photos, such as those on [Wikimedia Commons](https://commons.wikimedia.org) and [Geograph](https://www.geograph.org.uk).
 - A photo needs a licence that allows reuse, such as CC0, CC BY or CC BY-SA. A photo that anyone can see on the web is not open by itself.
+- You need at least one such photo of the side that people see, and you have to look at it. A memory or a description is not enough. If there is no photo, choose another place.
 - List every photo in the entry, with its page, author, date and licence. For your own photo, link to a page that shows it with its licence.
 - Do not use Google Maps, Google Earth, Street View, Apple Maps, Bing or any other commercial map or 3D model. Their terms forbid it. Do not even look up a height there.
 - Do not trace a photo, a drawing or a plan. Do not import a model that someone else made.
@@ -183,7 +194,24 @@ You may measure and compare. You may not copy.
 
 AI tools are welcome. Most models here were made with them. You answer for the result, as if you had written every line. So read the script, look at the pictures yourself and check each source. Say in the pull request which tool you used.
 
+If you have an AI coding agent on your computer, such as Claude Code or Codex, you can give it this prompt:
+
+```text
+Help me model a real building for Open 3D London, an open 3D model of London.
+
+1. Clone https://github.com/maxharrison/open-3d-london, read CONTRIBUTING.md and follow it.
+2. Check that I have what it asks for, such as Nix and Google Chrome. Tell me what is missing and ask me before you install anything.
+3. Ask me which building or place I want to model. If I have no idea, suggest three small ones that nobody has modelled yet and that have open photos. Check overrides/places/, overrides/docs/LANDMARKS.md and the open issues first.
+4. Tell me how much there is to download and ask me first. Then build the small area around the place and show me how it looks today.
+5. Write the model with me. Use only OpenStreetMap, the LiDAR survey, my own photos and openly licensed photos. Never use Google Maps, Street View or other commercial maps. Look at a photo of the front before you start, because my memory is not enough. Show me pictures after each round and ask me what looks wrong.
+6. When I am happy, run the checks in CONTRIBUTING.md and prepare a pull request. Show it to me before you send anything, with the name and email address that will become public.
+
+Explain things simply. I may not know Git, Python or 3D modelling.
+```
+
 ## Open a pull request
+
+Your commits carry the name and email address from your Git settings, and everyone can see both. GitHub can give you [an address that hides yours](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address).
 
 Commit only files in `overrides/places/<your place>/`: the script, the GLB file and `models.geojson`. A model needs no change anywhere else. If yours does, ask in the issue first.
 
