@@ -1,10 +1,15 @@
 """Sort the walls of the buildings into fronts, backs and party walls, and place the doors on the fronts.
 overrides/docs/FACADES.md has the rules. Everything here is in the coordinates of the tiles."""
 
+import json
+import zlib
 from collections import defaultdict
 
 import numpy as np
 import shapely as s
+
+from building_styles import TOPS
+from greens import PAVEMENT
 
 # A wall this near to a neighbour that is as tall is shared.
 PARTY = .5
@@ -20,6 +25,19 @@ RETURN = 2.5
 # Width and height of a single, a double and an arched door, and of a garage door.
 SIZES = ((1.0, 2.1), (1.7, 2.3), (1.1, 2.5), (2.3, 2.1))
 GARAGE = 3
+# A bay window: its width at the wall and in front, its depth, its sides, and what it keeps from a road. One house of a
+# pair is HOUSE wide where one outline holds both, and has a window for each SPACE. In a narrow house the bay is
+# smaller, down to a share of its size, and the widest window is a share of the space that it has.
+BAY = 2.84, 1.54, .75
+LEAST, WIDEST = .7, .68
+BAYED = "pfffpp"
+NEAR = 3.5
+HOUSE = 6.8
+SPACE = 3.4
+# The low wall in front of a garden: the share of homes with one, its thickness and height, its colour on top, how far
+# from the house it can be, and its least length. The sides mark its row.
+FENCED, THICK, LOW, COPING, YARD, STRETCH = .5, .22, .7, 0xa39c90, 15, 1.5
+WALLED = "pppp"
 COMPASS = {name: np.radians(45 * i) for i, name in enumerate("N NE E SE S SW W NW".split())}
 
 
@@ -300,6 +318,14 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
         # The longest front comes first, and the backs last.
         fronts[owner].sort(key=lambda front: (front[2][front[3][0]].kind != "f", -front[4]))
         longest = fronts[owner][0] if fronts[owner] else None
+        if spec["homes"] and longest:
+            # One door for each home of a semi-detached building.
+            k, ring = longest[0], walls[longest[0]][0]
+            front, room = Front(ring, spec["homes"]), spec["width"] / 2
+            for home, part, _ in front.parts():
+                places = (front.at(home, place, room) for place in (part, .5, 1 - part))
+                any(put(k, i, wall, along, spec, True) for i, wall, along in filter(None, places))
+            continue
         # One outline can hold a row of houses, each with its own door. Often only a few of them are mapped.
         row = spec["house"] and longest and longest[4] > 1.6 * spec["house"] and not spec["bay"]
         if mapped[owner] and not (row and len(mapped[owner]) < longest[4] / spec["house"] / 2):
@@ -344,6 +370,149 @@ def place_doors(blocks, walls, owners, styles, facades, wanted, entrances, level
         if spec["garage"]:
             any(add(longest, i, spec, garage=True) for i in sorted(range(bays), key=lambda i: abs(i - bay)))
     return {str(k): doors[k] for k in sorted(doors)}
+
+
+def numbered(values):
+    """A function that gives a value its number in a list, and adds it where it is new."""
+    known = {json.dumps(value): i for i, value in enumerate(values)}
+
+    def number(value):
+        key = json.dumps(value)
+        if key not in known:
+            known[key] = len(values)
+            values.append(value)
+        return known[key]
+    return number
+
+
+class Front:
+    """The front of a semi-detached house or a short row, along the direction of its longest front wall. OSM can map
+    bays and steps, so it can have several walls."""
+    def __init__(self, ring, homes):
+        longest = max((wall for wall in ring if wall.kind == "f"), key=lambda wall: wall.length)
+        self.along, self.out = longest.along, longest.out
+        self.walls = [(i, wall, *sorted((wall.a @ self.along, wall.b @ self.along))) for i, wall in enumerate(ring)
+                      if wall.kind == "f" and wall.along @ self.along > .97]
+        self.low, high = (edge(wall.a @ self.along for wall in ring) for edge in (min, max))
+        # A single outline can hold both homes.
+        self.homes = homes if homes > 1 else max(1, int((high - self.low) / HOUSE + .5))
+        self.wide = (high - self.low) / self.homes
+        # Each home has a door, a bay window and, where it is wide, windows between them.
+        self.spaces = max(2, int(self.wide / SPACE + .5))
+        self.space = self.wide / self.spaces
+
+    def at(self, home, part, room):
+        """The wall in front of a place in a home, as its index, itself and the distance along it, or None where it has
+        no room of this many metres on both sides."""
+        place = self.low + (home + part) * self.wide
+        fit = [(abs(np.clip(place, low + room, high - room) - place), i, wall, low, high)
+               for i, wall, low, high in self.walls if high - low >= 2 * room]
+        off, i, wall, low, high = min(fit, key=lambda found: found[0], default=(np.inf,) * 5)
+        return None if off > .15 * self.wide else (i, wall, np.clip(place, low + room, high - room) - low)
+
+    def parts(self):
+        """Each home with the places of its door and its bay window. They mirror each other two by two, with the doors
+        on the outer side."""
+        first, last = .5 / self.spaces, 1 - .5 / self.spaces
+        return [(n, *((first, last) if n % 2 == 0 else (last, first))) for n in range(self.homes)]
+
+
+def fit_windows(blocks, walls, owners, homes, styles, facades):
+    """Fit the windows on the front of each semi-detached house to its door and its bay window. homes has the number of
+    homes in a semi-detached building, and 0 for others."""
+    style_number, facade_number = numbered(styles), numbered(facades)
+    for k, rings in walls.items():
+        row = blocks[k]
+        if not homes[owners[k]] or row[7] < 0 or not any(wall.kind == "f" for wall in rings[0]):
+            continue
+        space = round(min(Front(rings[0], homes[owners[k]]).space, 7.9), 2)
+        style, (back, floors, *rest) = styles[row[5]], facades[row[7]]
+        row[5] = style_number((*style[:2], space, *style[3:]))
+        floors = [[share, round(min(width, WIDEST * space), 2), *window] for share, width, *window in floors]
+        row[7] = facade_number([back, floors, *rest])
+
+
+def place_bays(blocks, walls, owners, homes, wanted, styles, facades, roads):
+    """Add the bay windows of semi-detached houses, as rows of their own at the end. overrides/docs/FACADES.md has
+    their measures. homes is as in fit_windows, wanted says which buildings have bays, and roads are the
+    carriageways."""
+    style_number, facade_number = numbered(styles), numbered(facades)
+    for k in range(len(blocks)):
+        row, ring = blocks[k], walls[k][0] if k in walls else ()
+        if not wanted[owners[k]] or row[1] > row[3] or row[7] < 0 or not any(wall.kind == "f" for wall in ring):
+            continue
+        front = Front(ring, homes[owners[k]])
+        size = min(1, .82 * front.space / BAY[0])
+        # OSM can have the bays in the outline: short walls that stand forward of the front.
+        longest = max((wall for _, wall, *_ in front.walls), key=lambda wall: wall.length)
+        if size < LEAST or any(1.5 <= wall.length <= 4 and (wall.a - longest.a) @ front.out >= .4
+                               for _, wall, *_ in front.walls):
+            continue
+        rise = row[12] if len(row) > 12 else 0
+        style = list(styles[row[5]])
+        style[2], style[7:9], style[11:13] = 1.25, (2, 2), (TOPS.index("cap"), .12)
+        back, floors, ground, *_ = facades[row[7]]
+        tall = [.56, *[.52] * (len(floors) - 1)]
+        floors = [[share, 99, high, round((1 - high) / 2, 3), 0] for (share, *_), high in zip(floors, tall)]
+        wide, narrow, deep = (size * length for length in BAY)
+        points = [(-wide / 2, -.3), (-wide / 2, -.06), (-narrow / 2, deep), (narrow / 2, deep), (wide / 2, -.06),
+                  (wide / 2, -.3)]
+        for home, _, part in front.parts():
+            found = front.at(home, part, wide / 2)
+            if not found:
+                continue
+            middle = found[1].a + found[2] * front.along
+            if len(roads.query(s.Point(middle + deep * front.out), predicate="dwithin", distance=NEAR)):
+                continue
+            outline = np.array([middle + x * front.along + y * front.out for x, y in points])
+            if s.Polygon(outline).exterior.is_ccw != s.Polygon([wall.a for wall in ring]).exterior.is_ccw:
+                outline = outline[::-1]
+            blocks.append([[outline.round(2).ravel().tolist()], row[1], round(row[2] - rise - .12, 2), row[3], row[4],
+                           style_number(tuple(style)), row[6], facade_number([back, floors, ground, [], [], 0, 0, []]),
+                           BAYED, round(row[9] - .12, 2), 0])
+            owners.append(owners[k])
+
+
+def place_walls(blocks, walls, owners, homes, styles, facades, roads, lawns, ground):
+    """Add low walls between the pavement and the front gardens of some semi-detached houses, as rows of their own at
+    the end. roads are the carriageways, lawns is an STRtree of the grass, and ground gives the level at points."""
+    style_number, count = numbered(styles), len(blocks)
+    for k in range(count):
+        row, ring = blocks[k], walls[k][0] if k in walls else ()
+        if not homes[owners[k]] or row[7] < 0 or row[8] == BAYED or not any(wall.kind == "f" for wall in ring):
+            continue
+        front = Front(ring, homes[owners[k]])
+        face = max((wall for _, wall, *_ in front.walls), key=lambda wall: wall.length).a @ front.out
+        # It is made like the foot of the house.
+        back, _, foot, *_ = facades[row[7]]
+        style = list(styles[back])
+        style[1], style[3:5] = COPING, (0, 0)
+        if foot and foot[1] >= 0:
+            style[0], style[19] = foot[1:3]
+        for home in range(front.homes):
+            low = front.low + home * front.wide
+            plot = np.array([x * front.along + y * front.out for x, y in (
+                (low, face), (low + front.wide, face), (low + front.wide, face + YARD), (low, face + YARD))])
+            # The same home has a wall in every build.
+            if zlib.crc32(bytes([row[6], home])) % 100 >= 100 * FENCED:
+                continue
+            plot = s.Polygon(plot)
+            near = s.union_all(roads.geometries[roads.query(plot, predicate="dwithin", distance=PAVEMENT + 1)])
+            green = lawns.geometries[lawns.query(plot, predicate="intersects")]
+            behind = near.buffer(PAVEMENT + .2).difference(near.buffer(PAVEMENT - .2))
+            edge = s.union_all(s.boundary(green)).intersection(behind.intersection(plot))
+            for line in s.get_parts(s.line_merge(edge)):
+                if line.geom_type != "LineString" or line.length < STRETCH:
+                    continue
+                outline = s.get_coordinates(line.buffer(THICK / 2, cap_style="flat", join_style="mitre").exterior)[:-1]
+                if s.Polygon(outline).exterior.is_ccw != s.Polygon([wall.a for wall in ring]).exterior.is_ccw:
+                    outline = outline[::-1]
+                level = ground(s.get_coordinates(line))
+                base = float(level.max())
+                blocks.append([[outline.round(2).ravel().tolist()],
+                               round(float(level.min()) - .5, 2), round(base + LOW, 2), round(base, 2), 1,
+                               style_number(tuple(style)), row[6], -1, WALLED, 0, 0])
+                owners.append(owners[k])
 
 
 def ends_of(line):

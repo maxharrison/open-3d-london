@@ -5,6 +5,7 @@ Steps 1 to 3 of [the build order](#order-to-build) are built.
 | Part | State |
 | --- | --- |
 | The 24 styles and the seven glass types | Agreed on 2026-12-23 |
+| The style of semi-detached houses, and brown tiles on detached houses | Agreed on 2026-12-26 |
 | The seven stucco areas | Agreed on 2026-12-23 |
 | Drawing and tile format | Engine's answers are in |
 | Picking rules, tags and tile format | Generator's answers are in |
@@ -50,6 +51,9 @@ The counts come from a trial of the rules below, with the stucco areas, on 67,63
 | 23 | `bank` | Bank | 118 | 0.2% |
 | 24 | `warehouse` | Warehouse | 117 | 0.2% |
 | 25 | `station` | Station | 93 | 0.1% |
+| 26 | `semi` | Semi-detached house | - | - |
+
+`semi` came later, for the suburbs. The [rules for it](#semi-detached-houses) give it to about 25,900 of the 284,500 mapped homes in the whole map, before the test of the height.
 
 `map:building:class` accepts these names and overrides the rules. The old classes stay valid: `brick` and `stone` become the two looks of `period`, `mixed` becomes `office`, `plain` goes through the rules, and `monument` stays as it is.
 
@@ -85,9 +89,10 @@ A `building=yes` counts as a likely home when at least 4 of the 10 nearest build
 16. In an estate and over 120 m²: `estate`.
 17. A home, or a `building=yes` that is a likely home, joined, and up to 260 m² and 22 m tall:
     1. `detached`, or not joined: `house`.
-    2. Under 10 m tall, not tagged `terrace`, and on a street with "Mews", "Yard", "Stables" or "Cottages" in its name: `mews`. The street is `addr:street`, or the nearest named one. Use the measured height first, and the mapped floor count only where there is none.
-    3. Stucco by the material rule below: `stucco`.
-    4. Built before 1840, or 4 floors or more and at least 12.5 m tall: `terrace`. Otherwise `victorian`. Then give the whole row the more common of the two, so that a terrace matches. A row is every `terrace` and `victorian` joined to the next. A tie is `victorian`.
+    2. One of the [semi-detached houses](#semi-detached-houses) below: `semi`.
+    3. Under 10 m tall, not tagged `terrace`, and on a street with "Mews", "Yard", "Stables" or "Cottages" in its name: `mews`. The street is `addr:street`, or the nearest named one. Use the measured height first, and the mapped floor count only where there is none.
+    4. Stucco by the material rule below: `stucco`.
+    5. Built before 1840, or 4 floors or more and at least 12.5 m tall: `terrace`. Otherwise `victorian`. Then give the whole row the more common of the two, so that a terrace matches. A row is every `terrace` and `victorian` joined to the next. A tie is `victorian`.
 18. Built since 1935: `office`.
 19. Listed, tagged as stone, dated before 1935, or joined and up to 30 m tall and 1,200 m²: `period`.
 20. Under 150 m² and 6 m tall: `outbuilding`. Otherwise `office`.
@@ -101,6 +106,83 @@ A mapped part gets a look of its own when it is 25 m or taller and rises to at l
 A `church`, `station`, `theatre`, `hospital`, `school`, `hotel`, `warehouse`, `period` or `glass` building keeps one look, and so does one with `map:building:class`. The tower of a church or of a grand old building belongs to the rest.
 
 One outline tagged `terrace` holds several houses. Split its front into houses of 5.5 m for `victorian` and 6.5 m for `terrace` and `stucco`, and give each its own door and chimney.
+
+### Semi-detached houses
+
+`semi` is the suburban house from about 1920 to 1960: two floors, a tiled roof, and usually a bay window over both floors. It is for pairs and for rows of 3 or 4. A home that is not clearly from that time stays `victorian`. Outside a stucco area, a home gets `semi` when all of these are true:
+
+- It is joined to one to three other homes, and the group has 2 to 4 homes.
+- It is at most 11.5 m deep. Measure the longer side of the smallest rectangle round its outline.
+- Its neighbours are like it. Take the 11 nearest homes that stand in groups of 2 to 4, with the home itself. At least 9 of them are at most 11.5 m deep.
+- The highest part of its roof is at most 9.5 m above the ground. Use the height that 95% of the roof is below.
+- It has no date before 1919.
+
+Then a whole pair or row gets one type: `semi` when at least half of its homes pass, and `victorian` otherwise.
+
+A tag `semidetached_house` alone is not enough, because Victorian pairs have it too. 1,529 houses with that tag are one outline that holds both homes. For them, use the shorter side as the depth. That part is not tried.
+
+The depth tells old pairs from new ones, because older houses have a long wing at the back. OSM has a date for almost no house, so the rule was tried on districts whose age is known by name and from general knowledge. This is the share of homes in groups of 2 to 4 that gets `semi`:
+
+| Built between the wars | Share | Older | Share |
+| --- | --- | --- | --- |
+| Downham estate | 98% | Barnes, Castelnau | 38% |
+| Neasden | 97% | Brockley | 32% |
+| Kingsbury | 91% | Walthamstow | 27% |
+| Hanger Hill | 80% | Leyton | 19% |
+| Kidbrooke and Shooters Hill | 68% | Kew, near its station | 14% |
+| Wembley Park | 55% | East Dulwich | 10% |
+| Mottingham and New Eltham | 36% | Crouch End | 7% |
+| | | Forest Gate, Woodgrange | 5% |
+| | | Bedford Park | 0% |
+
+- The average is 75% against 17%. Without the neighbours it is 83% against 32%, and with each home on its own 73% against 16%.
+- The height was tried only where the survey is here: Downham, Kidbrooke, Mottingham, Brockley, East Dulwich and Forest Gate.
+- The older districts have newer houses in their gaps, so not all of their share is wrong. Nobody has counted those.
+- It gives `semi` to about 25,900 of the 284,500 mapped homes in the whole map, before the height.
+
+A detached house gets `semi` only among semis from the same time, when all of these are true:
+
+- Of the 20 nearest joined homes, at least 14 are `semi`, and all 20 are within 200 m. Use the types after the rule for whole pairs.
+- Its shorter side is at most 11.5 m, and its roof at most 9.5 m high, measured as above.
+- It is `house` by the other rules, and outside a stucco area.
+
+It draws a look as one home, with one door and one bay window. An outline with a front longer than 10.9 m holds more than one home, as above. By outlines alone, the rule takes 10% of the low detached houses between the wars and 2% of the older ones. It changes no house in central and 276 in the East. All other detached houses stay `house`, because no rule told new from old well enough. The best of those found 68% between the wars, but also 30% in the older districts.
+
+#### Houses of the 1980s
+
+`late` in `building_types.json` names areas that were built mostly in the 1980s, each as west, south, east and north. In them, `semi` always takes its last look: plain brick, a gabled roof and no bay window. They are Beckton and the old Surrey Docks in Rotherhithe, going by general knowledge. OSM has a date for only 8 of these houses in the whole map, so dates do not help. The Isle of Dogs is not in the list, because streets from the 1920s stand between the newer ones.
+
+How they are drawn:
+
+- One pair or row draws one look, with the same colours. Only the colour of the door differs.
+- The roof covers the whole pair or row. A hipped roof on each half would make two pyramids.
+- The number of houses is the number of homes that were joined, and not a share of the front. Homes are 5 to 9.5 m wide, so a pair can have a front of 18.6 m. Only one outline that holds several homes is divided by 6.8 m.
+- The front door is at one end of each house and the bay window at the other. Houses mirror each other two by two: door, bay, bay, door. The third house of a row is like the first.
+- Each house has its own window bays, whatever `bay` says: its width divided by 3.4 m and rounded, but at least 2. A house of 9.3 m has three: door, window, bay window. A row of four houses of 5.2 m then has eight windows on each floor, and not six. A window is at most 0.68 of its bay wide, and at most as wide as the look says.
+- The side walls have the material of the upper floor, because the gap beside a pair shows them from the street.
+- With `material` in its `base`, the ground floor is brick below render. The viewer paints a ground floor in another colour only for `rusticated`, so the base has that type. Its joints hardly show on brick.
+
+The looks come from general knowledge, not from photos. Test houses with these numbers were drawn on the lawn of Greenwich Park, in a copy of finished tiles.
+
+#### Their bay windows
+
+A bay is one more row in `rows`, so the tile format and the viewer stay as they are. The test houses have such bays. This is the smallest version that reads as a bay from the street:
+
+| Part | Size |
+| --- | --- |
+| Place | Centred on the window that it covers, at the end of the house away from the door |
+| Outline | 2.84 m wide at the wall, 1.54 m wide in front, and 0.75 m deep, with slanted sides |
+| Into the wall | It starts 0.3 m behind the wall. The slanted sides start 6 cm behind it, or a thin line of light shows. |
+| Height | From the bottom of the house to 12 cm below its eaves, over both floors |
+| Roof | Flat, in the colour of the house's roof. No parapet. |
+| `sides` | `f` for the front and the two slanted walls, `p` for the rest |
+| Style | As the house, but with a bay of 1.25 m, panes of 2x2 and a `cap` of 12 cm |
+| Facade | As the house, with windows 99 m wide, which fill each wall. They are 0.56 of the ground floor and 0.52 of the upper floor high. No ledges. |
+
+- In narrow houses, make the outline smaller by one factor, so that it is at most 0.82 of a window bay wide at the wall. A house of 5.2 m gets one of 2.13 m by 0.56 m. Leave it out below a factor of 0.7, which is a house of 4.85 m.
+- Give the bay no door, chimney or plant, and leave it out of the far file.
+- Leave it out where the front is within 1.5 m of a pavement or road, or where the outline already has a bay.
+- A square bay needs only the same outline without the slant. It looked like a box, so all looks use the slanted one.
 
 ### Material
 
@@ -137,12 +219,12 @@ A building draws a number and takes it modulo the sum of the weights. To give a 
 | `bay` | Target bay width in metres |
 | `panes`, `frame` | Glazing bars as columns by rows, and the frame colour |
 | `surround`, `first_surround` | Window surround, and the one for the floor above the ground |
-| `base` | Ground floor type, with colours and height. `pubfront` is a painted wooden front with arched windows. |
+| `base` | Ground floor type, with colours and height. `pubfront` is a painted wooden front with arched windows. With `material`, the ground floor is another wall, such as brick below render. |
 | `shop` | Frame and sign colours, share with an awning, and stall height |
 | `door` | Type, colours, steps and porch |
 | `ledges` | As `map:ledges`. A negative floor counts from the top, so `-1` is below the top floor. |
 | `top` | Type, depth and height |
-| `roof` | Shape, finish and dormer type |
+| `roof` | Shape, finish and dormer type. `colours` replaces the usual colour of the finish. |
 | `bay_windows`, `balcony`, `pilasters`, `gables` | As the tags below. `share` is the part of buildings that have them, and `every` is the bays between them. |
 | `chimneys`, `corner_door`, `loading_bay` | On when `true`. A corner door goes on the corner of two fronts. A loading bay is a column of doors, one per floor. |
 | `canopy` | Depth and colours. `board` adds a blank board on top. |

@@ -22,6 +22,8 @@ from terraces import climb, find_terraces, guards, sample, side_walls, without_m
 from objects import write_objects
 from scenery import features
 
+# The level of a canal that a piece of the map sees only in part, by a point in it. It comes from the whole canal.
+CANALS = {(522866, 182315): 29.41, (533618, 183688): 16.92}
 SMOOTHING = 2
 # How far a slanted edge can stray from the ground before it gets another point, in metres.
 BEND = .05
@@ -374,6 +376,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         # The survey can leave out all of a lake. Then the nearest ground counts.
         surveyed = mask & valid[region]
         level = np.percentile(heights[region][surveyed if surveyed.any() else mask], 20)
+        level = next((known for point, known in CANALS.items() if water.contains(s.Point(point))), level)
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     lay_out(decks, layers, origin, heights, smoothed)

@@ -18,7 +18,7 @@ from sides import SIZES
 
 NAMES = ("victorian", "terrace", "period", "shop", "outbuilding", "stucco", "office", "cafe", "estate", "mews",
          "mansion", "house", "flats", "pub", "school", "hotel", "church", "glass", "hospital", "corner_shop",
-         "tower_flats", "theatre", "bank", "warehouse", "station")
+         "tower_flats", "theatre", "bank", "warehouse", "station", "semi")
 SETTINGS = {"weight", "like", "wall", "floors", "bay", "panes", "frame", "surround", "first_surround", "base", "shop",
             "door", "ledges", "top", "roof", "bay_windows", "balcony", "pilasters", "gables", "chimneys", "corner_door",
             "loading_bay", "canopy", "bands", "panels", "strips", "garage", "reveal", "set_back_top", "wall_piers",
@@ -30,8 +30,13 @@ HEADS = {"square": 0, "arch": 1, "circle": 2, "segment": 3, "point": 4}
 SCANS = {"brick": 1, "stone": 2, "concrete": 3, "stucco": 4, "render": 4}
 WALLS = {"brick;stone": "brick", "limestone": "stone", "sandstone": "stone", "masonry": "stone", "plaster": "stucco"}
 FLOOR = 3.3
+# A detached house is like the semi-detached ones around it where so many of the nearest homes that touch another are of
+# that type, and all of them are this near, in metres.
+AMONG, MOST, AWAY = 20, 14, 200
 # How wide one house of a terrace is.
-HOUSE = {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5}
+HOUSE = {"victorian": 5.5, "terrace": 6.5, "stucco": 6.5, "semi": 6.8}
+# The most houses in a short row of a suburb, and the greatest area, depth and height of each in metres.
+SHORT, SEMI, DEEP, LOW = 4, 200, 11.5, 9.5
 DOORS = ("single", "double", "arch")
 PORCHES = ("none", "hood", "columns")
 DORMERS = ("none", "gable", "arc", "flat")
@@ -51,7 +56,7 @@ LOCAL = {"convenience", "newsagent", "laundry", "dry_cleaning", "alcohol", "supe
 
 
 def load():
-    """The looks of each type, and the colour of a plain back wall."""
+    """The looks of each type, the colour of a plain back wall, and the areas of the 1980s."""
     data = json.loads(Path("overrides/rules/building_types.json").read_text())
     types = data["types"]
     if set(types) != set(NAMES):
@@ -60,13 +65,21 @@ def load():
         for look in entry["looks"]:
             if set(look) - SETTINGS:
                 raise ValueError(f"building_types.json: {name} has unknown settings {set(look) - SETTINGS}")
+    late = [s.box(*area) for area in data["late"].values()]
     return {name: [types[look["like"]]["looks"][0] | look if "like" in look else look for look in entry["looks"]]
-            for name, entry in types.items()} | {"back": data["back"]}
+            for name, entry in types.items()} | {"back": data["back"], "late": late}
+
+
+def looks_at(kind, looks, polygon):
+    """The looks that a building of a type can have at its place. Semi-detached houses of the 1980s have the last."""
+    late = kind == "semi" and any(area.contains(polygon.centroid) for area in looks["late"])
+    return looks[kind][-1:] if late else looks[kind]
 
 
 def pick_types(rows, heights, uses, streets, stucco):
-    """The type of each building, and whether it stands in a stucco area. rows start with a polygon and its tags,
-    uses are the mapped points and areas that say what goes on inside, and stucco holds the areas."""
+    """The type of each building, whether it stands in a stucco area, and a number for the row of homes that it belongs
+    to. rows start with a polygon and its tags, uses are the mapped points and areas that say what goes on inside, and
+    stucco holds the areas."""
     shapes = np.array([row[0] for row in rows])
     tags = [row[1] for row in rows]
     count, area = len(rows), s.area(shapes)
@@ -100,6 +113,21 @@ def pick_types(rows, heights, uses, streets, stucco):
     home = np.array([kind in HOMES for kind in kinds])
     others = clear[near] != np.arange(count)[:, None]
     likely = (home[clear[near]] & others & (others.cumsum(axis=1) <= 10)).sum(axis=1) >= 4
+
+    # A pair of houses or a short row, in a street where most homes stand like that, belongs to a suburb.
+    homely = (home | likely & np.array([kind == "yes" for kind in kinds])) & (area > 30) & (area < SEMI)
+    linked = homely[a] & homely[b]
+    rowed = connected_components(coo_matrix((np.ones(linked.sum()), (a[linked], b[linked])), shape=(count, count)))[1]
+    length = np.bincount(rowed)[rowed]
+    grouped = np.flatnonzero(homely & (length > 1) & (length <= SHORT))
+    paired = np.zeros(count, dtype=bool)
+    if len(grouped):
+        with np.errstate(divide="ignore", invalid="ignore"):  # GEOS warns on axis-aligned edges.
+            box = s.get_coordinates(s.oriented_envelope(shapes[grouped])).reshape(-1, 5, 2)
+        shallow = np.linalg.norm(np.diff(box[:, :3], axis=1), axis=2).max(axis=1) <= DEEP
+        # Older pairs have a long wing at the back, and so do most of their neighbours.
+        around = cKDTree(centres[grouped]).query(centres[grouped], k=min(11, len(grouped)))[1].reshape(len(grouped), -1)
+        paired[grouped] = shallow & (shallow[around].mean(axis=1) > .8)
 
     # The wall of a terrace, from its own tag, then the row, then the nearest tagged houses, then the stucco areas.
     own = [WALLS.get(material(t, "building"), material(t, "building")) for t in tags]
@@ -194,6 +222,8 @@ def pick_types(rows, heights, uses, streets, stucco):
         if estates[k] and size > 120:
             return "estate"
         if home[k] or kind == "yes" and likely[k] and joined[k] and size <= 260 and height <= 22:
+            if paired[k] and height <= LOW and not district[k] and not (built and built < 1919):
+                return "semi"
             if kind == "detached" or not joined[k]:
                 return "house"
             if height < 10 and kind != "terrace" and re.search(r"\b(Mews|Yard|Stables|Cottages)\b", street(k)):
@@ -210,6 +240,24 @@ def pick_types(rows, heights, uses, streets, stucco):
 
     result = [choose(k) for k in range(count)]
     fixed = np.array(["map:building:class" in t for t in tags])
+    # Both halves of a pair are of the same type, and so is a short row.
+    halves = np.array([kind == "semi" for kind in result])
+    share = np.bincount(rowed, halves) / np.bincount(rowed, homely).clip(1)
+    for k in np.flatnonzero(homely & (share[rowed] > 0) & ~fixed):
+        if result[k] in ("semi", "victorian", "terrace", "mews"):
+            result[k] = "semi" if share[rowed[k]] >= .5 else "victorian"
+    # A detached house among them is from the same time.
+    halves = np.array([kind == "semi" for kind in result])
+    touching = np.flatnonzero(homely & (length > 1))
+    alone = np.array([k for k in range(count) if result[k] == "house" and not district[k] and heights[k] <= LOW], int)
+    alone = alone[~fixed[alone]]
+    if len(touching) >= AMONG and len(alone):
+        away, around = cKDTree(centres[touching]).query(centres[alone], k=AMONG)
+        alone = alone[(away[:, -1] <= AWAY) & (halves[touching][around].sum(axis=1) >= MOST)]
+        for k in alone:
+            box = s.get_coordinates(s.oriented_envelope(shapes[k]))[:3]
+            if np.linalg.norm(np.diff(box, axis=0), axis=1).min() <= DEEP:
+                result[k] = "semi"
     # Some whole blocks of stucco houses are mapped as one outline.
     for k in np.flatnonzero(district & ~fixed):
         if (result[k] in ("period", "office", "flats", "mansion", "estate") and kinds[k] in ("yes", "residential")
@@ -223,7 +271,7 @@ def pick_types(rows, heights, uses, streets, stucco):
     most = np.bincount(row[old], minlength=count) * 2 > np.bincount(row[terraced], minlength=count)
     for k in np.flatnonzero(terraced & ~fixed):
         result[k] = "terrace" if most[row[k]] else "victorian"
-    return result, district
+    return result, district, rowed
 
 
 def read_floors(text):
@@ -291,7 +339,8 @@ class Look:
         looks = looks[kind]
         mapped = material(tags, "building")
         mapped = CLASSES.get(tags.get("map:building:class"), (None, None))[1] or WALLS.get(mapped, mapped)
-        wanted = {mapped} if mapped else {likely}
+        # Every look of a semi-detached house can stand beside every other.
+        wanted = {mapped} if mapped else {None if kind == "semi" else likely}
         if not mapped and not likely and pale(tags.get("building:colour", "")):
             wanted = {"stone", "stucco"}
         looks = [look for look in looks if look["wall"]["material"] in wanted] or looks
@@ -338,7 +387,8 @@ class Look:
         if mapped:
             scan = SCANS.get(WALLS.get(mapped, mapped), 0)
             paint = shade(-MATERIALS.get(mapped, abs(paint)), scan)
-        elif scan in (1, 2, 4) and not stately:
+        # The gap beside a pair of houses shows its sides from the street.
+        elif scan in (1, 2, 4) and not stately and self.kind != "semi":
             paint, scan = self.stock, 1
         painted = colour(values.get("map:back:colour", ""))
         small = (float(values["map:back:window:ratio"]) if "map:back:window:ratio" in values else .5) ** .5
@@ -346,10 +396,11 @@ class Look:
                 0, 0, *front[7:9], 0, 0, 0, 0, *front[13:15], 0, 0, -1, 0, scan, 0)
 
     def stack(self, values):
-        """The width of one house, for a building with chimneys, or None. Only a terrace has several houses."""
+        """The width of one house, for a building with chimneys, or None. Only a terrace has several houses. A pair of
+        houses shares one stack in the middle."""
         if values.get("map:chimneys", "yes" if self.look.get("chimneys") else "no") == "no":
             return None
-        return HOUSE.get(self.kind, 0)
+        return "middle" if self.kind == "semi" else HOUSE.get(self.kind, 0)
 
     def door(self, values):
         """What the main door looks like, or None. house is the width of one house, where an outline can hold a row."""
@@ -367,7 +418,17 @@ class Look:
                 "bay": int(values.get("map:door:bay", 0)), "corner": bool(self.look.get("corner_door")),
                 "garages": values.get("building") in ("garage", "garages", "carport"),
                 "garage": self.kind != "outbuilding" and self.draw("garage") % 100 < 100 * self.look.get("garage", 0),
-                "house": HOUSE.get(self.kind)}
+                "house": HOUSE.get(self.kind), "homes": 0}
+
+    def tiles(self):
+        """The colour of the roof, where the look has its own."""
+        colours = self.look["roof"].get("colours")
+        return self.one_of("roof", colours) if colours else None
+
+    def bays(self):
+        """Whether the building has bay windows that are drawn as parts of it."""
+        wanted = self.look.get("bay_windows") if self.kind == "semi" else None
+        return bool(wanted) and self.draw("bays") % 100 < 100 * wanted["share"]
 
     def panes(self, values):
         mapped = values.get("window:panes", "")
@@ -412,6 +473,7 @@ class Look:
             colours = (look.get("base") or {}).get("colours")
             if colours:
                 paint, scan = self.one_of("base", colours), 2 if kind == 2 else 0
+                scan = SCANS.get(look["base"].get("material"), scan)
             elif kind == 4:
                 paint = 0x4a4e51
             mapped = material(values, "map:base")
@@ -492,6 +554,8 @@ def storeys(kind, tall, floors, storey, values):
     """How many floors of windows fit a front."""
     if kind == "church":
         return 1 if tall <= 12 else max(2, round(tall / 9))
+    if kind == "semi":
+        return max(1, round(tall / 2.7))
     if "map:storey:height" in values:
         return max(1, round(tall / float(values["map:storey:height"])))
     # Beyond these heights the floor count is wrong, or the survey shows something else. A palace can have both mapped.

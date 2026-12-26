@@ -14,6 +14,7 @@ from scipy.spatial import cKDTree
 from cells import (CELL, OUT, STEP, TILE, differences, index, listed, load, pack_index, pack_mesh, planes, read_area,
                    read_mesh, save)
 from decks import polygonal
+from sides import BAYED, WALLED
 from terraces import sample
 
 # The heights of the ground in the last build, in metres from its corner.
@@ -32,6 +33,8 @@ SIMPLE = {"bus_lane": "road", "cycleway": "road", "marking": "road", "yellow_mar
 DIM = {1: .79 ** (1 / 2.2), 2: .66 ** (1 / 2.2)}
 # Rings of points in the roofs that rise to one point. Others are flat at half their rise.
 RINGS = {"pyramidal": 1, "hipped": 1, "dome": 4}
+# A bay window and a garden wall cover less than this, in square metres.
+SPECK = 4
 
 
 def outline(triangles):
@@ -215,6 +218,9 @@ def blocks(rows, styles, facades):
     groups = {}
     for row in rows:
         shell, *holes = (np.reshape(ring, (-1, 2)) for ring in row[0])
+        # From afar nobody sees a bay window or a garden wall. The walls of a real building can have the same order.
+        if row[8] in (BAYED, WALLED) and s.Polygon(shell).area < SPECK:
+            continue
         style = styles[row[5]]
         wall, glass = abs(style[0]), min(250, round(255 * window_share(row, style, facades)))
         if style[20]:

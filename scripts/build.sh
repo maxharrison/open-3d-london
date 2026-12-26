@@ -27,7 +27,8 @@ ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/river.osm.pbf multipolygons -where "natural = 'water'" > data/build/osm/river.geojson
 
 # Keep complete ways until we clip them to the City in British National Grid.
-osmium extract -b "$osm_bounds" data/raw/london.osm.pbf -O -o data/build/centre.osm.pbf
+# An estate or a park that only touches the area has to be whole, or it is lost.
+osmium extract -s smart -b "$osm_bounds" data/raw/london.osm.pbf -O -o data/build/centre.osm.pbf
 # GDAL otherwise treats closed ways tagged only building:part, area:highway or a tall man_made structure as lines.
 sed '/^closed_ways_are_polygons=/s/$/,building:part,area:highway,man_made=tower,man_made=chimney,man_made=obelisk,man_made=column,man_made=bridge,man_made=pier/' \
   "$(gdal-config --datadir)/osmconf.ini" > data/build/osmconf.ini
@@ -60,7 +61,7 @@ ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -
       'playing_fields','farmland','greenfield','orchard','allotments','forest')
     OR natural IN ('water','scrub','wetland','beach','shingle','mud','wood','grassland','heath','sand')
     OR leisure IN ('garden','park','outdoor_seating','common','golf_course','nature_reserve','dog_park','pitch')
-    OR amenity IN ('courtyard','fountain','grave_yard')
+    OR amenity IN ('courtyard','fountain','grave_yard','parking')
     OR other_tags LIKE '%\"waterway\":\"dock\"%' OR other_tags LIKE '%landcover%' OR other_tags LIKE '%surface%')" > data/build/osm/areas.geojson
 
 ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
@@ -97,7 +98,7 @@ uv run --locked generator/src/trim.py
 # Apply reviewed edits before both GIS export and terrain generation.
 uv run --locked generator/src/overrides.py
 ogr2ogr -overwrite -nlt MULTILINESTRING out/roads.gpkg data/build/ways.geojson -nln roads -select osm_id,name,highway \
-  -where "highway IN ('trunk','trunk_link','primary','primary_link','secondary','secondary_link',
+  -where "highway IN ('motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary','secondary_link',
     'tertiary','tertiary_link','residential','unclassified','living_street','service','pedestrian')"
 
 uv run --locked generator/src/yards.py

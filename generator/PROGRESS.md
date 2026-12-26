@@ -2,28 +2,35 @@
 
 The next task is first. Counts are for the central London rectangle, from the December 2026 audit.
 
-## Now: round 2
+## Now
 
-Both start once the road bridges are merged with Engine's side.
-
-- [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. The user has approved all of them. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-- [ ] Construction sites at different stages. The user has approved the design in Modeller's `overrides/docs/SITES.md`.
+- [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
+- [ ] Construction sites at different stages. The design is in Modeller's `overrides/docs/SITES.md`.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
-Then stop, so the user can test.
-
-## After the East
+## Faults to fix
 
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
 - [ ] Two small places of the corrected ground, which Modeller found. A short piece of retaining wall stands across the end of the slope at Chelsea Bridge, E528556 N177917. The ground rises to the surface of the access ramp at the Thames Barrier, E541443 N179850, by 1.8 m.
+- [ ] Ground shows through a deck at two small places that are new in `east-4`, E538015 N183189 (2 m²) and E539448 N179034 (1.3 m²). The raised ground is the likely cause.
+- [ ] The slipway at the Royal Albert Dock still has a gap of 3 to 4 cm with water at its top, N180661.5, so a walker cannot enter it.
+- [ ] Classes that OSM has in the whole map and that are not drawn, in this order: walls (845 km) and retaining walls (139 km), which can be rows like the garden walls; streams (50 km), ditches (26 km) and drains (4 km) that are only lines; hard pitches (121 ha) and running tracks (12 ha); playgrounds (135 ha); fences and hedges, which need a new kind; golf bunkers, tees and greens; outdoor pools; dams and weirs; beaches without a tide tag; the roof shapes many, side_hipped, butterfly, sawtooth and slanted.
+- [ ] Small joined homes of the 1980s at Beckton and the old Surrey Docks can miss the type `semi`. Modeller counts 1,086 and 146 homes there, and the code finds 764 and 90. Without the homes under 40 m², Modeller has 802 and 104. Look up which type a joined home of 30 to 40 m² gets. `victorian` looks too old there.
+- [ ] Where two decks meet along a lane, they can differ by some centimetres, and thin strips of concrete show between them. At the slip road onto the eastbound M4, E518583 N178323, it is 13 cm. On the A406, E543195 N186286, a slit a few decimetres long is open. A short piece of parapet stands alone there beside the right wall. Two decks less than about 20 cm apart could stay one surface there.
+- [ ] A mast such as the Crystal Palace transmitter, way/4960820, is drawn as a glass office tower. Without a model, leave out `man_made=mast` and `tower:type=communication`, or draw a plain shaft.
+- [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. The Regent's Canal, way/373395041, stands at 16.92 m, about 35 cm above the bare survey. Work the levels out from the whole extract, as `turned.json` does for the streets.
+- [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
+- [ ] Two long flat buildings at White City, E523472 N181135, touch the sides of the raised road beside them.
+- [ ] Car parks lie at the height of a pavement, with a kerb along every aisle. Asphalt at the height of the road would be better.
+- [ ] A slab 27 cm high lies across Serpentine Road, E527587 N180151. It is way/19853585, steps with `step_count=1` on a line 16 m long, so its only tread covers the whole line. A car jumps over it.
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
 - [ ] Poplar station, way/170221172, is a brick block of five floors on the ground, E537674 N180621. The real one is a hall across the tracks, on a viaduct. The tracks stand at about 7.4 m, the platforms at 8.5 m and the roof at 16 to 19 m, over ground at about 3 m. The hall cannot be lifted before the viaduct and the platforms are drawn, which is stage 3 of [LEVELS.md](LEVELS.md). 20 stations in central and the East have tracks on a raised layer through them, such as Westferry, Pudding Mill Lane and Canary Wharf.
 - [ ] A building without a mapped material can take the wall of its mapped neighbours, as terraces already do. In central, 16,154 of 55,406 buildings without a mapped material or colour draw a red wall by chance.
 
 ## Next, in order
 
-1. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models. Send the coordinator a short draft.
+1. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models.
 2. [ ] River and water. The banks of the Thames are done. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
    - Agree surface kinds for river stone and for mud with Engine. The walls look like bridge concrete, and a click calls them "Bridge structure".
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
@@ -61,6 +68,29 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-26: The whole map
+
+- All 20 pieces are built, from E517490 N170837 to E544370 N188501: 805 cells, 12,880 tiles, 302,070 trees, 107 models and 6.1 GB. 15 pieces come from 0d332fe. 0-0, 1-1, 3-1 and 3-3 come from e92cf0e, which adds the level of two canals and two models, and 4-1 from 1584cdb, which draws the water of a marina inside a dock.
+- All 1,576 tile edges between the pieces join, moved by 15 cm at most. All 25 road bridge models pass the fit check.
+- The suburbs have semi-detached houses with bay windows, front gardens with paths, drives and low walls, hipped roofs and even kerbs.
+- Motorways, tracks, bridleways, covered ways and car parks on the ground are drawn. Central has few or none of them, so nobody had missed them.
+- Lanes beside each other at different heights get their own decks. Before, five places in the whole map had a slope between them, such as the M4 and its ramps at the Chiswick Flyover, E519480 N178255. Engine drove the repaired flyover without a hit.
+- In central, half of the road edge moves by 4 cm or less, and 3% by more than 50 cm. 1,864 of 76,200 roofs change from flat to pitched, because OSM maps a shape there without a height or because the house is semi-detached.
+
+### 2026-12-26: Builds with newer data
+
+- A correction or a model for an older version of its OSM element is left out with a warning. So is a bridge model that no longer fits its deck. `STRICT=1` stops the build there instead.
+- `AREA=530000,180000,600` builds a square of 600 m around a point.
+- Checked with builds of three small squares, one of them west of the big map. In a copy, one model had an old version and one bridge model stood 6 m off. Without `STRICT=1` the build finished with a warning for both, and with it the build stopped.
+
+### 2026-12-26: Central and the East again
+
+- All five parts are built again with the corrected ground, the parks and lawns, and the ditch and slipway, in `data/try/east-4`. The code is ea5f8ba, and ee9e436 for 3-2, 4-1 and 4-2, which only adds the smallest building parts.
+- They have 119,798 trees, 105 models and 2.25 GB of tiles. All 278 tile edges between the parts join, moved by 14 cm at most. All 25 road bridge models pass the fit check.
+- The ground differs from the last build by more than 20 cm on 1.5% of the points, and by more than 1 m on 0.2%. Decks steeper than 12% go from 109 places to 56, and river banks without a wall from 13 to 11.
+- Engine drove 12 streets in Mayfair and 9 park roads, and landed at City Airport. It found one fault, which is older: the slab on Serpentine Road. Trees that still stand on roads and paths are points in OSM. Three of them were looked up.
+- Not checked: walking.
 
 ### 2026-12-26: Trees off the roads and paths
 
@@ -143,7 +173,7 @@ Newest first.
 
 ### 2026-12-24: Models without a review
 
-- Every valid entry in `models.geojson` is shown. The user dropped the review of models. Files that still have `reviewed` are accepted, and its value has no effect there. Roads, areas, buildings and districts need it as before.
+- Every valid entry in `models.geojson` is shown. Models need no review. Files that still have `reviewed` are accepted, and its value has no effect there. Roads, areas, buildings and districts need it as before.
 - `MAP_PREVIEW` only counts pending changes to those layers, so it stops with an error for a folder that has only models.
 - Checked with the overrides step on the City: all eight files that it writes are the same as before, also with `reviewed` removed from the models or set to `false`. No full build was run.
 
@@ -176,7 +206,7 @@ Newest first.
 - Stairs that end on a road deck or a terrace climb to it, and the edge opens there. 25 flights on central do, such as both at the north end of Waterloo Bridge and three at Southwark Bridge. Stairs that run on below a deck, such as four at London Bridge, stay as they were.
 - `data/build/decks.json` has a break in the edge at each of these stairs, and the parapet check allows it.
 - Stairs that a shown bridge model brings are left out.
-- Without the approved models of the foot bridges, no terrace is drawn. A terrace never covers a street or a mapped bridge, because the survey shows bridges as level too.
+- Without the models of the foot bridges, no terrace is drawn. A terrace never covers a street or a mapped bridge, because the survey shows bridges as level too.
 - Tested around both foot bridges and Southwark Bridge, Waterloo Bridge and Tower Bridge, and on the City, where `check.py` finds no open edge. All 23 road bridge models of `modeller-bridges` f2739b2 give the same results as before. A full central build has not run.
 
 ### 2026-12-24: Decks reach the buildings beside them
@@ -271,7 +301,7 @@ A bridge with a hand-made model keeps only its road, pavements, kerbs and markin
 - The build stops when a model comes within 0.1 m of the road from below, stands in the 2.4 m above it, or leaves a gap in the parapet of its simple file.
 - Every build writes `data/build/decks.json`, with the edges and heights of each road bridge for the modellers.
 - Tested on `tower-bridge` with a crude model of two walls, and with two faulty ones that stop the build.
-- One bridge can have several models. The parapet check looks at all of them together, and again at only those that are shown, so a bridge cannot be approved in part and lose a parapet. The four models of Tower Bridge pass together, and stop the build without the middle one.
+- One bridge can have several models. The parapet check looks at all of them together, and again at only those that are shown, so a bridge cannot be shown in part and lose a parapet. The four models of Tower Bridge pass together, and stop the build without the middle one.
 - The overlap check judges a monument by its steps, because it gets narrower as it rises.
 
 ### 2026-12-23: Building styles, step 2
@@ -443,7 +473,7 @@ The build reads `models.geojson`, checks each entry as `overrides/docs/MODELS.md
 - Built the City with Modeller's two entries, marked as reviewed in a scratch copy. The club overlaps its building by 0.963 and needs walls 1.57 m deep. The Broadgate Tower frame needs 1.23 m. Modeller had worked out 0.962, 1.58 m and 1.23 m.
 - Tried 15 broken entries. Each one stopped with a message that named the entry and the fault. The four that need the generated buildings ran against made-up ground levels.
 - The other tiles, including `buildings.js`, are the same with and without the models.
-- With Engine's loader, a City build with Modeller's six approved entries draws all six. The four full models overlap their buildings by 0.96 to 0.99. `check.py` counts do not change.
+- With Engine's loader, a City build with Modeller's six entries draws all six. The four full models overlap their buildings by 0.96 to 0.99. `check.py` counts do not change.
 - A pending part inside a replaced building stops the build, because the model has to list every part it hides. Remove the part, since the model takes its place.
 - An entry with `"landmark": true` can replace buildings with up to 40,000 triangles and 800 KB. It cannot be an add-on, and any other value stops the build. Tried nine entries, with the limits lowered to reach them.
 

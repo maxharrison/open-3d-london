@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from shapely.geometry import Point, box, shape
@@ -170,6 +171,9 @@ def apply(feature, patch, kind, required, crs, boundary):
 
 
 def main(root, check):
+    """Apply the corrections. One for an older version of its OSM element is left out with a warning, because everybody
+    downloads the newest extract. STRICT=1 and --check stop there instead."""
+    strict = check or os.environ.get("STRICT") == "1"
     changes = {}
     for path in sorted(root.rglob("*.geojson")):
         if path.stem not in LAYERS and path.stem not in ("models", "districts"):
@@ -206,7 +210,7 @@ def main(root, check):
     # A small test area leaves out most overrides. The full areas hold them all, so there a missing target is an error.
     partial = os.environ.get("AREA", "city") not in ("city", "central")
     outside = 0
-    problems = []
+    problems, stale = [], []
     about = read_area()
 
     def leave(path, key, geometry):
@@ -233,6 +237,9 @@ def main(root, check):
             continue
         try:
             entry = models.check(patch, path.parent, crs == CRS, current)
+        except models.Stale as error:
+            stale.append(f"{path}: {key}: {error}")
+            continue
         except (ValueError, KeyError, TypeError) as error:
             problems.append(f"{path}: {key}: {error}")
             continue
@@ -287,14 +294,19 @@ def main(root, check):
             try:
                 if props["action"] != "add":
                     if key not in current:
-                        raise ValueError("missing from the London OSM extract")
-                    if type(props.get("version")) is not int or props["version"] != current[key]:
-                        raise ValueError(f"check source version, current version is {current[key]}")
+                        raise models.Stale("missing from the London OSM extract")
+                    if type(props.get("version")) is not int:
+                        raise ValueError(f"version is missing, current version is {current[key]}")
+                    if props["version"] != current[key]:
+                        raise models.Stale(f"check source version, current version is {current[key]}")
                     # An edit in the wrong layer still has to stop the build.
                     if key not in here:
                         outside += 1
                         continue
                 updated = apply(rows.get(key), patch, kind, required, crs, boundary)
+            except models.Stale as error:
+                stale.append(f"{path}: {key}: {error}")
+                continue
             except (ValueError, KeyError, TypeError) as error:
                 problems.append(f"{path}: {key}: {error}")
                 continue
@@ -307,6 +319,11 @@ def main(root, check):
         data["features"] = [f for f in rows.values() if f is not None]
         outputs[src] = data if changed else None
 
+    if strict:
+        problems += stale
+    elif stale:
+        print(f"WARNING: {len(stale)} overrides are left out, because OSM has changed since they were made\n"
+              + "\n".join(stale), file=sys.stderr)
     if problems:
         raise ValueError(f"{len(problems)} overrides need attention\n" + "\n".join(problems))
     if preview and not previewed:
@@ -320,7 +337,7 @@ def main(root, check):
                 dst.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
         models.ENTRIES.write_text(json.dumps(entries))
         (BUILD / "districts.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": districts}))
-    print(f"Overrides: {approved} approved, {len(changes) - approved - outside} pending"
+    print(f"Overrides: {approved} approved, {len(changes) - approved - outside - len(stale)} pending"
           + (f", {outside} outside the area" if outside else ""))
     if previewed:
         print(f"Preview: {previewed} pending changes from {preview}")

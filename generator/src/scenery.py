@@ -60,6 +60,9 @@ def cover(tags):
         return "grass" if soft else None
     if natural in ("grassland", "heath") or use in ("meadow", "farmland", "greenfield", "orchard"):
         return "grass"
+    if (tags.get("amenity") == "parking" and surface in (None, "asphalt", "paved", "tarmac")
+            and tags.get("parking", "surface") in ("surface", "street_side", "lane")):
+        return "asphalt_path"
     # What is mapped inside these lies above them.
     if (tags.get("leisure") in ("park", "garden", "common", "golf_course", "nature_reserve", "dog_park")
             or use in ("recreation_ground", "cemetery", "village_green", "playing_fields", "allotments")
