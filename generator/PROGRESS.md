@@ -11,6 +11,7 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 ## Faults to fix
 
+- [ ] A small `AREA` stops the build when fewer than seven of its outlines have a mapped height, because `missing` in `objects.py` always asks for the 7 nearest. `AREA=529440,175290,300` shows it. It must also work with none at all. Afterwards, CONTRIBUTING.md can recommend squares of less than 600 m again.
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
 - [ ] Two small places of the corrected ground, which Modeller found. A short piece of retaining wall stands across the end of the slope at Chelsea Bridge, E528556 N177917. The ground rises to the surface of the access ramp at the Thames Barrier, E541443 N179850, by 1.8 m.
 - [ ] Ground shows through a deck at two small places that are new in `east-4`, E538015 N183189 (2 m²) and E539448 N179034 (1.3 m²). The raised ground is the likely cause.

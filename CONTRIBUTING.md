@@ -44,7 +44,7 @@ The download is about 200 MB. The build takes one to two minutes. Then open `out
 
 ### Build the streets around your place
 
-`bank` is one of [eight small areas](generator/README.md#changing-the-area). If your place is somewhere else, add an area of your own:
+`bank` is one of [eight small areas](generator/README.md#changing-the-area). If your place is somewhere else, build a square around it:
 
 1. Find your place on [OpenStreetMap](https://www.openstreetmap.org). The address of the page ends in its latitude and longitude, such as `51.51146/-0.09145`. Turn them into metres on the British grid, with the longitude first:
 
@@ -52,15 +52,14 @@ The download is about 200 MB. The build takes one to two minutes. Then open `out
 echo "-0.09145 51.51146" | gdaltransform -s_srs EPSG:4326 -t_srs EPSG:27700
 ```
 
-2. The first number is the easting and the second the northing. Open `generator/src/boundary.py` and add a line to `AREAS`. It has the west, south, east and north edge. An area of 300 by 300 m is enough.
+2. The first number is the easting and the second the northing. Run both scripts with them, rounded, and with the size of a square in metres:
 
-```python
-    "mine": ("My place", (531600, 181500, 531900, 181800)),
+```sh
+AREA=532539,180897,600 ./scripts/download.sh
+AREA=532539,180897,600 ./scripts/build.sh
 ```
 
-3. Run both scripts again with `AREA=mine`.
-
-Do not commit this line.
+Do not go below 600 m. A smaller square can stop the build when it holds few buildings with a known height.
 
 ### See how it looks today
 

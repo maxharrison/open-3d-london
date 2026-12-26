@@ -196,7 +196,8 @@ def place(folder, entry, finished, raw, out, far):
 def clear(finished, rows, footprint, view):
     """The rows of a map without the buildings and models between a model and the camera of a view."""
     east, north, _, x, _, south = map(float, view.split(","))
-    gap = s.union(footprint.buffer(-1), s.Point(east + x, north - south).buffer(3)).convex_hull
+    inner = footprint.buffer(-1)
+    gap = s.union(footprint if inner.is_empty else inner, s.Point(east + x, north - south).buffer(3)).convex_hull
     others = [row for row in rows[1:] if row[7] == 1 or gap.distance(s.Point(ORIGIN + [row[2], -row[4]])) > row[6]]
     hidden = {cell: set(numbers) for cell, numbers in rows[0][9].items()}
     for cell, number, _ in finished.buildings(gap, touching=True):
