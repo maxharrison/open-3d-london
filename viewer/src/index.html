@@ -106,12 +106,20 @@
   .row { display: flex; justify-content: space-between; align-items: center; border-radius: 10px; padding: 0 16px; font-size: 19px; }
   .row.chosen { background: #f4f3ea; color: #101a20; }
   .row > button { flex: 1; text-align: left; padding: 11px 0; }
-  /* All places and links fit on a screen of 620 pixels or more. */
+  /* All places fit on a screen of 620 pixels or more. */
   .start .head p:last-child { margin-bottom: 1.4vh; }
   .start .row { font-size: clamp(15px, 1.8vh + 4px, 19px); }
   .start .row > button { padding: clamp(1px, 2.1vh - 11.6px, 11px) 0; }
-  .links { display: flex; gap: 4px 20px; margin: 1.8vh 16px 0; font-size: 14px; white-space: nowrap; opacity: .8; }
-  .links button { text-decoration: underline; text-underline-offset: 2px; }
+  .card { position: fixed; right: 26px; bottom: 44px; width: 328px; padding: 20px 22px; border-radius: 14px; background: #1a242be0; }
+  #menu .card h2 { margin: 0 0 6px; }
+  .card p { margin-bottom: 14px; color: #d5dcdf; }
+  .card p:last-child { margin: 13px 0 0; font-size: 14.5px; }
+  .card > button, .github { display: inline-block; margin-right: 8px; padding: 8px 16px; border: 1px solid #ffffff73; border-radius: 9px; font-weight: 500; text-decoration: none; }
+  .card > button { border-color: transparent; background: #f4f3ea; color: #101a20; font-weight: 600; }
+  .github svg { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; fill: currentColor; }
+  .card .chosen { outline: 3px solid var(--warm); outline-offset: 2px; }
+  /* Where the card has no room beside the list, it stands below. */
+  @media (max-width: 920px) { .card { position: static; width: auto; margin: 16px 0 44px; } }
   .start .help { margin: 1.4vh 16px; }
   .row span { display: flex; align-items: center; opacity: .85; font-size: 16px; }
   .row span button { padding: 8px 12px; font-size: 20px; line-height: 1; }
@@ -151,7 +159,7 @@
     .start .row { font-size: 19px; }
     .start .row > button { padding: 9px 0; }
     .start .help { display: none; }
-    .links { flex-wrap: wrap; margin-bottom: 10px; }
+    .card { margin-bottom: 14px; }
     body:has(.start) footer { bottom: 0; padding: 6px 0 8px; background: #0c151be6; }
     .head h1 { font-size: 27px; }
     .row output { min-width: 110px; }

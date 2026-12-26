@@ -1,4 +1,4 @@
-import { about, ARTICLE, help, SOURCE } from './about.js';
+import { about, ARTICLE, card, help } from './about.js';
 import { gamepad, names } from './pad.js';
 
 const MODES = [['drive', 'Drive'], ['walk', 'Walk'], ['fly', 'Fly']];
@@ -27,7 +27,7 @@ const TABLE = [
 export function setupInterface() {
   const $ = id => document.getElementById(id), body = document.body;
   const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
-  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, spot, step = '', before = '', shown = '', chipList = [], flashing, saying, alarm = '';
+  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, beside = -1, spot, step = '', before = '', shown = '', chipList = [], flashing, saying, alarm = '';
 
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
   const element = (tag, name, text = '', click) => {
@@ -155,6 +155,7 @@ export function setupInterface() {
       mode && ['Back to the map', () => { close(); does.leave(); }]
     ].filter(Boolean);
     row = 0;
+    beside = -1;
     show('menu');
     drawMenu();
   }
@@ -189,6 +190,7 @@ export function setupInterface() {
   };
   function ask(what) {
     step = what;
+    beside = -1;
     asks[what]();
     if (what === 'where') rows[row][4]?.();
     drawMenu();
@@ -209,6 +211,12 @@ export function setupInterface() {
     if (look) resting = setTimeout(look, 250);
   }
   const listing = () => open === 'menu' || open === 'start';
+  // The buttons of the card beside the list. beside is the one that the keys or the pad have chosen, or -1 for the list.
+  const buttons = () => [...page.querySelectorAll('.card :is(button, a)')];
+  function mark() {
+    page.querySelectorAll('.row').forEach((line, i) => line.classList.toggle('chosen', beside < 0 && i === row));
+    buttons().forEach((button, i) => button.classList.toggle('chosen', i === beside));
+  }
   function drawMenu() {
     const head = element('div', 'head');
     if (open === 'start') {
@@ -220,7 +228,7 @@ export function setupInterface() {
       head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
     }
     page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
-      const line = element('div', 'row' + (i === row ? ' chosen' : ''));
+      const line = element('div', 'row');
       const act = by => () => {
         row = i;
         step(by);
@@ -233,15 +241,22 @@ export function setupInterface() {
         line.append(values);
       }
       line.onpointerenter = () => {
-        if (row === i) return;
-        page.children[row+1].classList.remove('chosen');
-        line.classList.add('chosen');
+        if (row === i && beside < 0) return;
         row = i;
+        beside = -1;
+        mark();
         rest();
       };
       return line;
-    }), ...(open === 'start' && step === 'where' ? [links()] : []), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
-    page.children[row+1].scrollIntoView({ block: 'nearest' });
+    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    if (card && open === 'start' && step === 'where') {
+      const box = element('div', 'card');
+      box.innerHTML = card;
+      box.querySelector('button').onclick = () => drawText(help);
+      page.append(box);
+    }
+    mark();
+    page.querySelector('.chosen').scrollIntoView({ block: 'nearest' });
   }
   function drawControls() {
     const known = pad || { id: 'playstation' };
@@ -274,14 +289,6 @@ export function setupInterface() {
       }
     };
   }
-  // The quiet links below the list of places.
-  function links() {
-    const line = element('p', 'links'), link = (href, text) => Object.assign(element('a', '', text), { href, target: '_blank', rel: 'noopener' });
-    if (ARTICLE) line.append(link(ARTICLE, 'How it was built'));
-    if (help) line.append(element('button', '', 'Help build it', () => drawText(help)));
-    if (SOURCE) line.append(link(SOURCE, 'GitHub: contributions very welcome'));
-    return line;
-  }
   // Text for the person to copy.
   function report(text) {
     show('controls');
@@ -301,6 +308,12 @@ export function setupInterface() {
   function move(across, down) {
     if (open === 'controls') menu.scrollBy(0, down * 160);
     else if (listing()) {
+      // To the right of the places is the card.
+      const last = buttons().length - 1;
+      if (last >= 0 && (beside >= 0 || across > 0)) {
+        beside = Math.min(last, beside + (across || down));
+        return drawMenu();
+      }
       if (down) row = (row + down + rows.length) % rows.length;
       else rows[row][3]?.(across);
       drawMenu();
@@ -313,7 +326,8 @@ export function setupInterface() {
   }
   function enter() {
     if (listing()) {
-      if (rows[row][1]) rows[row][1]();
+      if (beside >= 0) buttons()[beside].click();
+      else if (rows[row][1]) rows[row][1]();
       else move(1, 0);
     } else if (open !== 'controls' && does.able()) start(MODES[chosen][0]);
   }
@@ -360,7 +374,7 @@ export function setupInterface() {
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.
-    if ((open === 'controls' || e.target.closest?.('.links')) && (e.code === 'Enter' || e.code === 'Space')) return;
+    if ((open === 'controls' || e.target.closest?.('.card')) && (e.code === 'Enter' || e.code === 'Space')) return;
     const mode = { Digit1: 'drive', Digit2: 'walk', Digit3: 'fly' }[e.code];
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (mode) {
