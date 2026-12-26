@@ -98,7 +98,7 @@
   #menu h2 { margin: 26px 0 8px; font-size: 19px; font-weight: 600; }
   #menu .about p { margin-bottom: 11px; }
   .back + .back { margin-left: 28px; }
-  #menu .copy { min-width: 128px; padding: 8px 16px; border: 1px solid transparent; border-radius: 9px; background: #f4f3ea; color: #101a20; font-weight: 600; text-align: center; }
+  #menu .copy { min-width: 136px; padding: 8px 16px; border: 1px solid transparent; border-radius: 9px; background: #f4f3ea; color: #101a20; font-weight: 600; text-align: center; }
   #menu :is(.about, .card) pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 10px; background: #0006; }
   #menu pre { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; user-select: text; }
   .back { margin: 0 0 22px -4px; padding: 6px 4px; font-size: 17px; }
@@ -124,14 +124,11 @@
   .grown .more { grid-template-rows: 1fr; visibility: visible; }
   #menu .card pre { max-height: max(80px, 100vh - 424px); overflow: auto; }
   #menu .card:has(> p:last-child) pre { max-height: max(80px, 100vh - 459px); }
-  .less { position: absolute; top: 10px; right: 12px; padding: 4px 10px; font-size: 22px; line-height: 1; opacity: .8; }
-  .card:not(.grown) .less { display: none; }
   @media (prefers-reduced-motion: reduce) { .more { transition: none; } }
   /* Where the card has no room beside the list, it stands below. */
   @media (max-width: 920px) {
-    .card { position: relative; right: auto; bottom: auto; width: auto; margin: 16px 0 44px; }
+    .card { position: static; width: auto; margin: 16px 0 44px; }
     #menu .card:nth-child(n) pre { max-height: none; }
-    .less { top: auto; bottom: 22px; }
   }
   .start .help { margin: 1.4vh 16px; }
   .row span { display: flex; align-items: center; opacity: .85; font-size: 16px; }
