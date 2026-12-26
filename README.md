@@ -4,7 +4,7 @@
 
 The aim is to recreate London in as much detail as possible, down to your street, your local pub and the park around the corner. So far the model covers 61 km² of central London and around 77,000 buildings. It runs offline.
 
-Soon, we want anyone to be able to donate their leftover AI tokens to help build the city. Contributions aren't open yet.
+You can help. Pick one building or place, model it, and open a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how. Later, we want anyone to be able to donate their leftover AI tokens too.
 
 The model is generated from [OpenStreetMap](https://www.openstreetmap.org) (OSM) and 1 m LiDAR, at true scale. By default it builds the [City of London](https://www.openstreetmap.org/relation/51800), and it can also build all of central London. The build also produces a static map and GIS files.
 
@@ -106,6 +106,20 @@ Git ignores `data/` and `out/`. To reuse existing downloads, put `london.osm.pbf
 ### Development tools
 
 `flake.nix` supplies curl, esbuild, GDAL, Osmium, uv and Three.js 0.187, and `flake.lock` pins their versions. Run `nix flake update nixpkgs` to update the tools. Add new project tools to `flake.nix` and document them here. Run all Python scripts and checks through `uv run`. Use `uv add` for Python dependencies. The build uses `uv run --locked` with `pyproject.toml`, which pins Python 3.15, and `uv.lock` to manage `.venv/`.
+
+## Licence
+
+| Part | Licence |
+| --- | --- |
+| Code in `generator/`, `viewer/`, `scripts/` and `overrides/tools/`, and `overrides/rules/building_types.json` | [MIT](LICENSE) |
+| Hand-made models in `overrides/places/*/models/`, their scripts and GLB files | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Map corrections in `overrides/places/`, `overrides/rules/districts.geojson`, the built tiles, `roads.gpkg` and `streets.gpkg` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because they contain OSM data |
+| `terrain.tif` | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), like the LiDAR it comes from |
+| Text and pictures about the project | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Pictures of the map also need the OSM and Environment Agency credits below. |
+
+A pull request is shared under the licence of the files it changes.
+
+If you meet me in a pub on this map, you may buy me a pint. This is a wish, not a term of the licence.
 
 ## Sources and licences
 

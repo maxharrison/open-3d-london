@@ -1,0 +1,14 @@
+(version 1)
+; What the script of a model may do on macOS. It computes and writes its GLB files, and nothing else.
+; preview.py uses this, so that you can run the script of a stranger.
+(allow default)
+(deny network*)
+(deny mach-lookup)
+(deny process-fork)
+(deny process-exec)
+(allow process-exec (subpath (param "PYTHON")) (subpath (param "VENV")))
+(deny file-write*)
+(allow file-write* (literal "/dev/null"))
+(allow file-write* (require-all (subpath (param "PLACE")) (regex #"\.glb$")))
+(deny file-read-data (subpath "/Users") (subpath "/Volumes") (subpath "/nix") (subpath "/private/tmp") (subpath "/private/var"))
+(allow file-read-data (subpath (param "OVERRIDES")) (subpath (param "PYTHON")) (subpath (param "VENV")))

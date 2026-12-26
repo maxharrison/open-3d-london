@@ -1,0 +1,43 @@
+name: Model a place
+description: Say which building or place you want to model, so that nobody else starts on it.
+title: "Model: "
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Place
+      description: One building or one place.
+      placeholder: Brixton Windmill
+    validations:
+      required: true
+  - type: input
+    id: osm
+    attributes:
+      label: OpenStreetMap ID
+      description: Right-click the building on openstreetmap.org and choose "Query features".
+      placeholder: way/825382682
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What is wrong with it today?
+      description: How it looks in the map now, and what people know it by.
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: Open photos
+      description: Links to a few photos with an open licence, from more than one side. No Google Maps or Street View.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who will model it?
+      options:
+        - I will
+        - I only suggest it
+    validations:
+      required: true

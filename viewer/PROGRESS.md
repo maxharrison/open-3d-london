@@ -5,11 +5,11 @@ The next task is first.
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Look at the final river banks on Generator's tiles for central.
 - [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts.
-- [ ] Improve materials and trees. Show the user the same views side by side.
-- [ ] Compare the frame times of the leafy trees (variant C on the branch `engine-trees2`), the lumps (A) and today's trees on a quiet Mac on mains power, in St James's Park and along The Mall. The user keeps today's trees until the numbers are there, and then chooses.
-- [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
+- [ ] Improve materials and trees. Show the maintainer the same views side by side.
+- [ ] Compare the frame times of the leafy trees (variant C on the branch `engine-trees2`), the lumps (A) and today's trees on a quiet Mac on mains power, in St James's Park and along The Mall. The maintainer keeps today's trees until the numbers are there, and then chooses.
+- [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
-- [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
+- [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
 - [ ] Add Kew, Wembley, Crystal Palace and other outer places to `places.js` once the map holds them.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
@@ -331,7 +331,7 @@ Pictures of the corner and the towers before and after differ by about 0.1 of 25
 
 ### 2026-12-23: The river, lakes and docks
 
-Water is now a murky colour with waves at four sizes, each turned to its own angle, so no grid shows from above. It reflects the sky and what is on the screen, glints in the sun, and is paler and calmer at the bank. Lakes and docks are greener and calmer. The water moves while the view does. `water.js` holds the shader, which runs in the last pass. The user agreed the look.
+Water is now a murky colour with waves at four sizes, each turned to its own angle, so no grid shows from above. It reflects the sky and what is on the screen, glints in the sun, and is paler and calmer at the bank. Lakes and docks are greener and calmer. The water moves while the view does. `water.js` holds the shader, which runs in the last pass.
 
 | Central map, best of three runs | Before | After |
 | --- | --- | --- |
@@ -390,7 +390,7 @@ Both builds cancelled jumps from rest and logged a missing `tiles/models.js` wit
 
 ### 2026-12-23: Windows with rooms and reflections, and sharper walls
 
-The user found the walls blurry and the buildings flat close up.
+The walls looked blurry and the buildings flat close up.
 
 - Windows were painted panes. You now see into a room behind each one, and the glass reflects the sky, its clouds and an invented street opposite. Each pane sits at a slightly different angle. Models use the same glass.
 - The wall and roof scans were shrunk to 512 pixels. `build.py` now uses the full 1024, and faint stains vary each wall.
@@ -419,7 +419,7 @@ In the view where the fault was seen, near-white pixels fell from 7,277 to 0 and
 
 ### 2026-12-23: Light menu
 
-A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. The user picked these from a side-by-side comparison, with Clear day as the default.
+A **Light** menu sets Clear day, Golden hour or Dusk, in place of the old light. All three have a real sky with clouds, haze in the colour of the sky behind it and a sun with its own direction. At dusk about a third of the windows light up. Shadows reach 240 m from the view centre instead of 85 m. They were picked from a side-by-side comparison, with Clear day as the default.
 
 | Central map, two runs each | Before | After |
 | --- | --- | --- |
@@ -442,7 +442,7 @@ Problems left: each hidden building splits its cell into more draw calls, up to 
 
 ### 2026-12-23: Quicker, calmer steering
 
-The user found the old steering twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. The user tried three settings and picked this one.
+The old steering was twitchy on a real controller. The car took about half a second to answer the stick and as long to straighten up, and it turned at about 70° a second at any speed. This is the best of three settings that were tried.
 
 | Simulated stick | Before | After |
 | --- | --- | --- |
@@ -460,7 +460,7 @@ The car and camera also ride smoothly over kerbs. The ramming test still found n
 - Driving no longer starts at a spot that touches a wall.
 - Collision moved from `drive.js` to `collide.js`, so that walking and flying can use it.
 
-Checked with the central map by driving flat out from Bank and Finsbury Circus in 24 directions each, at up to 70 mph. The body was inside a wall in 33% of frames before, up to 5.2 m deep, and in none after. The camera was behind a wall in 297 of 11,559 frames before and in none after. An autopilot drove through eight building passages: seven end to end without touching a wall, and it got stuck on a projecting wall in Salisbury Place. Driving held 60 frames a second and the console had no errors. I had no real controller.
+Checked with the central map by driving flat out from Bank and Finsbury Circus in 24 directions each, at up to 70 mph. The body was inside a wall in 33% of frames before, up to 5.2 m deep, and in none after. The camera was behind a wall in 297 of 11,559 frames before and in none after. An autopilot drove through eight building passages: seven end to end without touching a wall, and it got stuck on a projecting wall in Salisbury Place. Driving held 60 frames a second and the console had no errors. No real controller was at hand.
 
 Problems left: trees and bridge parapets do not stop the car. Walls cross the road in 41 of 649 drivable passages, which is on Generator's list.
 
@@ -485,7 +485,7 @@ At Bank a frame went from 21 ms to 8 ms, and at Holborn from 27 ms to 14 ms. Dri
 - The page no longer casts the ray that finds the ground height on frames where the view centre has not moved.
 - Haze no longer leaves a white line along the edge of the map.
 
-Checked in headless Chrome with the central map: screenshots of eight views before and after, picking, driving into a wall, driving from the whole-city view and zooming between detail levels. The console had no errors. Another build was running for some of the timings, so I repeated them.
+Checked in headless Chrome with the central map: screenshots of eight views before and after, picking, driving into a wall, driving from the whole-city view and zooming between detail levels. The console had no errors. Another build was running for some of the timings, so they were repeated.
 
 Problems left: a block shows for a fraction of a second after a jump from afar to street level, without road markings. If the browser drops the GPU context, the page now reloads at its starting view.
 
@@ -495,4 +495,4 @@ Problems left: a block shows for a fraction of a second after a jump from afar t
 
 ### 2026-12-22: Driving model and controller support
 
-Merged [PR 2](https://github.com/maxharrison/map/pull/2) with the new driving model, sounds, minimap driving and gamepad support. Checked in a browser with the keyboard and a simulated controller.
+Merged the new driving model, sounds, minimap driving and gamepad support. Checked in a browser with the keyboard and a simulated controller.
