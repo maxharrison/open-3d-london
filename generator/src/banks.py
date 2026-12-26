@@ -425,7 +425,8 @@ class Banks:
             # Close the gap that is often left between a pier and the bank.
             joint = area.union(polygonal(shore.intersection(area.buffer(4), grid_size=.01)), grid_size=.01)
             joint = joint.buffer(.7, join_style="mitre").buffer(-.7, join_style="mitre")
-            area = area.union(polygonal(joint.intersection(area.buffer(1.5), grid_size=.01)), grid_size=.01)
+            # A sliver at the joint can collapse to a line.
+            area = polygonal(area.union(polygonal(joint.intersection(area.buffer(1.5), grid_size=.01)), grid_size=.01))
             area = polygonal(area.intersection(self.open.difference(self.islets), grid_size=.01))
             joined = area.intersects(self.stairs)
             area = area.intersection(self.map).difference(self.stairs.buffer(.02))

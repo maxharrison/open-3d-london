@@ -17,6 +17,7 @@ Then stop, so the user can test.
 
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
 - [ ] Ground beside buildings. The bare survey guesses the ground under a building, and the guess spills into the yard or quay beside it, such as at Flamsteed House, E538864 N177338, 1.9 m too low, and at Newfoundland, E537178 N180214. The first return has the right height there. A trial takes it where the ground runs on level from ground that both surveys agree on. In three samples of central it raises 0.4 to 1.4% of the area, mostly by 1 to 2 m. It moves the ground under models that are fitted, so Modeller has to check them again.
+- [ ] New trees on paths and roads. In the build of 25 December, 134 new trees stand on a road, 617 on an asphalt path, 118 on a cycle track and 12 on steps, such as at E528123 N177818 and E529050 N179798. Leave them out, or move them to a lawn within 2 m. 31 trees stand in the river and 17 in lakes, and most of those are older.
 - [ ] Poplar station is one solid block, up to 14 m high, where platforms and stairs should be.
 
 ## Next, in order
