@@ -18,14 +18,20 @@ The user paused everything below. Do not start any of it without asking.
 - [ ] Decide what to do with the 43 pending entries in `places/cornhill/`. The user reviewed them and did not approve them, because they look too basic.
 - [ ] Model the rest of Cornhill to the standard of the three detailed fronts.
 - [ ] Cover the rest of the City in the agreed order in [the City plan](docs/CITY.md), a street at a time.
-- [ ] Redraw the Aldersgate layout from the 700 m of mapped OSM kerbs, once Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
+- [ ] Draw the Aldersgate layout from the 700 m of mapped OSM kerbs, once Generator's new road edges are in. Show the user before and after pictures. Part of its mapped kerb looks newer than the LiDAR, so trust the kerb there.
 - [ ] Correct Camomile Street and Minories once Generator finds kerbs in LiDAR. Trace the south of Gresham Street by hand.
-- [ ] Redraw Bank when there is a source for the new layout that we can use. Until then it stays as generated.
+- [ ] Draw the new layout of Bank when there is an open source for it. Until then it stays as generated.
 - [ ] Model the rest of the landmarks in [the ordered list](docs/LANDMARKS.md).
 
 ## Done
 
 Newest first.
+
+### 2026-12-26: Removed 34 pending street layouts
+
+They were for St Paul's, Bank, Camomile Street, Aldersgate, Gresham Street and Minories, and did not come from an open source. None was approved, so the map does not change.
+
+Checked with `overrides.py --check` on the City: the same number of approved entries before and after, and 34 fewer pending ones. Problems left: these six junctions need an open source before anyone draws them again.
 
 ### 2026-12-26: Sorted the folder
 

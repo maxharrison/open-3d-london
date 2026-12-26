@@ -22,11 +22,9 @@ Use this directory to correct geographic data for the local map. Keep rendering 
 5. Run `uv run --locked generator/src/overrides.py --check`. Report the ID, previous and proposed values, source, uncertainty and validation result.
 6. A human reviewer checks the evidence and sets `reviewed` to `true` to include the change. [Models](docs/MODELS.md) do not need this step. Run `./scripts/build.sh` and inspect the affected area in the viewer. Revert the entry and rebuild to undo a correction.
 
-## Preview a layout
+## Preview pending changes
 
-Run `MAP_PREVIEW=places/st-pauls ./scripts/build.sh` to include pending changes from [st-pauls/areas.geojson](places/st-pauls/areas.geojson) in the local outputs. Replace `places/st-pauls` with another folder to preview its pending entries. Approval status stays unchanged. Run `./scripts/build.sh` again to restore the normal map.
-
-The St Paul’s example approximates the junction. The approaches were aligned visually to the surrounding streets. Use it for local testing only. Do not approve it as a current layout or upload it to OSM.
+Run `MAP_PREVIEW=places/st-pauls ./scripts/build.sh` to include pending changes from [st-pauls/buildings.geojson](places/st-pauls/buildings.geojson) in the local outputs. They correct the height of the two sides of Temple Bar. Replace `places/st-pauls` with another folder to preview its pending entries. Approval status stays unchanged. Run `./scripts/build.sh` again to restore the normal map.
 
 On local area additions, `map:replace=yes` cuts away generated street surfaces inside the supplied polygons. Road markings and crossings stay and are clipped to the final carriageway. Draw adjoining polygons with shared edges. Road centrelines and routing tags stay unchanged.
 
