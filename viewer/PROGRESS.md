@@ -10,13 +10,6 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
-- [ ] Add Wembley and Crystal Palace to `places.js` once the stadium and the mast have models. Until then the map shows a closed dome and a glass tower. Their starts are tested:
-
-  ```js
-  { title: 'Wembley', view: [519367, 185530, 30, 120, 170, -560], walk: [519357, 185950, 40, 179], drive: [519118.7, 185810.1, 45, 88], fly: [522000, 185300, 275] },
-  { title: 'Crystal Palace', view: [533977, 171219, 150, -120, 130, 520], walk: [533930, 170960, 105, 20], drive: [533772.3, 170964.5, 105, 21], fly: [533950, 171000, 355] }
-  ```
-
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
 ## Done
@@ -27,7 +20,8 @@ Newest first.
 
 - The start screen says that you can drive, walk or fly. With only a touch screen it says that this needs a computer.
 - Below the places and in the menu are **How it was built** and **Help build it**. The start screen also links to GitHub. They show once `ARTICLE` and `SOURCE` in `about.js` have an address.
-- **Help build it** has a prompt for an AI coding agent, with a button that copies it.
+- **Help build it** has a prompt for an AI coding agent, with a button that copies it. The build takes the prompt from `CONTRIBUTING.md`.
+- Wembley and Crystal Palace are on the start screen.
 
 Checked with both addresses set and with both empty. With 14 places, all of it fits without scrolling on five sizes from 1280 by 621 to 1920 by 1080. On an imitated phone the links are at the end of the list. Copying, selecting by hand, **Esc** and **Enter** on a link work.
 

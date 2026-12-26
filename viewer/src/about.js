@@ -31,18 +31,7 @@ export const about = `
   <p>Drawn with ${link('https://threejs.org', 'Three.js')} under the ${link('https://github.com/mrdoob/three.js/blob/dev/LICENSE', 'MIT licence')}.
     The page sets no cookies, tracks nobody and loads nothing from other sites.</p>`;
 
-// What people can paste into an AI coding agent to model a building with it.
-const PROMPT = `Help me model a real building for Open 3D London, an open 3D model of London.
-
-1. Clone ${SOURCE} and read README.md, CONTRIBUTING.md and overrides/AGENTS.md.
-2. Check that I have what CONTRIBUTING.md asks for, such as Nix and Google Chrome. Tell me what is missing and ask me before you install anything.
-3. Ask me which building or place I want to model. If I have no idea, suggest three small ones that nobody has modelled yet. Check overrides/places/ and the open issues first.
-4. Build the small area around it, so that I can see how it looks today.
-5. Write the model with me. Use only OpenStreetMap, the LiDAR survey, my own photos and openly licensed photos. Never use Google Maps, Street View or other commercial maps. Show me pictures after each round and ask me what looks wrong.
-6. When I am happy, run the checks in CONTRIBUTING.md and prepare a pull request. Show it to me before you send anything.
-
-Explain things simply. I may not know Git, Python or 3D modelling.`;
-// The prompt needs the public source code.
+// build.py puts in PROMPT, which people can paste into an AI coding agent, from CONTRIBUTING.md. It needs the public source code.
 export const help = SOURCE && `
   <h2>Help build London</h2>
   <p>Most buildings here are made by rules. You can model a real one, such as your local pub, your school or your station,

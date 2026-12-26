@@ -92,9 +92,13 @@ if link.is_symlink() or link.exists():
 link.symlink_to(three)
 
 
+# The page shows the prompt for AI agents from the contributing guide.
+prompt = (viewer.parents[1] / "CONTRIBUTING.md").read_text().split("```text\n")[1].split("\n```")[0]
+
+
 def bundle(entry):
     return subprocess.run(["esbuild", viewer / entry, "--bundle", "--minify", "--format=iife", "--target=es2022",
-                           "--legal-comments=none", "--log-level=warning"],
+                           "--legal-comments=none", "--log-level=warning", f"--define:PROMPT={json.dumps(prompt)}"],
                           env=os.environ | {"NODE_PATH": str(modules.resolve())},
                           capture_output=True, text=True, check=True).stdout
 

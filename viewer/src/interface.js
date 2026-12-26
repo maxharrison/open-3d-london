@@ -216,7 +216,7 @@ export function setupInterface() {
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
       if (step === 'where') head.append(element('p', 'intro', touch ? 'Look around the city at true scale. On a computer you can also drive, walk and fly. Made with AI from open data.'
-        : 'Drive, walk or fly around the whole city, at true scale. Made with AI from open data.'));
+        : 'Drive, walk or fly around London, at true scale. Made with AI from open data.'));
       head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
     }
     page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
