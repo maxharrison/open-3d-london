@@ -22,6 +22,7 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. The Regent's Canal, way/373395041, stands at 16.92 m, about 35 cm above the bare survey. Work the levels out from the whole extract, as `turned.json` does for the streets.
 - [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
 - [ ] Two long flat buildings at White City, E523472 N181135, touch the sides of the raised road beside them.
+- [ ] The check script finds no large fault in the whole map. Its largest places are decks steeper than 12%, at E543146 N186346 (297 m²), E543253 N179375 (287 m²), E519003 N186593 (264 m²), E535854 N178118 (180 m²) and E526696 N180847 (154 m²), and ground through a deck at E535909 N174112 and E522729 N187538 (about 7 m² each).
 - [ ] Car parks lie at the height of a pavement, with a kerb along every aisle. Asphalt at the height of the road would be better.
 - [ ] A slab 27 cm high lies across Serpentine Road, E527587 N180151. It is way/19853585, steps with `step_count=1` on a line 16 m long, so its only tread covers the whole line. A car jumps over it.
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
