@@ -17,10 +17,11 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] The slipway at the Royal Albert Dock still has a gap of 3 to 4 cm with water at its top, N180661.5, so a walker cannot enter it.
 - [ ] Classes that OSM has in the whole map and that are not drawn, in this order: walls (845 km) and retaining walls (139 km), which can be rows like the garden walls; streams (50 km), ditches (26 km) and drains (4 km) that are only lines; hard pitches (121 ha) and running tracks (12 ha); playgrounds (135 ha); fences and hedges, which need a new kind; golf bunkers, tees and greens; outdoor pools; dams and weirs; beaches without a tide tag; the roof shapes many, side_hipped, butterfly, sawtooth and slanted.
 - [ ] Small joined homes of the 1980s at Beckton and the old Surrey Docks can miss the type `semi`. Modeller counts 1,086 and 146 homes there, and the code finds 764 and 90. Without the homes under 40 m², Modeller has 802 and 104. Look up which type a joined home of 30 to 40 m² gets. `victorian` looks too old there.
-- [ ] Where two decks meet along a lane, they can differ by some centimetres, and thin strips of concrete show between them. At the slip road onto the eastbound M4, E518583 N178323, it is 13 cm. On the A406, E543195 N186286, a slit a few decimetres long is open. Two decks less than about 20 cm apart could stay one surface there.
+- [ ] Where two decks meet along a lane, they can differ by some centimetres, and thin strips of concrete show between them. At the slip road onto the eastbound M4, E518583 N178323, it is 13 cm. On the A406, E543195 N186286, a slit a few decimetres long is open. A short piece of parapet stands alone there beside the right wall. Two decks less than about 20 cm apart could stay one surface there.
 - [ ] A mast such as the Crystal Palace transmitter, way/4960820, is drawn as a glass office tower. Without a model, leave out `man_made=mast` and `tower:type=communication`, or draw a plain shaft.
 - [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. The Regent's Canal, way/373395041, stands at 16.92 m, about 35 cm above the bare survey. Work the levels out from the whole extract, as `turned.json` does for the streets.
 - [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
+- [ ] Two long flat buildings at White City, E523472 N181135, touch the sides of the raised road beside them.
 - [ ] Car parks lie at the height of a pavement, with a kerb along every aisle. Asphalt at the height of the road would be better.
 - [ ] A slab 27 cm high lies across Serpentine Road, E527587 N180151. It is way/19853585, steps with `step_count=1` on a line 16 m long, so its only tread covers the whole line. A car jumps over it.
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
@@ -70,7 +71,7 @@ Newest first.
 
 ### 2026-12-26: The whole map
 
-- All 20 pieces are built, from E517490 N170837 to E544370 N188501: 805 cells, 12,880 tiles, 302,070 trees, 107 models and 6.1 GB. 16 pieces come from 0d332fe, and 0-0, 1-1, 3-1 and 3-3 from e92cf0e, which adds the level of two canals and two models.
+- All 20 pieces are built, from E517490 N170837 to E544370 N188501: 805 cells, 12,880 tiles, 302,070 trees, 107 models and 6.1 GB. 15 pieces come from 0d332fe. 0-0, 1-1, 3-1 and 3-3 come from e92cf0e, which adds the level of two canals and two models, and 4-1 from 1584cdb, which draws the water of a marina inside a dock.
 - All 1,576 tile edges between the pieces join, moved by 15 cm at most. All 25 road bridge models pass the fit check.
 - The suburbs have semi-detached houses with bay windows, front gardens with paths, drives and low walls, hipped roofs and even kerbs.
 - Motorways, tracks, bridleways, covered ways and car parks on the ground are drawn. Central has few or none of them, so nobody had missed them.
