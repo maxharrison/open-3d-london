@@ -9,6 +9,8 @@ export const about = `
   <p>A model of London at true scale, made with AI from open data. Drive, walk and fly around it.</p>
   <p>Parts of it are estimates, such as fronts, roofs, trees and street markings. Do not use it to find your way, or for
     anything where safety counts.</p>
+  <p>Houses come from OpenStreetMap. Where it has none yet, such as in parts of Wembley, the map shows grass. You can
+    ${link('https://www.openstreetmap.org', 'add your street there')}.</p>
   <p>${SOURCE && link(SOURCE, 'Source code on GitHub') + ' · '}${link('https://maxharrison.me', 'maxharrison.me')}</p>
   <h2>Sources</h2>
   <p>Map data © ${link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors')}, licensed under the ODbL.

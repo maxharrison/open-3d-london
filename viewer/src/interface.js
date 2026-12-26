@@ -339,7 +339,7 @@ export function setupInterface() {
     const mode = { Digit1: 'drive', Digit2: 'walk', Digit3: 'fly' }[e.code];
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (mode) {
-      if (!e.repeat && does.able()) start(mode);
+      if (!e.repeat && (open === 'start' || does.able())) start(mode);
     } else if (e.code === 'Escape') {
       if (open) back();
       else openMenu();

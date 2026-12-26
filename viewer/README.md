@@ -104,7 +104,7 @@ The most useful computers are a Windows laptop with Intel graphics, a Mac with 8
 
 ## What loads first
 
-The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Shaders build in the background, and nothing shows before its shader is ready, so the page never stands still for them. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and all those in sight before the rest. **Loading…** goes away once everything within 2.5 km is there. Simple blocks beyond that replace the horizon a moment later. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
+The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Shaders build in the background, and nothing shows before its shader is ready, so the page never stands still for them. Firefox cannot do this. It builds its 28 or so shaders one after another, and the page says **Preparing the graphics** and stands still for about 3 seconds on the first visit. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and all those in sight before the rest. **Loading…** goes away once everything within 2.5 km is there. Simple blocks beyond that replace the horizon a moment later. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
 
 From a server, the workers fetch the tiles and cells themselves. As scripts, the page would keep their text for long, which took up to 0.9 GB in a fast flight. From disk, only scripts can read the files.
 

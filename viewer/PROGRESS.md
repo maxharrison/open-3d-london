@@ -10,12 +10,27 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
-- [ ] Add Kew, Wembley, Crystal Palace and other outer places to `places.js` once the map holds them.
+- [ ] Add Wembley and Crystal Palace to `places.js` once the stadium and the mast have models. Until then the map shows a closed dome and a glass tower. Their starts are tested:
+
+  ```js
+  { title: 'Wembley', view: [519367, 185530, 30, 120, 170, -560], walk: [519357, 185950, 40, 179], drive: [519118.7, 185810.1, 45, 88], fly: [522000, 185300, 275] },
+  { title: 'Crystal Palace', view: [533977, 171219, 150, -120, 130, 520], walk: [533930, 170960, 105, 20], drive: [533772.3, 170964.5, 105, 21], fly: [533950, 171000, 355] }
+  ```
+
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
 
 ## Done
 
 Newest first.
+
+### 2026-12-26: Kew Gardens on the start screen
+
+- Kew Gardens is the twelfth place. It shows once the map holds it.
+- The rows of the start screen move closer together on low screens, so that all places and the keys fit from 620 pixels.
+- When the start screen closes, the picture moves back to the middle at once. **1**, **2** and **3** start a trip there also while a place still loads.
+- The **About** page says that houses are missing where OpenStreetMap has none.
+
+Checked on a map of 757 cells, mixed from the new outer pieces and the middle of today. From all 42 starts, with those of Wembley and Crystal Palace, a car, a person and a plane moved off. At Battersea the person faces the river wall and has to turn.
 
 ### 2026-12-26: The start screen
 
@@ -23,6 +38,10 @@ Newest first.
 - On phones, the page no longer shows **Loading…** forever near the ground.
 
 Checked by going through the screen with keys, a made-up controller, the mouse and touch. From all 33 starts, a car, a person and a plane moved off without a hit. On a line of 20 Mbit/s, pressing **Enter** three times at once drives after 4.7 s and 10 MB. The first view is complete after 6.7 s and 16 MB, and on an imitated phone after 3.6 s and 8 MB.
+
+Also checked from a local server in Firefox 162 and in WebKit, the engine of Safari, both on a Mac and without a window on the screen. The start screen, driving, walking and flying work in both, without errors. The first view is complete after about 1.5 s. The first visit with Firefox takes 4 to 6 s longer than later ones, because it builds the shaders one after another. A message says so now. **Loading…** also moved out of the shade of the start screen.
+
+Not checked: Safari itself, and Firefox on Windows.
 
 ### 2026-12-26: Ready for strangers
 
