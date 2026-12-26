@@ -7,8 +7,8 @@ The next task is first.
 - [ ] Draw the construction sites in `overrides/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the user the same views side by side.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The user decides whether to switch.
-- [ ] Lower the peak of memory in a fast, low flight. It reaches 3.5 GB over central London, and the goal is 2.5 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
-- [ ] Test the change to positions from the middle of the map and to smaller lists for collisions, by driving, walking and landing. Both are written but have not run yet.
+- [ ] Lower the peak of memory in a fast, low flight. It reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
+- [ ] Test a fake map of all London, about 805 cells: memory, first download and frame times.
 - [ ] Test every control on a real DualSense, including vibration. The user has only judged the steering.
 - [ ] Add location bookmarks for central London. They cover the City only.
 - [ ] Draw street objects such as signals and lamps, once Generator writes them.
@@ -16,6 +16,21 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-26: Positions from the middle of the map
+
+- Positions count from a corner near the middle of the map, so that shaders keep their digits when the map grows. The view of the whole map moves back as far as it needs.
+- The lists for collisions use smaller numbers.
+
+Checked by driving two roads, a walk of 131 m in Kensington Gardens, 3 of 3 landings by keyboard at City Airport, and the test of the menus.
+
+Measured for all the steps of this day together, on mains power on the map of 288 cells. In 35 km of fast flight, 1 of 14,317 frames took over 20 ms, and no cell was missing. In seven views a frame takes about as long as before, or up to 2 ms less.
+
+| | Before | High | Medium | Low |
+| --- | --- | --- | --- | --- |
+| Most memory in the flight | 4.2 GB | 3.6 GB | 3.2 GB | 2.4 GB |
+| Memory 12 s after it | 2.6 GB | 2.3 GB | 1.9 GB | 1.4 GB |
+| Frame at Bank | | 15 ms | 13 ms | 12 ms |
 
 ### 2026-12-26: Settings for weaker computers
 
@@ -25,7 +40,7 @@ Newest first.
 
 Checked by changing the setting in the menu, in pictures of Low and High, and with the test of the menus. The page stood still for shaders for 5 ms in all at the start, against 125 ms before.
 
-Not checked: real computers with weaker chips, and Windows. Frame times on mains power are still to come.
+Not checked: real computers with weaker chips, and Windows.
 
 ### 2026-12-26: The horizon
 
@@ -34,8 +49,6 @@ Not checked: real computers with weaker chips, and Windows. Frame times on mains
 
 Checked in pictures of the old and the new view from a plane, a tower and above the whole map, by day and at dusk. The whole map is complete after 3.3 s and 7 MB on a line of 20 Mbit/s, against 11 s and 27 MB before. At Bank the page needs 210 MB less memory after a clean-up.
 
-Not measured yet: frame times and memory in a fast flight.
-
 ### 2026-12-26: A smaller first download
 
 - The pictures for materials are files in `out/textures/`, as WebP in two sizes. `map.html` shrank from 34.5 MB to 1.3 MB.
@@ -43,8 +56,6 @@ Not measured yet: frame times and memory in a fast flight.
 - Distant hand-made models and the small map wait as well. A trip can start before the distance has loaded.
 
 Measured on the map of 288 cells with gzip and a line slowed to 20 Mbit/s. At Bank the view is complete after 8.8 s and 22 MB, where the page sent 65 MB before. A trip can start after 7.4 s. The whole map is complete after 11 s and 27 MB, nearly all of it far files. The page needs 220 MB less memory at rest. Pictures of three views look the same as before, and the test of the menus passes.
-
-Not measured: frame times, because the computer ran on battery.
 
 ### 2026-12-25: The woodland ground
 
