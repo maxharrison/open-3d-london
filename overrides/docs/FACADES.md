@@ -53,7 +53,7 @@ The counts come from a trial of the rules below, with the stucco areas, on 67,63
 | 25 | `station` | Station | 93 | 0.1% |
 | 26 | `semi` | Semi-detached house | - | - |
 
-`semi` came later, for the suburbs. The [rules for it](#semi-detached-houses) give it to about 44,700 of the 284,500 mapped homes in the whole map, before the test of the height.
+`semi` came later, for the suburbs. The [rules for it](#semi-detached-houses) give it to about 25,900 of the 284,500 mapped homes in the whole map, before the test of the height.
 
 `map:building:class` accepts these names and overrides the rules. The old classes stay valid: `brick` and `stone` become the two looks of `period`, `mixed` becomes `office`, `plain` goes through the rules, and `monument` stays as it is.
 
@@ -109,32 +109,63 @@ One outline tagged `terrace` holds several houses. Split its front into houses o
 
 ### Semi-detached houses
 
-`semi` is the suburban house from about 1920 to 1960: two floors, a tiled roof, and usually a bay window over both floors. It is for pairs and for rows of 3 or 4. Outside a stucco area, a home gets it when it is tagged `semidetached_house` and up to 9.5 m tall, or when all of these are true:
+`semi` is the suburban house from about 1920 to 1960: two floors, a tiled roof, and usually a bay window over both floors. It is for pairs and for rows of 3 or 4. A home that is not clearly from that time stays `victorian`. Outside a stucco area, a home gets `semi` when all of these are true:
 
 - It is joined to one to three other homes, and the group has 2 to 4 homes.
 - It is at most 11.5 m deep. Measure the longer side of the smallest rectangle round its outline.
+- Its neighbours are like it. Take the 11 nearest homes that stand in groups of 2 to 4, with the home itself. At least 9 of them are at most 11.5 m deep.
 - The highest part of its roof is at most 9.5 m above the ground. Use the height that 95% of the roof is below.
 - It has no date before 1919.
 
-The depth tells old pairs from new ones. Older houses have a long wing at the back. OSM has a date for almost no house, so the rule was tried on districts whose age is known, by name and from general knowledge:
+A tag `semidetached_house` alone is not enough, because Victorian pairs have it too. 1,529 houses with that tag are one outline that holds both homes. For them, use the shorter side as the depth. That part is not tried.
 
-| District | Mostly built | Homes tried | Get `semi` |
+The depth tells old pairs from new ones, because older houses have a long wing at the back. OSM has a date for almost no house, so the rule was tried on districts whose age is known by name and from general knowledge. This is the share of homes in groups of 2 to 4 that gets `semi`:
+
+| Built between the wars | Share | Older | Share |
 | --- | --- | --- | --- |
-| Downham estate | 1920s | 392 | 94% |
-| Kidbrooke and Shooters Hill | 1930s | 399 | 77% |
-| Mottingham and New Eltham | 1930s | 399 | 58% |
-| Brockley | Victorian | 391 | 43% |
-| Forest Gate, Woodgrange | Victorian | 345 | 23% |
-| East Dulwich | Victorian | 399 | 18% |
+| Neasden | 95% | Barnes, Castelnau | 36% |
+| Downham estate | 92% | Brockley | 30% |
+| Kingsbury | 91% | Walthamstow | 26% |
+| Hanger Hill | 78% | Leyton | 14% |
+| Kidbrooke and Shooters Hill | 65% | Kew, near its station | 13% |
+| Wembley Park | 55% | East Dulwich | 11% |
+| Mottingham and New Eltham | 33% | Crouch End | 6% |
+| | | Forest Gate, Woodgrange | 5% |
+| | | Bedford Park | 0% |
 
-The survey of the other districts is not here yet, so only the depth was tried there. Built between the wars: Neasden 97%, Kingsbury 95%, Hanger Hill 88% and Wembley Park 71%. Older: Barnes by Castelnau 54%, Leyton 48%, Walthamstow 41%, Crouch End 27%, Kew near its station 23% and Bedford Park 16%. The older districts also have newer houses in their gaps, so not all of their share is wrong, but nobody has counted those. Between the wars, a home longer than 11.5 m often has an extension.
+- The average is 73% against 16%. Without the neighbours it is 83% against 32%.
+- The height was tried only where the survey is here: Downham, Kidbrooke, Mottingham, Brockley, East Dulwich and Forest Gate.
+- The older districts have newer houses in their gaps, so not all of their share is wrong. Nobody has counted those.
+- It gives `semi` to about 25,900 of the 284,500 mapped homes in the whole map, before the height.
+
+How they are drawn:
 
 - One pair or row draws one look, with the same colours. Only the colour of the door differs.
 - The roof covers the whole pair or row. A hipped roof on each half would make two pyramids.
-- The front door is at the outer side of each half, and the bay window at the inner side, so that the halves mirror each other. In a row, the middle houses all have the same order.
-- Of the houses tagged `semidetached_house`, 1,529 are one outline that holds both. A front longer than 10.9 m holds more than one house of 6.8 m, so each gets a door.
+- A house is about 6.8 m wide and has two bays of windows. The front door is in the outer one and the bay window in the inner one, so the halves of a pair mirror each other. In a row, the middle houses all have the same order.
+- The side walls have the material of the upper floor, because the gap beside a pair shows them from the street.
+- With `material` in its `base`, the ground floor is brick below render. The viewer paints a ground floor in another colour only for `rusticated`, so the base has that type. Its joints hardly show on brick.
 
-The looks and their numbers come from general knowledge, not from photos.
+The looks come from general knowledge, not from photos. Test houses with these numbers were drawn on the lawn of Greenwich Park, in a copy of finished tiles.
+
+#### Their bay windows
+
+A bay is one more row in `rows`, so the tile format and the viewer stay as they are. The test houses have such bays. This is the smallest version that reads as a bay from the street:
+
+| Part | Size |
+| --- | --- |
+| Place | Centred on the window that it covers, which is the inner one of each house |
+| Outline | 2.84 m wide at the wall, 1.54 m wide in front, and 0.75 m deep, with slanted sides |
+| Into the wall | It starts 0.3 m behind the wall. The slanted sides start 6 cm behind it, or a thin line of light shows. |
+| Height | From the bottom of the house to 12 cm below its eaves, over both floors |
+| Roof | Flat, in the colour of the house's roof. No parapet. |
+| `sides` | `f` for the front and the two slanted walls, `p` for the rest |
+| Style | As the house, but with a bay of 1.25 m, panes of 2x2 and a `cap` of 12 cm |
+| Facade | As the house, with windows 99 m wide, which fill each wall. They are 0.56 of the ground floor and 0.52 of the upper floor high. No ledges. |
+
+- Give the bay no door, chimney or plant, and leave it out of the far file.
+- Leave it out where the front is within 1.5 m of a pavement or road, or where the outline already has a bay.
+- A square bay needs only the same outline without the slant. It looked like a box, so all looks use the slanted one.
 
 ### Material
 

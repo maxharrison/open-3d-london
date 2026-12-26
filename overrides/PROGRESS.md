@@ -34,7 +34,7 @@ Newest first.
 - [FACADES.md](docs/FACADES.md#semi-detached-houses) has a new type, `semi`, with five looks. 10% of its walls are red. Generator writes the code.
 - [LANDMARKS.md](docs/LANDMARKS.md#the-rest-of-london) lists 107 rows for the pieces outside central and the East, 36 full and 71 simple.
 
-Checked the rule for `semi` on districts of known age, with outlines from OSM and heights from the survey in the East. It is not sharp: it also takes 18 to 43% of the pairs in three Victorian districts. All 125 OSM IDs in the list exist and lie in their piece. Problems left: the looks and descriptions come from general knowledge, and nothing has been drawn.
+Checked the rule for `semi` on districts of known age, with outlines from OSM and heights from the survey in the East. A home that is not clearly from between the wars stays Victorian. On average the rule finds 73% of the pairs in seven districts from that time, and takes 16% in nine older ones. All 125 OSM IDs in the list exist and lie in their piece. Test houses in a copy of the Greenwich tiles show the look, with bay windows as ordinary rows and no change to the format or the viewer. Problems left: the looks and descriptions come from general knowledge, and no real street has the look yet.
 
 ### 2026-12-26: Sorted the folder
 

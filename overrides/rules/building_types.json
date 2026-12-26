@@ -1867,7 +1867,7 @@
   },
   "semi": {
    "name": "Semi-detached house",
-   "count": 44741,
+   "count": 25874,
    "looks": [
     {
      "weight": 4,
@@ -1906,7 +1906,7 @@
        "square"
       ]
      },
-     "bay": 3.3,
+     "bay": 3.4,
      "panes": "4x2",
      "frame": "#efece3",
      "surround": "none",
@@ -1933,8 +1933,8 @@
       "finish": "tile",
       "dormer": null,
       "colours": [
-       "#7f5140",
-       "#74503f",
+       "#5f4a40",
+       "#66544a",
        "#6b5546"
       ]
      },
@@ -1945,12 +1945,12 @@
      },
      "chimneys": true,
      "base": {
-      "type": "plain",
+      "type": "rusticated",
       "material": "brick",
       "colours": [
-       "#735042",
-       "#7b5b4a",
-       "#857966"
+       "#7b6a58",
+       "#857966",
+       "#6f5a4b"
       ]
      }
     },
@@ -1991,7 +1991,7 @@
        "square"
       ]
      },
-     "bay": 3.3,
+     "bay": 3.4,
      "panes": "4x2",
      "frame": "#efece3",
      "surround": "none",
@@ -2018,8 +2018,8 @@
       "finish": "tile",
       "dormer": null,
       "colours": [
-       "#7f5140",
-       "#74503f",
+       "#5f4a40",
+       "#66544a",
        "#6b5546"
       ]
      },
@@ -2035,7 +2035,7 @@
      "wall": {
       "material": "brick",
       "colours": [
-       "#7b5b4a",
+       "#7b6a58",
        "#857966"
       ]
      },
@@ -2065,7 +2065,7 @@
        "square"
       ]
      },
-     "bay": 3.3,
+     "bay": 3.4,
      "panes": "4x2",
      "frame": "#efece3",
      "surround": "none",
@@ -2092,8 +2092,8 @@
       "finish": "tile",
       "dormer": null,
       "colours": [
-       "#7f5140",
-       "#74503f",
+       "#5f4a40",
+       "#66544a",
        "#6b5546"
       ]
      },
@@ -2139,7 +2139,7 @@
        "square"
       ]
      },
-     "bay": 3.3,
+     "bay": 3.4,
      "panes": "4x2",
      "frame": "#efece3",
      "surround": "none",
@@ -2166,8 +2166,8 @@
       "finish": "tile",
       "dormer": null,
       "colours": [
-       "#7f5140",
-       "#74503f",
+       "#5f4a40",
+       "#66544a",
        "#6b5546"
       ]
      },
@@ -2185,7 +2185,7 @@
       "colours": [
        "#93846d",
        "#857966",
-       "#7b5b4a"
+       "#7b6a58"
       ]
      },
      "floors": {
@@ -2214,7 +2214,7 @@
        "square"
       ]
      },
-     "bay": 3.3,
+     "bay": 3.4,
      "panes": "3x1",
      "frame": "#efece3",
      "surround": "none",
