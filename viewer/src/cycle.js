@@ -46,15 +46,18 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   let active = false, quiet = false;
   let start, frame, last, yaw = 0, speed, hand, wheel, lean, slope, crank, waits, motor, shake, view, distance, resting;
 
-  // Can the bike stand here? Both wheels need ground, about level, with nothing too low above. The wheel ahead, which is the
-  // rear one if way is -1, stops before stairs, water and an edge. Return the heights under both wheels, or nothing.
+  // Stairs, water and an edge stop a wheel. y is the height of the ground beside it.
+  const barred = (x, z, y) => world.height(x, z, y, .5) === undefined || world.stairs(x, z, y) || world.floor(x, z, y + .5)?.wet;
+  // Can the bike stand here? Both wheels need ground, about level, with nothing too low above. way is 1 for a ride forward and
+  // -1 for one back. The tyre at that end stops short of what bars it, but if it is already over that, the bike can still get
+  // away. Return the heights under both wheels, or nothing.
   function place(x, z, angle, way) {
     const dx = Math.sin(angle), dz = Math.cos(angle), half = parts.wheelbase / 2, end = way * (half + .7 * parts.wheelRadius);
     const front = world.height(x + dx * half, z + dz * half, heights[0], STEP), rear = world.height(x - dx * half, z - dz * half, heights[1], STEP);
     if (front === undefined || rear === undefined || Math.abs(front - rear) > STEEP) return;
-    const near = way > 0 ? front : rear, u = x + dx * end, v = z + dz * end;
-    if (world.height(u, v, near, .5) === undefined || world.floor(u, v, near + .5)?.wet) return;
-    if (world.stairs(u, v, near) || world.stairs(x + way * dx * half, z + way * dz * half, near)) return;
+    if (barred(x + dx * half, z + dz * half, front) || barred(x - dx * half, z - dz * half, rear)) return;
+    const near = way > 0 ? front : rear;
+    if (way && barred(x + dx * end, z + dz * end, near) && !barred(pos.x + Math.sin(yaw) * end, pos.z + Math.cos(yaw) * end, near)) return;
     const middle = (front + rear) / 2;
     if (!(world.ceiling(x, z, middle + 1) < middle + HEAD)) return [front, rear];
   }
@@ -67,7 +70,8 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
     if (ground === undefined) return;
     heights.fill(ground);
     pos.set(x, ground, z);
-    if (place(x, z, heading, 1) && !touching(x, z, heading).hits.length) return { position: pos.clone(), angle: heading };
+    yaw = heading;
+    if (place(x, z, heading, 0) && !touching(x, z, heading).hits.length) return { position: pos.clone(), angle: heading };
   }
 
   let audio;
@@ -246,10 +250,11 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
     const way = Math.sign(speed || 1), slip = Math.atan(Math.tan(wheel) / 2), rate = Math.tan(wheel) / parts.wheelbase * Math.cos(slip);
     const x = pos.x, z = pos.z, from = yaw, side = Math.sign(turn) || 1;
     let found, hit = 0;
-    // Almost along an edge or stairs, turn away a little. Else stop.
+    // Almost along an edge or stairs, turn away a little. Else stop. A metre on, a slight turn has to lead past it.
+    const past = turned => place(x + way * Math.sin(yaw + turned), z + way * Math.cos(yaw + turned), yaw + turned, way);
     for (const aside of [0, .04 * side, -.04 * side]) {
       const next = yaw + rate * far + aside, u = x + Math.sin(next + slip) * far, v = z + Math.cos(next + slip) * far;
-      found = place(u, v, next, way);
+      found = (!aside || past(6 * aside)) && place(u, v, next, way);
       if (!found) continue;
       pos.set(u, pos.y, v);
       yaw = next;
@@ -345,8 +350,8 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
     }
     // Held up by a wall or an edge, lift the front wheel round with the bar.
     if (!speed && turn && (pushing || brake > .05)) {
-      const next = yaw + turn * 1.6 * dt, half = parts.wheelbase / 2, found = place(pos.x, pos.z, next, 0), { x, z, free } = touching(pos.x, pos.z, next);
-      if (found && free && !world.stairs(x + Math.sin(next) * half, z + Math.cos(next) * half, found[0])) {
+      const next = yaw + turn * 1.6 * dt, { x, z, free } = touching(pos.x, pos.z, next), found = free && place(x, z, next, 0);
+      if (found) {
         yaw = next;
         [heights[0], heights[1]] = found;
         pos.set(x, (found[0] + found[1]) / 2, z);
