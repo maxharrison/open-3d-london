@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import mall from './mall.json';
 import { bytesOf, read } from './read.js';
 import { LAKE, RIVER } from './water.js';
 
@@ -7,7 +8,7 @@ export const buildingScans = {};
 export const windows = { lit: { value: 0 }, lamp: { value: 1 } };
 // The sky that windows reflect and the background shows. sunshine is what a white wall facing the sun gives back.
 const vector = () => ({ value: new THREE.Vector3() });
-export const sky = { sunward: vector(), zenith: vector(), horizon: vector(), glow: vector(), sunshine: vector(), cloud: { value: 0 } };
+export const sky = { sunward: vector(), zenith: vector(), horizon: vector(), glow: vector(), afterglow: vector(), sunshine: vector(), cloud: { value: 0 } };
 
 // Colours tuned before three r152 colour management, kept as linear values.
 export function linear(hex) {
@@ -26,7 +27,7 @@ export const daylight = `
   #ifdef USE_ENVMAP
     float sky = dot(geometryNormal, viewMatrix[1].xyz);
     // The scan stands on a brown quay, so take that colour out of the light on undersides.
-    iblIrradiance *= sky > 0.0 ? mix(vec3(1.06, .90, .72), vec3(.38, .35, .32), sky) : mix(vec3(1.06, .90, .72), vec3(1.1, 1.25, 1.35), -sky);
+    iblIrradiance *= sky > 0.0 ? mix(vec3(1.06, .90, .72), vec3(.58, .5, .42), sky) : mix(vec3(1.06, .90, .72), vec3(1.1, 1.25, 1.35), -sky);
     radiance *= 1.0 - .55 * material.roughness;
   #endif
 `;
@@ -48,7 +49,7 @@ export const masonry = `
   }
 `;
 
-export function createSurfaces(renderer, redraw) {
+export function createSurfaces(renderer, [easting, northing], redraw) {
   // The pictures come in two sizes, the small ones first. pictures holds a way to fill each texture with those of a size.
   const pictures = [];
   let across = 512;
@@ -125,6 +126,8 @@ export function createSurfaces(renderer, redraw) {
     guide.needsUpdate = true;
   }
 
+  const outline = mall.outline.map(([east, north]) => [east - easting, northing - north]), xs = outline.map(([x]) => x), zs = outline.map(([, z]) => z);
+  const [west, east, north, south] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   // What the ground shaders share. LAWN, BEDS, PAVING and ROAD say what to draw, tone is its tint, and SCAN reads its scan.
   const groundTools = `
     uniform sampler2D dirt;
@@ -140,6 +143,19 @@ export function createSurfaces(renderer, redraw) {
       f = f * f * (3.0 - 2.0 * f);
       return mix(mix(randomCell(cell), randomCell(cell + vec2(1,0)), f.x),
                  mix(randomCell(cell + vec2(0,1)), randomCell(cell + 1.0), f.x), f.y);
+    }
+    // Whether a point lies on the red asphalt of The Mall and round the Victoria Memorial.
+    const vec2 MALL[${outline.length}] = vec2[](${outline.map(([x, z]) => `vec2(${x.toFixed(1)}, ${z.toFixed(1)})`)});
+    bool onMall(vec2 p) {
+      if (any(lessThan(p, vec2(${west.toFixed(1)}, ${north.toFixed(1)}))) || any(greaterThan(p, vec2(${east.toFixed(1)}, ${south.toFixed(1)})))) return false;
+      bool inside = false;
+      vec2 b = MALL[${outline.length - 1}];
+      for (int i = 0; i < ${outline.length}; i++) {
+        vec2 a = MALL[i];
+        if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+        b = a;
+      }
+      return inside;
     }
   `, groundPlace = `
     float footprint = max(length(dFdx(p)), length(dFdy(p)));
@@ -193,6 +209,7 @@ export function createSurfaces(renderer, redraw) {
       float joint = 1.0 - smoothstep(.002, .009 + footprint * .5, min(edge.x, edge.y));
       diffuseColor.rgb *= 1.0 + detail * ((randomCell(floor(slab)) - .5) * .19 - .32 * joint);
     } else if (ROAD) {
+      if (onMall(p)) diffuseColor.rgb *= vec3(${mall.tint});
       float seam = abs(variation(p * .68 + fine) + .08 * variation(p * 12.0) - .54);
       float crack = (1.0 - smoothstep(.001, .006 + footprint * .2, seam)) * detail;
       diffuseColor.rgb *= 1.0 - .34 * damp - .44 * crack * smoothstep(.06, .3, fine);
@@ -200,6 +217,9 @@ export function createSurfaces(renderer, redraw) {
     diffuseColor.rgb *= 1.0 + broad * .26 + fine * .12;
     diffuseColor.rgb = mix(diffuseColor.rgb, dust, vColor.r * (.18 + dust.g * .7));
     diffuseColor.rgb *= vColor.g;
+  `, groundGloss = `
+    // Dry asphalt is too rough to mirror the low sun.
+    roughnessFactor = clamp(roughnessFactor + (ROAD ? .22 - .06 * damp : -.22 * damp) + .09 * fine, .35, 1.0);
   `, STYLES = ['PATH', 'LAWN', 'BEDS', 'PAVING', 'ROAD'];
 
   function surface(maps, tint, relief, style = 'PATH') {
@@ -241,7 +261,7 @@ export function createSurfaces(renderer, redraw) {
         .replace('#include <color_fragment>', groundWear)
         .replace('#include <roughnessmap_fragment>', `
           #include <roughnessmap_fragment>
-          roughnessFactor = clamp(roughnessFactor - .22 * damp + .09 * fine, .35, 1.0);
+          ${groundGloss}
         `);
     };
     material.customProgramCacheKey = () => style;
@@ -312,7 +332,7 @@ export function createSurfaces(renderer, redraw) {
         .replace('#include <color_fragment>', `if (style < 5) {\n${groundWear}\n}`)
         .replace('#include <roughnessmap_fragment>', `
           float roughnessFactor = worn.g;
-          if (style < 5) roughnessFactor = clamp(roughnessFactor - .22 * damp + .09 * fine, .35, 1.0);
+          if (style < 5) {\n${groundGloss}\n}
         `)
         .replace('#include <normal_fragment_maps>', `
           if (style == 6) normal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
@@ -322,8 +342,8 @@ export function createSurfaces(renderer, redraw) {
     };
     return material;
   }
-  const paving = surface(slabs, [1.32, 1.36, 1.43], .52, 'PAVING');
-  const road = surface(asphalt, [.82, .84, .88], .48, 'ROAD');
+  const paving = surface(slabs, [1.2, 1.34, 1.52], .52, 'PAVING');
+  const road = surface(asphalt, [1.95, 1.86, 1.74], .48, 'ROAD');
   const paint = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0xe1ded1), roughness: .86,
     normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
@@ -399,10 +419,10 @@ export function createSurfaces(renderer, redraw) {
     cobbles: surface(stone, [.85, .92, 1.1], 1.25),
     plaza: paving,
     pavement: paving, paved_cycleway: paving, paved_road: paving,
-    asphalt_path: surface(asphalt, [1.32, 1.3, 1.26], .48),
+    asphalt_path: surface(asphalt, [2.2, 2.1, 1.97], .48, 'ROAD'),
     steps: surface(slabs, [1, 1, 1], .6, 'PAVING'),
-    road, cycleway: surface(asphalt, [1.04, 1.03, 1], .45),
-    bus_lane: surface(asphalt, [1.45, .52, .44], .48, 'ROAD'),
+    road, cycleway: surface(asphalt, [2.05, 1.96, 1.84], .45, 'ROAD'),
+    bus_lane: surface(asphalt, [2.2, .85, .7], .48, 'ROAD'),
     marking: paint, crossing: paint,
     yellow_marking: yellow,
     structure,

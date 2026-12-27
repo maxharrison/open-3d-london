@@ -2,12 +2,12 @@
 
 The next task is first.
 
-- [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Draw the tracks: rails and sleepers near the camera from the files `tracks_<col>_<row>.js`, and the surfaces ballast and platform. Generator writes them.
+- [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts from Modeller and the bare floors, columns and cores from the outline. Finished walls are ordinary buildings. Cranes load for the whole map at the start. From afar each is a few thin boxes, never thinner than a pixel, that fade instead.
+- [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Draw the styles for tall buildings, once Generator agrees. "Near and far" in `overrides/docs/FACADES.md` on `modeller-towers` has the plan. Start with a trial of balconies and panels in the wall shader, and measure a frame at Canary Wharf.
 - [ ] Show a simpler version of a tower with thin ribs in the middle distance, where the ribs shimmer: Euston Tower, and 8 and 100 Bishopsgate. Wider or fewer ribs did not help enough. Modeller can write a third GLB from the same script.
 - [ ] Look at the final river banks on Generator's tiles for central.
-- [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the maintainer the same views side by side.
 - [ ] Compare the frame times of the leafy trees (variant C on the branch `engine-trees2`), the lumps (A) and today's trees on a quiet Mac on mains power, in St James's Park and along The Mall. The maintainer keeps today's trees until the numbers are there, and then chooses.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
@@ -15,9 +15,37 @@ The next task is first.
 - [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
 - [ ] Let the lamps light the ground at dusk. Today only their glass shines.
 
+### Later ideas for the look
+
+The maintainer chose five changes from two reviews on 2026-12-27. These are the rest, for after the launch.
+
+- Parked cars.
+- Light from lamps and shops on the pavement.
+- Leafy trees near the camera, after a test of their speed.
+- Shop windows and rooms.
+- People and parked bikes.
+- Garden hedges, fences and bins.
+- Larger, calmer paving on squares.
+- A sharp shadow map near the camera.
+- A calmer river. The two reviews disagree on this one.
+- Models of homes with warm single windows. Today all glass in models burns like an office, because the files do not say what a building is for.
+- The ornate lamps of The Mall.
+
 ## Done
 
 Newest first.
+
+### 2026-12-27: Roads, clouds, dusk and The Mall
+
+Five changes to the look, after two reviews and open photos. Only the page and the horizon change, not the tiles.
+
+- Asphalt is a neutral mid grey and too dry to mirror the low sun. Shade is less blue, paving is greyer.
+- The clouds of the background have crisp bright tops and grey undersides. Windows and water keep the plain ones.
+- At dusk offices light up in cool rows of three to eight bays, homes in warm single windows. The glass of models lights up like an office.
+- The Mall is red up to Admiralty Arch, round the Victoria Memorial, and on Spur Road down to Birdcage Walk. `mall.json` holds the outline, for the shader and for `horizon.py`. OSM has no colour for it, so the limits come from open photos.
+- Dusk has a deep blue sky with a narrow warm band in the west, and darker walls.
+
+Checked by eye in 30 views, and in Firefox and WebKit at dusk. Each step was compared with the one before in one tab, in 40 pairs of short bursts, on High and Low, in a street, at the river, from a plane and at dusk. No change cost more than 0.4 ms, which is within the noise of a busy Mac. Dusk on Low was not measured. A fast flight of 5,373 frames had none over 20 ms.
 
 ### 2026-12-27: Walk from anywhere
 

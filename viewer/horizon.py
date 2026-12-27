@@ -31,12 +31,13 @@ CELL, SQUARE, STEPS = 768, 8, 12
 PIXELS, SAMPLES = 96, 4
 # The average colours of the ground in src/materials.js, in linear light. Others are paving. Lawns and gravel are darker
 # here, because their relief shades them there.
-PAVING = (.321, .275, .232)
+PAVING = (.292, .271, .247)
 COLOURS = {
     "grass": (.062, .109, .025), "garden": (.062, .109, .025), "scrub": (.05, .094, .02), "flowerbed": (.088, .072, .015),
-    "gravel": (.12, .095, .063), "construction": (.11, .07, .035), "sand": (.175, .122, .059), "road": (.049, .052, .055),
-    "asphalt_path": (.079, .08, .078), "river": (.081, .078, .044), "lake": (.037, .06, .027), "structure": (.25, .202, .162)}
+    "gravel": (.12, .095, .063), "construction": (.11, .07, .035), "sand": (.175, .122, .059), "road": (.117, .115, .109),
+    "asphalt_path": (.131, .130, .123), "river": (.081, .078, .044), "lake": (.037, .06, .027), "structure": (.25, .202, .162)}
 CROWN = (.06, .086, .031)
+MALL = json.loads((Path(__file__).parent / "src/mall.json").read_text())
 # The alpha of the picture says what a pixel is.
 NOTHING, RIVER, LAKE, LAND = 0, 85, 170, 255
 
@@ -88,17 +89,20 @@ def read_far(path, kinds):
     return soil, (points, paint, index.reshape(-1, 3)), (x, z, radius)
 
 
-def picture(soil, blocks, trees, kinds):
-    """What the cell looks like from above."""
+def picture(soil, blocks, trees, kinds, mall):
+    """What the cell looks like from above. mall is the outline of the red asphalt."""
     triangles, kind = soil
     points, paint, index = blocks
     names = [*kinds, *kinds]
-    colours = np.array([COLOURS.get(name, PAVING) for name in names])
+    colours = np.array([COLOURS.get(name, PAVING) for name in names])[kind]
+    middle = triangles.mean(axis=1)
+    red = np.isin(np.array(names)[kind], ["road", "asphalt_path"]) & shapely.contains_xy(mall, middle[:, 0], middle[:, 2])
+    colours[red] *= MALL["tint"]
     marks = np.array([{"river": RIVER, "lake": LAKE}.get(name, LAND) for name in names])
     roofs = points[index]
     order = np.argsort(roofs[..., 1].max(axis=1))
     faces = np.concatenate((triangles, roofs[order]))[..., [0, 2]]
-    tint = np.concatenate((colours[kind], linear(paint[index[order, 0], :3]), [CROWN]))
+    tint = np.concatenate((colours, linear(paint[index[order, 0], :3]), [CROWN]))
     mark = np.concatenate((marks[kind], np.full(len(roofs) + 1, LAND)))
     a, b = faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0]
     seen = np.flatnonzero(abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) > .1)
@@ -191,15 +195,16 @@ def buildings(blocks, ground, corner):
     return (len(own), len(chosen), len(boxes)), raw, boxes[np.lexsort((boxes[:, 0], boxes[:, 1] // 320))]
 
 
-def write_square(square, cells, kinds):
+def write_square(square, cells, kinds, origin):
     size = SQUARE * STEPS + 1
     height = np.full((size, size), np.nan)
     pixels = np.zeros((SQUARE * PIXELS, SQUARE * PIXELS, 4), np.uint8)
     counts, solid, boxes = [], b"", []
     for column, row, path in cells:
         soil, blocks, trees = read_far(path, kinds)
+        mall = shapely.Polygon([(east - origin[0] - CELL * column, origin[1] - CELL * row - north) for east, north in MALL["outline"]])
         u, v = column - SQUARE * square[0], row - SQUARE * square[1]
-        pixels[v * PIXELS:(v + 1) * PIXELS, u * PIXELS:(u + 1) * PIXELS] = picture(soil, blocks, trees, kinds)
+        pixels[v * PIXELS:(v + 1) * PIXELS, u * PIXELS:(u + 1) * PIXELS] = picture(soil, blocks, trees, kinds, mall)
         ground = levels(soil, kinds)
         part = height[v * STEPS:(v + 1) * STEPS + 1, u * STEPS:(u + 1) * STEPS + 1]
         part[:] = np.fmax(part, ground)
@@ -235,5 +240,5 @@ if __name__ == "__main__":
     for column, row, piece, *_ in index["cells"]:
         squares[column // SQUARE, row // SQUARE].append((column, row, TILES / index["pieces"][piece] / f"far_{column}_{row}.js"))
     with ProcessPoolExecutor() as pool:
-        sizes = [job.result() for job in [pool.submit(write_square, square, cells, index["kinds"]) for square, cells in squares.items()]]
+        sizes = [job.result() for job in [pool.submit(write_square, square, cells, index["kinds"], index["origin"]) for square, cells in squares.items()]]
     print(f"{len(sizes)} squares for the horizon:", *(f"{sum(part) / 1e6:.1f} MB" for part in zip(*sizes)))

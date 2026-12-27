@@ -6,14 +6,14 @@ import { linear, sky, windows } from './materials.js';
 // from the sky and ground, and the sky itself. lit is the share of windows with a lamp on.
 // Sky colours are linear, before tone mapping.
 const lights = {
-  day: { title: 'Clear day', exposure: .62, sun: [0xfff0d8, 7.2, 215, 40], fill: [0xa8c4f0, 0xa89a88, 1.15], reflection: .7,
-    zenith: [.09, .24, .66], horizon: [.62, .82, 1.05], glow: [1, .8, .5], cloud: .85, haze: .3, saturation: 1.06, contrast: .99,
+  day: { title: 'Clear day', exposure: .62, sun: [0xfff0d8, 7.2, 215, 40], fill: [0xc4ccdc, 0xa89a88, 1.35], reflection: .7,
+    zenith: [.09, .24, .66], horizon: [.62, .82, 1.05], glow: [1, .8, .5], afterglow: [0, 0, 0], cloud: .85, haze: .3, saturation: 1.06, contrast: .99,
     lit: .012, lamp: 1 },
-  golden: { title: 'Golden hour', exposure: .72, sun: [0xff9a48, 9.5, 250, 14], fill: [0x9db0e4, 0xa08478, 1.5], reflection: .6,
-    zenith: [.12, .25, .46], horizon: [1.15, .7, .4], glow: [3.4, 1.5, .45], cloud: .9, haze: .42, saturation: 1.1, contrast: 1.05,
+  golden: { title: 'Golden hour', exposure: .72, sun: [0xff9a48, 9.5, 250, 14], fill: [0xb8b8d0, 0xa08478, 1.6], reflection: .6,
+    zenith: [.12, .25, .46], horizon: [1.15, .7, .4], glow: [3.4, 1.5, .45], afterglow: [0, 0, 0], cloud: .9, haze: .42, saturation: 1.1, contrast: 1.05,
     lit: .08, lamp: 1 },
-  dusk: { title: 'Dusk', exposure: .95, sun: [0x7f9be0, .5, 60, 38], fill: [0x7a94d8, 0x6a6480, 1.5], reflection: .3,
-    zenith: [.02, .055, .13], horizon: [.36, .25, .22], glow: [.02, .02, .04], cloud: .5, haze: .4, saturation: 1.1, contrast: 1.04,
+  dusk: { title: 'Dusk', exposure: .95, sun: [0x7f9be0, .18, 60, 38], fill: [0xa0aed8, 0x2a2838, 1], reflection: .12,
+    zenith: [.012, .036, .13], horizon: [.06, .105, .2], glow: [.02, .02, .04], afterglow: [.58, .27, .08], cloud: .6, haze: .26, saturation: 1.1, contrast: 1.04,
     lit: .3, lamp: 4 }
 };
 
@@ -37,7 +37,7 @@ export function setupLight(renderer, scene, redraw) {
     fill.intensity = share;
     renderer.toneMappingExposure = chosen.exposure;
     scene.environmentIntensity = chosen.reflection;
-    for (const key of ['zenith', 'horizon', 'glow']) sky[key].value.fromArray(chosen[key]);
+    for (const key of ['zenith', 'horizon', 'glow', 'afterglow']) sky[key].value.fromArray(chosen[key]);
     sky.cloud.value = chosen.cloud;
     sky.sunshine.value.fromArray(sun.color.toArray()).multiplyScalar(strength / Math.PI);
     windows.lit.value = chosen.lit;

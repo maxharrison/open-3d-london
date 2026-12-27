@@ -1,6 +1,6 @@
 // The sky as a function of direction, for the background and for reflections in windows.
 export const skyShader = `
-  uniform vec3 sunward, zenith, horizon, glow;
+  uniform vec3 sunward, zenith, horizon, glow, afterglow;
   uniform float cloud;
 
   float skyHash(vec2 p) {
@@ -15,7 +15,10 @@ export const skyShader = `
   // The clear sky, brighter towards the sun. Haze takes its colour from here too.
   vec3 air(vec3 dir) {
     float up = max(dir.y, 0.0), s = max(dot(dir, sunward), 0.0);
-    return mix(horizon, zenith, 1.0 - exp(-up * 4.2)) + glow * (.22 * pow(s, 6.0) + .5 * pow(s, 48.0)) * (1.0 - .6 * up);
+    // After sunset a warm band lies low in the sky, opposite the light that is left.
+    float west = max(0.0, .5 - .5 * dot(dir.xz, sunward.xz) / max(length(dir.xz) * length(sunward.xz), .001));
+    return mix(horizon, zenith, 1.0 - exp(-up * 4.2)) + glow * (.22 * pow(s, 6.0) + .5 * pow(s, 48.0)) * (1.0 - .6 * up)
+      + afterglow * west * west * west * exp(-up * 15.0);
   }
   vec3 cloudy(vec3 dir) {
     float s = max(dot(dir, sunward), 0.0);
@@ -23,6 +26,51 @@ export const skyShader = `
     float n = .5 * skyNoise(p) + .27 * skyNoise(p * 2.3 + 7.0) + .15 * skyNoise(p * 5.1 + 3.0) + .08 * skyNoise(p * 11.0);
     vec3 lining = (horizon * .9 + zenith * .4 + glow * (.28 + .9 * pow(s, 5.0))) * (1.15 - .5 * smoothstep(.6, .9, n));
     return mix(air(dir), lining, smoothstep(.5, .78, n) * cloud * smoothstep(.01, .16, dir.y));
+  }
+`;
+
+// The clouds of the background, with crisp bright tops and grey undersides. Windows and water keep the plain ones above,
+// which cost less.
+export const cloudShader = `
+  // The first octaves give the shape. The finer ones are folded, which makes round puffs with creases between them.
+  float cloudField(vec2 p, int octaves) {
+    float n = 0.0, size = .5;
+    for (int i = 0; i < octaves; i++) {
+      float v = skyNoise(p);
+      n += size * (i < 2 ? v : abs(2.0 * v - 1.0));
+      p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1;
+      size *= .5;
+    }
+    return n;
+  }
+  vec3 clouds(vec3 dir) {
+    vec3 clear = air(dir);
+    float cover = min(1.0, cloud * 1.15) * smoothstep(.01, .1, dir.y);
+    if (cover <= 0.0) return clear;
+    vec2 p = dir.xz / (dir.y + .2) * 1.7;
+    float n = cloudField(p, 6), thick = smoothstep(.5, .58, n);
+    if (thick <= 0.0) return clear;
+    // The top of a cloud is what lies nearer overhead. Where it thins out up there or towards the sun, light comes in.
+    vec2 lift = sunward.xz * .08 - p * .11;
+    float bright = clamp(.45 + 3.8 * (cloudField(p, 4) - cloudField(p + lift, 4)), 0.0, 1.0);
+    bright = mix(1.0, bright, smoothstep(.0, .12, n - .5)) * (1.0 - .3 * smoothstep(.62, .8, n));
+    vec3 lining = mix(horizon * .5 + zenith * .25, horizon * vec3(1.5, 1.3, 1.15) + glow * .3, bright) + glow * .9 * pow(max(dot(dir, sunward), 0.0), 5.0)
+      + (clear - mix(horizon, zenith, 1.0 - exp(-dir.y * 4.2))) * bright;
+    return mix(clear, lining, thick * cover);
+  }
+`;
+
+// The cool light of an office and the warm one of a home.
+export const lampColours = 'const vec3 OFFICE = vec3(.14, .122, .088), HOME = vec3(.23, .135, .06);';
+// How bright the lamps are in one bay of an office. They burn in rows of three to eight bays, more on one floor than on another.
+// share is how many burn.
+export const lampShader = `
+  ${lampColours}
+  float officeLamps(vec2 bay, float seed, float share) {
+    float level = skyHash(vec2(bay.y, seed + 11.0)), row = 3.0 + floor(6.0 * skyHash(vec2(bay.y, seed + 29.0)));
+    float group = floor((bay.x + 40.0 * level) / row);
+    return step(1.0 - share * (.25 + 1.5 * level), skyHash(vec2(group, 1.7 * bay.y + seed)))
+      * (.7 + .3 * skyHash(bay + seed)) * step(.06, skyHash(bay + seed + 19.0));
   }
 `;
 
