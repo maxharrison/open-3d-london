@@ -73,6 +73,13 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-27: Ground in stations and railway cuttings
+
+- `smooth.py` fills dips beside streets, and it took a station hall or a railway cutting for one. Both now keep the ground of the bare survey, except within 12 m of the middle of a street. At Liverpool Street the ground on the tracks goes from 13.3 to 10.9 m, and at Paddington from 24.0 to 23.1 m. The survey has 10.7 and 22.9 m. King's Cross was at most 0.3 m too high and hardly changes.
+- Checked on a small area at each of the three stations, before and after. Streets stay as they were. Some paving beside Liverpool Street sinks by up to 0.65 m, at E533230 N181620.
+- Build all pieces with it at once. With only the six pieces that are due now, 90 tracks on the ground cross a line to an old piece, and a new piece beside an old one can differ there by more than the 15 cm that `join.py` allows.
+- [TRACKS.md](TRACKS.md) has the proposal for tracks and platforms.
+
 ### 2026-12-27: Low buildings beside towers
 
 - A tower that hangs over a low building made the low one as tall as itself. Now a building whose survey is mostly low, and that touches one about as tall as its highest part, counts only what lies more than 3 m from the tall one. The restaurant beside Tower 42, way/166514748, goes from 158 m to 5 m, and way/140235964 at Canary Wharf from 123 m to 11 m.
