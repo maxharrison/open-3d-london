@@ -62,11 +62,13 @@ When you are not travelling, use the mouse or your fingers on the map:
 
 | Action | Control |
 | --- | --- |
-| Turn the map | Drag, or use one finger |
-| Move the map | Right-drag, Shift-drag, arrow keys, or drag with two fingers |
-| Zoom | Scroll or pinch |
-| Name what is there | Click |
-| Centre a point | Double-click |
+| Move the map | Drag, use one finger, or press the arrow keys |
+| Zoom | Scroll, pinch, or press **+** and **-** |
+| Zoom in at a point | Double-click or double-tap |
+| Turn and tilt the map | Right-drag, Shift-drag, or twist and slide two fingers |
+| Turn north to the top | Click the compass, or press **N** |
+| Look straight down, with north at the top | **R** |
+| Name what is there | Click or tap |
 | Copy the British National Grid coordinates and the height | Right-click |
 
 ## Outputs

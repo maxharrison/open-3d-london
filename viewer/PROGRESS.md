@@ -16,6 +16,18 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: The free view works like Google Earth
+
+One finger or the left button moves the map, and what one holds stays below it. Two fingers zoom, turn and tilt. The wheel, a double tap and a pinch zoom at their point. A compass shows north. `earth.js` replaces OrbitControls. The README has all controls, under **Free view**.
+
+- While the view moves, the page looks for the ground below its middle at most seven times a second. A frame of a drag over the City takes 2 ms of work instead of 6 to 7 ms.
+- The middle of the view now also finds ground that is higher than 100 m, such as at Crystal Palace.
+- A tower close to the camera is no longer cut open.
+
+Checked in headless Chrome with real mouse, wheel, key and touch events, in a window of 1600 by 913 and on an imitated phone. What one holds stayed below the finger in 34 of 35 drags and pinches, straight down and tilted, to within a hundredth of a pixel. The other was a block 1.2 km away near the horizon, where the map moves as if one held a nearer point. The camera did not move when a finger came or went, and nothing was drawn at rest.
+
+Problems left: the camera can get into the towers of Tower Bridge and into other models without a generated building. Zooming in at a hand-made tower that is slimmer than its generated building stops early. Not tried on a real phone, on a real trackpad, in Safari or in Firefox.
+
 ### 2026-12-27: Buildings and trees on the small map
 
 `minimap.py` draws the buildings and trees of the finished near files into the pictures of the small map. Landmarks are warmer, and no building covers a road.

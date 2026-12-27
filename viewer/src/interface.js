@@ -19,13 +19,14 @@ const TABLE = [
     ['Slower, brake', 'S', 'l2'], ['Wheels', 'G', 'l3'], ['Flaps', 'B', 'b'], ['Change plane', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'],
     ['Free camera', 'T', 'In the Menu']]],
   ['On the map', [
-    ['Turn, move, zoom', 'Drag, right-drag, scroll', ''], ['Name what is there', 'Click', ''], ['Centre a point', 'Double-click', ''],
-    ['Copy its coordinates', 'Right-click', '']]]
+    ['Move', 'Drag, or arrow keys', ''], ['Zoom', 'Scroll, or + −', ''], ['Zoom in at a point', 'Double-click', ''],
+    ['Turn and tilt', 'Right-drag, or Shift + arrow keys', ''], ['North to the top', 'N', ''], ['North, straight down', 'R', ''],
+    ['Name what is there', 'Click', ''], ['Copy its coordinates', 'Right-click', '']]]
 ];
 
 // The line at the foot, most important first, because the last ones go where there is no room. Each has the pad button, the key
 // and what it does. This is the one of the map. The others come with the figures.
-const FREE = [['', 'Drag', 'Turn'], ['', 'Right-drag', 'Move'], ['', 'Scroll', 'Zoom'], ['', 'Esc', 'Menu'], ['', '1 2 3', 'Walk · Drive · Fly']];
+const FREE = [['', 'Drag', 'Move'], ['', 'Scroll', 'Zoom'], ['', 'Right-drag', 'Turn and tilt'], ['', 'Esc', 'Menu'], ['', '1 2 3', 'Walk · Drive · Fly']];
 
 // Everything on the page but the picture: figures, button chips, notes, the picker and the menu.
 // The page passes what they do to connect(). The pad reaches all of them without a mouse.

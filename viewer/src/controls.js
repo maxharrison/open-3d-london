@@ -1,6 +1,4 @@
-import * as THREE from 'three';
-
-export function setupControls({ renderer, scene, camera, controls, area, kinds, kindOf, origin, redraw, travel, ui }) {
+export function setupControls({ renderer, camera, controls, area, kinds, kindOf, origin, redraw, travel, ui }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     model: 'Building · hand-made model', horizon: 'Too far away to name · zoom in',
@@ -18,24 +16,9 @@ export function setupControls({ renderer, scene, camera, controls, area, kinds, 
     marking: 'Lane marking', yellow_marking: 'Yellow lines · no waiting', crossing: 'Pedestrian crossing',
     bus_lane: 'Bus lane · red asphalt'
   };
-  const pointer = new THREE.Vector2();
-  const pick = new THREE.Raycaster();
-  function pickSurface(e) {
-    pick.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camera);
-    return pick.intersectObjects(scene.children, true)[0];
-  }
-  let dragged = false;
-  renderer.domElement.addEventListener('pointerdown', e => {
-    pointer.set(e.clientX, e.clientY);
-    dragged = false;
-  });
-  renderer.domElement.addEventListener('pointermove', e => {
-    if (e.buttons && Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4) dragged = true;
-  });
   renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
-  renderer.domElement.addEventListener('pointerup', async e => {
-    if (travel.active || dragged || e.button !== 2) return;
-    const hit = pickSurface(e);
+  controls.addEventListener('copy', async e => {
+    const hit = controls.pick(e.x, e.y);
     if (!hit) {
       ui.say('Outside the mapped area');
       return;
@@ -49,37 +32,10 @@ export function setupControls({ renderer, scene, camera, controls, area, kinds, 
       prompt('Copy this map reference', reference);
     }
   });
-  renderer.domElement.addEventListener('click', e => {
-    if (travel.active) return;
-    if (dragged || Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 4 || e.detail > 1) return;
-    const hit = pickSurface(e);
+  controls.addEventListener('tap', ({ x, y }) => {
+    const hit = controls.pick(x, y);
     ui.say(hit ? labels[hit.object.userData.kind ?? kinds[kindOf(hit)]] : 'Outside the mapped area');
   });
-
-  let focusFrame;
-  function stopFocus() {
-    cancelAnimationFrame(focusFrame);
-  }
-  renderer.domElement.addEventListener('dblclick', e => {
-    if (travel.active) return;
-    const hit = pickSurface(e);
-    if (!hit) return;
-    stopFocus();
-    const start = performance.now();
-    const from = controls.target.clone();
-    const offset = camera.position.clone().sub(from);
-    function move(now) {
-      const t = THREE.MathUtils.clamp((now - start) / 320, 0, 1);
-      controls.target.lerpVectors(from, hit.point, t * t * (3 - 2 * t));
-      camera.position.copy(controls.target).add(offset);
-      controls.update();
-      if (t < 1) focusFrame = requestAnimationFrame(move);
-    }
-    focusFrame = requestAnimationFrame(move);
-  });
-  controls.addEventListener('start', stopFocus);
-  addEventListener('keydown', stopFocus);
-  controls.listenToKeyEvents(window);
 
   // British National Grid eastings and northings, with an optional target height.
   const places = { bank: [532705, 181116], ludgate: [531634, 181175], monument: [532881, 180843],
@@ -90,7 +46,6 @@ export function setupControls({ renderer, scene, camera, controls, area, kinds, 
     finsbury: [532867, 181617], temple: [531273, 180893], paul: [532082, 181146] };
   function view(mode) {
     if (travel.active) travel.stop();
-    stopFocus();
     const top = mode === 'top';
     const distance = Math.max(area.south - area.north, (area.east - area.west) / camera.aspect) * (top ? 1.62 : 1.85);
     controls.maxDistance = Math.max(14000, distance);
@@ -131,5 +86,5 @@ export function setupControls({ renderer, scene, camera, controls, area, kinds, 
   }
   const numbers = hash.split(',').map(Number);
   if (numbers.length === 6 && !numbers.some(Number.isNaN)) look(...numbers);
-  return { view, look, stopFocus };
+  return { view, look, stopFocus: controls.stop };
 }
