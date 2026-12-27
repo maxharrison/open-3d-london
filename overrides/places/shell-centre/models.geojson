@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-shell-centre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530800,
+          179997
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/shell-centre.glb",
+        "sha256": "1be76ac3c6c1598a34d732ccc8d6606b3f74a6e4f8b09510b18cdb8c2dec6e1e",
+        "far": "models/shell-centre-far.glb",
+        "far_sha256": "5ed16c7437ae63ac1d9e67e54028029e47212659e62da32340ad1a719b653135",
+        "landmark": true,
+        "replaces": {
+          "way/46250966": 17
+        },
+        "source": "OSM way/46250966 v17 for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the bays, the windows, the grilles, the ground floor, the openings under the roof and the roof.",
+        "reason": "The stone front with its grid of small windows, the tall openings under the roof and the lower wings cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:226_-_Shell_Centre.jpg",
+            "author": "Randomly London",
+            "date": "2012-10-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shell_Centre_-_geograph.org.uk_-_3266199.jpg",
+            "author": "Mr Biz",
+            "date": "2012-12-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shell_Centre_(8709496019).jpg",
+            "author": "Reading Tom from Reading, UK",
+            "date": "2013-04-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Lambeth_-_Shell_Centre,_London.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Shell_Centre_-_on_borrowed_time%5E_-_geograph.org.uk_-_3815049.jpg",
+            "author": "Stephen Craven",
+            "date": "2014-01-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_Shell_Mex_House_from_Belvedere_Road_-_geograph.org.uk_-_6105442.jpg",
+            "author": "Robert Lamb",
+            "date": "2019-03-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_(7274176968).jpg",
+            "author": "Cristian Bortes from Cluj-Napoca, Romania",
+            "date": "2012-04-20",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Spring_in_London_(7184273282).jpg",
+            "author": "Cristian Bortes from Cluj-Napoca, Romania",
+            "date": "2012-04-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:06_2023_London_Eye_seen_from_the_West_IMG_7510.jpg",
+            "author": "Alexander-93",
+            "date": "2023-06-01",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
