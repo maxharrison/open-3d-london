@@ -1,0 +1,118 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-paddington",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526563,
+          181378
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/paddington.glb",
+        "sha256": "eb9c6aa3fdb3b764a03787184b608b5db194755b19c82f09e9e3cd78702ff680",
+        "far": "models/paddington-far.glb",
+        "far_sha256": "00af2b1e4c3acdcefa72ed47905e01884d22da2e25e40e14ba79a25b2763060b",
+        "landmark": true,
+        "replaces": {
+          "way/1540847324": 1,
+          "way/1540847325": 1,
+          "way/947381552": 6,
+          "way/1422052603": 1
+        },
+        "source": "OSM way/947381552 v6 and way/1422052603 v1 for the outline, EA 1 m LiDAR (first return DSM) for the height and shape of every roof, and the listed photos for the arches, screens, platforms and walls.",
+        "reason": "The generated building is one flat block without the barrel roofs, the transepts and the inside.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_Paddington_station_2007-10-11.jpg",
+            "author": "SNappa2006",
+            "date": "2007-10-11",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newly_refurbished_roof_at_Paddington_station_-_geograph.org.uk_-_2346346.jpg",
+            "author": "Oxyman",
+            "date": "2011-03-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_roof_-_geograph.org.uk_-_6611704.jpg",
+            "author": "N Chadwick",
+            "date": "2019-03-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_roof_of_Paddington_station_-_geograph.org.uk_-_7396641.jpg",
+            "author": "Marathon",
+            "date": "2023-02-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington,_station_entrance_-_geograph.org.uk_-_4919156.jpg",
+            "author": "Mike Faherty",
+            "date": "2016-04-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Bishop%27s_Street_station_entrance_front.jpg",
+            "author": "TheFrog001",
+            "date": "2020-08-08",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_entrance_adjacent_London_Street.jpg",
+            "author": "Ozeye",
+            "date": "2009-07-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_paddington_station_trainshed_interior_2025_dllu.jpg",
+            "author": "Daniel Lu (User:dllu)",
+            "date": "2025-09-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Underneath_the_arches._Paddington.jpg",
+            "author": "tawalker",
+            "date": "2013-02-16",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_station_from_Bishop%27s_Bridge_Road_2021-09-12.jpg",
+            "author": "Matt Brown",
+            "date": "2021-09-12",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canopy_window_at_the_north-west_end_of_Paddington_Station_-_geograph.org.uk_-_2186408.jpg",
+            "author": "Steve Daniels",
+            "date": "2010-08-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Above_the_Lawn_-_Paddington_Station_-_geograph.org.uk_-_7730533.jpg",
+            "author": "Stephen McKay",
+            "date": "2024-03-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_covered_concourse_leading_to_Paddington_Station_taxi_rank_-_geograph.org.uk_-_3545482.jpg",
+            "author": "David Hawgood",
+            "date": "2013-07-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
