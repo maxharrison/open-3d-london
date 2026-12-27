@@ -48,10 +48,10 @@ def strip(m, name, low, high):
     m.add(name, np.concatenate([np.stack([low, a, b], 1), np.stack([low, b, high], 1)]))
 
 
-def solid(m, name, rows):
+def solid(m, name, rows, under=True):
     for low, high in zip(rows, rows[1:]):
         strip(m, name, low, high)
-    for row in (rows[0][::-1], rows[-1]):
+    for row in (rows[0][::-1], rows[-1])[not under:]:
         m.add(name, [[row[0], a, b] for a, b in zip(row[1:-1], row[2:])])
 
 
@@ -113,12 +113,12 @@ def roof(m, far):
     hole = centre + ring(12 if far else 32, 1, 0) * scale
     radius = np.linalg.norm(hole, axis=1)
     hole[:, 1] = height(radius)
-    rings = [(60, 14), (110, 24)] if far else [(r, 144) for r in (16, 38, 58, 78, 102, 126, 142)]
+    # People walk on the roof of the simple file. Its flat faces cut below the round cloth, so its points lie a little above the cloth.
+    rings = [(32, 12), (57, 20), (82, 27), (107, 32), (131, 36)] if far else [(r, 144) for r in (16, 38, 58, 78, 102, 126, 142)]
     cloud = [np.array([[0, height(0), 0]]), spring, hole]
     for r, n in rings:
         row = ring(n, r, height(r), 10.5)
-        if not far:
-            row[:, 1] += np.where(np.arange(n) % 2, -.15, .15) * r/155
+        row[:, 1] += .2 if far else np.where(np.arange(n) % 2, -.15, .15) * r/155
         d = ((row - centre)/scale)[:, [0, 2]]
         cloud.append(row[np.linalg.norm(d, axis=1) > 1.09])
     points = np.concatenate(cloud)
@@ -130,19 +130,21 @@ def roof(m, far):
     foot[:, 1] = -3
     strip(m, "lining", hole, foot)
     floor = s.Polygon(base[:, [0, 2]], [foot[:, [0, 2]]])
-    for t in s.get_parts(s.constrained_delaunay_triangles(floor)):
+    for t in s.get_parts(s.constrained_delaunay_triangles(floor)) if not far else ():
         m.add("frame", [[x, -3, z] for x, z in list(s.geometry.polygon.orient(t).exterior.coords)[:3]])
     # The raised cap over the middle ring, then the platform and the path across the crown on the line of
     # ways 168484527 and 195459791. The path hangs about 4.5 m above the cloth.
-    n = 8 if far else 36
-    solid(m, "fabric", [ring(n, r, h) for r, h in [(16.8, 47.8), (15, 49), (13, 49.5), (6, 50)][::2 if far else 1]])
+    n = 10 if far else 36
+    solid(m, "fabric", [ring(n, r, h) for r, h in [(16.8, 47.8), (15, 49), (13, 49.5), (6, 50)]], not far)
     solid(m, "frame", [ring(n//3 + 2, r, h) for r, h in [(3, 51.5), (6.6, 53.6), (6.6, 53.9)][::2 if far else 1]])
     for a, points in PATHS.items():
-        path = [radial(a)*r + (h-.2)*UP for r, h in points[::3 if far else 1]]
-        if far and points[-1] != points[::3][-1]:
-            path.append(radial(a)*points[-1][0] + (points[-1][1]-.2)*UP)
+        path = [radial(a)*r + (h-.2)*UP for r, h in points]
         for p, q in zip(path, path[1:]):
-            m.beam("lining", p, q, 6.6, .4, UP)
+            if far:                             # without the hidden ends
+                side, up = radial(a + 90) * 3.3, .2*UP
+                m.hexa("lining", [c + x*side + y*up for c in (p, q) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (0, 1))
+            else:
+                m.beam("lining", p, q, 6.6, .4, UP)
     end = radial(-67)
     for r in (170.5, 176):
         for side in (-3, 3):
@@ -187,9 +189,9 @@ def mast(m, a, far):
         return direction * (107 + .30*(h-34)) + h*UP
 
     if far:
-        rows = [axis(h) + ring(4, r, 0, a+45) for h, r in [(25, 1.9), (48, 2.45), (100, .57)]]
+        rows = [axis(h) + ring(3, r, 0, a) for h, r in [(25, 2.1), (48, 2.7), (100, .6)]]
         strip(m, "mast", rows[0], rows[1])
-        solid(m, "mast", rows[1:])
+        strip(m, "mast", rows[1], rows[2])
         return
     # Six longitudinal tubes and triangular-section hoops, as in 01.
     profile = [(27, 1.43), (45, 1.92), (62, 1.77), (80, 1.30), (96, .65)]
@@ -218,7 +220,7 @@ def mast(m, a, far):
 
 def drum(m, x, north, plant, far):
     c = np.array([x, 0, -north])
-    n = 7 if far else 16
+    n = 6 if far else 16
 
     def rim(h):
         return c + ring(n, 7.25, h)
@@ -226,7 +228,7 @@ def drum(m, x, north, plant, far):
         leg = c + 4.8*v
         strip(m, "frame", *(leg + ring(3 if far else 4, .74, h) for h in (-3, 4.6)))
     if far:
-        solid(m, "shade", [rim(4.4), rim(DRUM_TOP)])
+        solid(m, "shade", [rim(4.4), rim(DRUM_TOP)], False)
         return
     # An open cage of upright slats round the plant, in three tiers. The middle one is half closed (43).
     core = [c + ring(8, 5.5, h) for h in (4.8, plant)]

@@ -373,7 +373,12 @@ def simple():
     turns = np.linspace(0, 2 * np.pi, 37)
     bowl(m, np.linspace(0, 2 * np.pi, 19), False)
     grass(m, False)
-    shell(m, turns, False)
+    shell(m, np.linspace(0, 2 * np.pi, 73), False)      # people walk along this wall, so it follows the curve closely
+    # Walls along the two roads that run in below the stands. The page starts people and cars on roads, and would shut them in
+    # the closed base. The walls stand closer than a car is wide, so nothing fits there.
+    for a, b in (((91, -1.5), (130, .5)), ((130, .5), (143.5, -.9)), ((-146.5, -4.2), (-139, -4.2))):
+        for d in (-1.4, 0, 1.4):
+            quad(m, CONCRETE, at(a[0], a[1] + d, BASE), at(b[0], b[1] + d, BASE), at(b[0], b[1] + d, 44), at(a[0], a[1] + d, 44), at(0, -1, LEVEL))
     cover(m, turns, False)
     for points in SLABS:
         slab(m, points, False)

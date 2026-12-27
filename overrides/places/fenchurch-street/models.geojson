@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/fenchurch-street.glb",
-        "sha256": "0cee9a1f3290baaddc51427c12592904e69ae02c24fb3605739e2cecead4889b",
+        "sha256": "103be414afea7ed212cded597461fbde5f7b33eb38ba8bd5fdf67b2fab5b1c23",
         "far": "models/fenchurch-street-far.glb",
-        "far_sha256": "7407de40b816b290441f76a9fb16ce68b5be80000500c7a83fa655845d82544c",
+        "far_sha256": "aa743f242049608c9b68e7095b3f756261da60e588320b76d4f8d5b1f8ae3bf2",
         "landmark": true,
         "replaces": {
           "way/22650557": 50

@@ -824,7 +824,10 @@ def simple(sign, point, extra):
     # Colonnade: joined pairs, piers, the wall behind and a roof slab with a real underside
     u, north, south = 17.87, 14.1, -91.03
     wide = [28.0 + 3.84 * k for k in (-1.5, -.5, .5, 1.5)]
-    m.solid(AGED, ROOF.buffer(.3, join_style="mitre"), DEEP, FLOOR, under=True)
+    # The viewer ends a wall .1 m below its top. Without a small rim people get in below the floor where the ground is .5 to .6 m lower.
+    floor = ROOF.buffer(.3, join_style="mitre")
+    m.sides(AGED, floor, DEEP, FLOOR + .13)
+    m.flat(AGED, floor, FLOOR); m.flat(AGED, floor, DEEP, False)
     for v in SIDE[1:-1]:
         m.sides("stone", s.box(u - .36, v - .87, u + .36, v + .87), 0, 7)
     for v in (north, south):

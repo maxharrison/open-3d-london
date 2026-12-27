@@ -22,7 +22,7 @@
         "file": "models/king-william-court.glb",
         "sha256": "329f1521e318173c089f26a3fbe6ed57a1f47d862c19029ef3fc0675aca7f14e",
         "far": "models/king-william-court-far.glb",
-        "far_sha256": "7edf382acba7a8bbe40e1eb3d23223d09d8d5a2ae83c2ad39abd6b140a44a7d1",
+        "far_sha256": "3a34e9228bbd94a07c435e2e8372349163e055bf8646003c4327a230b57072d0",
         "alone": true,
         "level": 7.45,
         "replaces": {
@@ -158,7 +158,7 @@
         "file": "models/queen-mary-court.glb",
         "sha256": "3157bcee5b24265f08c4e9e010c1e6df46a7b6d32d10499856656dd6422488e9",
         "far": "models/queen-mary-court-far.glb",
-        "far_sha256": "f6b6412504280275eb6d8cb0d234630d5b053c1694669a63e5f73d4ca9b581e4",
+        "far_sha256": "faa5d60af4f498e2df969f894a591a96845b9083a563e09f884c3ccd62529f8c",
         "alone": true,
         "level": 7.45,
         "replaces": {
