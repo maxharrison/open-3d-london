@@ -641,7 +641,7 @@ def ramp(m, detail):
 
 def fences(m):
     """Walls below the floors, in the simple file only, where the map draws a road under them: the service road across the
-    tracks, the road on the deck and the ramp. The page starts people and cars on roads, and would put them under the floor.
+    tracks, the road on the deck, a road beside the concourse and the ramp. The page starts people and cars on roads, and would put them under the floor.
     The walls stand closer than a car is wide, so nothing fits there."""
     def fence(points, tops):
         strip(m, CONCRETE, [p * [1, 0, 1] + [0, DEPTH - LEVEL, 0] for p in points], [p + t * UP for p, t in zip(points, tops)], RIGHT)
@@ -653,6 +653,9 @@ def fences(m):
             if l1 > l0:
                 fence([at(c0, l0, bed(k, l0) + high), at(c1, l1, bed(k, l1) + high)], [LIP, LIP])
         fence([at(107 + shift * .9, l, UPPER) for l in (174, 228)], [0, 0])
+    # The end of the road that goes down beside the concourse.
+    for c in (-34.9, -33.4):
+        fence([at(c, l, FLOOR_Z) for l in (49, GATES)], [0, 0])
     left, right = ([at(*p[k], p[2]) for p in RAMP] for k in (0, 1))
     for share in (.25, .5, .75):
         line = [p + share * (q - p) for p, q in zip(left[3:], right[3:])]

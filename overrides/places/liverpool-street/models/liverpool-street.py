@@ -567,7 +567,7 @@ def ground(m, far):
     ramp(m, "floor", [(113, 11), (EAST+.2, 11), (EAST+.2, 40.6), (113, 40.6)], (FLOOR, 2.25, 2.25, FLOOR))
     ramp(m, "floor", [(EAST+.2, 16.8), (119.2, 16.8), (119.2, 28.4), (EAST+.2, 28.4)], (2.25, 2.25, 2.25, 2.25))
     ramp(m, "floor", [(4.4, -10.6), (12, -10.6), (12, -8.7), (4.4, -8.7)], (1.8, 1.8, FLOOR, FLOOR))
-    ramp(m, "floor", [(119.2, 16.8), (119.4, 16.8), (119.4, 28.4), (119.2, 28.4)], (2.25, 2.1, 2.1, 2.25))
+    ramp(m, "floor", [(119.2, 16.8), (119.4, 16.8), (119.4, 28.4), (119.2, 28.4)], (2.25, 2.1, 2.1, 2.25), (0, 5))
     edges = [.8, *[x for a, b, _ in BEDS for x in (a, b)], WIDE-2.7]
     for a, b in zip(edges[::2], edges[1::2]):
         stop = 219 if a < 1 else END
@@ -589,6 +589,11 @@ def ground(m, far):
                 m.prism("iron", box(c+x-.1, STOP+2, c+x+.1, STOP+2.3), BED, BED+1.2)
             m.prism("pale", box(c-1.3, STOP+2.3, c+1.3, STOP+2.6), BED+.75, BED+1.15)
     if far:
+        # The map draws a service road under the last platform, and the page starts people and cars on roads. These walls stand
+        # closer than a car is wide, so nobody starts below the floor.
+        for u in (90.2, 91.8, 93.3):
+            a, b, c, d = (u, DEEP, -76), (u, DEEP, -227), (u, FLOOR, -227), (u, FLOOR, -76)
+            m.add(face, [[a, b, c], [a, c, d]])
         return
     for v in np.arange(12.5, 48, 7.6):
         strip(m, "lead", box(7, v-.3, 93, v+.3), FLOOR+.02)
@@ -604,9 +609,9 @@ def strip(m, name, ring, y):
     m.add(name, [[a, b, c], [a, c, d]])
 
 
-def ramp(m, name, ring, tops):
-    """A block with a sloping top. ring runs anticlockwise."""
-    m.hexa(name, [(u, DEEP, -v) for u, v in ring] + [(u, y, -v) for (u, v), y in zip(ring, tops)], (0,))
+def ramp(m, name, ring, tops, skip=(0,)):
+    """A block with a sloping top. ring runs anticlockwise. Sides in skip stay open."""
+    m.hexa(name, [(u, DEEP, -v) for u, v in ring] + [(u, y, -v) for (u, v), y in zip(ring, tops)], skip)
 
 
 DECK = 6.3
@@ -638,7 +643,7 @@ def balcony(m, far):
         if far:
             m.hexa("lead", [(x, y, -v) for y, z in ((FLOOR-.2, 0), (0, 1)) for x, v, y in
                             ([(u-1.8, low, FLOOR-.2), (u+1.8, low, FLOOR-.2), (u+1.8, 41.7, FLOOR-.2), (u-1.8, 41.7, FLOOR-.2)] if z == 0 else
-                             [(u-1.8, low, FLOOR), (u+1.8, low, FLOOR), (u+1.8, 41.7, DECK), (u-1.8, 41.7, DECK)])])
+                             [(u-1.8, low, FLOOR), (u+1.8, low, FLOOR), (u+1.8, 41.7, DECK), (u-1.8, 41.7, DECK)])], (0,))
             continue
         for k in range(n):
             v = low + (41.7-low)*k/n

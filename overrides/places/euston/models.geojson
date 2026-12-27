@@ -22,7 +22,7 @@
         "file": "models/euston.glb",
         "sha256": "340148c7d79d86cd9aba2e7b3ee7459a910c66bc2d5132a7a06a2583eaa76790",
         "far": "models/euston-far.glb",
-        "far_sha256": "3dac250c14c9db4c2e13fdd5e8a829df2d494b9c438f3bf9e2ff7e23254cc309",
+        "far_sha256": "9aa408b44ecb915de0efcf243c307b8231e4725d051286bafd08978bd9988f5b",
         "landmark": true,
         "replaces": {
           "way/681419349": 3,
