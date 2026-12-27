@@ -38,11 +38,11 @@ Newest first.
 
 `sites.js` draws hoardings, gates, cabins, diggers, lorries, materials and heaps from the new files `sites_<col>_<row>.js`, with the parts that Modeller made. `frames.js` builds what is not finished from the outline: a pit, bare floors, columns, a core, scaffolding and nets. Finished floors are ordinary buildings. `cranes.js` draws all cranes of the map from `cranes.js` in the tiles. Older tiles without these files still work.
 
-Hoardings, frames and cranes are solid. A person gets in only through a gate, or where a mapped road crosses the site.
+Hoardings, frames and cranes are solid. The gates are shut, so a person gets in only where a mapped road crosses the site.
 
-Checked on Generator's first areas at Canning Town, in the City and at the Euston works, by day, at golden hour and at dusk, and in Firefox and WebKit. The hoardings stop a person at 7,486 of 7,488 points. A frame at Canning Town costs no more than the noise of 0.5 ms. All starts with the older tiles work as before.
+Checked on Generator's first areas at Canning Town, in the City and at the Euston works, by day, at golden hour and at dusk, and in Firefox and WebKit. The hoardings stop a person at 7,486 of 7,488 points. A frame costs at most 0.5 ms more on High and 0.2 ms on Low, which is within the noise. That holds with 595 cranes too, as many as the whole map has, spread by chance round Canning Town. All starts with the older tiles work as before.
 
-Problems left: not measured on Low, and not yet seen with the 595 cranes of the whole map. The hoist on a frame is only a plain shape. Nothing moves.
+Problems left: the cranes of the whole map have not been seen at their real places. The hoist on a frame is only a plain shape. Nothing moves.
 
 ### 2026-12-27: Railway tracks
 
