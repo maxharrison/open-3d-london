@@ -36,10 +36,11 @@ export function setupPace({ down, up, size }) {
   return {
     shrink,
     lowered() { lowered = true; },
-    frame(now, cost) {
+    // steady says that this frame follows right after the one before.
+    frame(now, steady, cost) {
       const gap = now - last;
       last = now;
-      if (gap > 1000) {
+      if (!steady) {
         since = now;
         frames = late = 0;
         return;

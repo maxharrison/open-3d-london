@@ -123,13 +123,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Count the frames that the browser shows while the page draws. Between two frames, the page may just have nothing to draw,
   // so count the browser's own beats, which come late when drawing takes long. At rest, the last number stays. While a place
   // loads, the beats are uneven, and that number would stay.
-  let drawn = 0, beating = 0, beats = 0, since = 0, beaten = 0, warm = false, loading = true;
+  let drawn = 0, beating = 0, idle = 0, beats = 0, since = 0, beaten = 0, warm = false, loading = true;
   function beat(now) {
     beating = 0;
     // After a rest, or in a tab that was hidden, start again.
     if (now - beaten > 1000 || loading) [beats, since, warm] = [-1, now, false];
     beaten = now;
-    if (now - drawn > 200) return void (beaten = 0);
+    // On a slow computer one frame alone takes longer than that.
+    if (now - drawn > 200 && ++idle > 4) return void (beaten = 0);
     beats++;
     if (now - since >= 500) {
       // The first half second is often uneven.
@@ -194,6 +195,9 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   function update(now) {
     frame = 0;
     drawn = now;
+    idle = 0;
+    // After a rest, the time since the last frame says nothing.
+    const steady = beating > 0;
     if (!beating) beating = requestAnimationFrame(beat);
     const start = performance.now();
     // This empties the picture, so do it right before drawing.
@@ -275,7 +279,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     minimap.draw();
     if (timing) timing(cost(start));
     else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
-    else pace.frame(now, () => {
+    else pace.frame(now, steady, () => {
       const own = performance.now() - start;
       return [cost(start), own];
     });
