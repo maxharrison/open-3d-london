@@ -102,6 +102,7 @@ uv run --locked generator/src/trim.py
 
 # Apply reviewed edits before both GIS export and terrain generation.
 uv run --locked generator/src/overrides.py
+uv run --locked generator/src/underpasses.py
 roads=(-select osm_id,name,highway
   -where "highway IN ('motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary','secondary_link',
     'tertiary','tertiary_link','residential','unclassified','living_street','service','pedestrian')")

@@ -256,6 +256,8 @@ def beneath(net, z, ground, ways):
         street = levels.Surface("data/build/display.tif", bounds)(net.xy[over])
         clear = z[over] - street > UNDER
         ground[over[clear]] = np.minimum(ground[over], street)[clear]
+        # That is a bridge, also without a tag.
+        net.raised[over[clear]] = True
     # Below a road lies the track, with its bed and the bank beside it.
     low, road = np.flatnonzero(net.rail & ~net.raised), np.flatnonzero(~net.rail & (net.layer >= 0))
     if len(low) and len(road):
