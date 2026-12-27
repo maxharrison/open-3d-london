@@ -48,7 +48,9 @@ HIGH = .9                                   # a platform above its bed
 # missing, and a rise of .5 to .6 m neither stops people nor lets them step up. There the sides and the ends of the platforms
 # and the beds rise this much above them.
 LIP = .35
-# The cleared ground where platforms 17 and 18 were: heights at four lines from the outline to the wall.
+# The cleared ground where platforms 17 and 18 were: heights at four lines from the outline to the wall. North of OPEN the map
+# has a service road under the deck, up to 3 m lower, so there its own ground stays in view.
+OPEN = 150
 CLEARED = [(57, 24.05, 23.85, 23.9, 24.05), (75, 24.1, 23.6, 23, 23), (105, 24.25, 23.6, 22.9, 22.85), (140, 24.3, 23.6, 22.9, 22.8),
            (165, 24.2, 23.4, 22.55, 22.35), (190, 22.9, 22.3, 22.2, 22.35), (240, 22.4, 22.0, 21.9, 21.75), (262, 21.6, 21.4, 21.2, 21.05),
            (END, 20.1, 20.05, 20.1, 20.1)]
@@ -283,7 +285,7 @@ def hall(m, detail):
     flat(m, DECK, H0 - .35, H1 + .35, S0 - .35, S1 + .35, top)
     # The walls inside: white below, a gallery with windows above.
     for c, look, sign in ((H0, RIGHT, 1), (H1, LEFT, -1)):
-        long(m, PALE, c, S0, S1, FLOOR_Z, 29.4, look)
+        long(m, PALE, c, S0, S1, DEPTH, 29.4, look)
         long(m, GLASS, c, S0, S1, 29.4, 32, look)
         long(m, CONCRETE, c, S0, S1, 32, 32.7, look)
         if detail:
@@ -521,10 +523,10 @@ def tracks(m, detail):
     flat(m, FLOOR, SIDE, INNER, S1, GATES, FLOOR_Z)
     flat(m, CONCRETE, SIDE, INNER, S1 - .1, RIDGES, CEILING, DOWN)
     for c0, c1 in ((SIDE, H0), (H1, INNER)):
-        side(m, PALE, S1, c0, c1, FLOOR_Z, CEILING, IN)
+        side(m, PALE, S1, c0, c1, DEPTH, CEILING, IN)
     side(m, CONCRETE, S1, H0, H1, 28, CEILING, IN)
     for c, look in ((SIDE, RIGHT), (INNER, LEFT)):
-        long(m, PALE, c, S1, GATES, FLOOR_Z, CEILING, look)
+        long(m, PALE, c, S1, GATES, DEPTH, CEILING, look)
         long(m, CONCRETE, c, GATES, END if c > 0 else YARD, 19.5, SOFFIT, look)
     if detail:
         for c in np.arange(H0 + 3 * BAY, H1 - 1, 3 * BAY):
@@ -588,12 +590,15 @@ def tracks(m, detail):
 def cleared(m, detail):
     """The strip beside the station where two platforms were. It is open ground now, and runs on below the deck."""
     rows = [[at(edge(l) + (SIDE - edge(l)) * f, l, z) for f, z in zip((0, .33, .66, 1), zs)] for l, *zs in CLEARED]
-    for p, q in zip(rows, rows[1:]):
-        strip(m, BALLAST, p, q, UP)
     foot = lambda p: p * [1, 0, 1] + [0, DEPTH - LEVEL, 0]
     lip = 0 if detail else LIP * UP
-    strip(m, BALLAST, [foot(p) for p in rows[-1]], [p + lip for p in rows[-1]], IN)
-    strip(m, CONCRETE, [foot(p) for p in rows[0]], [p + lip for p in rows[0]], OUT)
+    share = (OPEN - 140) / (165 - 140)
+    paved = [r for r, (l, *_) in zip(rows, CLEARED) if l < OPEN]
+    paved.append([(1 - share) * p + share * q for p, q in zip(paved[-1], rows[len(paved)])])
+    for p, q in zip(paved, paved[1:]):
+        strip(m, BALLAST, p, q, UP)
+    strip(m, CONCRETE, [foot(p) for p in paved[-1]], [p + lip for p in paved[-1]], IN)
+    strip(m, CONCRETE, [foot(p) for p in paved[0]], [p + lip for p in paved[0]], OUT)
     # A low wall along the street, and the wall that carries the deck.
     line = [r[0] for r in rows]
     for d, look in ((0, LEFT), (.4, RIGHT)):
@@ -625,9 +630,6 @@ def ramp(m, detail):
     strip(m, CONCRETE, [foot(p) for p in left[2:]], left[2:], out)
     strip(m, CONCRETE, [foot(p) for p in right], right, -out)
     quad(m, CONCRETE, foot(left[-1]), foot(right[-1]), right[-1], left[-1], IN)
-    # A flat bed for the trains below the ramp.
-    quad(m, BALLAST, *(at(c, l, 20.85) for c, l in ((79.8, END), (89.8, END), (89.8, 312), (86.5, 305))), UP)
-    strip(m, BALLAST, [at(c, l, DEPTH) for c, l in ((79.8, 293.2), (86.5, 305), (89.8, 312))], [at(c, l, 20.85 if detail else 20.85 + LIP) for c, l in ((79.8, 293.2), (86.5, 305), (89.8, 312))], out)
     # The edges get broad at the foot. They hide the parapets of the road that the map has here.
     for row, d in ((left, 1), (right, -1)):
         inner = [p - wide * d * out for p, wide in zip(row, (.4, .4, .4, .5, .7, 2.4, 2.1, 2.1))]
@@ -637,11 +639,37 @@ def ramp(m, detail):
         strip(m, CONCRETE, [p + lift for p in row], [p + lift for p in inner], UP)
 
 
+def fences(m):
+    """Walls below the floors, in the simple file only, where the map draws a road under them: the service road across the
+    tracks, the road on the deck, a road beside the concourse and the ramp. The page starts people and cars on roads, and would put them under the floor.
+    The walls stand closer than a car is wide, so nothing fits there."""
+    def fence(points, tops):
+        strip(m, CONCRETE, [p * [1, 0, 1] + [0, DEPTH - LEVEL, 0] for p in points], [p + t * UP for p, t in zip(points, tops)], RIGHT)
+    edges = [97.5, INNER, BEDS[7][1], BEDS[7][0], BEDS[6][1]]
+    for shift in (-1.9, 0, 1.9, 3.8, 5.7):
+        ls = [250 + (97.5 + shift - c) * 1.87 for c in edges]
+        for c0, c1, l0, l1, k, high in zip(edges[1:], edges[2:], ls[1:], ls[2:], (7, 7, 6), (HIGH, 0, HIGH)):
+            l0, l1 = min(l0, END), min(l1, END)
+            if l1 > l0:
+                fence([at(c0, l0, bed(k, l0) + high), at(c1, l1, bed(k, l1) + high)], [LIP, LIP])
+    for c in (105.3, 107, 108.7):
+        fence([at(c, l, UPPER) for l in (174, 228)], [0, 0])
+    # The end of the road that goes down beside the concourse.
+    for c in (-34.9, -33.4):
+        fence([at(c, l, FLOOR_Z) for l in (49, GATES)], [0, 0])
+    left, right = ([at(*p[k], p[2]) for p in RAMP] for k in (0, 1))
+    for share in (.25, .5, .75):
+        line = [p + share * (q - p) for p, q in zip(left[3:], right[3:])]
+        fence(line, [LIP] * len(line))
+
+
 def build(detail):
     m = Model(MATERIALS)
     for part in (front, hall, roofs, street_side, deck, tracks, cleared, ramp):
         part(m, detail)
         print(part.__name__, sum(len(t) for parts in m.tris.values() for t in parts))
+    if not detail:
+        fences(m)
     return m
 
 

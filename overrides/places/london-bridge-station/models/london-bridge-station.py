@@ -292,9 +292,12 @@ STUB = STATION.intersection(s.Polygon([(79, -150), (87, -127), (95, -131), (89, 
 
 
 def floor(x, y):
-    """The floor of the concourse. The ground of the map reaches 4.7 m at its south end."""
-    v = (np.array([x, y]) - MIDDLE) @ V
-    return float(np.interp(v, [-95, 95], [4.62, 4.8]))
+    """The floor of the concourse lies just above the ground of the map, and at most half a metre, which is one step. The passage
+    in the west falls with the ground to Tooley Street."""
+    p = np.array([x, y]) - MIDDLE
+    if p @ U < HALL_WEST - .1:
+        return float(np.interp(p @ U, [-107, HALL_WEST], [3.25, 4.48]))
+    return float(np.interp(p @ V, [-95, 60, 80, 95], [4.48, 4.56, 4.68, 4.74]))
 
 
 def canopy_rows(name, step):
@@ -506,7 +509,7 @@ def roof_ten(m, detail):
 def deck(m, detail):
     """The bed of the tracks, the platforms and the floor of the terminus."""
     holes = s.unary_union([hole for hole, *_ in STAIRS])
-    thin = (lambda p: p) if detail else (lambda p: p.simplify(1.5))
+    thin = (lambda p: p) if detail else (lambda p: p.simplify(.8))
     through = [thin(p).difference(holes) for p in THROUGH_PLATFORMS]
     lower = thin(LOWER_FLOOR.simplify(.1)).difference(holes)
     bed = THROUGH.difference(s.unary_union(through)).difference(holes)
@@ -520,11 +523,11 @@ def deck(m, detail):
     slab(m, PAVING, lower, level(FLOOR))
     sides(m, PALE, lower, level(TERMINUS), level(FLOOR), but=edge.union(holes.buffer(.1)).union(s.LineString(STEP).buffer(.3)))
     # The wall where the through tracks lie higher.
-    c = np.array(STEP[1:])
+    c = np.array(STEP[1:] if detail else s.LineString(STEP[1:]).simplify(.5).coords)
     foot = [at(*p, TERMINUS) for p in c]
     head = [at(*p, max(rising(*p) + .02, TERMINUS)) for p in c]
     strip(m, PALE, foot, head, way((-1, -1)))
-    strip(m, PALE, [p + .01 * UP for p in head], [p + 1.05 * UP for p in head], way((-1, -1)), True)
+    strip(m, PALE, [p + .01 * UP for p in head], [p + 1.05 * UP for p in head], way((-1, -1)), detail)
     if not detail:
         return
     bed_at = lambda p, end: TERMINUS if end else rising(*p)
@@ -611,7 +614,8 @@ def concourse(m, detail):
     """One floor below all the tracks. Timber hangs under the tracks, on concrete piers, with pale ceilings between."""
     holes = s.unary_union([hole for hole, *_ in STAIRS])
     hall = HALL if detail else HALL.buffer(-1).simplify(1)
-    slab(m, PAVING, hall.union(ARCADE.buffer(.05)), floor)
+    slab(m, PAVING, hall, floor)
+    slab(m, PAVING, ARCADE.buffer(.05), floor)
     sides(m, STEEL, hall, level(DEEP), floor, but=None)
     ceiling = raised(rising, PLATFORM - .8)
     parts = hall.difference(holes)
