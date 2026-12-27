@@ -125,6 +125,98 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-st-pancras-hotel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530098,
+          182893
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-pancras-hotel.glb",
+        "sha256": "764bff46bf1acdc6bf50c2053dced7172281a0029fbac79ab7dc94c943e3f796",
+        "far": "models/st-pancras-hotel-far.glb",
+        "far_sha256": "5ac6cec6e862607d97751e6299b091a993cf6a9248d0260cfb61becb1f996368",
+        "landmark": true,
+        "replaces": {
+          "way/15694166": 29
+        },
+        "source": "OSM way/15694166 v29 for the outline, EA 1 m LiDAR (first return DSM) for the eaves, ridges, chimneys, towers and low roofs, and the listed photos for the spires, the storeys, the windows, the gables and the ramp.",
+        "reason": "The generated building is a plain block without the towers, spires, gables and steep roofs that everybody knows.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Road_area_09.jpg",
+            "author": "ell brown",
+            "date": "2016-11-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Road_area_13.jpg",
+            "author": "ell brown",
+            "date": "2016-11-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Euston_Road_-_Midland_Road_-_View_NE_on_St_Pancras_Renaissance_London_Hotel_1876_by_Gothic_Revival_Architect_Sir_George_Gilbert_Scott.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2011-06-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Station_and_Euston_Road_-_geograph.org.uk_-_2786737.jpg",
+            "author": "Roger Davies",
+            "date": "2012-01-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_International_station_and_St_Pancras_Hotel_exterior_2012_03.JPG",
+            "author": "Sunil060902",
+            "date": "2012-03-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_International_station_and_St_Pancras_Hotel_exterior_2012_09.JPG",
+            "author": "Sunil060902",
+            "date": "2012-03-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Chambers_from_the_British_Library_2025-08-03.jpg",
+            "author": "k7hpn",
+            "date": "2025-08-03",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Renaissance_London_Hotel_and_St_Pancras_Chambers.jpg",
+            "author": "Yair Haklai",
+            "date": "2022-08-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_St_Pancras_International_Station_-_clock_tower_(20905872776).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_railway_station_driveway_and_clock_tower.jpg",
+            "author": "APK",
+            "date": "2026-05-18",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clock_tower,_Midland_Hotel,_St_Pancras_Station,_London,_England,_GB,_IMG_4985_edit.jpg",
+            "author": "Christoph Braun",
+            "date": "2012-09-15",
+            "licence": "CC0"
+          }
+        ]
+      }
     }
   ]
 }
