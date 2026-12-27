@@ -26,7 +26,7 @@ export const daylight = `
   #ifdef USE_ENVMAP
     float sky = dot(geometryNormal, viewMatrix[1].xyz);
     // The scan stands on a brown quay, so take that colour out of the light on undersides.
-    iblIrradiance *= sky > 0.0 ? mix(vec3(1.06, .90, .72), vec3(.38, .35, .32), sky) : mix(vec3(1.06, .90, .72), vec3(1.1, 1.25, 1.35), -sky);
+    iblIrradiance *= sky > 0.0 ? mix(vec3(1.06, .90, .72), vec3(.58, .5, .42), sky) : mix(vec3(1.06, .90, .72), vec3(1.1, 1.25, 1.35), -sky);
     radiance *= 1.0 - .55 * material.roughness;
   #endif
 `;
@@ -200,6 +200,9 @@ export function createSurfaces(renderer, redraw) {
     diffuseColor.rgb *= 1.0 + broad * .26 + fine * .12;
     diffuseColor.rgb = mix(diffuseColor.rgb, dust, vColor.r * (.18 + dust.g * .7));
     diffuseColor.rgb *= vColor.g;
+  `, groundGloss = `
+    // Dry asphalt is too rough to mirror the low sun.
+    roughnessFactor = clamp(roughnessFactor + (ROAD ? .22 - .06 * damp : -.22 * damp) + .09 * fine, .35, 1.0);
   `, STYLES = ['PATH', 'LAWN', 'BEDS', 'PAVING', 'ROAD'];
 
   function surface(maps, tint, relief, style = 'PATH') {
@@ -241,7 +244,7 @@ export function createSurfaces(renderer, redraw) {
         .replace('#include <color_fragment>', groundWear)
         .replace('#include <roughnessmap_fragment>', `
           #include <roughnessmap_fragment>
-          roughnessFactor = clamp(roughnessFactor - .22 * damp + .09 * fine, .35, 1.0);
+          ${groundGloss}
         `);
     };
     material.customProgramCacheKey = () => style;
@@ -312,7 +315,7 @@ export function createSurfaces(renderer, redraw) {
         .replace('#include <color_fragment>', `if (style < 5) {\n${groundWear}\n}`)
         .replace('#include <roughnessmap_fragment>', `
           float roughnessFactor = worn.g;
-          if (style < 5) roughnessFactor = clamp(roughnessFactor - .22 * damp + .09 * fine, .35, 1.0);
+          if (style < 5) {\n${groundGloss}\n}
         `)
         .replace('#include <normal_fragment_maps>', `
           if (style == 6) normal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
@@ -323,7 +326,7 @@ export function createSurfaces(renderer, redraw) {
     return material;
   }
   const paving = surface(slabs, [1.32, 1.36, 1.43], .52, 'PAVING');
-  const road = surface(asphalt, [.82, .84, .88], .48, 'ROAD');
+  const road = surface(asphalt, [1.95, 1.86, 1.74], .48, 'ROAD');
   const paint = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0xe1ded1), roughness: .86,
     normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
@@ -399,10 +402,10 @@ export function createSurfaces(renderer, redraw) {
     cobbles: surface(stone, [.85, .92, 1.1], 1.25),
     plaza: paving,
     pavement: paving, paved_cycleway: paving, paved_road: paving,
-    asphalt_path: surface(asphalt, [1.32, 1.3, 1.26], .48),
+    asphalt_path: surface(asphalt, [2.2, 2.1, 1.97], .48, 'ROAD'),
     steps: surface(slabs, [1, 1, 1], .6, 'PAVING'),
-    road, cycleway: surface(asphalt, [1.04, 1.03, 1], .45),
-    bus_lane: surface(asphalt, [1.45, .52, .44], .48, 'ROAD'),
+    road, cycleway: surface(asphalt, [2.05, 1.96, 1.84], .45, 'ROAD'),
+    bus_lane: surface(asphalt, [2.2, .85, .7], .48, 'ROAD'),
     marking: paint, crossing: paint,
     yellow_marking: yellow,
     structure,
