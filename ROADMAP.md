@@ -3,6 +3,7 @@
 What we want to add, in no fixed order and without dates. The page shows a short version of this list.
 
 - Boats on the Thames.
+- The real street lamps. OSM has them on about 5% of the streets, and the map estimates the others. Some London councils publish the positions of their street lights as open data, so look there first. OpenStreetMap has its own rules for imports, and a licence that fits this map does not always fit OpenStreetMap.
 - Moving trains that you can ride, with their stations.
 - The Underground, with modelled stations.
 - London as it is right now: the real time of day, the weather and the tide of the Thames.

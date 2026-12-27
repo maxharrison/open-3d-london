@@ -38,6 +38,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `far.py` | The coarse ground, simple blocks and tree crowns for far views |
 | `join.py` | Joins the pieces of the map, and lists them in `index.js` and `models.js` |
 | `names.py` | The names of streets, squares and parks in each cell, for the page |
+| `furniture.py` | Lamps, signals, benches and other street furniture in each cell, for the page to draw as models |
 
 | Tool in `src/` | Purpose |
 | --- | --- |
@@ -131,4 +132,5 @@ Use OSM for what exists and where, and LiDAR for ground heights and for building
 - Columns, monuments and towers mapped without `building` are drawn like buildings when they have a `height` or `building:levels`. This covers `man_made=tower`, `chimney`, `obelisk` and `column`, and `historic=monument` and `memorial`.
 - Roofs follow `roof:shape` with `roof:height` or `roof:levels`. A pitched roof without either rises as its slope in the LiDAR shows, or 0.7 m for each metre. Dome, pyramidal, hipped, gabled, round and skillion shapes are drawn, and rarer shapes use the closest of these. Domes, pyramids and hips on irregular footprints converge towards the centre. Other roofs are flat. On curtain walls, a `roof:material=glass` roof that rises at least three storeys keeps the facade glazing.
 - Roof finishes use `roof:material` and `roof:colour` where mapped. Other finishes depend on building class and roof shape. Parapets and rooftop equipment are illustrative. Placement favours LiDAR samples 0.8 to 4 m above large flat roofs and falls back to seeded positions.
+- Street lamps are estimated where OSM has none within 30 m, which is on about 95% of the streets. They stand every 30 m on alternate sides, or on the left of a one-way road, and not on service roads. All other street furniture is mapped, but most of its directions are a guess: it faces the road.
 - Trees use mapped positions, and stand every 8 m along a mapped tree row. In parks, woods, cemeteries and other mapped green, each further peak of the survey over 3.5 m tall is a tree too. Each bit of canopy belongs to the nearest trunk, up to 12 m away. Trees that are not mapped as points move up to 2 m to stand beside a road or path, or are left out. One up to 1.5 m inside a road moves to just outside its edge, and one further in is left out. Height and crown width come from that canopy, read 3 to 35 m tall. Other trees use seeded sizes. Façades, canopies and surface wear are illustrative.
