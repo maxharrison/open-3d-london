@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { linear } from './materials.js';
 
-const THIGH = .43, SHIN = .42, ANKLE = .08, TOE = .15, HIP = .1;
+const THIGH = .43, SHIN = .42, ANKLE = .08, TOE = .15, HIP = .1, ARM = .31, HAND = .36, BALL = .13;
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 
 // A jointed figure 1.8 m tall that walks and runs. Each foot stays put on the ground while it
@@ -181,6 +181,54 @@ export function createPerson() {
       arm.elbow.rotation.x = -lerp(.28 + arm.side * .06, 1.35, run * busy) - Math.max(0, -back) * .25 - air * .4;
     }
   }
+
+  const X = new THREE.Vector3(1, 0, 0), aim = new THREE.Vector3(), hinge = new THREE.Vector3(), front = new THREE.Vector3();
+  const basis = new THREE.Matrix4(), trunk = new THREE.Matrix4(), back = new THREE.Matrix4(), turned = new THREE.Quaternion(), wanted = new THREE.Quaternion();
+  // Bend two bones so that the end of the second one reaches a target. The joint between them points along toward, and fold
+  // is 1 for a knee and -1 for an elbow. frame is the place of the bone that they hang from.
+  function reach(upper, lower, frame, target, a, b, toward, fold) {
+    aim.copy(target).applyMatrix4(back.copy(frame).invert()).sub(upper.position);
+    const far = clamp(aim.length(), .1, a + b - .001);
+    aim.normalize().negate();
+    front.copy(toward).multiplyScalar(fold);
+    hinge.crossVectors(aim, front).normalize();
+    upper.quaternion.setFromRotationMatrix(basis.makeBasis(hinge, aim, front.crossVectors(hinge, aim)))
+      .multiply(turned.setFromAxisAngle(X, -fold * Math.acos(clamp((a * a + far * far - b * b) / (2 * a * far), -1, 1))));
+    lower.rotation.x = fold * (Math.PI - Math.acos(clamp((a * a + b * b - far * far) / (2 * a * b), -1, 1)));
+  }
+  // Sit on a bike. All places are in the space of the person, first the right side and then the left one: the hips, the
+  // palms, and for each foot the ball and how far the heel is raised. bar is how far the bar turns.
+  const knee = new THREE.Vector3(), elbow = new THREE.Vector3(), ankle = new THREE.Vector3(), shoulder = new THREE.Vector3();
+  function ride(hips, palms, feet, bar) {
+    pelvis.position.copy(hips);
+    const pose = lean => {
+      pelvis.rotation.set(lean * .4, 0, 0);
+      spine.rotation.set(lean * .6, bar * .3, 0);
+      pelvis.updateMatrix();
+      spine.updateMatrix();
+      trunk.multiplyMatrices(pelvis.matrix, spine.matrix);
+      return Math.max(...arms.map((arm, i) => shoulder.copy(arm.shoulder.position).applyMatrix4(trunk).distanceTo(palms[i])));
+    };
+    // Lean forward until both hands reach the bar with bent elbows.
+    let low = .06, high = .9;
+    for (let i = 0; i < 12; i++) {
+      const lean = (low + high) / 2;
+      if (pose(lean) > .59) low = lean;
+      else high = lean;
+    }
+    pose(high);
+    head.rotation.set(-high * .85, bar * .25, 0);
+    arms.forEach((arm, i) => reach(arm.shoulder, arm.elbow, trunk, palms[i], ARM, HAND, elbow.set(arm.side * .55, -1, -.35), -1));
+    legs.forEach((leg, i) => {
+      const { ball, tilt } = feet[i];
+      ankle.copy(ball);
+      ankle.y += ANKLE * Math.cos(tilt) + BALL * Math.sin(tilt);
+      ankle.z += ANKLE * Math.sin(tilt) - BALL * Math.cos(tilt);
+      reach(leg.hip, leg.knee, pelvis.matrix, ankle, THIGH, SHIN, knee.set(leg.side * .12, 0, 1), 1);
+      wanted.copy(pelvis.quaternion).multiply(leg.hip.quaternion).multiply(leg.knee.quaternion).invert();
+      leg.foot.quaternion.copy(wanted.multiply(turned.setFromAxisAngle(X, tilt)));
+    });
+  }
   animate(1, 0, 0, false, () => 0);
-  return { person, animate };
+  return { person, animate, ride };
 }
