@@ -26,6 +26,8 @@ STREET = 12
 LOW, HIGH = 60, 150
 # Before the mouth of a tunnel, which is closed, it comes up again over this many metres, so that cars can go on above.
 MOUTH = 60
+# Such a street is not steeper than this, unless it is less than PIT metres off. The survey also shows building pits.
+STEEP, PIT = .12, 1
 
 with rasterio.open("out/terrain.tif") as src:
     ground = src.read(1)
@@ -106,6 +108,20 @@ with rasterio.open("out/terrain.tif") as src:
                                                      all_touched=True).astype(bool))
             share = np.maximum(share, 1 - away / MOUTH)
         ground[dip] = (bare + share * (np.maximum(bare, floor) - bare))[dip]
+        for line in s.get_parts(s.line_merge(s.union_all([streets[i][0] for i in found]))):
+            along = np.arange(0, line.length, 2)
+            xy = s.get_coordinates(s.line_interpolate_point(line, along))
+            cols, rows = (np.floor(v).astype(int) for v in ~src.transform * xy.T)
+            inside = (rows >= 0) & (rows < ground.shape[0]) & (cols >= 0) & (cols < ground.shape[1])
+            along, xy, rows, cols = along[inside], xy[inside], rows[inside], cols[inside]
+            here = ground[rows, cols]
+            filled = (here - STEEP * abs(along[:, None] - along)).max(axis=1) if len(along) else here
+            for k in np.flatnonzero(filled - here > PIT):
+                y, x = (np.arange(max(v - 9, 0), v + 10) for v in (rows[k], cols[k]))
+                y, x = y[y < ground.shape[0]], x[x < ground.shape[1]]
+                part = np.ix_(y, x)
+                near = dip[part] & (np.hypot(*np.meshgrid(x - cols[k], y - rows[k])) < 9)
+                ground[part] = np.where(near, np.maximum(ground[part], filled[k]), ground[part])
     # The survey can show the railway there, so the street runs on between its ends.
     for tags, line, edge in under:
         rows, cols = np.nonzero(rasterize([line.buffer(edge)], out_shape=ground.shape, transform=src.transform))
