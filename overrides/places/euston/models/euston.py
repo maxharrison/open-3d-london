@@ -646,13 +646,14 @@ def fences(m):
     def fence(points, tops):
         strip(m, CONCRETE, [p * [1, 0, 1] + [0, DEPTH - LEVEL, 0] for p in points], [p + t * UP for p, t in zip(points, tops)], RIGHT)
     edges = [97.5, INNER, BEDS[7][1], BEDS[7][0], BEDS[6][1]]
-    for shift in (-1.9, 0, 1.9):
+    for shift in (-1.9, 0, 1.9, 3.8, 5.7):
         ls = [250 + (97.5 + shift - c) * 1.87 for c in edges]
         for c0, c1, l0, l1, k, high in zip(edges[1:], edges[2:], ls[1:], ls[2:], (7, 7, 6), (HIGH, 0, HIGH)):
             l0, l1 = min(l0, END), min(l1, END)
             if l1 > l0:
                 fence([at(c0, l0, bed(k, l0) + high), at(c1, l1, bed(k, l1) + high)], [LIP, LIP])
-        fence([at(107 + shift * .9, l, UPPER) for l in (174, 228)], [0, 0])
+    for c in (105.3, 107, 108.7):
+        fence([at(c, l, UPPER) for l in (174, 228)], [0, 0])
     # The end of the road that goes down beside the concourse.
     for c in (-34.9, -33.4):
         fence([at(c, l, FLOOR_Z) for l in (49, GATES)], [0, 0])
