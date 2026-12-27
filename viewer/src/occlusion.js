@@ -21,7 +21,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
 
   // Leave the sky transparent in the colour pass.
   renderer.setClearColor(0, 0);
-  const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1, THREE.FloatType), samples: 4,
+  const colour = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1, THREE.FloatType), samples: detail.samples,
     type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const shade = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const sao = new FullScreenQuad(new THREE.ShaderMaterial({
@@ -64,7 +64,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
     size: uniforms.size, cameraNear: uniforms.cameraNear, cameraFar: uniforms.cameraFar,
     unproject: { value: camera.projectionMatrixInverse }, toWorld: { value: camera.matrixWorld },
     toView: { value: camera.matrixWorldInverse }, project: { value: camera.projectionMatrix }, tide: { value: 0 },
-    occluded: { value: 1 }, hazeNear: { value: 0 }, hazeFar: { value: 1 }, limit: { value: 1 },
+    occluded: { value: 1 }, single: { value: 0 }, hazeNear: { value: 0 }, hazeFar: { value: 1 }, limit: { value: 1 },
     ...light.sky,
     haze: { value: 0 }, saturation: { value: 1 }, contrast: { value: 1 }
   };
@@ -78,7 +78,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       uniform sampler2D colour, shade, sceneDepth;
       uniform vec2 size;
       uniform mat4 unproject, toWorld;
-      uniform float cameraNear, cameraFar, occluded, hazeNear, hazeFar, limit, haze, saturation, contrast;
+      uniform float cameraNear, cameraFar, occluded, single, hazeNear, hazeFar, limit, haze, saturation, contrast;
       varying vec2 vUv;
       // Nothing is drawn where the depth is that of the far end, which is 0 with reversed depth.
       #ifdef USE_REVERSED_DEPTH_BUFFER
@@ -102,10 +102,28 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
         return c + glow * 14.0 * smoothstep(.99985, .99995, s);
       }
 
+      // How bright a pixel looks. The sky, which is still empty, counts as white.
+      float look(vec4 c) { return mix(1.0, sqrt(dot(c.rgb, vec3(.3, .6, .1))), min(c.a, 1.0)); }
+      // Smooth the edges where the picture has one sample for each pixel: blur a little along an edge, as FXAA does.
+      vec4 smoothed(vec4 middle) {
+        vec2 e = .5 / size;
+        float a = look(textureLod(colour, vUv - e, 0.0)), b = look(textureLod(colour, vUv + vec2(e.x, -e.y), 0.0)),
+          c = look(textureLod(colour, vUv + vec2(-e.x, e.y), 0.0)), d = look(textureLod(colour, vUv + e, 0.0)), m = look(middle);
+        float low = min(m, min(min(a, b), min(c, d))), high = max(m, max(max(a, b), max(c, d)));
+        if (high - low < .06) return middle;
+        vec2 along = vec2(c + d - a - b, a + c - b - d);
+        along = clamp(along / (min(abs(along.x), abs(along.y)) + max((a + b + c + d) * .03, .008)), -8.0, 8.0) * e;
+        vec4 near = .5 * (textureLod(colour, vUv - along / 6.0, 0.0) + textureLod(colour, vUv + along / 6.0, 0.0));
+        vec4 wide = .5 * near + .25 * (textureLod(colour, vUv - along * .5, 0.0) + textureLod(colour, vUv + along * .5, 0.0));
+        float l = look(wide);
+        return l < low || l > high ? near : wide;
+      }
+
       void main() {
         float ao = occluded > .5 ? texture2D(shade, vUv).r : 1.0;
         // Partly covered pixels hold colour scaled by coverage. Undo that, then lay them over the sky.
         vec4 drawn = textureLod(colour, vUv, 0.0);
+        if (single > .5) drawn = smoothed(drawn);
         // The glow under the car adds up to more than full coverage.
         float mark = drawn.a;
         drawn.a = min(drawn.a, 1.0);
@@ -157,6 +175,7 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
     blend.tide.value += Math.min(50, now - last) / 1000;
     last = now;
     blend.occluded.value = Number(on);
+    blend.single.value = Number(!colour.samples);
     blend.hazeNear.value = near;
     blend.hazeFar.value = far;
     blend.limit.value = limit;
@@ -189,7 +208,12 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
   }
   // Drop the occlusion. Return whether that was still possible.
   render.simplify = () => on && !(on = false);
-  render.reset = () => { on = detail.occlusion; };
+  render.reset = () => {
+    on = detail.occlusion;
+    if (colour.samples === detail.samples) return;
+    colour.samples = detail.samples;
+    colour.dispose();
+  };
   // Build the shaders of something before it shows. That can take seconds, and the page would stand still for them.
   render.prepare = object => {
     renderer.setRenderTarget(colour);

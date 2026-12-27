@@ -69,6 +69,9 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  // What is near hides what is behind it, so draw it first.
+  renderer.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z || a.id - b.id);
   document.body.append(renderer.domElement);
   const scene = new THREE.Scene();
   // Canary Wharf by Andreas Mischok, CC0 https://polyhaven.com/a/canary_wharf
@@ -116,6 +119,9 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const ray = new THREE.Raycaster();
   ray.ray.direction.set(0, -1, 0);
   const settled = { target: new THREE.Vector3(), time: 0 };
+  // The middle and the size of the shadows, and for how many more frames they stay.
+  const cast = new THREE.Vector3();
+  let still = 0, reach = 0;
   let frame = 0;
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
@@ -130,7 +136,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (now - beaten > 1000 || loading) [beats, since, warm] = [-1, now, false];
     beaten = now;
     // On a slow computer one frame alone takes longer than that.
-    if (now - drawn > 200 && ++idle > 4) return void (beaten = 0);
+    if (now - drawn > 200 && ++idle > 4) {
+      beaten = 0;
+      // Before a rest, bring the shadows up to date.
+      if (still < detail.still) {
+        still = 0;
+        redraw();
+      }
+      return;
+    }
     beats++;
     if (now - since >= 500) {
       // The first half second is often uneven.
@@ -261,9 +275,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     else document.body.dataset.ready = 'true';
     const distance = controls.getDistance();
     const { sun } = light;
-    renderer.shadowMap.autoUpdate = distance < 3200;
     sun.shadow.intensity = Number(distance < 3200);
     const extent = Math.max(240, distance * .8);
+    // On Low the shadows stay as they are for a few frames, unless the view jumps.
+    if (distance < 3200 && (still-- <= 0 || cast.distanceTo(target) > extent * .1 || Math.abs(extent / reach - 1) > .1)) {
+      renderer.shadowMap.needsUpdate = true;
+      still = detail.still;
+      cast.copy(target);
+      reach = extent;
+    }
     Object.assign(sun.shadow.camera, {
       left: -extent, right: extent, top: extent, bottom: -extent, near: 1, far: 400 + 2 * extent
     });
