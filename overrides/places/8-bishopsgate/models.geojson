@@ -1,0 +1,87 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-8-bishopsgate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533085,
+          181174
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/8-bishopsgate.glb",
+        "sha256": "d1d61aca0142e138340f98e09089ba6f942271dbfd6ff05c8769a943de7a6a8b",
+        "far": "models/8-bishopsgate-far.glb",
+        "far_sha256": "488cfce2d8fee6d08d4bd704afc2e21fdee0c90efb62bf524f27cd6b86c5d1c8",
+        "landmark": true,
+        "replaces": {
+          "way/1136851848": 2,
+          "way/1136851845": 2,
+          "way/1136851841": 2,
+          "way/1136851840": 4,
+          "way/1136851847": 2,
+          "way/1136851843": 2,
+          "way/1136851846": 2,
+          "way/1136851844": 2,
+          "way/1136851842": 1
+        },
+        "source": "OSM way/1136851840 v4 and its parts for the plan, the lower steps and the top. The two upper steps come from the photos, measured against the Leadenhall Building and 22 Bishopsgate. The listed photos give the storeys, the panes, the fins, the braces and the louvres. The foot is a guess.",
+        "reason": "The generated blocks have plain walls without the box on top, the fins and the terraces.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_%26_8_Bishopsgate_2025-02-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-02-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Bishopsgate,_11_November_2024_(cropped).jpg",
+            "author": "Tom Parnell",
+            "date": "2024-11-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Bishopsgate,_11_November_2024.jpg",
+            "author": "Tom Parnell",
+            "date": "2024-11-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Bishopsgate_seen_from_the_Thames.jpg",
+            "author": "The wub",
+            "date": "2024-10-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Bishopsgate_2023.jpg",
+            "author": "Caledonianl",
+            "date": "2023-05-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Bishopsgate.jpg",
+            "author": "Caledonianl",
+            "date": "2021-11-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Bishopsgate_on_2022-10-30_from_Barbican.jpg",
+            "author": "Sebastiandoe5",
+            "date": "30 October",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
