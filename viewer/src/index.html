@@ -86,9 +86,8 @@
   #minimap canvas { width: 100%; height: 100%; cursor: crosshair; }
   #strip { right: 26px; bottom: 34px; width: 190px; display: flex; justify-content: center; white-space: nowrap; font-size: 13px; }
 
-  /* The three ways to travel. They wait at the foot of the start page, and in the middle as the picker. */
-  #modes { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; gap: 14px; }
-  #modes { pointer-events: none; }
+  /* The ways to travel. They wait at the foot of the start page, and in the middle as the picker. */
+  #modes { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; gap: 14px; pointer-events: none; }
   #modes > div { pointer-events: auto; width: 190px; padding: 16px 0 13px; text-align: center; border-radius: 14px; background: #0c151b8c; transition: background .15s; }
   #modes > div.chosen, #modes > div:hover { background: #f4f3eaf2; color: #101a20; }
   #modes .go { display: block; width: 100%; font-size: 25px; font-weight: 600; letter-spacing: -.3px; }
