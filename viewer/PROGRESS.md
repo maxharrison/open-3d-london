@@ -58,6 +58,8 @@ Problems left: the cranes of the whole map have not been seen at their real plac
 
 Checked on Generator's first areas at Bollo Lane and Waterloo: plain tracks, switches, a level crossing, a viaduct, platforms and the approach to the station. A person and a car cross them.
 
+Sleepers are half as bright again since the page starts at golden hour. In the shade they looked the same as the ballast.
+
 Problems left: the Underground has no third and fourth rail yet, and there are no signals, fences or overhead lines.
 
 ### 2026-12-27: Models are solid as they look
