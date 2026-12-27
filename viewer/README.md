@@ -34,6 +34,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `pad.js` | Reading a controller, its button names and turning the camera |
 | `drive.js` | Driving |
 | `cycle.js` | Riding a bike |
+| `sound.js` | Opens the sound, or a silent stand-in |
 | `bikes/` | The two bike models |
 | `vehicles.js` | Vehicle models, handling and engine settings |
 | `roam.js`, `person.js` | Walking, the free camera and changing between car, bike, person and plane. `person.js` also seats the person on a bike. |

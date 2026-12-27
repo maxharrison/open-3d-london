@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { linear } from './materials.js';
 import { gamepad, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
+import { openSound } from './sound.js';
 import { vehicles, buildVehicle, glowTexture } from './vehicles.js';
 
 export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut, ui }) {
@@ -126,7 +127,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   let audio, muted = false;
   function startSound() {
     if (!audio) {
-      const ctx = new AudioContext();
+      const ctx = openSound();
       const mix = ctx.createDynamicsCompressor(), out = ctx.createGain();
       mix.threshold.value = -16;
       mix.knee.value = 10;

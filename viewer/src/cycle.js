@@ -3,6 +3,7 @@ import { createFoldingBike } from './bikes/folding.js';
 import { createHireBike } from './bikes/hire.js';
 import { gamepad, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
 import { createPerson } from './person.js';
+import { openSound } from './sound.js';
 
 const { clamp, damp } = THREE.MathUtils;
 // Half the width and length for collisions, how high a wall has to be to stop the bike, and the height of the rider's head.
@@ -77,7 +78,7 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   let audio;
   function startSound() {
     if (!audio) {
-      const ctx = new AudioContext(), out = ctx.createGain();
+      const ctx = openSound(), out = ctx.createGain();
       out.gain.value = 0;
       out.connect(ctx.destination);
       const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), data = buffer.getChannelData(0);
