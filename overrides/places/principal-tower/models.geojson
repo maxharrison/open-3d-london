@@ -1,0 +1,100 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-principal-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533386,
+          182103
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/principal-tower.glb",
+        "sha256": "0629038a564809968b10c6321bd6901f1c243734294e90e11435b1e0c7978262",
+        "far": "models/principal-tower-far.glb",
+        "far_sha256": "1c31601def6a17755610afd4434e497d6337d002754a9ba3178acc3020ad4fea",
+        "landmark": true,
+        "replaces": {
+          "way/679575404": 3,
+          "way/679575406": 9,
+          "way/679575409": 4,
+          "way/679575408": 3
+        },
+        "source": "OSM way/679575406 v9 and its three parts for the place and the plan, EA 1 m LiDAR (first return DSM) for the roofs of the middle and the north block, and the listed photos for the floors, the balconies, the panels and the glass top.",
+        "reason": "The generated building is three plain boxes. The real one has round corner balconies, dark bands at every floor, bronze panels and a glass top.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Tower,_London_2026-06-19.jpg",
+            "author": "The wub",
+            "date": "2026-06-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Tower_Shoreditch_High_Street_Hackney,_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Tower_Shoreditch_High_Street_Hackney,_London_England_02.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Tower,_Shoreditch,_London_EC2_(54029506992).jpg",
+            "author": "Mike Lidgley from Barnet (North London), UK",
+            "date": "2024-08-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Tower,_Shoreditch,_London_EC2_(54030378886).jpg",
+            "author": "Mike Lidgley from Barnet (North London), UK",
+            "date": "2024-08-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Tower,_Shoreditch,_London_EC2_(54030630613).jpg",
+            "author": "Mike Lidgley from Barnet (North London), UK",
+            "date": "2024-08-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Place_May_2023.jpg",
+            "author": "GrindtXX",
+            "date": "2023-05-28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Place_Sept_2023.jpg",
+            "author": "GrindtXX",
+            "date": "2023-09-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Principal_Tower_and_Broadgate_Tower_20.09.2020_(1).jpg",
+            "author": "QuintusPetillius",
+            "date": "2020-09-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Braithwaite_Street,_London,_February_2023.jpg",
+            "author": "Gazamp",
+            "date": "Taken on 1",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
