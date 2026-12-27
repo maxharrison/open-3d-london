@@ -35,8 +35,9 @@ COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW
 FLOOR = 3.4
 # How high the eaves of a semi-detached house are in the survey, in metres.
 EAVES = 5.4
-# A building that touches a taller one shows it in the survey for this many metres.
-OVERHANG = 3
+# A building that touches a taller one shows it in the survey for this many metres. Below TOWER, the ridge of a roof at
+# the wall to the next house looks the same, and the rule would do harm.
+OVERHANG, TOWER = 3, 20
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
 
@@ -175,8 +176,7 @@ def estimator(outlines, gardens, sites, lidar):
         rest = polygon.difference(s.union_all(tall).buffer(OVERHANG))
         if rest.area >= 20:
             return min(height, max(FLOOR, lidar.measure(rest, outline=polygon)["p90"]))
-        # All of a small house can be that near to its neighbours, and its own front is as tall as theirs.
-        return max(FLOOR, low) if height > 20 else height
+        return max(FLOOR, low)
 
     def missing(polygon, outline=True, parts=()):
         if outline and (polygon.area < 40 or (
@@ -187,7 +187,7 @@ def estimator(outlines, gardens, sites, lidar):
         rest = polygon.difference(s.union_all(taller)) if taller else polygon
         rest = rest if rest.area > 20 else polygon
         height, low = surface(rest, sites, lidar)
-        if height >= 3 and height > 2 * low:
+        if height > max(TOWER, 2 * low):
             height = alone(rest, height, low, parts)
         # Lower values are cleared sites.
         if height < 3:

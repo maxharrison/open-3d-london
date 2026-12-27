@@ -16,6 +16,8 @@ from scenery import features
 
 # How far a track bed reaches from the middle of its track, in metres.
 TRACK = 4
+# Two tracks up to twice this far apart, beyond their beds, share one.
+BESIDE = 5
 # How far a street and its pavement reach from its middle, in metres.
 STREET = 12
 
@@ -55,13 +57,15 @@ with rasterio.open("out/terrain.tif") as src:
     # A railway in a cutting is no pit, and neither is the hall of its station.
     tracks = [line.buffer(TRACK) for tags, line in features("rails") if tags.get("tunnel", "no") == "no"]
     crossed = s.STRtree(tracks)
+    # The strip between two tracks, such as a platform, is as low as they are.
+    beds = s.get_parts(s.union_all(tracks).buffer(BESIDE).buffer(-BESIDE)).tolist()
     halls = [shape.buffer(-TRACK) for tags, shape in features("buildings") if tags.get("building") == "train_station"
              and len(crossed.query(shape, predicate="intersects"))]
     # A street on the ground keeps its edges, also where a track goes below it.
     streets = [line.buffer(STREET) for tags, line in features("ways") if on_ground(tags)
                and (tags.get("highway") or "").removesuffix("_link") in ROADS]
     cut = [shape.difference(s.union_all(near.geometries[near.query(shape)])) for near in [s.STRtree(streets)]
-           for shape in tracks + halls]
+           for shape in beds + halls]
     cut = [shape for shape in cut if not shape.is_empty]
     low = rasterize(cut, out_shape=ground.shape, transform=src.transform).astype(bool) if cut else roads
     np.maximum(ground, floor, out=ground, where=valid & ~roads & ~low)
