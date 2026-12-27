@@ -75,6 +75,14 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-27: Streets below and beside railways
+
+- The comparison of every street in 9 finished pieces with `london-6b` found about 20 places with a hole of 2 to 7 m or a hump of 4 m: beside platforms, at the ends of viaducts, above gaps in covered railways and below viaducts. Streets keep their height there now.
+- Below a viaduct, streets follow the bare survey over their whole dip, such as Falcon Road at E527331 N175590, with 2% in place of 12%. Before, the display terrain filled such dips.
+- `underpasses.py` opens streets below a railway that OSM has as short tunnels, 22 in the piece 2-1 with paths, such as Old Oak Common Lane at E521374 N181807 and Latchmere Road at E527689 N175932. Before the railways were drawn, one could drive there over the filled ground. With them, a bank or a viaduct stood in the way.
+- Checked on about 40 small areas, with the height along each street against the old map and the bare survey. Eight pieces that touch each other joined with 14 cm at most, before `underpasses.py`.
+- Left: a street that leads into a real tunnel still ends at its mouth, such as the Limehouse Link at E537370 N180677.
+
 ### 2026-12-27: Construction sites
 
 - `sites.py` sorts every site and places buildings at five stages, cranes, hoardings, a gate and machines, after `overrides/docs/SITES.md`. [PIECES.md](PIECES.md#construction-sites-of-a-cell) has the files.

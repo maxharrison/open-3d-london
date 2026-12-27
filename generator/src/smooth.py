@@ -14,6 +14,7 @@ from lidar import DSM, GROUND
 from levels import level as layer, open_rails
 from profiles import ROADS, on_ground, way_width
 from scenery import features
+from underpasses import ENDS, between, ends_of
 
 # How far a track bed reaches from the middle of its track, in metres.
 TRACK = 4
@@ -23,6 +24,8 @@ BESIDE = 5
 STREET = 12
 # A street that dips below a viaduct has the bare survey up to LOW metres from it. The fill comes in up to HIGH metres.
 LOW, HIGH = 60, 150
+# Before the mouth of a tunnel, which is closed, it comes up again over this many metres, so that cars can go on above.
+MOUTH = 60
 
 with rasterio.open("out/terrain.tif") as src:
     ground = src.read(1)
@@ -63,6 +66,9 @@ with rasterio.open("out/terrain.tif") as src:
     tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in open_rails(features("rails"), [])]
     sunk, beds, raised = (s.get_parts(s.union_all([bed for side, bed in tracks if side == level]).buffer(BESIDE)
                                       .buffer(-BESIDE)).tolist() for level in (-1, 0, 1))
+    # A street that passes below a railway has a viaduct over it, whatever the tags of the railway say.
+    under = [(tags, line, way_width(tags) / 2 + 2) for tags, line in features("ways") if ENDS in tags]
+    raised += [line.buffer(edge + 2, cap_style="flat") for _, line, edge in under]
     crossed = s.STRtree([bed for _, bed in tracks])
     halls = [shape.buffer(-TRACK) for tags, shape in features("buildings") if tags.get("building") == "train_station"
              and len(crossed.query(shape, predicate="intersects"))]
@@ -89,9 +95,21 @@ with rasterio.open("out/terrain.tif") as src:
         found |= {int(i) for i in lines.query(ends, predicate="intersects") if streets[i][0].dwithin(beds, HIGH)}
     if found:
         dip = rasterize([streets[i][0].buffer(streets[i][1] + 3) for i in found], out_shape=ground.shape,
-                        transform=src.transform).astype(bool) & valid & ~low
+                        transform=src.transform).astype(bool) & valid
         away = distance_transform_edt(~rasterize(raised, out_shape=ground.shape, transform=src.transform).astype(bool))
         share = np.clip((away - LOW) / (HIGH - LOW), 0, 1)
-        ground[dip] = (bare + share * (ground - bare))[dip]
+        tunnels = [line for tags, line in features("ways") if tags.get("tunnel") == "yes"
+                   and (tags.get("highway") or "").removesuffix("_link") in ROADS]
+        mouths = [s.Point(xy) for xy in s.get_coordinates([line.boundary for line in tunnels])]
+        if mouths:
+            away = distance_transform_edt(~rasterize(mouths, out_shape=ground.shape, transform=src.transform,
+                                                     all_touched=True).astype(bool))
+            share = np.maximum(share, 1 - away / MOUTH)
+        ground[dip] = (bare + share * (np.maximum(bare, floor) - bare))[dip]
+    # The survey can show the railway there, so the street runs on between its ends.
+    for tags, line, edge in under:
+        rows, cols = np.nonzero(rasterize([line.buffer(edge)], out_shape=ground.shape, transform=src.transform))
+        if len(rows):
+            ground[rows, cols] = between(ends_of(tags), np.column_stack(src.transform * (cols + .5, rows + .5)))
     with rasterio.open("data/build/display.tif", "w", **src.profile) as dst:
         dst.write(ground, 1)
