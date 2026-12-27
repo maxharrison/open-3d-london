@@ -27,6 +27,8 @@ VERGE = 8
 SPARE = 4
 # A street passes under a deck when it lies this many metres below it.
 ROOM = 3
+# Two decks that differ by less than this meet at one height, and blend over so many metres.
+MEET, BLEND = .4, 4
 # The first metres of a deck are solid, and the ground stops under them.
 ABUTMENT = 2.3
 # How far along the ground a deck decides the height of the road that meets it.
@@ -586,6 +588,7 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 wedge = polygonal(wedge.intersection(s.Point(point).buffer(20)))
                 deck.area = joined(deck.area, wedge)
         deck.area = without_hairlines(deck.area)
+    settle(decks)
     for deck in decks:
         raise_streets(deck, local, heights, smoothed)
     for deck in decks:
@@ -596,6 +599,24 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 zone = s.transform(mouth.buffer(.3, cap_style="flat"), lambda xy: xy * [1, -1] + origin)
                 for kind in ("road", "paved_road", "sett_road", "cycleway", "pavement", "asphalt_path"):
                     layers[kind].extend(p.intersection(zone) for p in deck.level.layers[kind] if p.intersects(zone))
+
+
+def settle(decks):
+    """Let two decks meet at one height where only a few centimetres part them, such as at the end of a slip road."""
+    shifts = [np.zeros(deck.field.grid.shape) for deck in decks]
+    for (i, deck), (j, other) in combinations(enumerate(decks), 2):
+        if deck.layer != other.layer or not deck.area.dwithin(other.area, .5):
+            continue
+        for k, mine, beside in ((i, deck, other), (j, other, deck)):
+            field = mine.field
+            near = s.contains_xy(beside.area.buffer(BLEND), field.x, field.y)
+            xy = np.column_stack((field.x[near], field.y[near]))
+            # The height of the other deck counts at its nearest point, and less with every metre from it.
+            away = s.distance(s.points(xy), beside.area)
+            step = beside.field(xy) - field.grid[near]
+            shifts[k][near] += step / 2 * (1 - away / BLEND) * np.clip((MEET - abs(step)) / MEET * 2, 0, 1)
+    for deck, shift in zip(decks, shifts):
+        deck.field.grid = deck.field.grid + shift
 
 
 def fit_ground(deck, heights, smoothed):

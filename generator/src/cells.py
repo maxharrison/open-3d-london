@@ -142,10 +142,12 @@ def split(objects, homes, trees, corner, about):
     return cells, places
 
 
-def index():
-    """The value that index.js gives the page, with only the cells of the last build."""
+def index(every=False):
+    """The value that index.js gives the page, with only the cells of the last build, or with every cell."""
     text = (OUT / "index.js").read_text()
     value = json.loads(text[text.index("(") + 1:text.rindex(")")])
+    if every:
+        return value
     piece = value["pieces"].index(read_area()["piece"])
     return value | {"cells": [cell for cell in value["cells"] if cell[2] == piece]}
 

@@ -23,7 +23,7 @@ from objects import write_objects
 from scenery import features
 
 # The level of a canal that a piece of the map sees only in part, by a point in it. It comes from the whole canal.
-CANALS = {(522866, 182315): 29.41, (533618, 183688): 16.92}
+CANALS = {(522866, 182315): 29.41, (533618, 183688): 16.55}
 SMOOTHING = 2
 # How far a slanted edge can stray from the ground before it gets another point, in metres.
 BEND = .05

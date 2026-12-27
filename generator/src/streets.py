@@ -861,12 +861,17 @@ def paint_map(net, decks, shade):
 
 def simple(ways):
     """Short driveways are strips of paving and not streets, so they have no kerb. Tracks and bridleways are paths, and
-    of earth where OSM names no surface. A covered way is like a passage through a building."""
+    of earth where OSM names no surface. A covered way is like a passage through a building, and up to three steps on a
+    long line are a path."""
     for tags, geom in ways:
         if tags.get("tunnel") in ("covered", "passage"):
             tags = tags | {"tunnel": "building_passage"}
         if tags.get("highway") in ("track", "bridleway"):
             tags = {"surface": "dirt", "width": "3"} | tags | {"highway": "path"}
+        # OSM does not say where on a long line the few steps are.
+        if tags.get("highway") == "steps" and tags.get("step_count") in ("1", "2", "3"):
+            if geom.length > 3 * int(tags["step_count"]):
+                tags = tags | {"highway": "footway"}
         if tags.get("service") == "driveway" and geom.length < DRIVE:
             tags = tags | {"highway": "footway", "width": tags.get("width") or "3"}
         yield tags, geom

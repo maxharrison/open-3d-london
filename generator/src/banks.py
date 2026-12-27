@@ -354,9 +354,11 @@ class Banks:
         self.water = waters[0]
         self.basins = [(water, level) for water, (_, level) in zip(waters[1:], self.docks)]
         self.build_gates([(body, level) for body, (_, level) in zip(own, bodies)])
-        self.dry = polygonal_union(self.map.difference(self.open.difference(self.islets)),
-                                   # A sliver beside a tread would stand at the level of the street.
-                                   self.stairs.intersection(self.open).buffer(-.03))
+        land, stairs = self.map.difference(self.open.difference(self.islets)), self.stairs.intersection(self.open)
+        # A sliver beside a tread would stand at the level of the street, but the top reaches the quay.
+        inner = stairs.buffer(-.03)
+        top = inner.buffer(.04, cap_style="flat", join_style="mitre").intersection(stairs).intersection(land.buffer(.04))
+        self.dry = polygonal_union(land, inner, top)
         # A building that stands in the water reaches down to it.
         edge = self.cells(self.open.buffer(BLUR)) & self.cells(s.union_all(self.wet_buildings).buffer(1))
         smoothed[edge] = self.tide[edge]
