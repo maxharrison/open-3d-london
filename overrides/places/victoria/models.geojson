@@ -1,0 +1,100 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-victoria",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528926,
+          179020
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/victoria.glb",
+        "sha256": "5bdcfa1857dcc3e9403ff5d868a4052546e81148a99cfbb971a22d65e6a9241b",
+        "far": "models/victoria-far.glb",
+        "far_sha256": "dd3f962524473155669f86300335d4700df3e9dea705e70dc444152a31be1240",
+        "alone": true,
+        "level": 4.1,
+        "replaces": {
+          "relation/6036811": 16,
+          "way/402819701": 2,
+          "relation/6039362": 3
+        },
+        "source": "OSM relation/6036811 v16 and relation/6039362 v3 for the outlines, way/1471832624 v2 and way/1471832766 v1 for the edges of the two arched roofs, EA 1 m LiDAR (first return DSM) for the height and shape of every roof, and the listed photos for the fronts, the canopy and the inside.",
+        "reason": "The generated building is a red block of one height round an empty yard, without the two fronts, the canopy and the arched roofs. The two arched roofs lie outside the outlines and the map does not draw them, so the model stands on its own.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_entrance,_London_Victoria_Station_-_geograph.org.uk_-_7769002.jpg",
+            "author": "David Martin",
+            "date": "2024-05-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_Station_frontage_(9583233333).jpg",
+            "author": "Loco Steve from Bromley , UK",
+            "date": "2013-08-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_Station_frontage.jpg",
+            "author": "No machine-readable author provided. Canley assumed (based on copyright claims).",
+            "date": "2005-11-14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_station_main_entrance.jpg",
+            "author": "Ralf Roletschek (talk) - Fahrradtechnik auf fahrradmonteur.de",
+            "date": "2010-10-13",
+            "licence": "FAL"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ecclestone_Bridge_Road,_Entrance_to_Victoria_Station_-_geograph.org.uk_-_3606497.jpg",
+            "author": "PAUL FARMER",
+            "date": "2013-08-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Roof_of_London_Victoria.jpg",
+            "author": "TheJRB",
+            "date": "2011-10-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_Station_-_Belgrave_Road_-_Eccleston_Bridge.jpg",
+            "author": "ell brown",
+            "date": "2015-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_concourse_and_timetable_2018-06-14.jpg",
+            "author": "Adrian Scottow",
+            "date": "2018-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_Station_(48697174266).jpg",
+            "author": "Daniel from Glasgow, United Kingdom",
+            "date": "2019-09-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_Station_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          }
+        ]
+      }
+    }
+  ]
+}
