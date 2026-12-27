@@ -23,7 +23,8 @@
         "sha256": "7ca172fe4f717fa0a5a31d4738769f2cc96ad46671985e57f30dced8313ac940",
         "far": "models/20-fenchurch-far.glb",
         "far_sha256": "b4cc29491012e4a0cd4ecdafcd8d4c5bb47816b15052af1f464f6bd683c14b7e",
-        "landmark": true,
+        "alone": true,
+        "level": 16.62,
         "replaces": {
           "way/949000209": 1,
           "way/949000210": 1,
@@ -35,6 +36,7 @@
           "way/949000276": 1,
           "way/949000253": 1,
           "way/949000298": 1,
+          "way/949000146": 2,
           "way/949000188": 1,
           "way/949000187": 1,
           "way/949000161": 1,
@@ -49,6 +51,7 @@
           "way/949000230": 1,
           "way/949000297": 1,
           "way/949000252": 1,
+          "way/949000145": 2,
           "way/949000206": 1,
           "way/949000274": 1,
           "way/949000251": 1,
@@ -221,6 +224,7 @@
           "way/949000160": 1,
           "way/949000189": 1,
           "way/949000190": 1,
+          "way/949000148": 2,
           "way/949000235": 1,
           "way/949000280": 1,
           "way/949000257": 1,
@@ -236,7 +240,8 @@
           "way/949000278": 1,
           "way/949000255": 1,
           "way/949000155": 1,
-          "way/949000277": 1
+          "way/949000277": 1,
+          "way/949000147": 2
         },
         "source": "OSM way/201247295 v31 and its parts for the plan of each floor, EA 1 m LiDAR (first return DSM) for the height of the roof, and the listed photos for the fins, the fronts and the sky garden.",
         "reason": "The generated building is a stack of plain steps, without the fins, the white frames and the open ends of the sky garden.",
