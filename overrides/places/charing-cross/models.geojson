@@ -97,6 +97,11 @@
           "way/1376788603": 2,
           "way/1376788602": 2
         },
+        "tracks": {
+          "area": [[[530185.0, 180464.2], [530229.6, 180518.4], [530236.3, 180512.9], [530228.2, 180503.1], [530238.6, 180494.5], [530236.8, 180492.3], [530275.0, 180460.8], [530277.5, 180463.8], [530277.8, 180463.5], [530279.3, 180465.4], [530281.8, 180463.3], [530277.9, 180458.4], [530363.1, 180388.1], [530328.6, 180346.3], [530202.4, 180450.3], [530202.0, 180450.2]]],
+          "ends": [[530331.9, 180350.3, 12.14], [530342.9, 180363.8, 12.14], [530345.1, 180366.4, 12.14], [530352.5, 180375.3, 12.14], [530354.8, 180378.1, 12.14], [530360.3, 180384.8, 12.14]],
+          "rails": true
+        },
         "source": "OSM way/27038418 v40 and its parts for the outline and all plans, EA 1 m LiDAR (first return DSM) for the height and shape of every roof, OSM for the tracks, and the listed photos for the walls, the great window, the hotel and the platforms.",
         "reason": "The generated building has the right blocks but no arches of glass, no towers with green roofs, no hotel front and no platforms.",
         "photos": [
