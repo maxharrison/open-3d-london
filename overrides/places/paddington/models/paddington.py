@@ -666,6 +666,18 @@ def hall(m, detail):
             quad(m, CREAM, p - .08 * RIGHT, p + .08 * RIGHT, q + .08 * RIGHT, q - .08 * RIGHT, look)
 
 
+def fences(m):
+    """Walls below the floors where the map draws a road under them: the taxi road, and the road that goes through the hall by
+    the canal. The page starts people and cars on roads, and would put them under the floor. The walls stand closer than a car
+    is wide, so nothing fits there."""
+    for c, ls in ((112.3, (165, 181, 213)), (114, (165, 181, 213)), (115.7, (165, 181, 213)), (117.4, (165, 179)), (119, (165, 179)),
+                  (117.4, (206, 214)), (119, (206, 214))):
+        strip(m, CREAM, [at(c, l, DEPTH) for l in ls], [at(c, l, street(l) + LIP) for l in ls], RIGHT)
+    for shift in (-1.8, 0, 1.8):
+        a, b = ((c + shift, l, 10) for c, l in ((123.7, 284), (117.4, 301)))
+        quad(m, CREAM, at(*a[:2], DEPTH), at(*b[:2], DEPTH), at(*b), at(*a), RIGHT)
+
+
 def full():
     m = Model(MATERIALS)
     old_barrels(m, 14)
@@ -700,6 +712,7 @@ def simple():
     outer_wall(m, False)
     canopy(m, False)
     hall(m, False)
+    fences(m)
     return m
 
 

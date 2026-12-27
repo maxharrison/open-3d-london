@@ -23,6 +23,7 @@ Ask the maintainer before you start one of these.
 - [ ] Find out what way/1423007806 is, E529921 N183358, north of St Pancras. OSM has it as `building=yes` since August 2025. The survey is older and shows only the tracks there, at about 23.5 m above sea level. The map draws a block of a guessed height in the way of the tracks. If it is the deck under the tracks, give it their height.
 - [ ] Correct the podium of Millbank Tower, way/111633682. The map draws brick walls and about 2 m too little height. The real one has a band of glass between stone edges.
 - [ ] The ribs of Euston Tower and the fins of 8 and 100 Bishopsgate shimmer a little at 60 to 330 m. A trial on Euston Tower moved the camera by 30 cm and compared the pictures. Ribs of 0.24 m instead of 0.15 m change nothing. Every second rib, 0.3 m wide, takes away 32% of the shimmer along a side and 6 to 9% from two other places, but looks too coarse from close by. A simpler version for the middle distance would be better, and Engine has offered to look at that.
+- [ ] Low priority: give Lloyd's of London its sunken ground floor and the steps down to it. The map's ground is almost level there, so Generator has to lower it first.
 - [ ] 1 America Square, way/369604778, stands on the ground across the tracks of Fenchurch Street station. The real offices stand over the tracks.
 
 ## Done

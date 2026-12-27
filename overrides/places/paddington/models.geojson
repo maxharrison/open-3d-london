@@ -22,8 +22,9 @@
         "file": "models/paddington.glb",
         "sha256": "290bcc697b3c89bb0c39f6cd06b5575f6e746a0b834084fc9f75b3973e40e35c",
         "far": "models/paddington-far.glb",
-        "far_sha256": "f5171e4e35585097224bb90976d0e054ee19f55b4d3e052b2adfbc4de2b31b4a",
-        "landmark": true,
+        "far_sha256": "ee3ff452521dc9846ab2b0176a95459e1ffe3b33afdddc5e4a9a24925cb6da41",
+        "alone": true,
+        "level": 23.93,
         "replaces": {
           "way/1540847324": 1,
           "way/1540847325": 1,
