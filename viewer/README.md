@@ -6,7 +6,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 ## Files
 
-`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes, the small map to `out/minimap/`, and with `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
+`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes. `minimap.py` writes the small map to `out/minimap/`, and `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
 
 | File in `src/` | Contents |
 | --- | --- |
@@ -229,4 +229,6 @@ After a stop, get out and walk around. The same plane waits for you. To take off
 
 ## Small map
 
-The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point. `build.py` cuts the static map of each piece into one picture for each cell, in `out/minimap/`. Keep that folder beside `out/map.html`.
+The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point.
+
+`minimap.py` cuts the static map of each piece into pictures of each cell, in `out/minimap/`. Keep that folder beside `out/map.html`. It draws the buildings and trees of the finished near files into them, with landmarks in a warmer colour. Nothing covers a road but a light shade of the trees. The far pictures leave out the edges of buildings. The overview also leaves out the trees, and its buildings are fainter.

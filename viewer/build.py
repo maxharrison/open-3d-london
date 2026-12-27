@@ -9,11 +9,9 @@ import sys
 import warnings
 from pathlib import Path
 
-import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 from rasterio.io import MemoryFile
-from rasterio.windows import Window
 
 viewer = Path(__file__).parent / "src"
 three = Path(os.environ["THREE"])
@@ -51,36 +49,8 @@ for path in [*Path("data/materials").glob("*_1k.jpg"), *walls]:
 # The simplest level of the map, for all that is far away.
 subprocess.run([sys.executable, viewer.parent / "horizon.py"], check=True)
 
-# Cut the static maps of the pieces into one picture for each cell of 768 m, at half a metre and at two metres a pixel.
-# One small picture at eight metres a pixel shows the whole map.
-squares = Path("out/minimap")
-shutil.rmtree(squares, ignore_errors=True)
-squares.mkdir()
-index = Path("out/tiles/index.js").read_text()
-index = json.loads(index[index.index("(") + 1:index.rindex(")")])
-CELL = 768
-west, north = (min(cell[axis] for cell in index["cells"]) * CELL for axis in (0, 1))
-east, south = ((max(cell[axis] for cell in index["cells"]) + 1) * CELL for axis in (0, 1))
-overview = np.zeros((3, (south - north) // 8, (east - west) // 8), "uint8")
-
-
-def save(name, pixels):
-    with rasterio.open(squares / f"{name}.webp", "w", driver="WEBP", count=3, dtype="uint8",
-                       width=pixels.shape[2], height=pixels.shape[1], QUALITY=85) as image:
-        image.write(pixels)
-
-
-for number, piece in enumerate(index["pieces"]):
-    own = [cell[:2] for cell in index["cells"] if cell[2] == number]
-    left, top = (min(cell[axis] for cell in own) for axis in (0, 1))
-    with rasterio.open(f"out/tiles/{piece}/map.png") as src:
-        for column, row in own:
-            window = Window((column - left) * 2 * CELL, (row - top) * 2 * CELL, 2 * CELL, 2 * CELL)
-            for name, pixels in (("", 1536), ("_far", 384)):
-                save(f"{column}_{row}{name}", src.read(window=window, out_shape=(3, pixels, pixels), resampling=Resampling.average))
-            u, v = (column * CELL - west) // 8, (row * CELL - north) // 8
-            overview[:, v:v+96, u:u+96] = src.read(window=window, out_shape=(3, 96, 96), resampling=Resampling.average)
-save("overview", overview)
+# The small map, with the buildings and trees.
+subprocess.run([sys.executable, viewer.parent / "minimap.py"], check=True)
 
 # Browsers refuse ES modules on file:// pages, so bundle the modules into one classic script.
 # Resolve 'three' and 'three/addons/...' to the pinned package through a node_modules folder.
