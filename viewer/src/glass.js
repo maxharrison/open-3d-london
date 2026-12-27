@@ -26,6 +26,36 @@ export const skyShader = `
   }
 `;
 
+// The clouds of the background, with crisp bright tops and grey undersides. Windows and water keep the plain ones above,
+// which cost less.
+export const cloudShader = `
+  // The first octaves give the shape. The finer ones are folded, which makes round puffs with creases between them.
+  float cloudField(vec2 p, int octaves) {
+    float n = 0.0, size = .5;
+    for (int i = 0; i < octaves; i++) {
+      float v = skyNoise(p);
+      n += size * (i < 2 ? v : abs(2.0 * v - 1.0));
+      p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1;
+      size *= .5;
+    }
+    return n;
+  }
+  vec3 clouds(vec3 dir) {
+    vec3 clear = air(dir);
+    float cover = min(1.0, cloud * 1.15) * smoothstep(.01, .1, dir.y);
+    if (cover <= 0.0) return clear;
+    vec2 p = dir.xz / (dir.y + .2) * 1.7;
+    float n = cloudField(p, 6), thick = smoothstep(.5, .58, n);
+    if (thick <= 0.0) return clear;
+    // The top of a cloud is what lies nearer overhead. Where it thins out up there or towards the sun, light comes in.
+    vec2 lift = sunward.xz * .08 - p * .11;
+    float bright = clamp(.45 + 3.8 * (cloudField(p, 4) - cloudField(p + lift, 4)), 0.0, 1.0);
+    bright = mix(1.0, bright, smoothstep(.0, .12, n - .5)) * (1.0 - .3 * smoothstep(.62, .8, n));
+    vec3 lining = mix(horizon * .5 + zenith * .25, horizon * vec3(1.5, 1.3, 1.15) + glow * .3, bright) + glow * .9 * pow(max(dot(dir, sunward), 0.0), 5.0);
+    return mix(clear, lining, thick * cover);
+  }
+`;
+
 // What a window shows: the sky or an invented street opposite in the reflection, and a room behind.
 // Distances are in metres. Directions are along the wall, up and outwards.
 export const glassShader = `

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { detail } from './detail.js';
-import { skyShader } from './glass.js';
+import { cloudShader, skyShader } from './glass.js';
 import { LAKE, RIVER, waterShader } from './water.js';
 import { SAOShader } from 'three/addons/shaders/SAOShader.js';
 
@@ -90,13 +90,14 @@ export function setupOcclusion(renderer, scene, camera, light, redraw) {
       #endif
 
       ${skyShader}
+      ${cloudShader}
       uniform vec3 sunshine;
       #ifdef WATER
         ${waterShader}
       #endif
       vec3 sky(vec3 dir) {
         // Below the horizon, past the edge of the map, fade to a deeper blue.
-        vec3 c = mix(cloudy(dir), horizon * .3 + zenith * .5, 1.0 - exp(min(dir.y, 0.0) * 1.8));
+        vec3 c = mix(clouds(dir), horizon * .3 + zenith * .5, 1.0 - exp(min(dir.y, 0.0) * 1.8));
         float s = max(dot(dir, sunward), 0.0);
         return c + glow * 14.0 * smoothstep(.99985, .99995, s);
       }
