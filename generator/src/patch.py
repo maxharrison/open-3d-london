@@ -143,7 +143,7 @@ def main(place, source, target, code):
                        for value in (old, new))
     moved = [name for name in sorted({*models, *earlier}) if models.get(name) != earlier.get(name)
              or new["gone"].get(name) != old["gone"].get(name)
-             or (after / f"model_{name}.js").exists() and f"model_{name}.js" in changed]
+             or any(f"model_{name}{end}.js" in changed for end in ("", "_far"))]
     for name in changed:
         if name.startswith("near_"):
             cell = tuple(map(int, name[5:-3].split("_")))

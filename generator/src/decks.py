@@ -1,4 +1,5 @@
-"""Road decks above the ground: where each one starts and ends, how high and wide it is, and what holds it up.
+"""Decks of roads and railways above the ground: where each one starts and ends, how high and wide it is, and what
+holds it up.
 LEVELS.md describes the plan. levels.py works out the heights."""
 
 from collections import defaultdict
@@ -14,12 +15,19 @@ from shapely.ops import substring
 
 import levels
 from lidar import DSM, DTM
+from models import halls
+from profiles import ROADS, way_width
+from scenery import features
 
 # A road stands on a deck where it is this many metres above the bare ground.
 RISE = 1
 # Metres from the road surface to the underside, and the size of the walls along the edges.
 DEPTH = .9
 PARAPET = 1.0
+# The wall of a railway viaduct, above the ballast.
+LOW = .5
+# The way beside the track on a railway viaduct.
+WALKWAY = 1.2
 THICK = .3
 # The survey can widen a deck by this many metres beyond the carriageway on each side.
 VERGE = 8
@@ -31,14 +39,19 @@ ROOM = 3
 MEET, BLEND = .4, 4
 # The first metres of a deck are solid, and the ground stops under them.
 ABUTMENT = 2.3
+# The ground beside the street at the end of a deck comes down over this many metres.
+AWAY = 6
 # How far along the ground a deck decides the height of the road that meets it.
 REACH = 40
+# A road and a railway that cross with this much between them are no level crossing. A bridge over a track reaches this
+# far from its middle, and one over a street this far beyond its carriageway.
+UNDER, BESIDE, SIDEWALK = 2.5, 6, 2
 
 
 class Deck:
-    """One connected stretch of raised road on one layer."""
-    def __init__(self, layer):
-        self.layer = layer
+    """One connected stretch of raised road or railway on one layer."""
+    def __init__(self, layer, rail=False):
+        self.layer, self.rail = layer, rail
         # Road pieces as (samples, heights, half width, survey edges on the left and right).
         self.roads = []
         # Heights of what joins it, as (samples, heights), so both sides of a joint agree.
@@ -83,9 +96,9 @@ def groups(net, mask):
     return label[net.node], length
 
 
-def raised(net, z, ground):
-    """Which road samples stand on a deck."""
-    road = np.array([row[1] == "road" for row in net.rows])[net.way]
+def raised(net, z, ground, kind):
+    """Which samples of the roads or of the railways stand on a deck."""
+    road = np.array([row[1] == kind for row in net.rows])[net.way]
     up = road & (net.layer >= 0) & (z - ground > RISE)
     # Close short gaps, such as a mound of ground kept in the survey.
     gap = road & net.raised & ~up
@@ -192,20 +205,77 @@ def number(net, z, up, layer, outlines):
 
 
 def split(ways, areas, outlines, water):
-    """Cut the roads where they leave the ground. Return the ways and areas, with each raised one tagged with its
-    deck, the decks, and the heights at both ends of each flight of steps, by its line."""
+    """Cut the roads and railways where they leave the ground. Return the ways and areas, with each raised one tagged
+    with its deck, the decks, those of the railways last, the heights at both ends of each flight of steps, by its
+    line, the railways in the open like the ways, and the points and heights of those on the ground."""
+    rails = [(row[5], row[0]) for row in levels.ways([])]
     if not any(row[4] for row in levels.ways(ways)):
-        return ways, areas, [], {}
+        return ways, areas, [], {}, rails, []
     net = levels.build(ways)
     dsm, dtm, buildings = levels.surveys(net)
     height, trust, ground = levels.observe(net, dsm, dtm, buildings)
     z = levels.solve(net, height, trust, ground)[net.node]
+    ground = beneath(net, z, ground, ways)
     first = np.searchsorted(net.way, np.arange(len(net.rows) + 1))
     steps = {row[0].wkb: (z[a], z[b - 1]) for row, a, b in zip(net.rows, first, first[1:])
              if row[5].get("highway") == "steps"}
-    up = raised(net, z, ground)
-    if not up.any():
-        return ways, areas, [], steps
+    survey = z, ground, dsm, trust, s.STRtree(buildings)
+    decks, pieces, up, label, _ = cut(net, "road", survey, outlines)
+    join_squares(decks, areas, dsm, buildings)
+    if decks:
+        attach(net, z, up, label, decks, pieces)
+        land(net, steps, decks, pieces)
+    result = []
+    for tags, geom in ways:
+        for line in s.get_parts(geom):
+            result.extend(pieces.get(line.wkb, [(tags, line)]))
+    areas = [row for tags, geom in areas for row in on_deck(tags, geom, decks, water)]
+    viaducts, pieces, *_, grades = cut(net, "rail", survey, outlines)
+    rails = [(tags | {"deck": tags["deck"] + len(decks)} if "deck" in tags else tags, part)
+             for row in rails for tags, part in pieces.get(row[1].wkb, [row])]
+    return result, areas, decks + viaducts, steps, rails, grades
+
+
+def beneath(net, z, ground, ways):
+    """The ground below each sample, where a railway and a street cross at two heights. There the bare survey can show
+    the upper one, and no deck would stand over the lower one."""
+    ground, points = ground.copy(), s.points(net.xy)
+    # Below a railway lies the street, as the display terrain has it.
+    streets = [line.buffer(way_width(tags) / 2 + SIDEWALK) for tags, line in ways
+               if (tags.get("highway") or "").removesuffix("_link") in ROADS and levels.level(tags) <= 0
+               and tags.get("tunnel", "no") == "no"]
+    rail = np.flatnonzero(net.rail & (net.layer >= 0))
+    over = rail[np.unique(s.STRtree(streets).query(points[rail], predicate="within")[0])]
+    if len(over):
+        bounds = np.r_[net.xy[over].min(axis=0), net.xy[over].max(axis=0)] + [-5, -5, 5, 5]
+        street = levels.Surface("data/build/display.tif", bounds)(net.xy[over])
+        clear = z[over] - street > UNDER
+        ground[over[clear]] = np.minimum(ground[over], street)[clear]
+    # Below a road lies the track, with its bed and the bank beside it.
+    low, road = np.flatnonzero(net.rail & ~net.raised), np.flatnonzero(~net.rail & (net.layer >= 0))
+    if len(low) and len(road):
+        away, k = cKDTree(net.xy[low]).query(net.xy[road])
+        clear = (away < BESIDE) & (z[road] - z[low[k]] > UNDER)
+        ground[road[clear]] = np.minimum(ground[road], z[low[k]])[clear]
+    return ground
+
+
+def cut(net, wanted, survey, outlines):
+    """The decks of the roads or of the railways. Return them with the pieces of each line by its line, whether each
+    sample is on a deck, and the number of its deck."""
+    z, ground, dsm, trust, tree = survey
+    first = np.searchsorted(net.way, np.arange(len(net.rows) + 1))
+    up = raised(net, z, ground, wanted)
+
+    if wanted == "road" and not up.any():
+        return [], {}, up, np.full(len(up), -1), []
+
+    # A railway on a lower layer can lie in an open cutting, or below the ground or a building all the same.
+    hidden = net.rail & (net.layer < 0)
+    if wanted == "rail" and hidden.any():
+        below = np.flatnonzero(hidden)
+        roofed = np.isin(np.arange(len(below)), tree.query(s.points(net.xy[below]), predicate="within")[0])
+        hidden[below] = roofed | (z[below] < ground[below] - UNDER)
 
     # An approach without a layer takes the one of the nearest bridge that it leads to.
     layer = np.maximum(net.layer, 1)
@@ -214,12 +284,13 @@ def split(ways, areas, outlines, water):
         on = up & (whole == i)
         mapped, loose = np.flatnonzero(on & net.raised), np.flatnonzero(on & ~net.raised)
         layer[loose] = layer[mapped][cKDTree(net.xy[mapped]).query(net.xy[loose])[1]]
-    label = number(net, z, up, layer, outlines)
-    decks = [Deck(int(np.bincount(layer[label == i].astype(int)).argmax())) for i in range(label.max() + 1)]
+    label = number(net, z, up, layer, outlines) if up.any() else np.full(len(up), -1)
+    decks = [Deck(int(np.bincount(layer[label == i].astype(int)).argmax()), wanted == "rail")
+             for i in range(label.max() + 1)]
 
     pieces, joins, streets = {}, defaultdict(list), []
     for way, (line, kind, width, _, _, tags) in enumerate(net.rows):
-        if kind != "road":
+        if kind != wanted:
             continue
         a, b = first[way], first[way + 1] - 1
         ids = label[a:b + 1]
@@ -231,13 +302,23 @@ def split(ways, areas, outlines, water):
         for c, d in zip(cuts, cuts[1:]):
             found = ids[c:d + 1][ids[c:d + 1] >= 0]
             deck = int(np.bincount(found).argmax()) if len(found) else -1
-            part = line if (c, d) == (0, b - a) else substring(line, along[c], along[d])
-            parts.append((plain | {"deck": deck} if deck >= 0 else plain if (ids >= 0).any() or net.raised[a] else tags, part))
             i = np.arange(a + c, a + d + 1)
-            if deck >= 0:
-                decks[deck].roads.append((net.xy[i], z[i], width / 2, i))
-            elif len(i) > 1 and net.layer[a] >= 0:
-                streets.append((net.xy[i], z[i], width / 2, part))
+            if deck < 0 and wanted == "rail" and net.layer[a] < 0:
+                turns = [0, *(np.flatnonzero(np.diff(hidden[i])) + 1), d - c]
+                for e, f in zip(turns, turns[1:]):
+                    if f > e:
+                        part = substring(line, along[c + e], along[c + f])
+                        parts.append((tags | {"hidden": "yes"} if hidden[i[e]] else tags, part))
+                        if not hidden[i[e]]:
+                            streets.append((net.xy[i[e:f + 1]], z[i[e:f + 1]], width / 2, part))
+            else:
+                part = line if (c, d) == (0, b - a) else substring(line, along[c], along[d])
+                on_ground = plain if (ids >= 0).any() or net.raised[a] else tags
+                parts.append((plain | {"deck": deck} if deck >= 0 else on_ground, part))
+                if deck >= 0:
+                    decks[deck].roads.append((net.xy[i], z[i], width / 2, i))
+                elif len(i) > 1 and net.layer[a] >= 0:
+                    streets.append((net.xy[i], z[i], width / 2, part))
             for end, inner in ((i[0], i[1:]), (i[-1], i[-2::-1])):
                 joins[net.node[end]].append((deck, end, inner, width / 2, net.xy[i], z[i]))
         pieces[line.wkb] = parts
@@ -257,25 +338,25 @@ def split(ways, areas, outlines, water):
                 for other in ids - {deck}:
                     decks[deck].joints.append((net.xy[end], out / np.linalg.norm(out), half, other))
 
-    tree = s.STRtree(buildings)
     for deck in decks:
-        deck.roads = [(xy, heights, half, sides) for (xy, heights, half, _), sides in
-                      zip(deck.roads, edges(net, [row[3] for row in deck.roads], z, dsm, trust, tree))]
+        if deck.rail:
+            deck.roads = [(xy, heights, half, np.full((2, len(xy)), half + WALKWAY)) for xy, heights, half, _ in deck.roads]
+        else:
+            deck.roads = [(xy, heights, half, sides) for (xy, heights, half, _), sides in
+                          zip(deck.roads, edges(net, [row[3] for row in deck.roads], z, dsm, trust, tree))]
         deck.reach, deck.run = reach(deck, outlines)
-    join_squares(decks, areas, dsm, buildings)
-    attach(net, z, up, label, decks, pieces)
-    land(net, steps, decks, pieces)
-    result = []
-    for tags, geom in ways:
-        for line in s.get_parts(geom):
-            result.extend(pieces.get(line.wkb, [(tags, line)]))
+        if deck.rail:
+            # The platforms of a station on a viaduct stand on it too.
+            beside = [shape.buffer(.5) for tags, shape in features("platforms") if levels.level(tags) == deck.layer
+                      and shape.dwithin(deck.run, 2)]
+            deck.reach = polygonal(s.union_all([deck.reach, *beside], grid_size=.01).buffer(1.5).buffer(-1.5))
     # The streets that a deck can raise, each with the nearest end of the deck.
     near = s.STRtree([part for *_, part in streets])
     for deck in decks:
         ends = [s.Point(point) for point, _, _, other in deck.joints if other < 0]
         beside = {int(k): end for end in ends for k in near.query(end, predicate="dwithin", distance=REACH)}
         deck.ramps = [(*streets[k][:3], np.array(min(ends, key=streets[k][3].distance).coords[0])) for k in beside]
-    return result, [row for tags, geom in areas for row in on_deck(tags, geom, decks, water)], decks, steps
+    return decks, pieces, up, label, [(xy, z) for xy, z, *_ in streets]
 
 
 def on_deck(tags, geom, decks, water):
@@ -343,6 +424,9 @@ def reach(deck, outlines):
     if not mapped:
         return surveyed, surveyed
     mapped = s.union_all(mapped, grid_size=.01)
+    if deck.rail:
+        # Many tracks side by side need more room than the outline of one bridge.
+        return surveyed.union(mapped, grid_size=.01), surveyed
     # The survey still decides beyond the ends of the outline, where the deck runs on to meet the ground.
     along = lines.intersection(mapped).buffer(VERGE + 20, cap_style="flat")
     return surveyed.difference(along).union(mapped, grid_size=.01).buffer(0), surveyed
@@ -521,6 +605,8 @@ def lay_out(decks, layers, origin, heights, smoothed):
         walks = {kind: s.area(deck.level.layers[kind]).sum()
                  for kind in ("pavement", "asphalt_path", "setts", "cobbles")}
         deck.fill = max(walks, key=walks.get) if sum(walks.values()) > .05 * deck.area.area else "road"
+        if deck.rail:
+            deck.fill = "ballast"
 
         # A street that turns off at the end of the deck keeps its own ground.
         lanes = [s.LineString(xy).buffer(half, cap_style="flat") for (xy, _), (_, _, half, _) in
@@ -539,7 +625,7 @@ def lay_out(decks, layers, origin, heights, smoothed):
             point, out, half, _ = joint
             across, wide = out[::-1] * [-1, 1], half + VERGE
             line = s.LineString(point + share(deck.joints, joint, wide + SPARE)[:, None] * across)
-            parts = s.get_parts(line.intersection(deck.area.buffer(.5)))
+            parts = [part for part in s.get_parts(line.intersection(deck.area.buffer(.5))) if not part.is_empty]
             line = min(parts, key=lambda part: part.distance(s.Point(point)), default=line)
             # The whole deck opens, unless it runs on far to one side.
             ends = (s.get_coordinates(line)[[0, -1]] - point) @ across
@@ -588,9 +674,22 @@ def lay_out(decks, layers, origin, heights, smoothed):
                 wedge = polygonal(wedge.intersection(s.Point(point).buffer(20)))
                 deck.area = joined(deck.area, wedge)
         deck.area = without_hairlines(deck.area)
+    # A station model brings its own floor, and our viaduct has no wall where it meets that.
+    built = s.transform(s.union_all([area for area, *_ in halls()]), local)
+    for deck in decks:
+        if deck.rail and deck.area.intersects(built):
+            # A track can meet the floor at an angle, so let its bed run on into the station before the cut.
+            lanes = [s.LineString(xy).buffer(half + WALKWAY, cap_style="square") for (xy, _), (_, _, half, _) in
+                     zip(deck.lines, deck.roads) if built.dwithin(s.multipoints(xy[[0, -1]]), .1)]
+            whole = joined(deck.area, s.union_all(lanes)).buffer(2.5, quad_segs=4).buffer(-2.5, quad_segs=4)
+            deck.area = without_hairlines(whole.difference(built))
+            deck.openings.append(built.buffer(.5))
     settle(decks)
     for deck in decks:
-        raise_streets(deck, local, heights, smoothed)
+        deck.lanes = [(local(xy), half) for xy, _, half, _ in deck.ramps if len(xy) > 1]
+        # tracks.py lays the beds of the railways, and leaves the streets beside them alone.
+        if not deck.rail:
+            raise_streets(deck, local, heights, smoothed)
     for deck in decks:
         fit_ground(deck, heights, smoothed)
         # Run the surfaces of the deck a little way onto the ground, or a hairline of soil can show at the joint.
@@ -627,6 +726,8 @@ def fit_ground(deck, heights, smoothed):
     points = s.points(field.x, field.y)
     front = s.contains_xy(ends.buffer(2.5, cap_style="flat"), field.x, field.y)
     away = s.distance(points, ends) if not ends.is_empty else np.full(points.shape, np.inf)
+    lanes = s.union_all([s.LineString(xy).buffer(half + .5) for xy, half in deck.lanes])
+    ahead = s.contains_xy(ends.buffer(AWAY, cap_style="flat"), field.x, field.y) & ~s.contains_xy(lanes, field.x, field.y)
     # Nothing beside the deck stands above it either, but leave the street at its end alone.
     under = s.contains_xy(deck.area, field.x, field.y)
     beside = s.contains_xy(deck.area.buffer(1), field.x, field.y) & ~under & (away > 3.5)
@@ -644,6 +745,9 @@ def fit_ground(deck, heights, smoothed):
         # Meet the deck exactly at the joint, but only in front of it.
         meet = front[inner] & (~under[inner] | (away[inner] <= .8))
         ground[meet] = field.grid[inner][meet]
+        # Beside the street at its end, the ground falls away from the deck over a few metres and not in one step.
+        fade = np.clip((AWAY - away[inner]) / (AWAY - 2.5), 0, 1) * (ahead[inner] & ~under[inner] & ~meet)
+        ground += fade * np.clip(field.grid[inner] - ground, 0, 1)
 
 
 def raise_streets(deck, local, heights, smoothed):
@@ -687,6 +791,9 @@ def structure(deck, decks, ground, below):
     """Faces of the walls, their tops and the piers of one deck, as two triangles of three corners each.
     ground samples the terrain, and below is an STRtree of what a pier has to miss."""
     field, faces = deck.field, []
+    # A viaduct can lie wholly in a station model.
+    if deck.area.is_empty:
+        return np.empty((0, 6, 3))
     openings = [mouth.buffer(.05, cap_style="flat") for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0]
     abutments = s.union_all([mouth.buffer(ABUTMENT, cap_style="flat") for mouth, (*_, other) in
                              zip(deck.mouths, deck.joints) if other < 0])
@@ -735,7 +842,7 @@ def structure(deck, decks, ground, below):
         drop = z - np.minimum(ground(beyond), ground(inner + 1.2 * away))
         street = np.zeros(len(inner), dtype=bool)
         street[below.query(s.points(beyond), predicate="within")[0]] = True
-        rail = np.where(drop > np.where(street, 1, .4), PARAPET, 0)
+        rail = np.where(drop > np.where(street, 1, .4), LOW if deck.rail else PARAPET, 0)
         # At its ends a deck stands on solid sides.
         solid = (z - ground(outer) < 1.5) | s.dwithin(s.points(outer), abutments, 1)
         foot = np.where(solid, np.minimum(ground(outer) - .5, z - DEPTH), z - DEPTH)

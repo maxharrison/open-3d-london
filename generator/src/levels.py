@@ -11,12 +11,15 @@ import rasterio
 import shapely as s
 from rasterio.windows import from_bounds
 from scipy.ndimage import map_coordinates
+from scipy.optimize import linear_sum_assignment
 from scipy.sparse import coo_matrix, csr_matrix, diags
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
+from scipy.spatial.distance import cdist
 
 from lidar import DSM, DTM
+from models import halls
 from profiles import PATHS, ROADS, way_width
 from scenery import features
 
@@ -37,6 +40,17 @@ USUAL = 1e-5
 # Usual height in metres of one layer above the ground.
 STOREY = 6
 RAIL_WIDTH = 3.4
+# No railway climbs more than this for each metre. The samples within this many metres have to agree on that.
+CLIMB, NEAR = .06, 50
+# The tracks of a station model decide the height of those that meet them within this many metres. One end lies at most
+# ASIDE metres from the track in OSM.
+LEAD, ASIDE, FIXED = 30, 5, 100
+# A track without an end takes the height of one up to LOOSE metres away, where it is less than STAIR metres off.
+LOOSE, STAIR = 12, 2
+# A track further than this from an end keeps its own line.
+BENT = 3
+# A railway that comes into the open for less than this many metres counts as covered.
+GAP = 60
 # The report lists decks steeper than this, or with less room in metres above a road or railway.
 STEEPEST = {"road": .1, "path": .12, "rail": .035}
 HEADROOM = 4.5
@@ -65,9 +79,62 @@ def level(tags):
     return 1.0 if tags.get("bridge", "no") != "no" else 0.0
 
 
+def open_rails(rails, stations):
+    """The tags and lines of the railways in the open. Those mapped as a tunnel under the roof of a station model
+    count as open too, and all lead to the tracks of the model. A short gap between two tunnels is left out."""
+    built = s.union_all([area for area, _, own in stations if own])
+    found = []
+    for tags, geom in rails:
+        # A deep line below the station is still a tunnel.
+        if (tags.get("tunnel", "no") != "no" and tags.get("railway") == "rail" and level(tags) >= -1
+                and geom.intersection(built).length > .5 * geom.length):
+            tags = {key: value for key, value in tags.items() if key not in ("tunnel", "layer", "level")}
+        if tags.get("tunnel", "no") in ("no", "building_passage"):
+            found += [(tags, line) for line in s.get_parts(geom)]
+    if not found:
+        return []
+    ends = np.array([s.get_coordinates(line)[[0, -1]] for _, line in found]).reshape(-1, 2)
+    _, node = np.unique(ends.round(1), axis=0, return_inverse=True)
+    a, b = node.reshape(-1, 2).T
+    size = node.max() + 1
+    run = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(size, size)), directed=False)[1][a]
+    long = np.bincount(run, [line.length for _, line in found])[run] > GAP
+    found = [row for row, kept in zip(found, long) if kept]
+    return zip([tags for tags, _ in found], bend([line for _, line in found], stations))
+
+
+def bend(lines, stations):
+    """Lead the tracks to those of the station models, which can lie a little beside them."""
+    for area, ends, rails in stations:
+        tree = s.STRtree(lines)
+        crossing = s.get_coordinates([part for i in tree.query(area.boundary, predicate="intersects")
+                                      for part in s.get_parts(lines[i].intersection(area.boundary))])
+        if not rails or not len(crossing):
+            continue
+        i, k = linear_sum_assignment(np.minimum(cdist(crossing, ends[:, :2]), 2 * BENT))
+        aside = ends[k, :2] - crossing[i]
+        close = np.linalg.norm(aside, axis=1) < BENT
+        crossing, aside = crossing[i][close], aside[close]
+        # Only to the side, because an end can lie a little further along its track.
+        for n, point in enumerate(s.points(crossing)):
+            line = lines[tree.nearest(point)]
+            before, after = (np.array(line.interpolate(line.project(point) + d).coords[0]) for d in (-1, 1))
+            way = (after - before) / np.linalg.norm(after - before)
+            aside[n] -= (aside[n] @ way) * way
+        for n in tree.query(s.multipoints(crossing), predicate="dwithin", distance=LEAD):
+            xy = s.get_coordinates(s.segmentize(lines[n], 2))
+            away = cdist(xy, crossing)
+            weight = 1 / (away**2 + 1e-6)
+            shift = weight @ aside / weight.sum(axis=1, keepdims=True)
+            lines[n] = s.LineString(xy + shift * np.clip(1 - away.min(axis=1, keepdims=True) / LEAD, 0, 1))
+    return lines
+
+
 def ways(streets):
     """Yield (line, class, width, layer, raised, tags) for everything above or on the ground."""
-    for source, rows in (("ways", streets), ("rails", features("rails"))):
+    stations = halls()
+    built = s.union_all([area for area, _, own in stations if own])
+    for source, rows in (("ways", streets), ("rails", open_rails(features("rails"), stations))):
         for tags, geom in rows:
             if tags.get("tunnel") not in (None, "no", "building_passage") or tags.get("indoor", "no") != "no":
                 continue
@@ -79,7 +146,7 @@ def ways(streets):
             else:
                 continue
             raised = tags.get("bridge", "no") != "no" or level(tags) > 0
-            for line in s.get_parts(geom):
+            for line in s.get_parts(geom.difference(built) if kind == "rail" and geom.intersects(built) else geom):
                 if line.length > .1:
                     yield line, kind, width, level(tags), raised, tags
 
@@ -133,9 +200,13 @@ def observe(net, dsm, dtm, buildings):
     trust[~np.isfinite(height)] = 0
     # Many viaducts have no bridge tag, so take every railway from the first return where it is in view.
     track = net.rail & ~net.raised
-    height = np.where(track & ~hidden, deck, height)
-    trust[track & hidden] = .01
+    # Trains stand in a yard, and the bare ground shows its tracks.
+    yard = np.array([row[5].get("service") in ("yard", "siding") for row in net.rows])[net.way]
+    height = np.where(track & ~hidden & ~yard, deck, height)
+    trust[track & hidden & ~yard] = .01
     trust[trains(net, height, trust)] = 0
+    trust[strays(net, height, trust, ground)] = 0
+    meet(net, height, trust, ground)
     # The bare ground survey often cuts away the abutment, so trust the ground less near a bridge.
     joints = np.intersect1d(net.node[net.raised], net.node[~net.raised])
     at = net.xy[np.isin(net.node, joints)]
@@ -171,6 +242,47 @@ def trains(net, height, trust):
     beside = cKDTree(np.column_stack((net.xy, net.layer * 100))[rail])
     near = beside.query_ball_point(beside.data, 20)
     return rail[[height[i] > np.percentile(height[rail[j]], 20) + 2.5 for i, j in zip(rail, near)]]
+
+
+def strays(net, height, trust, ground):
+    """Samples of railways that no line could climb to from those near them. They read a train, a building, or the
+    ground beside or below a viaduct."""
+    rail = np.flatnonzero(net.rail & (trust > .5))
+    if not len(rail):
+        return rail
+    places = np.column_stack((net.xy, net.layer * 1000))
+    # A sample every few metres is enough to compare with. Count along each way, so that the choice is the same in every
+    # piece of the map.
+    some = rail[(rail - np.searchsorted(net.way, net.way[rail])) % 4 == 0]
+    near = cKDTree(places[rail]).sparse_distance_matrix(cKDTree(places[some]), NEAR, output_type="coo_matrix")
+    i, k = rail[near.row], some[near.col]
+    apart = abs(height[i] - height[k]) > CLIMB * near.data + .5
+    # A mapped viaduct stands above the ground, unless the bare survey kept it.
+    sunk = net.raised & (height - ground < 1)
+    lost = np.zeros(len(height), dtype=bool)
+    lost[i[apart & sunk[i] & net.raised[k] & ~sunk[k]]] = True
+    for _ in range(3):
+        kept = ~lost[i] & ~lost[k]
+        every, wrong = (np.bincount(i[kept & part], minlength=len(height)) for part in (True, apart))
+        lost |= wrong > .5 * every
+    return np.flatnonzero(lost)
+
+
+def meet(net, height, trust, ground):
+    """Lead the tracks to the height of those in a station model. The survey beside it shows the roof."""
+    rail = np.flatnonzero(net.rail)
+    for area, ends, rails in halls():
+        near = rail[s.dwithin(s.points(net.xy[rail]), area, LEAD)]
+        if not rails or not len(near):
+            continue
+        away, k = cKDTree(ends[:, :2]).query(net.xy[near])
+        step = np.fmin(abs(height[near] - ends[k, 2]), abs(ground[near] - ends[k, 2]))
+        close = (away < ASIDE) | (away < LOOSE) & (step < STAIR)
+        edge = close & s.dwithin(s.points(net.xy[near]), area, .3)
+        if edge.any():
+            places = np.column_stack((net.xy, net.layer * 1000))
+            trust[near[cKDTree(places[near[edge]]).query(places[near])[0] < LEAD]] = 0
+            height[near[edge]], trust[near[edge]] = ends[k[edge], 2], FIXED
 
 
 def solve(net, height, trust, ground, rounds=20):

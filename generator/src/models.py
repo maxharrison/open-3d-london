@@ -148,10 +148,29 @@ def fences(props):
     return props.get("barriers", [])
 
 
-def replaced():
-    """What a shown model of a bridge or one that stands on its own takes the place of. It is not drawn at all."""
-    return {key for entry in json.loads(ENTRIES.read_text()) if entry["role"] in ("bridge", "alone") and entry["shown"]
+def replaced(roles=("bridge", "alone")):
+    """What a shown model takes the place of. For a bridge or one that stands on its own, it is not drawn at all."""
+    return {key for entry in json.loads(ENTRIES.read_text()) if entry["role"] in roles and entry["shown"]
             for key in entry["buildings"]}
+
+
+def halls(names=None):
+    """The stations whose models bring their own platforms and tracks, as (area, middle of each track at the open edge
+    with its height, whether the tracks are in the model). names has the models on the map, or else those of this build
+    count."""
+    if names is None:
+        names = {entry["id"].removeprefix("local:model-") for entry in json.loads(ENTRIES.read_text())
+                 if entry["shown"]}
+    found = []
+    for path in sorted(Path("overrides/places").glob("*/models.geojson")):
+        for patch in json.loads(path.read_text())["features"]:
+            tracks = patch["properties"].get("tracks")
+            if tracks and patch["id"].removeprefix("local:model-") in names:
+                # Without the slits of an outline.
+                area = s.union_all([s.Polygon(ring).buffer(0) for ring in tracks["area"]])
+                area = area.buffer(1, join_style="mitre").buffer(-1, join_style="mitre")
+                found.append((area, np.reshape(tracks["ends"], (-1, 3)), tracks["rails"]))
+    return found
 
 
 def check(patch, folder, crs_ok, current):

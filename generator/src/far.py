@@ -35,6 +35,8 @@ DIM = {1: .79 ** (1 / 2.2), 2: .66 ** (1 / 2.2)}
 RINGS = {"pyramidal": 1, "hipped": 1, "dome": 4}
 # A bay window and a garden wall cover less than this, in square metres.
 SPECK = 4
+# The style of a bare concrete frame, with the gaps between its floors as a low share of glass.
+CONCRETE = 0xa8a39a, 0xa8a39a, 3.5, .3, *[0] * 9, 0x46545c, *[0] * 7, 0
 
 
 def outline(triangles):
@@ -373,9 +375,10 @@ def far_file(tiles, kinds, height, rows, styles, facades, trees):
     return struct.pack("<5I", len(soil), *counts, len(trees)) + soil + built + crowns(trees)
 
 
-def write_far(folder, cell, tiles, kinds, corner, near, hidden):
+def write_far(folder, cell, tiles, kinds, corner, near, hidden, frames=()):
     """Write the far file of a cell from its 8 m tiles and what its near file holds. hidden has the numbers of the rows
-    that a model replaces from far away as well. Return the ground of the tiles, from the corner of the cell."""
+    that a model replaces from far away as well, and frames the bare floors that sites.py found. Return the ground of
+    the tiles, from the corner of the cell."""
     heights = np.load(HEIGHTS, mmap_mode="r")
     groups = []
     for col, row in tiles:
@@ -386,6 +389,9 @@ def write_far(folder, cell, tiles, kinds, corner, near, hidden):
         return sample(heights, xy + np.multiply(cell, CELL) - corner).astype(float)
     styles, rows, _, facades, *_, trees = near
     seen = [row for number, row in enumerate(rows) if number not in hidden]
+    # The bare floors of a building that is going up are a block of concrete from afar.
+    seen += [[[ring], low, high, base, 1, len(styles), 0, -1, "", high - low, 0] for ring, base, low, high in frames]
+    styles = [*styles, CONCRETE]
     save(folder / f"far_{cell[0]}_{cell[1]}.js", "far", far_file(groups, kinds, height, seen, styles, facades, trees))
     return groups
 

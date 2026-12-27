@@ -5,7 +5,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 ## Now
 
 - [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-- [ ] Construction sites at different stages. The design is in Modeller's `overrides/docs/SITES.md`.
+- [ ] Build all 20 pieces with the tracks and the construction sites. Engine's new page has to go live together with them.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
@@ -18,8 +18,6 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] Small joined homes of the 1980s at Beckton and the old Surrey Docks can miss the type `semi`. Modeller counts 1,086 and 146 homes there, and the code finds 764 and 90. Without the homes under 40 m², Modeller has 802 and 104. Look up which type a joined home of 30 to 40 m² gets. `victorian` looks too old there.
 - [ ] On the A406, E543195 N186286, a slit a few decimetres long is open between two decks that slope past each other, 0.5 to 1 m apart. A short piece of parapet stands alone there beside the right wall. The road itself is free.
 - [ ] A model with `replaces` can never take the place of a building with a part that is not drawn, such as one with height -0.1, way/949000145 at 20 Fenchurch Street. `left` in `models.py` could count only the parts that are drawn. Those models use `alone` with a `level` until then.
-- [ ] A lawn lies where the tracks run on their viaduct south-west of Waterloo, E531010 N179730. OSM has no `landuse=railway` there, so `greens.py` takes the ground for open ground far from a street. Ground within a few metres of a railway in the open is no lawn. Gravel would fit it until [TRACKS.md](TRACKS.md) brings the ballast. Look at suburbs too, where the change shows on every line.
-- [ ] A building that stands over a railway cutting, such as the entrance of a station on a bridge, sinks with the ground below it. The one at E532384 N185035 goes down by 4.6 m, below its street. Most others get closer to the survey, such as Willesden Green station and the substation at E526461 N184082. A building with a `layer` above 0 could keep the height of its street.
 - [ ] A mast such as the Crystal Palace transmitter, way/4960820, is drawn as a glass office tower. Without a model, leave out `man_made=mast` and `tower:type=communication`, or draw a plain shaft.
 - [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. Work the levels out from the whole extract, as `turned.json` does for the streets.
 - [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
@@ -55,7 +53,8 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
    - River stairs have no side walls, such as at E531672 N180551, where a person can fall 1.5 m onto the beach.
    - Stairs that turn back below their own upper flight end at a wall, at E532311 N180402 near Southwark Bridge.
    - The ground falls by 0.9 m beside the pier at the west end of Westminster Bridge, at E530335 N179655, and a low patch lies below the bridge at E530338 N179658.
-4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). No railway is drawn, and 715 of 811 path bridge ways are not on a raised deck. The tracks of the modelled railway bridges end at a wall, at Grosvenor Bridge on both sides.
+4. [ ] Railways, then footbridges and highwalks, then underpasses. These are stages 3 to 5 of [LEVELS.md](LEVELS.md). 715 of 811 path bridge ways are not on a raised deck. Of the railways, this is left:
+   - Roofs over platforms, for `building=roof`.
    - Look for paved walks that the first return shows as level and the bare ground some metres lower. They are terraces like Peter's Hill, but today only the ends of foot bridges with a shown model get one.
 5. [ ] Walls, fences, hedges and railings, including retaining walls.
 6. [ ] Greenery and open spaces: hard pitches, playgrounds and car parks.
@@ -75,6 +74,44 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-27: Construction sites
+
+- `sites.py` sorts every site and places buildings at five stages, cranes, hoardings, a gate and machines, after `overrides/docs/SITES.md`. [PIECES.md](PIECES.md#construction-sites-of-a-cell) has the files.
+- A dry run of the rules over the whole map gives 906 sites with 452 ha, 1,309 buildings and 595 cranes. 505 sites lie in the view of two pieces or more. 9 of them differ, and all of those lie more than 500 m outside the piece that sees them differently, which writes nothing there.
+- Finished walls are ordinary buildings, so types, doors and the far view need nothing new. The ground is level round each new building, and 4 m lower in a pit.
+- A site that a model touches, or that an override sets to `map:site=none`, stays empty.
+- A street through a site keeps its height, and hoardings run up to the walls beside them.
+- Checked on small builds near Canning Town, in the City and at Euston with plans, the check script and pictures from Engine's new page.
+- Left: the edge of a pit follows the 1 m grid. An infill in a narrow plot often gets no crane, because none fits beside the building. `patch.sh` does not write `cranes.js`, so a model on a site needs a build of the piece.
+
+### 2026-12-27: Tracks, viaducts and platforms
+
+- Railways in the open have ballast, on the ground and on viaducts, and `tracks.py` writes the line of each track with its heights for the page to draw rails. [TRACKS.md](TRACKS.md) has the decisions and [PIECES.md](PIECES.md#tracks-of-a-cell) the format.
+- Heights come from the same network as the bridges. A sample that no line could climb to from those near it is a parked train or a building and does not count.
+- Beds, platforms and tracks stop at the 13 station models and the 4 bridge models that have their own, and lead to their tracks. No more than 1 m² of ballast or platform is left inside any of the nine stations that were checked, and none shows on the plans of the four bridges.
+- An open stretch of less than 60 m between two tunnels counts as covered. So does a track on a lower layer where it lies below a building or 2.5 m below the ground.
+- A road bridge now reaches over every track below it, and a viaduct over every street. The bare survey can show the upper one there, and then the deck ended too early. The bed of a track leaves a street beside it alone, unless they cross on the level. A street that dips below a viaduct keeps its dip, such as at Clapham Junction, E527331 N175590, by 2.4 m.
+- Checked on small builds at more than 20 places with plans, the slope along every track, the check script at most of them, and the height of every street against `london-6b`. Streets that moved by more than 1 m were looked at one by one at the places where they moved most. At Waterloo the steepest track has 8%, right at the station.
+- Checked on the whole piece 2-1, built with four workers in 21 to 25 minutes. It has 384 MB, against 379 MB in `london-6b`. The whole Mac used 12 GB more than before at the worst moment. On 96 km of track one rises by 1.6 m in 16 m, at E531423 N182105, and one meets the wall of Euston station 1.8 m too high, at E529516 N182836.
+- Joins checked between 2-1 and areas across its four edges, built with the same code. 70 of 72 tile edges fit, and points moved by up to 14 cm. The other two are one place, a canal at E529534 N183893, whose level the small area cannot know.
+- Left: a street at the end of a bridge over tracks can dip by up to 1.5 m over its last metre, such as at E529361 N182962 and E530617 N182899. Some tracks at Stratford and Poplar are steeper than 10% for a short way.
+- The check script counts a wall from 0.4 m above the deck, because the wall of a railway viaduct is 0.5 m high.
+
+### 2026-12-27: Gravel under the tracks
+
+- The bed of every open railway is gravel, 3 m to each side of a track, with gaps of up to 4 m between two beds. In `london-6`, 169 of 1,393 km of track on the ground and 38 of 338 km on bridges lie over grass, such as at Waterloo, E531010 N179730, and most others over pale paving.
+- Under a viaduct the gravel lies only where nothing else is mapped, and keeps 1 m from it. On the ground it lies over mapped grass and under every street and path.
+- It uses the kind `gravel`, so the format stays the same. [TRACKS.md](TRACKS.md) replaces it with ballast.
+- Checked on five small areas with pictures and the check script, round E531010 N179730, E524700 N185100, E531900 N173100, E527200 N175450 and E536500 N177300. It needs a build of the pieces, and is not in `london-6`.
+
+### 2026-12-27: Buildings over a railway
+
+- A building over or beside an open railway stands on the street above the tracks or on the ground beside them, whichever brings its roof nearest to the survey. Before, it took the middle height of the ground at its corners, and so sank into the cutting in `london-6`. The entrance at E532384 N185035 goes up by 4.4 m, to its street. Its walls still reach down to the tracks.
+- On the whole map 230 of 1,413 such buildings would move by more than 1 m, 74 of them up. The roofs that miss the survey by more than 4 m fall from 139 to 85. The rule reads the same survey, so this shows what it does and not that it is right everywhere.
+- A building that a model replaces keeps its level, because the model stands on it.
+- Checked with small builds at nine places. It needs a build of the pieces, and is not in `london-6`.
+- Left: no path leads from the street to such an entrance, because footbridges are not drawn. A building of which the survey says nothing new, such as one built after 2020, takes the lowest ground.
 
 ### 2026-12-27: The whole map again
 

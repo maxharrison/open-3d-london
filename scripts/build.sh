@@ -51,6 +51,11 @@ ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf lines \
   -where "railway IN ('rail','light_rail','subway','narrow_gauge')" > data/build/rails.geojson
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
+  /vsistdout/ data/build/centre.osm.pbf multipolygons \
+  -where "other_tags LIKE '%\"railway\":\"platform\"%'" > data/build/platforms.geojson
+ogr2ogr -f GeoJSON -oo CONFIG_FILE=data/build/osmconf.ini -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
+  /vsistdout/ data/build/centre.osm.pbf lines -where "railway = 'platform'" > data/build/platform_lines.geojson
 ogr2ogr -f GeoJSON -oo TAGS_FORMAT=JSON -t_srs EPSG:27700 -clipdst $box \
   /vsistdout/ data/build/centre.osm.pbf points \
   -where "highway IN ('give_way','stop') OR other_tags LIKE '%\"cycleway\":\"asl\"%'" > data/build/stop_points.geojson
@@ -117,6 +122,7 @@ uv run --locked generator/src/streets.py > data/build/streets.geojsonl
 uv run --locked generator/src/join.py
 uv run --locked generator/src/names.py
 uv run --locked generator/src/furniture.py
+uv run --locked generator/src/tracks.py
 # A tiny area can have no streets at all, and then there is no layer to write.
 rm -f out/streets.gpkg
 if [[ -s data/build/streets.geojsonl ]]; then
