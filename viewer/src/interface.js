@@ -1,4 +1,4 @@
-import { about, ARTICLE, card, github } from './about.js';
+import { about, ARTICLE, card, github, SOURCE } from './about.js';
 import { gamepad, names } from './pad.js';
 import { setupUpdates } from './updates.js';
 
@@ -8,7 +8,7 @@ const TABLE = [
   ['Everywhere', [
     ['Walk, drive or fly', '1, 2, 3', '▼'], ['Look around', 'Mouse', 'Right stick'], ['Look behind', 'C', 'r3'],
     ['Camera distance', 'V', 'view'], ['Get in or out', 'F', 'y'], ['Show the controls', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
-    ['Menu', 'Esc', 'menu']]],
+    ['Report a fault', 'I', ''], ['Menu', 'Esc', 'menu']]],
   ['Walk', [
     ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Free camera', 'T', 'In the Menu']]],
   ['Drive', [
@@ -422,6 +422,7 @@ export function setupInterface() {
       if (open === 'menu') drawMenu();
       else say(does.muted() ? 'Sound off' : 'Sound on');
     } else if (e.code === 'KeyH' && !open) flash();
+    else if (e.code === 'KeyI' && !open && !e.repeat) $('fault').click();
     else if (open && arrow) move(...arrow);
     else if (open && (e.code === 'Enter' || e.code === 'Space')) {
       if (!e.repeat) enter();
@@ -430,6 +431,10 @@ export function setupInterface() {
     e.stopImmediatePropagation();
   }, true);
   $('open').onclick = openMenu;
+  // Open the form for a fault on GitHub, with the place filled in.
+  const fault = $('fault');
+  fault.hidden = !SOURCE;
+  fault.onclick = () => { fault.href = `${SOURCE}/issues/new?template=report-a-fault.yml&where=${encodeURIComponent(does.where())}`; };
   // A click beside the list goes to the map.
   menu.onclick = e => { if (open === 'start' && e.target === menu) close(); };
 

@@ -6,7 +6,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 ## Files
 
-`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes, the small map to `out/minimap/`, and with `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
+`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes. `minimap.py` writes the small map to `out/minimap/`, and `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
 
 | File in `src/` | Contents |
 | --- | --- |
@@ -39,6 +39,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
+| `names.js` | The name of the road, path or park at the top |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Materials of buildings, roofs and trees |
 | `doors.js`, `trims.js`, `squares.js` | Doors, shopfronts, ledges, window surrounds, dormers and chimney pots near the camera |
@@ -161,7 +162,7 @@ At the top right is a card for updates by email. In a low window it is one line 
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
 
-While you travel, the page shows the speed in km/h, the height when flying, and the small map. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
+While you travel, the page shows the speed in km/h, the height when flying, and the small map. On the ground it also shows the name of the road, path, square or park at the top. A new name has to last a second, and a crossing keeps the road that you follow. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 
 **Esc** or Options opens the menu with the whole map, light, camera, sound, all controls and **Back to home**, which ends the trip and opens the start screen. D-pad down opens the picker for **Walk**, **Drive** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
 
@@ -185,6 +186,7 @@ These work everywhere:
 | Get in, get out, jump from a plane | **F** | Triangle | Y |
 | Show the line of controls clearly | **H** | Open and close the picker | Open and close the picker |
 | Sound on or off | **M** | In the menu | In the menu |
+| Report a fault on GitHub, with the place filled in | **I**, or click the line at the top left | | |
 
 The right stick sets how fast the camera turns, up to 126° a second. The camera slides back behind you after three seconds without input. On foot it does so only while you walk.
 
@@ -258,4 +260,6 @@ After a stop, get out and walk around. The same plane waits for you. To take off
 
 ## Small map
 
-The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point. `build.py` cuts the static map of each piece into one picture for each cell, in `out/minimap/`. Keep that folder beside `out/map.html`.
+The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point.
+
+`minimap.py` cuts the static map of each piece into pictures of each cell, in `out/minimap/`. Keep that folder beside `out/map.html`. It draws the buildings and trees of the finished near files into them, with landmarks in a warmer colour. Nothing covers a road but a light shade of the trees. The far pictures leave out the edges of buildings. The overview also leaves out the trees, and its buildings are fainter.
