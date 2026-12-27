@@ -22,7 +22,7 @@
         "file": "models/the-o2.glb",
         "sha256": "58c9155c25ca216a75b74d90b9b9030525d78f2536f45b93e77d446278aa38f6",
         "far": "models/the-o2-far.glb",
-        "far_sha256": "d2d07de4fa0e7c89c13c6b86da38cd4349a3004edd35b30086950f8ef2bdfdbf",
+        "far_sha256": "a8c726615cbe4dc87c2af9e821adb2a3c4a771be013eb69e334c926d59efb127",
         "landmark": true,
         "replaces": {
           "relation/1895281": 20,
