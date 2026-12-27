@@ -20,6 +20,7 @@ import { read } from './read.js';
 import { setupRoaming } from './roam.js';
 import { testSpeed } from './speed.js';
 import { vehicles } from './vehicles.js';
+import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
 import { setupTracks } from './tracks.js';
@@ -215,7 +216,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp);
     street.update(camera.position);
-    tracks?.update(camera.position);
+    if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
     loading = waiting && !travel.active || arriving;
     if (!waiting && !arriving) ui.loaded();
@@ -271,9 +272,9 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const stream = setupStream({ ...place, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
   const models = setupModels({ ...place, landmarks, hide: stream.hide });
   const street = setupStreet({ ...place, nearby: stream.nearby });
-  // Older tiles have no tracks.
-  const tracks = kinds.includes('ballast') ? setupTracks({ ...place, nearby: stream.nearby }) : undefined;
-  const world = setupCollision(stream, models, street), groundMeshes = stream.detailed;
+  // Older tiles have no tracks and no construction sites.
+  const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
+  const world = setupCollision(stream, models, rich ? [street, sites] : [street]), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;

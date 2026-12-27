@@ -3,7 +3,7 @@ import { indexSolid, wallGrid } from './grid.js';
 
 // Sample the visible ground triangles, including their smoothed heights, and the building walls.
 // worker.js sorts them into squares. Ask only what lies near.
-export function setupCollision(stream, models, street) {
+export function setupCollision(stream, models, copies) {
   const made = new WeakMap();
   let parked, known = 0, grounded = true;
   // Each source has its walls or triangles, and where its own corner lies, which is a multiple of 4 m.
@@ -140,9 +140,8 @@ export function setupCollision(stream, models, street) {
     // Hand-made models add their own walls, such as a railing in front of the building.
     for (const model of models.near(point)) walls.push({ x: 0, z: 0, ...once(model, () => lines(model.walls)) });
     if (parked) walls.push(parked);
-    // Lamps and post boxes stop a car, but the camera goes past them.
-    const things = street.solids(point);
-    posts = things.length ? [{ x: 0, z: 0, ...once(things, () => lines(things)) }] : [];
+    // Lamps, post boxes and construction sites stop a car, but the camera goes past them.
+    posts = copies.map(part => part.solids(point)).filter(things => things.length).map(things => ({ x: 0, z: 0, ...once(things, () => lines(things)) }));
   }
   // Call then with the height of each triangle above or below a point, and what it is.
   function heights(sources, x, z, then) {

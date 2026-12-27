@@ -18,7 +18,10 @@ export function setupControls({ renderer, camera, controls, area, kinds, kindOf,
     bus_lane: 'Bus lane · red asphalt',
     lamp: 'Street lamp', lamp_guess: 'Street lamp · estimated', lamp_old: 'Old street lamp', signal: 'Traffic light', beacon: 'Beacon of a zebra crossing',
     bus_stop: 'Bus stop', bus_shelter: 'Bus shelter', phone_red: 'Red phone box', phone: 'Phone box', post_box: 'Post box', bench: 'Bench',
-    bollard: 'Bollard', bin: 'Bin', cycle_stand: 'Cycle stand', tube_entrance: 'Stairs to the Underground'
+    bollard: 'Bollard', bin: 'Bin', cycle_stand: 'Cycle stand', tube_entrance: 'Stairs to the Underground',
+    site: 'Unfinished building · invented', hoarding: 'Hoarding', gate: 'Gate of a construction site', cabin: 'Site cabin', cabin_stairs: 'Site cabin', digger: 'Digger', lorry: 'Lorry',
+    heap: 'Heap of earth', materials_0: 'Planks', materials_1: 'Bricks', materials_2: 'Pipes', materials_3: 'Steel bars', ...Object.fromEntries(
+      ['base', 'mast', 'top', 'top_luffing', 'jib', 'tip', 'hook'].map(part => ['crane_' + part, 'Tower crane · invented']))
   };
   renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
   controls.addEventListener('copy', async e => {
