@@ -50,6 +50,7 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/<piece>/<col>_<row>_1.js` and `_8.js` | `document.currentScript.tile(gzip)`, numbered by tile from the origin to the east and to the south |
 | `out/tiles/<piece>/near_<col>_<row>.js` | `document.currentScript.near(gzip)`, numbered by cell |
 | `out/tiles/<piece>/names_<col>_<row>.js` | `document.currentScript.names(gzip)`, numbered by cell |
+| `out/tiles/<piece>/street_<col>_<row>.js` | `document.currentScript.street(gzip)`, numbered by cell |
 | `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
 | `out/tiles/<piece>/model_<name>.js` and `model_<name>_far.js` | `document.currentScript.model(gzip)`, as today |
 | `out/tiles/<piece>/map.png` | Two pixels per metre, from the north-west corner of the first cell of the piece |
@@ -108,6 +109,47 @@ Gzipped JSON, for the page to show where somebody is:
 | `points` | Whole metres, `x` east and `z` south. The first point counts from the north-west corner of the cell, and each next one from the point before. They are the centreline of a road or path, and the outline of a square or park. |
 
 Lines are simplified to about 1 m and outlines to about 3 m. A file holds what lies in its cell and up to 20 m beyond the edge. `names.py` writes the files at the end of a build. It can also add them to finished tiles, from the whole extract: `uv run --locked generator/src/names.py data/raw/london.osm.pbf --all`. The whole map has 2.3 MB of names, and the largest file has 12 kB.
+
+### Street furniture of a cell
+
+Gzipped JSON, with one flat list of whole numbers for each kind that the cell has:
+
+```js
+{ bench: [x, y, z, turn, x, y, z, turn, ...], ... }
+```
+
+| Number | Meaning |
+| --- | --- |
+| `x`, `y` | Decimetres from the north-west corner of the cell, east and south. A thing that moved off a road can lie up to a few metres outside the cell. |
+| `z` | The height of the surface under it, in centimetres above sea level, on the ground or on a deck |
+| `turn` | Where its front looks, in degrees clockwise from north. The front of a model looks along its +Z. |
+
+| Kind | Contents |
+| --- | --- |
+| `lamp`, `lamp_old` | Mapped street lamps. An old one burns gas or is tagged as historic. |
+| `lamp_guess` | Estimated lamps, on streets where nobody has mapped them |
+| `signal` | The pole of a traffic signal, at the kerb on the left of the traffic that it stops, and looking at it |
+| `beacon` | Two at each zebra crossing |
+| `bus_stop`, `bus_shelter` | A pole with a flag, or a shelter with its own pole where OSM says that there is one and it fits |
+| `phone_red`, `phone` | The red phone boxes K1 to K8, and all others with a booth. Screens such as InLink are left out. |
+| `post_box`, `bench`, `bollard`, `bin` | One each. A mapped line of bollards or benches becomes a row. |
+| `cycle_stand` | One hoop for each two places, side by side along the kerb. `turn` runs along the kerb, and the hoop lies across it. |
+| `tube_entrance` | A stair down to a station, outside buildings and on level ground. OSM does not say which way it runs, so it runs along the road. |
+
+A lamp, a pole, a box, a shelter and a bench look at the road. A bench away from a road looks at the path. `furniture.py` reads the places from OSM and from `furniture.geojson` in `overrides/places/`, and the heights from the finished tiles. It moves what stands in a road, a wall or water by up to 4 m, or leaves it out. A bridge model brings its own lamps, so its deck gets none.
+
+A build writes the files of its own piece. For a map of many pieces, write them all at the end from the whole extract, so that the estimated lamps run on from piece to piece: `uv run --locked generator/src/furniture.py data/raw/london.osm.pbf --all`.
+
+A reviewed entry in `overrides/places/<area>/furniture.geojson` adds one thing. No estimated lamp stands within 30 m of a real one, so real lamps take the place of the estimated ones along their streets. An estimated lamp also keeps 3.5 m from a tree where it can.
+
+```json
+{ "type": "Feature", "id": "local:lamp-example-street-1",
+  "properties": { "action": "add", "reviewed": false, "kind": "lamp", "source": "...", "licence": "...",
+                  "osm": false, "reason": "..." },
+  "geometry": { "type": "Point", "coordinates": [530000, 180000] } }
+```
+
+`osm` says whether the licence of the source lets the position go into OpenStreetMap. The collection has the same `crs` as the other files in `overrides/`.
 
 ### Far file of a cell
 

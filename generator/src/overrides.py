@@ -28,6 +28,8 @@ LAYERS = {
     "river": ("river", "Polygon", "water"),
 }
 CRS = "urn:ogc:def:crs:EPSG::27700"
+# What furniture.geojson can place.
+KINDS = ("lamp", "lamp_old", "phone", "phone_red", "post_box", "bench", "bollard", "bin", "cycle_stand", "bus_stop")
 CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK,
            "map:window:pattern": PATTERNS,
            "map:base:type": BASES, "map:top:type": TOPS, "map:sides": ("auto", "all"),
@@ -184,7 +186,7 @@ def main(root, check):
     strict = check or os.environ.get("STRICT") == "1"
     changes = {}
     for path in sorted(root.rglob("*.geojson")):
-        if path.stem not in LAYERS and path.stem not in ("models", "districts"):
+        if path.stem not in LAYERS and path.stem not in ("models", "districts", "furniture"):
             raise ValueError(f"{path}: unknown layer")
         collection = json.loads(path.read_text())
         if collection.get("type") != "FeatureCollection" or not isinstance(collection.get("features"), list):
@@ -265,6 +267,15 @@ def main(root, check):
             continue
         entries.append(entry | {"shown": True})
         approved += 1
+    # furniture.py reads these itself, also for a finished map.
+    for key, (path, patch, crs) in changes.items():
+        if path.stem == "furniture":
+            props, geometry = patch["properties"], patch["geometry"] or {}
+            if (not key.startswith("local:") or props["action"] != "add" or props.get("kind") not in KINDS
+                    or not props.get("licence") or type(props.get("osm")) is not bool or crs != CRS
+                    or geometry.get("type") != "Point"):
+                problems.append(f"{path}: {key}: needs a local: ID, a point in {CRS}, a licence, a kind out of "
+                                f"{', '.join(KINDS)}, and osm=true or false for whether the source may go into OpenStreetMap")
     districts = []
     for key, (path, patch, crs) in changes.items():
         if path.stem != "districts":

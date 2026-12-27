@@ -29,7 +29,12 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 ## Next, in order
 
-1. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models.
+1. [ ] Street furniture, what is left. The files are in [PIECES.md](PIECES.md#street-furniture-of-a-cell).
+   - Real lamps in place of the estimated ones. The first place to look is the open data of the councils, as in [ROADMAP.md](../ROADMAP.md).
+   - An old kind of the estimated lamps, for small streets with old houses.
+   - Nothing keeps a thing out of a doorway, or two things of different kinds apart.
+   - OSM does not say which way the stair of a Tube station runs, so its front is a guess.
+   - Signals and zebra crossings on cycle tracks are left out.
 2. [ ] River and water. The banks of the Thames are done. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
    - Agree surface kinds for river stone and for mud with Engine. The walls look like bridge concrete, and a click calls them "Bridge structure".
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
@@ -67,6 +72,14 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-27: Street furniture
+
+- `furniture.py` writes lamps, signals, beacons, bus stops, phone boxes, benches and more for each cell, from OSM and the finished tiles. No tile changes. The whole map has 292,622 things in 805 files with 3.3 MB, and 158,572 of them are estimated lamps. All cells take half an hour.
+- Where OSM has no lamp within 30 m, lamps are estimated, as a kind of their own. A reviewed entry in `furniture.geojson` in `overrides/places/` adds a real one and takes the place of the estimated ones near it.
+- Checked with a second script on 200 of the 805 cells, 72,311 things: none stands on a road or in water, all stand at the height of the surface, and two cycle stands touch a wall, at E531944 N180925. Two things lie just off the edge of the map.
+- Checked with a small build: a reviewed lamp from `overrides/` stands, a pending one does not, and an entry without a proper `osm` stops the build.
+- Engine looked at about 20 places in the page with files from an earlier run. The final files and doorways are not checked.
 
 ### 2026-12-27: Small faults on roads, stairs and water
 
