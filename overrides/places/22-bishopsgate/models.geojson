@@ -1,0 +1,109 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-22-bishopsgate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533114,
+          181241
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/22-bishopsgate.glb",
+        "sha256": "1b2e5d54bf62adb92f25ae4441bb7c858158d2c88a76b1460fa0ccceb100e65b",
+        "far": "models/22-bishopsgate-far.glb",
+        "far_sha256": "a5021d3bcff86988bb2e7907ff6e0086e584afef65f6e37a9c04171490e230ab",
+        "landmark": true,
+        "replaces": {
+          "way/717373627": 5,
+          "way/717373628": 6,
+          "way/717373630": 5,
+          "way/717332347": 15,
+          "way/717374380": 4,
+          "way/717374379": 3,
+          "way/717373629": 3
+        },
+        "source": "OSM way/717332347 v15 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the heights of the roofs, and the listed photos for the floors, the panes, the plant floors and the crown. The foot is a guess.",
+        "reason": "The generated blocks have plain walls and no crown, and this is the tallest tower of the City.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_2025-02-10.jpg",
+            "author": "Tom Page",
+            "date": "2025-02-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_Dec_2025.jpg",
+            "author": "Sebalston",
+            "date": "2025-12-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate,_June_2022_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2022-06-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate,_June_2022_03.jpg",
+            "author": "No Swan So Fine",
+            "date": "2022-06-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_%26_8_Bishopsgate_2025-02-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-02-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_From_Bank.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_viewed_from_Queen_Victoria_Street.jpg",
+            "author": "APK",
+            "date": "2026-05-09",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_and_the_Leadenhall_Building.jpg",
+            "author": "It's No Game",
+            "date": "2024-11-05",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:22_Bishopsgate_and_Tower_42.jpg",
+            "author": "Sebastiandoe5",
+            "date": "2020-02-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Close-up_of_a_cluster_of_skyscrapers_in_the_east_of_London_-_August_2022.jpg",
+            "author": "Captain Galaxy",
+            "date": "2022-08-18",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_skyline_2020_(cropped).jpg",
+            "author": "GrindtXX",
+            "date": "2020-04-15",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
