@@ -70,7 +70,7 @@ One material draws all distant ground, except water and structures. It finds the
 
 The depth buffer is reversed and holds floating-point numbers. It keeps surfaces half a metre apart in order at 6 km, while the camera also sees what is 15 cm away. In your own shaders, a larger depth is nearer.
 
-A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. A bridge shows its simple model beyond that distance instead, and that simple model is always its solid shape. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
+A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. Where a model has a simple file, that one shows beyond this distance, and it is always the solid shape. The walls and roofs of the generated building then count for nothing but the free camera, which stays above them. Without a simple file, the generated building shows from afar, and its walls stop people and vehicles, along with any barriers the model lists. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
 
 ## Settings
 

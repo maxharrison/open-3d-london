@@ -12,7 +12,7 @@ const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, LATE = 10000, NONE = new Se
 // Hold only what is near the camera in full, the cells of 768 m round that as one simple file each, and the whole map as
 // a horizon.
 // A tile is a square of 192 m of ground, in steps of 1 m near the camera and of 8 m beyond.
-export function setupStream({ renderer, scene, prepare, cells: list, pieces, kinds, west, north, surfaces, ui, redraw, changed }) {
+export function setupStream({ renderer, scene, prepare, cells: list, pieces, kinds, west, north, landmarks, surfaces, ui, redraw, changed }) {
   const materials = [...kinds.map(kind => surfaces[kind]), surfaces.distant(kinds)], flat = kinds.indexOf('structure');
   const wet = ['river', 'lake', 'fountain'].map(kind => kinds.indexOf(kind));
   const cells = new Map(), horizon = new Map();
@@ -163,7 +163,10 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
       };
     },
     async near({ cell }) {
-      const found = await ask(1, 'near', { file: await source(`tiles/${cell.piece}/near_${cell.name}.js`, 'near'), name: cell.name, share: detail.trees });
+      const file = await source(`tiles/${cell.piece}/near_${cell.name}.js`, 'near');
+      // A model with a simple file is solid itself, so nobody runs into the buildings that it replaces.
+      const replaced = (await landmarks).flatMap(([, , , , , , , , simple, rows]) => simple ? rows[cell.name] ?? [] : []);
+      const found = await ask(1, 'near', { file, name: cell.name, share: detail.trees, replaced });
       const mesh = new THREE.Group(), facade = facadeMaterial(found.table), parts = found.parts.map(part => buildingPart(part, facade));
       for (const part of [...parts, ...found.trees.map(treePart)]) mesh.add(part);
       mesh.position.set(cell.x, 0, cell.z);

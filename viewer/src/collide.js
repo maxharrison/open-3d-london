@@ -109,8 +109,8 @@ export function setupCollision(stream, models, street) {
   // Gather what is near a point. Leave out the ground when high above it.
   function prepare(point, ground = true) {
     const { solids } = models, blocks = stream.nearby(point, 100).flatMap(cell => cell.parts).filter(mesh => near(mesh, point)).map(mesh => {
-      const { roofs, walls } = mesh.userData.index, points = { list: mesh.geometry.attributes.position.array, width: 3, step: 1 };
-      return { roofs: { ...corner(mesh), ...points, ...roofs }, walls: { ...corner(mesh), ...walls } };
+      const { roofs, walls, ghosts } = mesh.userData.index, points = { ...corner(mesh), list: mesh.geometry.attributes.position.array, width: 3, step: 1 };
+      return { roofs: { ...points, ...roofs }, ghosts: { ...points, ...ghosts }, walls: { ...corner(mesh), ...walls } };
     });
     if (!ground) {
       nearby = [];
@@ -132,9 +132,11 @@ export function setupCollision(stream, models, street) {
       })];
     }
     walls = [...blocks, ...nearby].map(block => block.walls);
-    roofs = blocks.map(block => block.roofs);
-    floors = [...nearby.map(tile => tile.surfaces), ...roofs];
-    ceilings = [...roofs, ...nearby.map(tile => tile.ceilings)];
+    const tops = blocks.map(block => block.roofs);
+    // The free camera also stays above the buildings that models replace, so that it does not get into the models.
+    roofs = [...tops, ...blocks.map(block => block.ghosts)];
+    floors = [...nearby.map(tile => tile.surfaces), ...tops];
+    ceilings = [...tops, ...nearby.map(tile => tile.ceilings)];
     // The columns of porches near by.
     for (const mesh of stream.porches.children) if (near(mesh, point)) walls.push({ ...corner(mesh), ...once(mesh, () => lines(mesh.userData.walls)) });
     // Hand-made models add their own walls, such as a railing in front of the building.

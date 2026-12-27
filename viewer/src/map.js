@@ -264,8 +264,10 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
-  const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, hide: stream.hide });
+  // Without this list the generated buildings stay in place.
+  const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
+  const stream = setupStream({ ...place, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   const world = setupCollision(stream, models, street), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
