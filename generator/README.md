@@ -36,7 +36,8 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `tiles.py` | Writes the 3D tiles |
 | `cells.py` | The grid of the map, and how its files are packed |
 | `far.py` | The coarse ground, simple blocks and tree crowns for far views |
-| `join.py` | The last step: joins the pieces of the map, and lists them in `index.js` and `models.js` |
+| `join.py` | Joins the pieces of the map, and lists them in `index.js` and `models.js` |
+| `names.py` | The names of streets, squares and parks in each cell, for the page |
 
 | Tool in `src/` | Purpose |
 | --- | --- |
