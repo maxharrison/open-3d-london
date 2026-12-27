@@ -1,0 +1,84 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-scalpel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533254,
+          181113
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/scalpel.glb",
+        "sha256": "df153f8f304bed0ece910fb50c721a84fe502d1e1714aeb2d86e00c652996352",
+        "far": "models/scalpel-far.glb",
+        "far_sha256": "2308eb080475d648d6ebedac5b0d6b0e90b86e4faee543a4f8e67e09b707e9f6",
+        "landmark": true,
+        "replaces": {
+          "way/659342599": 7,
+          "way/659342598": 5,
+          "way/498820075": 17,
+          "way/659342595": 8,
+          "way/659342597": 10,
+          "way/659342596": 11
+        },
+        "source": "OSM way/498820075 v17 and its parts for the plan, the slopes and the height of 190 m, which photos 00, 02, 03 and 05 of the list confirm within 3 pixels. EA 1 m LiDAR (first return DSM) for the low block in the east. The listed photos for the floors, the bays, the steel lines and the lobby.",
+        "reason": "The slanted planes that meet in one point cannot be described with tags, and the generated building does not show the bright folds.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Andrew_Undershaft,_The_Scalpel,_and_40_Leadenhall_Street_-_2023-10-09.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Scalpel_and_the_Lloyd%27s_Building.jpg",
+            "author": "Maksim Sokolov (maxergon.com)",
+            "date": "2022-07-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Scalpel_from_Threadneedle_Street_(32619183298).jpg",
+            "author": "It's No Game",
+            "date": "2018-12-22",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Scalpel,_London.jpg",
+            "author": "Maksim Sokolov (maxergon.com)",
+            "date": "2022-07-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_%26_52-54_Lime_Street_-_2025-02-10.jpg",
+            "author": "Tom Page",
+            "date": "2025-02-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_from_Lime_Street,_City_of_London_-_2023-10-09.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_City_from_Lime_Street_(39091556875).jpg",
+            "author": "It's No Game",
+            "date": "2017-12-18",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
