@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/cannon-street.glb",
-        "sha256": "64fa757753314e410bdfb780ad7c648415ec86cb8f4d35f397aff47a3892d46a",
+        "sha256": "14e6e0020d47aaba069951fd4b5d6d4a7a49f2deb06df5ba371cc6d55c3f1668",
         "far": "models/cannon-street-far.glb",
-        "far_sha256": "58c2ce4edacff996cb602f7c820bbe73ce81923313b99c7f02a07ec76ce42714",
+        "far_sha256": "bcdddc7a8277824d6c2b841c6808e1cdbd645c2cb16a221ee053d15ee776a22a",
         "alone": true,
         "level": 5.87,
         "replaces": {
