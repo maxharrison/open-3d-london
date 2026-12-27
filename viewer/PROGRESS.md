@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: Buildings and trees on the small map
+
+`minimap.py` draws the buildings and trees of the finished near files into the pictures of the small map. Landmarks are warmer, and no building covers a road.
+
+For all of London the folder grows from 188 to 233 MB, and the step takes 2 to 4 minutes on a busy Mac. Checked at Bank, in Hyde Park, at Kew and from a plane, at both sharpnesses, over 60 random lines between cells, and with areas of 100 m and 400 m. From a plane the change is small. Ships and foot bridges that are models count as buildings. Not checked with the default build of the City.
+
 ### 2026-12-27: The names of the roads
 
 On foot and in a car, the top of the page shows the road, path, square or park where one is. The names come from the new files `names_<col>_<row>.js` of the generator, which load within 100 m.
