@@ -35,6 +35,9 @@ BAYS = 16                                   # bays between the columns, counted 
 # Platforms and beds across the shed, from the survey north of it. Each bed has its own level and its number of tracks.
 PLATFORMS = [(-.6, 9.2), (15.2, 24.4)]
 BEDS = [(-5, -.6, 31.6, 1), (9.2, 15.2, 30.95, 2), (24.4, 32.4, 31.25, 2)]
+# People walk on the simple file. The viewer cuts its walls into level strips, so the top of a long wall that slopes can be
+# missing, and a rise of .5 to .6 m neither stops people nor lets them step up. There the edges of the floors rise this much.
+LIP = .35
 HEADS = -30                                 # the ends of the tracks, a guess
 
 # The concourse: ridges every 6 m
@@ -342,6 +345,7 @@ def screen_boards(m, detail):
 def tracks(m, detail):
     """Platforms, tracks and the ramps at their northern ends."""
     slope, low = END - 7, 30.45
+    lip = 0 if detail else LIP
     flat(m, PAVING, WALL_W + .25, WALL_E - .25, -40, HEADS, PLATFORM)
     ramp(m, PAVING, WALL_W + .25, WALL_E - .25, -44, floor(-44), -40, PLATFORM)
     for u0, u1 in PLATFORMS:
@@ -352,13 +356,13 @@ def tracks(m, detail):
         stop = 97.6 if u0 < 0 else END
         flat(m, DARK, u0, u1, HEADS, stop - 6, bed)
         ramp(m, DARK, u0, u1, stop - 6, bed, stop + 1.8, low)
-        quad(m, DARK, at(u0, stop + 1.8, DEPTH), at(u1, stop + 1.8, DEPTH), at(u1, stop + 1.8, low), at(u0, stop + 1.8, low), AWAY)
+        quad(m, DARK, at(u0, stop + 1.8, DEPTH), at(u1, stop + 1.8, DEPTH), at(u1, stop + 1.8, low + lip), at(u0, stop + 1.8, low + lip), AWAY)
         quad(m, STONE, at(u0, HEADS, bed), at(u1, HEADS, bed), at(u1, HEADS, PLATFORM), at(u0, HEADS, PLATFORM), AWAY)
         for u, look, edge in ((u0, RIGHT, -1), (u1, LEFT, 1)):
             if u < WALL_W + .3 or u > WALL_E - .5:
                 continue
-            quad(m, STONE, at(u, HEADS, bed), at(u, slope, bed), at(u, slope, PLATFORM), at(u, HEADS, PLATFORM), look)
-            quad(m, STONE, at(u, slope, 30.2), at(u, END + 1.8, 30.2), at(u, END + 1.8, low), at(u, slope, PLATFORM), look)
+            quad(m, STONE, at(u, HEADS, DEPTH), at(u, slope, DEPTH), at(u, slope, PLATFORM + lip), at(u, HEADS, PLATFORM + lip), look)
+            quad(m, STONE, at(u, slope, DEPTH), at(u, END + 1.8, DEPTH), at(u, END + 1.8, low + lip), at(u, slope, PLATFORM + lip), look)
             if detail:
                 for a, b, name in ((0, .4, WHITE), (1.1, 1.25, STONE)):
                     flat(m, name, *sorted((u + edge * a, u + edge * b)), HEADS, slope, PLATFORM + .02)
@@ -370,16 +374,21 @@ def tracks(m, detail):
             box(m, RED, c - 1.2, c + 1.2, HEADS + .6, HEADS + 1.2, bed + .55, bed + 1.05, ())
             for d in (-.72, .72):
                 box(m, DARK, c + d - .14, c + d + .14, HEADS + .2, HEADS + 1.2, bed, bed + .6, (0,))
-    wall(m, PAVING, (PLATFORMS[0][0], END + 1.8), (PLATFORMS[1][1], END + 1.8), DEPTH, low, AWAY)
+    wall(m, PAVING, (PLATFORMS[0][0], END + 1.8), (PLATFORMS[1][1], END + 1.8), DEPTH, low + lip, AWAY)
+    # West of the first bed the wall of the shed ends early. In the south-east a wall closes the shed beside the concourse.
+    u0, _, bed, _ = BEDS[0]
+    strip(m, STONE, [at(u0, v, DEPTH) for v in (82, 91.6, 99.4)], [at(u0, v, z + lip) for v, z in ((82, bed), (91.6, bed), (99.4, low))], LEFT)
+    wall(m, BRICK, (HALL_E, SOUTH), (WALL_E, SOUTH), DEPTH, 38.4, NEAR, True)
     # The platform under the long canopy
     ends = 88, 170
     flat(m, PAVING, -15, -6.2, *ends, PLATFORM)
     for a, b in ((ends[0], 83), (ends[1], 178)):
         z = 30.65 if a < 100 else 31.3
         ramp(m, PAVING, -15, -6.2, a, PLATFORM, b, z)
+    wall(m, STONE, (-15, 178), (-6.2, 178), DEPTH, 31.3 + lip, AWAY)
     for u, look in ((-15, LEFT), (-6.2, RIGHT)):
         points = [(83, 30.65), (88, PLATFORM), (170, PLATFORM), (178, 31.3)]
-        strip(m, STONE, [at(u, v, DEPTH) for v, _ in points], [at(u, v, z) for v, z in points], look)
+        strip(m, STONE, [at(u, v, DEPTH) for v, _ in points], [at(u, v, z + lip) for v, z in points], look)
         if detail:
             d = .4 if look is LEFT else -.4
             flat(m, WHITE, *sorted((u, u + d)), *ends, PLATFORM + .02)
@@ -429,6 +438,7 @@ def concourse(m, detail):
     gap = WALL_W - .25
     wall(m, BRICK, (WEST, SOUTH), (gap, SOUTH), DEPTH, 40.7, AWAY)
     wall(m, BRICK, (WEST, -61), (WEST, BACK), 37.5, 41, LEFT)
+    wall(m, BRICK, (WEST, -60.6), (WEST, BACK), DEPTH, 31.4, LEFT)
     wall(m, BRICK, (WEST, -44), (WEST, -61), 36.4, 41, LEFT)
     wall(m, STONE, (WEST, SOUTH - .1), (gap, SOUTH - .1), 31, 36.6, NEAR)
     wall(m, GLASS, (WEST, SOUTH - .1), (gap, SOUTH - .1), 36.6, 40.6, NEAR)
