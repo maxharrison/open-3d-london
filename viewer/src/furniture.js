@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, both, skin, tube } from './bikes/shapes.js';
 import { linear } from './materials.js';
 
 // Light models of what stands in the streets of London, for thousands of copies. Metres, the origin on the ground, the
-// front towards +z. Each kind has near and far, one geometry each with position, normal, color and glow. glow goes from
+// front towards +z. Each kind has near and far, one indexed geometry each with position, normal, color and glow. glow goes from
 // 0 to 1 and marks what shines at night. solid is what a car hits: [half width, half depth, height] of a box round the
 // origin, or null. Everything is plain: no names, no cyphers, no signs and no adverts.
 
@@ -22,18 +22,39 @@ function stack(rings, x = 0, z = 0) {
   shape.computeVertexNormals();
   return shape;
 }
+// The sides of a square or three-sided shape alone, from [height, half width, half depth], for the far levels.
+const shaft = (rings, x = 0, z = 0, sides = 4) => {
+  const corner = ([y, w, d = w], j) => {
+    const a = (j + .5) * 2 * Math.PI / sides, k = sides === 4 ? Math.SQRT2 : 1;
+    return new THREE.Vector3(x + k * w * Math.cos(a), y, z - k * d * Math.sin(a));
+  };
+  const shape = new THREE.BufferGeometry().setFromPoints(rings.slice(1).flatMap((top, i) => Array.from({ length: sides }, (_, j) => {
+    const [a, b, c, d] = [corner(rings[i], j), corner(rings[i], j + 1), corner(top, j + 1), corner(top, j)];
+    return [a, b, c, a, c, d];
+  }).flat()));
+  shape.computeVertexNormals();
+  return shape;
+};
+// A flat plate that looks along x, z or up. way is 'x', 'z' or 'y', with a minus for the other side.
+const plate = (way, w, h, x, y, z) => {
+  const shape = new THREE.PlaneGeometry(w, h), back = way[0] === '-';
+  if (way.endsWith('x')) shape.rotateY(back ? -Math.PI / 2 : Math.PI / 2);
+  else if (way.endsWith('y')) shape.rotateX(back ? Math.PI / 2 : -Math.PI / 2);
+  else if (back) shape.rotateY(Math.PI);
+  return shape.translate(x, y, z);
+};
 const beam = (a, b, r, sides = 4) => tube([a, b], r, sides);
 
 // Join parts of [colour, glow, ...shapes] to one geometry.
 function join(...parts) {
-  return mergeGeometries(parts.flatMap(([colour, glow, ...shapes]) => shapes.map(shape => {
+  return mergeVertices(mergeGeometries(parts.flatMap(([colour, glow, ...shapes]) => shapes.map(shape => {
     const flat = shape.index ? shape.toNonIndexed() : shape, at = flat.attributes.position, count = at.count, tint = linear(colour).toArray();
     // Everything that touches the ground goes on below it, because streets slope.
     for (let i = 0; i < count; i++) if (at.getY(i) < .012) at.setY(i, -.2);
     flat.deleteAttribute('uv');
     flat.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: count }, () => tint).flat(), 3));
     return flat.setAttribute('glow', new THREE.Float32BufferAttribute(new Float32Array(count).fill(glow), 1));
-  })));
+  }))));
 }
 // The same shapes on the left and on the right.
 const pair = make => [1, -1].flatMap(make);
@@ -52,7 +73,7 @@ function phoneBox() {
       stack([[2.08, half], [2.13, half + .025], [2.16, half + .025], [2.16, half - .01], [2.32, half - .01], [2.34, half + .015], [2.37, half + .01], [2.45, .33], [2.5, .14], [2.51, .01]])],
       [GLASS, .12, box(.8, 1.72, .8, 0, 1.24, .01)],
       [WHITE, .6, box(.62, .1, .92, 0, 2.24, 0), box(.92, .1, .62, 0, 2.24, 0)]),
-    far: join([RED, 0, stack([[0, half], [2.4, half], [2.51, .1]])], [GLASS, .12, box(.66, 1.6, .93, 0, 1.26, .01), box(.93, 1.6, .66, 0, 1.26, 0)]),
+    far: join([RED, 0, shaft([[0, half], [2.4, half], [2.51, .1]])], [GLASS, .12, shaft([[.46, .33, .465], [2.06, .33, .465]]), shaft([[.46, .465, .33], [2.06, .465, .33]])]),
     solid: [.46, .46, 2.5]
   };
 }
@@ -66,7 +87,7 @@ function phoneNew() {
       stack([[2.1, .45], [2.26, .45], [2.32, .38]])],
       [BLACK, 0, box(.34, .62, .12, 0, 1.3, -.32), beam([-.21, 1.5, -.26], [-.21, 1.26, -.26], .028)], [STEEL, 0, box(.26, .3, .02, .02, 1.38, -.255), box(.6, .03, .22, 0, .95, -.28)],
       [COOL, .8, box(.5, .012, .5, 0, 2.095, 0)]),
-    far: join([GREY, 0, stack([[2.1, .45], [2.3, .42]]), ...pair(x => [box(.06, 2.1, .06, x * h, 1.05, h)]), box(.86, 2.1, .06, 0, 1.05, -h)]),
+    far: join([GREY, 0, shaft([[2.1, .45], [2.3, .42]]), plate('y', .84, .84, 0, 2.3, 0), ...pair(x => [shaft([[0, .035], [2.1, .035]], x * h, h)]), shaft([[0, .43, .03], [2.1, .43, .03]], 0, -h)]),
     solid: [.44, .44, 2.3]
   };
 }
@@ -77,7 +98,7 @@ const postBox = () => ({
       // The door, and a hood over the slot.
       box(.27, .74, .05, 0, .72, .2), box(.29, .03, .07, 0, 1.31, .2), box(.07, .07, .03, .08, .82, .235)],
     [BLACK, 0, box(.23, .045, .03, 0, 1.265, .208)], [WHITE, 0, box(.13, .17, .03, 0, 1.13, .208)]),
-  far: join([RED, 0, post([[.23, .15], [.22, 1.4], [.27, 1.48], [.1, 1.62]], 6)], [BLACK, 0, stack([[0, .2], [.17, .2]])]),
+  far: join([RED, 0, shaft([[.15, .23], [1.4, .22], [1.48, .27], [1.62, .08]], 0, 0, 5)], [BLACK, 0, shaft([[0, .25], [.17, .25]], 0, 0, 5)]),
   solid: [.24, .24, 1.6]
 });
 
@@ -88,7 +109,7 @@ const lampOld = () => ({
       ...pair(x => pair(z => beam([.1 * x, 3.38, .1 * z], [.19 * x, 3.86, .19 * z], .013))), stack([[3.36, .11], [3.4, .115]]),
       stack([[3.85, .22], [3.88, .225], [4.02, .1], [4.02, .075], [4.1, .075], [4.1, .1], [4.15, .03], [4.26, .008]])],
     [WARM, 1, stack([[3.4, .095], [3.85, .18]])]),
-  far: join([IRON, 0, stack([[0, .13], [.6, .08], [3.38, .045]]), stack([[3.85, .22], [4.2, .03]])], [WARM, 1, stack([[3.4, .1], [3.85, .19]])]),
+  far: join([IRON, 0, shaft([[0, .13], [.6, .07], [3.38, .045]]), shaft([[3.85, .22], [4.2, .02]])], [WARM, 1, shaft([[3.4, .1], [3.85, .19]])]),
   solid: [.17, .17, 4.2]
 });
 
@@ -118,8 +139,8 @@ function busShelter() {
       ...[.36, 1.25, 2.14].map(y => box(3.9, .045, .03, 0, y, back)), ...[.36, 1.25, 2.14].map(y => box(.03, .045, 1, -L, y, -.1))],
       [RED, 0, box(4.1, .13, .05, 0, 2.42, front + .27), box(2.5, .05, .24, -.4, .56, back + .2)],
       [STEEL, 0, roof, ...[-1.3, -.4, .5].map(x => box(.05, .54, .05, x, .27, back + .2))], [COOL, .9, box(2.6, .02, .1, 0, 2.4, .05)], ...stopPole(L + .5)),
-    far: join([GREY, 0, ...pair(x => [box(.07, 2.36, .07, x * L, 1.18, back)]), box(3.9, .05, .05, 0, 1.25, back)], [STEEL, 0, box(4.1, .1, 1.45, 0, 2.42, .06)],
-      [RED, 0, box(4.1, .13, .05, 0, 2.42, front + .27), box(2.5, .05, .24, -.4, .56, back + .2)]),
+    far: join([STEEL, 0, box(4.1, .1, 1.45, 0, 2.42, .06), shaft([[0, .06], [2.95, .05]], L + .5, 0, 3)], [GREY, 0, ...pair(x => [shaft([[0, .05], [2.36, .05]], x * L, back, 3)])],
+      [RED, 0, plate('z', 4.1, .16, 0, 2.42, front + .3), plate('y', 2.5, .24, -.4, .58, back + .2), plate('x', .42, .46, L + .53, 2.64, .25), plate('-x', .42, .46, L + .47, 2.64, .25)]),
     solid: [2, .7, 2.4]
   };
 }
@@ -133,7 +154,8 @@ function trafficLight() {
     near: join([GREY, 0, post([[.057, 0], [.057, 3.3], [.03, 3.33]], 8)], [WHITE, 0, box(.56, 1.13, .012, 0, 2.77, .075)],
       [BLACK, 0, box(.49, 1.06, .02, 0, 2.77, .08), box(.27, .86, .12, 0, 2.77, .12), ...lamps.flatMap(([, , y]) => hood(y)), box(.12, .3, .09, 0, 1.1, .09)],
       ...lamps.map(([colour, glow, y]) => [colour, glow, disc(.1, y, .18)]), [0xc08a00, 0, box(.13, .12, .095, 0, 1.17, .09)], [WHITE, .3, disc(.025, 1.02, .136)]),
-    far: join([GREY, 0, stack([[0, .055], [3.3, .055]])], [WHITE, 0, box(.56, 1.13, .02, 0, 2.77, .07)], [BLACK, 0, box(.49, 1.06, .1, 0, 2.77, .1)], [0xe00200, 1, box(.17, .17, .02, 0, 3.05, .16)]),
+    far: join([GREY, 0, shaft([[0, .06], [3.3, .06]], 0, 0, 3)], [WHITE, 0, plate('z', .56, 1.13, 0, 2.77, .07), plate('-z', .56, 1.13, 0, 2.77, .06)],
+      [BLACK, 0, box(.47, 1.04, .1, 0, 2.77, .1)], [0xe00200, 1, plate('z', .17, .17, 0, 3.05, .16)]),
     solid: [.07, .07, 3.3]
   };
 }
@@ -144,7 +166,7 @@ function beacon() {
   return {
     near: join(...Array.from({ length: bands }, (_, k) => [k % 2 ? WHITE : BLACK, 0, post([[.05, at(k)], [.05, at(k + 1)]], 8)]),
       [BLACK, 0, post([[.05, tall], [.07, tall + .02], [.07, tall + .06], [.04, tall + .08]], 8)], [AMBER, .8, ball(tall + .22, .16, 10, 7)]),
-    far: join([WHITE, 0, ...[1, 3].map(k => stack([[k * .51, .045], [(k + 1) * .51, .045]]))], [BLACK, 0, ...[0, 2, 4].map(k => stack([[k * .51, .045], [(k + 1) * .51, .045]]))], [AMBER, .8, ball(tall + .2, .16, 5, 3)]),
+    far: join(...Array.from({ length: 5 }, (_, k) => [k % 2 ? WHITE : BLACK, 0, shaft([[k * .52, .05], [(k + 1) * .52, .05]], 0, 0, 3)]), [AMBER, .8, new THREE.OctahedronGeometry(.18).translate(0, tall + .2, 0)]),
     solid: [.06, .06, 2.7]
   };
 }
@@ -158,7 +180,7 @@ const bench = () => ({
 });
 
 const bollard = () => ({
-  near: join([IRON, 0, post([[.095, 0], [.095, .08], [.075, .12], [.068, .5], [.058, .78], [.08, .81], [.08, .85], [.05, .88], [.07, .93], [.055, .985], [.001, 1.01]], 10)], [WHITE, 0, post([[.066, .68], [.0645, .74]], 10)]),
+  near: join([IRON, 0, post([[.095, 0], [.09, .1], [.072, .13], [.058, .78], [.08, .82], [.05, .87], [.07, .93], [.05, .99]], 9)], [WHITE, 0, post([[.066, .68], [.0645, .74]], 9)]),
   far: join([IRON, 0, stack([[0, .08], [1, .055]])]),
   solid: [.09, .09, 1]
 });
@@ -187,8 +209,8 @@ function tubeEntrance() {
   return {
     near: join(...steps, [STONE, 0, ...pair(x => [box(.16, .17, 2 * l + .16, x * w, .085, 0)]), box(2 * w, .17, .16, 0, .085, -l)], [BLUE, 0, ...rails],
       [BLUE, .3, box(2 * w + .1, .34, .07, 0, 2.55, l)], [IRON, 0, ...pair(x => [box(.09, 2.75, .09, x * w, 1.375, l)])], [WHITE, .5, box(2 * w - .1, .02, .08, 0, 2.36, l)]),
-    far: join([0x090808, 0, new THREE.PlaneGeometry(2 * w, 2 * l).rotateX(-Math.PI / 2).translate(0, .05, 0)], [BLUE, 0, ...pair(x => [box(.04, .5, 2 * l, x * w, .8, 0)]), box(2 * w, .5, .04, 0, .8, -l), box(2 * w, .34, .07, 0, 2.55, l)],
-      [IRON, 0, ...pair(x => [box(.09, 2.5, .09, x * w, 1.25, l)])]),
+    far: join([0x090808, 0, plate('y', 2 * w, 2 * l, 0, .05, 0)], [BLUE, 0, ...pair(x => ['x', '-x'].map(way => plate(way, 2 * l, .5, x * w, .8, 0))), ...['z', '-z'].map(way => plate(way, 2 * w, .5, 0, .8, -l)),
+      box(2 * w, .34, .07, 0, 2.55, l)], [IRON, 0, ...pair(x => [shaft([[0, .06], [2.7, .06]], x * w, l, 3)])]),
     solid: [1.45, 2.5, 1.1]
   };
 }
@@ -200,7 +222,7 @@ const cycleStand = () => ({
 });
 
 // The names are those in the files of the generator.
-const kinds = { phone_red: phoneBox, phone: phoneNew, post_box: postBox, lamp: lampNew, lamp_old: lampOld, bus_stop: busStop, bus_shelter: busShelter,
-  signal: trafficLight, beacon, bench, bollard, bin, cycle_stand: cycleStand, tube_entrance: tubeEntrance };
+const makers = { lamp: lampNew, lamp_old: lampOld, signal: trafficLight, beacon, bus_stop: busStop, bus_shelter: busShelter, phone_red: phoneBox, phone: phoneNew,
+  post_box: postBox, bench, bollard, bin, cycle_stand: cycleStand, tube_entrance: tubeEntrance };
 
-export const createFurniture = () => Object.fromEntries(Object.entries(kinds).map(([kind, make]) => [kind, make()]));
+export const createFurniture = () => Object.fromEntries(Object.entries(makers).map(([kind, make]) => [kind, make()]));
