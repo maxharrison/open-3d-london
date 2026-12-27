@@ -21,11 +21,15 @@ Ask the maintainer before you start one of these.
 - [ ] Draw the new layout of Bank when there is an open source for it. Until then it stays as generated.
 - [ ] Decide on the two pending heights at Temple Bar, in `places/st-pauls/`.
 - [ ] Find out what way/1423007806 is, E529921 N183358, north of St Pancras. OSM has it as `building=yes` since August 2025. The survey is older and shows only the tracks there, at about 23.5 m above sea level. The map draws a block of a guessed height in the way of the tracks. If it is the deck under the tracks, give it their height.
+- [ ] Correct the podium of Millbank Tower, way/111633682. The map draws brick walls and about 2 m too little height. The real one has a band of glass between stone edges.
 
 ## Done
 
 Newest first. Git has the details.
 
+- 2026-12-27: Modelled ten towers that people know by their shape, batch 5 of [the list](docs/TOWERS.md), such as Strata and the three Barbican towers. All of them build as small areas on Generator's lower ground (a37da18). The ribs of Euston Tower shimmer a little when you look along a side.
+- 2026-12-27: Modelled nine more towers of the City, batch 4 of [the list](docs/TOWERS.md). The model of the Broadgate Tower replaces the add-on with its steel frame. The whole cluster builds as one area on Generator's lower ground (a37da18). The fine fins of 8 and 100 Bishopsgate shimmer a little from some angles.
+- 2026-12-27: Modelled 14 of the tallest buildings and the 14 largest stations, batches 1 to 3 of [the list](docs/TOWERS.md). People can walk inside the stations. All of them build as small areas on Generator's lower ground (a37da18), and the whole pieces still have to show it. The map's ground is still too high in parts of Paddington, Victoria, Euston, King's Cross and Marylebone, so tracks are missing or platforms stand too high there. Fronts that no open photo shows are guessed, and each script says which.
 - 2026-12-27: Added `review.py`, which checks a pull request in the sandbox, builds its area and gives one result. A good model passed, and ten bad examples were stopped, such as a script that reads a file, a photo without an open licence and a file outside the place. It needs a Mac.
 - 2026-12-26: Tested the short prompt for AI agents with a fresh agent, up to the first pictures of the clock tower at Clapham Common. It asked before each download and did not start without an open photo. CONTRIBUTING.md now builds the area of a place with `AREA=easting,northing,size`. `preview.py` now also hides the buildings in front of a model that is less than 2 m wide.
 - 2026-12-27: Added the clock tower at Clapham Common. An agent made it in a test of the prompt for visitors. One photo shows it from the north-east, so the other sides are guessed to be the same. The height of 7.7 m comes from the photo and can be wrong by 10%. The survey reads 5.4 m, but it can miss a narrow top.

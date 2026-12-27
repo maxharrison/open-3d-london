@@ -1,0 +1,359 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cromwell-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532418,
+          181908
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cromwell-tower.glb",
+        "sha256": "00b21b2453f023ddf6a6f557e6d142a676d8c8ee9ecbb515614368f6da4a78dd",
+        "far": "models/cromwell-tower-far.glb",
+        "far_sha256": "862b1ef64c4e5d4c73515eb4ecb7605f20c27a609f262f81778c2e63ca219264",
+        "landmark": true,
+        "replaces": {
+          "way/34038684": 19
+        },
+        "source": "OSM way/34038684 v19 for the plan, together with the outlines of the other two towers, EA 1 m LiDAR (first return DSM) for the roofs and the paving, and the listed photos of all three towers for the piers, the floors, the balconies and the foot.",
+        "reason": "The triangular plan, the curved balconies and the piers that rise above the roof cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Tower_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cromwell_Tower,_Barbican_Estate_-_geograph.org.uk_-_3216684.jpg",
+            "author": "Mr Biz",
+            "date": "2012-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Cromwell_(20931873339).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2015-04-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London,_Cromwell_Tower,_Barbican_-_geograph.org.uk_-_7441541.jpg",
+            "author": "Jim Osley",
+            "date": "2023-03-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower_(DSC07381).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower,_Barbican_Estate,_April_2023_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-04-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower,_Barbican_Estate,_April_2023_02.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-04-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower_(26513630093).jpg",
+            "author": "It's No Game",
+            "date": "2016-04-12",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_-_Shakespeare_Tower_-_August_2014.JPG",
+            "author": "Maarten Jansen",
+            "date": "2014-08-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Shakespeare_(20784622270).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2015-04-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_and_Defoe_House._(DSC07365).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_and_Defoe_House._(DSC07369).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_-_City_of_London._(33323378445).jpg",
+            "author": "Jim Linwood from London",
+            "date": "2017-03-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower,_Barbican_Estate,_London.jpg",
+            "author": "Daniel Case",
+            "date": "2014-08-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Barbican_Estate_Lauderdale_Tower.jpg",
+            "author": "Fred Romero from Paris, France",
+            "date": "Taken on 1",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-shakespeare-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532274,
+          181866
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/shakespeare-tower.glb",
+        "sha256": "2e7fede330aa25937278c49d683195472edf655af072c483dcc42a5f2035d58a",
+        "far": "models/shakespeare-tower-far.glb",
+        "far_sha256": "805a703669d100c7a5ae7e89ba4baf83e009536774d5ce504974e6156769f11d",
+        "landmark": true,
+        "replaces": {
+          "way/34038683": 23
+        },
+        "source": "OSM way/34038683 v23 for the plan, together with the outlines of the other two towers, EA 1 m LiDAR (first return DSM) for the roofs and the paving, and the listed photos of all three towers for the piers, the floors, the balconies and the foot.",
+        "reason": "The triangular plan, the curved balconies and the piers that rise above the roof cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Tower_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cromwell_Tower,_Barbican_Estate_-_geograph.org.uk_-_3216684.jpg",
+            "author": "Mr Biz",
+            "date": "2012-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Cromwell_(20931873339).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2015-04-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London,_Cromwell_Tower,_Barbican_-_geograph.org.uk_-_7441541.jpg",
+            "author": "Jim Osley",
+            "date": "2023-03-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower_(DSC07381).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower,_Barbican_Estate,_April_2023_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-04-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower,_Barbican_Estate,_April_2023_02.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-04-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower_(26513630093).jpg",
+            "author": "It's No Game",
+            "date": "2016-04-12",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_-_Shakespeare_Tower_-_August_2014.JPG",
+            "author": "Maarten Jansen",
+            "date": "2014-08-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Shakespeare_(20784622270).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2015-04-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_and_Defoe_House._(DSC07365).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_and_Defoe_House._(DSC07369).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_-_City_of_London._(33323378445).jpg",
+            "author": "Jim Linwood from London",
+            "date": "2017-03-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower,_Barbican_Estate,_London.jpg",
+            "author": "Daniel Case",
+            "date": "2014-08-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Barbican_Estate_Lauderdale_Tower.jpg",
+            "author": "Fred Romero from Paris, France",
+            "date": "Taken on 1",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-lauderdale-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532146,
+          181824
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lauderdale-tower.glb",
+        "sha256": "71cbb2ff2805a5ed5b1dab24dd70e115f8d59e174500922530de33e46e6e97b3",
+        "far": "models/lauderdale-tower-far.glb",
+        "far_sha256": "be6a32fa1b7cd6a24797f3514440a60ba98fcec314437a391cd39675f635336a",
+        "landmark": true,
+        "replaces": {
+          "way/34038685": 15
+        },
+        "source": "OSM way/34038685 v15 for the plan, together with the outlines of the other two towers, EA 1 m LiDAR (first return DSM) for the roofs and the paving, and the listed photos of all three towers for the piers, the floors, the balconies and the foot.",
+        "reason": "The triangular plan, the curved balconies and the piers that rise above the roof cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Tower_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cromwell_Tower,_Barbican_Estate_-_geograph.org.uk_-_3216684.jpg",
+            "author": "Mr Biz",
+            "date": "2012-11-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Cromwell_(20931873339).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2015-04-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London,_Cromwell_Tower,_Barbican_-_geograph.org.uk_-_7441541.jpg",
+            "author": "Jim Osley",
+            "date": "2023-03-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower_(DSC07381).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower,_Barbican_Estate,_April_2023_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-04-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower,_Barbican_Estate,_April_2023_02.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-04-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shakespeare_Tower_(26513630093).jpg",
+            "author": "It's No Game",
+            "date": "2016-04-12",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_-_Shakespeare_Tower_-_August_2014.JPG",
+            "author": "Maarten Jansen",
+            "date": "2014-08-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Shakespeare_(20784622270).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2015-04-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_and_Defoe_House._(DSC07365).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_and_Defoe_House._(DSC07369).jpg",
+            "author": "Polibil",
+            "date": "2025-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower_-_City_of_London._(33323378445).jpg",
+            "author": "Jim Linwood from London",
+            "date": "2017-03-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lauderdale_Tower,_Barbican_Estate,_London.jpg",
+            "author": "Daniel Case",
+            "date": "2014-08-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Barbican_Estate_Lauderdale_Tower.jpg",
+            "author": "Fred Romero from Paris, France",
+            "date": "Taken on 1",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
