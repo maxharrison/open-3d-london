@@ -23,8 +23,7 @@
         "sha256": "edebc76c8c83183f75638dd75ca66150e800dcc2cfcf73145f03381e8e37607c",
         "far": "models/london-bridge-station-far.glb",
         "far_sha256": "ae9ff6119053105da1fc4fc84375c43fef72fb4af6863cef520af55715294357",
-        "alone": true,
-        "level": 4.07,
+        "landmark": true,
         "replaces": {
           "way/1380025075": 1,
           "way/1380025074": 3,

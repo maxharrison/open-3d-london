@@ -23,8 +23,7 @@
         "sha256": "f290bad8a40edca7deefefed5d3eceb309135a8e9b8d9b98d8d49356f6816144",
         "far": "models/st-pancras-station-far.glb",
         "far_sha256": "4f624921a78f4d683021463ace7a0df0627765c83f368f20538777ff0c382361",
-        "alone": true,
-        "level": 16.99,
+        "landmark": true,
         "replaces": {
           "way/483759587": 1,
           "way/483759496": 1,

@@ -23,8 +23,7 @@
         "sha256": "53fd0b17c20895928e8fd8a29f6c96db1e088814fd9115b6fb1a5848fd667f46",
         "far": "models/liverpool-street-far.glb",
         "far_sha256": "2fcabf9c806dc8e32f2c791ac0428db95539a4d06a4f27895cc8009120758a3e",
-        "alone": true,
-        "level": 14.44,
+        "landmark": true,
         "replaces": {
           "way/835331037": 2,
           "way/835331038": 1,
