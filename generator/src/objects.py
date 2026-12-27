@@ -23,6 +23,7 @@ from planting import grow
 from profiles import ROADS
 from roofs import Roofs, inset, place_stacks
 from scenery import features
+from sites import invent
 from sides import fit_windows, place_bays, place_doors, place_walls, sort_walls
 
 # The viewer draws these roof shapes. Rarer shapes use the closest one.
@@ -296,9 +297,10 @@ def couples(outlines, children, kinds, rowed):
             yield first, others, s.Polygon(whole.exterior)
 
 
-def write_objects(out, origin, terrain, layers, passages, decks):
-    """Work out the buildings, models and trees. Return what cells.py shares out: the values of all buildings, the cell
-    of each row and the trees. The rows of the models come last."""
+def write_objects(out, origin, terrain, layers, streets, passages, decks):
+    """Work out the buildings, models and trees. The streets are shapes in the coordinates of the tiles.
+    Return what cells.py shares out: the values of all buildings, the cell of each row and the trees. The rows of the
+    models come last."""
     def local(xy):
         return (xy - origin) * [1, -1]
 
@@ -307,11 +309,14 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     # Stacked parts share the outline's ground datum, even on sloping streets.
     gone, modelled = replaced(), replaced(["replaces"])
+    # sites.py draws the buildings under construction.
+    rising = [geom for tags, geom in features("buildings") if tags.get("building") == "construction"]
     outlines, children, detached = footprints([(tags, geom) for tags, geom in features("buildings")
-                                               if element(tags) not in gone])
+                                               if element(tags) not in gone and (tags.get("building") != "construction"
+                                                                                 or element(tags) in modelled)])
     index = s.STRtree([row[0] for row in outlines])
     lidar = Lidar() if os.path.exists(DSM) else None
-    missing, counted = estimator(outlines, layers["garden"], layers["construction"], lidar)
+    missing, counted = estimator(outlines, layers["garden"], layers["construction"] + rising, lidar)
     tunnels = s.STRtree([line for line, *_ in passages])
     tracks = s.STRtree([line.buffer(TRACK) for tags, line in features("rails") if tags.get("tunnel", "no") == "no"])
     blocks = []
@@ -547,6 +552,12 @@ def write_objects(out, origin, terrain, layers, passages, decks):
             height = counted(polygon, floors + number(tags.get("roof:levels")))[0]
         outlines[i] = polygon, tags, floors, height, clearance
     detached = [(*row[:3], row[3] or missing(row[0], outline=False)[0], row[4]) for row in detached]
+    # The walls of a building that is going up are those of a finished one.
+    works = invent(outlines, gone | modelled, streets, np.array(origin), terrain, sample)
+    outlines += works["walls"]
+    children += [[] for _ in works["walls"]]
+    mapped_heights += [row[3] for row in works["walls"]]
+    modelled |= {element(row[1]) for row in works["walls"]}
     names = [(tags["name"], line) for tags, line in features("ways")
              if tags.get("name") and (tags["highway"] in ROADS or tags["highway"] in ("pedestrian", "footway"))]
     bodies = [body(row[0], row[3], rows) if rows else row[3] for row, rows in zip(outlines, children)]
@@ -701,7 +712,8 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     place_walls(blocks, walls, owners, homes_in, styles, facades, carriageways, lawns, sample)
     models = write_models(out, drawn, inside, lambda point: float(sample(local(np.array([point], dtype=float)))[0]))
 
-    solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered])
+    solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered]
+                      + works["outlines"])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     paths = s.STRtree(layers["asphalt_path"] + layers["cycleway"] + layers["paved_cycleway"] + layers["steps"])
     trees = []
@@ -728,4 +740,5 @@ def write_objects(out, origin, terrain, layers, passages, decks):
     if lidar:
         trees = grow(trees, lidar, np.array(origin), solid, roads, paths, sample)
     print(f"{len(blocks)} buildings, {len(models)} models, {len(trees)} trees", file=sys.stderr)
-    return [styles, blocks, plant, facades, doors, stacks], [homes[owner] for owner in owners], trees, models, shared
+    return ([styles, blocks, plant, facades, doors, stacks], [homes[owner] for owner in owners], trees, models, shared,
+            works)

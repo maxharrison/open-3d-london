@@ -5,7 +5,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 ## Now
 
 - [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-- [ ] Construction sites at different stages. The design is in Modeller's `overrides/docs/SITES.md`.
+- [ ] Build all 20 pieces with the tracks and the construction sites. Engine's new page has to go live together with them.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
@@ -74,6 +74,16 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-27: Construction sites
+
+- `sites.py` sorts every site and places buildings at five stages, cranes, hoardings, a gate and machines, after `overrides/docs/SITES.md`. [PIECES.md](PIECES.md#construction-sites-of-a-cell) has the files.
+- A dry run of the rules over the whole map gives 906 sites with 452 ha, 1,309 buildings and 595 cranes. 505 sites lie in the view of two pieces or more. 9 of them differ, and all of those lie more than 500 m outside the piece that sees them differently, which writes nothing there.
+- Finished walls are ordinary buildings, so types, doors and the far view need nothing new. The ground is level round each new building, and 4 m lower in a pit.
+- A site that a model touches, or that an override sets to `map:site=none`, stays empty.
+- A street through a site keeps its height, and hoardings run up to the walls beside them.
+- Checked on small builds near Canning Town, in the City and at Euston with plans, the check script and pictures from Engine's new page.
+- Left: the edge of a pit follows the 1 m grid. An infill in a narrow plot often gets no crane, because none fits beside the building. `patch.sh` does not write `cranes.js`, so a model on a site needs a build of the piece.
 
 ### 2026-12-27: Tracks, viaducts and platforms
 

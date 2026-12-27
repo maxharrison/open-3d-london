@@ -168,7 +168,9 @@ def main():
     models = [model for piece in pieces for model in piece["models"]]
     for model in models:
         model[9] = {cell: rows for piece in pieces for cell, rows in piece["gone"].get(model[0], {}).items()}
-    for name, call, value in (("index", "showMap", index), ("models", "document.currentScript.loadLayer", models)):
+    cranes = [crane for piece in pieces for crane in piece["cranes"]]
+    for name, call, value in (("index", "showMap", index), ("models", "document.currentScript.loadLayer", models),
+                              ("cranes", "document.currentScript.cranes", cranes)):
         text = json.dumps(value, separators=(",", ":"), allow_nan=False)
         (OUT / f"{name}.js").write_text(f"{call}({text})\n")
 

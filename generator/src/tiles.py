@@ -17,6 +17,7 @@ from banks import Banks, tread_areas
 from cells import CELL, ORIGIN, OUT, TILE, inside, pack_mesh, planes, read_area, save, split
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from far import HEIGHTS, write_far
+from sites import dig, moved as from_cell
 from spans import join_models
 from tracks import lay_beds, platforms
 from terraces import climb, find_terraces, guards, sample, side_walls, without_modelled
@@ -327,12 +328,12 @@ def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edg
                    np.concatenate(soffits), guide)
 
 
-def build_cell(folder, cell, tiles, kinds, corner, near, hidden):
+def build_cell(folder, cell, tiles, kinds, corner, near, hidden, frames):
     """Write both files of a cell from its finished tiles, and return its row for index.js without the piece.
     hidden has the numbers of the rows that a model replaces from far away as well."""
     name = f"near_{cell[0]}_{cell[1]}.js"
     save(folder / name, "near", json.dumps(near, separators=(",", ":"), allow_nan=False).encode())
-    groups = write_far(folder, cell, tiles, kinds, corner, near, hidden)
+    groups = write_far(folder, cell, tiles, kinds, corner, near, hidden, frames)
     mask = sum(1 << col - 4 * cell[0] + 4 * (row - 4 * cell[1]) for col, row in tiles)
     rows = near[1]
     points = np.concatenate([group.reshape(-1, 3) for soil in groups for group in soil])
@@ -407,9 +408,20 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
     for slab in slabs:
         slab.sink(street)
     corner = np.array(about["corner"])
-    objects, homes, trees, models, shared = write_objects(folder, origin, smoothed, layers, passages,
-                                                          [*decks, *terraces])
+    objects, homes, trees, models, shared, works = write_objects(folder, origin, smoothed, layers, streets,
+                                                                 passages, [*decks, *terraces])
+    if street is not smoothed:
+        dig(works["plots"], streets, street)
     cells, places = split(objects, homes, trees, corner, about)
+    grounds, frames = defaultdict(list), defaultdict(list)
+    for middle, site in works["sites"]:
+        cell = tuple(((corner + middle) // CELL).astype(int).tolist())
+        grounds[cell].append(from_cell(site, corner - np.multiply(cell, CELL)))
+    for ring, *heights_of in works["frames"]:
+        cell = tuple(((corner + ring.mean(axis=0)) // CELL).astype(int).tolist())
+        frames[cell].append(((ring + corner - np.multiply(cell, CELL)).round(2).ravel().tolist(), *heights_of))
+    cranes = [[round(x + float(corner[0]), 2), y, round(z + float(corner[1]), 2), *rest]
+              for x, y, z, *rest in works["cranes"] if inside(ORIGIN + (corner + [x, z]) * [1, -1], about)]
     # A model can take the place of buildings in the cells of two pieces. With a simple file, it does so from far away.
     gone, hidden = {}, defaultdict(set)
     for model in models:
@@ -515,9 +527,13 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
         for job in jobs:
             job.result()
         empty = [], [], {}, [], {}, {}, []
-        jobs = [pool.submit(build_cell, folder, cell, own, names, corner, cells.get(cell, empty), hidden[cell])
+        jobs = [pool.submit(build_cell, folder, cell, own, names, corner, cells.get(cell, empty), hidden[cell],
+                            frames[cell])
                 for cell, own in sorted(tiles.items())]
         rows = [job.result() for job in jobs]
+    for col, row in tiles:
+        save(folder / f"sites_{col}_{row}.js", "sites",
+             json.dumps(grounds[col, row], separators=(",", ":"), allow_nan=False).encode())
     kept = [model for model in models if inside(ORIGIN + np.array(model[2:5:2]) * [1, -1], about)]
     (folder / "piece.json").write_text(json.dumps({"name": about["name"], "kinds": names, "cells": rows,
-                                                   "models": kept, "gone": gone, "shared": shared}))
+                                                   "models": kept, "gone": gone, "shared": shared, "cranes": cranes}))

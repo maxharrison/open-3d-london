@@ -52,6 +52,8 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/<piece>/names_<col>_<row>.js` | `document.currentScript.names(gzip)`, numbered by cell |
 | `out/tiles/<piece>/street_<col>_<row>.js` | `document.currentScript.street(gzip)`, numbered by cell |
 | `out/tiles/<piece>/tracks_<col>_<row>.js` | `document.currentScript.tracks(gzip)`, numbered by cell |
+| `out/tiles/<piece>/sites_<col>_<row>.js` | `document.currentScript.sites(gzip)`, numbered by cell |
+| `out/tiles/cranes.js` | `document.currentScript.cranes(rows)`, the tower cranes of the whole map |
 | `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
 | `out/tiles/<piece>/model_<name>.js` and `model_<name>_far.js` | `document.currentScript.model(gzip)`, as today |
 | `out/tiles/<piece>/map.png` | Two pixels per metre, from the north-west corner of the first cell of the piece |
@@ -176,6 +178,27 @@ Gzipped JSON, for the page to draw rails and sleepers, and for trains later. The
 - The top of a rail is 0.15 m above the points. In a road the points lie 0.15 m below it, and elsewhere on the ballast. A track slopes down to a road over 5 m.
 - A track ends at each switch, at the edge of a cell, of a road and of a model with its own tracks. The next one starts at the same point and height.
 - `tracks.py` writes the files at the end of a build. For a map of many pieces, write them all at the end, like the names.
+
+### Construction sites of a cell
+
+Gzipped JSON, a list of the sites with their middle in the cell. All lengths are metres from the north-west corner of the cell, with heights above sea level, and all angles are radians.
+
+```js
+[hoardings, gate, buildings, props]
+```
+
+| Part | Contents |
+| --- | --- |
+| `hoardings` | Lines as `[x, y, z, x, y, z, ...]`, with `y` up |
+| `gate` | `[x, y, z, angle]`, or 0 |
+| `buildings` | `[ring, core, base, stage, from, built, seed]`. `ring` and `core` are outlines as `[x, z, ...]`. The lowest `from` floors have walls and `built` floors have a slab, each 3.5 m high. At stage 1, `ring` is the edge of a pit, whose floor is 4 m below `base`. |
+| `props` | `[kind, x, y, z, angle, seed]`. 0 cabins, 1 digger, 2 lorry, 3 materials, 4 heap. |
+
+The floors with walls are ordinary buildings in the near and far files. The bare floors above them are a block of concrete in the far file only, so the page draws them from here when they are near. `overrides/docs/SITES.md` has the rules and the sizes of all parts.
+
+### cranes.js
+
+One row for each tower crane, `[x, y, z, height, jib, angle, colour]`, with the same coordinates as `models.js`. `height` is 3.5 m and a number of sections of 3 m, and `jib` is 2.6 m and a number of sections of 4 m. `colour` is 0 to 3.
 
 ### Far file of a cell
 
