@@ -1,0 +1,79 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-one-park-drive",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537866,
+          180017
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-park-drive.glb",
+        "sha256": "174d061a134277bcf28cecc1adc7e93b381677c30c8b4fd5c1d0d1a2984df498",
+        "far": "models/one-park-drive-far.glb",
+        "far_sha256": "fd985dd7d5cf4af56194906e05bc1ce0525ef0059550296c9e6f9183f1bbadfa",
+        "landmark": true,
+        "replaces": {
+          "way/534219763": 11
+        },
+        "source": "OSM way/534219763 v11 for the place and the outline, EA 1 m LiDAR (first return DSM) for the podium, the roof and the radius of the top zone, and the listed photos for the three zones, the floors and the bays.",
+        "reason": "The generated building is a smooth cylinder. The real one has deep balconies, shifted boxes and curved loggias in white cladding.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Park_Drive_Wood_Wharf_25_Churchill_Place_Canary_Wharf_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:05_2023_Canary_Wharf_IMG_7491.jpg",
+            "author": "Alexander-93",
+            "date": "2023-05-31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:05_2023_One_Park_Drive_IMG_7488.jpg",
+            "author": "Alexander-93",
+            "date": "2023-05-31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Park_Drive_(April_2021).jpg",
+            "author": "...JohN...DoE...DeeR...JohN...",
+            "date": "2021-04-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_park_drive_August_2022.jpg",
+            "author": "Stevewalpole",
+            "date": "2022-08-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Park_Drive,_2_June_2021.jpg",
+            "author": "Images George Rex",
+            "date": "2021-06-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Park_Drive,_30_June_2022.jpg",
+            "author": "Matt Brown",
+            "date": "2022-06-30",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
