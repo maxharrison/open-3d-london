@@ -41,6 +41,8 @@ The simple file of every model is now its solid shape, as the guide for models s
 
 At 14 stations a person can now walk where the model is open: 25,000 m2 at Paddington in place of 104, 52,000 in place of 6,000 at Waterloo and 21,000 in place of 1,800 at King's Cross.
 
+A walk now also waits for the simple models near its start, which load before all else there. At 5 Mbit/s it could begin before them, and put a person below the floor at Paddington. The wait adds no time that shows, and the first view comes as fast as before.
+
 ### 2026-12-27: Roads, clouds, dusk and The Mall
 
 Five changes to the look, after two reviews and open photos. Only the page and the horizon change, not the tiles.
