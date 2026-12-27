@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import mall from './mall.json';
 import { bytesOf, read } from './read.js';
 import { LAKE, RIVER } from './water.js';
 
@@ -48,7 +49,7 @@ export const masonry = `
   }
 `;
 
-export function createSurfaces(renderer, redraw) {
+export function createSurfaces(renderer, [easting, northing], redraw) {
   // The pictures come in two sizes, the small ones first. pictures holds a way to fill each texture with those of a size.
   const pictures = [];
   let across = 512;
@@ -125,6 +126,8 @@ export function createSurfaces(renderer, redraw) {
     guide.needsUpdate = true;
   }
 
+  const outline = mall.outline.map(([east, north]) => [east - easting, northing - north]), xs = outline.map(([x]) => x), zs = outline.map(([, z]) => z);
+  const [west, east, north, south] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   // What the ground shaders share. LAWN, BEDS, PAVING and ROAD say what to draw, tone is its tint, and SCAN reads its scan.
   const groundTools = `
     uniform sampler2D dirt;
@@ -140,6 +143,19 @@ export function createSurfaces(renderer, redraw) {
       f = f * f * (3.0 - 2.0 * f);
       return mix(mix(randomCell(cell), randomCell(cell + vec2(1,0)), f.x),
                  mix(randomCell(cell + vec2(0,1)), randomCell(cell + 1.0), f.x), f.y);
+    }
+    // Whether a point lies on the red asphalt of The Mall and round the Victoria Memorial.
+    const vec2 MALL[${outline.length}] = vec2[](${outline.map(([x, z]) => `vec2(${x.toFixed(1)}, ${z.toFixed(1)})`)});
+    bool onMall(vec2 p) {
+      if (any(lessThan(p, vec2(${west.toFixed(1)}, ${north.toFixed(1)}))) || any(greaterThan(p, vec2(${east.toFixed(1)}, ${south.toFixed(1)})))) return false;
+      bool inside = false;
+      vec2 b = MALL[${outline.length - 1}];
+      for (int i = 0; i < ${outline.length}; i++) {
+        vec2 a = MALL[i];
+        if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+        b = a;
+      }
+      return inside;
     }
   `, groundPlace = `
     float footprint = max(length(dFdx(p)), length(dFdy(p)));
@@ -193,6 +209,7 @@ export function createSurfaces(renderer, redraw) {
       float joint = 1.0 - smoothstep(.002, .009 + footprint * .5, min(edge.x, edge.y));
       diffuseColor.rgb *= 1.0 + detail * ((randomCell(floor(slab)) - .5) * .19 - .32 * joint);
     } else if (ROAD) {
+      if (onMall(p)) diffuseColor.rgb *= vec3(${mall.tint});
       float seam = abs(variation(p * .68 + fine) + .08 * variation(p * 12.0) - .54);
       float crack = (1.0 - smoothstep(.001, .006 + footprint * .2, seam)) * detail;
       diffuseColor.rgb *= 1.0 - .34 * damp - .44 * crack * smoothstep(.06, .3, fine);

@@ -77,7 +77,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const render = setupOcclusion(renderer, scene, camera, light, redraw);
   const controls = setupEarth({ scene, camera, canvas: renderer.domElement, area, ui, lowest: point => world.lowest(point) });
 
-  const surfaces = createSurfaces(renderer, redraw);
+  const surfaces = createSurfaces(renderer, origin, redraw);
   // Draw nothing until the small pictures are there. The large ones wait for the first view.
   let pictured = false, sharp = false;
   const lit = Promise.all([loadSky(), surfaces.load(512)]);
