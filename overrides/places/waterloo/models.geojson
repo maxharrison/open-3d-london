@@ -1,0 +1,172 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531025,
+          179851
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/waterloo.glb",
+        "sha256": "fbdb977c43c652707d7420da1ae66b5059e4612f03b081ddd64d4e5f90c54dd1",
+        "far": "models/waterloo-far.glb",
+        "far_sha256": "a28430ccab32d0cf3c938bc868c2a0f6aab9b9a4f103879b90a7687c7910834e",
+        "landmark": true,
+        "replaces": {
+          "way/4245075": 73,
+          "way/428337481": 10,
+          "way/428337514": 10,
+          "way/428337519": 6,
+          "way/428337483": 4,
+          "way/428337497": 8,
+          "way/428337488": 5,
+          "way/428337485": 3,
+          "way/428337511": 3,
+          "way/428337478": 3,
+          "way/428337512": 6,
+          "way/428337522": 3,
+          "way/428337493": 8,
+          "way/428337484": 9,
+          "way/428337502": 6,
+          "way/428337499": 13,
+          "way/428337516": 6,
+          "way/428337506": 9,
+          "way/428337523": 4,
+          "way/428337501": 3,
+          "way/428337517": 7,
+          "way/428337479": 4,
+          "way/428337490": 3,
+          "way/428337480": 5,
+          "way/428337482": 7,
+          "way/428337487": 4,
+          "way/428337494": 3,
+          "way/428337504": 5
+        },
+        "source": "OSM way/4245075 v73 for the plan, EA 1 m LiDAR (first return DSM) for all roofs, and the listed photos for the front, the glass, the inside and the colours.",
+        "reason": "The generated station is one closed block with office windows. It has no Victory Arch, no glass ridges, no curved international roof and no concourse that people can walk through.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_main_entrance_to_Waterloo_Station_-_geograph.org.uk_-_2163951.jpg",
+            "author": "Bill Boaden",
+            "date": "2010-11-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victory_Arch,_Waterloo_Station_2024-05-15.jpg",
+            "author": "Tony Hisgett",
+            "date": "2024-05-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victory_Arch,_Waterloo_station.jpg",
+            "author": "Robert-brook",
+            "date": "2025-03-23",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victory_Arch,_Waterloo_Station_-_geograph.org.uk_-_6713039.jpg",
+            "author": "Robin Webster",
+            "date": "2009-03-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_of_London_Waterloo.jpg",
+            "author": "TheJRB",
+            "date": "2014-05-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_Station_from_the_London_Eye.jpg",
+            "author": "PhilDaBirdMan",
+            "date": "2023-07-31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_roof_on_Waterloo_Station_-_geograph.org.uk_-_5004217.jpg",
+            "author": "Richard Humphrey",
+            "date": "2016-06-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_former_Waterloo_International_station_-_geograph.org.uk_-_7053142.jpg",
+            "author": "Marathon",
+            "date": "2021-12-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_original_Eurostar_station_-_geograph.org.uk_-_6856327.jpg",
+            "author": "Mr Ignavy",
+            "date": "2021-06-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_International_Railway_Station_Conversion-London-Architect_Erik_Behrens.jpg",
+            "author": "Erik Behrens",
+            "date": "01.05.2024",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_International_Station,_north_side_2002_-_geograph.org.uk_-_5654777.jpg",
+            "author": "Ben Brooksbank",
+            "date": "2002-07-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_station,_works_on_the_former_Eurostar_terminal_-_geograph.org.uk_-_5709117.jpg",
+            "author": "Christopher Hilton",
+            "date": "2018-03-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_Station_from_York_Road_-_geograph.org.uk_-_8314858.jpg",
+            "author": "David Howard",
+            "date": "2026-05-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Refurbished_international_platforms_at_London_Waterloo.jpg",
+            "author": "David Wheatley",
+            "date": "2023-08-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_station_concourse,_July_2024.jpg",
+            "author": "PEPSI697",
+            "date": "2024-07-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Concourse_at_Waterloo_Station,_London_SE1_-_geograph.org.uk_-_5206598.jpg",
+            "author": "Christine Matthews",
+            "date": "2016-11-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Main_entrance,_Waterloo_Railway_Station_-_geograph.org.uk_-_2411370.jpg",
+            "author": "Roger Cornfoot",
+            "date": "2011-05-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Lambeth_-_Station_Approach_-_geograph.org.uk_-_1780178.jpg",
+            "author": "Lewis Clarke",
+            "date": "2010-03-11",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
