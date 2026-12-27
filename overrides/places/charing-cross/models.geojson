@@ -23,8 +23,7 @@
         "sha256": "b61062772627dd1b5d813a74c5b563f7344d0301d17e86e3c7ee43f7a257723f",
         "far": "models/charing-cross-far.glb",
         "far_sha256": "7ad809ca9e4016b4c3678e3bc9a764987c6ce097d68a72a7d579c36a01b67385",
-        "alone": true,
-        "level": 5.73,
+        "landmark": true,
         "replaces": {
           "way/1376788580": 3,
           "way/1376788579": 2,

@@ -23,8 +23,7 @@
         "sha256": "fce2b7f757533a502353b2ae2ef0fd64a13d497a927706ec2d53897e33ea420d",
         "far": "models/euston-far.glb",
         "far_sha256": "8845bdd97d92c3fd1c393eccb593b969acabdeb30f4dfa8e28ecd98565f30e8c",
-        "alone": true,
-        "level": 22.25,
+        "landmark": true,
         "replaces": {
           "way/681419349": 3,
           "way/4960746": 52,

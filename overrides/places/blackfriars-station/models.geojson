@@ -23,8 +23,7 @@
         "sha256": "69ff4cb3f4552e488e53e47b3a5b706b8e311c0daf2789d0ea77f7fcb181ba5e",
         "far": "models/blackfriars-station-far.glb",
         "far_sha256": "2a3b0d032b1e1cb37ee60dc79378d22938816703b692b4867a9b68cc39eff34c",
-        "alone": true,
-        "level": 6.88,
+        "landmark": true,
         "replaces": {
           "way/166319493": 3,
           "way/166320161": 7,
