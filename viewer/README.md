@@ -152,7 +152,7 @@ Add a camera position to the address to open the page there, such as `map.html#5
 
 ## Light
 
-The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Clear day**. `light.js` holds the sun, sky, haze and window lamps for each.
+The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Golden hour**, and the start screen has a button for each. `light.js` holds the sun, sky, haze and window lamps for each.
 
 ## Interface
 

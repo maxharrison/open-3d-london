@@ -399,7 +399,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       (driving.active ? driving : cycling.active ? cycling : roaming).look.next(by);
       redraw();
     },
-    light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
+    lights: light.titles, light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
     muted: () => driving.muted, mute: () => driving.mute()
   });
   if (!location.hash && spots.length) ui.openStart();

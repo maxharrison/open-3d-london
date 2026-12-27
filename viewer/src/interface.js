@@ -229,6 +229,19 @@ export function setupInterface() {
     page.querySelectorAll('.row').forEach((line, i) => line.classList.toggle('chosen', beside < 0 && i === row));
     buttons().forEach((button, i) => button.classList.toggle('chosen', i === beside));
   }
+  // The three lights side by side, for the start screen.
+  function lights() {
+    const box = element('div', 'lights'), now = does.lights.indexOf(does.light());
+    box.append(...does.lights.map((title, i) => {
+      const button = element('button', i === now ? 'on' : '', title, () => {
+        does.nextLight(i - now);
+        drawMenu();
+      });
+      button.ariaPressed = i === now;
+      return button;
+    }));
+    return box;
+  }
   function drawMenu() {
     const head = element('div', 'head');
     if (open === 'start') {
@@ -239,7 +252,10 @@ export function setupInterface() {
       if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. On a computer you can also walk, cycle, drive and fly.'
         : 'An open 3D model of London, made with AI from open data. Walk, cycle, drive or fly around it.'),
         element('p', 'intro goal', 'The goal is to model London accurately enough to build on. For now it is something fun to play with. One day it could be the base for games, films or simulations.'));
-      head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
+      const ask = element('div', 'ask');
+      ask.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
+      if (step === 'where') ask.append(lights());
+      head.append(ask);
     }
     page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
       const line = element('div', 'row');
@@ -413,7 +429,7 @@ export function setupInterface() {
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.
-    if ((open === 'controls' || e.target.closest?.('.card, .mark')) && (e.code === 'Enter' || e.code === 'Space')) return;
+    if ((open === 'controls' || e.target.closest?.('.card, .mark, .lights')) && (e.code === 'Enter' || e.code === 'Space')) return;
     const mode = MODES[['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code)]?.[0];
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (mode) {
