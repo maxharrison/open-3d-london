@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/principal-tower.glb",
-        "sha256": "0629038a564809968b10c6321bd6901f1c243734294e90e11435b1e0c7978262",
+        "sha256": "8a39055b36b558941805a8e8930bc484345aeac82e5e710355625c9c3a8f72ee",
         "far": "models/principal-tower-far.glb",
-        "far_sha256": "1c31601def6a17755610afd4434e497d6337d002754a9ba3178acc3020ad4fea",
+        "far_sha256": "e928cb69fc182f2b54ad23732b9e91b274269a6d79fe48837fd185f07c090025",
         "landmark": true,
         "replaces": {
           "way/679575404": 3,

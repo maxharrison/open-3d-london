@@ -11,7 +11,7 @@ import shapely as s
 from kit import Model, Wall
 
 MATERIALS = {"glass": (0x93A5B0, .5, .1), "glass:dark": (0x39444A, .4, .12), "glass:top": (0x9CC6CE, .4, .1),
-             "band": (0x443B35, .3, .55), "bronze": (0x866A4B, 0, .7), "soffit": (0x7A7168, 0, .8),
+             "band": (0x443B35, .3, .55), "bronze": (0x7D6A52, 0, .7), "soffit": (0x7A7168, 0, .8),
              "rail": (0x9FB0B2, .2, .2), "roof": (0x74726E, 0, .9)}
 HALL, FLOOR, FOOT = 6.9, 3.3, -3
 NORTH, SOUTH, TOP = 35, 40, 45                # The floors where each block ends
@@ -296,7 +296,7 @@ def far_side(m, a, b, k0, k1, kind):
 
 
 def simple():
-    m = Model({**MATERIALS, "glass": (0x6A7982, .5, .15), "glass:dark": (0x5A656B, .4, .15), "bronze": (0x7A5E40, 0, .7), "soffit": (0x696A67, .1, .6)})
+    m = Model({**MATERIALS, "glass": (0x6A7982, .5, .15), "glass:dark": (0x5A656B, .4, .15), "bronze": (0x725F48, 0, .7), "soffit": (0x696A67, .1, .6)})
     for top, box, corners in ((TOP, (WEST, V1, EAST, V2), 4), (SOUTH, (S0, V0, S1, V1), 2), (NORTH, (N0, V2, N1, V3), 2)):
         x0, y0, x1, y1 = box
         c = 1.7
