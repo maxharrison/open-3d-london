@@ -275,7 +275,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
   const world = setupCollision(stream, models, rich ? [street, sites] : [street]), groundMeshes = stream.detailed;
-  // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
+  // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;
   function arrive(x, z, then, y = controls.target.y, heading = 2.53) {
@@ -288,7 +288,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     let frames = 0;
     (function wait() {
       if (id !== arrivals) return;
-      if (++frames < 3 || !document.body.dataset.ready) return requestAnimationFrame(wait);
+      if (++frames < 3 || !document.body.dataset.ready || !models.ready(controls.target)) return requestAnimationFrame(wait);
       arriving = false;
       then();
       redraw();

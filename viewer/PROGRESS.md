@@ -38,7 +38,7 @@ Newest first.
 
 `sites.js` draws hoardings, gates, cabins, diggers, lorries, materials and heaps from the new files `sites_<col>_<row>.js`, with the parts that Modeller made. `frames.js` builds what is not finished from the outline: a pit, bare floors, columns, a core, scaffolding and nets. Finished floors are ordinary buildings. `cranes.js` draws all cranes of the map from `cranes.js` in the tiles. Older tiles without these files still work.
 
-Hoardings, frames and cranes are solid. The gates are shut, so a person gets in only where a mapped road crosses the site.
+Hoardings, frames and cranes are solid. The gates are shut, so a person gets in only where a line of hoardings stops short, as it did 1 m from a house at Canning Town. Generator has repaired that.
 
 Checked on Generator's first areas at Canning Town, in the City and at the Euston works, by day, at golden hour and at dusk, and in Firefox and WebKit. The hoardings stop a person at 7,486 of 7,488 points. A frame costs at most 0.5 ms more on High and 0.2 ms on Low, which is within the noise. That holds with 595 cranes too, as many as the whole map has, spread by chance round Canning Town. All starts with the older tiles work as before.
 
@@ -57,6 +57,8 @@ Problems left: the Underground has no third and fourth rail yet, and there are n
 The simple file of every model is now its solid shape, as the guide for models says. Before, only bridges and models that stand on their own did so. In the others, such as King's Cross, Euston and Paddington, people walked among the walls of the generated building that the model replaces, and sank into the platforms. Those walls and roofs are now left out.
 
 At 14 stations a person can now walk where the model is open: 25,000 m2 at Paddington in place of 104, 52,000 in place of 6,000 at Waterloo and 21,000 in place of 1,800 at King's Cross.
+
+A walk now also waits for the simple models near its start, which load before all else there. At 5 Mbit/s it could begin before them, and put a person below the floor at Paddington. The wait adds no time that shows, and the first view comes as fast as before.
 
 ### 2026-12-27: Roads, clouds, dusk and The Mall
 
