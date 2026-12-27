@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: All ways to travel joined
+
+The order is now walk, cycle, drive and fly, with the keys **1** to **4**. The start screen, the menu, the controls, the road names and the report of a fault know the bike.
+
+Checked on Generator's `london-3`: all 56 starts, every change from one way to another, the menu with keys and a made-up controller, typing an email address, windows from 1600 to 700 pixels, and a ride in Firefox and in WebKit. In 45 seconds of riding at three places, no frame took longer than 20 ms.
+
 ### 2026-12-27: Riding a bike
 
 There are two bikes to ride, a hire bike with a motor and a folding bike. `cycle.js` holds the riding, and the models are in `bikes/`. The person sits on the saddle, pedals, steers, leans into curves and puts a foot on the ground to wait. **F** gets off and leaves the bike there. All 14 places have a start for it. The ground now knows which surfaces are stairs, because they stop a bike.
