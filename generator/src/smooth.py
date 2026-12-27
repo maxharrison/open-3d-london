@@ -11,7 +11,7 @@ from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing
 
 from lidar import DSM, GROUND
-from levels import level as layer
+from levels import level as layer, open_rails
 from profiles import ROADS, on_ground, way_width
 from scenery import features
 
@@ -21,6 +21,8 @@ TRACK = 4
 BESIDE = 5
 # How far a street and its pavement reach from its middle, in metres.
 STREET = 12
+# A street that dips below a viaduct has the bare survey up to LOW metres from it. The fill comes in up to HIGH metres.
+LOW, HIGH = 60, 150
 
 with rasterio.open("out/terrain.tif") as src:
     ground = src.read(1)
@@ -55,10 +57,10 @@ with rasterio.open("out/terrain.tif") as src:
     # The fill goes by the bare survey, so the ground that yards.py raised lifts nothing around it.
     with rasterio.open(GROUND) as corrected:
         ground = np.where(valid, corrected.read(1), ground)
+    bare = ground.copy()
     # A railway in a cutting is no pit, and neither is the hall of its station. The strip between two tracks, such as a
     # platform, is as low as they are.
-    tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in features("rails")
-              if tags.get("tunnel", "no") == "no"]
+    tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in open_rails(features("rails"), [])]
     sunk, beds, raised = (s.get_parts(s.union_all([bed for side, bed in tracks if side == level]).buffer(BESIDE)
                                       .buffer(-BESIDE)).tolist() for level in (-1, 0, 1))
     crossed = s.STRtree([bed for _, bed in tracks])
@@ -78,5 +80,18 @@ with rasterio.open("out/terrain.tif") as src:
     cut = [shape for shape in cut if not shape.is_empty]
     low = rasterize(cut, out_shape=ground.shape, transform=src.transform).astype(bool) if cut else roads
     np.maximum(ground, floor, out=ground, where=valid & ~roads & ~low)
+
+    # A street comes up from below a viaduct over some length, and so do those that join it.
+    beds = s.union_all(raised)
+    found = set(lines.query(beds, predicate="crosses").tolist()) if raised else set()
+    for _ in range(3):
+        ends = s.union_all([streets[i][0].boundary for i in found]).buffer(.1)
+        found |= {int(i) for i in lines.query(ends, predicate="intersects") if streets[i][0].dwithin(beds, HIGH)}
+    if found:
+        dip = rasterize([streets[i][0].buffer(streets[i][1] + 3) for i in found], out_shape=ground.shape,
+                        transform=src.transform).astype(bool) & valid & ~low
+        away = distance_transform_edt(~rasterize(raised, out_shape=ground.shape, transform=src.transform).astype(bool))
+        share = np.clip((away - LOW) / (HIGH - LOW), 0, 1)
+        ground[dip] = (bare + share * (ground - bare))[dip]
     with rasterio.open("data/build/display.tif", "w", **src.profile) as dst:
         dst.write(ground, 1)
