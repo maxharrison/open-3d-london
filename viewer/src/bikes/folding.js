@@ -50,12 +50,12 @@ export function createFoldingBike() {
   steer.add('paint', GREEN, tube([[0, .565, along(.565)], [0, .59, along(.59)]], [.026, .032], sides), tube([[0, .59, along(.59)], [0, .865, along(.865)]], .0165, sides));
   steer.add('metal', GREY, tube([[.024, .578, along(.578)], [.042, .582, .345], [.042, .64, .325]], .005, 5, 5));
   // The middle of the bar is low and the ends rise.
-  const half = [[.27, 1.018, .213], [.165, 1.025, .238], [.112, 1.01, .256], [.078, .955, .272], [.045, .885, .279]];
+  const half = [[.27, 1.018, .193], [.165, 1.025, .224], [.112, 1.01, .25], [.078, .955, .272], [.045, .885, .279]];
   steer.add('metal', SILVER, tube([...half, ...half.slice().reverse().map(([x, y, z]) => [-x, y, z])], .0115, 7, 30), tube([[-.025, .872, .281], [.025, .872, .281]], .018, 8));
   both(x => {
-    steer.add('matt', BLACK, tube([[.28 * x, 1.017, .2105], [.17 * x, 1.0245, .237]], .0165, 8));
-    steer.add('metal', GREY, tube([[.16 * x, 1.015, .265], [.195 * x, 1, .278], [.265 * x, .992, .264]], .0045, 5, 6));
-    steer.add('matt', BLACK, tube([[.155 * x, 1.015, .268], [.1 * x, .93, .385], [.04 * x, .7, .392], [.028 * x, .54, .36]], .0035, 4, 9));
+    steer.add('matt', BLACK, tube([[.28 * x, 1.017, .19], [.17 * x, 1.0245, .2225]], .0165, 8));
+    steer.add('metal', GREY, tube([[.16 * x, 1.015, .252], [.195 * x, 1, .262], [.265 * x, .992, .243]], .0045, 5, 6));
+    steer.add('matt', BLACK, tube([[.155 * x, 1.015, .256], [.1 * x, .93, .385], [.04 * x, .7, .392], [.028 * x, .54, .36]], .0035, 4, 9));
   });
   steer.add('metal', SILVER, guard(front, .232, .026, 78, 178, 10));
   steer.add('matt', BLACK, loft([[.3, .2, .026, .002], [.304, .2, .026, .035], [.31, .2, .026, .035], [.314, .2, .026, .002]], 4, 6));
@@ -80,5 +80,5 @@ export function createFoldingBike() {
   frame.into(bike);
   steer.into(bike);
   return finish(bike, steer, { name: 'Folding bike', front, rear, wheel: size, crankLength: .17, gear: 3.4,
-    saddle: [0, .927, -.345], grip: [.225, 1.037, .224] });
+    saddle: [0, .927, -.345], grip: [.225, 1.037, .206] });
 }
