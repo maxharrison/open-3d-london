@@ -424,11 +424,13 @@ Few towers have a date in OSM, so rules 3 and 4 decide most of them.
 
 ## Tall buildings
 
-A proposal of 2026-12-27. Generator and Engine have not agreed to it yet.
+A proposal of 2026-12-27. Generator agrees to the rules and to the new kind 16. Engine has not answered yet, and nothing is built.
 
-Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. The map has about 400 more buildings of 60 m or more, and most of those are flats too. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
+Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. OSM has about 400 more buildings of 60 m or more by their tags for height or floors, and most of those are flats too. Count them again on the built map, which also has heights from the survey. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
 
 `map:tower` picks the style of a building of 60 m or more. Without the tag, the rules below pick it.
+
+The height is the one that half of the footprint stays below, so that a spire does not decide. A mapped part that gets [a look of its own](#picking-the-type) is judged by its own height. Otherwise a tower on a wide podium would count as low.
 
 | Style | What people see from afar | Made from |
 | --- | --- | --- |
@@ -449,7 +451,9 @@ Use the first rule that fits. Where a rule lists several, pick from the seed.
 4. Homes: `bands`, `stacks`, `frame` or `panels`.
 5. The rest: `sheet`, `fins`, or `grid` from the glass types.
 
-Few towers have a date or a material in OSM. Of the 63, three have a date and six have a material. So Modeller tags the 63 by hand with `map:tower` and colours, from one or two open photos each. The rules are for the other 400.
+Rule 2 is weak, and that is known. Few towers have a date in OSM, so the tag for an estate decides nearly alone. A block of the 1960s without either tag gets a modern style, until somebody gives it `map:tower` or a date.
+
+Few have a material either. Of the 63, three have a date and six have a material. So Modeller tags the 63 by hand with `map:tower` and colours, from one or two open photos each. The rules are for the other 400.
 
 ### What is new for the tiles
 
