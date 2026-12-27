@@ -5,7 +5,7 @@ import { indexSolid, wallGrid } from './grid.js';
 // worker.js sorts them into squares. Ask only what lies near.
 export function setupCollision(stream, models, street) {
   const made = new WeakMap();
-  let parked, bridges = 0;
+  let parked, known = 0, grounded = true;
   // Each source has its walls or triangles, and where its own corner lies, which is a multiple of 4 m.
   let nearby = [], walls = [], posts = [], floors = [], ceilings = [], roofs = [], centre = new THREE.Vector3(Infinity, 0, Infinity);
   function once(thing, make) {
@@ -112,14 +112,12 @@ export function setupCollision(stream, models, street) {
       const { roofs, walls, ghosts } = mesh.userData.index, points = { ...corner(mesh), list: mesh.geometry.attributes.position.array, width: 3, step: 1 };
       return { roofs: { ...points, ...roofs }, ghosts: { ...points, ...ghosts }, walls: { ...corner(mesh), ...walls } };
     });
-    if (!ground) {
-      nearby = [];
-      centre.x = Infinity;
-    } else if (centre.distanceTo(point) >= 30 || bridges !== solids.length) {
+    if (centre.distanceTo(point) >= 30 || known !== solids.length || grounded !== ground) {
       centre.copy(point);
-      bridges = solids.length;
+      known = solids.length;
+      grounded = ground;
       const place = (index, at, points) => ({ surfaces: { ...at, ...points, ...index.surfaces }, ceilings: { ...at, ...points, ...index.ceilings }, walls: { ...at, ...index.walls } });
-      nearby = [...stream.detailed().filter(mesh => near(mesh, point)).map(mesh =>
+      nearby = [...(ground ? stream.detailed() : []).filter(mesh => near(mesh, point)).map(mesh =>
         place(mesh.userData.index, corner(mesh), { list: mesh.geometry.attributes.position.array, width: 4, step: mesh.scale.y / 32767 })),
       ...solids.filter(mesh => near(mesh, point)).map(mesh => {
         // A bridge does not start at the edge of a square, so take its points to the coordinates of the map first.
