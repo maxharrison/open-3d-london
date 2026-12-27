@@ -1,0 +1,239 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530279,
+          180431
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/charing-cross.glb",
+        "sha256": "b61062772627dd1b5d813a74c5b563f7344d0301d17e86e3c7ee43f7a257723f",
+        "far": "models/charing-cross-far.glb",
+        "far_sha256": "7ad809ca9e4016b4c3678e3bc9a764987c6ce097d68a72a7d579c36a01b67385",
+        "landmark": true,
+        "replaces": {
+          "way/1376788580": 3,
+          "way/1376788579": 2,
+          "way/1376788581": 2,
+          "way/1376788577": 1,
+          "way/1376788578": 2,
+          "way/1376924964": 1,
+          "way/1376788594": 2,
+          "way/1376788600": 2,
+          "way/1376788599": 2,
+          "way/1376788615": 1,
+          "way/1376788614": 2,
+          "way/1376788568": 2,
+          "way/1376788609": 3,
+          "way/1376924960": 1,
+          "way/1376788631": 2,
+          "way/1376788619": 2,
+          "way/1376788613": 1,
+          "way/1376788611": 2,
+          "way/1376788608": 2,
+          "way/1376788592": 2,
+          "way/1376788596": 3,
+          "way/1376788589": 2,
+          "way/1376788587": 1,
+          "way/1376788588": 1,
+          "way/1376788601": 2,
+          "way/1376788576": 1,
+          "way/1376788598": 2,
+          "way/1376788575": 1,
+          "way/1376788618": 2,
+          "way/1376788593": 2,
+          "way/1376788597": 2,
+          "way/1376788607": 3,
+          "way/1376788610": 2,
+          "way/1376788616": 1,
+          "way/1376788632": 2,
+          "way/1376788595": 2,
+          "way/1376788591": 2,
+          "way/27038418": 40,
+          "way/1376788574": 1,
+          "way/1376788643": 2,
+          "way/1376788640": 2,
+          "way/1377407535": 1,
+          "way/1376788639": 2,
+          "way/1376788642": 2,
+          "way/1376788638": 2,
+          "way/1376924958": 2,
+          "way/1376788637": 2,
+          "way/1377426686": 1,
+          "way/1376788604": 3,
+          "way/1376788606": 2,
+          "way/1376788630": 2,
+          "way/1376788612": 1,
+          "way/1376788617": 3,
+          "way/1376788590": 2,
+          "way/1376788572": 2,
+          "way/1376788569": 2,
+          "way/1376788573": 2,
+          "way/1376788636": 2,
+          "way/1376788641": 2,
+          "way/1376788583": 2,
+          "way/1376788635": 2,
+          "way/1376788644": 3,
+          "way/1376788584": 2,
+          "way/1376788629": 2,
+          "way/1376788585": 2,
+          "way/1376788586": 1,
+          "way/1376924959": 2,
+          "way/1376788582": 2,
+          "way/1376788605": 2,
+          "way/1376788603": 2,
+          "way/1376788602": 2
+        },
+        "source": "OSM way/27038418 v40 and its parts for the outline and all plans, EA 1 m LiDAR (first return DSM) for the height and shape of every roof, OSM for the tracks, and the listed photos for the walls, the great window, the hotel and the platforms.",
+        "reason": "The generated building has the right blocks but no arches of glass, no towers with green roofs, no hotel front and no platforms.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_Place_(516588362).jpg",
+            "author": "Garry Knight from London, England",
+            "date": "2007-05-18",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_Place_2026-09-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-09-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_from_the_Golden_Jubilee_Bridge_-_geograph.org.uk_-_6333786.jpg",
+            "author": "Dylan Moore",
+            "date": "2019-11-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_Golden_Jubilee_Bridges_Hungerford_Bridge_River_Thames_City_of_Westminster_London_01.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_railway_station_and_hotel_-_geograph.org.uk_-_2411165.jpg",
+            "author": "Roger Cornfoot",
+            "date": "2011-05-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_and_Hotel.jpg",
+            "author": "TheJRB",
+            "date": "2014-03-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Hotel_20130414_185.jpg",
+            "author": "Elisa.rolle",
+            "date": "2013-04-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_railway_stn_eastern_entrance_Villiers.JPG",
+            "author": "Sunil060902",
+            "date": "2012-07-04",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:End_of_Charing_Cross_platforms_5_and_6_-_geograph.org.uk_-_8351368.jpg",
+            "author": "DS Pugh",
+            "date": "2026-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_station_platform_6,_2024-02-09.jpg",
+            "author": "Tom Page",
+            "date": "2024-02-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_railway_station_Mars_2014_01.jpg",
+            "author": "Arild Vågen",
+            "date": "2014-03-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_(Southeast_Face_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2023-02-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Hotel_-_geograph.org.uk_-_8006681.jpg",
+            "author": "N Chadwick",
+            "date": "2024-02-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_stn_platform_4_look_northbound.JPG",
+            "author": "Sunil060902",
+            "date": "2009-09-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_(74840147).jpeg",
+            "author": "Swaminathan Iyer",
+            "date": "2 May 2014",
+            "licence": "CC BY 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-viaduct",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530376,
+          180344
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 0,
+        "file": "models/charing-cross-viaduct.glb",
+        "sha256": "f974095a50104371786915b13e5e63d710d32942771d87d15a1c492c7fa436d3",
+        "far": "models/charing-cross-viaduct-far.glb",
+        "far_sha256": "c2f83c884a7c93200bbd640a844f743465d1d660a400d173a9eced4781443880",
+        "source": "OSM ways 107542851, 111789837, 111789839 to 111789841, 256367743, 256367744, 360591625, 360591627 to 360591629 and 622907362 for the tracks, EA 1 m LiDAR (first return DSM) for the platforms and the edges, and the listed photos for the stone wall and the open space under the tracks.",
+        "reason": "The tracks ended at the wall of the station, 75 m before Hungerford Bridge. The map has nothing there.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_Place_2026-09-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-09-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:End_of_Charing_Cross_platforms_5_and_6_-_geograph.org.uk_-_8351368.jpg",
+            "author": "DS Pugh",
+            "date": "2026-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Station_(Southeast_Face_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2023-02-08",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
