@@ -143,7 +143,7 @@ function busShelter() {
       // The roof hangs over at both ends and falls a little towards the back.
       box(4.6, .07, 1.5, -.1, 2.37, .02).rotateX(-.03), box(4.62, .15, .05, -.1, 2.41, front + .27)],
       [RED, 0, beam([-1.53, .52, seat], [1.33, .52, seat], .032, 6), ...[-1.5, 1.3].map(x => beam([x, 0, seat], [x, .52, seat], .03, 6)), box(.24, .09, .02, 1.95, 2.41, front + .295)],
-      [WHITE, .35, plate('z', .6, .96, 0, 1.6, back + .03), plate('-z', .6, .96, 0, 1.6, back - .03), ...pair(x => plate(x > 0 ? 'x' : '-x', .88, 1.7, -L + .065 * x, 1.24, -.08))],
+      [WHITE, .12, plate('z', .6, .96, 0, 1.6, back + .03), plate('-z', .6, .96, 0, 1.6, back - .03), ...pair(x => plate(x > 0 ? 'x' : '-x', .88, 1.7, -L + .065 * x, 1.24, -.08))],
       [COOL, .9, ...pair(x => box(.9, .02, .12, x * .95, 2.325, .1))], ...stopPole(L + .5)),
     far: join([BLACK, 0, box(4.6, .14, 1.5, -.1, 2.4, .04), plate('x', 1.04, 2.2, -L, 1.1, -.08), plate('-x', 1.04, 2.2, -L, 1.1, -.08), shaft([[0, .05], [2.36, .05]], L, back, 3)],
       [STEEL, 0, shaft([[0, .06], [2.95, .05]], L + .5, 0, 3)],
