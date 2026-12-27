@@ -359,12 +359,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
         const ride = mode === 'drive' ? driving : cycling;
         if (ride.active || roaming.getIn(ride)) return;
         // From the place of the walk or the flight, or from the middle of the view. A person who walks gets the bike right there.
-        const heading = mode === 'cycle' && roaming.walking ? roaming.heading : undefined;
+        const walker = roaming.walking && { x, y, z, heading: roaming.heading }, heading = mode === 'cycle' && walker ? walker.heading : undefined;
         travel.stop();
         if (ride.start(x, z, y, heading)) return;
         // No road is near, such as on a quay. Take the start of a place close by.
         const [place] = spots.toSorted((a, b) => away(a) - away(b));
         if (place && away(place) < 400) this.start(mode, place);
+        // Whoever was walking stays there.
+        else if (walker) roaming.startAt('walk', walker);
       }
     },
     kind: mode => mode === 'drive' ? driving.kind : mode === 'cycle' ? cycling.kind : mode === 'fly' ? roaming.kind : '',
