@@ -1,4 +1,5 @@
-"""Open ground that nobody mapped: lawns and gardens far enough from the streets, and paving everywhere else."""
+"""Open ground that nobody mapped: the beds of railways, lawns and gardens far enough from the streets, and paving
+everywhere else."""
 
 import zlib
 from concurrent.futures import ProcessPoolExecutor
@@ -11,6 +12,7 @@ from scipy.spatial import cKDTree
 
 from cells import CELL, ORIGIN, read_area
 from decks import polygonal
+from levels import level
 from scenery import features
 
 # Land that is paved where nothing says otherwise.
@@ -37,6 +39,8 @@ DRIVES, ASIDE = .4, 1.7
 # A home in a suburb stands alone, in a pair or in a short row, and has this many square metres. A garden belongs to it
 # up to this far away. Streets with no building this near are taken for a suburb that nobody has mapped yet.
 SHORT, HOME, AROUND = 4, (35, 200), 25
+# Half the width of the bed of a track, and half the gap between two beds that is part of them.
+BED, BETWEEN = 3, 2
 # Every place decides by what lies this near.
 REACH = ROAD + 2 * ELSEWHERE
 
@@ -98,8 +102,23 @@ def suburban(shapes):
     return shapes[homes], s.points(door[~drive]), s.points(door[drive])
 
 
+def track_beds(net):
+    """The beds of the railways in the open. Under a viaduct they lie only where nothing else is mapped."""
+    beds, below = [], []
+    for tags, line in features("rails"):
+        if tags.get("tunnel", "no") == "no":
+            raised = tags.get("bridge", "no") != "no" or level(tags) > 0
+            (below if raised else beds).append(line.buffer(BED, cap_style="flat"))
+    beds, below = (s.get_parts(polygonal(s.union_all(shapes, grid_size=.01).buffer(BETWEEN).buffer(-BETWEEN)))
+                   for shapes in (beds, below))
+    mapped = s.STRtree([p for layer in net.layers.values() for p in layer])
+    free = [bed.difference(s.union_all(mapped.geometries[mapped.query(bed.buffer(PATH))], grid_size=.01).buffer(PATH),
+                           grid_size=.01) for bed in below]
+    return [p for shape in (*beds, *free) for p in s.get_parts(polygonal(shape))]
+
+
 def draw(net):
-    """Add the lawns to the street layers of the ground."""
+    """Add the beds of the railways and the lawns to the street layers of the ground."""
     paint = ("marking", "yellow_marking", "crossing")
     trees = {"roads": [p for kind in STREETS for p in net.layers[kind]],
              "others": [p for kind, layer in net.layers.items() if kind not in STREETS + paint for p in layer],
@@ -112,6 +131,9 @@ def draw(net):
             trees["hard"].append(geom.buffer(0))
         elif tags.get("landuse") == "residential":
             trees["housing"].append(geom.buffer(0))
+    beds = track_beds(net)
+    trees["hard"] += beds
+    net.layers["gravel"] += beds
     trees = {name: s.STRtree(shapes) for name, shapes in trees.items()}
     if len(trees["roads"].geometries):
         west, south, east, north = s.total_bounds(trees["roads"].geometries)

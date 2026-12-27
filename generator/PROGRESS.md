@@ -18,7 +18,6 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] Small joined homes of the 1980s at Beckton and the old Surrey Docks can miss the type `semi`. Modeller counts 1,086 and 146 homes there, and the code finds 764 and 90. Without the homes under 40 m², Modeller has 802 and 104. Look up which type a joined home of 30 to 40 m² gets. `victorian` looks too old there.
 - [ ] On the A406, E543195 N186286, a slit a few decimetres long is open between two decks that slope past each other, 0.5 to 1 m apart. A short piece of parapet stands alone there beside the right wall. The road itself is free.
 - [ ] A model with `replaces` can never take the place of a building with a part that is not drawn, such as one with height -0.1, way/949000145 at 20 Fenchurch Street. `left` in `models.py` could count only the parts that are drawn. Those models use `alone` with a `level` until then.
-- [ ] A lawn lies where the tracks run on their viaduct south-west of Waterloo, E531010 N179730. OSM has no `landuse=railway` there, so `greens.py` takes the ground for open ground far from a street. Ground within a few metres of a railway in the open is no lawn. Gravel would fit it until [TRACKS.md](TRACKS.md) brings the ballast. Look at suburbs too, where the change shows on every line.
 - [ ] A mast such as the Crystal Palace transmitter, way/4960820, is drawn as a glass office tower. Without a model, leave out `man_made=mast` and `tower:type=communication`, or draw a plain shaft.
 - [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. Work the levels out from the whole extract, as `turned.json` does for the streets.
 - [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
@@ -74,6 +73,13 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-27: Gravel under the tracks
+
+- The bed of every open railway is gravel, 3 m to each side of a track, with gaps of up to 4 m between two beds. In `london-6`, 169 of 1,393 km of track on the ground and 38 of 338 km on bridges lie over grass, such as at Waterloo, E531010 N179730, and most others over pale paving.
+- Under a viaduct the gravel lies only where nothing else is mapped, and keeps 1 m from it. On the ground it lies over mapped grass and under every street and path.
+- It uses the kind `gravel`, so the format stays the same. [TRACKS.md](TRACKS.md) replaces it with ballast.
+- Checked on five small areas with pictures and the check script, round E531010 N179730, E524700 N185100, E531900 N173100, E527200 N175450 and E536500 N177300. It needs a build of the pieces, and is not in `london-6`.
 
 ### 2026-12-27: Buildings over a railway
 
