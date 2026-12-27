@@ -285,7 +285,7 @@ def hall(m, detail):
     flat(m, DECK, H0 - .35, H1 + .35, S0 - .35, S1 + .35, top)
     # The walls inside: white below, a gallery with windows above.
     for c, look, sign in ((H0, RIGHT, 1), (H1, LEFT, -1)):
-        long(m, PALE, c, S0, S1, FLOOR_Z, 29.4, look)
+        long(m, PALE, c, S0, S1, DEPTH, 29.4, look)
         long(m, GLASS, c, S0, S1, 29.4, 32, look)
         long(m, CONCRETE, c, S0, S1, 32, 32.7, look)
         if detail:
@@ -523,10 +523,10 @@ def tracks(m, detail):
     flat(m, FLOOR, SIDE, INNER, S1, GATES, FLOOR_Z)
     flat(m, CONCRETE, SIDE, INNER, S1 - .1, RIDGES, CEILING, DOWN)
     for c0, c1 in ((SIDE, H0), (H1, INNER)):
-        side(m, PALE, S1, c0, c1, FLOOR_Z, CEILING, IN)
+        side(m, PALE, S1, c0, c1, DEPTH, CEILING, IN)
     side(m, CONCRETE, S1, H0, H1, 28, CEILING, IN)
     for c, look in ((SIDE, RIGHT), (INNER, LEFT)):
-        long(m, PALE, c, S1, GATES, FLOOR_Z, CEILING, look)
+        long(m, PALE, c, S1, GATES, DEPTH, CEILING, look)
         long(m, CONCRETE, c, GATES, END if c > 0 else YARD, 19.5, SOFFIT, look)
     if detail:
         for c in np.arange(H0 + 3 * BAY, H1 - 1, 3 * BAY):
