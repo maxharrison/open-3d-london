@@ -20,15 +20,16 @@
       "properties": {
         "action": "add",
         "file": "models/liverpool-street.glb",
-        "sha256": "46eca788a144f42a560e95191a3166ea5cac1880fe6447a1ca5633104f944252",
+        "sha256": "53fd0b17c20895928e8fd8a29f6c96db1e088814fd9115b6fb1a5848fd667f46",
         "far": "models/liverpool-street-far.glb",
-        "far_sha256": "020abb725f0cb3e1864f9f812841f375c33ef29edda8ad22125e75bf25cfc069",
+        "far_sha256": "2fcabf9c806dc8e32f2c791ac0428db95539a4d06a4f27895cc8009120758a3e",
         "landmark": true,
         "replaces": {
           "way/835331037": 2,
           "way/835331038": 1,
           "way/835331039": 1,
-          "way/4959629": 43
+          "way/4959629": 43,
+          "way/377488672": 5
         },
         "source": "OSM way/4959629 v43 and its parts for the outline and the towers in Liverpool Street, EA 1 m LiDAR (first return DSM) for the roof and the towers in Bishopsgate, and the listed photos for the walls, the north end, the entrances and the inside. The floor is raised to street level.",
         "reason": "The generated building is a plain block, and the station is one of the great train sheds of London that people walk through.",

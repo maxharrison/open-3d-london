@@ -350,6 +350,41 @@ def bishopsgate(m, planes, far):
         f.box("pale", 0, f.length, y-.12, y+.12, 0, .12, (3, 5) if y > 6 else (0, 3, 5))
 
 
+def vault(m, far):
+    """The white glass porch that stands free in front of the gable. The survey gives its plan and heights, and 02 its parts.
+    The glass of its sides and front is not drawn, so that people see through it."""
+    u0, u1, mid, low, high, r = 121, 137, 27.3, 1, 6.1, 5.2
+    t = np.linspace(0, np.pi, 6 if far else 13)
+    arc = [(mid - r*np.cos(x), high + r*np.sin(x)) for x in t]
+    p = lambda u, v, y: (u, y, -v)
+    for (a, ya), (b, yb) in zip(arc, arc[1:]):
+        q = [p(u0, a, ya), p(u1, a, ya), p(u1, b, yb), p(u0, b, yb)]
+        m.add("glass", [q[i] for i in (0, 1, 2, 0, 2, 3)] + ([] if far else [np.array(q[i]) - [0, .06, 0] for i in (0, 2, 1, 0, 3, 2)]))
+    if far:
+        strip(m, "glass", box(u0, mid-7.6, u1, mid+7.6), high)
+        return
+    # A flat glass roof on both sides, and a point over the steps.
+    roof = [(u0, mid-7.6), (u1-1, mid-7.6), (u1+2, mid), (u1-1, mid+7.6), (u0, mid+7.6), (u0, mid+r), (u1-.3, mid+r), (u1-.3, mid-r), (u0, mid-r)]
+    m.prism("pale", roof, high-.2, high, "glass")
+    for q in s.get_parts(s.constrained_delaunay_triangles(s.Polygon(roof))):  # The underside
+        m.add("pale", [[p(*c, high-.2) for c in s.geometry.polygon.orient(q, -1).exterior.coords[:3]]])
+    ring = lambda w, size: s.Polygon([(w/2 - size*np.cos(x), high + size*np.sin(x)) for x in t]
+                                     + [(w/2 + (size-.35)*np.cos(x), high + (size-.35)*np.sin(x)) for x in t])
+    for u, size in ((u1, r+.45), *((u, r) for u in np.linspace(u0, u1-2.6, 6))):
+        for turn in (False, True):
+            g = front(m, (u, mid-6), (u, mid+6)) if not turn else front(m, (u-.3, mid+6), (u-.3, mid-6))
+            g.relief("pale", ring(12, size), -.15 if size > r else -.3, 0, "all" if size > r and not turn else "none")
+    out = np.array([1, 0, 0])
+    for x in np.radians((45, 90, 135)):
+        m.beam("pale", p(u1-.15, mid, high), p(u1-.15, mid - r*np.cos(x), high + r*np.sin(x)), .16, .16, out)
+    for side in (-1, 1):
+        v = mid + side*r
+        m.beam("pale", p(u1+2, mid, high+.12), p(u1-1, mid+side*7.7, high+.12), .3, .3, np.array([0, 1, 0]))
+        for u in np.linspace(u0+.1, u1-.2, 7):
+            m.prism("pale", box(u-.08, v-.08, u+.08, v+.08), low, high-.2)
+        m.beam("pale", p(u0, v, 4.6), p(u1, v, 4.6), .1, .1, np.array([0, 1, 0]))
+
+
 def dial(f, c, y, r=1.25):
     """A clock face without figures."""
     disc = s.Point(c, y).buffer(r, quad_segs=4)
@@ -707,6 +742,7 @@ def station(far):
     east(m, planes, far)
     hotel(m, planes, far)
     bishopsgate(m, planes, far)
+    vault(m, far)
     porch(m, far)
     north(m, far)
     ground(m, far)
