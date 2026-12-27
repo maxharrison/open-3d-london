@@ -23,11 +23,13 @@ Ask the maintainer before you start one of these.
 - [ ] Find out what way/1423007806 is, E529921 N183358, north of St Pancras. OSM has it as `building=yes` since August 2025. The survey is older and shows only the tracks there, at about 23.5 m above sea level. The map draws a block of a guessed height in the way of the tracks. If it is the deck under the tracks, give it their height.
 - [ ] Correct the podium of Millbank Tower, way/111633682. The map draws brick walls and about 2 m too little height. The real one has a band of glass between stone edges.
 - [ ] The ribs of Euston Tower and the fins of 8 and 100 Bishopsgate shimmer a little at 60 to 330 m. A trial on Euston Tower moved the camera by 30 cm and compared the pictures. Ribs of 0.24 m instead of 0.15 m change nothing. Every second rib, 0.3 m wide, takes away 32% of the shimmer along a side and 6 to 9% from two other places, but looks too coarse from close by. A simpler version for the middle distance would be better, and Engine has offered to look at that.
+- [ ] 1 America Square, way/369604778, stands on the ground across the tracks of Fenchurch Street station. The real offices stand over the tracks.
 
 ## Done
 
 Newest first. Git has the details.
 
+- 2026-12-27: Hid four generated parts that stood inside the model of the BT Tower. OSM maps the shaft and three decks as parts that are wider than the outline of the tower, so they were not in its list. No check of the build finds that. All 156 models of the whole map were compared with the generated buildings, and no other model has this fault.
 - 2026-12-27: Modelled ten towers that people know by their shape, batch 5 of [the list](docs/TOWERS.md), such as Strata and the three Barbican towers. All of them build as small areas on Generator's lower ground (a37da18). The ribs of Euston Tower shimmer a little when you look along a side.
 - 2026-12-27: Modelled nine more towers of the City, batch 4 of [the list](docs/TOWERS.md). The model of the Broadgate Tower replaces the add-on with its steel frame. The whole cluster builds as one area on Generator's lower ground (a37da18). The fine fins of 8 and 100 Bishopsgate shimmer a little from some angles.
 - 2026-12-27: Modelled 14 of the tallest buildings and the 14 largest stations, batches 1 to 3 of [the list](docs/TOWERS.md). People can walk inside the stations. All of them build as small areas on Generator's lower ground (a37da18), and the whole pieces still have to show it. The map's ground is still too high in parts of Paddington, Victoria, Euston, King's Cross and Marylebone, so tracks are missing or platforms stand too high there. Fronts that no open photo shows are guessed, and each script says which.

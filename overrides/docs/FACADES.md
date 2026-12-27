@@ -426,7 +426,7 @@ Few towers have a date in OSM, so rules 3 and 4 decide most of them.
 
 A proposal of 2026-12-27. Generator agrees to the rules and to the new kind 16, and Engine to both ideas for the wall shader. The signs in the far file are open. Nothing is built.
 
-Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. OSM has about 400 more buildings of 60 m or more by their tags for height or floors, and most of those are flats too. Count them again on the built map, which also has heights from the survey. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
+Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. The whole map of 2026-12-27 has about 590 buildings without a model that reach 60 m, these 63 among them. About 210 reach 80 m and 100 reach 100 m. OSM alone gives fewer, because many have a height only from the survey. The count goes by the top, so a few with a spire or a chimney are in it. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
 
 `map:tower` picks the style of a building of 60 m or more. Without the tag, the rules below pick it.
 
@@ -453,7 +453,7 @@ Use the first rule that fits. Where a rule lists several, pick from the seed.
 
 Rule 2 is weak, and that is known. Few towers have a date in OSM, so the tag for an estate decides nearly alone. A block of the 1960s without either tag gets a modern style, until somebody gives it `map:tower` or a date.
 
-Few have a material either. Of the 63, three have a date and six have a material. So Modeller tags the 63 by hand with `map:tower` and colours, from one or two open photos each. The rules are for the other 400.
+Few have a material either. Of the 63, three have a date and six have a material. So Modeller tags the 63 by hand with `map:tower` and colours, from one or two open photos each. The rules are for the others.
 
 ### Near and far
 
