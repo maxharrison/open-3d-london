@@ -76,6 +76,14 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-27: The whole map again
+
+- All 20 pieces come from one commit, 6b54d2f, with STRICT=1, in `data/try/london-6`. It has the small faults, the furniture, the ground in stations and cuttings, the rule for low buildings beside towers, and Modeller's batches 1 to 5: 49 new models, 156 in all.
+- The join compares 1,576 tile edges, and a second run changes none. All 12,880 tiles have no open ground, near and far. All 27 parts of bridge models that lie on a deck fit.
+- Of about 578,000 rows of buildings, 261 have a roof that is more than 1 m lower or higher than in `london-4`. The largest are low buildings beside towers. The rest stand mostly over or beside railway cuttings, and 111 of the 173 whose ground moved are closer to the survey than before.
+- The check script finds 425 places, against 427 in `london-4`. The only new one over 6 m² is a road on a deck steeper than 12%, 27 m² at E523454 N181108, where two decks now meet at one height.
+- A first build from 854cfa7, `london-5`, had about 1,000 houses that were too low. Compare the roofs of the first pieces with the map before, as `london-6` did.
+
 ### 2026-12-27: Ground in stations and railway cuttings
 
 - `smooth.py` fills dips beside streets, and it took a station hall or a railway cutting for one. Both now keep the ground of the bare survey, except within 12 m of the middle of a street. At Liverpool Street the ground on the tracks goes from 13.3 to 10.9 m, and at Paddington from 24.0 to 23.1 m. The survey has 10.7 and 22.9 m. King's Cross was at most 0.3 m too high and hardly changes. The strip between two tracks up to 18 m apart is as low as they are.
