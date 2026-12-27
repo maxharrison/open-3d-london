@@ -16,6 +16,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `overrides/tools/kit.py` | Helpers shared by all model scripts |
 | `overrides/tools/outline.py` | Prints the outline of a building, and its IDs and versions for `replaces` |
 | `overrides/tools/preview.py` | Shows a model without a build |
+| `overrides/tools/review.py` | Checks a pull request. [REVIEWING.md](REVIEWING.md) explains it. |
 | `overrides/tools/model.sb` | What a script may do when `preview.py` runs it on macOS |
 | `overrides/places/<area>/models.geojson` | One entry per model |
 | `overrides/places/<area>/models/<name>.py` | The script. Edit this, never the GLB. |

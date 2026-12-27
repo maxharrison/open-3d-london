@@ -195,10 +195,11 @@ def build(entries):
     corners = {(int(e // 3000 * 3000), int(n // 3000 * 3000)) for e in (low[0] - 300, high[0] + 300) for n in (low[1] - 300, high[1] + 300)}
     raw = COPY / "data/raw"
     needed = [raw / "london.osm.pbf", *(raw / f"lidar-tiles/{kind}_{e}_{n}.tif" for kind in ("dtm", "dsm") for e, n in corners)]
+    log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("wb") as file:
         steps = [["./scripts/download.sh"]] * (not all(path.exists() for path in needed)) + [["./scripts/build.sh"]]
         for step in steps:
-            if subprocess.run(step, cwd=COPY, env=env, stdin=subprocess.DEVNULL, stdout=file, stderr=file, timeout=3600).returncode:
+            if subprocess.run(step, cwd=COPY, env=env, stdin=subprocess.DEVNULL, stdout=file, stderr=file).returncode:
                 last = [line for line in log.read_text(errors="replace").splitlines() if line.strip()][-1:]
                 return note(FAULT, f"{step[0]} stops with AREA={area}: {''.join(last)[:300]}. See {log}")
     listed = (COPY / "out/tiles/models.js").read_text()
@@ -216,7 +217,7 @@ def photograph(place, files, front):
     for name in sorted(files):
         if name.endswith(".py"):
             run = subprocess.run([sys.executable, "overrides/tools/preview.py", name, "--map", ".", "--front", str(front)], cwd=COPY,
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if not run.returncode:
                 print(f"       pictures: {COPY / 'data/preview' / Path(name).stem / 'sheet.jpg'}")
 
