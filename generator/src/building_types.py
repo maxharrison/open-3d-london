@@ -80,6 +80,8 @@ def pick_types(rows, heights, uses, streets, stucco):
     """The type of each building, whether it stands in a stucco area, and a number for the row of homes that it belongs
     to. rows start with a polygon and its tags, uses are the mapped points and areas that say what goes on inside, and
     stucco holds the areas."""
+    if not rows:
+        return [], np.zeros(0, dtype=bool), np.zeros(0, dtype=int)
     shapes = np.array([row[0] for row in rows])
     tags = [row[1] for row in rows]
     count, area = len(rows), s.area(shapes)
@@ -93,7 +95,7 @@ def pick_types(rows, heights, uses, streets, stucco):
     within = [set() for _ in rows]
     small = [(t, g if g.geom_type == "Point" else g.representative_point()) for t, g in uses
              if g.area < 3000 and t.get("building", "no") == "no" and t.get("level", "0").split(";")[0] in ("0", "0.0")]
-    for i, k in zip(*tree.query([g for _, g in small], predicate="within")):
+    for i, k in zip(*tree.query(np.array([g for _, g in small], dtype=object), predicate="within")):
         within[k] |= {(key, small[i][0][key]) for key in ("shop", "amenity") if small[i][0].get(key)}
 
     def covered(chosen):
@@ -109,10 +111,12 @@ def pick_types(rows, heights, uses, streets, stucco):
     # A building=yes is likely to be a home where 4 of the 10 nearest buildings with a clear tag are.
     clear = np.array([k for k, kind in enumerate(kinds) if kind not in SMALL | {"yes", "construction"}])
     centres = s.get_coordinates(s.centroid(shapes))
-    near = cKDTree(centres[clear]).query(centres, k=min(11, len(clear)))[1].reshape(count, -1)
     home = np.array([kind in HOMES for kind in kinds])
-    others = clear[near] != np.arange(count)[:, None]
-    likely = (home[clear[near]] & others & (others.cumsum(axis=1) <= 10)).sum(axis=1) >= 4
+    likely = np.zeros(count, dtype=bool)
+    if len(clear):
+        near = cKDTree(centres[clear]).query(centres, k=min(11, len(clear)))[1].reshape(count, -1)
+        others = clear[near] != np.arange(count)[:, None]
+        likely = (home[clear[near]] & others & (others.cumsum(axis=1) <= 10)).sum(axis=1) >= 4
 
     # A pair of houses or a short row, in a street where most homes stand like that, belongs to a suburb.
     homely = (home | likely & np.array([kind == "yes" for kind in kinds])) & (area > 30) & (area < SEMI)

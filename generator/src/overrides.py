@@ -170,6 +170,14 @@ def apply(feature, patch, kind, required, crs, boundary):
             "geometry": geometry if geometry is not None else feature["geometry"]}
 
 
+def give_name_field(path):
+    """The export to roads.gpkg asks for the name, and a tiny area can have no street with one."""
+    data = json.loads(path.read_text())
+    if data["features"] and not any("name" in row["properties"] for row in data["features"]):
+        data["features"][0]["properties"]["name"] = None
+        path.write_text(json.dumps(data))
+
+
 def main(root, check):
     """Apply the corrections. One for an older version of its OSM element is left out with a warning, because everybody
     downloads the newest extract. STRICT=1 and --check stop there instead."""
@@ -335,6 +343,7 @@ def main(root, check):
                 shutil.copyfile(src, dst)
             else:
                 dst.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
+        give_name_field(BUILD / "ways.geojson")
         models.ENTRIES.write_text(json.dumps(entries))
         (BUILD / "districts.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": districts}))
     print(f"Overrides: {approved} approved, {len(changes) - approved - outside - len(stale)} pending"

@@ -129,6 +129,8 @@ def sort_walls(blocks, owners, streets, walks, spaces, asked):
             belongs += [k] * len(ring)
             number += range(index, index + len(ring))
             index += len(ring)
+    if not ends:
+        return {}
     ends, outward, belongs = np.concatenate(ends), np.concatenate(outward), np.array(belongs)
     edges = s.linestrings(ends)
     a, b = tree.query(edges, predicate="dwithin", distance=PARTY)

@@ -71,6 +71,13 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-26: Tiny and odd areas
+
+- A small area builds even with few or no buildings, mapped heights, streets or street names. Where no outline near has a mapped height and the survey shows none, a building gets two floors, 6.8 m. A square is at least 100 m wide.
+- Checked with squares in Richmond Park and Hyde Park without a building, in the Thames, at Bank, and at two corners of the big map.
+- The tiles stay the same: Pimlico, Bank and the pieces 2-1 and 0-3 are identical file by file with the code before and after, 2,776 files.
+- `AREA=544330,170860,100`, a square with hardly any ground, also needs Engine's fix of `viewer/horizon.py`.
+
 ### 2026-12-26: The whole map
 
 - All 20 pieces are built, from E517490 N170837 to E544370 N188501: 805 cells, 12,880 tiles, 302,070 trees, 107 models and 6.1 GB. 15 pieces come from 0d332fe. 0-0, 1-1, 3-1 and 3-3 come from e92cf0e, which adds the level of two canals and two models, and 4-1 from 1584cdb, which draws the water of a marina inside a dock.
