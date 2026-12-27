@@ -151,7 +151,8 @@ def main(place, source, target, code):
         sys.exit(f"{place} changes nothing")
 
     # On macOS the copy takes no space until it changes.
-    subprocess.run(["cp", "-Rc" if sys.platform == "darwin" else "-R", source, target], check=True)
+    copy = ["/bin/cp", "-Rc"] if sys.platform == "darwin" else ["cp", "-R", "--reflink=auto"]
+    subprocess.run([*copy, source, target], check=True)
     written = []
 
     def put(name, piece):
