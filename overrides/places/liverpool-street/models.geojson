@@ -1,0 +1,142 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-liverpool-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533208,
+          181710
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/liverpool-street.glb",
+        "sha256": "46eca788a144f42a560e95191a3166ea5cac1880fe6447a1ca5633104f944252",
+        "far": "models/liverpool-street-far.glb",
+        "far_sha256": "020abb725f0cb3e1864f9f812841f375c33ef29edda8ad22125e75bf25cfc069",
+        "landmark": true,
+        "replaces": {
+          "way/835331037": 2,
+          "way/835331038": 1,
+          "way/835331039": 1,
+          "way/4959629": 43
+        },
+        "source": "OSM way/4959629 v43 and its parts for the outline and the towers in Liverpool Street, EA 1 m LiDAR (first return DSM) for the roof and the towers in Bishopsgate, and the listed photos for the walls, the north end, the entrances and the inside. The floor is raised to street level.",
+        "reason": "The generated building is a plain block, and the station is one of the great train sheds of London that people walk through.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_and_Broadgate_from_Horizon_22.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_archways_at_Exchange_Square_-_geograph.org.uk_-_6036891.jpg",
+            "author": "Eirian Evans",
+            "date": "2017-07-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_from_the_East_-_geograph.org.uk_-_4961139.jpg",
+            "author": "John H Darch",
+            "date": "2016-05-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_across_Exchange_Square_looking_west-northwest.jpg",
+            "author": "Bobulous",
+            "date": "2020-01-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_from_Exchange_Square.jpg",
+            "author": "Oxyman",
+            "date": "2007-12-10",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_station_from_Exchange_Square_2023-09-14.jpg",
+            "author": "Matt Brown",
+            "date": "2023-09-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2012-12-29_Liverpool_Street_station_roof_-_01.jpg",
+            "author": "Daniel X. O'Neil",
+            "date": "2012-12-29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2012-12-29_Liverpool_Street_station_roof_-_02.jpg",
+            "author": "Daniel X. O'Neil",
+            "date": "2012-12-29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_of_the_Platforms_at_Liverpool_Street_Railway_Station,_City_of_London.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2022-03-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_railway_station_building_main_entrance.jpg",
+            "author": "Robert von Oliva (naruciakk)",
+            "date": "2020-02-11",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_South_Entrance_(Southeast_View_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2024-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London_,_towers,_Liverpool_Street_Station_-_geograph.org.uk_-_7418859.jpg",
+            "author": "Jim Osley",
+            "date": "2023-02-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Exterior_2022.jpg",
+            "author": "fadedmax",
+            "date": "2022-12-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_station_exterior.jpg",
+            "author": "Amakuru",
+            "date": "2019-08-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Concourse.jpg",
+            "author": "TheJRB",
+            "date": "2015-06-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_concourse_City_of_London_England_03.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Concourse_of_Liverpool_Street_station,_4_March_2018.jpg",
+            "author": "Øyvind Holmstad",
+            "date": "2018-03-04",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
