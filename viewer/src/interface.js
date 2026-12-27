@@ -1,5 +1,6 @@
 import { about, ARTICLE, card, help, github } from './about.js';
 import { gamepad, names } from './pad.js';
+import { setupUpdates } from './updates.js';
 
 const MODES = [['drive', 'Drive'], ['walk', 'Walk'], ['fly', 'Fly']];
 // What each button does, for the table in the menu. A pad button goes by its name in pad.js.
@@ -212,6 +213,7 @@ export function setupInterface() {
     const look = open === 'start' && rows[row][4];
     if (look) resting = setTimeout(look, 250);
   }
+  const updates = setupUpdates(drawText);
   const listing = () => open === 'menu' || open === 'start';
   // The buttons of the card beside the list. beside is the one that the keys or the pad have chosen, or -1 for the list.
   const buttons = () => ['.card > .copy, .card > a, .card > p a', '.card.grown .more a'].flatMap(which => [...page.querySelectorAll(which)]);
@@ -274,6 +276,7 @@ export function setupInterface() {
       };
       page.append(box);
     }
+    if (open === 'start' && step === 'where') page.append(updates);
     mark();
     page.querySelector('.chosen').scrollIntoView({ block: 'nearest' });
   }
@@ -400,7 +403,7 @@ export function setupInterface() {
   addEventListener('gamepadconnected', listen);
   addEventListener('pointerdown', () => using());
   addEventListener('keydown', e => {
-    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab') return;
+    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates')) return;
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.

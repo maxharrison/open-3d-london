@@ -13,6 +13,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `index.html` | The page, and the messages for browsers that cannot draw it |
 | `about.js` | The credits, the page that invites people to help, and the addresses of the source code and the article |
 | `places.js` | The places on the start screen |
+| `updates.js`, `consent.js` | The card for updates by email with the list of what is planned, the privacy text, and the words that people agree to |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
@@ -90,6 +91,34 @@ All files but the page and the preview lie in a folder named after their content
 
 `_headers` sets the cache rules. It also lets the page run only its own scripts and load only its own files.
 
+## Email list
+
+`server/updates.js` is the only code on the server. Cloudflare runs it for `/updates` and `/updates/leave`, and also for addresses without a file, which get a 404. It serves the files without it.
+
+The list is in a D1 database. Do this once before the next deploy. The jurisdiction cannot change later, and the privacy text names it.
+
+1. Run `npx wrangler@4.177.0 d1 create open-3d-london-updates --jurisdiction eu`. If it offers to change the settings, say no.
+2. Put the `database_id` that it prints in `wrangler.jsonc`.
+3. Run `npx wrangler@4.177.0 d1 migrations apply open-3d-london-updates --remote --config viewer/wrangler.jsonc`.
+
+Each row has the address, the choice about multiplayer, the time, the version of the text in `consent.js`, a random token, and whether the address is confirmed. A second sign-up only changes the choice. The rate limit counts by IP address, which the database never gets.
+
+To read the list, or to delete someone who asks:
+
+```sh
+npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "SELECT email, multiplayer, time, confirmed FROM updates"
+npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "DELETE FROM updates WHERE email = 'ann@example.com'"
+```
+
+To try it, run `npx wrangler@4.177.0 d1 migrations apply open-3d-london-updates --local --config viewer/wrangler.jsonc`, then `wrangler dev --local` with the same config. `wrangler dev` watches every file and fails with `spawn EBADF` on the big map, so point `assets.directory` at a smaller copy.
+
+Nothing sends email yet. All rows have `confirmed` 0, because anyone can type any address. Before the first update:
+
+1. Set up a service that sends email, such as Cloudflare Email Service. It needs the paid plan and DNS records for the domain, and a `send_email` binding in `wrangler.jsonc`.
+2. Add a page `/updates/confirm?token=…` with a button that sets `confirmed` to 1 by POST, like the page to leave.
+3. Send each address one email with that link. Delete the rows that nobody confirms.
+4. Send updates only to confirmed addresses. Put `/updates/leave?token=…` in each one, and also in the headers `List-Unsubscribe` and `List-Unsubscribe-Post`, which that page already understands.
+
 ## Test another computer
 
 1. Copy `map.html` with `tiles/`, `horizon/`, `textures/` and `minimap/` to the computer, or open the hosted page.
@@ -125,6 +154,8 @@ The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when abo
 The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** three times drives over Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Drive**, **Walk** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
 
 Beside the list of places is a card that asks people to help. In a narrow window it stands below the list. The right arrow key goes to it, and the left one back. **Show prompt** makes the card grow and show a prompt for an AI coding agent, and the same button then copies it. The card stays open until the page loads again. If the browser does not let the page copy, the prompt is selected instead. The card also links to GitHub and to the article about the map. The menu has the same prompt under **Help model London**. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds the text of the card and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
+
+At the top right is a card for updates by email. In a low window it is one line that opens, and in a narrow one it stands below the card that asks for help. **Tab** reaches it. While it has the focus, the keys belong to it, and **Esc** gives them back. From disk it has no form. `PLANNED` in `updates.js` is the list of what is planned, and has to agree with `ROADMAP.md`.
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
 

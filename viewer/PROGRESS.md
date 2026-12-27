@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: Updates by email
+
+The start screen has a card with what is planned and a form for updates by email. A small Worker keeps the list in a database. The database does not exist yet, and nothing sends email. The README says how to do both, under **Email list**.
+
+Checked with a local Worker and database: sign up, sign up twice, a bad address, the hidden field, another origin, too many tries, a server that does not answer, and leaving. In Chrome, checked keys, windows of 1440 by 810 and 1280 by 621, an imitated phone and the page from disk. Not checked on Cloudflare itself, with a screen reader, in Firefox or in Safari.
+
 ### 2026-12-26: Tiny areas
 
 `horizon.py` no longer stops where a cell has no ground at any of its points every 64 m. A cell without buildings and trees no longer writes an error to the console.
