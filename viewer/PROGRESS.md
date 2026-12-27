@@ -36,6 +36,18 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-27: Roads, clouds, dusk and The Mall
+
+Five changes to the look, after two reviews and open photos. Only the page and the horizon change, not the tiles.
+
+- Asphalt is a neutral mid grey and too dry to mirror the low sun. Shade is less blue, paving is greyer.
+- The clouds of the background have crisp bright tops and grey undersides. Windows and water keep the plain ones.
+- At dusk offices light up in cool rows of three to eight bays, homes in warm single windows. The glass of models lights up like an office.
+- The Mall is red up to Admiralty Arch, round the Victoria Memorial, and on Spur Road down to Birdcage Walk. `mall.json` holds the outline, for the shader and for `horizon.py`. OSM has no colour for it, so the limits come from open photos.
+- Dusk has a deep blue sky with a narrow warm band in the west, and darker walls.
+
+Checked by eye in 30 views, and in Firefox and WebKit at dusk. Each step was compared with the one before in one tab, in 40 pairs of short bursts, on High and Low, in a street, at the river, from a plane and at dusk. No change cost more than 0.4 ms, which is within the noise of a busy Mac. Dusk on Low was not measured. A fast flight of 5,373 frames had none over 20 ms.
+
 ### 2026-12-27: Walk from anywhere
 
 **Walk** in the free view said "No road nearby" where no road lies within 60 m. Now the person stands on the nearest dry, open ground up to 150 m away, and looks where the camera looked.
