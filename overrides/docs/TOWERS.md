@@ -12,7 +12,7 @@ Best effect first. Photos come from Wikimedia Commons, and the maintainer has al
 | 2 | Canary Wharf and single towers: 8 and 25 Canada Square, Landmark Pinnacle, 1 Churchill Place, St George Wharf Tower, One Blackfriars | 6 | Done on 2026-12-27 |
 | 3 | Waterloo, Victoria, Euston, Charing Cross, London Bridge, Cannon Street, Marylebone, Fenchurch Street, Blackfriars, Stratford | 10 | Done on 2026-12-27 |
 | 4 | The rest of the City cluster, without 2 Finsbury Avenue, which has only two open photos | 9 | Done on 2026-12-27 |
-| 5 | Towers that people know by their shape: Strata, the three Barbican towers, Centre Point, Euston Tower, Millbank Tower, Shell Centre, Baltimore Tower, South Bank Tower | 10 | One side is enough for most |
+| 5 | Towers that people know by their shape: Strata, the three Barbican towers, Centre Point, Euston Tower, Millbank Tower, Shell Centre, Baltimore Tower, South Bank Tower | 10 | Done on 2026-12-27 |
 | 6 | Vauxhall, Nine Elms and Elephant and Castle | 10 | |
 | 7 | The flats south of Canary Wharf | 10 | |
 | 8 | The offices of Canary Wharf and Wood Wharf | 10 | |
@@ -73,15 +73,15 @@ What is wrong today, in general:
 | 34 | 40 Bank Street | way/140129371 | 156 | OSM and survey | 3-1 | generated | Plain box of the right height | 8 |
 | 35 | Unnamed, E533341 N181064 (Leadenhall Street) | way/1247252815 | 156 | OSM | 2-1 | **model** | | 4 |
 | 36 | 2 Finsbury Avenue | way/1577708847 | 156 | OSM | 2-1 | generated | Blocks of the right height from parts, plain fronts | 4 |
-| 37 | South Bank Tower | way/28815418 | 155 | OSM and survey | 2-1 | generated | Blue box with stepped top | 5 |
+| 37 | South Bank Tower | way/28815418 | 155 | OSM and survey | 2-1 | **model** | | 5 |
 | 38 | 50-60 Charter Street | way/792032030 | 155 | floors x 3.1 | 3-1 | generated | Blocks of the right height from parts, plain fronts | 8 |
 | 39 | JP Morgan, 25 Bank Street | way/140144145 | 154 | OSM and survey | 3-1 | generated | Plain box of the right height | 8 |
 | 40 | Carrara Tower | way/534611893 | 152 | OSM and survey | 2-1 | generated | Plain box of the right height | 9 |
 | 41 | 10 Upper Bank Street | way/183241875 | 152 | OSM and survey | 3-1 | generated | Blocks of the right height from parts, plain fronts | 8 |
-| 42 | Baltimore Tower | way/272698776 | 150 | OSM and survey | 3-1 | generated | Round tower without the twisting balconies | 5 |
+| 42 | Baltimore Tower | way/272698776 | 150 | OSM and survey | 3-1 | **model** | | 5 |
 | 43 | 10 Park Drive | way/534219765 | 149 | survey | 3-1 | generated | Blocks of the right height from parts, plain fronts | 8 |
 | 44 | Guy's Hospital, Tower Wing | way/952004363 | 149 | OSM and survey | 2-1 | generated | Plain box. The overhanging lecture room on top is missing | 9 |
-| 45 | Strata | way/37726480 | 148 | OSM and survey | 2-2 | generated | Plain box. The three wind turbines in the sloping top are missing. Wrong from everywhere | 5 |
+| 45 | Strata | way/37726480 | 148 | OSM and survey | 2-2 | **model** | | 5 |
 | 46 | UNCLE Elephant & Castle | way/527051892 | 148 | survey | 2-2 | generated | Blocks of the right height from parts, plain fronts | 6 |
 | 47 | Pan Peninsula | way/189241330 | 147 | OSM and survey | 3-1 | generated | Two boxes. The survey reads 121 m for the higher one, OSM says 147 m | 7 |
 | 48 | 1-5 Bank Street | way/532616071 | 144 | survey | 3-1 | generated | Plain box of the right height | 8 |
@@ -100,19 +100,19 @@ What is wrong today, in general:
 | 61 | Icon Tower | way/1021878979 | 133 | survey | 0-1 | generated | Blocks of the right height from parts, plain fronts | 10 |
 | 62 | Paddington Square | way/1317516706 | 131 | survey | 1-1 | generated | Plain box of the right height | 10 |
 | 63 | 25-30 Churchill Place | way/183241873 | 130 | OSM and survey | 3-1 | generated | Plain box of the right height | 8 |
-| 64 | Shakespeare Tower | way/34038683 | 129 | OSM and survey | 2-1 | generated | Box with small windows. The curved concrete balconies are missing | 5 |
+| 64 | Shakespeare Tower | way/34038683 | 129 | OSM and survey | 2-1 | **model** | | 5 |
 | 65 | Keybridge Tower | way/1175607965 | 129 | survey | 2-2 | generated | Plain box of the right height | 6 |
 | 66 | Two Fifty One | way/511760789 | 129 | OSM and survey | 2-2 | generated | Blocks of the right height from parts, plain fronts | 6 |
 | 67 | Vertus - 10 George Street | way/534219762 | 128 | survey | 3-1 | generated | Plain box of the right height | 8 |
 | 68 | Valencia Tower | way/1187839962 | 128 | OSM | 2-1 | generated | Blocks of the right height from parts, plain fronts | 9 |
 | 69 | The Stage | way/1388504212 | 126 | OSM and survey | 2-1 | generated | Blocks of the right height from parts, plain fronts | 9 |
-| 70 | Euston Tower | way/746156596 | 125 | OSM and survey | 2-1 | generated | Blue box. Four wings in plan are there. It is being rebuilt, so check its look first | 5 |
-| 71 | Cromwell Tower | way/34038684 | 125 | OSM and survey | 2-1 | generated | Box with small windows. The curved concrete balconies are missing | 5 |
+| 70 | Euston Tower | way/746156596 | 125 | OSM and survey | 2-1 | **model** | | 5 |
+| 71 | Cromwell Tower | way/34038684 | 125 | OSM and survey | 2-1 | **model** | | 5 |
 | 72 | One Crown Place | way/1580114520 | 125 | OSM and survey | 2-1 | generated | Blocks of the right height from parts, plain fronts | 9 |
 | 73 | Exchange Point | way/690915336 | 125 | survey | 3-2 | generated | Blocks of the right height from parts, plain fronts | 11 |
 | 74 | Novotel London Canary Wharf | way/365809829 | 125 | survey | 3-1 | generated | Plain box of the right height | 11 |
 | 75 | Gladwin Tower | way/492847912 | 125 | survey | 2-2 | generated | Plain box of the right height | 6 |
-| 76 | Lauderdale Tower | way/34038685 | 124 | OSM and survey | 2-1 | generated | Box with small windows. The curved concrete balconies are missing | 5 |
+| 76 | Lauderdale Tower | way/34038685 | 124 | OSM and survey | 2-1 | **model** | | 5 |
 | 77 | Hightail Point | way/934758665 | 124 | survey | 3-0 | generated | Blocks of the right height from parts, plain fronts | 11 |
 | 78 | One The Elephant | way/531655892 | 124 | OSM and survey | 2-2 | generated | Plain box of the right height | 6 |
 | 79 | Legacy Point | way/1021878981 | 124 | survey | 0-1 | generated | Blocks of the right height from parts, plain fronts | 10 |
@@ -121,9 +121,9 @@ What is wrong today, in general:
 | 82 | Chelsea Waterfront - Tower West | way/532315465 | 122 | survey | 1-2 | generated | Plain box of the right height | 10 |
 | 83 | Sky Gardens | way/498824923 | 120 | survey | 2-2 | generated | Plain box of the right height | 6 |
 | 84 | 88 Wood Lane | way/653108299 | 120 | survey | 1-1 | generated | Plain box of the right height | 10 |
-| 85 | Millbank Tower | way/24553530 | 119 | OSM and survey | 2-2 | generated | Blue box. The curved sides are missing | 5 |
+| 85 | Millbank Tower | way/24553530 | 119 | OSM and survey | 2-2 | **model** | | 5 |
 | 86 | Empress State Building | way/350999343 | 117 | OSM and survey | 1-2 | generated | Curved plan is there, fronts too plain | 10 |
-| 87 | Centre Point Tower | way/41117907 | 117 | OSM and survey | 2-1 | generated | Blue box. The zigzag concrete front is missing | 5 |
+| 87 | Centre Point Tower | way/41117907 | 117 | OSM and survey | 2-1 | **model** | | 5 |
 | 88 | Stratosphere Tower | way/444749544 | 116 | survey | 3-0 | generated | Plain box of the right height | 10 |
 | 89 | Chronicle Tower | way/480848873 | 116 | survey | 2-1 | generated | Plain box of the right height | 9 |
 | 90 | The Heron | way/160277268 | 115 | OSM and survey | 2-1 | generated | Plain box of the right height | 9 |
