@@ -22,7 +22,7 @@ export const BLACK = 0x060708, GREY = 0x1c1f22, SILVER = 0xb4b9bd, WHITE = 0xc4c
 export const both = make => [1, -1].forEach(make);
 
 // Rings of points joined to a skin, with flat ends.
-function skin(rings, closed = false) {
+export function skin(rings, closed = false) {
   const sides = rings[0].length, index = [], join = closed ? rings.length : rings.length - 1;
   for (let k = 0; k < join; k++) for (let i = 0; i < sides; i++) {
     const a = k * sides + i, b = k * sides + (i + 1) % sides, n = (k + 1) % rings.length * sides - k * sides;

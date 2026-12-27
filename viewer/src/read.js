@@ -16,3 +16,5 @@ export function read(path, kind) {
   });
 }
 export const bytesOf = encoded => Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+export const readJson = async (path, kind) =>
+  new Response(new Blob([bytesOf(await read(path, kind))]).stream().pipeThrough(new DecompressionStream('gzip'))).json();

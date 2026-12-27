@@ -37,6 +37,7 @@ export async function horizonMesh({ ground, blocks, shown }, renderer) {
   land.scale.setScalar(32767 * ground.step);
   land.receiveShadow = true;
   land.userData = { kind: 'horizon', sizes: [ground.index.length], water: ground.water, starts: ground.starts };
+  group.userData.horizon = true;
   group.add(land);
   if (blocks.index.length) {
     const mesh = blocksMesh(blocks);

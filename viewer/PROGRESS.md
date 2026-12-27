@@ -10,11 +10,34 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
-- [ ] Draw street objects such as signals and lamps, once Generator writes them.
+- [ ] Let the lamps light the ground at dusk. Today only their glass shines.
 
 ## Done
 
 Newest first.
+
+### 2026-12-27: The free view works like Google Earth
+
+One finger or the left button moves the map, and what one holds stays below it. Two fingers zoom, turn and tilt. The wheel, a double tap and a pinch zoom at their point. A compass shows north. `earth.js` replaces OrbitControls. The README has all controls, under **Free view**.
+
+- While the view moves, the page looks for the ground below its middle at most seven times a second. A frame of a drag over the City takes 2 ms of work instead of 6 to 7 ms.
+- The middle of the view now also finds ground that is higher than 100 m, such as at Crystal Palace.
+- A tower close to the camera is no longer cut open.
+
+Checked in headless Chrome with real mouse, wheel, key and touch events, in a window of 1600 by 913 and on an imitated phone. What one holds stayed below the finger in 34 of 35 drags and pinches, straight down and tilted, to within a hundredth of a pixel. The other was a block 1.2 km away near the horizon, where the map moves as if one held a nearer point. The camera did not move when a finger came or went, and nothing was drawn at rest.
+
+Problems left: the camera can get into the towers of Tower Bridge and into other models without a generated building. Zooming in at a hand-made tower that is slimmer than its generated building stops early. Not tried on a real phone, on a real trackpad, in Safari or in Firefox.
+
+### 2026-12-27: What stands in the streets
+
+`street.js` draws lamps, traffic lights, beacons, bus stops and shelters, phone boxes, post boxes, benches, bollards, bins, cycle stands and the stairs to the Underground. The positions come from the new files `street_<col>_<row>.js` of the generator, and the models from `furniture.js`. A person, a bike and a car stop at them, and the camera passes them. A click names them, and says which lamps are estimated.
+
+Checked on Generator's files for all of London: a picture of each kind by day and at dusk except the old lamp, the sides of each kind against a person and a car, and all 56 starts. In 45 seconds of riding at three places, no frame took longer than 20 ms, as before.
+
+Problems left:
+
+- Some lamps stand in the crown of a tree.
+- Lamps do not light the ground.
 
 ### 2026-12-27: All ways to travel joined
 

@@ -28,7 +28,8 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `far.js` | The simple blocks that stand for distant buildings |
 | `horizon.js`, `horizon-shape.js` | All that lies more than 5 km away |
 | `grid.js`, `list.js`, `parts.js` | Squares for collisions, growing lists, and boxes for close detail |
-| `controls.js` | Navigation |
+| `earth.js` | The free view: moving, turning and zooming by touch, mouse, trackpad and keys |
+| `controls.js` | The names of things, the coordinates to copy and the fixed views |
 | `interface.js` | Figures, buttons, warnings, the picker and the menu |
 | `pad.js` | Reading a controller, its button names and turning the camera |
 | `drive.js` | Driving |
@@ -42,6 +43,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
+| `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Materials of buildings, roofs and trees |
 | `doors.js`, `trims.js`, `squares.js` | Doors, shopfronts, ledges, window surrounds, dormers and chimney pots near the camera |
@@ -59,6 +61,8 @@ The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIE
 | Up to 950 m, 750 m on Medium or 550 m on Low | Tiles in steps of 8 m | Full |
 | Up to 5 km, 4 km on Medium or 3 km on Low | The far file of the cell | Simple blocks and one crown for each tree |
 | Beyond | The horizon: a point every 64 m, with a picture from above of 8 m a pixel | The blocks that reach 30 m, and a box for each other one that reaches 12 m. Others are in the picture. |
+
+Lamps, benches and the like show up to 350 m from the camera, with fine models up to 60 m.
 
 A cell shows its far file until all of its full version is there, and drops the full version again 14% farther out than it loads it. It drops the far file 10% farther out. The horizon stays loaded for the whole map, in squares of 8 by 8 cells, and leaves out the cells that show something better. `horizon.py` makes it from the far files, so the generator does not need to know of it. Its colours of the ground are averages of those in `materials.js`, so change both together. Two workers unpack the files and build all shapes, so that frames do not wait for them.
 
@@ -168,9 +172,34 @@ While you travel, the page shows the speed in km/h, the height when flying, and 
 
 **Esc** or Options opens the menu with the whole map, light, camera, sound, all controls and **Back to home**, which ends the trip and opens the start screen. D-pad down opens the picker for **Walk**, **Cycle**, **Drive** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
 
-While you do not travel, drag to turn the map, right-drag to move it and scroll to zoom. Click to name what is there, double-click to centre it, and right-click to copy the coordinates.
+While you do not travel, you are in the [free view](#free-view).
 
 Scripts can wait for `document.body.dataset.ready === 'true'`. It is set while the trees, the buildings and all ground for the view are loaded.
+
+## Free view
+
+The free view works like Google Earth.
+
+| Action | Touch | Mouse and trackpad | Keys |
+| --- | --- | --- | --- |
+| Move | Drag with one finger | Drag | Arrow keys |
+| Zoom | Pinch, or double-tap, hold and drag up or down | Scroll, or pinch on a trackpad | **+** and **-** |
+| Zoom in at a point | Double-tap | Double-click | |
+| Zoom out | Tap with two fingers | | |
+| Turn | Twist two fingers | Right-drag to the side | **Shift** and **←** or **→** |
+| Tilt | Slide two fingers up or down | Right-drag up or down | **Shift** and **↑** or **↓** |
+| Turn north to the top | Tap the compass | Click the compass | **N** |
+| North to the top, and look straight down | | | **R** |
+| Name what is there | Tap | Click | |
+| Copy the coordinates | | Right-click | |
+
+The middle button, or **Ctrl** or **Shift** with a drag, does the same as the right button.
+
+What you take hold of stays under the finger or the pointer. The page looks once, at the start of a gesture, what is there. After that it moves the camera over a level plane at the height of that point. Near the horizon this plane runs away, so a drag goes no farther than 14 times the height of the camera above it. If you take hold of the sky, of a far block or of a tower above the camera, the map moves as if you held a nearer point of the ground.
+
+The camera stays 2 m above the ground and the roofs. A drag that would end in a building takes it over the roof. Zooming in stops before a building. A hand-made model counts as large as the generated building that it replaces.
+
+`earth.js` runs once for each frame that the page draws, and asks for another one only while something moves.
 
 ## Controls
 
