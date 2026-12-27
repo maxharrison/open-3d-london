@@ -31,6 +31,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `earth.js` | The free view: moving, turning and zooming by touch, mouse, trackpad and keys |
 | `controls.js` | The names of things, the coordinates to copy and the fixed views |
 | `interface.js` | Figures, buttons, warnings, the picker and the menu |
+| `touch.js` | Walking with two thumbs |
 | `pad.js` | Reading a controller, its button names and turning the camera |
 | `drive.js` | Driving |
 | `cycle.js` | Riding a bike |
@@ -88,7 +89,7 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 ## Phones, and when something goes wrong
 
-Without a mouse or trackpad, the page starts on Low with a shorter view, and offers to look around by touch. A key or a controller brings **Drive**, **Walk** and **Fly**.
+Without a mouse or trackpad, the page starts on Low with a shorter view, and offers to [walk by touch](#walk) or to look around. A key or a controller brings **Cycle**, **Drive** and **Fly**. The page draws up to the edges of the screen, and `--top`, `--right`, `--bottom` and `--left` in `index.html` keep the buttons clear of the camera and the rounded corners.
 
 `problem()` in `index.html` puts a message over the page, with a button to load it again. It says so when the browser has no WebGL 2, when the page does not start, when its first files are missing and when the browser takes the graphics chip away. After the last one, the page starts again on Low by itself, once. A tile that does not load is tried three more times.
 
@@ -168,7 +169,7 @@ The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when abo
 
 The number at the top left is how many frames a second the browser shows. The page draws only when something moves, so the number stands still while nothing does. While a place loads, it waits.
 
-The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** twice walks at Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Walk**, **Cycle**, **Drive** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
+The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** twice walks at Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Walk**, **Cycle**, **Drive** and **Fly**. With only a touch screen, it offers **Walk** and **Look around freely**.
 
 Beside the list of places is a card that asks people to help. In a narrow window it stands below the list. The right arrow key goes to it, and the left one back. **Show prompt** makes the card grow and show a prompt for an AI coding agent, and the same button then copies it. The card stays open until the page loads again. If the browser does not let the page copy, the prompt is selected instead. The card also links to GitHub and to the article about the map. The menu shows the same card. In its rows with values, such as **Light**, the right arrow key changes the value instead. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds the text of the card and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
 
@@ -239,6 +240,18 @@ Choose **Walk** to start on the nearest road, or on the nearest open ground if n
 | Run | Hold **Shift** | Hold Cross | Hold A |
 | Jump | **Space** | Square | X |
 | Free camera, and back | **T** | In the menu, Triangle to go back | In the menu, Y to go back |
+
+On a touch screen, two thumbs walk:
+
+| Action | Touch |
+| --- | --- |
+| Walk | Put the left thumb anywhere in the left half, and push. Farther is faster. |
+| Run | Push past the ring. The knob turns orange. |
+| Look around | Drag in the right half |
+| Jump | **Jump** |
+| Menu, and back to the map | **☰** and **Leave** at the top |
+
+Held upright, the camera sees more above and below, so that the picture is not too narrow.
 
 Away from a car or a plane, **F** or Triangle starts a flight. In the free camera, **E** and **Q** go up and down.
 

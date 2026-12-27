@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-27: Walk on phones and tablets
+
+`touch.js` gives the left thumb a stick where it lands, and lets the right one look around. **Jump** is at the lower right. The menu, **Leave** and the small map stand at the top, clear of both thumbs. The start screen offers **Walk** and **Look around freely**, and says that the rest is for computers. A key or a controller brings the rest at once.
+
+Checked in Chrome with real touches of two fingers at five sizes of phones and tablets, upright and sideways, and in WebKit without pointer lock, as on an iPhone, with single pointer events. Turning the phone during a walk works. Over five minutes and 1.1 km of running, the memory stayed level. The page holds about 110 MB of textures and up to 150 MB of shapes on the graphics chip. The desktop looks and works as before.
+
+Problems left: no real phone has tried it. Only one can show the frame rate, the heat, the edges of the screen, the swipe at the left edge with which Safari goes back, and whether the memory is enough.
+
 ### 2026-12-27: Slow graphics chips
 
 The first Windows laptop, with Intel Iris Xe and 2,139 by 1,201 points, drew only 10 to 12 frames a second on Low. Four changes help it:

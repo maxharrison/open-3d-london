@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-GB">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>Open 3D London</title>
 <meta name="description" content="Walk, cycle, drive and fly around a 3D model of London in your browser, made with AI from OpenStreetMap and open LiDAR data.">
 <link rel="canonical" href="https://open-3d-london.maxharrison.me/">
@@ -18,7 +18,8 @@
 <meta name="theme-color" content="#12212b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312212b'/%3E%3Cpath d='M6 26V16h5v10zm7 0V6l3-3 3 3v20zm8 0V12h5v14z' fill='%23ffb04a'/%3E%3C/svg%3E">
 <style>
-  :root { --warm: #ffb04a; --veil: #0c151bd9; }
+  /* The edges that a phone keeps for its camera and its own gestures. */
+  :root { --warm: #ffb04a; --veil: #0c151bd9; --top: env(safe-area-inset-top, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); --left: env(safe-area-inset-left, 0px); }
   body { margin: 0; overflow: hidden; background: #12212b; color: #fff; font: 15px/1.4 system-ui; }
   canvas { display: block; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -31,39 +32,56 @@
   body:has(#chips.on)::after { opacity: 1; }
   body > :not(canvas) { z-index: 1; }
   #status, #note, #hud, #chips, #strip, footer { position: absolute; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
-  #status { top: 22px; left: 26px; }
+  #status { top: calc(22px + var(--top)); left: calc(26px + var(--left)); }
   body:has(.start) #status { left: auto; right: 26px; }
   @media (min-width: 921px) { body:has(.updates) #status { right: 412px; } }
   /* Until the first picture is there, say so in the middle. */
   body:not([data-shown]) #status { top: 44vh; left: 0; right: 0; text-align: center; font-size: 19px; }
   body:not([data-shown]):has(.start) #status { left: 48vw; }
   /* The frames per second stand above all else, small and pale. */
-  #rate { position: absolute; top: 5px; left: 10px; font-size: 11px; font-variant-numeric: tabular-nums; opacity: .6; pointer-events: none; text-shadow: 0 1px 2px #000b; }
-  #fault { position: absolute; top: 5px; left: 62px; font-size: 11px; line-height: 15px; opacity: .6; text-decoration: none; text-shadow: 0 1px 2px #000b; }
+  #rate { position: absolute; top: calc(5px + var(--top)); left: calc(10px + var(--left)); font-size: 11px; font-variant-numeric: tabular-nums; opacity: .6; pointer-events: none; text-shadow: 0 1px 2px #000b; }
+  #fault { position: absolute; top: calc(5px + var(--top)); left: calc(62px + var(--left)); font-size: 11px; line-height: 15px; opacity: .6; text-decoration: none; text-shadow: 0 1px 2px #000b; }
   #fault:hover { opacity: 1; text-decoration: underline; }
   #fault kbd { font-size: 10px; line-height: 13px; margin: 0 0 0 6px; padding: 0 4px; }
   body[data-open] #fault, body[data-touch] #fault kbd { display: none; }
   #street { position: absolute; top: 24px; left: 50%; max-width: 70vw; translate: -50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   #street.on { opacity: .85; }
   body[data-open] #street { display: none; }
-  #touch { display: none; position: absolute; left: 0; right: 0; bottom: 64px; padding: 0 24px; text-align: center; font-size: 16px; pointer-events: none;
+  #touch { display: none; position: absolute; left: 0; right: 0; bottom: calc(48px + var(--bottom)); padding: 0 24px; text-align: center; font-size: 16px; pointer-events: none;
     text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   body[data-touch]:not([data-mode], [data-open]) #touch { display: block; }
-  body[data-touch] #modes { display: none; }
+  #touch small { display: block; margin-top: 6px; font-size: 13px; opacity: .8; }
+  body[data-touch] { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body[data-touch] #modes { bottom: calc(150px + var(--bottom)); }
+  body[data-touch] #modes .kind { display: none; }
+  /* A walk with two thumbs. All that is not for them stands at the top, clear of both. */
+  #stick, #jump, #leave { display: none; position: absolute; }
+  body[data-touch][data-mode]:not([data-open]) :is(#stick:not([hidden]), #jump, #leave) { display: block; }
+  #stick { top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
+  #stick::before { content: ''; position: absolute; inset: -46px; border-radius: 50%; background: #0c151b40; box-shadow: inset 0 0 0 2px #ffffff8c; }
+  #stick i { position: absolute; inset: -24px; border-radius: 50%; background: #ffffffb3; }
+  #stick.run i { background: var(--warm); }
+  #jump { right: calc(24px + var(--right)); bottom: calc(44px + var(--bottom)); width: 68px; height: 68px; border-radius: 50%; background: #0c151b66; box-shadow: inset 0 0 0 2px #ffffff8c; font-weight: 600; touch-action: none; }
+  #jump:active { background: #ffffff59; }
+  #leave { top: calc(16px + var(--top)); right: calc(74px + var(--right)); height: 44px; padding: 0 16px; border-radius: 22px; background: #0c151b66; font-weight: 600; touch-action: manipulation; }
+  body[data-touch][data-mode] #minimap { inset: calc(26px + var(--top)) auto auto calc(14px + var(--left)); width: 96px; height: 96px; pointer-events: none; }
+  body[data-touch][data-mode] #street { top: calc(72px + var(--top)); left: calc(122px + var(--left)); right: calc(16px + var(--right)); max-width: none; translate: none; text-align: right; }
+  body[data-touch][data-mode] #fault { display: none; }
+  body[data-touch][data-mode] footer a { pointer-events: none; }
   #problem { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: #12212bf2; }
   #problem h1 { margin: 0; font-size: 25px; font-weight: 600; }
   #problem p { max-width: 460px; }
   #problem button { padding: 10px 20px; border-radius: 10px; background: #f4f3ea; color: #101a20; }
   a { color: inherit; text-underline-offset: 2px; }
   footer a { pointer-events: auto; }
-  #open { position: absolute; top: 16px; right: 20px; width: 44px; height: 44px; font-size: 22px; line-height: 44px; border-radius: 50%;
+  #open { position: absolute; top: calc(16px + var(--top)); right: calc(20px + var(--right)); width: 44px; height: 44px; font-size: 22px; line-height: 44px; border-radius: 50%;
     background: #0c151b66; }
   #open:hover { background: #0c151bcc; }
-  #compass { position: absolute; top: 70px; right: 22px; width: 40px; height: 40px; border-radius: 50%; background: #0c151b66; touch-action: manipulation; }
+  #compass { position: absolute; top: calc(70px + var(--top)); right: calc(22px + var(--right)); width: 40px; height: 40px; border-radius: 50%; background: #0c151b66; touch-action: manipulation; }
   #compass:hover { background: #0c151bcc; }
   #compass svg { display: block; width: 40px; height: 40px; rotate: var(--north); }
   #compass text { rotate: calc(-1 * var(--north)); transform-box: fill-box; transform-origin: center; }
-  footer { right: 26px; bottom: 12px; font-size: 11px; opacity: .85; }
+  footer { right: calc(26px + var(--right)); bottom: calc(12px + var(--bottom)); font-size: 11px; opacity: .85; }
 
   #hud { left: 30px; bottom: 58px; font-variant-numeric: tabular-nums; }
   #hud b { font-size: 60px; font-weight: 400; line-height: 1; letter-spacing: -1.5px; }
@@ -80,6 +98,7 @@
   #note { left: 0; right: 0; bottom: 27vh; text-align: center; font-size: 21px; font-weight: 600; opacity: 0; transition: opacity .3s; }
   #note.on { opacity: 1; }
   #note.alarm { color: var(--warm); }
+  body[data-touch][data-mode] #note { bottom: auto; top: calc(142px + var(--top)); padding: 0 32px; font-size: 18px; text-wrap: balance; }
 
   #minimap { position: absolute; right: 26px; bottom: 60px; width: 190px; height: 190px; border-radius: 50%; overflow: hidden;
     box-shadow: 0 0 0 2px #ffffff80, 0 2px 16px #0008; }
@@ -102,7 +121,7 @@
   body[data-open="picker"] #pickHelp { bottom: calc(42vh - 38px); }
 
   /* The menu leaves the right of the picture free, to show the light as it changes. */
-  #menu { position: absolute; inset: 0; /* The steps follow a soft curve, so that no edge shows in the fade. */
+  #menu { position: absolute; inset: 0; padding: var(--top) var(--right) var(--bottom) var(--left); /* The steps follow a soft curve, so that no edge shows in the fade. */
     background: linear-gradient(90deg, var(--veil) 30%, color-mix(in srgb, var(--veil) 96%, transparent) 38%, color-mix(in srgb, var(--veil) 85%, transparent) 46%, color-mix(in srgb, var(--veil) 69%, transparent) 53%,
       color-mix(in srgb, var(--veil) 50%, transparent) 61%, color-mix(in srgb, var(--veil) 31%, transparent) 69%, color-mix(in srgb, var(--veil) 15%, transparent) 76%,
       color-mix(in srgb, var(--veil) 4%, transparent) 84%, transparent 92%); overflow: auto; scrollbar-width: thin; scrollbar-color: #ffffff59 transparent; }
@@ -125,6 +144,7 @@
   #menu .card pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 10px; background: #0006; }
   #menu pre { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; user-select: text; }
   .back { margin: 0 0 22px -4px; padding: 6px 4px; font-size: 17px; }
+  .later { margin: 14px 16px 0; font-size: 14px; opacity: .75; }
   .help { margin: 22px 16px; font-size: 13px; opacity: .75; white-space: pre; }
   .row { display: flex; justify-content: space-between; align-items: center; border-radius: 10px; padding: 0 16px; font-size: 19px; }
   .row.chosen { background: #f4f3ea; color: #101a20; }
@@ -137,6 +157,7 @@
   .lights .on { background: #f4f3ea; color: #101a20; font-weight: 600; }
   .start .row { font-size: clamp(15px, 1.8vh + 4px, 19px); }
   .start .row > button { padding: clamp(1px, 1.95vh - 12.2px, 11px) 0; }
+  body[data-touch] .row > button { padding: 9px 0; }
   .card { position: fixed; right: 26px; bottom: 44px; width: 328px; padding: 20px 22px; border-radius: 14px; background: #1a242be0; }
   #menu .card h2 { margin: 0 0 6px; }
   .card p { margin-bottom: 14px; color: #d5dcdf; }
@@ -206,19 +227,18 @@
     #minimap, #strip { width: 120px; right: 14px; }
     #minimap { height: 120px; bottom: 122px; }
     #strip { bottom: 100px; font-size: 11px; }
-    footer { left: 0; right: 0; text-align: center; bottom: 8px; font-size: 10px; }
+    footer { left: 0; right: 0; text-align: center; bottom: calc(8px + var(--bottom)); font-size: 10px; }
     #status { left: 16px; }
     #menu { background: var(--veil); }
     #menu > div { margin-left: 0; }
     /* On a phone, the list lies below the place that it shows. */
-    #menu.start { inset: auto 0 28px; max-height: 58vh; background: linear-gradient(transparent, #0c151be6 70px); }
+    #menu.start { inset: auto 0 calc(28px + var(--bottom)); padding: 0; max-height: 58vh; background: linear-gradient(transparent, #0c151be6 70px); }
     #menu.start > div { margin: 0; padding: 60px 12px 0; }
     body:not([data-shown]):has(.start) #status { top: 18vh; left: 16px; right: 16px; }
     .start .row { font-size: 19px; }
-    .start .row > button { padding: 9px 0; }
     .start .help { display: none; }
     .card { margin-bottom: 14px; }
-    body:has(.start) footer { bottom: 0; padding: 6px 0 8px; background: #0c151be6; }
+    body:has(.start) footer { bottom: 0; padding: 6px 0 calc(8px + var(--bottom)); background: #0c151be6; }
     .head h1 { font-size: 27px; }
     .row output { min-width: 110px; }
     table { font-size: 13px; }
@@ -239,7 +259,10 @@
 <p id="strip"></p>
 <div id="modes"></div>
 <p id="pickHelp"></p>
-<p id="touch">Drag to move, pinch to zoom, twist to turn, and slide two fingers up to tilt. Walking, cycling, driving and flying need a keyboard or a controller.</p>
+<p id="touch">Drag to move, pinch to zoom, twist to turn, and slide two fingers up to tilt.<small id="later"></small></p>
+<div id="stick" hidden><i></i></div>
+<button id="jump">Jump</button>
+<button id="leave">Leave</button>
 <div id="menu" hidden><div></div></div>
 <p id="rate" aria-hidden="true"></p>
 <a id="fault" target="_blank" rel="noopener" href="#">See something wrong? Fix it on GitHub<kbd>I</kbd></a>
