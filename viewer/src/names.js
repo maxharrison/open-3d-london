@@ -1,4 +1,4 @@
-import { bytesOf, read } from './read.js';
+import { readJson } from './read.js';
 
 // How far from the edge of a road or path its name still counts, such as on the pavement. In metres.
 const REACH = 8;
@@ -19,8 +19,7 @@ export function setupNames({ nearby, where }) {
   let shown = '', next = '', since = 0;
   async function load(cell) {
     files.set(cell, []);
-    const packed = bytesOf(await read(`tiles/${cell.piece}/names_${cell.name}.js`, 'names'));
-    const [names, ways] = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    const [names, ways] = await readJson(`tiles/${cell.piece}/names_${cell.name}.js`, 'names');
     files.set(cell, ways.map(([name, kind, half, level, steps]) => {
       const points = steps.map((_, i) => i < 2 ? steps[i] : 0);
       for (let i = 2; i < steps.length; i++) points[i] = points[i-2] + steps[i];

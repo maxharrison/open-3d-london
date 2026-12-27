@@ -21,6 +21,7 @@ import { setupRoaming } from './roam.js';
 import { testSpeed } from './speed.js';
 import { vehicles } from './vehicles.js';
 import { setupStream } from './stream.js';
+import { setupStreet } from './street.js';
 
 const CELL = 768;
 
@@ -179,7 +180,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     drawn = now;
     if (!beating) beating = requestAnimationFrame(beat);
     const start = performance.now();
-    const street = driving.active || cycling.active || roaming.walking;
+    const low = driving.active || cycling.active || roaming.walking;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
       const x = target.x - mesh.position.x, z = target.z - mesh.position.z;
@@ -208,13 +209,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     const wide = innerWidth > 640;
     if (ui.open === 'start') camera.setViewOffset(innerWidth, innerHeight, wide ? -.17 * innerWidth : 0, wide ? 0 : .24 * innerHeight, innerWidth, innerHeight);
     else camera.clearViewOffset();
-    camera.far = street ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
+    camera.far = low ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       camera.coordinateSystem, camera.reversedDepth);
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp);
+    street.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
     loading = waiting && !travel.active || arriving;
     if (!waiting && !arriving) ui.loaded();
@@ -249,7 +251,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     // At street level it hides the edge of what is drawn.
     const water = ground.some(mesh => mesh.userData.water && frustum.intersectsObject(mesh));
     if (!pictured) return;
-    if (street) render(now, 100, 1500, water, 1500);
+    if (low) render(now, 100, 1500, water, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();
     if (timing) timing(cost(start));
@@ -267,7 +269,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const place = { renderer, scene, prepare, west, north, redraw };
   const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
   const models = setupModels({ ...place, hide: stream.hide });
-  const world = setupCollision(stream, models), groundMeshes = stream.detailed;
+  const street = setupStreet({ ...place, nearby: stream.nearby });
+  const world = setupCollision(stream, models, street), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;

@@ -3,11 +3,11 @@ import { indexSolid, wallGrid } from './grid.js';
 
 // Sample the visible ground triangles, including their smoothed heights, and the building walls.
 // worker.js sorts them into squares. Ask only what lies near.
-export function setupCollision(stream, models) {
+export function setupCollision(stream, models, street) {
   const made = new WeakMap();
   let parked, bridges = 0;
   // Each source has its walls or triangles, and where its own corner lies, which is a multiple of 4 m.
-  let nearby = [], walls = [], floors = [], ceilings = [], centre = new THREE.Vector3(Infinity, 0, Infinity);
+  let nearby = [], walls = [], posts = [], floors = [], ceilings = [], centre = new THREE.Vector3(Infinity, 0, Infinity);
   function once(thing, make) {
     if (!made.has(thing)) made.set(thing, make());
     return made.get(thing);
@@ -23,10 +23,10 @@ export function setupCollision(stream, models) {
     parked = { x: 0, z: 0, ...lines(corners.map((corner, i) => [...corner, ...corners[(i + 1) % 4], low, high])) };
   }
   // List the walls within r metres of a point that reach between two heights.
-  function wallsNear(x, z, r, low, high) {
-    const found = [], seen = walls.map(() => new Set());
+  function wallsNear(x, z, r, low, high, sources = walls) {
+    const found = [], seen = sources.map(() => new Set());
     for (let u = Math.floor((x - r) / 4); u <= Math.floor((x + r) / 4); u++) for (let v = Math.floor((z - r) / 4); v <= Math.floor((z + r) / 4); v++) {
-      walls.forEach(({ x: east, z: south, walls: list, grid: { west, north, across, down, starts, items } }, n) => {
+      sources.forEach(({ x: east, z: south, walls: list, grid: { west, north, across, down, starts, items } }, n) => {
         const a = u - east / 4 - west, b = v - south / 4 - north;
         if (a < 0 || b < 0 || a >= across || b >= down) return;
         for (let i = starts[b * across + a]; i < starts[b * across + a + 1]; i++) {
@@ -43,7 +43,7 @@ export function setupCollision(stream, models) {
   // Return where it ends up, what it touched, and whether it is now free of every wall.
   function pushOut(x, z, yaw, halfWidth, halfLength, low, high) {
     const fx = Math.sin(yaw), fz = Math.cos(yaw), hits = [];
-    const near = wallsNear(x, z, Math.hypot(halfWidth, halfLength) + .5, low, high);
+    const near = wallsNear(x, z, Math.hypot(halfWidth, halfLength) + .5, low, high, [...walls, ...posts]);
     for (let pass = 0; pass < 8; pass++) {
       let free = true;
       for (const w of near) {
@@ -140,6 +140,9 @@ export function setupCollision(stream, models) {
     // Hand-made models add their own walls, such as a railing in front of the building.
     for (const model of models.near(point)) walls.push({ x: 0, z: 0, ...once(model, () => lines(model.walls)) });
     if (parked) walls.push(parked);
+    // Lamps and post boxes stop a car, but the camera goes past them.
+    const things = street.solids(point);
+    posts = things.length ? [{ x: 0, z: 0, ...once(things, () => lines(things)) }] : [];
   }
   // Call then with the height of each triangle above or below a point, and what it is.
   function heights(sources, x, z, then) {

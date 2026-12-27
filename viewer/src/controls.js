@@ -16,7 +16,10 @@ export function setupControls({ renderer, scene, camera, controls, area, kinds, 
     asphalt_path: 'Pedestrian path · asphalt', steps: 'Steps', kerb: 'Kerb',
     cycleway: 'Cycle lane or track · asphalt', paved_cycleway: 'Cycle track · paving',
     marking: 'Lane marking', yellow_marking: 'Yellow lines · no waiting', crossing: 'Pedestrian crossing',
-    bus_lane: 'Bus lane · red asphalt'
+    bus_lane: 'Bus lane · red asphalt',
+    lamp: 'Street lamp', lamp_guess: 'Street lamp · estimated', lamp_old: 'Old street lamp', signal: 'Traffic light', beacon: 'Beacon of a zebra crossing',
+    bus_stop: 'Bus stop', bus_shelter: 'Bus shelter', phone_red: 'Red phone box', phone: 'Phone box', post_box: 'Post box', bench: 'Bench',
+    bollard: 'Bollard', bin: 'Bin', cycle_stand: 'Cycle stand', tube_entrance: 'Stairs to the Underground'
   };
   const pointer = new THREE.Vector2();
   const pick = new THREE.Raycaster();
