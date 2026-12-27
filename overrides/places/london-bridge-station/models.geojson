@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/london-bridge-station.glb",
-        "sha256": "edebc76c8c83183f75638dd75ca66150e800dcc2cfcf73145f03381e8e37607c",
+        "sha256": "b2e6ee9ad579ac7a5b034b33b4c0506c4dbd71f9ea9c6f8dc15553820aede116",
         "far": "models/london-bridge-station-far.glb",
-        "far_sha256": "ae9ff6119053105da1fc4fc84375c43fef72fb4af6863cef520af55715294357",
+        "far_sha256": "9a04f68d7494e2e410018a651787d01934ec68b061a62e29e34354c8c0f7811f",
         "landmark": true,
         "replaces": {
           "way/1380025075": 1,
