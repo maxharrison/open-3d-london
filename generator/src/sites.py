@@ -450,13 +450,14 @@ def dig(plots, streets, *grids):
         points = s.points(*np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5))
         away, inner = s.distance(points, plot), s.distance(points, site.boundary)
         share = np.minimum((AROUND - away) / (AROUND - LEVEL), inner / EASE).clip(0, 1) * s.contains(site, points)
-        kept = streets.query(points.ravel(), predicate="dwithin", distance=1.2)[0]
-        share.flat[kept] = 0
+        kept = np.zeros(points.shape, dtype=bool)
+        kept.flat[streets.query(points.ravel(), predicate="dwithin", distance=1.2)[0]] = True
+        share[kept] = 0
         for grid in grids:
             part = grid[y0:y1, x0:x1]
             part += (share * (base - part)).astype(part.dtype)
             if pit:
-                part[away == 0] = base - PIT
+                part[(away == 0) & ~kept] = base - PIT
 
 
 def moved(site, shift):
