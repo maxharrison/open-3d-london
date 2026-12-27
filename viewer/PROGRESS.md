@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-27: Nets on scaffolding that one can see through
+
+The nets on unfinished buildings looked like solid white and green walls. Now the frame and the scaffolding show faintly through them. They hang in sheets of 2.4 by 4 m with seams, and most cover only a part of a side. They are one see-through mesh for each cell, blended like the glass of models, so the same look holds at all distances.
+
+Checked at Canning Town and in the City, close and far, by day, at golden hour and at dusk, and in Firefox and WebKit.
+
+Problems left: a net that fills a screen of 3200 by 2000 pixels costs about 1.6 ms a frame, and one at 180 m about 0.2 ms. A build ran on the same Mac, so measure both again.
+
 ### 2026-12-27: Construction sites and tower cranes
 
 `sites.js` draws hoardings, gates, cabins, diggers, lorries, materials and heaps from the new files `sites_<col>_<row>.js`, with the parts that Modeller made. `frames.js` builds what is not finished from the outline: a pit, bare floors, columns, a core, scaffolding and nets. Finished floors are ordinary buildings. `cranes.js` draws all cranes of the map from `cranes.js` in the tiles. Older tiles without these files still work.
@@ -50,6 +58,8 @@ Problems left: the cranes of the whole map have not been seen at their real plac
 
 Checked on Generator's first areas at Bollo Lane and Waterloo: plain tracks, switches, a level crossing, a viaduct, platforms and the approach to the station. A person and a car cross them.
 
+Sleepers are half as bright again since the page starts at golden hour. In the shade they looked the same as the ballast.
+
 Problems left: the Underground has no third and fourth rail yet, and there are no signals, fences or overhead lines.
 
 ### 2026-12-27: Models are solid as they look
@@ -59,6 +69,8 @@ The simple file of every model is now its solid shape, as the guide for models s
 At 14 stations a person can now walk where the model is open: 25,000 m2 at Paddington in place of 104, 52,000 in place of 6,000 at Waterloo and 21,000 in place of 1,800 at King's Cross.
 
 A walk now also waits for the simple models near its start, which load before all else there. At 5 Mbit/s it could begin before them, and put a person below the floor at Paddington. The wait adds no time that shows, and the first view comes as fast as before.
+
+Where no road is near, a walk now starts on the floor of a model. Before, it could start on the ground below a floor at Liverpool Street and Victoria, or find no ground at all in the middle of Liverpool Street. Checked with Modeller's repaired stations: 686 starts over 14 stations, none below a floor and none without ground. Starts in parks and at the water are as before.
 
 ### 2026-12-27: Roads, clouds, dusk and The Mall
 

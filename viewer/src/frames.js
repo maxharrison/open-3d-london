@@ -9,23 +9,21 @@ const NETS = [0x9a9a94, 0x1f4a2c, 0x1d3a5a];
 
 export function frameBuilder() {
   const position = [], normal = [], color = [], net = [], corner = new THREE.Vector3(), paints = new Map();
-  let tint, holes = 0;
-  const paint = (hex, open = 0) => {
+  let tint;
+  const paint = hex => {
     if (!paints.has(hex)) paints.set(hex, linear(hex).toArray());
     tint = paints.get(hex);
-    holes = open;
   };
-  // Three or four corners, anticlockwise from where one sees them. u and v are metres along a net.
-  function face(a, b, c, d, both) {
+  // Three or four corners, anticlockwise from where one sees them. sheet has the place of each one on a net.
+  function face(a, b, c, d, both, sheet) {
     const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e = d ?? c, [vx, vy, vz] = [e[0] - a[0], e[1] - a[1], e[2] - a[2]];
     corner.set(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx).normalize();
-    const long = Math.hypot(ux, uy, uz), high = Math.hypot(vx, vy, vz), flat = [[0, 0], [long, 0], [long, high], [0, high]];
     const all = [a, b, c, ...d ? [a, c, d] : []], at = d ? [0, 1, 2, 0, 2, 3] : [0, 1, 2];
     const add = sign => at.map((_, i) => sign > 0 ? i : at.length - 1 - i).forEach(i => {
       position.push(...all[i]);
       normal.push(sign * corner.x, sign * corner.y, sign * corner.z);
       color.push(...tint);
-      net.push(...holes ? flat[at[i]] : [0, 0], holes);
+      if (sheet) net.push(...sheet[at[i]]);
     });
     add(1);
     if (both) add(-1);
@@ -46,7 +44,8 @@ export function frameBuilder() {
   const square = (x, z, half, [ax, az]) => [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => [x + half * (a * ax - b * az), z + half * (a * az + b * ax)]);
   return { paint, face, prism, square, geometry() {
     const shape = new THREE.BufferGeometry();
-    for (const [name, list] of Object.entries({ position, normal, color, net })) shape.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+    for (const [name, list] of Object.entries({ position, normal, color })) shape.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+    if (net.length) shape.setAttribute('net', new THREE.Float32BufferAttribute(net, 2));
     return shape;
   } };
 }
@@ -71,8 +70,8 @@ function outline(list) {
   return turn > 0 ? ring.reverse() : ring;
 }
 
-// Add one building of the file of a cell. Return its solid sides as [x, z, x, z, low, high].
-export function addFrame(build, [flat, middle, base, stage, from, built, seed]) {
+// Add one building of the file of a cell, with its nets to a builder of their own. Return its solid sides as [x, z, x, z, low, high].
+export function addFrame(build, nets, [flat, middle, base, stage, from, built, seed]) {
   const { paint, face, prism, square } = build, ring = outline(flat), core = outline(middle), sides = [];
   const edges = ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, along = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
@@ -168,7 +167,7 @@ export function addFrame(build, [flat, middle, base, stage, from, built, seed]) 
   }
   // Scaffolding on the two longest sides, or on a part of one when the building is nearly done, with a net where walls are missing.
   const scaffolds = stage === 4 ? longest.slice(0, 2).map(edge => [edge, 0, edge.long]) : stage === 5 ? [[longest[0], longest[0].long * .2, longest[0].long * .5]] : [];
-  for (const [edge, start, end] of scaffolds) {
+  for (const [side, [edge, start, end]] of scaffolds.entries()) {
     const high = top + 1.2, bays = Math.max(1, Math.round((end - start) / 2.4));
     paint(TUBE);
     for (let i = 0; i <= bays; i++) for (const off of [.2, 1.4]) prism(square(...beside(edge, start + (end - start) * i / bays, off), .035, edge.along), base, high, false);
@@ -180,8 +179,18 @@ export function addFrame(build, [flat, middle, base, stage, from, built, seed]) 
       strip(edge, start, end, 1.42, y + .97, y + 1.03);
     }
     if (stage === 4) {
-      paint(NETS[seed % NETS.length], 1);
-      strip(edge, start, end, 1.5, base + from * FLOOR, high);
+      // Sheets of net hang from pole to pole, one bay wide and two boards high. Few sites cover all of a side: some have them
+      // only from one end on, or not up to the top, and here and there one is missing.
+      const chance = k => (Math.abs(Math.sin(seed * 12.9898 + side * 4.1 + k * 78.233)) * 43758.5453) % 1;
+      const wide = side === 0 && chance(1) < .35 ? 1 : .35 + .45 * chance(2), first = chance(3) < .5 ? 0 : bays - Math.ceil(bays * wide), last = first + Math.ceil(bays * wide);
+      const bottom = Math.floor(from * FLOOR / 4), rows = Math.ceil((high - base) / 4), up = rows - (chance(4) < .5 ? 0 : Math.floor((rows - bottom) * .4 * chance(5)));
+      nets.paint(NETS[seed % NETS.length]);
+      for (let i = first; i < last; i++) for (let k = bottom; k < up; k++) {
+        if (chance(7 + i * 31 + k) < .02) continue;
+        const [p, q] = [i, i + 1].map(n => beside(edge, start + (end - start) * n / bays, 1.5)), low = Math.max(base + from * FLOOR, base + 4 * k), top = Math.min(high, base + 4 * k + 4);
+        const u = i + 64 * (seed % 50), [v, w] = [low, top].map(y => (y - base) / 4);
+        if (top > low) nets.face([p[0], low, p[1]], [q[0], low, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], true, [[u, v], [u + 1, v], [u + 1, w], [u, w]]);
+      }
     }
   }
   // A hoist up a side without scaffolding.

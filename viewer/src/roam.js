@@ -250,19 +250,23 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     canopy.removeFromParent();
     enter('walk');
   }
-  // Look outwards from a point for ground with room for a person: dry, clear of walls and not inside a building.
+  // Look outwards from a point for ground with room for a person: dry, clear of walls, and not inside a building or under a
+  // floor.
   function findGround({ x, y, z }) {
     for (let r = 0; r < 150; r++) for (let i = 0, count = Math.max(1, 3 * r); i < count; i++) {
       const a = 2 * Math.PI * i / count, u = x + r * Math.sin(a), v = z + r * Math.cos(a), floor = world.floor(u, v, y + 1), low = floor?.height;
       if (floor?.wet !== false || world.ceiling(u, v, low + .5) < low + EYE || world.pushOut(u, v, 0, .3, .3, low + .5, low + EYE).hits.length) continue;
+      if (world.floor(u, v, low + 3).height > low + .5) continue;
       if (world.lowest({ x: u, y: low + .5, z: v }) < low + 3) return { x: u, y: low, z: v };
     }
   }
-  // Walk from the road nearest to a point, or else from the nearest ground. Move there first, so that its detailed tiles load.
+  // Walk from the road nearest to a point, or else from the nearest ground, which can be a floor above it. Move there first,
+  // so that its detailed tiles load.
   function startWalk(x, z) {
     const heading = Math.atan2(x - camera.position.x, z - camera.position.z);
     arrive(x, z, () => {
-      const start = driving.findStart(true), spot = start?.position ?? findGround(controls.target);
+      const start = driving.findStart(true), { x: u, y, z: v } = controls.target;
+      const spot = start?.position ?? findGround(controls.target) ?? findGround({ x: u, y: y + 10, z: v });
       if (spot) stand(spot.x, spot.y, spot.z, start?.angle ?? heading);
       else ui.say('No ground nearby');
     });
