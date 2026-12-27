@@ -109,19 +109,20 @@ All sizes are in metres. Everything is plain, with no logos, names or lettering.
 
 | Kind | Triangles near and far | Use |
 | --- | --- | --- |
-| `crane_base` | 156, 10 | On the ground |
-| `crane_mast` | 140, 24 | One for each 4 m, from 1.4 m up |
-| `crane_top_28`, `crane_top_38`, `crane_top_48` | up to 800, 38 | On top of the mast. The number is the length of the jib, which points towards +z. Take the nearest one that is not longer than `jib`. |
-| `digger`, `tipper` | 316, 38 and 614, 34 | The lorry carries earth |
-| `cabin`, `cabin_stairs` | 158, 14 and 182, 24 | A second row stands 2.6 m higher. The stairs lead to its landing. |
-| `hoarding`, `gate` | 72, 4 and 408, 36 | One panel for each 2.4 m, stretched by a few percent to fit. The face looks at the street. |
-| `scaffold`, `netting` | 76, 26 and 16, 4 | One bay is 2.4 m long and 2 m high, with the wall on its -z side |
-| `edge_screen`, `starter` | 48, 4 and 60, 6 | The rail at the edge of a new floor, and the steel on top of a column that still has to grow |
-| `form` | 180, 36 | One panel for each 2.5 m round the top of a core |
-| `heap`, `planks`, `bricks`, `pipes`, `steel` | up to 276, 35 | Spoil and four kinds of material |
-| `sheet_pile` | 48, 4 | The wall of a pit, 2.4 m wide and 5 m high |
+| `crane_base` | 156 | On the ground, 1.4 m high |
+| `crane_mast` | 86 | Sections of 3 m |
+| `crane_top` | 262 | On the mast, with the cab, the peak and the short arm. The jib starts 1.4 m in front of its middle. |
+| `crane_jib`, `crane_tip` | 78 and 34 | Sections of 4 m, and the end of 1.2 m |
+| `crane_hook` | 42 | Anywhere below the jib |
+| `digger`, `lorry` | 316, 38 and 614, 34 | The lorry carries earth |
+| `cabin`, `cabin_stairs` | 158, 14 and 182, 24 | A second row stands 2.6 m higher. The stairs lead to its door. |
+| `hoarding`, `gate` | 72, 4 and 408, 36 | Panels of 2.4 m that go 0.5 m into the ground. The face looks at the street. |
+| `heap` | 126, 35 | Spoil, 7.3 by 5.6 and 2.4 high |
+| `materials_0` to `materials_3` | up to 276, 22 | Planks, bricks, pipes and steel |
 
-The attribute `paint` is 1 on the faces that take the colour of a copy: the crane, the hoarding, the cabins, the cab of the lorry and the netting. The page makes the fine holes in the netting. Slabs, columns, cores and walls follow each footprint, so they are no parts.
+So a crane has a jib at 3.5 + 3 n above its foot, and a jib of 2.6 + 4 n from the middle of the mast. Engine draws cranes from afar as thin boxes, so their parts have no far level.
+
+Faces in pure white take the colour of a copy: the crane, the hoarding, the cabins and the cab of the lorry. Engine builds the slabs, columns, cores, walls, screens, scaffolding and netting from each footprint.
 
 ## Tile format
 
