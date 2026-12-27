@@ -59,6 +59,10 @@
   #open { position: absolute; top: 16px; right: 20px; width: 44px; height: 44px; font-size: 22px; line-height: 44px; border-radius: 50%;
     background: #0c151b66; }
   #open:hover { background: #0c151bcc; }
+  #compass { position: absolute; top: 70px; right: 22px; width: 40px; height: 40px; border-radius: 50%; background: #0c151b66; touch-action: manipulation; }
+  #compass:hover { background: #0c151bcc; }
+  #compass svg { display: block; width: 40px; height: 40px; rotate: var(--north); }
+  #compass text { rotate: calc(-1 * var(--north)); transform-box: fill-box; transform-origin: center; }
   footer { right: 26px; bottom: 12px; font-size: 11px; opacity: .85; }
 
   #hud { left: 30px; bottom: 58px; font-variant-numeric: tabular-nums; }
@@ -84,7 +88,8 @@
 
   /* The three ways to travel. They wait at the foot of the start page, and in the middle as the picker. */
   #modes { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; gap: 14px; }
-  #modes > div { width: 190px; padding: 16px 0 13px; text-align: center; border-radius: 14px; background: #0c151b8c; transition: background .15s; }
+  #modes { pointer-events: none; }
+  #modes > div { pointer-events: auto; width: 190px; padding: 16px 0 13px; text-align: center; border-radius: 14px; background: #0c151b8c; transition: background .15s; }
   #modes > div.chosen, #modes > div:hover { background: #f4f3eaf2; color: #101a20; }
   #modes .go { display: block; width: 100%; font-size: 25px; font-weight: 600; letter-spacing: -.3px; }
   #modes .go:disabled { opacity: .5; cursor: wait; }
@@ -181,7 +186,7 @@
   td:first-child { width: 32%; padding-right: 12px; }
 
   [hidden], body:not([data-mode]) :is(#hud, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
-  body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),
+  body:is([data-mode], [data-open]) #compass, body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),
   body[data-open="menu"]:not(:has(.start)) footer, body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
   /* Where there are neither keys nor a pad, the button for the menu stays. */
   @media (pointer: fine) { body[data-mode] #open { display: none; } }
@@ -219,6 +224,7 @@
 <noscript><div id="problem"><h1>The map needs JavaScript</h1><p>Turn it on for this page to walk, cycle, drive and fly around London.</p></div></noscript>
 <p id="status" role="status">Loading…</p>
 <button id="open" aria-label="Menu">☰</button>
+<button id="compass" aria-label="Turn north to the top" title="Turn north to the top"><svg viewBox="0 0 40 40"><path d="M20 15l5 9H15z" fill="#ffb04a"/><path d="M15 26h10l-5 9z" fill="#fff" opacity=".7"/><text x="20" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">N</text></svg></button>
 <div id="hud">
   <p><b id="speed"></b><small id="unit"></small><b id="height"></b><small id="climb"></small></p>
   <p id="hint"></p>
@@ -230,7 +236,7 @@
 <p id="strip"></p>
 <div id="modes"></div>
 <p id="pickHelp"></p>
-<p id="touch">Drag to look around, and pinch to zoom. Walking, driving and flying need a keyboard or a controller.</p>
+<p id="touch">Drag to move, pinch to zoom, twist to turn, and slide two fingers up to tilt. Walking, cycling, driving and flying need a keyboard or a controller.</p>
 <div id="menu" hidden><div></div></div>
 <p id="rate" aria-hidden="true"></p>
 <a id="fault" target="_blank" rel="noopener" href="#">See something wrong? Fix it on GitHub<kbd>I</kbd></a>

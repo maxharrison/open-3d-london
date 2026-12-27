@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { aircraft } from './aircraft.js';
 import { setupCollision } from './collide.js';
@@ -7,6 +6,7 @@ import { setupControls } from './controls.js';
 import { detail, setupDetail } from './detail.js';
 import { bikes, setupCycling } from './cycle.js';
 import { setupDriving } from './drive.js';
+import { setupEarth } from './earth.js';
 import { setupLight } from './light.js';
 import { createSurfaces } from './materials.js';
 import { setupInterface } from './interface.js';
@@ -75,11 +75,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const camera = new THREE.PerspectiveCamera(40, 1, .1, 18000);
   const light = setupLight(renderer, scene, () => redraw());
   const render = setupOcclusion(renderer, scene, camera, light, redraw);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.screenSpacePanning = false;
-  controls.maxPolarAngle = Math.PI * .47;
-  controls.minDistance = 4;
-  controls.maxDistance = 14000;
+  const controls = setupEarth({ scene, camera, canvas: renderer.domElement, area, ui, lowest: point => world.lowest(point) });
 
   const surfaces = createSurfaces(renderer, redraw);
   // Draw nothing until the small pictures are there. The large ones wait for the first view.
@@ -112,7 +108,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const frustum = new THREE.Frustum();
   const ray = new THREE.Raycaster();
   ray.ray.direction.set(0, -1, 0);
-  const settled = { target: new THREE.Vector3() };
+  const settled = { target: new THREE.Vector3(), time: 0 };
   let frame = 0;
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
@@ -180,6 +176,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     drawn = now;
     if (!beating) beating = requestAnimationFrame(beat);
     const start = performance.now();
+    controls.step(now);
     const low = driving.active || cycling.active || roaming.walking;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
@@ -189,20 +186,20 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     });
     // High above the ground, the target stays where it is.
     const focus = under.find(({ scale, geometry }) => target.y < geometry.boundingBox.max.y * scale.y + 60);
-    if (focus && !travel.active && !(focus === settled.mesh && target.equals(settled.target))) {
-      ray.ray.origin.set(target.x, 100, target.z);
+    // This takes milliseconds, so a few times a second are enough while the view moves.
+    if (focus && !travel.active && (!controls.moving || now - settled.time > 150) && !(focus === settled.mesh && target.equals(settled.target))) {
+      ray.ray.origin.set(target.x, 300, target.z);
       // Choose the level nearest the target, so that it can rest on a street under a bridge.
       const away = hit => Math.abs(hit.point.y - target.y);
       const [hit] = ray.intersectObject(focus).filter(hit => stream.kindOf(hit) < stream.flat).sort((a, b) => away(a) - away(b));
-      if (hit) {
-        camera.position.y += hit.point.y - target.y;
-        target.y = hit.point.y;
-      }
+      if (hit) controls.settle(hit.point.y);
       settled.mesh = focus;
+      settled.time = now;
       settled.target.copy(target);
     }
-    // Preserve depth precision between the asphalt and deck as we zoom out.
-    camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, controls.getDistance() * .01);
+    // Preserve depth precision between the asphalt and deck as we zoom out. Reversed depth does not need it, and then a tower
+    // close to the camera stays whole.
+    camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, Math.min(controls.getDistance() * .01, camera.reversedDepth ? .5 : Infinity));
     // While driving or walking, draw only the nearest 1.6 km. Distant tiles then fall
     // outside the frustum, so they neither load nor draw.
     // The start screen covers the left, or the foot of a phone. Move the middle of the picture into the free part.
@@ -328,7 +325,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
   }).filter(({ drive: { x, z } }) => stream.has(x, z));
-  const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
   ui.connect({
     able: () => able, places: spots,
