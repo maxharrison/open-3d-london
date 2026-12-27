@@ -32,7 +32,7 @@ function lineMaterial(near) {
       varying vec4 tint;
       void main() {
         if (tint.a < .01) discard;
-        gl_FragColor = vec4(tint.rgb * (horizon * .45 + zenith * .3 + sunshine * .2), tint.a);
+        gl_FragColor = vec4(tint.rgb * (horizon * .35 + zenith * .25 + sunshine * .16), tint.a);
       }
     `
   });
@@ -56,9 +56,9 @@ export function setupCranes({ scene, west, north, near, renew }) {
     for (const crane of cranes) {
       const { x, z, y, top, tilt, bays } = crane, long = 4 * bays + 1.2, high = top + RISE + .7;
       const ahead = (far, up) => [x + far * Math.sin(crane.turn), up, z + far * Math.cos(crane.turn)];
-      line(crane, [x, y, z], [x, top + 1, z], 1.9, .55);
+      line(crane, [x, y, z], [x, top + 1, z], 1.9, .75);
       const tip = tilt ? ahead(ROOT + long * Math.cos(tilt), high + long * Math.sin(tilt)) : ahead(ROOT + long, high);
-      line(crane, ahead(ROOT, high), tip, 1.5, .5);
+      line(crane, ahead(ROOT, high), tip, 1.5, .7);
       line(crane, ahead(0, top + RISE), ahead(tilt ? -7 : -14, top + RISE), 1.6, .8);
       line(crane, [x, top, z], ahead(tilt ? -3.4 : 0, top + 9.3), .9, .6);
       line(crane, ahead(tilt ? -3.4 : 0, top + 9.3), tilt ? tip : ahead(17.4, high), .12, 1);

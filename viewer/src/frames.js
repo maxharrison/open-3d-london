@@ -86,16 +86,26 @@ export function addFrame(build, [flat, middle, base, stage, from, built, seed]) 
     face([p[0], low, p[1]], [q[0], low, q[1]], [q[0], high, q[1]], [p[0], high, p[1]], true);
   };
   if (stage === 1) {
-    // The pit. Its walls are folded sheets of steel.
+    // The pit. The ground slopes down within a metre of its edge, so the walls stand inside of that, and a beam covers the gap.
+    const inner = ring.map((p, i) => {
+      const { out: [ax, az] } = edges[(i + edges.length - 1) % edges.length], { out: [bx, bz] } = edges[i], size = .9 / Math.max(.3, (1 + ax * bx + az * bz) / 1);
+      return [p[0] - (ax + bx) * size, p[1] - (az + bz) * size];
+    });
+    paint(CONCRETE);
+    edges.forEach((edge, i) => {
+      const j = (i + 1) % ring.length, [p, q] = [beside(edge, -.9, .9), beside(edge, edge.long + .9, .9)], y = base + .25;
+      face([inner[i][0], y, inner[i][1]], [p[0], y, p[1]], [q[0], y, q[1]], [inner[j][0], y, inner[j][1]], true);
+      strip(edge, -.9, edge.long + .9, .9, base - .5, y);
+    });
     paint(RUST);
-    for (const edge of edges) {
+    for (const edge of inner.map((a, i) => ({ ...edges[i], a, long: Math.hypot(inner[(i + 1) % inner.length][0] - a[0], inner[(i + 1) % inner.length][1] - a[1]) }))) {
       const folds = Math.max(2, 2 * Math.round(edge.long / .7));
       for (let i = 0; i < folds; i++) {
         const [p, q] = [i, i + 1].map(k => beside(edge, edge.long * k / folds, k % 4 < 2 ? .1 : -.1));
         face([p[0], base - 4.3, p[1]], [q[0], base - 4.3, q[1]], [q[0], base + 1, q[1]], [p[0], base + 1, p[1]], true);
       }
     }
-    wall(ring, base - 4, base + 1);
+    wall(inner, base - 4, base + 1);
     return sides;
   }
   const longest = edges.toSorted((p, q) => q.long - p.long), [{ along: axis }] = longest, steel = stage > 2 && seed % 3 === 0;

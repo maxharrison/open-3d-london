@@ -2,7 +2,6 @@
 
 The next task is first.
 
-- [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts from Modeller and the bare floors, columns and cores from the outline. Finished walls are ordinary buildings. Cranes load for the whole map at the start. From afar each is a few thin boxes, never thinner than a pixel, that fade instead.
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Draw the styles for tall buildings, once Generator agrees. "Near and far" in `overrides/docs/FACADES.md` on `modeller-towers` has the plan. Start with a trial of balconies and panels in the wall shader, and measure a frame at Canary Wharf.
 - [ ] Show a simpler version of a tower with thin ribs in the middle distance, where the ribs shimmer: Euston Tower, and 8 and 100 Bishopsgate. Wider or fewer ribs did not help enough. Modeller can write a third GLB from the same script.
@@ -34,6 +33,16 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 ## Done
 
 Newest first.
+
+### 2026-12-27: Construction sites and tower cranes
+
+`sites.js` draws hoardings, gates, cabins, diggers, lorries, materials and heaps from the new files `sites_<col>_<row>.js`, with the parts that Modeller made. `frames.js` builds what is not finished from the outline: a pit, bare floors, columns, a core, scaffolding and nets. Finished floors are ordinary buildings. `cranes.js` draws all cranes of the map from `cranes.js` in the tiles. Older tiles without these files still work.
+
+Hoardings, frames and cranes are solid. A person gets in only through a gate, or where a mapped road crosses the site.
+
+Checked on Generator's first areas at Canning Town, in the City and at the Euston works, by day, at golden hour and at dusk, and in Firefox and WebKit. The hoardings stop a person at 7,486 of 7,488 points. A frame at Canning Town costs no more than the noise of 0.5 ms. All starts with the older tiles work as before.
+
+Problems left: not measured on Low, and not yet seen with the 595 cranes of the whole map. The hoist on a frame is only a plain shape. Nothing moves.
 
 ### 2026-12-27: Railway tracks
 

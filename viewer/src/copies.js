@@ -25,7 +25,7 @@ export function thingMaterial(painted = false) {
 }
 
 // Draw many copies of a few shapes round the camera. kinds holds {near, far, solid} for each name, as in furniture.js. Each kind
-// has one mesh for what is close and one for what is farther, however many copies there are.
+// has one mesh for what is close and one for what is farther, however many copies there are. Without a far shape the near one stays.
 // A thing is { x, y, z, turn }, with tilt for what leans up at its front and colour for its paint, where the material knows of one.
 export function setupCopies({ scene, prepare, redraw, kinds, material, near, far }) {
   const group = new THREE.Group();
@@ -68,7 +68,7 @@ export function setupCopies({ scene, prepare, redraw, kinds, material, near, far
       for (const { kind, things } of groups) {
         const [close, simple] = kinds[kind].meshes;
         for (const thing of things) {
-          const away = Math.hypot(thing.x - eye.x, thing.y - eye.y, thing.z - eye.z), mesh = away < near ? close : away < far && simple;
+          const away = Math.hypot(thing.x - eye.x, thing.y - eye.y, thing.z - eye.z), mesh = away < far && (away < near || !simple ? close : simple);
           if (mesh) put(mesh, thing);
         }
       }
