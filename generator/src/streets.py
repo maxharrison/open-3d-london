@@ -623,6 +623,8 @@ def clean_medians(roads, crossings):
     """Tidy the gaps between carriageways, where inferred road edges and mapped islands rarely line up.
     Return the slivers to turn into road and the medians to pave."""
     slivers, medians = [], []
+    if roads.is_empty:
+        return slivers, medians
     rings = [np.asarray(ring.coords) for ring in get_rings(get_parts(roads))]
     edges = STRtree(linestrings(np.concatenate([np.stack([ring[:-1], ring[1:]], axis=1) for ring in rings])))
     crossings = STRtree(crossings)
@@ -746,7 +748,7 @@ def build_network(ways, areas, kerbs, kerb_points, stop_points, buildings, out=s
     # Settle the carriageway first. Tracks, medians and paint then fit to it.
     profiles = []
     tracks = [line for line, *_ in net.tracks]
-    survey = Kerbs(ground, walls)
+    survey = Kerbs(ground, walls) if ground else None
     for line, tags, xy, normal, left, right, *rest in road_profiles(
             net.roads, kerb_samples(kerb_lines), [p for _, p in kerb_points], tracks, survey, joins,
             net.constraints):

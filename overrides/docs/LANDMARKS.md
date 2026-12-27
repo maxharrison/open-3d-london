@@ -257,7 +257,7 @@ If only ten are made, take these: Wembley Stadium, the Crystal Palace transmitte
 | Lambeth Town Hall | way/292657586 | Clock tower at the main crossing in Brixton | Simple |
 | St Giles', Camberwell | way/611685799 | Stone spire, 64 m. OSM has 10 parts. | Simple |
 | Holy Trinity, Clapham | way/30212553 | Portico and small tower on the common | Simple |
-| Clapham Common clock tower | way/226662398 | Small tower beside the station | Simple |
+| Clapham Common clock tower | way/226662398 | Small tower beside the station | Done |
 
 ### 2-3: Dulwich, Streatham, Norwood
 

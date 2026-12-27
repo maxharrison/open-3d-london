@@ -43,12 +43,13 @@ CENTRE = 524978, 176789, 533618, 183509
 RELATION = "51800"
 AREA = os.environ.get("AREA", "city")
 JOINED = [*PIECES, "centre"]
-if square := re.fullmatch(r"(\d{6}),(\d{6}),(\d{2,5})", AREA):
+if square := re.fullmatch(r"(\d{6}),(\d{6}),(\d{3,5})", AREA):
     x, y, size = map(int, square.groups())
     AREA = f"{x}-{y}-{size}"
     AREAS[AREA] = f"E{x} N{y}", (x - size / 2, y - size / 2, x + size / 2, y + size / 2)
 if AREA not in [*AREAS, *JOINED]:
-    sys.exit(f"AREA must be a place such as 530000,180000,600, or one of {', '.join([*AREAS, *JOINED])}")
+    sys.exit("AREA must be a place such as 530000,180000,600, at least 100 m wide, or one of "
+             + ", ".join([*AREAS, *JOINED]))
 
 
 core = None
