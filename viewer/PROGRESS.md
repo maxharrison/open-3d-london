@@ -3,6 +3,9 @@
 The next task is first.
 
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
+- [ ] Draw the tracks: rails and sleepers near the camera from the files `tracks_<col>_<row>.js`, and the surfaces ballast and platform. Generator writes them.
+- [ ] Draw the styles for tall buildings, once Generator agrees. "Near and far" in `overrides/docs/FACADES.md` on `modeller-towers` has the plan. Start with a trial of balconies and panels in the wall shader, and measure a frame at Canary Wharf.
+- [ ] Show a simpler version of a tower with thin ribs in the middle distance, where the ribs shimmer: Euston Tower, and 8 and 100 Bishopsgate. Wider or fewer ribs did not help enough. Modeller can write a third GLB from the same script.
 - [ ] Look at the final river banks on Generator's tiles for central.
 - [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts.
 - [ ] Improve materials and trees. Show the maintainer the same views side by side.
@@ -15,6 +18,12 @@ The next task is first.
 ## Done
 
 Newest first.
+
+### 2026-12-27: Walk from anywhere
+
+**Walk** in the free view said "No road nearby" where no road lies within 60 m. Now the person stands on the nearest dry, open ground up to 150 m away, and looks where the camera looked.
+
+Checked at 15 places, such as Serpentine Road, the lake beside it, the middle of the Thames, a dock and Euston, and with all 14 starts on foot.
 
 ### 2026-12-27: The free view works like Google Earth
 

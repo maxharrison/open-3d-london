@@ -28,7 +28,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   }
   // Look for a straight run of road near the selected point. Prefer a heading
   // close to the current view when both directions are open.
-  function findStart() {
+  function findStart(quiet) {
     const p = controls.target;
     prepare(p);
     const heading = Math.atan2(p.x - camera.position.x, p.z - camera.position.z);
@@ -60,7 +60,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
       if (best && r >= 6) break;
     }
     if (!best) {
-      ui.say('No road nearby');
+      if (!quiet) ui.say('No road nearby');
       return;
     }
     // Refine the heading with both front tyres, so a long straight bridge
