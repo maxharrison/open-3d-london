@@ -22,7 +22,7 @@
         "file": "models/stratford.glb",
         "sha256": "f5471765082d9edbfad11964ea239f6d50cba8cda60f41ad79f602dac361510a",
         "far": "models/stratford-far.glb",
-        "far_sha256": "7e56656107438c4f37ceb1652ee2fc91e840fb4c26930377027365ff8df88be6",
+        "far_sha256": "1ab57f84eef13eabb5656a569220d141b1b721f5703b68c385610443ab837f6d",
         "landmark": true,
         "replaces": {
           "way/147221111": 20
