@@ -1,0 +1,105 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-leadenhall-building",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533166,
+          181181
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/leadenhall-building.glb",
+        "sha256": "65f230549433333c2f1add0f31f1abc258a4d7ddf44eacc456eb47bf842b9ce0",
+        "far": "models/leadenhall-building-far.glb",
+        "far_sha256": "4adf90e472a414efb7f6691836e094452b16e93d3be770e2432ea5557d411003",
+        "landmark": true,
+        "replaces": {
+          "way/309413982": 29,
+          "way/717955964": 1,
+          "way/717955965": 1,
+          "way/309413981": 29,
+          "way/717955963": 1,
+          "way/309415710": 14,
+          "way/309415707": 12,
+          "way/1138764582": 1,
+          "way/1138764583": 1
+        },
+        "source": "OSM way/309413981 v29 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos, straightened with the plan, for the storeys, the steel, the core and the open space.",
+        "reason": "The generated wedge has no steel frame, no yellow core and no open space at its foot.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:122_Leadenhall_Street_-_2025-02-10.jpg",
+            "author": "Tom Page",
+            "date": "2025-02-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:122_Leadenhall_Street_2025-04-03.jpg",
+            "author": "Keith Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lloyds_and_122_Leadenhall_(24728751936).jpg",
+            "author": "It's No Game",
+            "date": "2016-02-01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB2C5_122_Leadenhall_Street.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-12-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Leadenhall_Building_(1).jpg",
+            "author": "Fred Romero from Paris, France",
+            "date": "Taken on 6",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Prominent_steel_megaframe_bracing_defines_the_base_of_The_Leadenhall_Building.jpg",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Back_of_the_Cheesegrater_-_2023-10-09.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Gherkin_Cheesegrater_Abstract.jpg",
+            "author": "Colin",
+            "date": "2014-07-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Cheesegrater,_London_-_geograph.org.uk_-_3756412.jpg",
+            "author": "Len Williams",
+            "date": "2013-11-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Top_of_the_Cheesegrater_from_Horizon_22.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

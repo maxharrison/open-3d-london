@@ -41,6 +41,9 @@ def spots(folder):
     """The points of the entries of a place."""
     found = []
     for path in folder.glob("*.geojson"):
+        if path.stem == "furniture":
+            # furniture.py puts these in.
+            continue
         if path.stem not in LAYERS:
             sys.exit(f"{path.relative_to(ROOT)} changes the streets or the ground. Build the piece.")
         for entry in json.loads(path.read_text())["features"]:
@@ -131,7 +134,7 @@ def main(place, source, target, code):
     names = {path.name for path in [*before.iterdir(), *after.iterdir()]} - {"piece.json"}
     changed = sorted(name for name in names if not (before / name).exists() or not (after / name).exists()
                      or (before / name).read_bytes() != (after / name).read_bytes())
-    ground = [name for name in changed if not name.startswith(("near_", "far_", "model_"))]
+    ground = [name for name in changed if not name.startswith(("near_", "far_", "model_", "street_"))]
     if ground:
         sys.exit(f"The ground changes in {len(ground)} files, such as {ground[0]}. Build the piece.")
     old, new = (json.loads((path / "piece.json").read_text()) for path in (before, after))

@@ -1,0 +1,123 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-marylebone",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          527531,
+          182073
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/marylebone.glb",
+        "sha256": "723ca0bdc4eb252d60122a42a38cfd5d678966cb51114b17216ef601425d538d",
+        "far": "models/marylebone-far.glb",
+        "far_sha256": "fdcb31eca386bce7c26775b53294a165bba0f45a7dc12b0f22db171d0764c387",
+        "alone": true,
+        "level": 30.11,
+        "replaces": {
+          "way/193375866": 4,
+          "way/193375863": 9,
+          "way/193456685": 13,
+          "way/193375859": 27,
+          "way/193375865": 6,
+          "relation/18045652": 2,
+          "way/193375864": 11,
+          "way/193375862": 6
+        },
+        "source": "OSM way/193375859 v27 and the buildings and roofs around it for the plan, EA 1 m LiDAR (first return DSM) for all roofs, and the listed photos for the front, the ironwork, the inside and the colours.",
+        "reason": "The generated station has flat blocks with plain windows. It has no gables, no iron canopy towards the hotel, no concourse and no train shed. It stands alone because the map does not draw the five roofs in the list.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_Railway_Station,_Melcombe_Place,_Marylebone,_London_(NHLE_Code_1267906)_(April_2026)_(1).jpg",
+            "author": "User:Hassocks5489",
+            "date": "2026-04-21",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_Railway_Station,_Melcombe_Place,_Marylebone,_London_(NHLE_Code_1267906)_(April_2026)_(2).jpg",
+            "author": "User:Hassocks5489",
+            "date": "2026-04-21",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_Railway_Station,_Melcombe_Place,_Marylebone,_London_(NHLE_Code_1267906)_(April_2026)_(3).jpg",
+            "author": "User:Hassocks5489",
+            "date": "2026-04-21",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_station,_main_entrance.jpg",
+            "author": "Brett Jordan",
+            "date": "2022-09-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_station,_view_along_Melcombe_Place.jpg",
+            "author": "Juan Enrique Gilardi",
+            "date": "2019-05-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_Railway_Station_(October_2016)_(Overall_Roof).jpg",
+            "author": "User:Hassocks5489",
+            "date": "2016-10-16",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marylebone_Station_,_platform_view_-_geograph.org.uk_-_7172724.jpg",
+            "author": "Jim Osley",
+            "date": "2022-05-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_Station_-_roof_(8091407227).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Concourse_of_London_Marylebone_station.jpg",
+            "author": "Joshua Brown from Ashford, Kent, United Kingdom",
+            "date": "2011-08-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Marylebone_Station_-_canopies._(8091421566).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2012-10-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marylebone_railway_station_-_geograph.org.uk_-_2455350.jpg",
+            "author": "Stacey Harris",
+            "date": "2011-06-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marylebone_station_western_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-05-02",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Main_entrance,_Marylebone_Railway_Station_-_geograph.org.uk_-_4471581.jpg",
+            "author": "Roger Cornfoot",
+            "date": "2015-05-09",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

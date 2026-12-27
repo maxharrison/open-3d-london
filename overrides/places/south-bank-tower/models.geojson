@@ -1,0 +1,101 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-south-bank-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531455,
+          180445
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/south-bank-tower.glb",
+        "sha256": "6df8b2df72b8c2b67f6eb9f312f4481180b1cb4b28a8fed6a0d89f787d762613",
+        "far": "models/south-bank-tower-far.glb",
+        "far_sha256": "8e251cbe73731da3fa4c1f04c6386aa52c0c64e624160b28f6ef969743b8d70f",
+        "landmark": true,
+        "replaces": {
+          "way/1580284841": 1,
+          "way/1580284842": 1,
+          "way/28815418": 11,
+          "way/1580284843": 1,
+          "way/1580284840": 1
+        },
+        "source": "OSM way/28815418 v11 and its four parts for the plan, EA 1 m LiDAR (first return DSM) for the heights of the three roofs, and the listed photos for the floors, the fins, the windows and the screens at the top.",
+        "reason": "The upright fins and the stepped top show along the whole river. The generated building is four plain glass blocks.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Bank_Tower_-_geograph.org.uk_-_5837460.jpg",
+            "author": "N Chadwick",
+            "date": "2018-04-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_South_Bank_Tower.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Bank_Tower_-_geograph.org.uk_-_4794599.jpg",
+            "author": "Jim Osley",
+            "date": "2016-01-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Bank_Tower_-_from_Waterloo_Bridge_-_2019-01-04_-_Afternoon_(cropped).jpg",
+            "author": "Colin",
+            "date": "2019-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars,_The_Shard_and_South_Bank_Tower_-_from_Waterloo_Bridge_-_2019-01-04_-_Afternoon.jpg",
+            "author": "Colin",
+            "date": "2019-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars,_The_Shard,_South_Bank_Tower_and_240_Blackfriars_-_from_Waterloo_Bridge_-_2019-01-04.jpg",
+            "author": "Colin",
+            "date": "2019-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars_and_South_Bank_Tower_from_One_New_Change.jpg",
+            "author": "Acabashi",
+            "date": "2018-04-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Bank_Tower,_Southwark_-_geograph.org.uk_-_4418199.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars,_OXO_Tower,_Shard,_South_Bank_Tower_and_240_Blackfriars_Road_01.jpg",
+            "author": "Acabashi",
+            "date": "2018-03-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Oxo_Tower_London_June_2016_001.jpg",
+            "author": "King of Hearts",
+            "date": "2016-06-05",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

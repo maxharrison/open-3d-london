@@ -17,6 +17,9 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] Classes that OSM has in the whole map and that are not drawn, in this order: walls (845 km) and retaining walls (139 km), which can be rows like the garden walls; streams (50 km), ditches (26 km) and drains (4 km) that are only lines; hard pitches (121 ha) and running tracks (12 ha); playgrounds (135 ha); fences and hedges, which need a new kind; golf bunkers, tees and greens; outdoor pools; dams and weirs; beaches without a tide tag; the roof shapes many, side_hipped, butterfly, sawtooth and slanted.
 - [ ] Small joined homes of the 1980s at Beckton and the old Surrey Docks can miss the type `semi`. Modeller counts 1,086 and 146 homes there, and the code finds 764 and 90. Without the homes under 40 m², Modeller has 802 and 104. Look up which type a joined home of 30 to 40 m² gets. `victorian` looks too old there.
 - [ ] On the A406, E543195 N186286, a slit a few decimetres long is open between two decks that slope past each other, 0.5 to 1 m apart. A short piece of parapet stands alone there beside the right wall. The road itself is free.
+- [ ] A model with `replaces` can never take the place of a building with a part that is not drawn, such as one with height -0.1, way/949000145 at 20 Fenchurch Street. `left` in `models.py` could count only the parts that are drawn. Those models use `alone` with a `level` until then.
+- [ ] A lawn lies where the tracks run on their viaduct south-west of Waterloo, E531010 N179730. OSM has no `landuse=railway` there, so `greens.py` takes the ground for open ground far from a street. Ground within a few metres of a railway in the open is no lawn. Gravel would fit it until [TRACKS.md](TRACKS.md) brings the ballast. Look at suburbs too, where the change shows on every line.
+- [ ] A building that stands over a railway cutting, such as the entrance of a station on a bridge, sinks with the ground below it. The one at E532384 N185035 goes down by 4.6 m, below its street. Most others get closer to the survey, such as Willesden Green station and the substation at E526461 N184082. A building with a `layer` above 0 could keep the height of its street.
 - [ ] A mast such as the Crystal Palace transmitter, way/4960820, is drawn as a glass office tower. Without a model, leave out `man_made=mast` and `tower:type=communication`, or draw a plain shaft.
 - [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. Work the levels out from the whole extract, as `turned.json` does for the streets.
 - [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
@@ -29,7 +32,12 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 ## Next, in order
 
-1. [ ] Street objects: traffic signals, lamps, bus shelters, benches, bollards and signs. Agree a format with Engine first: position, type and direction. Generator writes the list and Engine draws the models.
+1. [ ] Street furniture, what is left. The files are in [PIECES.md](PIECES.md#street-furniture-of-a-cell).
+   - Real lamps in place of the estimated ones. The first place to look is the open data of the councils, as in [ROADMAP.md](../ROADMAP.md).
+   - An old kind of the estimated lamps, for small streets with old houses.
+   - Nothing keeps a thing out of a doorway, or two things of different kinds apart.
+   - OSM does not say which way the stair of a Tube station runs, so its front is a guess.
+   - Signals and zebra crossings on cycle tracks are left out.
 2. [ ] River and water. The banks of the Thames are done. Engine does the look of the water. If it needs depth or distance from the bank, agree that format first.
    - Agree surface kinds for river stone and for mud with Engine. The walls look like bridge concrete, and a click calls them "Bridge structure".
    - Decide the state of the tide. The river stands near high water, so the walls show only about 1.5 to 2 m above it. A lower river needs the bridge models to reach further down.
@@ -67,6 +75,35 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-27: The whole map again
+
+- All 20 pieces come from one commit, 6b54d2f, with STRICT=1, in `data/try/london-6`. It has the small faults, the furniture, the ground in stations and cuttings, the rule for low buildings beside towers, and Modeller's batches 1 to 5: 49 new models, 156 in all.
+- The join compares 1,576 tile edges, and a second run changes none. All 12,880 tiles have no open ground, near and far. All 27 parts of bridge models that lie on a deck fit.
+- Of about 578,000 rows of buildings, 261 have a roof that is more than 1 m lower or higher than in `london-4`. The largest are low buildings beside towers. The rest stand mostly over or beside railway cuttings, and 111 of the 173 whose ground moved are closer to the survey than before.
+- The check script finds 425 places, against 427 in `london-4`. The only new one over 6 m² is a road on a deck steeper than 12%, 27 m² at E523454 N181108, where two decks now meet at one height.
+- A first build from 854cfa7, `london-5`, had about 1,000 houses that were too low. Compare the roofs of the first pieces with the map before, as `london-6` did.
+
+### 2026-12-27: Ground in stations and railway cuttings
+
+- `smooth.py` fills dips beside streets, and it took a station hall or a railway cutting for one. Both now keep the ground of the bare survey, except within 12 m of the middle of a street. At Liverpool Street the ground on the tracks goes from 13.3 to 10.9 m, and at Paddington from 24.0 to 23.1 m. The survey has 10.7 and 22.9 m. King's Cross was at most 0.3 m too high and hardly changes. The strip between two tracks up to 18 m apart is as low as they are.
+- Checked on a small area at each of the three stations, before and after. Streets stay as they were. Some paving beside Liverpool Street sinks by up to 0.65 m, at E533230 N181620.
+- Build all pieces with it at once. With only the six pieces that are due now, 90 tracks on the ground cross a line to an old piece, and a new piece beside an old one can differ there by more than the 15 cm that `join.py` allows.
+- [TRACKS.md](TRACKS.md) has the proposal for tracks and platforms.
+
+### 2026-12-27: Low buildings beside towers
+
+- A tower that hangs over a low building made the low one as tall as itself. Now a building whose survey is mostly low but reaches over 20 m, and that touches one about as tall as that, counts only what lies more than 3 m from the tall one. The restaurant beside Tower 42, way/166514748, goes from 158 m to 5 m, and way/140235964 at Canary Wharf from 123 m to 11 m.
+- The first version had no limit of 20 m. It made about 1,000 houses in the whole map too low, and took the shared roof from some pairs, because the ridge of a pair lies at the wall between the halves. The comparison of the finished map found it, at E518149 N185503.
+- Checked against buildings with a mapped height or floor count that the rule would change. Above 20 m, 68 of 78 come closer. Below 15 m, only 157 of 577 did.
+
+### 2026-12-27: Street furniture
+
+- `furniture.py` writes lamps, signals, beacons, bus stops, phone boxes, benches and more for each cell, from OSM and the finished tiles. No tile changes. The whole map has 292,622 things in 805 files with 3.3 MB, and 158,572 of them are estimated lamps. All cells take half an hour.
+- Where OSM has no lamp within 30 m, lamps are estimated, as a kind of their own. A reviewed entry in `furniture.geojson` in `overrides/places/` adds a real one and takes the place of the estimated ones near it.
+- Checked with a second script on 200 of the 805 cells, 72,311 things: none stands on a road or in water, all stand at the height of the surface, and two cycle stands touch a wall, at E531944 N180925. Two things lie just off the edge of the map.
+- Checked with a small build: a reviewed lamp from `overrides/` stands, a pending one does not, and an entry without a proper `osm` stops the build.
+- Engine looked at about 20 places in the page with files from an earlier run. The final files and doorways are not checked.
 
 ### 2026-12-27: Small faults on roads, stairs and water
 

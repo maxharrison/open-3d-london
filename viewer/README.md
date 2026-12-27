@@ -34,6 +34,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `pad.js` | Reading a controller, its button names and turning the camera |
 | `drive.js` | Driving |
 | `cycle.js` | Riding a bike |
+| `sound.js` | Opens the sound, or a silent stand-in |
 | `bikes/` | The two bike models |
 | `vehicles.js` | Vehicle models, handling and engine settings |
 | `roam.js`, `person.js` | Walking, the free camera and changing between car, bike, person and plane. `person.js` also seats the person on a bike. |
@@ -71,7 +72,7 @@ One material draws all distant ground, except water and structures. It finds the
 
 The depth buffer is reversed and holds floating-point numbers. It keeps surfaces half a metre apart in order at 6 km, while the camera also sees what is 15 cm away. In your own shaders, a larger depth is nearer.
 
-A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. A bridge shows its simple model beyond that distance instead, and that simple model is always its solid shape. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
+A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. Where a model has a simple file, that one shows beyond this distance, and it is always the solid shape. The walls and roofs of the generated building then count for nothing but the free camera, which stays above them. Without a simple file, the generated building shows from afar, and its walls stop people and vehicles, along with any barriers the model lists. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
 
 ## Settings
 
@@ -153,7 +154,7 @@ Add a camera position to the address to open the page there, such as `map.html#5
 
 ## Light
 
-The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Clear day**. `light.js` holds the sun, sky, haze and window lamps for each.
+The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Golden hour**, and the start screen has a button for each. `light.js` holds the sun, sky, haze and window lamps for each.
 
 ## Interface
 

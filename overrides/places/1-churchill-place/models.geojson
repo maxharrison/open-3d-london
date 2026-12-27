@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-1-churchill-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537907,
+          180335
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/1-churchill-place.glb",
+        "sha256": "7c9c34770c23f488a7bbc1246a19ff35dda7957fe167bb4c7a0d021a6067e514",
+        "far": "models/1-churchill-place-far.glb",
+        "far_sha256": "c727ce592a189afe256b98695fe1a83573fe6b3c01a3c526d46a039ae10c3bec",
+        "landmark": true,
+        "replaces": {
+          "way/5986929": 23
+        },
+        "source": "OSM way/5986929 v23 for the plan, EA 1 m LiDAR (first return DSM) for the heights of the roof and the canopy, and the listed photos for the floors, the bays, the crown, the glass walls and the entrance. The foot of the north side is a guess.",
+        "reason": "The generated building is a plain blue box without the white bands, the glass walls between the wings and the canopy.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Churchill_Place_Barclays_global_headquarters_Canary_Wharf_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Churchill_Place_2024-01-05.jpg",
+            "author": "Tom Page",
+            "date": "2024-01-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Skull_and_crossbones_and_1_Churchill_Place_2025-11-06.jpg",
+            "author": "Matt Brown",
+            "date": "2025-11-06",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Churchill_Place.jpg",
+            "author": "Zolfeqar Fatihzadeh",
+            "date": "29 Septemb",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barclays_Tower.jpg",
+            "author": "Matt Brown",
+            "date": "2018-01-26",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Office_for_Barclays,_North_Colonnade,_Canada_Square_-_geograph.org.uk_-_5077097.jpg",
+            "author": "David Smith",
+            "date": "2016-08-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barclays_CW.jpg",
+            "author": "GroupEditor",
+            "date": "2018-04-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dollar_Bay_high-rise,_seen_from_Stewart_Street.jpg",
+            "author": "Matt Buck from London, United Kingdom",
+            "date": "2017-07-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1CP_Barclays,_London,_England_-_panoramio.jpg",
+            "author": "Jie Yang",
+            "date": "Taken on 2",
+            "licence": "CC BY 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-lloyds",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533159,
+          181085
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lloyds.glb",
+        "sha256": "fc595254107af232b9ff1c6be81a02d1fff169aa79e3f50f741da8d6fd159121",
+        "far": "models/lloyds-far.glb",
+        "far_sha256": "c86333aafab8b47022f42db995124b607534943a743901881ec3f2039c1eed91",
+        "alone": true,
+        "level": 16.25,
+        "replaces": {
+          "way/310187363": 7,
+          "way/310187364": 4,
+          "way/445330146": 3,
+          "way/23988892": 49,
+          "way/310187365": 7,
+          "way/310187362": 10,
+          "way/310187366": 5,
+          "way/445330148": 3,
+          "way/310187367": 7,
+          "way/310187370": 7
+        },
+        "source": "OSM way/23988892 v49 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the roofs and the place of the six towers, and the listed photos, measured against the survey, for the storeys, the drums, the plant rooms, the ducts and the cranes.",
+        "reason": "The generated blocks have no stair drums, no plant rooms, no barrel roof and no cranes. It stands alone because the survey puts the plant rooms and stairs up to 7 m outside the outline of OSM, so the overlap is 0.84.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Top_of_Lloyd%27s_building_from_Horizon_22.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Gherkin_and_the_Lloyd%27s_Building_(8299994107).jpg",
+            "author": "It's No Game",
+            "date": "2012-12-22",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lloyd%27s_Building,_Leadenhall_Street_(North_Face_-_02).jpg",
+            "author": "Doyle of London",
+            "date": "2022-07-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lloyd%27s_Building_from_St_Mary_Axe.jpg",
+            "author": "DanielMichaelPerry",
+            "date": "2023-07-23",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lloyds_Building_(DSC07294).jpg",
+            "author": "Polibil",
+            "date": "2025-08-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Leadenhall_Place_(45212459374).jpg",
+            "author": "It's No Game",
+            "date": "2018-10-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_The_City_-_Lloyd%27s_Building_II.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Willis_and_LLoyd%27s.jpg",
+            "author": "Colin",
+            "date": "2011-05-04",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:L%27immeuble_de_la_Lloyd_(Londres)_(12012632356).jpg",
+            "author": "Jean-Pierre Dalbéra from Paris, France",
+            "date": "2013-02-11",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Lime_Street_-_Lloyd%27s_Building_-_Main_Entrance.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lloyd%27s_building_2025-04-03.jpg",
+            "author": "Keith Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

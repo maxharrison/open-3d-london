@@ -1,0 +1,180 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          183124
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/kings-cross.glb",
+        "sha256": "22697d31b56fc18d6197ebc0d7184197d76e2c2fc7501cfa38a0e2035c6a800e",
+        "far": "models/kings-cross-far.glb",
+        "far_sha256": "ce4dc9467a66dbd8b7cc0f2ba6fc78787bb95f4c843aee313c903ebc72c10130",
+        "landmark": true,
+        "replaces": {
+          "way/971709485": 1,
+          "way/1031042026": 1,
+          "way/416601711": 14,
+          "way/416601719": 13,
+          "way/416601713": 12,
+          "way/416601715": 8,
+          "way/416601696": 11,
+          "way/416601706": 14,
+          "way/416601721": 15,
+          "way/416601710": 9,
+          "way/416601722": 14,
+          "way/416601708": 8,
+          "way/416601698": 6,
+          "way/971212668": 4,
+          "way/416601741": 10,
+          "way/416601700": 14,
+          "way/416601746": 11,
+          "way/416601704": 15,
+          "way/416601724": 14,
+          "way/416601750": 22,
+          "way/1583610164": 1,
+          "way/416601761": 10,
+          "way/416601764": 12,
+          "way/416601738": 8,
+          "way/416601717": 9,
+          "way/416601753": 5,
+          "way/260720558": 41,
+          "way/544437322": 4,
+          "way/416601757": 10,
+          "way/416601731": 20
+        },
+        "source": "OSM way/260720558 v41 and its parts for the plan, EA 1 m LiDAR (first return DSM) for all roofs, and the listed photos for the front, the glass, the inside and the colours.",
+        "reason": "The generated station is a closed block with office windows. It has no arches, no barrel roofs and no concourse that people can walk through.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Kings_Cross_station_facade.jpg",
+            "author": "Matt01273",
+            "date": "2023-11-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Road_frontage_of_King%27s_Cross_station_-_geograph.org.uk_-_3776548.jpg",
+            "author": "Marathon",
+            "date": "2013-12-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_station_front_August_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-08-08",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_station_south_facade_2026-06-02.jpg",
+            "author": "Matt Brown",
+            "date": "2026-06-02",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_Station,_south_facade_2026-08-22.jpg",
+            "author": "Bex Walton",
+            "date": "2026-08-22",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_King%27s_Cross_Station_-_Euston_Road_-_View_ENE.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_King%E2%80%99s_Cross_entrance_as_of_4th_June_2022.jpg",
+            "author": "Great British Railways",
+            "date": "2022-06-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_St._Pancras_aerial_view,_image_4.jpg",
+            "author": "Héctor Ochoa 'Robot8A'",
+            "date": "2016-09-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_Station_roof,_London.jpg",
+            "author": "orangeaurochs",
+            "date": "2014-10-29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_Western_Concourse,_roof_angle_shot.JPG",
+            "author": "Maureen Rich",
+            "date": "2012-03-19",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Northern_End_of_Platform_One_on_King%27s_Cross_Station_-_geograph.org.uk_-_8229800.jpg",
+            "author": "Chris Heaton",
+            "date": "2026-01-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:York_Way_and_east_side_of_Kings_Cross_Station_-_geograph.org.uk_-_4335561.jpg",
+            "author": "Christopher Hilton",
+            "date": "2015-02-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kings_Cross_Railway_Station_from_York_Way_-_geograph.org.uk_-_6041484.jpg",
+            "author": "Colin Cheesman",
+            "date": "2019-01-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_station_atrium,_Pancras_Road_-_geograph.org.uk_-_7916665.jpg",
+            "author": "Bryn Holmes",
+            "date": "2024-05-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_railway_station_Western_Concourse_2012-12-07.jpg",
+            "author": "Rob Oo",
+            "date": "2012-12-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_station,_the_Western_Concourse_-_geograph.org.uk_-_2865379.jpg",
+            "author": "Dr Neil Clifton",
+            "date": "2012-03-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_Western_Concourse_-_central_position.jpg",
+            "author": "Colin",
+            "date": "2012-03-20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_King%27s_Cross_railway_station_interior_view.jpg",
+            "author": "APK",
+            "date": "2026-05-18",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_King%27s_Cross_Station_-_Platforms_0_to_8_and_open_ticket_barriers.jpg",
+            "author": "ell brown",
+            "date": "2016-11-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

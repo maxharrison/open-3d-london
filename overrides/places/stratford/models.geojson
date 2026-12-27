@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-stratford",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          538553,
+          184369
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/stratford.glb",
+        "sha256": "f5471765082d9edbfad11964ea239f6d50cba8cda60f41ad79f602dac361510a",
+        "far": "models/stratford-far.glb",
+        "far_sha256": "1ab57f84eef13eabb5656a569220d141b1b721f5703b68c385610443ab837f6d",
+        "landmark": true,
+        "replaces": {
+          "way/147221111": 20
+        },
+        "source": "OSM way/147221111 v20 for the outline, EA 1 m LiDAR (first return DSM) for the curve of the roof, the louvres, the entrance canopy and the height of every other roof and of the platform on the bridge, and the listed photos for the glass walls, the louvres, the entrance and the ribs. The upper floor, the stairs and what stands below the platform on the bridge are estimates.",
+        "reason": "The generated building is a flat red block with rows of windows. It has no curved roof, no glass walls and no entrance.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Stratford_station_main_entrance.jpg",
+            "author": "srfurley",
+            "date": "2020-07-28",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Stratford_station_new_building.jpg",
+            "author": "Robert von Oliva (naruciakk)",
+            "date": "2020-02-11",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_of_new_Stratford_station_-_panoramio.jpg",
+            "author": "Olof Lagerkvist",
+            "date": "Taken on 1",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Stratford_station_(7028902411).jpg",
+            "author": "Ewan Munro from London, UK",
+            "date": "2011-09-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Stratford_Station_(December_2023)_03.jpg",
+            "author": "DiscoA340",
+            "date": "2023-12-31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ArcelorMittal_Orbit_Stratford_Station_from_Stratford_Town_Centre_Link_pedestrian_crossing_London.jpg",
+            "author": "Acabashi",
+            "date": "2023-12-06",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -55,6 +55,7 @@ export function setupLight(renderer, scene, redraw) {
     apply(all[(all.indexOf(light.chosen) + by + all.length) % all.length]);
     redraw();
   };
-  apply(lights.day);
+  light.titles = all.map(({ title }) => title);
+  apply(lights.golden);
   return light;
 }

@@ -266,8 +266,10 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
-  const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, hide: stream.hide });
+  // Without this list the generated buildings stay in place.
+  const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
+  const stream = setupStream({ ...place, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   // Older tiles have no tracks.
   const tracks = kinds.includes('ballast') ? setupTracks({ ...place, nearby: stream.nearby }) : undefined;
@@ -361,12 +363,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
         const ride = mode === 'drive' ? driving : cycling;
         if (ride.active || roaming.getIn(ride)) return;
         // From the place of the walk or the flight, or from the middle of the view. A person who walks gets the bike right there.
-        const heading = mode === 'cycle' && roaming.walking ? roaming.heading : undefined;
+        const walker = roaming.walking && { x, y, z, heading: roaming.heading }, heading = mode === 'cycle' && walker ? walker.heading : undefined;
         travel.stop();
         if (ride.start(x, z, y, heading)) return;
         // No road is near, such as on a quay. Take the start of a place close by.
         const [place] = spots.toSorted((a, b) => away(a) - away(b));
         if (place && away(place) < 400) this.start(mode, place);
+        // Whoever was walking stays there.
+        else if (walker) roaming.startAt('walk', walker);
       }
     },
     kind: mode => mode === 'drive' ? driving.kind : mode === 'cycle' ? cycling.kind : mode === 'fly' ? roaming.kind : '',
@@ -403,7 +407,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       (driving.active ? driving : cycling.active ? cycling : roaming).look.next(by);
       redraw();
     },
-    light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
+    lights: light.titles, light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
     muted: () => driving.muted, mute: () => driving.mute()
   });
   if (!location.hash && spots.length) ui.openStart();

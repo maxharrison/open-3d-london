@@ -1,0 +1,94 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-euston",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529501,
+          182766
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/euston.glb",
+        "sha256": "63a000f0ebfe220f658bb6f21ab1a82a3808c74d7a446574aa86a428ff6dc5a0",
+        "far": "models/euston-far.glb",
+        "far_sha256": "8d63935521d948334b4a006952628e467a38fa356c1dd82b15dc540a20cc3c9c",
+        "landmark": true,
+        "replaces": {
+          "way/681419349": 3,
+          "way/4960746": 52,
+          "way/770077863": 3,
+          "way/770077871": 1
+        },
+        "source": "OSM way/4960746 v52 and its parts for the plan, EA 1 m LiDAR (first return DSM) for all roofs, decks and the ramp, and the listed photos for the front, the hall and the colours.",
+        "reason": "The generated station is a closed brick block with rows of windows. It has no black front with shops, no hall, no decks, no ramp and no way in for trains.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_Euston_station,_August_2021.jpg",
+            "author": "No Swan So Fine",
+            "date": "2021-08-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_station_entrance_2026-05-05.jpg",
+            "author": "Wutthichai Charoenburi",
+            "date": "2026-05-05",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Station_entrance,_August_2021.jpg",
+            "author": "No Swan So Fine",
+            "date": "2021-08-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Eversholt_Street,_Euston,_June_2025.jpg",
+            "author": "No Swan So Fine",
+            "date": "2025-06-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_station_roofs_2010-12-03.jpg",
+            "author": "SNappa2006",
+            "date": "2010-12-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Station_-_geograph.org.uk_-_7987745.jpg",
+            "author": "N Chadwick",
+            "date": "2023-06-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Station_-_geograph.org.uk_-_8057528.jpg",
+            "author": "N Chadwick",
+            "date": "2023-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Station_forecourt_-_geograph.org.uk_-_5904078.jpg",
+            "author": "Stuart Taylor",
+            "date": "2018-09-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Concourse_of_Euston_station,_February_2025_02.jpg",
+            "author": "No Swan So Fine",
+            "date": "2025-02-09",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

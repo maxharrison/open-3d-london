@@ -1,0 +1,105 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-strata",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532034,
+          178823
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/strata.glb",
+        "sha256": "a8eb58b09712159d8b17950498941a0cf26b9a4cd613b1ac096c7e479d668cbf",
+        "far": "models/strata-far.glb",
+        "far_sha256": "cdec1f6f011eda300e4b4dc3a5105f9d9631f6b78a03ff3f24344ead342b63ad",
+        "landmark": true,
+        "replaces": {
+          "way/347940185": 3,
+          "way/347940186": 3,
+          "way/37726480": 19
+        },
+        "source": "OSM way/37726480 v19 and its two parts for the plan, EA 1 m LiDAR (first return DSM) for the height of the roof rim, and the listed photos for the sloping top, the openings, the panels, the floors and the foot.",
+        "reason": "The three wind turbines in the sloping top are known all over south London. The generated building has a plain sloping roof.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elephant_%26_Castle_Strata_building_2022.jpg",
+            "author": "Michael D. Turnbull",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cmglee_Strata_SE1_turbines.jpg",
+            "author": "Cmglee",
+            "date": "2012-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_SE1_from_Kennington_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_SE1_-_geograph.org.uk_-_3971677.jpg",
+            "author": "Mr Biz",
+            "date": "2014-05-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_SE1_tower_Block_-_geograph.org.uk_-_4747064.jpg",
+            "author": "Richard Rogerson",
+            "date": "2015-11-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_SE1_from_Monument_2014.jpg",
+            "author": "Colin",
+            "date": "2014-05-31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cmglee_Strata_SE1_exterior.jpg",
+            "author": "Cmglee",
+            "date": "2012-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_from_below.jpg",
+            "author": "Matt Brown",
+            "date": "2010-03-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_from_behind.jpg",
+            "author": "Matt Brown",
+            "date": "2010-03-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_SE1,_Elephant_and_Castle_-_geograph.org.uk_-_2166268.jpg",
+            "author": "Stacey Harris",
+            "date": "2010-09-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Strata_SE1_and_bits_of_London_(9496554636).jpg",
+            "author": "Peter O'Connor aka anemoneprojectors",
+            "date": "2013-07-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

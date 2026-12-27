@@ -1,0 +1,54 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-blackfriars-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531695,
+          180896
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/blackfriars-station.glb",
+        "sha256": "69ff4cb3f4552e488e53e47b3a5b706b8e311c0daf2789d0ea77f7fcb181ba5e",
+        "far": "models/blackfriars-station-far.glb",
+        "far_sha256": "2a3b0d032b1e1cb37ee60dc79378d22938816703b692b4867a9b68cc39eff34c",
+        "landmark": true,
+        "replaces": {
+          "way/166319493": 3,
+          "way/166320161": 7,
+          "way/1385589346": 1,
+          "way/1385517221": 1,
+          "way/1385517222": 1,
+          "way/152107546": 16
+        },
+        "source": "OSM way/152107546 v16 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the roofs, the model blackfriars-railway for the edges that touch it, and the listed photos for the glass front, the canopy, the stone wall and the hall.",
+        "reason": "The generated hall is a plain block. It has no curved glass front with blades, no canopy and no hall that people can walk into.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_station_exterior.jpg",
+            "author": "The wub",
+            "date": "2015-09-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blackfriars_station,_north_bank_entrance_2024-10-23.jpg",
+            "author": "Sludge G",
+            "date": "2024-10-23",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

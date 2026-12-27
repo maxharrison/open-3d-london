@@ -1,0 +1,125 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-one-blackfriars",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531617,
+          180473
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-blackfriars.glb",
+        "sha256": "63ce323c8622eed92dfaa186496dc090df5e4dca31b8d031e97043c1c05ff75c",
+        "far": "models/one-blackfriars-far.glb",
+        "far_sha256": "676666b08b45e2099c829d1d9f714932e74af1dd2217bdeaec8b2314540051f1",
+        "landmark": true,
+        "replaces": {
+          "way/771700361": 1,
+          "way/389881291": 16,
+          "way/771700369": 2,
+          "way/771700360": 1,
+          "way/771700370": 1,
+          "way/771700368": 1,
+          "way/771700371": 1,
+          "way/771700372": 1,
+          "way/771700373": 1,
+          "way/771700367": 1,
+          "way/771700374": 1,
+          "way/771700375": 1,
+          "way/771700376": 1,
+          "way/771700366": 1,
+          "way/771700377": 1,
+          "way/771700358": 1,
+          "way/771700378": 1,
+          "way/771700379": 1,
+          "way/771700365": 1,
+          "way/771700380": 1,
+          "way/771700381": 1,
+          "way/771700382": 1,
+          "way/771700383": 1,
+          "way/771700364": 1,
+          "way/771700384": 1,
+          "way/771700385": 1,
+          "way/771700363": 1,
+          "way/771700359": 1,
+          "way/771700362": 1
+        },
+        "source": "OSM way/389881291 v16 and its 28 parts for the plan at every second floor, EA 1 m LiDAR (first return DSM) for the roof and the canopy, and the listed photos for the bays, the floors, the louvres, the crown and the ground floor.",
+        "reason": "The generated building is 28 stepped blocks. The real one is a smooth glass body that swells and leans back.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars,_London_as_seen_from_the_Thames_(2026).jpg",
+            "author": "ThatsTheBoss",
+            "date": "2026-07-24",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars,_London.jpg",
+            "author": "APK",
+            "date": "2026-05-09",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_upper_storeys_of_One_Blackfriars.jpg",
+            "author": "Robert-brook",
+            "date": "2025-03-23",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Blackfriars_19_April_2023.jpg",
+            "author": "Matt Brown",
+            "date": "2023-04-19",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars_2024-01-19.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-19",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0056.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Blackfriars_2022-07-03.jpg",
+            "author": "sagesolar",
+            "date": "Taken on 3",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Blackfriars_-_south_of_Blackfriars_Station_SE1.jpg",
+            "author": "Colin McLaughlin",
+            "date": "2024-03-11",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Founders_Arms_and_One_Blackfriars_2023-12-17.jpg",
+            "author": "Matt Brown",
+            "date": "2023-12-17",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

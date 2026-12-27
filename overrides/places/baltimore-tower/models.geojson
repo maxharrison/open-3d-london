@@ -1,0 +1,92 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-baltimore-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537846,
+          179507
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/baltimore-tower.glb",
+        "sha256": "3fa0141b57eac816fa18f08283597380619e8f820cbed423b13c91b5d04dca61",
+        "far": "models/baltimore-tower-far.glb",
+        "far_sha256": "ceb448c54de20a9e5f59dd8bab7bf29422b6ce3abc223dd382017910d4837971",
+        "alone": true,
+        "level": 5.72,
+        "replaces": {
+          "way/272698776": 12
+        },
+        "source": "EA 1 m LiDAR (first return DSM) for the size and the turn of the balcony rings and the roof, OSM way/272698776 v12 for the position and the round wall behind the balconies, and the listed photos for the floors, the balconies and the foot.",
+        "reason": "The rings of balconies turn from floor to floor. The generated building is a plain round tower. The rings lie up to 6 m outside the OSM outline, so the model stands on its own.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Baltimore_Tower_2023-10-09.jpg",
+            "author": "Matt Brown",
+            "date": "2023-10-09",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Arena_Tower.Reza_01.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Arena_Tower.Reza_02.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Arena_Tower.Reza_03.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Arena_Tower_%E2%80%93_Isle_of_Dogs_%E2%80%93_London.jpg",
+            "author": "Edison McCullen",
+            "date": "2019-06-25",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Arena_Tower.jpg",
+            "author": "Edison McCullen",
+            "date": "2019-06-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Arena_Tower_London_2.jpg",
+            "author": "Anjaneyadas",
+            "date": "2021-08-28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Baltimore_Tower..._(36274282421).jpg",
+            "author": "Loco Steve from Bromley , UK",
+            "date": "2017-08-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_north_over_Millwall_Dock_on_a_sunny_morning.jpg",
+            "author": "mattbuck (category)",
+            "date": "2016-04-23",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

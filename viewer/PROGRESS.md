@@ -43,6 +43,12 @@ Checked on Generator's first areas at Bollo Lane and Waterloo: plain tracks, swi
 
 Problems left: the Underground has no third and fourth rail yet, and there are no signals, fences or overhead lines.
 
+### 2026-12-27: Models are solid as they look
+
+The simple file of every model is now its solid shape, as the guide for models says. Before, only bridges and models that stand on their own did so. In the others, such as King's Cross, Euston and Paddington, people walked among the walls of the generated building that the model replaces, and sank into the platforms. Those walls and roofs are now left out.
+
+At 14 stations a person can now walk where the model is open: 25,000 m2 at Paddington in place of 104, 52,000 in place of 6,000 at Waterloo and 21,000 in place of 1,800 at King's Cross.
+
 ### 2026-12-27: Roads, clouds, dusk and The Mall
 
 Five changes to the look, after two reviews and open photos. Only the page and the horizon change, not the tiles.
