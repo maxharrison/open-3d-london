@@ -16,7 +16,7 @@ from kit import Model
 LEVEL = 4.07                                # the level of the entry
 DEEP = 1.1                                  # the foot of every wall, 2 m below the lowest ground
 ROOF, STEEL, PALE, BRICK, GLASS, PAVING, BALLAST, TIMBER = "roof", "steel", "pale", "brick", "glass", "paving", "ballast", "timber"
-MATERIALS = {ROOF: (0x8D8D8A, .1, .6), STEEL: (0x4B5359, .2, .6), PALE: (0xCFCFCA, 0, .7), BRICK: (0x978165, 0, .9),
+MATERIALS = {ROOF: (0x8D8D8A, .1, .6), STEEL: (0x4B5359, .2, .6), PALE: (0xCFCFCA, 0, .7), BRICK: (0x918776, 0, .9),
              GLASS: (0xB9C8CB, .2, .15), PAVING: (0x75726F, 0, .9), BALLAST: (0x5E554D, 0, 1), TIMBER: (0xA98766, 0, .7)}
 
 MIDDLE = np.array([-32, 28.])
