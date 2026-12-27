@@ -17,7 +17,7 @@ The next task is first.
 
 ### Later ideas for the look
 
-The maintainer chose three changes from two reviews on 2026-12-27. These are the rest, for after the launch.
+The maintainer chose five changes from two reviews on 2026-12-27. These are the rest, for after the launch.
 
 - Parked cars.
 - Light from lamps and shops on the pavement.
@@ -29,7 +29,7 @@ The maintainer chose three changes from two reviews on 2026-12-27. These are the
 - A sharp shadow map near the camera.
 - A calmer river. The two reviews disagree on this one.
 - Models of homes with warm single windows. Today all glass in models burns like an office, because the files do not say what a building is for.
-- The red asphalt of The Mall, if OSM has the colour of a road.
+- The ornate lamps of The Mall.
 
 ## Done
 
