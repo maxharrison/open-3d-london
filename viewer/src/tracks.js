@@ -42,7 +42,7 @@ material.onBeforeCompile = shader => {
       float across = abs(rail.y);
       float wood = rail.z > 1.5 ? 0.0 : (sleepers(rail.x + .5 * wide.x) - sleepers(rail.x - .5 * wide.x)) / wide.x * between(across, wide.y, 0.0, ${SLEEPER});
       float steel = far * between(across, wide.y, ${GAUGE}, ${GAUGE + HEAD});
-      diffuseColor = vec4(mix(vec3(.21, .19, .165), mix(RUST, STEEL, .6), steel / max(steel + wood, .001)), max(wood * .9, steel));
+      diffuseColor = vec4(mix(vec3(.17, .155, .135), mix(RUST, STEEL, .6), steel / max(steel + wood, .001)), max(wood * .9, steel));
       if (diffuseColor.a < .01) discard;
     }
   `).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rail.z > 3.5 ? .4 : .9;')

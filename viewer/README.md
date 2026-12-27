@@ -44,6 +44,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
+| `tracks.js` | Rails and sleepers of the railways |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Materials of buildings, roofs and trees |
 | `doors.js`, `trims.js`, `squares.js` | Doors, shopfronts, ledges, window surrounds, dormers and chimney pots near the camera |
@@ -62,7 +63,7 @@ The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIE
 | Up to 5 km, 4 km on Medium or 3 km on Low | The far file of the cell | Simple blocks and one crown for each tree |
 | Beyond | The horizon: a point every 64 m, with a picture from above of 8 m a pixel | The blocks that reach 30 m, and a box for each other one that reaches 12 m. Others are in the picture. |
 
-Lamps, benches and the like show up to 350 m from the camera, with fine models up to 60 m.
+Lamps, benches and the like show up to 350 m from the camera, with fine models up to 60 m. Rails and sleepers show up to 900 m. Up to 100 m the rails are real, and farther off they are painted on the ballast.
 
 A cell shows its far file until all of its full version is there, and drops the full version again 14% farther out than it loads it. It drops the far file 10% farther out. The horizon stays loaded for the whole map, in squares of 8 by 8 cells, and leaves out the cells that show something better. `horizon.py` makes it from the far files, so the generator does not need to know of it. Its colours of the ground are averages of those in `materials.js`, so change both together. Two workers unpack the files and build all shapes, so that frames do not wait for them.
 

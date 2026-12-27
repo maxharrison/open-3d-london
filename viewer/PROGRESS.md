@@ -2,7 +2,6 @@
 
 The next task is first.
 
-- [ ] Draw the tracks: rails and sleepers near the camera from the files `tracks_<col>_<row>.js`, and the surfaces ballast and platform. Generator writes them.
 - [ ] Draw the construction sites in `overrides/docs/SITES.md`, with instanced parts from Modeller and the bare floors, columns and cores from the outline. Finished walls are ordinary buildings. Cranes load for the whole map at the start. From afar each is a few thin boxes, never thinner than a pixel, that fade instead.
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Draw the styles for tall buildings, once Generator agrees. "Near and far" in `overrides/docs/FACADES.md` on `modeller-towers` has the plan. Start with a trial of balconies and panels in the wall shader, and measure a frame at Canary Wharf.
@@ -35,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 ## Done
 
 Newest first.
+
+### 2026-12-27: Railway tracks
+
+`tracks.js` draws rails and sleepers from the new files `tracks_<col>_<row>.js` of the generator. A flat band on the ballast has them painted on it, and its shader knows how much of a pixel each one covers, so they do not flicker from afar. Within 100 m real rails stand on it. In a road only the rails show. Ballast and platforms are two new surfaces of the ground. Older tiles without them still work.
+
+Checked on Generator's first areas at Bollo Lane and Waterloo: plain tracks, switches, a level crossing, a viaduct, platforms and the approach to the station. A person and a car cross them.
+
+Problems left: the Underground has no third and fourth rail yet, and there are no signals, fences or overhead lines.
 
 ### 2026-12-27: Roads, clouds, dusk and The Mall
 
