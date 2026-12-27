@@ -49,6 +49,7 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/models.js` | `document.currentScript.loadLayer([...])` |
 | `out/tiles/<piece>/<col>_<row>_1.js` and `_8.js` | `document.currentScript.tile(gzip)`, numbered by tile from the origin to the east and to the south |
 | `out/tiles/<piece>/near_<col>_<row>.js` | `document.currentScript.near(gzip)`, numbered by cell |
+| `out/tiles/<piece>/names_<col>_<row>.js` | `document.currentScript.names(gzip)`, numbered by cell |
 | `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
 | `out/tiles/<piece>/model_<name>.js` and `model_<name>_far.js` | `document.currentScript.model(gzip)`, as today |
 | `out/tiles/<piece>/map.png` | Two pixels per metre, from the north-west corner of the first cell of the piece |
@@ -86,6 +87,27 @@ Gzipped JSON:
 ```
 
 The first six are those of today's `buildings.js`, without its empty sixth value, and `trees` is today's `trees.js`. Every `x` and `z` counts from the north-west corner of the cell. Indices into `styles`, `facades` and `rows` count within the cell.
+
+### Names of a cell
+
+Gzipped JSON, for the page to show where somebody is:
+
+```js
+[names, ways]
+// each way
+[name, kind, half, level, points]
+```
+
+| Part | Contents |
+| --- | --- |
+| `names` | Each name once. A road without a name has its number, such as `M4`. |
+| `name` | The number of the name in `names` |
+| `kind` | 0 road, 1 path or street for walking, 2 square, 3 park |
+| `half` | Half the width in metres, or 0 for a square or a park |
+| `level` | The layer in OSM: 0 on the ground, more on a bridge, less in a tunnel. The map draws no tunnels. |
+| `points` | Whole metres, `x` east and `z` south. The first point counts from the north-west corner of the cell, and each next one from the point before. They are the centreline of a road or path, and the outline of a square or park. |
+
+Lines are simplified to about 1 m and outlines to about 3 m. A file holds what lies in its cell and up to 20 m beyond the edge. `names.py` writes the files at the end of a build. It can also add them to finished tiles, from the whole extract: `uv run --locked generator/src/names.py data/raw/london.osm.pbf --all`. The whole map has 2.3 MB of names, and the largest file has 12 kB.
 
 ### Far file of a cell
 
