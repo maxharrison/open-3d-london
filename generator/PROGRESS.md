@@ -74,7 +74,7 @@ Newest first.
 ### 2026-12-27: One place into a finished map
 
 - `scripts/patch.sh` puts the models or building corrections of one place into a copy of a finished map, without a build of the piece. It took 2 minutes 25 seconds for the clock tower at Clapham Common. Of 27,566 files, 3 changed: the model, `models.js` and `piece.json` of 2-2. No tile of the ground changed, so all edges stay.
-- Checked with Wembley Stadium on an older copy of the outer ring that did not have it: the model, its row in `models.js` and the files of the cell to the south are the same as in the full build. The near file of its own cell differs in four numbers out of 14,000, by a centimetre, the number of a door and the direction of one roof turned by half a circle.
+- Checked with Wembley Stadium on an older copy of the outer ring that did not have it: the model, its row in `models.js` and the files of the cell to the south are the same as in the full build. The near file of its own cell differs in five of about 14,600 numbers: two roof directions are turned by half a circle, one door of a neighbour stands on another wall with a higher step, and one chimney is a centimetre off.
 - Bridges, streets and anything that moves the ground still need a build of the piece, and the script says so.
 
 ### 2026-12-27: Names of streets
