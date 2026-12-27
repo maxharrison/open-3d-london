@@ -378,7 +378,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     return hardest;
   }
   function tick(now) {
-    const dt = Math.min(.05, (now - last) / 1000);
+    // After a long pause, the time of a frame can lie before the start.
+    const dt = Math.min(.05, Math.max(0, now - last) / 1000);
     last = now;
     const pad = gamepad();
     if (ui.paused) {

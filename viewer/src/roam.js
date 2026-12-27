@@ -173,7 +173,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   function tick(now) {
     if (!mode) return;
     frame = requestAnimationFrame(tick);
-    const dt = Math.min(.05, (now - last) / 1000);
+    // After a long pause, the time of a frame can lie before the start.
+    const dt = Math.min(.05, Math.max(0, now - last) / 1000);
     last = now;
     const pad = gamepad();
     if (ui.paused) {
