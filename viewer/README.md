@@ -223,7 +223,7 @@ The right stick sets how fast the camera turns, up to 126° a second. The camera
 
 ## Walk
 
-Choose **Walk** to start on the nearest road.
+Choose **Walk** to start on the nearest road, or on the nearest open ground if no road is within 60 m.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |
