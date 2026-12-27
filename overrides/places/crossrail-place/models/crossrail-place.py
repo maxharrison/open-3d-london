@@ -742,11 +742,16 @@ def white_beams():
                 yield pair
 
 
+RIM = .13 / SURVEY
+
+
 def simple_base(d):
     west, east = GAP
     P0, P1 = PASSAGE
     for ring in DECKS:
         d.slab("mixed", ring, DEEP, QUAY, True, "bronze")
+        # The viewer ends a wall .1 m below its top. Without this rim people get in below the deck where the ground is .5 to .6 m lower.
+        walls(d, "mixed", ring, QUAY, QUAY + RIM)
     for a, b in ((13.2, 45.6), (50.0, west), (east, 268.5)):
         d.box("mixed", a, b, -14, 14, 0, 3.8)
     d.box("mixed", 13.2, west, -14, 14, 3.8, UPPER)
