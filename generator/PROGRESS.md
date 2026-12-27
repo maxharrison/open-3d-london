@@ -71,6 +71,16 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-27: One place into a finished map
+
+- `scripts/patch.sh` puts the models or building corrections of one place into a copy of a finished map, without a build of the piece. It took 2 minutes 25 seconds for the clock tower at Clapham Common. Of 27,566 files, 3 changed: the model, `models.js` and `piece.json` of 2-2. No tile of the ground changed, so all edges stay.
+- Checked with Wembley Stadium on an older copy of the outer ring that did not have it: the model, its row in `models.js` and the files of the cell to the south are the same as in the full build. The near file of its own cell differs in four numbers out of 14,000, by a centimetre, the number of a door and the direction of one roof turned by half a circle.
+- Bridges, streets and anything that moves the ground still need a build of the piece, and the script says so.
+
+### 2026-12-27: Names of streets
+
+- `names.py` writes the names of streets, squares and parks for each cell. The whole map has 805 files with 2.3 MB, and the largest has 12 kB.
+
 ### 2026-12-26: Tiny and odd areas
 
 - A small area builds even with few or no buildings, mapped heights, streets or street names. Where no outline near has a mapped height and the survey shows none, a building gets two floors, 6.8 m. A square is at least 100 m wide.

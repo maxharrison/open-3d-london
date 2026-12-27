@@ -46,6 +46,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `shots.py` | Photographs the small test areas before and after a change |
 | `heights.py` | Compares building heights with LiDAR |
 | `cid.py` | Compares OSM with TfL cycling data |
+| `patch.py` | Puts the models of one place into a finished map. `scripts/patch.sh` runs it. |
 
 Run a tool with `uv run --locked generator/src/audit.py` after a build. The audit covers the area that was built last. A type is partly drawn when some of its features are missing or incomplete, and the reasons follow in brackets. It judges ground areas by their surface alone, so a pitch drawn as plain grass counts as drawn.
 
@@ -77,6 +78,18 @@ Eight small areas are for testing. Each builds in under 25 seconds from a centra
 | `terrace` | Terraced streets in Kennington |
 | `park` | St James's Park, with its lake, paths and trees |
 | `embankment` | River walls, stairs and piers at Westminster, and Westminster Bridge |
+
+## Put one place into a finished map
+
+```sh
+./scripts/patch.sh clapham-common path/to/map path/to/new-map
+```
+
+The first path is a folder in `overrides/places/`, which has to be committed. The second is a finished map, the folder that holds `tiles/`, and the third is the new copy. The finished map stays as it is.
+
+The script builds the cells around the place twice with the code that made the map, once without the place and once with it, and copies only the files that differ. That takes two to three minutes. At the end it compares every file of both maps and lists those that differ. The page of the new map needs a viewer build, because the horizon can change too.
+
+It works for models and for corrections of buildings. It stops where a change reaches the ground, a street or a bridge, and those need a build of the piece. `built.json` beside `tiles/` names the commit that built each piece and the places that were put in later. For a map without that file, give the commit with `--code`.
 
 ## Coordinates
 

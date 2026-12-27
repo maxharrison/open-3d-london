@@ -42,7 +42,7 @@ def spots(folder):
     found = []
     for path in folder.glob("*.geojson"):
         if path.stem not in LAYERS:
-            sys.exit(f"{path} changes the streets or the ground. Build the piece.")
+            sys.exit(f"{path.relative_to(ROOT)} changes the streets or the ground. Build the piece.")
         for entry in json.loads(path.read_text())["features"]:
             props, shape = entry["properties"], entry["geometry"]
             if "bridge" in props:
