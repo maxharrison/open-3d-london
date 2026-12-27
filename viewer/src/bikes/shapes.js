@@ -43,8 +43,11 @@ function skin(rings, closed = false) {
 }
 const point = ([x, y, z]) => new THREE.Vector3(x, y, z);
 
+// The place on a rounded outline. square goes from 2, an oval, towards a box.
+const round = (v, square) => Math.sign(v) * Math.abs(v) ** (2 / square);
+
 // A tube along a curve. size is a radius or [half width, half height], or one of these for each point.
-export function tube(points, size, sides = 8, steps = points.length > 2 ? 4 * (points.length - 1) : 1) {
+export function tube(points, size, sides = 8, steps = points.length > 2 ? 4 * (points.length - 1) : 1, square = 2) {
   const curve = points.length > 2 ? new THREE.CatmullRomCurve3(points.map(point), false, 'centripetal') : new THREE.LineCurve3(...points.map(point));
   const sizes = (Array.isArray(size) && size.length === points.length && points.length > 2 ? size : points.map(() => size)).map(s => [s].flat());
   return skin(Array.from({ length: steps + 1 }, (_, k) => {
@@ -56,18 +59,36 @@ export function tube(points, size, sides = 8, steps = points.length > 2 ? 4 * (p
     const [w, h] = [0, 1].map(n => THREE.MathUtils.lerp(sizes[i][n] ?? sizes[i][0], sizes[i + 1][n] ?? sizes[i + 1][0], f));
     return Array.from({ length: sides }, (_, j) => {
       const a = (j + .5) * 2 * Math.PI / sides;
-      return at.clone().addScaledVector(side, w * Math.cos(a)).addScaledVector(up, h * Math.sin(a));
+      return at.clone().addScaledVector(side, w * round(Math.cos(a), square)).addScaledVector(up, h * round(Math.sin(a), square));
     });
   }));
 }
 
-// A soft block from rings [z, y, half width, half height]. square goes from 2, an oval, towards a box.
+// A soft block from rings [z, y, half width, half height].
 export function loft(rings, square = 3, sides = 12) {
-  const round = v => Math.sign(v) * Math.abs(v) ** (2 / square);
   return skin(rings.map(([z, y, w, h]) => Array.from({ length: sides }, (_, j) => {
     const a = (j + .5) * 2 * Math.PI / sides;
-    return new THREE.Vector3(w * round(Math.cos(a)), y + h * round(Math.sin(a)), z);
+    return new THREE.Vector3(w * round(Math.cos(a), square), y + h * round(Math.sin(a), square), z);
   })));
+}
+
+// A flat body from its outline of [z, y], seen from the side, with soft edges.
+export function slab(points, half, edge, steps = 28) {
+  const outline = new THREE.CatmullRomCurve3(points.map(([z, y]) => new THREE.Vector3(0, y, z)), true, 'centripetal').getSpacedPoints(steps).slice(1).map(p => [p.z, p.y]);
+  const middle = [0, 1].map(k => outline.reduce((sum, p) => sum + p[k], 0) / outline.length);
+  return skin([[-half, 1], [edge - half, 0], [half - edge, 0], [half, 1]].map(([x, inset]) => outline.map(p => {
+    const away = [p[0] - middle[0], p[1] - middle[1]], k = 1 - inset * edge / Math.hypot(...away);
+    return new THREE.Vector3(x, middle[1] + away[1] * k, middle[0] + away[0] * k);
+  })));
+}
+
+// An open tub from rings [y, half width, back, front], from the floor up. The front edge stands a little higher.
+export function tub(rings, wall, sides = 20) {
+  const loop = ([y, w, back, front], inside) => Array.from({ length: sides }, (_, j) => {
+    const a = -(j + .5) * 2 * Math.PI / sides, c = round(Math.cos(a), 3.4), s = round(Math.sin(a), 3.4);
+    return new THREE.Vector3((w - inside) * c, y + .1 * (y - rings[0][0]) * s, (back + front) / 2 + ((front - back) / 2 - inside) * s);
+  });
+  return skin([...rings.map(ring => loop(ring, 0)), ...rings.slice().reverse().map(ring => loop(ring, wall))]);
 }
 
 // Something round about an axle: a profile of [x, radius], closed into a ring unless solid.
@@ -124,18 +145,18 @@ export function piece(name, origin = [0, 0, 0], tilt = 0) {
   };
 }
 
-export function wheel(name, at, { radius, tyre, spokes, hub, flange, colour = SILVER }) {
+export function wheel(name, at, { radius, tyre, spokes, hub, flange, colour = SILVER, rims = GREY, wires = SILVER }) {
   const part = piece(name, at), round = 36, rim = radius - 2 * tyre;
   part.add('matt', BLACK, turned(Array.from({ length: 8 }, (_, j) => {
     const a = j * Math.PI / 4;
     return [tyre * Math.cos(a), radius - tyre + tyre * Math.sin(a)];
   }), at, round, false));
-  part.add('metal', GREY, turned([[-.6 * tyre, rim + .006], [.6 * tyre, rim + .006], [.5 * tyre, rim - .014], [-.5 * tyre, rim - .014]], at, round, false));
+  part.add('metal', rims, turned([[-.6 * tyre, rim + .006], [.6 * tyre, rim + .006], [.5 * tyre, rim - .014], [-.5 * tyre, rim - .014]], at, round, false));
   part.add('metal', colour, turned([[-hub, .012], [-hub * .8, flange], [hub * .8, flange], [hub, .012]], at, 14));
   for (let k = 0; k < spokes; k++) {
     // Neighbours lean to opposite sides of the hub, forward and back in turn.
     const a = k * 2 * Math.PI / spokes, b = a + (k % 4 < 2 ? 1 : -1) * .5, x = (k % 2 ? 1 : -1) * hub * .75;
-    part.add('metal', SILVER, tube([[x, at[1] + flange * Math.cos(b), at[2] + flange * Math.sin(b)],
+    part.add('metal', wires, tube([[x, at[1] + flange * Math.cos(b), at[2] + flange * Math.sin(b)],
       [0, at[1] + rim * Math.cos(a), at[2] + rim * Math.sin(a)]], .0012, 3));
   }
   return part;
