@@ -35,6 +35,8 @@ COMPASS = {d: i * 22.5 for i, d in enumerate("N NNE NE ENE E ESE SE SSE S SSW SW
 FLOOR = 3.4
 # How high the eaves of a semi-detached house are in the survey, in metres.
 EAVES = 5.4
+# A building that touches a taller one shows it in the survey for this many metres.
+OVERHANG = 3
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
 
@@ -72,12 +74,12 @@ def structure(tags):
 
 
 def surface(polygon, sites, lidar):
-    """Height of a footprint in the LiDAR surface, or 0 if there is none to trust. The 2017 to 2020 survey can
-    predate the building on a construction site. The 90th percentile matches tagged heights."""
+    """Height of a footprint in the LiDAR surface, and that of half of it, or 0 if there is none to trust. The 2017 to
+    2020 survey can predate the building on a construction site. The 90th percentile matches tagged heights."""
     if not lidar or sites.query(polygon.representative_point(), predicate="within").size:
-        return 0
+        return 0, 0
     measured = lidar.measure(polygon)
-    return measured["p90"] if measured else 0
+    return (measured["p90"], measured["median"]) if measured else (0, 0)
 
 
 def only_floors(tags):
@@ -157,6 +159,25 @@ def estimator(outlines, gardens, sites, lidar):
     parks = s.STRtree(gardens)
     sites = s.STRtree(sites + [row[0] for row in outlines if row[1].get("building") == "construction"])
 
+    everyone = s.STRtree([row[0] for row in outlines])
+
+    def alone(polygon, height, low, parts):
+        """The height without the walls and overhangs of a taller building that touches it, which the survey shows
+        over the edge of a low one. Half of the footprint stays below low."""
+        beside = everyone.query(polygon, predicate="dwithin", distance=.5)
+        tall = [part[0] for part in parts if part[3] > .95 * height]
+        for i in beside:
+            other = heights[i] or surface(everyone.geometries[i], sites, lidar)[1]
+            if other > .95 * height:
+                tall.append(everyone.geometries[i])
+        if not tall:
+            return height
+        rest = polygon.difference(s.union_all(tall).buffer(OVERHANG))
+        if rest.area >= 20:
+            return min(height, max(FLOOR, lidar.measure(rest, outline=polygon)["p90"]))
+        # All of a small house can be that near to its neighbours, and its own front is as tall as theirs.
+        return max(FLOOR, low) if height > 20 else height
+
     def missing(polygon, outline=True, parts=()):
         if outline and (polygon.area < 40 or (
                 polygon.area < 200 and parks.query(polygon.centroid, predicate="within").size)):
@@ -164,7 +185,10 @@ def estimator(outlines, gardens, sites, lidar):
         # A tower mapped as a part has its own height. Measure the rest of the building without it.
         taller = [part[0] for part in parts if part[3]]
         rest = polygon.difference(s.union_all(taller)) if taller else polygon
-        height = surface(rest if rest.area > 20 else polygon, sites, lidar)
+        rest = rest if rest.area > 20 else polygon
+        height, low = surface(rest, sites, lidar)
+        if height >= 3 and height > 2 * low:
+            height = alone(rest, height, low, parts)
         # Lower values are cleared sites.
         if height < 3:
             # A small area can have fewer outlines with a height, or none.
@@ -175,7 +199,7 @@ def estimator(outlines, gardens, sites, lidar):
 
     def counted(polygon, floors):
         # Outside this range the survey shows another building, a cleared site or a taller one overhead.
-        height = surface(polygon, sites, lidar)
+        height = surface(polygon, sites, lidar)[0]
         if 2 <= height / floors <= 8:
             return height, "LiDAR p90, which fits the floor count"
         return floors * FLOOR, f"{FLOOR} m for each floor"
