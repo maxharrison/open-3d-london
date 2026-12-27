@@ -26,17 +26,18 @@ One finger or the left button moves the map, and what one holds stays below it. 
 
 Checked in headless Chrome with real mouse, wheel, key and touch events, in a window of 1600 by 913 and on an imitated phone. What one holds stayed below the finger in 34 of 35 drags and pinches, straight down and tilted, to within a hundredth of a pixel. The other was a block 1.2 km away near the horizon, where the map moves as if one held a nearer point. The camera did not move when a finger came or went, and nothing was drawn at rest.
 
-Problems left: the camera can get into the towers of Tower Bridge and into other models without a generated building. Zooming in at a hand-made tower that is slimmer than its generated building stops early. Not tried on a real phone, on a real trackpad, in Safari or in Firefox.
+Problems left: the camera can get into the towers of Tower Bridge and into other models without a generated building. Zooming in at a hand-made tower that is slimmer than its generated building stops early. Drags, pinches and the wheel give the same result in Firefox and WebKit. Not tried on a real phone or a real trackpad.
 
 ### 2026-12-27: What stands in the streets
 
 `street.js` draws lamps, traffic lights, beacons, bus stops and shelters, phone boxes, post boxes, benches, bollards, bins, cycle stands and the stairs to the Underground. The positions come from the new files `street_<col>_<row>.js` of the generator, and the models from `furniture.js`. A person, a bike and a car stop at them, and the camera passes them. A click names them, and says which lamps are estimated.
 
-Checked on Generator's files for all of London: a picture of each kind by day and at dusk except the old lamp, the sides of each kind against a person and a car, and all 56 starts. In 45 seconds of riding at three places, no frame took longer than 20 ms, as before.
+Checked on Generator's `london-4`: a picture of each kind by day and most at dusk, the sides of each kind against a person and a car, and all 56 starts. The nearest thing to a start is 4.3 m away. In 45 seconds of riding at three places, on High 1 of 2,706 frames took longer than 20 ms, and none on Low. Of 661,568 doors, 788 have something in their first metre. Rides in Firefox and WebKit show no errors.
 
 Problems left:
 
-- Some lamps stand in the crown of a tree.
+- The stairs to the Underground are only painted, because the ground has no hole there.
+- At a traffic light on the right kerb or on an island, the head for people on foot faces the wrong way.
 - Lamps do not light the ground.
 
 ### 2026-12-27: All ways to travel joined

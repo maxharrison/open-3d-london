@@ -6,7 +6,7 @@ import { readJson } from './read.js';
 // How far away each level still shows, and what a car can hit, in metres.
 const NEAR = 60, FAR = 350, SOLID = 60;
 
-// glow marks lamps and lit glass. They shine as much as the windows do at dusk.
+// glow marks lamps and lit glass. They shine as much as the windows do at dusk. Below 0 it marks dark places.
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 });
 material.onBeforeCompile = shader => {
   Object.assign(shader.uniforms, windows);
@@ -14,7 +14,8 @@ material.onBeforeCompile = shader => {
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nglowing = glow;');
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float glowing;\nuniform float lit, lamp;')
     .replace('#include <lights_fragment_maps>', daylight)
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * glowing * 2.5 * lit * lamp;');
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * max(glowing, 0.0) * 2.5 * lit * lamp;')
+    .replace('#include <opaque_fragment>', 'outgoingLight *= 1.0 + min(glowing, 0.0);\n#include <opaque_fragment>');
 };
 
 // Draw the lamps, benches, post boxes and all else that stands in the streets, round the camera. Each kind has one mesh for

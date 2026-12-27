@@ -5,8 +5,9 @@ import { linear } from './materials.js';
 
 // Light models of what stands in the streets of London, for thousands of copies. Metres, the origin on the ground, the
 // front towards +z. Each kind has near and far, one indexed geometry each with position, normal, color and glow. glow goes from
-// 0 to 1 and marks what shines at night. solid is what a car hits: [half width, half depth, height] of a box round the
-// origin, or null. Everything is plain: no names, no cyphers, no signs and no adverts.
+// 0 to 1 and marks what shines at night. Below 0 it is the share of the light that does not reach a dark place. solid is what a
+// car hits: [half width, half depth, height] of a box round the origin, or null. Everything is plain: no names, no cyphers, no
+// signs and no adverts.
 
 const RED = 0x8c0405, BLACK = 0x050607, IRON = 0x0b0d0e, STEEL = 0x3a3f43, GREY = 0x23282b, WHITE = 0xc8c8c0, GLASS = 0x18262c,
   WARM = 0xffd9a0, COOL = 0xf4f7ff, WOOD = 0x35200f, AMBER = 0xff5a00, STONE = 0x6b675f, BLUE = 0x02124a;
@@ -213,21 +214,20 @@ const bin = () => ({
 
 function tubeEntrance() {
   const w = 1.35, l = 2.4, rails = [], steps = [];
-  // Railings on three sides stand on a kerb. The stair between them gets darker towards the bottom.
+  // Railings on three sides stand on a kerb. The stair between them gets darker towards the bottom. It is only painted, and
+  // rises to the top of the kerb, because the pavement slopes and would cover it.
+  const step = (k, from, long) => [STONE, -Math.min(.98, .3 + .1 * k), box(2 * w, .3, long, 0, Math.min(.27, .05 + .055 * k) - .15, from - long / 2)];
   const row = (a, b, count) => {
     for (let k = 0; k <= count; k++) rails.push(box(.022, .85, .022, a[0] + (b[0] - a[0]) * k / count, .6, a[1] + (b[1] - a[1]) * k / count));
-    rails.push(beam([a[0], 1.05, a[1]], [b[0], 1.05, b[1]], .028), beam([a[0], .25, a[1]], [b[0], .25, b[1]], .016));
+    rails.push(beam([a[0], 1.05, a[1]], [b[0], 1.05, b[1]], .028), beam([a[0], .38, a[1]], [b[0], .38, b[1]], .016));
   };
   row([w, l], [w, -l], 12); row([-w, l], [-w, -l], 12); row([-w, -l], [w, -l], 7);
-  for (let k = 0; k < 8; k++) {
-    const shade = [0x5a564f, 0x45413b, 0x332f2b, 0x24211e, 0x171513, 0x0d0c0b, 0x060505, 0x020202][k];
-    steps.push([shade, 0, new THREE.PlaneGeometry(2 * w, .3).rotateX(-Math.PI / 2).translate(0, .05, l - .15 - .3 * k)]);
-  }
-  steps.push([0x010101, 0, new THREE.PlaneGeometry(2 * w, 2 * l - 2.4).rotateX(-Math.PI / 2).translate(0, .05, -1.2)]);
+  for (let k = 0; k < 8; k++) steps.push(step(k, l - .3 * k, .3));
+  steps.push(step(8, 0, l));
   return {
-    near: join(...steps, [STONE, 0, ...pair(x => [box(.16, .17, 2 * l + .16, x * w, .085, 0)]), box(2 * w, .17, .16, 0, .085, -l)], [BLUE, 0, ...rails],
+    near: join(...steps, [STONE, 0, ...pair(x => [box(.16, .3, 2 * l + .16, x * w, .15, 0)]), box(2 * w, .3, .16, 0, .15, -l)], [BLUE, 0, ...rails],
       [BLUE, .3, box(2 * w + .1, .34, .07, 0, 2.55, l)], [IRON, 0, ...pair(x => [box(.09, 2.75, .09, x * w, 1.375, l)])], [WHITE, .5, box(2 * w - .1, .02, .08, 0, 2.36, l)]),
-    far: join([0x090808, 0, plate('y', 2 * w, 2 * l, 0, .05, 0)], [BLUE, 0, ...pair(x => ['x', '-x'].map(way => plate(way, 2 * l, .5, x * w, .8, 0))), ...['z', '-z'].map(way => plate(way, 2 * w, .5, 0, .8, -l)),
+    far: join([STONE, -.9, plate('y', 2 * w, 2 * l, 0, .27, 0)], [BLUE, 0, ...pair(x => ['x', '-x'].map(way => plate(way, 2 * l, .5, x * w, .8, 0))), ...['z', '-z'].map(way => plate(way, 2 * w, .5, 0, .8, -l)),
       box(2 * w, .34, .07, 0, 2.55, l)], [IRON, 0, ...pair(x => [shaft([[0, .06], [2.7, .06]], x * w, l, 3)])]),
     solid: [1.45, 2.5, 1.1]
   };
