@@ -5,6 +5,7 @@ import { aircraft } from './aircraft.js';
 import { setupCollision } from './collide.js';
 import { setupControls } from './controls.js';
 import { detail, setupDetail } from './detail.js';
+import { bikes, setupCycling } from './cycle.js';
 import { setupDriving } from './drive.js';
 import { setupLight } from './light.js';
 import { createSurfaces } from './materials.js';
@@ -178,7 +179,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     drawn = now;
     if (!beating) beating = requestAnimationFrame(beat);
     const start = performance.now();
-    const street = driving.active || roaming.walking;
+    const street = driving.active || cycling.active || roaming.walking;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
       const x = target.x - mesh.position.x, z = target.z - mesh.position.z;
@@ -289,26 +290,31 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const driving = setupDriving({
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut: () => roaming.getOut(), ui
   });
+  const cycling = setupCycling({
+    renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff: () => roaming.getOut(cycling), ui
+  });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, ui, area, highest: stream.highest
+    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest
   });
   const travel = {
-    get active() { return driving.active || roaming.active; },
+    get active() { return driving.active || cycling.active || roaming.active; },
     get flight() { return roaming.flying && roaming.flight; },
-    get outlook() { return driving.heading ?? roaming.outlook; },
+    get outlook() { return driving.heading ?? cycling.heading ?? roaming.outlook; },
     get pos() { return roaming.active ? roaming.pos : controls.target; },
-    get heading() { return driving.heading ?? roaming.heading; },
+    get heading() { return driving.heading ?? cycling.heading ?? roaming.heading; },
     stop() {
       driving.stop();
+      cycling.stop();
       roaming.stop();
     },
     teleport(x, z) {
+      if (cycling.active) return cycling.teleport(x, z);
       roaming.stop();
       driving.teleport(x, z);
     }
   };
   setupNames({ nearby: stream.nearby, where() {
-    if (!driving.active && !roaming.walking || ui.open) return;
+    if (!driving.active && !cycling.active && !roaming.walking || ui.open) return;
     // Whoever has other ground or water well below stands on a deck.
     const { x, y, z } = travel.pos;
     return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) };
@@ -317,7 +323,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // The places of the start screen that this map holds.
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
-    return { ...place, walk: spot(place.walk), drive: spot(place.drive), fly: spot(place.fly) };
+    return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
   }).filter(({ drive: { x, z } }) => stream.has(x, z));
   const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
@@ -337,35 +343,39 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       stream.expect();
       const { x, y, z, heading } = spot[mode];
       if (mode === 'drive') driving.teleport(x, z, y, heading);
+      else if (mode === 'cycle') cycling.teleport(x, z, y, heading);
       else roaming.startAt(mode, spot[mode]);
     },
-    kinds: mode => (mode === 'drive' ? vehicles : aircraft).map(({ name }) => name),
+    kinds: mode => (mode === 'drive' ? vehicles : mode === 'cycle' ? bikes : aircraft).map(({ name }) => name),
     go(mode) {
       stopFocus();
       // As long as the view of a place is not moved, start where the start screen would. Its middle can lie in the river.
-      const { x, z } = controls.target;
+      const { x, y, z } = travel.pos, away = spot => Math.hypot(spot[mode].x - x, spot[mode].z - z);
       if (!travel.active && shown && x === shown.view[0] - origin[0] && z === origin[1] - shown.view[1]) this.start(mode, shown);
-      else if (mode !== 'drive') roaming.go(mode);
-      else if (!driving.active && !roaming.getIn()) {
-        // From the place of the walk or the flight, or from the middle of the view.
-        const { x, z } = travel.pos;
-        roaming.stop();
-        if (driving.start(x, z)) return;
+      else if (mode === 'walk' || mode === 'fly') roaming.go(mode);
+      else {
+        const ride = mode === 'drive' ? driving : cycling;
+        if (ride.active || roaming.getIn(ride)) return;
+        // From the place of the walk or the flight, or from the middle of the view. A person who walks gets the bike right there.
+        const heading = mode === 'cycle' && roaming.walking ? roaming.heading : undefined;
+        travel.stop();
+        if (ride.start(x, z, y, heading)) return;
         // No road is near, such as on a quay. Take the start of a place close by.
-        const away = ({ drive }) => Math.hypot(drive.x - x, drive.z - z), [place] = spots.toSorted((a, b) => away(a) - away(b));
+        const [place] = spots.toSorted((a, b) => away(a) - away(b));
         if (place && away(place) < 400) this.start(mode, place);
       }
     },
-    kind: mode => mode === 'drive' ? driving.kind : mode === 'fly' ? roaming.kind : '',
+    kind: mode => mode === 'drive' ? driving.kind : mode === 'cycle' ? cycling.kind : mode === 'fly' ? roaming.kind : '',
     step(mode, by) {
       if (mode === 'drive') driving.step(by);
+      else if (mode === 'cycle') cycling.step(by);
       else if (mode === 'fly') roaming.step(by);
     },
     // Where one is and looks, in the grid, with a link that opens the page there.
     where() {
       const at = travel.active ? travel.pos : controls.target, way = camera.getWorldDirection(new THREE.Vector3());
       const grid = p => [origin[0] + p.x, origin[1] - p.z, p.y], [east, north, up] = grid(at), aim = at.clone();
-      const doing = driving.active ? 'driving' : { walk: 'walking', fly: 'flying' }[document.body.dataset.mode] ?? 'looking around';
+      const doing = { walk: 'walking', cycle: 'cycling', drive: 'driving', fly: 'flying' }[document.body.dataset.mode] ?? 'looking around';
       // On the ground, aim the link at the spot where the view meets the ground, but not too far away.
       if (travel.active && !travel.flight) {
         const flat = Math.hypot(way.x, way.z), reach = way.y < 0 ? Math.min(150, (camera.position.y - at.y) * flat / -way.y) : 150;
@@ -382,11 +392,11 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       redraw();
       roaming.resume();
     },
-    restart: () => driving.active ? driving.restart() : roaming.restart(),
+    restart: () => (driving.active ? driving : cycling.active ? cycling : roaming).restart(),
     free: () => roaming.lookAround(),
-    camera: () => ['Near', 'Middle', 'Far'][(driving.active ? driving : roaming).look.reach],
+    camera: () => ['Near', 'Middle', 'Far'][(driving.active ? driving : cycling.active ? cycling : roaming).look.reach],
     nextCamera(by) {
-      (driving.active ? driving : roaming).look.next(by);
+      (driving.active ? driving : cycling.active ? cycling : roaming).look.next(by);
       redraw();
     },
     light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,

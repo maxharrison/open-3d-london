@@ -10,7 +10,7 @@ const haven = names => names.map(name => link('https://polyhaven.com/a/' + name.
 
 export const about = `
   <h2>Open 3D London</h2>
-  <p>A model of London at true scale, made with AI from open data. Walk, drive and fly around it.</p>
+  <p>A model of London at true scale, made with AI from open data. Walk, cycle, drive and fly around it.</p>
   <p>Parts of it are estimates, such as fronts, roofs, trees and street markings. Do not use it to find your way, or for
     anything where safety counts.</p>
   <p>Houses come from OpenStreetMap. Where it has none yet, such as in parts of Wembley, the map shows grass. You can

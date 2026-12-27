@@ -311,7 +311,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     resting = before.distanceToSquared(camera.position);
     camera.lookAt(aim.set(pos.x + Math.sin(angle) * spec.ahead, level + spec.aim + Math.max(0, tilt) * far, pos.z + Math.cos(angle) * spec.ahead));
     ui.show({ speed, hint: forward < -.3 ? 'Reverse' : '' }, [['r2', 'W', 'Go'], ['l2', 'S', 'Brake'], ['Left stick', 'A D', 'Steer'],
-      ['y', 'F', 'Get out'], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3', 'Walk · Drive · Fly'], ['r1', 'Space', 'Handbrake'], ['◀ ▶', 'Q E', spec.name],
+      ['y', 'F', 'Get out'], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'], ['r1', 'Space', 'Handbrake'], ['◀ ▶', 'Q E', spec.name],
       ['view', 'V', 'Camera']]);
     redraw();
   }

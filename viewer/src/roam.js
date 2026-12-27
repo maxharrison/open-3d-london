@@ -8,7 +8,7 @@ const turnTo = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 // Walk as a person seen from behind, fly a plane, or look around with a free camera. All three share
 // the ground, walls and roofs that stop the car.
-export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, ui, area, highest }) {
+export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest }) {
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3(), wish = new THREE.Vector3(), ahead = new THREE.Vector3(),
     head = new THREE.Vector3(), seen = new THREE.Matrix4();
   const keys = new Set();
@@ -117,7 +117,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const near = nearCar() || Boolean(nearPlane());
     ui.show({ hint: falling ? 'Parachute' : '' }, [
       ['Left stick', 'W A S D', falling ? 'Steer' : 'Walk'], ['Right stick', 'Mouse', 'Look'],
-      ...falling ? [] : [['y', 'F', near ? 'Get in' : 'Fly', near]], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3', 'Walk · Drive · Fly'],
+      ...falling ? [] : [['y', 'F', near ? car?.ride === cycling ? 'Get on' : 'Get in' : 'Fly', near]], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ...falling ? [] : [['a', 'Shift', 'Run'], ['x', 'Space', 'Jump']], ['view', 'V', 'Camera']]);
   }
   function fly(dt, input, pad) {
@@ -145,7 +145,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     altitude = Math.max(0, flight.above);
     const stopped = flight.landed && !flight.speed;
     ui.show(flight.figures(), [['Left stick', '↑ ↓', 'Dive, climb'], ['Left stick', '← →', 'Roll'], ['r2 l2', 'W S', 'Speed'],
-      ['y', 'F', flight.landed ? 'Get out' : 'Jump', stopped], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3', 'Walk · Drive · Fly'],
+      ['y', 'F', flight.landed ? 'Get out' : 'Jump', stopped], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ['l1 r1', 'A D', 'Rudder'], ['◀ ▶', 'Q E', flight.spec.name], ['l3', 'G', 'Wheels'], ['b', 'B', 'Flaps'], ['view', 'V', 'Camera']]);
   }
   function drift(dt, input) {
@@ -277,14 +277,14 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   function nearPlane() {
     return parked && pos.distanceTo(flight.pos) < 4;
   }
-  // Stand within a step or two of the car's side, whatever its size.
+  // Stand within a step or two of the side of the car or the bike, whatever its size.
   function nearCar() {
     if (!car) return false;
     const x = pos.x - car.position.x, z = pos.z - car.position.z, sin = Math.sin(car.yaw), cos = Math.cos(car.yaw);
     return Math.abs(x * cos - z * sin) < car.body[0] + 2 && Math.abs(x * sin + z * cos) < car.body[1] + 2 &&
       Math.abs(pos.y - car.position.y) < 2;
   }
-  // F gets out of the car, back in beside it, into the plane anywhere else, and out of the plane.
+  // F gets out of the car or off the bike, back in beside it, into the plane anywhere else, and out of the plane.
   function change() {
     if (mode === 'look') lookAround();
     else if (mode === 'fly') {
@@ -312,17 +312,18 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       flight.board();
       enter('fly');
     } else if (nearCar()) {
+      const { ride } = car;
       halt();
       car = null;
-      driving.resume();
+      ride.resume();
     } else if (!canopy.parent) launch(pos.x, pos.z, facing);
   }
-  function getOut() {
-    car = driving.leave();
-    const { position, yaw: heading, body } = car;
+  function getOut(ride = driving) {
+    car = { ...ride.leave(), ride };
+    const { position, yaw: heading, body, sides = [-1, 1, 2, 0] } = car;
     world.prepare(position);
     // Step out on the right, the driver's side, or wherever there is room.
-    for (const angle of [-1, 1, 2, 0]) {
+    for (const angle of sides) {
       const a = heading + angle * Math.PI / 2, far = body[angle % 2 ? 0 : 1] + .65;
       const x = position.x + Math.sin(a) * far, z = position.z + Math.cos(a) * far;
       const floor = world.floor(x, z, position.y + .6);
@@ -332,7 +333,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     }
     ui.say('No room to get out');
     car = null;
-    driving.resume();
+    ride.resume();
   }
   function lookAround() {
     if (mode === 'look') {
@@ -362,6 +363,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   function stop() {
     car = null;
     driving.tidy();
+    cycling.tidy();
     if (!mode) return;
     halt();
     ui.enter();
@@ -382,19 +384,21 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (name === mode) return;
     if (name === 'walk') {
       if (driving.active) getOut();
+      else if (cycling.active) getOut(cycling);
       else if (mode === 'fly') change();
       else startWalk(controls.target.x, controls.target.z);
     } else if (mode === 'walk') {
       if (nearPlane()) change();
       else if (!canopy.parent) launch(pos.x, pos.z, facing);
     } else {
-      const { x, z } = controls.target, heading = driving.heading ?? Math.atan2(x - camera.position.x, z - camera.position.z);
+      const { x, z } = controls.target, heading = driving.heading ?? cycling.heading ?? Math.atan2(x - camera.position.x, z - camera.position.z);
       driving.stop();
+      cycling.stop();
       launch(x, z, heading);
     }
   }
-  function getIn() {
-    if (mode !== 'walk' || !nearCar()) return false;
+  function getIn(ride = driving) {
+    if (mode !== 'walk' || !nearCar() || car.ride !== ride) return false;
     change();
     return true;
   }
