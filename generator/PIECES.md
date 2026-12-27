@@ -51,6 +51,7 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/<piece>/near_<col>_<row>.js` | `document.currentScript.near(gzip)`, numbered by cell |
 | `out/tiles/<piece>/names_<col>_<row>.js` | `document.currentScript.names(gzip)`, numbered by cell |
 | `out/tiles/<piece>/street_<col>_<row>.js` | `document.currentScript.street(gzip)`, numbered by cell |
+| `out/tiles/<piece>/tracks_<col>_<row>.js` | `document.currentScript.tracks(gzip)`, numbered by cell |
 | `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
 | `out/tiles/<piece>/model_<name>.js` and `model_<name>_far.js` | `document.currentScript.model(gzip)`, as today |
 | `out/tiles/<piece>/map.png` | Two pixels per metre, from the north-west corner of the first cell of the piece |
@@ -150,6 +151,31 @@ A reviewed entry in `overrides/places/<area>/furniture.geojson` adds one thing. 
 ```
 
 `osm` says whether the licence of the source lets the position go into OpenStreetMap. The collection has the same `crs` as the other files in `overrides/`.
+
+### Tracks of a cell
+
+Gzipped JSON, for the page to draw rails and sleepers, and for trains later. The ballast and the platforms are kinds of surface in the tiles.
+
+```js
+[texts, tracks]
+// each track
+[line, operator, kind, use, way, level, speed, drawn, points]
+```
+
+| Part | Contents |
+| --- | --- |
+| `line`, `operator` | The number of the text in `texts`, or -1 |
+| `kind` | 0 railway, 1 light rail, 2 Underground, 3 narrow gauge |
+| `use` | 0 running track, 1 siding, 2 crossover |
+| `way` | 1 if trains run in the order of the points, -1 against it, 0 for both ways or not known. Without a tag, the track on the left of a pair counts. |
+| `level` | The layer in OSM: 0 on the ground, more on a bridge |
+| `speed` | The limit in miles per hour, or 0 |
+| `drawn` | 0 in a model of a station or a bridge that has its own rails, 1 for rails and sleepers, 2 for rails alone where a road crosses |
+| `points` | `x`, `y` and height in centimetres. The first point counts from the north-west corner of the cell and from sea level, and each next one from the point before. |
+
+- The top of a rail is 0.15 m above the points. In a road the points lie 0.15 m below it, and elsewhere on the ballast. A track slopes down to a road over 5 m.
+- A track ends at each switch, at the edge of a cell, of a road and of a model with its own tracks. The next one starts at the same point and height.
+- `tracks.py` writes the files at the end of a build. For a map of many pieces, write them all at the end, like the names.
 
 ### Far file of a cell
 

@@ -11,7 +11,8 @@ from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing
 
 from lidar import DSM, GROUND
-from profiles import ROADS, on_ground
+from levels import level as layer
+from profiles import ROADS, on_ground, way_width
 from scenery import features
 
 # How far a track bed reaches from the middle of its track, in metres.
@@ -54,18 +55,26 @@ with rasterio.open("out/terrain.tif") as src:
     # The fill goes by the bare survey, so the ground that yards.py raised lifts nothing around it.
     with rasterio.open(GROUND) as corrected:
         ground = np.where(valid, corrected.read(1), ground)
-    # A railway in a cutting is no pit, and neither is the hall of its station.
-    tracks = [line.buffer(TRACK) for tags, line in features("rails") if tags.get("tunnel", "no") == "no"]
-    crossed = s.STRtree(tracks)
-    # The strip between two tracks, such as a platform, is as low as they are.
-    beds = s.get_parts(s.union_all(tracks).buffer(BESIDE).buffer(-BESIDE)).tolist()
+    # A railway in a cutting is no pit, and neither is the hall of its station. The strip between two tracks, such as a
+    # platform, is as low as they are.
+    tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in features("rails")
+              if tags.get("tunnel", "no") == "no"]
+    sunk, beds, raised = (s.get_parts(s.union_all([bed for side, bed in tracks if side == level]).buffer(BESIDE)
+                                      .buffer(-BESIDE)).tolist() for level in (-1, 0, 1))
+    crossed = s.STRtree([bed for _, bed in tracks])
     halls = [shape.buffer(-TRACK) for tags, shape in features("buildings") if tags.get("building") == "train_station"
              and len(crossed.query(shape, predicate="intersects"))]
-    # A street on the ground keeps its edges, also where a track goes below it.
-    streets = [line.buffer(STREET) for tags, line in features("ways") if on_ground(tags)
+    # A street on the ground keeps its edges where a hall or a track goes below it. One that dips below a viaduct
+    # stays as low as it is.
+    streets = [(line, way_width(tags) / 2 + 1) for tags, line in features("ways") if on_ground(tags)
                and (tags.get("highway") or "").removesuffix("_link") in ROADS]
-    cut = [shape.difference(s.union_all(near.geometries[near.query(shape)])) for near in [s.STRtree(streets)]
-           for shape in beds + halls]
+    lines = s.STRtree([line for line, _ in streets])
+
+    def without(shape, wide):
+        """A shape less the streets on the ground, up to a distance from their middle or up to their edge."""
+        near = [streets[i] for i in lines.query(shape, predicate="dwithin", distance=STREET)]
+        return shape.difference(s.union_all([line.buffer(wide or edge) for line, edge in near]))
+    cut = raised + [without(shape, None) for shape in beds] + [without(shape, STREET) for shape in sunk + halls]
     cut = [shape for shape in cut if not shape.is_empty]
     low = rasterize(cut, out_shape=ground.shape, transform=src.transform).astype(bool) if cut else roads
     np.maximum(ground, floor, out=ground, where=valid & ~roads & ~low)

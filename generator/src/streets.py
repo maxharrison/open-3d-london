@@ -35,12 +35,12 @@ HEADROOM = {"service": 3.2, "residential": 4, "unclassified": 4, "living_street"
 COLOURS = {"river": (74, 109, 115),
            "garden": (108, 130, 73), "construction": (165, 135, 99), "plaza": (185, 174, 156),
            "grass": (105, 136, 66), "scrub": (67, 94, 47), "flowerbed": (122, 93, 56),
-           "sand": (193, 172, 130), "gravel": (159, 147, 127), "lake": (63, 102, 105),
+           "sand": (193, 172, 130), "gravel": (159, 147, 127), "ballast": (121, 113, 104), "lake": (63, 102, 105),
            "pavement": (173, 166, 151), "asphalt_path": (113, 108, 100), "steps": (149, 142, 130),
            "setts": (144, 138, 126), "cobbles": (128, 122, 111), "fountain": (90, 143, 148),
            "road": (74, 73, 72), "paved_road": (153, 144, 133), "sett_road": (130, 123, 113), "bus_lane": (139, 64, 56),
            "cycleway": (90, 89, 85), "paved_cycleway": (157, 150, 138), "marking": (221, 218, 204),
-           "yellow_marking": (214, 178, 64), "crossing": (230, 228, 213)}
+           "yellow_marking": (214, 178, 64), "crossing": (230, 228, 213), "platform": (173, 166, 151)}
 # Lane arrow heads, in degrees to the left of the direction of travel.
 TURNS = {"through": 0, "slight_left": 30, "left": 70, "sharp_left": 110,
          "slight_right": -30, "right": -70, "sharp_right": -110}
@@ -892,19 +892,23 @@ def car_parks(areas):
 def main():
     with open("data/build/river.geojson") as file:
         river = [p for row in json.load(file)["features"] for p in get_parts(shape(row["geometry"])) if p.area > 0]
-    ways, areas, decks, steps = split(list(simple(features("ways"))), list(car_parks(list(features("areas")))),
-                                     list(features("bridges")), union_all(river))
+    ways, areas, decks, steps, rails, grades = split(
+        list(simple(features("ways"))), list(car_parks(list(features("areas")))), list(features("bridges")),
+        union_all(river))
     net = build_network(ways, areas, features("kerbs"), features("kerb_points"),
                         features("stop_points"), features("buildings"))
     net.layers["river"].extend(river)
     airfield.draw(net)
-    greens.draw(net)
+    greens.draw(net, rails)
+    for i, deck in enumerate(decks):
+        if deck.rail:
+            net.decks[i].layers["ballast"].append(deck.reach)
     # Half-metre pixels keep narrow lanes legible without changing the terrain grid.
     with rasterio.open("data/build/shade.tif") as shade:
         paint_map(net, decks, shade)
     for i, deck in enumerate(decks):
         deck.level = net.decks[i]
-    build_tiles(net.layers, net.constraints, decks, net.passages, net.flights, steps)
+    build_tiles(net.layers, net.constraints, decks, net.passages, net.flights, steps, rails, grades)
 
 
 if __name__ == "__main__":

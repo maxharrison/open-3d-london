@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 
 from cells import CELL, ORIGIN, read_area
 from decks import polygonal
-from levels import level
+from models import halls
 from scenery import features
 
 # Land that is paved where nothing says otherwise.
@@ -39,8 +39,10 @@ DRIVES, ASIDE = .4, 1.7
 # A home in a suburb stands alone, in a pair or in a short row, and has this many square metres. A garden belongs to it
 # up to this far away. Streets with no building this near are taken for a suburb that nobody has mapped yet.
 SHORT, HOME, AROUND = 4, (35, 200), 25
-# Half the width of the bed of a track, and half the gap between two beds that is part of them.
-BED, BETWEEN = 3, 2
+# Half the width of the bed of a track, and half the gap between two beds that is part of them. Platforms stand on it.
+BED, BETWEEN = 3, 6
+# An island up to so many square metres between the tracks is ballast too.
+ISLAND = 1000
 # Every place decides by what lies this near.
 REACH = ROAD + 2 * ELSEWHERE
 
@@ -102,23 +104,26 @@ def suburban(shapes):
     return shapes[homes], s.points(door[~drive]), s.points(door[drive])
 
 
-def track_beds(net):
-    """The beds of the railways in the open. Under a viaduct they lie only where nothing else is mapped."""
-    beds, below = [], []
-    for tags, line in features("rails"):
-        if tags.get("tunnel", "no") == "no":
-            raised = tags.get("bridge", "no") != "no" or level(tags) > 0
-            (below if raised else beds).append(line.buffer(BED, cap_style="flat"))
-    beds, below = (s.get_parts(polygonal(s.union_all(shapes, grid_size=.01).buffer(BETWEEN).buffer(-BETWEEN)))
-                   for shapes in (beds, below))
-    mapped = s.STRtree([p for layer in net.layers.values() for p in layer])
-    free = [bed.difference(s.union_all(mapped.geometries[mapped.query(bed.buffer(PATH))], grid_size=.01).buffer(PATH),
-                           grid_size=.01) for bed in below]
-    return [p for shape in (*beds, *free) for p in s.get_parts(polygonal(shape))]
+def track_beds(rails):
+    """The beds of the railways on the ground, and the ground below the others, which is no lawn."""
+    beds, below, built = [], [], s.union_all([area for area, _, rails in halls() if rails])
+    for tags, line in rails:
+        if "hidden" in tags:
+            continue
+        # A track can meet the floor of a station at an angle, so let its bed run on before the cut.
+        cap = "square" if line.boundary.dwithin(built, .1) else "flat"
+        (below if "deck" in tags else beds).append(line.buffer(BED, cap_style=cap))
+    found = []
+    for shapes in (beds, below):
+        area = polygonal(s.union_all(shapes, grid_size=.01).buffer(BETWEEN).buffer(-BETWEEN))
+        holes = [s.Polygon(ring) for part in s.get_parts(area) for ring in part.interiors]
+        area = s.union_all([area, *(hole for hole in holes if hole.area < ISLAND)], grid_size=.01)
+        found.append(s.get_parts(polygonal(area.difference(built))).tolist())
+    return found
 
 
-def draw(net):
-    """Add the beds of the railways and the lawns to the street layers of the ground."""
+def draw(net, rails):
+    """Add the beds of the railways and the lawns to the street layers of the ground. rails has the tags and lines."""
     paint = ("marking", "yellow_marking", "crossing")
     trees = {"roads": [p for kind in STREETS for p in net.layers[kind]],
              "others": [p for kind, layer in net.layers.items() if kind not in STREETS + paint for p in layer],
@@ -131,9 +136,9 @@ def draw(net):
             trees["hard"].append(geom.buffer(0))
         elif tags.get("landuse") == "residential":
             trees["housing"].append(geom.buffer(0))
-    beds = track_beds(net)
-    trees["hard"] += beds
-    net.layers["gravel"] += beds
+    beds, below = track_beds(rails)
+    trees["hard"] += beds + below
+    net.layers["ballast"] += beds
     trees = {name: s.STRtree(shapes) for name, shapes in trees.items()}
     if len(trees["roads"].geometries):
         west, south, east, north = s.total_bounds(trees["roads"].geometries)

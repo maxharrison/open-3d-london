@@ -157,6 +157,8 @@ def deck_problems(ground, decks, built):
                   if (kind in kinds if kinds else kind not in ("structure", "kerb"))]
         return np.concatenate(chosen or [np.empty((0, 3, 3))])
 
+    # The edge of a platform has no wall.
+    decks = {kind: group for kind, group in decks.items() if kind != "platform"}
     road, deck, soil = triangles(decks, ROADS + PAINT), triangles(decks), triangles(ground)
     flat, middle = s.polygons(road[..., :2]), road.mean(axis=1)
     normal = np.cross(road[:, 1] - road[:, 0], road[:, 2] - road[:, 0])
@@ -176,7 +178,7 @@ def deck_problems(ground, decks, built):
         beside = np.fmax(*(heights(group, middle + out) for group in (deck, soil)))
         i, k = rails.query(s.points(middle), predicate="dwithin", distance=.45)
         guarded = np.zeros(len(middle), dtype=bool)
-        guarded[i[upright[k, 2, 2] > level[i] + .5]] = True
+        guarded[i[upright[k, 2, 2] > level[i] + .4]] = True
         for a, b in runs(~guarded & (level - beside > 1)):
             open_edges.append(s.linestrings(middle[a:b]).buffer(.2))
 

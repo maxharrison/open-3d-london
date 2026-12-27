@@ -18,6 +18,7 @@ from cells import CELL, ORIGIN, OUT, TILE, inside, pack_mesh, planes, read_area,
 from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
 from far import HEIGHTS, write_far
 from spans import join_models
+from tracks import lay_beds, platforms
 from terraces import climb, find_terraces, guards, sample, side_walls, without_modelled
 from objects import write_objects
 from scenery import features
@@ -344,7 +345,7 @@ def build_cell(folder, cell, tiles, kinds, corner, near, hidden):
     return [*cell, mask, west, north, east, south, bottom, top]
 
 
-def build_tiles(layers, constraints, decks, passages, flights, steps):
+def build_tiles(layers, constraints, decks, passages, flights, steps, rails, grades):
     about = read_area()
     folder = OUT / about["piece"]
     # Only pieces of the same map can stay beside this one.
@@ -380,12 +381,18 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     lay_out(decks, layers, origin, heights, smoothed)
-    terraces = find_terraces(decks, origin, smoothed)
+    roads = [deck for deck in decks if not deck.rail]
+    streets = [s.transform(p, lambda xy: (xy - origin) * [1, -1])
+               for kind in ("road", "paved_road", "sett_road", "pavement", "asphalt_path", "cycleway", "paved_cycleway",
+                            "steps", "setts", "cobbles", "plaza") for p in layers[kind]]
+    lay_beds(grades, [*streets, *(mouth.buffer(2.5) for deck in roads for mouth in deck.mouths)], np.array(origin),
+             heights, smoothed)
+    terraces = find_terraces(roads, origin, smoothed)
     climbs = climb(flights, steps, [*decks, *terraces], smoothed, origin)
     # They can run on a little to reach the deck.
     layers["steps"].extend(s.transform(line, lambda xy: xy * [1, -1] + origin)
                            .buffer(flights[i][1] / 2, cap_style="flat") for i, (line, *_) in climbs.items())
-    join_models(decks, origin)
+    join_models(roads, origin)
     street = banks.build(decks, smoothed)
     for terrace in terraces:
         terrace.build(banks.ground if banks.level is not None else partial(sample, smoothed))
@@ -394,8 +401,11 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
                                    ((banks.faces, terrace.faces), (banks.tops, terrace.tops)))
     ends = {flights[i][0].wkb: (line, flights[i][1], *levels) for i, (line, _, levels) in climbs.items()}
     banks.faces, banks.tops = (np.concatenate(group) for group in
-                               zip((banks.faces, banks.tops), guards(decks, ends, origin, street),
+                               zip((banks.faces, banks.tops), guards(roads, ends, origin, street),
                                    side_walls(climbs, flights, [*decks, *terraces], street, origin)))
+    slabs = platforms(rails, decks, streets, np.array(origin), partial(sample, street))
+    for slab in slabs:
+        slab.sink(street)
     corner = np.array(about["corner"])
     objects, homes, trees, models, shared = write_objects(folder, origin, smoothed, layers, passages,
                                                           [*decks, *terraces])
@@ -455,6 +465,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
         np.save(SHORE, banks.shore)
     np.save(HEIGHTS, street)
     empty = {kind: [] for kind in trees}
+    stands = [(slab, faces, faces[:, [0, 2], :2].mean(axis=1)) for slab in slabs for faces in [slab.sides()]]
     middles = banks.faces[:, [0, 2], :2].mean(axis=1), banks.tops[..., :2].mean(axis=1)
     names = ["ground", *layers, "structure", "kerb"]
     tiles, jobs = defaultdict(list), []
@@ -488,6 +499,11 @@ def build_tiles(layers, constraints, decks, passages, flights, steps):
                     area = polygonal(pier.intersection(box))
                     if area.area >= .01:
                         over.append((area, empty, field, "pavement", pier.boundary, np.empty((0, 6, 3)), area))
+                for slab, faces, centres in stands:
+                    area = polygonal(slab.area.intersection(box))
+                    if area.area >= .01:
+                        over.append((area, empty, slab.field, "platform", slab.area.boundary, faces[within(centres)],
+                                     s.Polygon()))
                 water = [("river", banks.water, banks.level), *(("lake", *basin) for basin in banks.basins)]
                 water = [(kind, polygonal(body.intersection(box)), level) for kind, body, level in water]
                 water = water, polygonal(banks.beach.intersection(box))
