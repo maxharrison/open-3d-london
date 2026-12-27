@@ -9,9 +9,9 @@ Best effect first. Photos come from Wikimedia Commons, and the maintainer has al
 | Batch | What | Models | Photos to look for first |
 | --- | --- | --- | --- |
 | 1 | The City cluster and four train sheds: 22 Bishopsgate, the Leadenhall Building, 20 Fenchurch Street, the Scalpel, Heron Tower, Tower 42, King's Cross, St Pancras, Paddington, Liverpool Street, and One Park Drive and the BT Tower from batch 2 | 13 | Done on 2026-12-27 |
-| 2 | Canary Wharf and single towers: 8 and 25 Canada Square, Landmark Pinnacle, 1 Churchill Place, St George Wharf Tower, One Blackfriars | 6 | The tops |
-| 3 | Waterloo, Victoria, Euston, Charing Cross, London Bridge, Cannon Street, Marylebone, Fenchurch Street, Blackfriars, Stratford | 10 | Fronts, and the roofs from above |
-| 4 | The rest of the City cluster | 9 | The towers that are newer than the survey |
+| 2 | Canary Wharf and single towers: 8 and 25 Canada Square, Landmark Pinnacle, 1 Churchill Place, St George Wharf Tower, One Blackfriars | 6 | Done on 2026-12-27 |
+| 3 | Waterloo, Victoria, Euston, Charing Cross, London Bridge, Cannon Street, Marylebone, Fenchurch Street, Blackfriars, Stratford | 10 | Done on 2026-12-27 |
+| 4 | The rest of the City cluster, without 2 Finsbury Avenue, which has only two open photos | 9 | The towers that are newer than the survey |
 | 5 | Towers that people know by their shape: Strata, the three Barbican towers, Centre Point, Euston Tower, Millbank Tower, Shell Centre, Baltimore Tower, South Bank Tower | 10 | One side is enough for most |
 | 6 | Vauxhall, Nine Elms and Elephant and Castle | 10 | |
 | 7 | The flats south of Canary Wharf | 10 | |
@@ -40,20 +40,20 @@ What is wrong today, in general:
 | 1 | The Shard | way/31110737 | 310 | OSM | 2-1 | full model | Good |  |
 | 2 | 22 Bishopsgate | way/717332347 | 280 | OSM and survey | 2-1 | **model** | | 1 |
 | 3 | One Canada Square | way/5986754 | 235 | OSM and survey | 3-1 | full model | Good |  |
-| 4 | Landmark Pinnacle | way/365809822 | 235 | survey | 3-1 | generated | Plain grey box. The bands of balconies are missing | 2 |
+| 4 | Landmark Pinnacle | way/365809822 | 235 | survey | 3-1 | **model** | | 2 |
 | 5 | Heron Tower (110 Bishopsgate) | way/96937598 | 230 | OSM and survey | 2-1 | **model** | | 1 |
 | 6 | The Leadenhall Building | way/309413981 | 224 | OSM and survey | 2-1 | **model** | | 1 |
 | 7 | Newfoundland | way/532616070 | 220 | survey | 3-1 | full model | Good |  |
 | 8 | Hampton Tower | way/362219033 | 215 | survey | 3-1 | generated | Plain grey box | 7 |
-| 9 | HSBC, 8 Canada Square | way/5986805 | 209 | OSM and survey | 3-1 | generated | Plain box, right size | 2 |
+| 9 | HSBC, 8 Canada Square | way/5986805 | 209 | OSM and survey | 3-1 | **model** | | 2 |
 | 10 | One Park Drive | way/534219763 | 207 | OSM and survey | 3-1 | **model** | | 1 |
 | 11 | 8 Bishopsgate | way/1136851840 | 205 | OSM | 2-1 | generated | Stepped blocks, right outline. Newer than the survey | 4 |
-| 12 | Citi, 25 Canada Square | way/190714752 | 200 | OSM and survey | 3-1 | generated | Plain box, right size | 2 |
+| 12 | Citi, 25 Canada Square | way/190714752 | 200 | OSM and survey | 3-1 | **model** | | 2 |
 | 13 | The Scalpel | way/498820075 | 190 | OSM and survey | 2-1 | **model** | | 1 |
 | 14 | Tower 42 | way/166431059 | 189 | OSM and survey | 2-1 | **model** | | 1 |
 | 15 | BT Tower | way/5022282 | 188 | OSM and survey | 2-1 | **model** | | 1 |
 | 16 | Bagshaw Building (Wardian East) | way/499615259 | 184 | survey | 3-1 | generated | Plain box of the right height | 7 |
-| 17 | St George Wharf Tower | way/184057015 | 181 | OSM and survey | 2-2 | generated | Cylinder with a flat top. The fins and the wind turbine on top are missing | 2 |
+| 17 | St George Wharf Tower | way/184057015 | 181 | OSM and survey | 2-2 | **model** | | 2 |
 | 18 | 30 St Mary Axe | way/4959489 | 180 | OSM | 2-1 | full model | Good |  |
 | 19 | Amory Tower | way/373827544 | 180 | survey | 3-1 | generated | Plain box of the right height | 7 |
 | 20 | 100 Bishopsgate | way/665615923 | 176 | OSM and survey | 2-1 | generated | Stepped blocks, right outline | 4 |
@@ -63,11 +63,11 @@ What is wrong today, in general:
 | 24 | Broadgate Tower | way/455277718 | 165 | OSM and survey | 2-1 | add-on | Has a model of its steel frame. The slopes and the glass behind are plain | 4 |
 | 25 | Principal Tower | way/679575406 | 165 | OSM and survey | 2-1 | generated | Round corners missing, no lines | 4 |
 | 26 | 40 Charter Street | way/791658610 | 164 | floors x 3.1 | 3-1 | generated | Plain box of the right height | 8 |
-| 27 | One Blackfriars Tower | way/389881291 | 164 | OSM and survey | 2-1 | generated | 28 stepped parts. The smooth belly is missing | 2 |
+| 27 | One Blackfriars Tower | way/389881291 | 164 | OSM and survey | 2-1 | **model** | | 2 |
 | 28 | Opus | way/964724670 | 163 | OSM | 2-1 | generated | Still marked as construction in OSM. Newer than the survey | 9 |
 | 29 | 20 Fenchurch Street | way/201247295 | 160 | OSM and survey | 2-1 | **model** | | 1 |
 | 30 | One Leadenhall | way/143113934 | 159 | OSM | 2-1 | generated | 31 parts, outline good. Newer than the survey | 4 |
-| 31 | Barclays, 1 Churchill Place | way/5986929 | 157 | OSM and survey | 3-1 | generated | Plain box, right size | 2 |
+| 31 | Barclays, 1 Churchill Place | way/5986929 | 157 | OSM and survey | 3-1 | **model** | | 2 |
 | 32 | Park Hyatt, One Nine Elms | way/1052491830 | 157 | survey | 2-2 | generated | Blocks of the right height from parts, plain fronts | 6 |
 | 33 | 5 Churchill Place | way/31106556 | 157 | OSM and survey | 3-1 | generated | Plain box of the right height | 8 |
 | 34 | 40 Bank Street | way/140129371 | 156 | OSM and survey | 3-1 | generated | Plain box of the right height | 8 |
@@ -174,16 +174,16 @@ Before these models, every large station was one block with rows of office windo
 | St Pancras | way/4256246 and the hotel beside it | **model** | The brick hotel with spires and clock tower, the single wide arch of the shed, the flat glass deck to the north | 1 |
 | Paddington | way/947381552 | **model** | Four parallel arched roofs of glass and iron, crossed by two transepts, the hotel in front | 1 |
 | Liverpool Street | way/4959629 | **model** | Glass and iron sheds with pointed gables, two brick towers at the entrances | 1 |
-| Waterloo | way/4245075 | Dark block with windows | The curved stone front with the Victory Arch, rows of glass ridges, the long blue curve of the former international platforms | 3 |
-| Victoria | relation/6036811, relation/6039362 | Red blocks round an empty yard | Two stone fronts side by side, the glass canopy, two arched roofs behind | 3 |
-| Euston | way/4960746 | Dark block beside empty ground | Long low black front with a colonnade, flat deck. It is being rebuilt, so check what stands there now | 3 |
-| Charing Cross | way/27038418 and Embankment Place | Block, with a round part of 50 m | The French-style hotel with the Eleanor Cross, the great arches of Embankment Place on the river | 3 |
-| London Bridge | way/140152277 | The best one today: OSM gives it waves of roof | The waving silver canopies, the brick arches along Tooley Street | 3 |
-| Cannon Street | way/140208745 | Offices, the two river towers are modelled | The two brick towers, the garden roof behind them | 3 |
-| Marylebone | way/193375859, way/193375864 | Low block | Small red brick front, iron and glass canopy to the hotel | 3 |
-| Fenchurch Street | way/22650557 | Block with offices above | Grey brick front with round windows and a curved gable | 3 |
-| Blackfriars | way/147969007 | The bridge is modelled, the north hall is a block | Solar roof across the river, glass hall in Queen Victoria Street | 3 |
-| Stratford | way/147221111 | Block | Curved glass hall with a sweeping roof | 3 |
+| Waterloo | way/4245075 | **model** | The curved stone front with the Victory Arch, rows of glass ridges, the long blue curve of the former international platforms | 3 |
+| Victoria | relation/6036811, relation/6039362 | **model** | Two stone fronts side by side, the glass canopy, two arched roofs behind | 3 |
+| Euston | way/4960746 | **model** | Long low black front with a colonnade, flat deck. It is being rebuilt, so check what stands there now | 3 |
+| Charing Cross | way/27038418 and Embankment Place | **model** | The French-style hotel with the Eleanor Cross, the great arches of Embankment Place on the river | 3 |
+| London Bridge | way/140152277 | **model** | The waving silver canopies, the brick arches along Tooley Street | 3 |
+| Cannon Street | way/140208745 | **model** | The two brick towers, the garden roof behind them | 3 |
+| Marylebone | way/193375859, way/193375864 | **model** | Small red brick front, iron and glass canopy to the hotel | 3 |
+| Fenchurch Street | way/22650557 | **model** | Grey brick front with round windows and a curved gable | 3 |
+| Blackfriars | way/147969007 | **model** | Solar roof across the river, glass hall in Queen Victoria Street | 3 |
+| Stratford | way/147221111 | **model** | Curved glass hall with a sweeping roof | 3 |
 | Clapham Junction | way/100708412, ten roofs | Small blocks | Brick entrance on the hill, sixteen platforms, a long covered bridge | 12 |
 | Stratford International | way/108399432 | Low block | Long glass box over the cutting | 12 |
 | Farringdon, Whitechapel, Ealing Broadway, Finsbury Park, Vauxhall, Willesden Junction, Lewisham | way/142321396, way/289193423, way/315184347, way/44288552, way/251633261, relation/5479804, way/469104417 | Small blocks and roofs | One front or roof each | 12 |
