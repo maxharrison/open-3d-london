@@ -11,6 +11,7 @@ import { createSurfaces } from './materials.js';
 import { setupInterface } from './interface.js';
 import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
+import { setupNames } from './names.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupPace } from './pace.js';
 import { places } from './places.js';
@@ -306,6 +307,12 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       driving.teleport(x, z);
     }
   };
+  setupNames({ nearby: stream.nearby, where() {
+    if (!driving.active && !roaming.walking || ui.open) return;
+    // Whoever has other ground or water well below stands on a deck.
+    const { x, y, z } = travel.pos;
+    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) };
+  } });
   const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
   // The places of the start screen that this map holds.
   const spots = places.map(place => {

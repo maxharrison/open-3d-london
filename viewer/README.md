@@ -38,6 +38,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
+| `names.js` | The name of the road, path or park at the top |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Materials of buildings, roofs and trees |
 | `doors.js`, `trims.js`, `squares.js` | Doors, shopfronts, ledges, window surrounds, dormers and chimney pots near the camera |
@@ -130,7 +131,7 @@ Beside the list of places is a card that asks people to help. In a narrow window
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
 
-While you travel, the page shows the speed in km/h, the height when flying, and the small map. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
+While you travel, the page shows the speed in km/h, the height when flying, and the small map. On the ground it also shows the name of the road, path, square or park at the top. A new name has to last a second, and a crossing keeps the road that you follow. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 
 **Esc** or Options opens the menu with the whole map, light, camera, sound, all controls and **Back to home**, which ends the trip and opens the start screen. D-pad down opens the picker for **Walk**, **Drive** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
 

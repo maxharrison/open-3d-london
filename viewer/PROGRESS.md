@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: The names of the roads
+
+On foot and in a car, the top of the page shows the road, path, square or park where one is. The names come from the new files `names_<col>_<row>.js` of the generator, which load within 100 m.
+
+Checked in 13 places with Generator's first files, such as on the M4 and on the Great West Road below it, at Bank, over Tower Bridge and in Hyde Park. A drive across Whitehall kept the name of the street it came from.
+
 ### 2026-12-27: Report a fault from the map
 
 **See something wrong? Fix it on GitHub** stands beside the frame rate, and **I** does the same. It opens the form **Report a fault** with the place, the height, the way of travel, the direction of view and a link to the same view.

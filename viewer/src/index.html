@@ -42,6 +42,9 @@
   #fault:hover { opacity: 1; text-decoration: underline; }
   #fault kbd { font-size: 10px; line-height: 13px; margin: 0 0 0 6px; padding: 0 4px; }
   body[data-open] #fault, body[data-touch] #fault kbd { display: none; }
+  #street { position: absolute; top: 24px; left: 50%; max-width: 70vw; translate: -50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
+  #street.on { opacity: .85; }
+  body[data-open] #street { display: none; }
   #touch { display: none; position: absolute; left: 0; right: 0; bottom: 64px; padding: 0 24px; text-align: center; font-size: 16px; pointer-events: none;
     text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   body[data-touch]:not([data-mode], [data-open]) #touch { display: block; }
@@ -201,6 +204,7 @@
   <p id="hint"></p>
 </div>
 <p id="note" role="status"></p>
+<p id="street"></p>
 <div id="chips"></div>
 <div id="minimap" title="Click to drive from the nearest road · Scroll to zoom"><canvas></canvas></div>
 <p id="strip"></p>
