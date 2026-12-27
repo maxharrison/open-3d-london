@@ -1,0 +1,119 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533052,
+          180083
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/london-bridge-station.glb",
+        "sha256": "c3caa6316af83836170e769b4abf04d22c8bb895cb410f10fea4126f94abdc71",
+        "far": "models/london-bridge-station-far.glb",
+        "far_sha256": "9f984abfc2e4d0cac51b6660850757ee4467de16c56aa4912b08505717a0407b",
+        "landmark": true,
+        "replaces": {
+          "way/1380025075": 1,
+          "way/1380025074": 3,
+          "way/1380025087": 1,
+          "way/1380025079": 2,
+          "way/1380025078": 2,
+          "way/1380025086": 2,
+          "way/1380025077": 2,
+          "way/1380025081": 2,
+          "way/1380025084": 2,
+          "way/1380025080": 1,
+          "way/1380025083": 2,
+          "way/1380025082": 2,
+          "way/1380025085": 2,
+          "way/140152277": 26,
+          "way/1380025070": 2,
+          "way/1380025071": 2,
+          "way/1380025069": 2,
+          "way/1380025068": 2,
+          "way/1380025088": 4,
+          "way/1380025067": 2,
+          "way/1380025076": 5,
+          "way/1380025073": 2,
+          "way/1380025072": 2
+        },
+        "source": "OSM way/140152277 v26 and its 22 parts for the outline and the plan of every canopy, EA 1 m LiDAR (first return DSM) for the heights and waves of the canopies, the level of the tracks and all roofs, and the listed photos for the fronts, the entrances, the platforms and the concourse. Tracks beyond the canopies, the escalators and the front in St Thomas Street are estimates.",
+        "reason": "The generated building is a solid block with flat canopies. It has no waves, no platforms or tracks, no concourse and none of its entrances.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_Station_entrance_September_2023.jpg",
+            "author": "DaHuzyBru",
+            "date": "2023-09-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_station_Tooley_Street_entrance_2023-11-15.jpg",
+            "author": "Matt Brown",
+            "date": "2023-11-15",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_station_Tooley_Street_entrance_2025-05-01.jpg",
+            "author": "Matt Brown",
+            "date": "2025-05-01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_platforms_7_%5E_8_-_geograph.org.uk_-_8341586.jpg",
+            "author": "DS Pugh",
+            "date": "2026-06-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_Station_(rebuilt)_-_platform_2_-_geograph.org.uk_-_5755203.jpg",
+            "author": "Stephen Craven",
+            "date": "2018-04-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_Concourse_1.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2023-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_Concourse_2.jpg",
+            "author": "Tim Sheerman-Chase",
+            "date": "2023-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_Station_(52038979144).jpg",
+            "author": "James Petts from London, England",
+            "date": "2022-04-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_station_(38697813105).jpg",
+            "author": "Daniel from Glasgow, United Kingdom",
+            "date": "2018-01-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Bridge_railway_stn_new_entrance_2012.JPG",
+            "author": "Sunil060902",
+            "date": "2012-07-09",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}
