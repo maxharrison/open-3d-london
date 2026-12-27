@@ -73,6 +73,13 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-27: Low buildings beside towers
+
+- A tower that hangs over a low building made the low one as tall as itself. Now a building whose survey is mostly low, and that touches one about as tall as its highest part, counts only what lies more than 3 m from the tall one. The restaurant beside Tower 42, way/166514748, goes from 158 m to 5 m, and way/140235964 at Canary Wharf from 123 m to 11 m.
+- On central the first version of the rule changed 267 of 31,116 estimated heights, and the final one, which asks for a taller neighbour, 209.
+- Checked against 119 buildings with a mapped height or floor count that the rule would change: 81 come closer to it, and 38 get further away. Those keep their mapped height in the map.
+- Not checked: a build of a whole piece.
+
 ### 2026-12-27: Street furniture
 
 - `furniture.py` writes lamps, signals, beacons, bus stops, phone boxes, benches and more for each cell, from OSM and the finished tiles. No tile changes. The whole map has 292,622 things in 805 files with 3.3 MB, and 158,572 of them are estimated lamps. All cells take half an hour.
