@@ -36,7 +36,7 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 
 The page opens on the start screen, over Tower Bridge. Choose a place, then **Walk**, **Cycle**, **Drive**, **Fly** or **Look around freely**, then a vehicle. **Enter** twice walks at Tower Bridge.
 
-You need a keyboard or a game controller to travel. A phone or tablet alone can look around.
+On a phone or a tablet you can walk and look around. Cycling, driving and flying need a keyboard or a game controller.
 
 | Action | Keyboard and mouse | PlayStation controller | Xbox controller |
 | --- | --- | --- | --- |
