@@ -227,13 +227,19 @@ def bed(u, v):
     return float(np.interp(v, [BUFFERS, -40, 20, LAST_V], [.95, .62, .5, .2]))
 
 
-def lane(m, name, u0, u1, stops, height, lift=0, sides=()):
+# People walk on the simple file. The viewer cuts its walls into level strips, so the top of a long wall that slopes can be
+# missing. There the sides of the platforms rise this much above them, which still lets people step down.
+# A rise of .5 to .6 m neither stops people nor lets them step up, so the ends of the track beds have the edge too.
+LIP = .35
+
+
+def lane(m, name, u0, u1, stops, height, lift=0, sides=(), lip=0):
     """A strip along the tracks that follows a height. sides also draws its flanks down to another height."""
     for v0, v1 in zip(stops, stops[1:]):
         z0, z1 = height((u0 + u1) / 2, v0) + lift, height((u0 + u1) / 2, v1) + lift
         quad(m, name, p3(u0, v0, z0), p3(u1, v0, z0), p3(u1, v1, z1), p3(u0, v1, z1), UP)
         for u, way, deep in sides:
-            quad(m, name if deep < .5 else "stone", p3(u, v0, z0), p3(u, v1, z1), p3(u, v1, z1 - deep), p3(u, v0, z0 - deep), flat_way(way, 0))
+            quad(m, name if deep < .5 else "stone", p3(u, v0, z0 + lip), p3(u, v1, z1 + lip), p3(u, v1, z1 - deep), p3(u, v0, z0 - deep), flat_way(way, 0))
 
 
 def tracks(m, far):
@@ -246,7 +252,7 @@ def tracks(m, far):
     stops = [BUFFERS, 77, 112, LAST_V] if far else [BUFFERS, -60, -40, 20, 55, 77, 86, 99, 112, 118, 129, LAST_V]
     for a, b in zip(edges[::2], edges[1::2]):
         sides = [(u, way, 1.2) for u, way in ((a, -1), (b, 1)) if -10 < u < 54]
-        lane(m, "floor", a, b, stops, platform, 0, sides)
+        lane(m, "floor", a, b, stops, platform, 0, sides, LIP if far else 0)
         z = platform((a + b) / 2, LAST_V)
         # A ramp down at the end of each platform.
         quad(m, "floor", p3(a, LAST_V, z), p3(b, LAST_V, z), p3(b, LAST_V + .3, BASE), p3(a, LAST_V + .3, BASE), flat_way(0, 1))
@@ -255,7 +261,7 @@ def tracks(m, far):
     for u0, u1 in BEDS:
         lane(m, "dark", u0, u1, stops, bed)
         quad(m, "stone", p3(u0, BUFFERS, .5), p3(u1, BUFFERS, .5), p3(u1, BUFFERS, PLATFORM), p3(u0, BUFFERS, PLATFORM), flat_way(0, 1))
-        z = bed(u0, LAST_V)
+        z = bed(u0, LAST_V) + (LIP if far else 0)
         quad(m, "dark", p3(u0, LAST_V, BASE), p3(u1, LAST_V, BASE), p3(u1, LAST_V, z), p3(u0, LAST_V, z), flat_way(0, 1))
     if far:
         return
@@ -822,6 +828,9 @@ def between(m, far):
     # The floor under them rises to the platforms.
     rise = lambda u, v: float(np.interp(np.dot(np.array([u, v]) - WEST_FOOT, ALONG), [8, 21], [HALL, PLATFORM]))
     cover(m, "floor", link.difference(floor).segmentize(20 if far else 6), rise)
+    # A wall closes the gap between the shed and the parcels office.
+    f = Front(m, at(*sub(WIDTH + .3, 21.2)), at(-26.5, 35), at(-30, 10))
+    flat(f, "brick", 0, f.length, BASE, 7.2, 0)
     f = Front(m, at(*sub(0, -7)), at(*sub(0, FIRST)), at(*sub(5, 0)))
     flat(f, "brick", 0, f.length, BASE, 7.7, .02)
     # The parcels office: a hipped roof with a flat top and a glass lantern.
