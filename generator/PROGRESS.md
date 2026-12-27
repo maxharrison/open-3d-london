@@ -11,21 +11,18 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 ## Faults to fix
 
-- [ ] A small `AREA` stops the build when fewer than seven of its outlines have a mapped height, because `missing` in `objects.py` always asks for the 7 nearest. `AREA=529440,175290,300` shows it. It must also work with none at all. Afterwards, CONTRIBUTING.md can recommend squares of less than 600 m again.
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
 - [ ] Two small places of the corrected ground, which Modeller found. A short piece of retaining wall stands across the end of the slope at Chelsea Bridge, E528556 N177917. The ground rises to the surface of the access ramp at the Thames Barrier, E541443 N179850, by 1.8 m.
 - [ ] Ground shows through a deck at two small places that are new in `east-4`, E538015 N183189 (2 m²) and E539448 N179034 (1.3 m²). The raised ground is the likely cause.
-- [ ] The slipway at the Royal Albert Dock still has a gap of 3 to 4 cm with water at its top, N180661.5, so a walker cannot enter it.
 - [ ] Classes that OSM has in the whole map and that are not drawn, in this order: walls (845 km) and retaining walls (139 km), which can be rows like the garden walls; streams (50 km), ditches (26 km) and drains (4 km) that are only lines; hard pitches (121 ha) and running tracks (12 ha); playgrounds (135 ha); fences and hedges, which need a new kind; golf bunkers, tees and greens; outdoor pools; dams and weirs; beaches without a tide tag; the roof shapes many, side_hipped, butterfly, sawtooth and slanted.
 - [ ] Small joined homes of the 1980s at Beckton and the old Surrey Docks can miss the type `semi`. Modeller counts 1,086 and 146 homes there, and the code finds 764 and 90. Without the homes under 40 m², Modeller has 802 and 104. Look up which type a joined home of 30 to 40 m² gets. `victorian` looks too old there.
-- [ ] Where two decks meet along a lane, they can differ by some centimetres, and thin strips of concrete show between them. At the slip road onto the eastbound M4, E518583 N178323, it is 13 cm. On the A406, E543195 N186286, a slit a few decimetres long is open. A short piece of parapet stands alone there beside the right wall. Two decks less than about 20 cm apart could stay one surface there.
+- [ ] On the A406, E543195 N186286, a slit a few decimetres long is open between two decks that slope past each other, 0.5 to 1 m apart. A short piece of parapet stands alone there beside the right wall. The road itself is free.
 - [ ] A mast such as the Crystal Palace transmitter, way/4960820, is drawn as a glass office tower. Without a model, leave out `man_made=mast` and `tower:type=communication`, or draw a plain shaft.
-- [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. The Regent's Canal, way/373395041, stands at 16.92 m, about 35 cm above the bare survey. Work the levels out from the whole extract, as `turned.json` does for the streets.
+- [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. Work the levels out from the whole extract, as `turned.json` does for the streets.
 - [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
 - [ ] Two long flat buildings at White City, E523472 N181135, touch the sides of the raised road beside them.
 - [ ] The check script finds no large fault in the whole map. Its largest places are decks steeper than 12%, at E543146 N186346 (297 m²), E543253 N179375 (287 m²), E519003 N186593 (264 m²), E535854 N178118 (180 m²) and E526696 N180847 (154 m²), and ground through a deck at E535909 N174112 and E522729 N187538 (about 7 m² each).
 - [ ] Car parks lie at the height of a pavement, with a kerb along every aisle. Asphalt at the height of the road would be better.
-- [ ] A slab 27 cm high lies across Serpentine Road, E527587 N180151. It is way/19853585, steps with `step_count=1` on a line 16 m long, so its only tread covers the whole line. A car jumps over it.
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
 - [ ] Poplar station, way/170221172, is a brick block of five floors on the ground, E537674 N180621. The real one is a hall across the tracks, on a viaduct. The tracks stand at about 7.4 m, the platforms at 8.5 m and the roof at 16 to 19 m, over ground at about 3 m. The hall cannot be lifted before the viaduct and the platforms are drawn, which is stage 3 of [LEVELS.md](LEVELS.md). 20 stations in central and the East have tracks on a raised layer through them, such as Westferry, Pudding Mill Lane and Canary Wharf.
 - [ ] A building without a mapped material can take the wall of its mapped neighbours, as terraces already do. In central, 16,154 of 55,406 buildings without a mapped material or colour draw a red wall by chance.
@@ -70,6 +67,16 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-27: Small faults on roads, stairs and water
+
+- Two decks of the same layer that differ by less than 40 cm where they touch now meet at one height, and blend over 4 m. At the slip road onto the eastbound M4, E518583 N178323, 256 steps of 8 to 20 cm are gone.
+- The top of a slipway or river stairs reaches the quay. Before, a gap of 3 to 4 cm showed water, as at the Royal Albert Dock, E541712 N180661.
+- One to three steps on a line of more than 3 m for each step are a path, because OSM does not say where on the line they are. The slab across Serpentine Road, E527587 N180151, is gone.
+- The Regent's Canal at Haggerston stands at 16.55 m, the level that the survey shows for the whole of it. It stood at 16.92 m. Build 2-1 and 3-1 together, or the water has a step between them.
+- Checked on small areas before and after: Blackfriars, the slipway at Limehouse and the Chiswick Flyover change in one tile each, only where a rule applies. The 27 parts of bridge models that lie on a deck fit it in ten small squares.
+- Not checked: a build of a whole piece, joins between pieces, and a drive. The map shows these repairs only when its pieces are built again.
+- The joint on the A406 stays as it was, because its decks are 0.5 to 1 m apart.
 
 ### 2026-12-27: One place into a finished map
 
