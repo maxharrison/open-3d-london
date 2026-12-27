@@ -17,7 +17,7 @@ const READY = .87;
 // the bar turns, both in radians. hand is how fast the bar answers. slant is the lean of the bike with nobody on it.
 export const bikes = [
   { name: 'Hire bike', make: createHireBike, motor: true, start: 2.7, power: 6.8, limit: 7.2, drag: .005, lean: .5, lock: .75, hand: 7, slant: .05 },
-  { name: 'Folding bike', make: createFoldingBike, motor: false, start: 1.9, power: 3.2, limit: 5.95, drag: .006, lean: .56, lock: .85, hand: 10, slant: .12 }
+  { name: 'Folding bike', make: createFoldingBike, motor: false, start: 2.1, power: 3.8, limit: 5.9, drag: .006, lean: .56, lock: .85, hand: 10, slant: .12 }
 ];
 
 export function setupCycling({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff, ui }) {
@@ -62,7 +62,8 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   // Take a place that is known, if the bike fits there.
   function fits({ x, y, z, heading }) {
     world.prepare(aim.set(x, y, z));
-    const ground = world.height(x, z, y, 3);
+    // The model of a bridge can have a second surface under its road.
+    const ground = world.height(x, z, y, 3, true) ?? world.height(x, z, y, 3);
     if (ground === undefined) return;
     heights.fill(ground);
     pos.set(x, ground, z);

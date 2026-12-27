@@ -31,8 +31,10 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `interface.js` | Figures, buttons, warnings, the picker and the menu |
 | `pad.js` | Reading a controller, its button names and turning the camera |
 | `drive.js` | Driving |
+| `cycle.js` | Riding a bike |
+| `bikes/` | The two bike models |
 | `vehicles.js` | Vehicle models, handling and engine settings |
-| `roam.js`, `person.js` | Walking, the free camera and changing between car, person and plane |
+| `roam.js`, `person.js` | Walking, the free camera and changing between car, bike, person and plane. `person.js` also seats the person on a bike. |
 | `plane.js`, `aircraft.js` | Flight, landing and the three plane models |
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
@@ -175,6 +177,24 @@ Get out, walk back beside the vehicle and press the same button to get in. The v
 The handbrake starts a drift, which holds under power until you straighten up. Kerbs slow the car, and pavements and grass drag more than the road. Bridge parapets and piers stop it. Buildings stop the car, and a glancing hit turns it along the wall. Water and the map edge also stop it. The camera moves in when a wall is in its way. Driving mode does not simulate traffic.
 
 While driving, the view reaches 1.6 km. If frames slow down, the map turns off ambient occlusion and then lowers the resolution until driving is smooth again.
+
+## Cycle
+
+The **Hire bike** has a motor. It starts quickly and rides at 25 km/h. The **Folding bike** has none. It rides at 20 km/h, climbs more slowly and turns tighter.
+
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Steer | **A** and **D** | Left stick | Left stick |
+| Pedal | **W** | R2 | RT |
+| Brake, then roll back | **S** | L2 | LT |
+| Stop hard | **Space** | R1 | RB |
+| Get off, and on again beside the bike | **F** | Triangle | Y |
+| Change the bike | **Q** and **E** | D-pad left and right | D-pad left and right |
+| Start again | **R** | D-pad up | D-pad up |
+
+The arrow keys also ride. The bike goes over kerbs, pavements, paths and grass. It stops before stairs, water, walls and steep banks. Held up there, it turns on the spot while you steer and pedal. A person who walks and then chooses **Cycle** gets the bike where they stand.
+
+`cycle.js` lists how each bike rides. The legs and arms bend so that the feet are on the pedals and the hands on the bar, wherever a model has them. `bikes/shapes.js` says which parts and points a model needs.
 
 ## Walk and fly
 
