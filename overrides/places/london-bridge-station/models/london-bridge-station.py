@@ -613,7 +613,7 @@ def escalators(m, detail):
 def concourse(m, detail):
     """One floor below all the tracks. Timber hangs under the tracks, on concrete piers, with pale ceilings between."""
     holes = s.unary_union([hole for hole, *_ in STAIRS])
-    hall = HALL if detail else HALL.buffer(-1).simplify(1)
+    hall = HALL if detail else HALL.buffer(-.2).simplify(1)
     slab(m, PAVING, hall, floor)
     slab(m, PAVING, ARCADE.buffer(.05), floor)
     sides(m, STEEL, hall, level(DEEP), floor, but=None)
