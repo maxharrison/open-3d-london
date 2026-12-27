@@ -35,6 +35,9 @@ RIDGE = 16
 # Two streets run under the tracks. Each has its edges at c = 0 and at c = 31, taken from the streets of the map.
 STREETS = [((83.3, 95), (109.8, 121.5)), ((146, 157), (127.6, 138.6))]
 SPRING, CROWN = 17.3, 19.1                  # photo 07
+# A narrow lane runs under the concourse: c, and its edges there, from the map. The height of its vault is a guess.
+LANE = [(0, 46.1, 51.2), (18, 37.9, 43.8), (WIDE, 36.9, 41.6)]
+LANE_SPRING, LANE_CROWN = 15.7, 16.7
 
 
 def at(c, l, z):
@@ -420,22 +423,23 @@ def edge(street, side, c):
 
 
 def viaduct(m, detail):
-    """Brick walls with two wide arches, 9.6 m high, with a street under each."""
+    """Brick walls with two wide arches, 9.6 m high, with a street under each, and a low one for the lane."""
     n = 10 if detail else 4
+    tunnels = [([(c, edge(k, 0, c), edge(k, 1, c)) for c in (0, WIDE)], SPRING, CROWN) for k in (0, 1)] + [(LANE, LANE_SPRING, LANE_CROWN)]
     for c, look, inner in ((0, RIGHT, (5, 100)), (WIDE, LEFT, (5, 100))):
         f = Face(m, (c, 0), (c, 1), inner)
         l0 = OFFICE if c else 9.8
         wall = s.box(l0, BASE, END - (12 if c else 0), 22.7)
         arches = []
-        for k in (0, 1):
-            a, b = edge(k, 0, c), edge(k, 1, c)
+        for rows, spring, crown in tunnels:
+            _, a, b = rows[-1 if c else 0]
             x = np.linspace(1, -1, n + 1)
-            arches.append(s.Polygon([(a, BASE), (b, BASE), *zip((a + b) / 2 + x * (b - a) / 2, CROWN - (CROWN - SPRING) * x ** 2)]))
+            arches.append(s.Polygon([(a, BASE), (b, BASE), *zip((a + b) / 2 + x * (b - a) / 2, crown - (crown - spring) * x ** 2)]))
         wall = wall.difference(s.union_all(arches))
         f.relief(BRICK, wall, 0, 0, "none")
         if detail:
             for shape in arches:
-                f.relief(BRICK, shape.buffer(.75, join_style="mitre").difference(shape).intersection(s.box(0, SPRING, 300, 30)), 0, .12)
+                f.relief(BRICK, shape.buffer(.75, join_style="mitre").difference(shape).intersection(s.box(0, SPRING if shape.area > 60 else LANE_SPRING, 300, 30)), 0, .12)
             f.box(BRICK, l0, END - (12 if c else 0), 20.2, 20.6, 0, .25, (3, 5))
             f.box(WHITE, l0, END - (12 if c else 0), 22.7, 22.85, -.45, .12, (3, 5))
             for l in np.arange(86, 240, 7.7):
@@ -445,14 +449,15 @@ def viaduct(m, detail):
             quad(m, WHITE, *(at(q, l, 22.7) for q, l in ((c, TAIL), (c, END - 12), (abs(c - .45), END - 12), (abs(c - .45), TAIL))), UP)
         # The inside of the parapet.
         upright(m, BRICK, abs(c - .45), OFFICE if c else 9.8, END - (12 if c else 0), BED, 22.7, -look)
-    for k in (0, 1):                        # the vaults
+    for rows, spring, crown in tunnels:     # the vaults
         x = np.linspace(-1, 1, n + 1)
-        rows = [[((1 - q) * edge(k, 0, c) + (1 + q) * edge(k, 1, c)) / 2 for q in x] for c in (0, WIDE)]
-        z = CROWN - (CROWN - SPRING) * x ** 2
-        for j in range(n):
-            quad(m, BRICK, at(0, rows[0][j], z[j]), at(0, rows[0][j + 1], z[j + 1]), at(WIDE, rows[1][j + 1], z[j + 1]), at(WIDE, rows[1][j], z[j]), DOWN)
-        for j, look in ((0, IN), (-1, OUT)):
-            quad(m, BRICK, at(0, rows[0][j], BASE), at(WIDE, rows[1][j], BASE), at(WIDE, rows[1][j], SPRING), at(0, rows[0][j], SPRING), look)
+        z = crown - (crown - spring) * x ** 2
+        for (c, a, b), (d, p, q) in zip(rows, rows[1:]):
+            near, far = (a + b) / 2 + x * (b - a) / 2, (p + q) / 2 + x * (q - p) / 2
+            for j in range(n):
+                quad(m, BRICK, at(c, near[j], z[j]), at(c, near[j + 1], z[j + 1]), at(d, far[j + 1], z[j + 1]), at(d, far[j], z[j]), DOWN)
+            for j, look in ((0, IN), (-1, OUT)):
+                quad(m, BRICK, at(c, near[j], BASE), at(d, far[j], BASE), at(d, far[j], spring), at(c, near[j], spring), look)
     quad(m, BRICK, at(1.7, END, BASE), at(WIDE, 242.4, BASE), at(WIDE, 242.4, BED), at(1.7, END, BED), IN)
 
 
@@ -612,14 +617,6 @@ def porch(m, detail):
             bar(m, WHITE, p, q, .14)
 
 
-def fences(m):
-    """Walls across the lane that runs through the closed base below the concourse, in the simple file only. The page starts
-    people and cars on roads, and would shut them in there. The walls stand closer than a car is wide, so nothing fits there."""
-    lane = [(0, 48.7), (18, 40.9), (WIDE, 39.2)]
-    for d in (-1.9, 0, 1.9):
-        strip(m, BRICK, [at(c, l + d, BASE) for c, l in lane], [at(c, l + d, 16) for c, l in lane], IN)
-
-
 def build(detail):
     m = Model(MATERIALS)
     front(m, detail)
@@ -629,8 +626,6 @@ def build(detail):
     floors(m, detail)
     roofs(m, detail)
     porch(m, detail)
-    if not detail:
-        fences(m)
     return m
 
 
