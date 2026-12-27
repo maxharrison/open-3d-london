@@ -44,20 +44,27 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const { ShaderChunk } = THREE;
   ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replaceAll('shadowCoord.z <= 1.0', 'shadowCoord.z <= 1.0 && shadowCoord.z >= 0.0');
   const setting = setupDetail(renderer.getContext(), () => {
-    resolve();
+    whole();
     light.resize();
     render.reset();
     if (sharp) surfaces.sharpen(detail.pictures);
     stream.refresh();
     redraw();
   });
-  let ratio;
+  // pace.js sets the most pixels for a point of the screen, and the share of them that is left each way.
+  let ratio, most = Infinity, share = 1;
   // A small screen gets sharper, as far as its pixels stay few.
   function resolve() {
-    const most = Math.min(2, Math.sqrt(1.4e6 / (innerWidth * innerHeight)));
-    renderer.setPixelRatio(ratio = Math.min(devicePixelRatio, Math.max(detail.ratio, most)));
+    const few = Math.min(2, Math.sqrt(1.4e6 / (innerWidth * innerHeight)));
+    ratio = share * Math.min(devicePixelRatio, most, Math.max(detail.ratio, few));
+  }
+  function whole() {
+    most = Infinity;
+    share = 1;
+    resolve();
   }
   resolve();
+  renderer.setPixelRatio(ratio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -139,17 +146,29 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     return performance.now() - start;
   }
   let timing = location.hash === '#speed' && (() => {});
-  // When frames stay slow, turn off ambient occlusion, then lower the resolution, and then the setting.
+  // When frames stay slow, turn off ambient occlusion, then lower the resolution, and then the setting. When they are far too
+  // slow, begin with the setting. On Low, the resolution follows the time of a frame.
   const pace = setupPace({
-    down() {
-      if (render.simplify()) return;
-      if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio - .5));
-      else setting.lower();
+    down(far) {
+      if (far && setting.lower() || render.simplify()) return;
+      if (ratio > 1) {
+        most = Math.max(1, ratio - .5);
+        resolve();
+      } else setting.lower();
     },
     up() {
       setting.restore();
-      resolve();
+      whole();
       render.reset();
+    },
+    size: {
+      may: () => setting.last,
+      get value() { return share; },
+      set value(next) {
+        share = next;
+        resolve();
+        redraw();
+      }
     }
   });
   // Once all has come, time a few frames in a row to see whether the setting suits this computer. It may just be busy, so
@@ -161,7 +180,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     const middle = costs.slice(4).sort((a, b) => a - b)[4];
     costs = null;
     strikes += middle > 40 ? 3 : 1;
-    if (middle < 20 || strikes > 2 && !setting.lower()) return;
+    const smaller = strikes > 2 && pace.shrink([middle, 0]);
+    if (middle < 20 || strikes > 2 && !smaller && !setting.lower()) return;
     if (strikes > 2) {
       strikes = 0;
       pace.lowered();
@@ -169,13 +189,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     setTimeout(() => {
       costs = [];
       redraw();
-    }, 4000);
+    }, smaller ? 500 : 4000);
   }
   function update(now) {
     frame = 0;
     drawn = now;
     if (!beating) beating = requestAnimationFrame(beat);
     const start = performance.now();
+    // This empties the picture, so do it right before drawing.
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     controls.step(now);
     const low = driving.active || cycling.active || roaming.walking;
     const target = controls.target;
@@ -253,7 +275,10 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     minimap.draw();
     if (timing) timing(cost(start));
     else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
-    else pace.frame(now, () => cost(start));
+    else pace.frame(now, () => {
+      const own = performance.now() - start;
+      return [cost(start), own];
+    });
   }
   // A small map covers only a part of its cells. Once all of its ground is there, go closer, so that it fills the window.
   function approach() {
@@ -399,7 +424,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       (driving.active ? driving : cycling.active ? cycling : roaming).look.next(by);
       redraw();
     },
-    lights: light.titles, light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title, nextDetail: setting.next,
+    lights: light.titles, light: () => light.chosen.title, nextLight: light.next, detail: () => setting.title,
+    nextDetail(by) {
+      setting.next(by);
+      // Start again with all pixels, and time that.
+      whole();
+      [costs, strikes] = [[], 0];
+      redraw();
+    },
     muted: () => driving.muted, mute: () => driving.mute()
   });
   if (!location.hash && spots.length) ui.openStart();

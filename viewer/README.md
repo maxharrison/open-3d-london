@@ -77,7 +77,7 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 **Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows.
 
-**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames, and goes down one setting if they take over 20 ms three times in 10 seconds. After that, eight slow seconds in a row turn off ambient occlusion first, then lower the resolution, and then the setting. After 20 fast seconds all of it comes back, at most twice, so a computer that was only busy does not stay low. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
+**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames, and goes down one setting if they take over 20 ms three times in 10 seconds. After that, eight slow seconds in a row turn off ambient occlusion first, then lower the resolution, and then the setting. If frames take far too long, it begins with the setting. On **Low** the resolution then follows the time of a frame: down to half the pixels each way while a frame takes over 30 ms, and back up in steps when there is room. Text and menus stay sharp. A setting chosen by hand keeps all its pixels. After 20 fast seconds all of it comes back, at most twice, so a computer that was only busy does not stay low. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
 
 ## Phones, and when something goes wrong
 

@@ -51,6 +51,8 @@ export function setupDetail(gl, changed) {
       try { localStorage.detail = choice; } catch {}
       use(choice === 'auto' ? best : choice);
     },
+    // Whether the page may choose and has nothing left to leave out but pixels.
+    get last() { return choice === 'auto' && name === NAMES[0]; },
     // Go down one setting or back to the first one, if the page may choose. lower returns whether it did.
     lower() {
       const at = NAMES.indexOf(name);
