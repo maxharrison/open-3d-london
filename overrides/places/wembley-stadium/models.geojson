@@ -22,7 +22,7 @@
         "file": "models/wembley-stadium.glb",
         "sha256": "5609daab86fc70b11c7b5942132573ccc9a381790eba77714a3cd9d9ceb469e7",
         "far": "models/wembley-stadium-far.glb",
-        "far_sha256": "06c1e664403682d58c7d585af0ddc71b9aeec2f073e3b28bf056eb51ca7533d9",
+        "far_sha256": "b6cc4d2cac29d3fc89e4666097457298743b7fbeb58490267a80d75f4fe38cb5",
         "alone": true,
         "replaces": {
           "relation/912489": 34,

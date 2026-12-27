@@ -373,7 +373,7 @@ def simple():
     turns = np.linspace(0, 2 * np.pi, 37)
     bowl(m, np.linspace(0, 2 * np.pi, 19), False)
     grass(m, False)
-    shell(m, turns, False)
+    shell(m, np.linspace(0, 2 * np.pi, 73), False)      # people walk along this wall, so it follows the curve closely
     cover(m, turns, False)
     for points in SLABS:
         slab(m, points, False)
