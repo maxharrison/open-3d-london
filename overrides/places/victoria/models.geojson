@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/victoria.glb",
-        "sha256": "5bdcfa1857dcc3e9403ff5d868a4052546e81148a99cfbb971a22d65e6a9241b",
+        "sha256": "be600e75172d0c55253dd2986b57892dc24ae2228505917388e41f4674c8f4de",
         "far": "models/victoria-far.glb",
-        "far_sha256": "dd3f962524473155669f86300335d4700df3e9dea705e70dc444152a31be1240",
+        "far_sha256": "b1f4007c91eb961892efda540b259fcb524e0cc0fd9a1ac82c89c044e03fa296",
         "alone": true,
         "level": 4.1,
         "replaces": {

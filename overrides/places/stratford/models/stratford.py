@@ -475,7 +475,8 @@ def side_canopies(m, detail):
     deck = lambda a, c: float(np.interp(c, [36.4, 41], [UPPER, PLATFORM]))
     for c0, c1 in ((0, 36.4), (36.4, 41), (41, 80)):
         slab(m, PAVING, shape.intersection(s.box(0, c0, 200, c1)), deck)
-    sides(m, WALL, shape, DEEP, deck)
+    # People walk on the simple file. There the sides stand a little above the platform, so that nobody gets in below it.
+    sides(m, WALL, shape, DEEP, deck if detail else lambda a, c: deck(a, c) + .35)
     if not detail:
         return
     for p in polygons(SIDE):

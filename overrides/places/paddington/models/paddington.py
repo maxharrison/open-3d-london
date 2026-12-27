@@ -37,6 +37,9 @@ FLOOR, BED, RAIL = 1.22, .22, .38
 # The edges of platforms and tracks from left to right. The photos show pairs of tracks between broad platforms.
 PLATFORMS = [(1.7, 10.5), (17.5, 26.5), (33.5, 41), (48, 57.5), (64.5, 78), (85, 93)]
 TRACKS = [(10.5, 17.5, 88), (26.5, 33.5, 88), (41, 48, 88), (57.5, 64.5, 100), (78, 85, 104)]
+# People walk on the simple file. The viewer cuts its walls into level strips, so the top of a long wall that slopes can be
+# missing, and a rise of .5 to .6 m neither stops people nor lets them step up. There the edges of the floors rise this much.
+LIP = .35
 BRIDGE = 236.5, 240.5                       # the footbridge under the glazed screens
 # The street beside the station lies higher. The ground of the map climbs to it inside the station, so a raised floor
 # covers it from c = 93 on. Its height at each l.
@@ -352,6 +355,7 @@ def floor(c, l):
 
 def ground(m, detail):
     """Platforms, tracks and the raised floor beside the street."""
+    lip = 0 if detail else LIP
     tops = [at(1.7, 0, .78), at(60, 0, .78), at(60, START, FLOOR), at(1.7, START, FLOOR)]
     quad(m, PAVING, *tops, UP)
     flat(m, PAVING, 1.7, 75, START, 50, FLOOR)
@@ -372,8 +376,8 @@ def ground(m, detail):
         quad(m, BALLAST, at(c0, l0, BED), at(c1, l0, BED), at(c1, l0, FLOOR), at(c0, l0, FLOOR), IN)
         for c, look, d in ((c0, RIGHT, -1), (c1, LEFT, 1)):
             m.add(BALLAST, [f if np.dot(np.cross(f[1] - f[0], f[2] - f[0]), look) > 0 else f[::-1] for f in np.array(
-                [[at(c, l0, BED), at(c, ramp, BED), at(c, ramp, FLOOR)], [at(c, l0, BED), at(c, ramp, FLOOR), at(c, l0, FLOOR)],
-                 [at(c, ramp, BED), at(c, END, BED), at(c, ramp, FLOOR)]])])
+                [[at(c, l0, BED), at(c, ramp, BED), at(c, ramp, FLOOR + lip)], [at(c, l0, BED), at(c, ramp, FLOOR + lip), at(c, l0, FLOOR + lip)],
+                 [at(c, ramp, BED), at(c, END, BED), at(c, ramp, FLOOR + lip)]])])
             if detail:
                 flat(m, CREAM, min(c, c + d * .45), max(c, c + d * .45), l0, ramp, FLOOR + .02)
                 flat(m, BRONZE, min(c + d * 1.1, c + d * 1.25), max(c + d * 1.1, c + d * 1.25), l0, ramp, FLOOR + .02)
@@ -385,17 +389,20 @@ def ground(m, detail):
                 for d in (-.72, .72):
                     box(m, IRON, middle + d - .15, middle + d + .15, l0, l0 + 1.3, BED, BED + .8, (0,))
     # A short ramp leads down to the ground outside.
-    for c0, c1, z in ((0, 78, -.2), (78, RAISED, .13)):
-        quad(m, BALLAST, at(c0, END, BED), at(c1, END, BED), at(c1, END + 1.8, z), at(c0, END + 1.8, z), UP)
-        quad(m, BALLAST, at(c0, END + 1.8, DEPTH), at(c1, END + 1.8, DEPTH), at(c1, END + 1.8, z), at(c0, END + 1.8, z), IN)
-    quad(m, BALLAST, at(78, END, DEPTH), at(78, END + 1.8, DEPTH), at(78, END + 1.8, .13), at(78, END, BED), LEFT)
+    foot = END + 4
+    for c0, c1, z in ((0, 78, -.75), (78, RAISED, -1)):
+        quad(m, BALLAST, at(c0, END, BED), at(c1, END, BED), at(c1, foot, z), at(c0, foot, z), UP)
+        quad(m, BALLAST, at(c0, foot, DEPTH), at(c1, foot, DEPTH), at(c1, foot, z + lip), at(c0, foot, z + lip), IN)
+    for c, z, look in ((0, -.75, LEFT), (RAISED, -1, RIGHT)):
+        quad(m, BALLAST, at(c, END, DEPTH), at(c, foot, DEPTH), at(c, foot, z + lip), at(c, END, BED + lip), look)
     # The raised floor, under the fourth barrel and under the canopy.
-    ls = [30.8, 55, 73, 91, 102, 132, 136, 154, 181, 208, 226, 235, END]
+    ls = [30.8, 46.7, 55, 57.3, 73, 91, 102, 132, 136, 154, 181, 208, 226, 235, END]
     outer = lambda l: np.interp(l, [30.8, 46.7, 57.3, 97.3, 102], [93, 106.5, 108.9, 109.8, 109.9])
     strip(m, PAVING, [at(RAISED, l, street(l)) for l in ls], [at(outer(l), l, street(l)) for l in ls], UP)
     right = lambda l: np.interp(l, [102, 132, 273], [124.8, 124.8, 123])
-    for left, ls in ((109.9, [102, 132, 136, 154, 181, 208, 226, 235, END]), (105.4, [END, 253, 262, 273.5])):
-        strip(m, PAVING, [at(left, l, street(l)) for l in ls], [at(right(l), l, street(l)) for l in ls], UP)
+    edge = lambda l: np.interp(l, [242, 267, 273.8], [105.8, 105.3, 103.9])
+    for left, ls in ((lambda l: 109.9, [102, 132, 136, 154, 181, 208, 226, 235, END]), (edge, [END, 253, 262, 273.5])):
+        strip(m, PAVING, [at(left(l), l, street(l)) for l in ls], [at(right(l), l, street(l)) for l in ls], UP)
     ls = [102, 132, 136, 154, 181, 208, 226, 235, 253, 262, 273]
     strip(m, CREAM, [at(right(l), l, DEPTH) for l in ls], [at(right(l), l, street(l)) for l in ls], RIGHT)
     flat(m, PAVING, 124.8, 138.5, 102, 131.8, 5.8)
@@ -404,7 +411,6 @@ def ground(m, detail):
     # Its wall above the tracks, beyond the end of the barrels.
     quad(m, CREAM, at(RAISED, END, DEPTH), at(109.9, END, DEPTH), at(109.9, END, street(END)), at(RAISED, END, street(END)), IN)
     ls = [END, 253, 262, 273.5]
-    edge = lambda l: np.interp(l, [242, 267, 273.8], [105.8, 105.3, 103.9])
     strip(m, CREAM, [at(edge(l), l, DEPTH) for l in ls], [at(edge(l), l, street(l) + 1.1) for l in ls], LEFT)
     strip(m, CREAM, [at(edge(l) + .25, l, street(l)) for l in ls], [at(edge(l) + .25, l, street(l) + 1.1) for l in ls], RIGHT)
     strip(m, CREAM, [at(edge(l), l, street(l) + 1.1) for l in ls], [at(edge(l) + .25, l, street(l) + 1.1) for l in ls], UP)

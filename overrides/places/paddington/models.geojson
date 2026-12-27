@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/paddington.glb",
-        "sha256": "e374e14eaa738a43b9a15edcaa6ee2a97cecf4ff1ef635f7b72af7611d0f397b",
+        "sha256": "290bcc697b3c89bb0c39f6cd06b5575f6e746a0b834084fc9f75b3973e40e35c",
         "far": "models/paddington-far.glb",
-        "far_sha256": "775a9b74254d05df6a9beaa3318c441df34b6e392d517954cbe0d77711a824b2",
+        "far_sha256": "f5171e4e35585097224bb90976d0e054ee19f55b4d3e052b2adfbc4de2b31b4a",
         "landmark": true,
         "replaces": {
           "way/1540847324": 1,

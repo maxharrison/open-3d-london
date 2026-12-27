@@ -31,6 +31,9 @@ WEST_END = 118.3
 SHEDS = [(85, 17.5, 143.2), (124.8, 37.5, 142.3)]           # the ridge and both ends of each arched roof
 RAFT, DECK = 108, 9.7                       # the car park over the tracks reaches into the first arched roof
 BED, PLATFORM, RAILS = 4.4, 5.4, 64
+# People walk on the simple file. The viewer cuts its walls into level strips, so the top of a long wall can be missing, and a
+# rise of .5 to .6 m neither stops people nor lets them step up. There the edges of the floors rise this much.
+LIP = .35
 
 # The four ridges over the western concourse, as (c, z). The steps are the feet of the glazed lanterns.
 RIDGES = [[(-6.6, 15.9), (-4.6, 16.8), (-4.4, 17.5), (-.2, 20.3), (3.7, 17.8), (3.9, 16.9), (9.1, 14.4)],
@@ -193,7 +196,7 @@ def west_block(m, detail):
     # The ways through the ground floor.
     for c, half, top in DOORS_WEST:
         flat(m, PAVING, c - half, c + half, FACE, REAR, floor(FACE))
-        ring = np.array(door(c, half, top, 8 if detail else 4).exterior.coords)[1:-1]
+        ring = np.array(door(c, half, top, 8 if detail else 4).exterior.coords)[1:]
         for a, b in zip(ring, ring[1:]):
             middle = np.array([c, 5.5]) - (a + b) / 2
             quad(m, STONE, at(a[0], FACE, a[1]), at(b[0], FACE, b[1]), at(b[0], REAR, b[1]), at(a[0], REAR, a[1]), way(middle[0], 0, middle[1]))
@@ -866,8 +869,9 @@ def bed(c, l):
 
 
 def ground(m, detail):
+    lip = 0 if detail else LIP
     # Both concourses.
-    for c0, c1, ls in ((-6.4, PARTY, [REAR, 34, GATE]), (PARTY, 146, [2.2, 20, 34, 58, RAILS])):
+    for c0, c1, ls in ((-6.4, PARTY, [REAR, 34, GATE]), (PARTY, 146, [2.2, 20, 34, 39.5, 58, RAILS])):
         for l0, l1 in zip(ls, ls[1:]):
             if c0 < 0:
                 quad(m, PAVING, at(c0, l0, floor(l0)), at(c1, l0, floor(l0)), at(c1, l1, floor(l1)), at(c0, l1, floor(l1)), UP)
@@ -907,20 +911,25 @@ def ground(m, detail):
             flat(m, PAVING, 103.5, c1, RAFT, far, PLATFORM)
             flat(m, PAVING, 104, c1, RAILS, RAFT, PLATFORM)
         if c0 > 103:
-            facing(m, SLATE, c0, c1, far, BASE, PLATFORM, SOUTH)
-    facing(m, SLATE, 103.5, 107, 142.3, BASE, PLATFORM, SOUTH)
+            facing(m, SLATE, c0, c1, far, BASE, PLATFORM + lip, SOUTH)
+    facing(m, SLATE, 103.5, 107, 142.3, BASE, PLATFORM + lip, SOUTH)
     for c0, c1, n in TRACKS:
         stop = RAFT if c0 < 104 else end(c0)
         ls = [RAILS, 108, 115, 120, 127, 133, 137, stop] if c0 == 107 else [RAILS, stop]
         strip(m, SLATE, [at(c0, l, bed(c0, l)) for l in ls], [at(c1, l, bed(c0, l)) for l in ls], UP)
         facing(m, SLATE, c0, c1, RAILS, BED, PLATFORM, SOUTH)
         for c, look, d in ((c0, EAST, -1), (c1, WEST, 1)):
-            upright(m, SLATE, c, RAILS, stop, BED, PLATFORM, look)
+            upright(m, SLATE, c, RAILS, stop, BED, PLATFORM + lip, look)
             if detail:
                 flat(m, STONE, min(c, c + d * .4), max(c, c + d * .4), RAILS, stop, PLATFORM + .02)
                 flat(m, TAN, min(c + d * 1, c + d * 1.15), max(c + d * 1, c + d * 1.15), RAILS, stop, PLATFORM + .02)
         if c0 > 104:
-            quad(m, SLATE, at(c0, stop, BED), at(c1, stop, BED), at(c1, stop + 2, 3.4), at(c0, stop + 2, 3.4), UP)
+            # A ramp down to the ground outside.
+            foot = stop + 3.5
+            quad(m, SLATE, at(c0, stop, BED), at(c1, stop, BED), at(c1, foot, 2.8), at(c0, foot, 2.8), UP)
+            facing(m, SLATE, c0, c1, foot, BASE, 2.8 + lip, SOUTH)
+            for c, look in ((c0, WEST), (c1, EAST)):
+                quad(m, SLATE, at(c, stop, BASE), at(c, foot, BASE), at(c, foot, 2.8 + lip), at(c, stop, BED + lip), look)
         if detail:
             for middle in ((c0 + 1.75, c1 - 1.75) if n == 2 else ((c0 + c1) / 2,)):
                 for d in (-.72, .72):
@@ -937,7 +946,7 @@ def ground(m, detail):
     upright(m, STONE, 103.5, RAFT, 143.4, BASE, DECK + 1, EAST)
     upright(m, STONE, 103.2, RAFT, 143.4, DECK, DECK + 1, WEST)
     flat(m, STONE, 103.2, 103.5, RAFT, 143.4, DECK + 1)
-    facing(m, STONE, PARTY, 103.5, 143.4, BASE, DECK, SOUTH)
+    facing(m, STONE, PARTY, 103.5, 143.4, BASE, DECK + lip, SOUTH)
     if detail:
         furniture(m)
 

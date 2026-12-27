@@ -348,10 +348,12 @@ def entrance(m):
     y0, y1 = 100.2, 125
     east = [(21.2, y0), (21.4, 106), (22.6, 111.5), (25.4, 116.5), (29.6, 120.2), (34, 122), (37.8, 122.6)]
     west = [(-9, y0), (-9, 107.5), (-10.4, 112), (-13.4, 116), (-18, 119.2), (-24, 121.4), (-31.3, 122.4)]
-    floor = [(-31.3, y0), (37.8, y0), (37.8, 122.4), (-31.3, 122.4)]
+    floor = [(-31.3, y0-.6), (37.8, y0-.6), (37.8, 122.4), (-31.3, 122.4)]    # A little under the platforms, so that no gap opens
     m.level("stone", floor, PLAZA)
     if far:
         m.quad("stone", (-31.3, y1, 11), (37.8, y1, 11), (37.8, 122.4, PLAZA), (-31.3, 122.4, PLAZA), (0, 1, 1))
+        # People walk on this file. Whoever gets below the steps stops here, and not in the paving behind them.
+        m.flat("stone", "y", 122.4, s.box(-31.3, DEEP, 37.8, PLAZA), 1)
         m.quad("stone", (-9, 106.2, PLAZA), (21.2, 106.2, PLAZA), (21.2, y0, FLOOR), (-9, y0, FLOOR), (0, 1, 1))
     else:
         steps(m, "y", y1, 122.4, -31.3, 37.8, 11.1, PLAZA, 12)
@@ -359,10 +361,13 @@ def entrance(m):
     m.flat("stone", "y", y1, s.box(-31.3, DEEP, 37.8, 11.1), 1)
     for x, look in ((-31.3, -1), (37.8, 1)):
         m.flat("stone", "x", x, s.box(y0, DEEP, y1, 11.1 if look < 0 else PLAZA), look)
+    m.flat("stone", "y", y0, s.box(36.8, DEEP, 37.8, SOFFIT), -1)
+    m.flat("stone", "y", y0, s.box(-31.3, DEEP, 37.8, FLOOR), 1)
     m.flat("stone", "x", -31.3, s.box(y0, 11, 122.4, 17.4), -1)
     m.flat("glass", "x", 37.8, s.box(y0, PLAZA, 122.6, SOFFIT), 1)
     if far:
-        east, west = east[::2], west[::2]
+        # The first two points stay, so that no gap opens beside the steps.
+        east, west = ([*line[:2], line[3], *line[5:]] for line in (east, west))
     for line, top, name, look in ((east, SOFFIT, "glass", (0, 125)), (west, 17.4, "white", (5, 125))):
         for p, q in zip(line, line[1:]):
             way = np.array([q[1]-p[1], p[0]-q[0]])

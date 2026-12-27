@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/marylebone.glb",
-        "sha256": "33631cf266124d718b01981ca36ee4fab2d619ece480d0cf0c1462f12c6260b2",
+        "sha256": "723ca0bdc4eb252d60122a42a38cfd5d678966cb51114b17216ef601425d538d",
         "far": "models/marylebone-far.glb",
-        "far_sha256": "956bc660a776ae184f1e1e36282d48c94fc59da7985e0f6a77f025d431db013e",
+        "far_sha256": "fdcb31eca386bce7c26775b53294a165bba0f45a7dc12b0f22db171d0764c387",
         "alone": true,
         "level": 30.11,
         "replaces": {

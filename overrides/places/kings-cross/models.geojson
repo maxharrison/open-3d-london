@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/kings-cross.glb",
-        "sha256": "ab41bad02724537653f627e8bf43dd621190ec41587801ff5435bc73b99da8d5",
+        "sha256": "22697d31b56fc18d6197ebc0d7184197d76e2c2fc7501cfa38a0e2035c6a800e",
         "far": "models/kings-cross-far.glb",
-        "far_sha256": "3c3633263f5ebb174ce19a1b8e71b1da262d4efd760a1c637cb95e45848f3617",
+        "far_sha256": "ce4dc9467a66dbd8b7cc0f2ba6fc78787bb95f4c843aee313c903ebc72c10130",
         "landmark": true,
         "replaces": {
           "way/971709485": 1,
