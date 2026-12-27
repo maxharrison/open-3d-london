@@ -1,33 +1,37 @@
-import { about, ARTICLE, card, help, github } from './about.js';
+import { about, ARTICLE, card, github } from './about.js';
 import { gamepad, names } from './pad.js';
 
-const MODES = [['drive', 'Drive'], ['walk', 'Walk'], ['fly', 'Fly']];
+const MODES = [['walk', 'Walk'], ['drive', 'Drive'], ['fly', 'Fly']];
 // What each button does, for the table in the menu. A pad button goes by its name in pad.js.
 const TABLE = [
   ['Everywhere', [
-    ['Drive, walk or fly', '1, 2, 3', '▼'], ['Look around', 'Mouse', 'Right stick'], ['Look behind', 'C', 'r3'],
-    ['Camera distance', 'V', 'view'], ['Get in or out', 'F', 'y'], ['Show the buttons', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
+    ['Walk, drive or fly', '1, 2, 3', '▼'], ['Look around', 'Mouse', 'Right stick'], ['Look behind', 'C', 'r3'],
+    ['Camera distance', 'V', 'view'], ['Get in or out', 'F', 'y'], ['Show the controls', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
     ['Menu', 'Esc', 'menu']]],
+  ['Walk', [
+    ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Free camera', 'T', 'In the Menu']]],
   ['Drive', [
     ['Steer', 'A D', 'Left stick'], ['Faster', 'W', 'r2'], ['Brake, reverse', 'S', 'l2'], ['Handbrake', 'Space', 'r1'],
     ['Change vehicle', 'Q E', '◀ ▶'], ['Start again', 'R', '▲']]],
-  ['Walk', [
-    ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Free camera', 'T', 'In the Menu']]],
   ['Fly', [
     ['Dive, climb', '↑ ↓', 'Left stick'], ['Roll', '← →', 'Left stick'], ['Rudder', 'A D', 'l1 r1'], ['Faster', 'W', 'r2'],
     ['Slower, brake', 'S', 'l2'], ['Wheels', 'G', 'l3'], ['Flaps', 'B', 'b'], ['Change plane', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'],
     ['Free camera', 'T', 'In the Menu']]],
   ['On the map', [
-    ['Turn, move, zoom', 'Drag, right-drag, scroll', ''], ['Name what is there', 'Click', ''], ['Go closer', 'Double-click', ''],
+    ['Turn, move, zoom', 'Drag, right-drag, scroll', ''], ['Name what is there', 'Click', ''], ['Centre a point', 'Double-click', ''],
     ['Copy its coordinates', 'Right-click', '']]]
 ];
+
+// The line at the foot, most important first, because the last ones go where there is no room. Each has the pad button, the key
+// and what it does. This is the one of the map. The others come with the figures.
+const FREE = [['', 'Drag', 'Turn'], ['', 'Right-drag', 'Move'], ['', 'Scroll', 'Zoom'], ['', 'Esc', 'Menu'], ['', '1 2 3', 'Walk · Drive · Fly']];
 
 // Everything on the page but the picture: figures, button chips, notes, the picker and the menu.
 // The page passes what they do to connect(). The pad reaches all of them without a mouse.
 export function setupInterface() {
   const $ = id => document.getElementById(id), body = document.body;
   const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
-  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, beside = -1, grown = false, spot, step = '', before = '', shown = '', chipList = [], flashing, saying, alarm = '';
+  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, beside = -1, grown = false, spot, step = '', before = '', shown = '', chipList = [], fresh = true, flashing, saying, alarm = '';
 
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
   const element = (tag, name, text = '', click) => {
@@ -47,6 +51,7 @@ export function setupInterface() {
     if (!touch) return;
     touch = false;
     delete body.dataset.touch;
+    drawChips();
   }
 
   // Remember what the person used last, a pad or the keys, and name its buttons.
@@ -62,19 +67,21 @@ export function setupInterface() {
     flash();
   }
   function drawChips() {
-    const list = JSON.stringify([chipList, pad]);
+    // On the map, a pad has its own help below the three ways to travel, and a finger another one.
+    const now = body.dataset.mode ? chipList : pad || touch ? [] : FREE, list = JSON.stringify([now, pad]);
     if (list === shown) return;
     shown = list;
-    chips.replaceChildren(...chipList.map(([button, key, text, keep]) => {
+    chips.replaceChildren(...now.map(([button, key, text, keep]) => {
       const chip = element('span', keep ? 'keep' : '');
       chip.append(element('kbd', '', label(button, key)), text);
       return chip;
     }));
   }
+  // Show the controls clearly for some seconds, and then paler. The first time, the seconds count once the place has loaded.
   function flash() {
     chips.classList.add('on');
     clearTimeout(flashing);
-    flashing = setTimeout(() => chips.classList.remove('on'), 7000);
+    if (!fresh) flashing = setTimeout(() => chips.classList.remove('on'), 7000);
   }
   function say(text) {
     set(note, text);
@@ -140,7 +147,6 @@ export function setupInterface() {
     // Each row runs something, or has values to step through.
     rows = [
       mode && ['Continue', close],
-      does.places.length && ['Places', openStart],
       ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
@@ -150,22 +156,21 @@ export function setupInterface() {
       (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
       !touch && ['Controls', () => { show('controls'); drawControls(); }],
       ARTICLE && ['How it was built', () => window.open(ARTICLE, '_blank', 'noopener')],
-      help && ['Help model London', () => drawText(help)],
       ['About', () => drawText(about)],
-      mode && ['Back to the map', () => { close(); does.leave(); }]
+      // A small map may hold no place, and then has no start screen.
+      does.places.length ? ['Back to home', () => { does.leave(); openStart(); }] : mode && ['Back to the map', () => { close(); does.leave(); }]
     ].filter(Boolean);
     row = 0;
     beside = -1;
     show('menu');
     drawMenu();
   }
-  // The start screen asks where to go, then how, then with which vehicle. Enter alone drives over Tower Bridge.
+  // The start screen asks where to go, then how, then with which vehicle. Enter alone walks at Tower Bridge.
   const asks = {
     where() {
       const go = place => () => {
         spot = place;
-        // A trip that goes on keeps its place until the new one starts.
-        if (!body.dataset.mode) does.look(place);
+        does.look(place);
       };
       const at = Math.max(0, does.places.indexOf(spot));
       rows = does.places.map(place => [place.title, () => { go(place)(); touch ? close() : ask('how'); }, , , go(place)]);
@@ -177,8 +182,7 @@ export function setupInterface() {
         chosen = MODES.findIndex(([name]) => name === mode);
         ask('vehicle');
       }]);
-      // Leave a trip that goes on, and show the place.
-      rows.push(['Look around freely', () => { does.leave(); close(); does.look(spot); }]);
+      rows.push(['Look around freely', close]);
       row = Math.min(chosen, 2);
     },
     vehicle() {
@@ -213,7 +217,7 @@ export function setupInterface() {
     if (look) resting = setTimeout(look, 250);
   }
   const listing = () => open === 'menu' || open === 'start';
-  // The buttons of the card beside the list. beside is the one that the keys or the pad have chosen, or -1 for the list.
+  // The buttons of the card beside the list or the menu. beside is the one that the keys or the pad have chosen, or -1 for the list.
   const buttons = () => ['.card > .copy, .card > a, .card > p a', '.card.grown .more a'].flatMap(which => [...page.querySelectorAll(which)]);
   function mark() {
     page.querySelectorAll('.row').forEach((line, i) => line.classList.toggle('chosen', beside < 0 && i === row));
@@ -226,8 +230,8 @@ export function setupInterface() {
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
       if (step === 'where') head.lastChild.insertAdjacentHTML('beforeend', github);
-      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. On a computer you can also drive, walk and fly.'
-        : 'An open 3D model of London, made with AI from open data. Drive, walk or fly around it.'),
+      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. On a computer you can also walk, drive and fly.'
+        : 'An open 3D model of London, made with AI from open data. Walk, drive or fly around it.'),
         element('p', 'intro goal', 'The goal is to model London accurately enough to build on. For now it is something fun to play with. One day it could be the base for games, films or simulations.'));
       head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
     }
@@ -253,7 +257,7 @@ export function setupInterface() {
       };
       return line;
     }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
-    if (card && open === 'start' && step === 'where') {
+    if (card && (open === 'menu' || step === 'where')) {
       const box = element('div', 'card' + (grown ? ' grown' : ''));
       box.innerHTML = card;
       const button = box.querySelector('.copy'), copies = () => { button.onclick = () => copy(button, box.querySelector('pre')); };
@@ -298,8 +302,6 @@ export function setupInterface() {
     text.innerHTML = html;
     page.replaceChildren(element('button', 'back', '‹ Back', back), text);
     menu.scrollTop = 0;
-    const button = text.querySelector('.copy');
-    if (button) button.onclick = () => copy(button, text.querySelector('pre'));
   }
   // Copy the prompt, or select it for the person to copy.
   let copied;
@@ -335,9 +337,9 @@ export function setupInterface() {
   function move(across, down) {
     if (open === 'controls') menu.scrollBy(0, down * 160);
     else if (listing()) {
-      // To the right of the places is the card.
+      // To the right is the card, but in a row with values, right and left change those.
       const last = buttons().length - 1;
-      if (last >= 0 && (beside >= 0 || across > 0)) {
+      if (last >= 0 && (beside >= 0 || across > 0 && !rows[row][3])) {
         beside = Math.min(last, beside + (across || down));
         // Enter must reach the chosen button, not the one that the mouse clicked before.
         document.activeElement.blur();
@@ -404,8 +406,8 @@ export function setupInterface() {
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.
-    if ((open === 'controls' || e.target.closest?.('.card')) && (e.code === 'Enter' || e.code === 'Space')) return;
-    const mode = { Digit1: 'drive', Digit2: 'walk', Digit3: 'fly' }[e.code];
+    if ((open === 'controls' || e.target.closest?.('.card, .mark')) && (e.code === 'Enter' || e.code === 'Space')) return;
+    const mode = { Digit1: 'walk', Digit2: 'drive', Digit3: 'fly' }[e.code];
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (mode) {
       if (!e.repeat && (open === 'start' || does.able())) start(mode);
@@ -432,6 +434,7 @@ export function setupInterface() {
     connect(actions) {
       does = actions;
       drawModes();
+      drawChips();
       listen();
     },
     get names() { return pad && names(pad); },
@@ -443,7 +446,14 @@ export function setupInterface() {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },
     status(text) { set($('status'), text); },
-    // Take the page to drive, walk, fly or back to the start.
+    rate(text) { set($('rate'), text); },
+    // All of this view has loaded.
+    loaded() {
+      if (!fresh) return;
+      fresh = false;
+      flash();
+    },
+    // Take the page to walk, drive, fly or back to the start.
     enter(mode) {
       if (mode === body.dataset.mode) return flash();
       if (mode) body.dataset.mode = mode;
@@ -452,6 +462,8 @@ export function setupInterface() {
       if (!saying) note.className = '';
       listen();
       drawModes();
+      drawChips();
+      fresh = true;
       flash();
     },
     // Show the figures of this moment. warning is what the person has to know now, and otherwise empty.

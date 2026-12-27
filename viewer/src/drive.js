@@ -310,8 +310,9 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     if (ground !== undefined) camera.position.y = Math.max(camera.position.y, ground + .6);
     resting = before.distanceToSquared(camera.position);
     camera.lookAt(aim.set(pos.x + Math.sin(angle) * spec.ahead, level + spec.aim + Math.max(0, tilt) * far, pos.z + Math.cos(angle) * spec.ahead));
-    ui.show({ speed, hint: forward < -.3 ? 'Reverse' : '' }, [['y', 'F', 'Get out'], ['◀ ▶', 'Q E', spec.name],
-      ['▼', '1 2 3', 'Drive · Walk · Fly'], ['menu', 'Esc', 'Menu']]);
+    ui.show({ speed, hint: forward < -.3 ? 'Reverse' : '' }, [['r2', 'W', 'Go'], ['l2', 'S', 'Brake'], ['Left stick', 'A D', 'Steer'],
+      ['y', 'F', 'Get out'], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3', 'Walk · Drive · Fly'], ['r1', 'Space', 'Handbrake'], ['◀ ▶', 'Q E', spec.name],
+      ['view', 'V', 'Camera']]);
     redraw();
   }
   function reset() {
@@ -531,16 +532,18 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   }
   function begin() {
     const found = findStart();
-    if (!found) return;
+    if (!found) return false;
     start = found;
     run();
     reset();
+    return true;
   }
-  // From afar only simplified ground is loaded, so move closer before starting.
+  // From afar only simplified ground is loaded, so move closer before starting. Return false if there is no road.
   function begins(x, z) {
     controls.target.set(x, controls.target.y, z);
-    if (groundMeshes().some(mesh => near(mesh, controls.target))) begin();
-    else teleport(x, z);
+    if (groundMeshes().some(mesh => near(mesh, controls.target))) return begin();
+    teleport(x, z);
+    return true;
   }
   // Start on the nearest road to a point, if possible along a heading.
   function teleport(x, z, y, heading) {

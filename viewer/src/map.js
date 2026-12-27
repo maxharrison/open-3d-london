@@ -114,6 +114,24 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
   }
+  // Count the frames that the browser shows while the page draws. Between two frames, the page may just have nothing to draw,
+  // so count the browser's own beats, which come late when drawing takes long. At rest, the last number stays. While a place
+  // loads, the beats are uneven, and that number would stay.
+  let drawn = 0, beating = 0, beats = 0, since = 0, beaten = 0, warm = false, loading = true;
+  function beat(now) {
+    beating = 0;
+    // After a rest, or in a tab that was hidden, start again.
+    if (now - beaten > 1000 || loading) [beats, since, warm] = [-1, now, false];
+    beaten = now;
+    if (now - drawn > 200) return void (beaten = 0);
+    beats++;
+    if (now - since >= 500) {
+      // The first half second is often uneven.
+      if (warm) ui.rate(Math.round(beats * 1000 / (now - since)) + ' fps');
+      [beats, since, warm] = [0, now, true];
+    }
+    beating = requestAnimationFrame(beat);
+  }
   // The time that a frame took so far, with the work of the graphics chip. The time between frames says little, because a
   // browser may draw only 30 a second to save power.
   const gl = renderer.getContext(), pixel = new Uint8Array(4);
@@ -156,6 +174,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   }
   function update(now) {
     frame = 0;
+    drawn = now;
+    if (!beating) beating = requestAnimationFrame(beat);
     const start = performance.now();
     const street = driving.active || roaming.walking;
     const target = controls.target;
@@ -194,9 +214,13 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp);
     const waiting = !pictured || !stream.settled(frustum);
+    loading = waiting && !travel.active || arriving;
+    if (!waiting && !arriving) ui.loaded();
     if (!waiting && !sharp) {
       sharp = true;
       performance.mark('complete');
+      // Count for a moment, so that there is a number from the start.
+      drawn = now + 1200;
       surfaces.sharpen(detail.pictures);
       approach();
     }
@@ -204,7 +228,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
     if (able && !began) began = performance.mark('able');
     ui.ready(able);
-    if (pictured && !stream.failed && !timing) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
+    if (pictured && !stream.failed && !timing) ui.status(loading ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';
@@ -289,9 +313,11 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     return { ...place, walk: spot(place.walk), drive: spot(place.drive), fly: spot(place.fly) };
   }).filter(({ drive: { x, z } }) => stream.has(x, z));
   const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  let shown;
   ui.connect({
     able: () => able, places: spots,
     look: spot => {
+      shown = spot;
       stopFocus();
       look(...spot.view);
       // The picture moves beside the list, even if the view was the same before.
@@ -309,12 +335,18 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     kinds: mode => (mode === 'drive' ? vehicles : aircraft).map(({ name }) => name),
     go(mode) {
       stopFocus();
-      if (mode !== 'drive') roaming.go(mode);
+      // As long as the view of a place is not moved, start where the start screen would. Its middle can lie in the river.
+      const { x, z } = controls.target;
+      if (!travel.active && shown && x === shown.view[0] - origin[0] && z === origin[1] - shown.view[1]) this.start(mode, shown);
+      else if (mode !== 'drive') roaming.go(mode);
       else if (!driving.active && !roaming.getIn()) {
         // From the place of the walk or the flight, or from the middle of the view.
         const { x, z } = travel.pos;
         roaming.stop();
-        driving.start(x, z);
+        if (driving.start(x, z)) return;
+        // No road is near, such as on a quay. Take the start of a place close by.
+        const away = ({ drive }) => Math.hypot(drive.x - x, drive.z - z), [place] = spots.toSorted((a, b) => away(a) - away(b));
+        if (place && away(place) < 400) this.start(mode, place);
       }
     },
     kind: mode => mode === 'drive' ? driving.kind : mode === 'fly' ? roaming.kind : '',
