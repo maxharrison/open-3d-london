@@ -34,8 +34,8 @@ PIXELS, SAMPLES = 96, 4
 PAVING = (.292, .271, .247)
 COLOURS = {
     "grass": (.062, .109, .025), "garden": (.062, .109, .025), "scrub": (.05, .094, .02), "flowerbed": (.088, .072, .015),
-    "gravel": (.12, .095, .063), "construction": (.11, .07, .035), "sand": (.175, .122, .059), "road": (.117, .115, .109),
-    "asphalt_path": (.131, .130, .123), "river": (.081, .078, .044), "lake": (.037, .06, .027), "structure": (.25, .202, .162)}
+    "gravel": (.12, .095, .063), "construction": (.11, .07, .035), "ballast": (.115, .098, .077), "sand": (.175, .122, .059),
+    "road": (.117, .115, .109), "asphalt_path": (.131, .130, .123), "river": (.081, .078, .044), "lake": (.037, .06, .027), "structure": (.25, .202, .162)}
 CROWN = (.06, .086, .031)
 MALL = json.loads((Path(__file__).parent / "src/mall.json").read_text())
 # The alpha of the picture says what a pixel is.

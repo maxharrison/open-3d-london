@@ -7,6 +7,7 @@ The next task is first.
 - [ ] Draw steps 4 and 5 of the building styles: glass types, then bay windows, balconies, gables, canopies and pilasters. Do not loop over floors in the wall shader. That cost 11 ms. Build close detail in small squares near the camera, with `squares.js`.
 - [ ] Draw the styles for tall buildings, once Generator agrees. "Near and far" in `overrides/docs/FACADES.md` on `modeller-towers` has the plan. Start with a trial of balconies and panels in the wall shader, and measure a frame at Canary Wharf.
 - [ ] Show a simpler version of a tower with thin ribs in the middle distance, where the ribs shimmer: Euston Tower, and 8 and 100 Bishopsgate. Wider or fewer ribs did not help enough. Modeller can write a third GLB from the same script.
+- [ ] Close the gap in the walls of `collide.js`. A rise of 0.5 to 0.6 m neither stops a person nor can be climbed, and the top strip of a sloping wall is missing over part of its length, so the wall is up to 0.35 m too low there. Whoever walks against such an edge ends up below the floor. Modeller found it at King's Cross and cured it in the models of the stations.
 - [ ] Look at the final river banks on Generator's tiles for central.
 - [ ] Improve materials and trees. Show the maintainer the same views side by side.
 - [ ] Compare the frame times of the leafy trees (variant C on the branch `engine-trees2`), the lumps (A) and today's trees on a quiet Mac on mains power, in St James's Park and along The Mall. The maintainer keeps today's trees until the numbers are there, and then chooses.
