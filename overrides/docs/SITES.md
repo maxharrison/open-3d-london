@@ -1,12 +1,13 @@
 # Construction sites
 
-**Nothing here is built.**
+**The parts are ready. The build does not write the sites yet.**
 
 | Part | State |
 | --- | --- |
 | The design, the mix of stages and the heights | Agreed on 2026-12-23 |
-| Drawing and tile format | Engine's answers are in |
-| Sorting and placing rules, heights and pits | Generator's answers are in |
+| The parts, such as cranes and diggers | Done on 2026-12-27, in `viewer/src/site-parts.js` |
+| Sorting and placing rules, heights and pits | Generator writes them for the whole map |
+| Tile format | One file for the whole map below. Generator and Engine agree on small files for each cell in its place. |
 
 Construction sites are empty ground today. This design fills each one with buildings at different stages, cranes, diggers and hoardings. OSM rarely says what is being built, so most of it is invented from a fixed seed. It must look right and be the same on every build of the same area. It does not claim to show the real building.
 
@@ -25,13 +26,13 @@ The central area has 222 `landuse=construction` sites, 90 ha in all. Only 7 have
 | Already built | 32 | 7.8 ha | The mapped buildings, hoardings round the rest |
 | Too small or an odd shape | 9 | 0.7 ha | Hoardings and materials |
 
-That makes about 263 invented buildings. `brownfield` areas stay as they are, because nobody is building there yet.
+That makes about 263 invented buildings. The whole map has 792 sites with 445 ha: 423 with one or more buildings, 193 infill, 34 works, 133 already built and 9 too small. `brownfield` areas stay as they are, because nobody is building there yet.
 
 ## Sorting a site
 
 Take the site's outline. Cut out every mapped building with 3 m round it, and every mapped road and path at its real width plus 1.5 m on each side. Tunnels and bridges do not cut a site. Drop pieces that become separate and are under 60 m². The largest piece left is the free area. Use the first rule that fits:
 
-1. **Works.** The name, operator, description or website contains HS2, High Speed, Tideway, Crossrail, Network Rail, Transport for London, TfL, Underground, Thames Water, sewer or substation. Or `construction` is `industrial`, `widening`, `road`, `rail` or `railway`, or starts with `HS2`.
+1. **Works.** The name, operator, description or website contains HS2, High Speed, Tideway, Crossrail, Network Rail, Transport for London, TfL, Underground, Thames Water, sewer, substation, Old Oak Common, station site, station box, station works or station upgrade. The word station alone does not count, because of names such as Station Road. Or `construction` is `widening`, `road`, `rail` or `railway`, or starts with `HS2`.
 2. **Already built.** The free area is under 35% of the site.
 3. **Too small.** The free area is under 60 m², or nowhere 6 m wide.
 4. **Infill.** The free area is under 900 m².
@@ -41,7 +42,7 @@ A mapped `building=construction` outline inside a site is used as a building's f
 
 Trees inside a site are left out.
 
-A 3D model or override that covers a site turns the invention off there. An override can also set the values below.
+A site that touches a building with a 3D model gets no invention, and an override can turn it off too. It can also set the values below.
 
 ## Placing the buildings
 
@@ -56,7 +57,7 @@ A 3D model or override that covers a site turns the invention off there. An over
 Use the first that gives an answer, for the site or its mapped building:
 
 1. `height`, or `building:levels` or `construction:levels`.
-2. A choice from the seed between 0.9 and 1.3 times the middle height of buildings within 100 m, from 4 to 14 floors.
+2. A choice from the seed between 0.9 and 1.3 times the middle height of buildings within 100 m, from 4 to 14 floors. Where that middle height is 3 floors or less, from 3.
 3. As 2, but on a site of 2,000 m² or more with a building of 60 m or taller within 150 m, one building in three is a tower of 18 to 35 floors.
 
 A floor is 3.5 m. An infill building is at most one floor taller than its tallest neighbour.
@@ -101,6 +102,26 @@ All sizes are in metres. Everything is plain, with no logos, names or lettering.
 - A crane's jib can pass over roads. If a building taller than the jib stands within its length, turn the jib away from it, or shorten it to 28.
 - A works site gets hoardings, 1 to 3 diggers, cabins, lorries and materials, spread by area at about one item per 400 m², up to 40. It has no pit, crane or building.
 - The number and place of every item comes from the seed of the site's OSM ID.
+
+### The models of the parts
+
+`createSiteParts()` in [site-parts.js](../../viewer/src/site-parts.js) gives each kind as `{near, far, solid}`, like the street furniture. The origin is on the ground and the front looks towards +z. The comments there say how the parts fit together.
+
+| Kind | Triangles near and far | Use |
+| --- | --- | --- |
+| `crane_base` | 156, 10 | On the ground |
+| `crane_mast` | 140, 24 | One for each 4 m, from 1.4 m up |
+| `crane_top_28`, `crane_top_38`, `crane_top_48` | up to 800, 38 | On top of the mast. The number is the length of the jib, which points towards +z. Take the nearest one that is not longer than `jib`. |
+| `digger`, `tipper` | 316, 38 and 614, 34 | The lorry carries earth |
+| `cabin`, `cabin_stairs` | 158, 14 and 182, 24 | A second row stands 2.6 m higher. The stairs lead to its landing. |
+| `hoarding`, `gate` | 72, 4 and 408, 36 | One panel for each 2.4 m, stretched by a few percent to fit. The face looks at the street. |
+| `scaffold`, `netting` | 76, 26 and 16, 4 | One bay is 2.4 m long and 2 m high, with the wall on its -z side |
+| `edge_screen`, `starter` | 48, 4 and 60, 6 | The rail at the edge of a new floor, and the steel on top of a column that still has to grow |
+| `form` | 180, 36 | One panel for each 2.5 m round the top of a core |
+| `heap`, `planks`, `bricks`, `pipes`, `steel` | up to 276, 35 | Spoil and four kinds of material |
+| `sheet_pile` | 48, 4 | The wall of a pit, 2.4 m wide and 5 m high |
+
+The attribute `paint` is 1 on the faces that take the colour of a copy: the crane, the hoarding, the cabins, the cab of the lorry and the netting. The page makes the fine holes in the netting. Slabs, columns, cores and walls follow each footprint, so they are no parts.
 
 ## Tile format
 
