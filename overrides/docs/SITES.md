@@ -93,7 +93,7 @@ All sizes are in metres. Everything is plain, with no logos, names or lettering.
 | Edge screen | 1.1 high, orange | Stage 3, top 3 floors |
 | Walls | The look of `office` or `flats` in [building_types.json](../rules/building_types.json), or `glass` for a tower | Stages 4 and 5 |
 | Scaffolding | 1.3 deep, posts 2.4 apart, boards every 2, 1.2 above the roof | Stage 4, the two longest sides. Stage 5, 30% of one side. |
-| Netting | White, green or blue. A fine mesh of holes, not a see-through surface. | Stage 4, over the part with no walls yet |
+| Netting | White, green or blue. A see-through sheet with seams every 2.4 m across and 4 m up, on a part of most sides. | Stage 4, over the part with no walls yet |
 | Tower crane | Mast 1.8 square on a 6 square base. Its jib is 10 above the final roof, 28 to 48 long, with a 14 counter-jib. | Beside a building at stages 2 to 4, at least 38 apart, up to 4 per site, at the tallest buildings. Each is 4 higher than the last, so jibs clear each other. |
 | Site cabins | 7.2 by 2.5 by 2.6, stacked 2 high in rows of 2 to 4. White, blue or green. | In the yard near the gate |
 | Digger | Body 3.6 by 2.6, 3.1 high, arm reaching 6.6 | Stage 1 and works |
