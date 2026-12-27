@@ -1,8 +1,9 @@
 // A page opened from disk may not read other files, so each file is a script. It calls the element that loads it, with what it is:
 // tile, near, far, model or picture.
-export function read(path, kind) {
+export function read(path, kind, priority = 'auto') {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
+    script.fetchPriority = priority;
     script.src = path;
     script.onerror = () => {
       script.remove();

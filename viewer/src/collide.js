@@ -3,9 +3,9 @@ import { indexSolid, wallGrid } from './grid.js';
 
 // Sample the visible ground triangles, including their smoothed heights, and the building walls.
 // worker.js sorts them into squares. Ask only what lies near.
-export function setupCollision(stream, models, street) {
+export function setupCollision(stream, models, copies) {
   const made = new WeakMap();
-  let parked, bridges = 0;
+  let parked, known = 0, grounded = true;
   // Each source has its walls or triangles, and where its own corner lies, which is a multiple of 4 m.
   let nearby = [], walls = [], posts = [], floors = [], ceilings = [], roofs = [], centre = new THREE.Vector3(Infinity, 0, Infinity);
   function once(thing, make) {
@@ -109,17 +109,15 @@ export function setupCollision(stream, models, street) {
   // Gather what is near a point. Leave out the ground when high above it.
   function prepare(point, ground = true) {
     const { solids } = models, blocks = stream.nearby(point, 100).flatMap(cell => cell.parts).filter(mesh => near(mesh, point)).map(mesh => {
-      const { roofs, walls } = mesh.userData.index, points = { list: mesh.geometry.attributes.position.array, width: 3, step: 1 };
-      return { roofs: { ...corner(mesh), ...points, ...roofs }, walls: { ...corner(mesh), ...walls } };
+      const { roofs, walls, ghosts } = mesh.userData.index, points = { ...corner(mesh), list: mesh.geometry.attributes.position.array, width: 3, step: 1 };
+      return { roofs: { ...points, ...roofs }, ghosts: { ...points, ...ghosts }, walls: { ...corner(mesh), ...walls } };
     });
-    if (!ground) {
-      nearby = [];
-      centre.x = Infinity;
-    } else if (centre.distanceTo(point) >= 30 || bridges !== solids.length) {
+    if (centre.distanceTo(point) >= 30 || known !== solids.length || grounded !== ground) {
       centre.copy(point);
-      bridges = solids.length;
+      known = solids.length;
+      grounded = ground;
       const place = (index, at, points) => ({ surfaces: { ...at, ...points, ...index.surfaces }, ceilings: { ...at, ...points, ...index.ceilings }, walls: { ...at, ...index.walls } });
-      nearby = [...stream.detailed().filter(mesh => near(mesh, point)).map(mesh =>
+      nearby = [...(ground ? stream.detailed() : []).filter(mesh => near(mesh, point)).map(mesh =>
         place(mesh.userData.index, corner(mesh), { list: mesh.geometry.attributes.position.array, width: 4, step: mesh.scale.y / 32767 })),
       ...solids.filter(mesh => near(mesh, point)).map(mesh => {
         // A bridge does not start at the edge of a square, so take its points to the coordinates of the map first.
@@ -132,17 +130,18 @@ export function setupCollision(stream, models, street) {
       })];
     }
     walls = [...blocks, ...nearby].map(block => block.walls);
-    roofs = blocks.map(block => block.roofs);
-    floors = [...nearby.map(tile => tile.surfaces), ...roofs];
-    ceilings = [...roofs, ...nearby.map(tile => tile.ceilings)];
+    const tops = blocks.map(block => block.roofs);
+    // The free camera also stays above the buildings that models replace, so that it does not get into the models.
+    roofs = [...tops, ...blocks.map(block => block.ghosts)];
+    floors = [...nearby.map(tile => tile.surfaces), ...tops];
+    ceilings = [...tops, ...nearby.map(tile => tile.ceilings)];
     // The columns of porches near by.
     for (const mesh of stream.porches.children) if (near(mesh, point)) walls.push({ ...corner(mesh), ...once(mesh, () => lines(mesh.userData.walls)) });
     // Hand-made models add their own walls, such as a railing in front of the building.
     for (const model of models.near(point)) walls.push({ x: 0, z: 0, ...once(model, () => lines(model.walls)) });
     if (parked) walls.push(parked);
-    // Lamps and post boxes stop a car, but the camera goes past them.
-    const things = street.solids(point);
-    posts = things.length ? [{ x: 0, z: 0, ...once(things, () => lines(things)) }] : [];
+    // Lamps, post boxes and construction sites stop a car, but the camera goes past them.
+    posts = copies.map(part => part.solids(point)).filter(things => things.length).map(things => ({ x: 0, z: 0, ...once(things, () => lines(things)) }));
   }
   // Call then with the height of each triangle above or below a point, and what it is.
   function heights(sources, x, z, then) {

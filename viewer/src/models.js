@@ -151,21 +151,20 @@ function clearMaterial() {
 }
 
 // Swap generated buildings for hand-made models near the camera, and back again far away.
-// A bridge or a model that stands on its own has no building to swap with. Its simple model shows from afar, and is always
-// its solid shape.
-export function setupModels({ scene, prepare, west, north, hide, redraw }) {
+// A bridge or a model that stands on its own has no building to swap with. The simple model of any of them shows from afar, and
+// is always its solid shape.
+export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw }) {
   const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial(), solids = [];
   let models = [], pending = 0;
   scene.add(group);
-  read('tiles/models.js', 'loadLayer').then(rows => {
-    // kind is 1 for a bridge and 2 for a model that stands on its own, with no building to swap with.
-    models = rows.map(([name, file, x, y, z, turn, radius, kind, simple, replaced, walls]) =>
+  landmarks.then(rows => {
+    models = rows.map(([name, file, x, y, z, turn, radius, , simple, replaced, walls]) =>
       ({ name, file, position: new THREE.Vector3(x - west, y, z - north), turn: -THREE.MathUtils.degToRad(turn), radius, simple,
-        solid: kind > 0, rows: Object.entries(replaced),
+        rows: Object.entries(replaced),
         // Driving reads these as walls.
         walls: walls.map(([a, b, c, d, low, high]) => [a - west, b - north, c - west, d - north, low, high]) }));
     redraw();
-  }, () => {});
+  });
   function show(model, mesh) {
     model.mesh = mesh;
     if (mesh) group.add(mesh);
@@ -179,8 +178,8 @@ export function setupModels({ scene, prepare, west, north, hide, redraw }) {
     for (const { mesh, far, rows } of models) if (mesh || far) for (const [cell, ids] of rows) hidden.set(cell, new Set([...hidden.get(cell) ?? [], ...ids]));
     hide(hidden);
   }
-  async function build(model, suffix) {
-    const stream = new Blob([bytesOf(await read(`tiles/${model.file}${suffix}.js`, 'model'))]).stream().pipeThrough(new DecompressionStream('gzip'));
+  async function build(model, suffix, priority) {
+    const stream = new Blob([bytesOf(await read(`tiles/${model.file}${suffix}.js`, 'model', priority))]).stream().pipeThrough(new DecompressionStream('gzip'));
     const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear);
     mesh.position.copy(model.position);
     mesh.rotation.y = model.turn;
@@ -188,15 +187,15 @@ export function setupModels({ scene, prepare, west, north, hide, redraw }) {
     await prepare(mesh);
     return mesh;
   }
-  async function load(model, full) {
+  async function load(model, full, priority) {
     model.loading = true;
     pending++;
     try {
-      const mesh = await build(model, full ? '' : '_far');
+      const mesh = await build(model, full ? '' : '_far', priority);
       if (full) show(model, mesh);
       else {
         model.far = mesh;
-        if (model.solid) solids.push(mesh);
+        solids.push(mesh);
         show(model, model.mesh);
       }
     } catch (error) {
@@ -211,6 +210,9 @@ export function setupModels({ scene, prepare, west, north, hide, redraw }) {
   return {
     solids,
     near: point => models.filter(({ walls, position, radius }) => walls.length && Math.hypot(position.x - point.x, position.z - point.z) < radius + 150),
+    // Whether the solid shapes round a point are there.
+    ready: point => models.every(({ position, radius, simple, far, failed }) => !simple || far || failed
+      || Math.hypot(position.x - point.x, position.z - point.z) > radius + 100),
     // The simple models come at once, because the far view has gaps in their places. The full ones farther away wait until the
     // first view is complete.
     update(eye, complete) {
@@ -228,7 +230,8 @@ export function setupModels({ scene, prepare, west, north, hide, redraw }) {
         }
       }
       wanted.sort((a, b) => a[0] - b[0]);
-      for (const [, model, full] of wanted.slice(0, Math.max(0, 3 - pending))) load(model, full);
+      // A start waits for the simple models around it.
+      for (const [rank, model, full] of wanted.slice(0, Math.max(0, 3 - pending))) load(model, full, rank < 400 - 1e5 ? 'high' : 'auto');
     }
   };
 }

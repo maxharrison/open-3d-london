@@ -126,16 +126,23 @@ const jobs = {
   async horizon({ file, cells }) {
     return shapeHorizon(readHorizon(await open(file), cells.length, 97), cells);
   },
-  async near({ file, name, share }) {
+  async near({ file, name, share, replaced }) {
     const [styles, rows, plants, facades, doors, stacks, trees] = JSON.parse(new TextDecoder().decode(await open(file)));
     const data = { styles, rows, plant: plants, facades, doors, stacks };
     // A door on a corner has no distance along its wall. Stand it just beside the corner.
     for (const door of Object.values(data.doors).flat()) door[1] ||= door[2] / 2 + .3;
     cells.set(name, data);
-    const ids = data.rows.map((_, id) => id), spot = id => data.rows[id][0][0];
+    const ids = data.rows.map((_, id) => id), spot = id => data.rows[id][0][0], gone = new Set(replaced);
     const parts = squares(ids, spot, PART).map(([, , list]) => {
       const { walls, details, stacks, ...rest } = buildingPart(data, list.map(id => [id, data.rows[id]]));
-      return { ...rest, walls: plain(walls), details: plain(details), solid: indexBuildings(walls.attributes.position.array, walls.index.array, stacks) };
+      const corners = walls.attributes.position.array;
+      // The triangles of the buildings that a model replaces, or of all others.
+      const pick = wanted => walls.index.array.filter(((row, at) => (_, i) => {
+        while (i >= rest.starts[row + 1][0]) row++;
+        return gone.has(rest.rows[row]) === wanted;
+      })(0));
+      const [solid, ghosts] = list.some(id => gone.has(id)) ? [pick(false), pick(true)] : [walls.index.array, []];
+      return { ...rest, walls: plain(walls), details: plain(details), solid: { ...indexBuildings(corners, solid, stacks), ghosts: indexBuildings(corners, ghosts, []).roofs } };
     });
     return { parts, table: facadeTable(data.facades, data.styles), trees: squares(some(trees, share), tree => tree, GROVE).map(plant),
       squares: Object.entries(KINDS).flatMap(([kind, { size, wanted }]) => squares(ids.filter(id => wanted(data, id)), spot, size)

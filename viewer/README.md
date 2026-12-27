@@ -45,6 +45,11 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
+| `copies.js` | Draws many copies of a few shapes, with a simpler one from afar |
+| `tracks.js` | Rails and sleepers of the railways |
+| `sites.js`, `site-parts.js` | Construction sites: hoardings, gates, cabins and machines, and their models |
+| `frames.js` | Unfinished buildings: pits, bare floors, columns, cores and scaffolding |
+| `cranes.js` | Tower cranes |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Materials of buildings, roofs and trees |
 | `doors.js`, `trims.js`, `squares.js` | Doors, shopfronts, ledges, window surrounds, dormers and chimney pots near the camera |
@@ -63,7 +68,9 @@ The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIE
 | Up to 5 km, 4 km on Medium or 3 km on Low | The far file of the cell | Simple blocks and one crown for each tree |
 | Beyond | The horizon: a point every 64 m, with a picture from above of 8 m a pixel | The blocks that reach 30 m, and a box for each other one that reaches 12 m. Others are in the picture. |
 
-Lamps, benches and the like show up to 350 m from the camera, with fine models up to 60 m.
+Lamps, benches and the like show up to 350 m from the camera, with fine models up to 60 m. Rails and sleepers show up to 900 m. Up to 100 m the rails are real, and farther off they are painted on the ballast.
+
+Construction sites show up to 700 m, with fine models up to 70 m. A bare frame shows while its cell shows the full version. The far file has a block of concrete in its place. The cranes of the whole map load at the start, because they belong to the skyline. Up to 400 m they are models. Farther off each is a few lines that are never thinner than a pixel and fade instead.
 
 A cell shows its far file until all of its full version is there, and drops the full version again 14% farther out than it loads it. It drops the far file 10% farther out. The horizon stays loaded for the whole map, in squares of 8 by 8 cells, and leaves out the cells that show something better. `horizon.py` makes it from the far files, so the generator does not need to know of it. Its colours of the ground are averages of those in `materials.js`, so change both together. Two workers unpack the files and build all shapes, so that frames do not wait for them.
 
@@ -71,7 +78,7 @@ One material draws all distant ground, except water and structures. It finds the
 
 The depth buffer is reversed and holds floating-point numbers. It keeps surfaces half a metre apart in order at 6 km, while the camera also sees what is 15 cm away. In your own shaders, a larger depth is nearer.
 
-A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. The generated building's walls still stop the car, along with any barriers the model lists. A bridge shows its simple model beyond that distance instead, and that simple model is always its solid shape. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
+A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. Where a model has a simple file, that one shows beyond this distance, and it is always the solid shape. The walls and roofs of the generated building then count for nothing but the free camera, which stays above them. Without a simple file, the generated building shows from afar, and its walls stop people and vehicles, along with any barriers the model lists. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
 
 ## Settings
 

@@ -20,8 +20,10 @@ import { read } from './read.js';
 import { setupRoaming } from './roam.js';
 import { testSpeed } from './speed.js';
 import { vehicles } from './vehicles.js';
+import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
+import { setupTracks } from './tracks.js';
 
 const CELL = 768;
 
@@ -214,6 +216,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp);
     street.update(camera.position);
+    if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
     loading = waiting && !travel.active || arriving;
     if (!waiting && !arriving) ui.loaded();
@@ -264,11 +267,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
-  const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, hide: stream.hide });
+  // Without this list the generated buildings stay in place.
+  const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
+  const stream = setupStream({ ...place, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide });
   const street = setupStreet({ ...place, nearby: stream.nearby });
-  const world = setupCollision(stream, models, street), groundMeshes = stream.detailed;
-  // Move the view to a point and wait for its detailed tiles. Keep the current height, so that
+  // Older tiles have no tracks and no construction sites.
+  const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
+  const world = setupCollision(stream, models, rich ? [street, sites] : [street]), groundMeshes = stream.detailed;
+  // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;
   function arrive(x, z, then, y = controls.target.y, heading = 2.53) {
@@ -281,7 +288,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     let frames = 0;
     (function wait() {
       if (id !== arrivals) return;
-      if (++frames < 3 || !document.body.dataset.ready) return requestAnimationFrame(wait);
+      if (++frames < 3 || !document.body.dataset.ready || !models.ready(controls.target)) return requestAnimationFrame(wait);
       arriving = false;
       then();
       redraw();
@@ -357,12 +364,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
         const ride = mode === 'drive' ? driving : cycling;
         if (ride.active || roaming.getIn(ride)) return;
         // From the place of the walk or the flight, or from the middle of the view. A person who walks gets the bike right there.
-        const heading = mode === 'cycle' && roaming.walking ? roaming.heading : undefined;
+        const walker = roaming.walking && { x, y, z, heading: roaming.heading }, heading = mode === 'cycle' && walker ? walker.heading : undefined;
         travel.stop();
         if (ride.start(x, z, y, heading)) return;
         // No road is near, such as on a quay. Take the start of a place close by.
         const [place] = spots.toSorted((a, b) => away(a) - away(b));
         if (place && away(place) < 400) this.start(mode, place);
+        // Whoever was walking stays there.
+        else if (walker) roaming.startAt('walk', walker);
       }
     },
     kind: mode => mode === 'drive' ? driving.kind : mode === 'cycle' ? cycling.kind : mode === 'fly' ? roaming.kind : '',
