@@ -60,6 +60,8 @@ function join(...parts) {
 // The same shapes on the left and on the right.
 const pair = make => [1, -1].flatMap(make);
 
+export { post, stack, shaft, plate, join, pair };
+
 function phoneBox() {
   const half = .455, bars = [];
   // The door and two sides have eight rows of panes, with narrow ones at the edges. The back is closed.
