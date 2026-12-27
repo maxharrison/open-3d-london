@@ -11,7 +11,7 @@ Best effect first. Photos come from Wikimedia Commons, and the maintainer has al
 | 1 | The City cluster and four train sheds: 22 Bishopsgate, the Leadenhall Building, 20 Fenchurch Street, the Scalpel, Heron Tower, Tower 42, King's Cross, St Pancras, Paddington, Liverpool Street, and One Park Drive and the BT Tower from batch 2 | 13 | Done on 2026-12-27 |
 | 2 | Canary Wharf and single towers: 8 and 25 Canada Square, Landmark Pinnacle, 1 Churchill Place, St George Wharf Tower, One Blackfriars | 6 | Done on 2026-12-27 |
 | 3 | Waterloo, Victoria, Euston, Charing Cross, London Bridge, Cannon Street, Marylebone, Fenchurch Street, Blackfriars, Stratford | 10 | Done on 2026-12-27 |
-| 4 | The rest of the City cluster, without 2 Finsbury Avenue, which has only two open photos | 9 | The towers that are newer than the survey |
+| 4 | The rest of the City cluster, without 2 Finsbury Avenue, which has only two open photos | 9 | Done on 2026-12-27 |
 | 5 | Towers that people know by their shape: Strata, the three Barbican towers, Centre Point, Euston Tower, Millbank Tower, Shell Centre, Baltimore Tower, South Bank Tower | 10 | One side is enough for most |
 | 6 | Vauxhall, Nine Elms and Elephant and Castle | 10 | |
 | 7 | The flats south of Canary Wharf | 10 | |
@@ -47,7 +47,7 @@ What is wrong today, in general:
 | 8 | Hampton Tower | way/362219033 | 215 | survey | 3-1 | generated | Plain grey box | 7 |
 | 9 | HSBC, 8 Canada Square | way/5986805 | 209 | OSM and survey | 3-1 | **model** | | 2 |
 | 10 | One Park Drive | way/534219763 | 207 | OSM and survey | 3-1 | **model** | | 1 |
-| 11 | 8 Bishopsgate | way/1136851840 | 205 | OSM | 2-1 | generated | Stepped blocks, right outline. Newer than the survey | 4 |
+| 11 | 8 Bishopsgate | way/1136851840 | 205 | OSM | 2-1 | **model** | | 4 |
 | 12 | Citi, 25 Canada Square | way/190714752 | 200 | OSM and survey | 3-1 | **model** | | 2 |
 | 13 | The Scalpel | way/498820075 | 190 | OSM and survey | 2-1 | **model** | | 1 |
 | 14 | Tower 42 | way/166431059 | 189 | OSM and survey | 2-1 | **model** | | 1 |
@@ -56,22 +56,22 @@ What is wrong today, in general:
 | 17 | St George Wharf Tower | way/184057015 | 181 | OSM and survey | 2-2 | **model** | | 2 |
 | 18 | 30 St Mary Axe | way/4959489 | 180 | OSM | 2-1 | full model | Good |  |
 | 19 | Amory Tower | way/373827544 | 180 | survey | 3-1 | generated | Plain box of the right height | 7 |
-| 20 | 100 Bishopsgate | way/665615923 | 176 | OSM and survey | 2-1 | generated | Stepped blocks, right outline | 4 |
+| 20 | 100 Bishopsgate | way/665615923 | 176 | OSM and survey | 2-1 | **model** | | 4 |
 | 21 | DAMAC Tower | way/1184563649 | 174 | survey | 2-2 | generated | Stepped top is there. The jewelled facets are missing | 6 |
 | 22 | Harcourt Tower | way/381545886 | 174 | floors x 3.1 | 3-1 | generated | Plain box of the right height | 7 |
 | 23 | Hobart Building (Wardian West) | way/499615258 | 168 | survey | 3-1 | generated | Plain box of the right height | 7 |
-| 24 | Broadgate Tower | way/455277718 | 165 | OSM and survey | 2-1 | add-on | Has a model of its steel frame. The slopes and the glass behind are plain | 4 |
-| 25 | Principal Tower | way/679575406 | 165 | OSM and survey | 2-1 | generated | Round corners missing, no lines | 4 |
+| 24 | Broadgate Tower | way/455277718 | 165 | OSM and survey | 2-1 | **model** | | 4 |
+| 25 | Principal Tower | way/679575406 | 165 | OSM and survey | 2-1 | **model** | | 4 |
 | 26 | 40 Charter Street | way/791658610 | 164 | floors x 3.1 | 3-1 | generated | Plain box of the right height | 8 |
 | 27 | One Blackfriars Tower | way/389881291 | 164 | OSM and survey | 2-1 | **model** | | 2 |
 | 28 | Opus | way/964724670 | 163 | OSM | 2-1 | generated | Still marked as construction in OSM. Newer than the survey | 9 |
 | 29 | 20 Fenchurch Street | way/201247295 | 160 | OSM and survey | 2-1 | **model** | | 1 |
-| 30 | One Leadenhall | way/143113934 | 159 | OSM | 2-1 | generated | 31 parts, outline good. Newer than the survey | 4 |
+| 30 | One Leadenhall | way/143113934 | 159 | OSM | 2-1 | **model** | | 4 |
 | 31 | Barclays, 1 Churchill Place | way/5986929 | 157 | OSM and survey | 3-1 | **model** | | 2 |
 | 32 | Park Hyatt, One Nine Elms | way/1052491830 | 157 | survey | 2-2 | generated | Blocks of the right height from parts, plain fronts | 6 |
 | 33 | 5 Churchill Place | way/31106556 | 157 | OSM and survey | 3-1 | generated | Plain box of the right height | 8 |
 | 34 | 40 Bank Street | way/140129371 | 156 | OSM and survey | 3-1 | generated | Plain box of the right height | 8 |
-| 35 | Unnamed, E533341 N181064 (Leadenhall Street) | way/1247252815 | 156 | OSM | 2-1 | generated | 26 parts, outline probably good. OSM has no name | 4 |
+| 35 | Unnamed, E533341 N181064 (Leadenhall Street) | way/1247252815 | 156 | OSM | 2-1 | **model** | | 4 |
 | 36 | 2 Finsbury Avenue | way/1577708847 | 156 | OSM | 2-1 | generated | Blocks of the right height from parts, plain fronts | 4 |
 | 37 | South Bank Tower | way/28815418 | 155 | OSM and survey | 2-1 | generated | Blue box with stepped top | 5 |
 | 38 | 50-60 Charter Street | way/792032030 | 155 | floors x 3.1 | 3-1 | generated | Blocks of the right height from parts, plain fronts | 8 |
@@ -91,9 +91,9 @@ What is wrong today, in general:
 | 52 | Landmark East Tower | way/140235072 | 141 | OSM and survey | 3-1 | generated | Plain box of the right height | 7 |
 | 53 | Maine Tower | way/489800176 | 141 | survey | 3-1 | generated | Plain box of the right height | 7 |
 | 54 | 2 Trafalgar Way | way/1592277627 | 140 | floors x 3.1 | 3-1 | generated | Blocks of the right height from parts, plain fronts | 11 |
-| 55 | CityPoint | way/499964223 | 139 | OSM and survey | 2-1 | generated | The curved glass blade on top is a block | 4 |
-| 56 | Willis Towers Watson | way/150335048 | 138 | OSM and survey | 2-1 | generated | Blocks of the right height from parts, plain fronts | 4 |
-| 57 | 150 Bishopsgate | way/556687378 | 137 | OSM and survey | 2-1 | generated | Blocks of the right height from parts, plain fronts | 4 |
+| 55 | CityPoint | way/499964223 | 139 | OSM and survey | 2-1 | **model** | | 4 |
+| 56 | Willis Towers Watson | way/150335048 | 138 | OSM and survey | 2-1 | **model** | | 4 |
+| 57 | 150 Bishopsgate | way/556687378 | 137 | OSM and survey | 2-1 | **model** | | 4 |
 | 58 | Charrington Tower | way/448738030 | 137 | survey | 3-1 | generated | Plain box of the right height | 11 |
 | 59 | Atlas Building | way/705417791 | 136 | OSM and survey | 2-1 | generated | Plain box of the right height | 9 |
 | 60 | Halo | way/179864973 | 133 | OSM and survey | 3-1 | generated | Plain box of the right height | 10 |
