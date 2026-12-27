@@ -1,0 +1,98 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-8-canada-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537691,
+          180363
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/8-canada-square.glb",
+        "sha256": "da5e4509736c6ba213aaa0ff47cb8ac1c1d9c16c931bc88c7862ea9e69c644e8",
+        "far": "models/8-canada-square-far.glb",
+        "far_sha256": "0af93c47e4c476ad062e4e63640e93be3fa87c06b2a4bc8c3efa3266b519f346",
+        "landmark": true,
+        "replaces": {
+          "way/432780684": 6,
+          "way/432780683": 6,
+          "way/432985936": 4,
+          "way/432780680": 5,
+          "way/5986805": 21,
+          "way/432985855": 5,
+          "way/432780681": 6,
+          "way/432780682": 6
+        },
+        "source": "OSM way/5986805 v21 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the height, the roof and the plant, and the listed photos for the floors, the panes, the crown and the base. The columns, doors and canopy at the foot are a guess.",
+        "reason": "The generated building is a plain blue box without the white bands and the pale crown that people know.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HSBC_building_8_Canada_Square_2025-03-27.jpg",
+            "author": "Matt Brown",
+            "date": "2025-03-27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Canada_Square_2024-02-07.jpg",
+            "author": "Tom Page",
+            "date": "2024-02-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HSBC_Tower.Reza_01.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-04-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HSBC.Reza_01.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HSBC.Reza_04.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:8_Canada_Square.jpg",
+            "author": "Willantvinnegar",
+            "date": "2016-08-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:10_Cabot_Square_HSBC_Tower_One_Canada_Square_Canary_Wharf_from_West_India_Quay_Promenade_Isle_of_Dogs_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0I8_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-03-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_looking_up.jpg",
+            "author": "The wub",
+            "date": "2014-03-01",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
