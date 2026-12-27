@@ -16,17 +16,34 @@ const PAINTS = [0x9a9a94, 0x1d3a5a, 0x1f4a2c, 0x8c1a08].map(hex => linear(hex).t
 
 const frameMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, shadowSide: THREE.DoubleSide });
 frameMaterial.onBeforeCompile = shader => {
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 net;\nvarying vec3 mesh;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nmesh = net;');
-  // A net is full of small holes, which one only sees from close by.
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 mesh;').replace('#include <color_fragment>', `
-    #include <color_fragment>
-    if (mesh.z > .5) {
-      vec2 hole = abs(fract(mesh.xy / .11) - .5);
-      if (max(hole.x, hole.y) < .3 && fwidth(mesh.x) + fwidth(mesh.y) < .09) discard;
-      // It hangs in folds from one pole to the next.
-      diffuseColor.rgb *= .85 + .15 * cos(mesh.x * 2.618);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight);
+};
+// Nets on scaffolding. They keep the larger alpha, like the glass of models.
+const netMaterial = new THREE.MeshStandardMaterial({
+  vertexColors: true, roughness: 1, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
+  blendEquation: THREE.AddEquation, blendEquationAlpha: THREE.MaxEquation
+});
+netMaterial.onBeforeCompile = shader => {
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 net;\nvarying vec2 sheet;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nsheet = net;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
+    #include <common>
+    varying vec2 sheet;
+    // How much of a pixel the lines at whole numbers cover, where part is half their width.
+    vec2 seams(vec2 at, vec2 part, vec2 pixel) {
+      vec2 wide = max(part, pixel * .5);
+      return clamp((wide - abs(fract(at + .5) - .5)) / pixel + .5, 0.0, 1.0) * part / wide;
     }
+  `).replace('#include <color_fragment>', `
+    #include <color_fragment>
+    // One sheet is 2.4 m wide and 4 m high.
+    vec2 pixel = max(fwidth(sheet), .0001), sewn = seams(sheet, vec2(.035, .02), pixel);
+    float seam = max(sewn.x, sewn.y), tone = fract(sin(dot(floor(sheet), vec2(12.9898, 78.233))) * 43758.5453);
+    // Threads, 3 cm apart, which one only sees from close by.
+    vec2 thread = cos(sheet * vec2(2.4, 4.0) * 209.4);
+    float close = 1.0 - smoothstep(.004, .012, max(pixel.x * 2.4, pixel.y * 4.0));
+    diffuseColor.a = mix(.72 + .12 * tone - .14 * close * thread.x * thread.y, .92, seam);
+    diffuseColor.rgb *= (.86 + .1 * tone + .08 * cos(sheet.x * 6.2832)) * (1.0 - .25 * seam);
   `).replace('#include <lights_fragment_maps>', daylight);
 };
 
@@ -97,21 +114,23 @@ export function setupSites({ scene, prepare, west, north, nearby, redraw }) {
     return [...found].map(([kind, things]) => ({ kind, things }));
   }
   async function load(cell) {
-    const file = { groups: [], sides: [] };
+    const file = { groups: [], sides: [], meshes: [] };
     files.set(cell, file);
-    const sites = await readJson(`tiles/${cell.piece}/sites_${cell.name}.js`, 'sites'), build = frameBuilder();
+    const sites = await readJson(`tiles/${cell.piece}/sites_${cell.name}.js`, 'sites'), build = frameBuilder(), nets = frameBuilder();
     for (const site of sites) {
       file.groups.push(...things(site, cell));
-      for (const building of site[2]) for (const [a, b, c, d, ...heights] of addFrame(build, building)) file.sides.push([a + cell.x, b + cell.z, c + cell.x, d + cell.z, ...heights]);
+      for (const building of site[2]) for (const [a, b, c, d, ...heights] of addFrame(build, nets, building)) file.sides.push([a + cell.x, b + cell.z, c + cell.x, d + cell.z, ...heights]);
     }
-    const geometry = build.geometry();
-    if (geometry.attributes.position.count) {
-      const mesh = new THREE.Mesh(geometry, frameMaterial);
+    for (const [builder, material] of [[build, frameMaterial], [nets, netMaterial]]) {
+      const geometry = builder.geometry();
+      if (!geometry.attributes.position.count) continue;
+      const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(cell.x, 0, cell.z);
-      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.castShadow = builder === build;
+      mesh.receiveShadow = true;
       mesh.userData.kind = 'site';
       await prepare(mesh);
-      file.mesh = mesh;
+      file.meshes.push(mesh);
       scene.add(mesh);
     }
     renew();
@@ -120,7 +139,7 @@ export function setupSites({ scene, prepare, west, north, nearby, redraw }) {
   return {
     update(eye) {
       // The far file of a cell has blocks for the bare floors, so they show only with the near one.
-      for (const [cell, { mesh }] of files) if (mesh) mesh.visible = cell.shown === 'near';
+      for (const [cell, { meshes }] of files) for (const mesh of meshes) mesh.visible = cell.shown === 'near';
       if (!stale && before.distanceTo(eye) < 5) return;
       before.copy(eye);
       stale = false;

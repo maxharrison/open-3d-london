@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-27: Nets on scaffolding that one can see through
+
+The nets on unfinished buildings looked like solid white and green walls. Now the frame and the scaffolding show faintly through them. They hang in sheets of 2.4 by 4 m with seams, and most cover only a part of a side. They are one see-through mesh for each cell, blended like the glass of models, so the same look holds at all distances.
+
+Checked at Canning Town and in the City, close and far, by day, at golden hour and at dusk, and in Firefox and WebKit.
+
+Problems left: a net that fills a screen of 3200 by 2000 pixels costs about 1.6 ms a frame, and one at 180 m about 0.2 ms. A build ran on the same Mac, so measure both again.
+
 ### 2026-12-27: Construction sites and tower cranes
 
 `sites.js` draws hoardings, gates, cabins, diggers, lorries, materials and heaps from the new files `sites_<col>_<row>.js`, with the parts that Modeller made. `frames.js` builds what is not finished from the outline: a pit, bare floors, columns, a core, scaffolding and nets. Finished floors are ordinary buildings. `cranes.js` draws all cranes of the map from `cranes.js` in the tiles. Older tiles without these files still work.
