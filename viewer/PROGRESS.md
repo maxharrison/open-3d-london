@@ -20,12 +20,11 @@ Newest first.
 
 There are two bikes to ride, a hire bike with a motor and a folding bike. `cycle.js` holds the riding, and the models are in `bikes/`. The person sits on the saddle, pedals, steers, leans into curves and puts a foot on the ground to wait. **F** gets off and leaves the bike there. All 14 places have a start for it. The ground now knows which surfaces are stairs, because they stop a bike.
 
-Checked with key events in headless Chrome on the map of London, on both bikes: speed on the flat and on slopes, kerbs, grass, walls, stairs, the river, Tower Bridge, Holborn Viaduct and the street below it, and 5 seconds from each start. About 250,000 frames of random riding at six places never put a front wheel on stairs or in water. An imitated controller works.
+Checked with key events in headless Chrome on the map of London, on both bikes: speed on the flat and on slopes, kerbs, grass, walls, stairs, a lake, Tower Bridge and Holborn Viaduct. Each of the 14 starts was ridden for 5 seconds. In 880,000 frames of random riding at six places, no wheel stood on stairs or in water, and no bike ended in a wall. An imitated controller works.
 
 Problems left:
 
-- The rear wheel can cut over the corner of some stairs in a tight turn.
-- With **W** held aslant to stairs, the bike stops and then creeps round beside them.
+- In a few narrow corners between walls, such as one in the Barbican, the bike can turn in and only gets out by steering the other way.
 - Not tested with a real controller, and nobody has listened to the sound.
 
 ### 2026-12-26: Tiny areas
