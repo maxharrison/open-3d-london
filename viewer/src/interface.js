@@ -88,14 +88,14 @@ export function setupInterface() {
     clearTimeout(flashing);
     if (!fresh) flashing = setTimeout(() => chips.classList.remove('on'), 7000);
   }
-  function say(text) {
+  function say(text, long = 3000) {
     set(note, text);
     note.className = 'on';
     clearTimeout(saying);
     saying = setTimeout(() => {
       saying = 0;
       note.className = '';
-    }, 3000);
+    }, long);
   }
 
   function drawModes() {

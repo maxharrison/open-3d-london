@@ -34,8 +34,10 @@ async function bytesAt(url) {
   }
   return bytes;
 }
-async function open({ url, encoded }) {
-  const bytes = url ? await bytesAt(url) : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+async function open(file) {
+  const { url, encoded } = file, start = performance.now(), bytes = url ? await bytesAt(url) : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  // For the speed test.
+  file.fetched = performance.now() - start;
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
@@ -159,8 +161,8 @@ function buffers(value, found = new Set()) {
 }
 onmessage = async ({ data: { id, job, ...rest } }) => {
   try {
-    const result = await jobs[job](rest);
-    postMessage({ id, result }, [...buffers(result)]);
+    const start = performance.now(), result = await jobs[job](rest), fetched = rest.file?.fetched ?? 0;
+    postMessage({ id, result, fetched, worked: performance.now() - start - fetched }, [...buffers(result)]);
   } catch (error) {
     postMessage({ id, error: String(error.stack ?? error) });
   }

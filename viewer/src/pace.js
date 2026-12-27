@@ -5,7 +5,7 @@ const SLOW = 18, FAST = 15;
 // The last resort is fewer pixels: down to half as many each way, until a frame takes AIM ms, for 30 frames a second or more.
 const LONG = 30, AIM = 24, HALF = .5;
 
-// down takes something away, or much of it if frames take far too long, and up brings all of it back. cost gives the milliseconds that a frame took, with the work of
+// down takes something away, or more of it for a frame that takes far too many ms, and up brings all of it back. cost gives the milliseconds that a frame took, with the work of
 // the graphics chip, and those of the page alone. That holds the frame up, so ask only when it decides something.
 // size is the share of the pixels each way. It has a value, and may() says whether it can change.
 export function setupPace({ down, up, size }) {
@@ -66,7 +66,7 @@ export function setupPace({ down, up, size }) {
       if (slow >= 8) {
         slow = 0;
         lowered = true;
-        down(ms > 2 * SLOW);
+        down(ms);
       } else if (fast >= 20 && lowered && raised < 2) {
         fast = 0;
         lowered = false;

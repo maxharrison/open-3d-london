@@ -1,6 +1,6 @@
 // What each setting draws. Other files read the numbers of the one in use from detail.
 const SETTINGS = {
-  low: { title: 'Low', ratio: 1, shadows: 2048, full: 550, fine: 200, far: 3000, trees: .5, pictures: 512, samples: 0, still: 2, occlusion: false, simple: true },
+  low: { title: 'Low', ratio: 1, shadows: 2048, full: 400, fine: 200, far: 2000, trees: .5, pictures: 512, samples: 0, still: 2, occlusion: false, simple: true },
   medium: { title: 'Medium', ratio: 1.5, shadows: 2048, full: 750, fine: 320, far: 4000, trees: 1, pictures: 1024, samples: 4, still: 0, occlusion: true, simple: false },
   // Pixels for each point of the screen, pixels across the shadows, how far full buildings, fine ground and simple blocks
   // reach in metres, the share of the trees, pixels across the materials, samples in a pixel, how many frames the shadows stay
@@ -29,7 +29,7 @@ export function setupDetail(gl, changed) {
   try { if (sessionStorage.low) best = 'low'; } catch {}
   if (!matchMedia('(any-pointer: fine)').matches) {
     best = 'low';
-    Object.assign(SETTINGS.low, { full: 400, fine: 120, far: 2000 });
+    SETTINGS.low.fine = 120;
   }
   let choice = 'auto', name = best;
   // Storage can be blocked.
@@ -53,7 +53,8 @@ export function setupDetail(gl, changed) {
       use(choice === 'auto' ? best : choice);
     },
     // Whether the page may choose and has nothing left to leave out but pixels.
-    get last() { return choice === 'auto' && name === NAMES[0]; },
+    get last() { return this.auto && name === NAMES[0]; },
+    get auto() { return choice === 'auto'; },
     // Go down one setting or back to the first one, if the page may choose. lower returns whether it did.
     lower() {
       const at = NAMES.indexOf(name);

@@ -35,6 +35,21 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-27: Slow graphics chips
+
+The first Windows laptop, with Intel Iris Xe and 2,139 by 1,201 points, drew only 10 to 12 frames a second on Low. Four changes help it:
+
+- In Auto, the resolution follows the time of a frame, down to half each way. `pace.js` measures only after the graphics chip has done all older frames, and also works where one frame takes over a second.
+- Low takes one sample for each pixel and smooths the edges in the last pass, moves its shadows every third frame, and reaches less far. All settings draw near surfaces first.
+- Files that arrive cause at most one frame each 100 ms.
+- Whoever chose a setting by hand that takes over 50 ms a frame reads once that there is Auto.
+
+The speed test now also shows the pixels, the page and the graphics chip apart, half the resolution, and what the files wait for.
+
+Checked on a Mac, which takes 23 to 37% less time on Low at that size, and in SwiftShader, where a frame at Bank went from about 4.5 s to 0.6 s. A chip slowed down by drawing the last pass many times goes to half within seconds, holds there and comes back.
+
+Problems left: not yet tested on that laptop. Its views took 5 to 36 s to load, which no test here repeats.
+
 ### 2026-12-27: Roads, clouds, dusk and The Mall
 
 Five changes to the look, after two reviews and open photos. Only the page and the horizon change, not the tiles.

@@ -59,8 +59,8 @@ The map is cut into cells of 768 m, and each cell into 16 tiles. [`generator/PIE
 | Distance from the camera | Ground | Buildings and trees |
 | --- | --- | --- |
 | Up to 320 m, or 200 m on Low | Tiles in steps of 1 m, with the street guide | Full, with doors and trims up to 260 m |
-| Up to 950 m, 750 m on Medium or 550 m on Low | Tiles in steps of 8 m | Full |
-| Up to 5 km, 4 km on Medium or 3 km on Low | The far file of the cell | Simple blocks and one crown for each tree |
+| Up to 950 m, 750 m on Medium or 400 m on Low | Tiles in steps of 8 m | Full |
+| Up to 5 km, 4 km on Medium or 2 km on Low | The far file of the cell | Simple blocks and one crown for each tree |
 | Beyond | The horizon: a point every 64 m, with a picture from above of 8 m a pixel | The blocks that reach 30 m, and a box for each other one that reaches 12 m. Others are in the picture. |
 
 Lamps, benches and the like show up to 350 m from the camera, with fine models up to 60 m.
@@ -75,9 +75,9 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 ## Settings
 
-**Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows.
+**Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows. It takes one sample for each pixel in place of four, and smooths the edges in the last pass. Its shadows move only every third frame.
 
-**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames, and goes down one setting if they take over 20 ms three times in 10 seconds. After that, eight slow seconds in a row turn off ambient occlusion first, then lower the resolution, and then the setting. If frames take far too long, it begins with the setting. On **Low** the resolution then follows the time of a frame: down to half the pixels each way while a frame takes over 30 ms, and back up in steps when there is room. Text and menus stay sharp. A setting chosen by hand keeps all its pixels. After 20 fast seconds all of it comes back, at most twice, so a computer that was only busy does not stay low. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
+**Auto** starts from the name of the graphics chip. Once all has loaded, it times a few frames, and goes down one setting if they take over 20 ms three times in 10 seconds. After that, eight slow seconds in a row turn off ambient occlusion first, then lower the resolution, and then the setting. If frames take far too long, it begins with the setting. On **Low** the resolution then follows the time of a frame: down to half the pixels each way while a frame takes over 30 ms, and back up in steps when there is room. Text and menus stay sharp. A setting chosen by hand keeps at least one pixel for each point of the screen. If it takes over 50 ms a frame, the page says once that there is **Auto**. After 20 fast seconds all of it comes back, at most twice, so a computer that was only busy does not stay low. Both time the work of a frame. The time between frames says little, because a browser may draw only 30 a second to save power.
 
 ## Phones, and when something goes wrong
 
@@ -131,7 +131,7 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 
 1. Copy `map.html` with `tiles/`, `horizon/`, `textures/` and `minimap/` to the computer, or open the hosted page.
 2. Plug the computer in, and close other programs and tabs.
-3. Open `map.html#speed` in a new window of full size. Leave it in front until the table appears, which takes one or two minutes.
+3. Open `map.html#speed` in a new window of full size. Leave it in front until the table appears, which takes one or two minutes. It shows the time of a frame, those of the page and of the graphics chip alone, and what the files of a view wait for.
 4. Press **Copy** and paste the text into a message. The page sends nothing itself.
 5. Open the page again without `#speed`. Walk, cycle, drive and fly for a minute each.
 6. Look up the memory of the page: in Chrome or Edge under **More tools**, then **Task manager**. Note the figures of the tab and of the GPU process.

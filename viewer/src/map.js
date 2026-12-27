@@ -18,7 +18,7 @@ import { setupPace } from './pace.js';
 import { places } from './places.js';
 import { read } from './read.js';
 import { setupRoaming } from './roam.js';
-import { testSpeed } from './speed.js';
+import { chipClock, testSpeed } from './speed.js';
 import { vehicles } from './vehicles.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
@@ -126,6 +126,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
   }
+  // Files arrive in quick succession. A frame for each would hold up the next ones on a slow graphics chip.
+  let arrival = 0;
+  function arrived() {
+    arrival ||= setTimeout(() => {
+      arrival = 0;
+      redraw();
+    }, 100);
+  }
   // Count the frames that the browser shows while the page draws. Between two frames, the page may just have nothing to draw,
   // so count the browser's own beats, which come late when drawing takes long. At rest, the last number stays. While a place
   // loads, the beats are uneven, and that number would stay.
@@ -161,11 +169,13 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     return performance.now() - start;
   }
   let timing = location.hash === '#speed' && (() => {});
+  const clock = timing && chipClock(gl);
   // When frames stay slow, turn off ambient occlusion, then lower the resolution, and then the setting. When they are far too
   // slow, begin with the setting. On Low, the resolution follows the time of a frame.
   const pace = setupPace({
-    down(far) {
-      if (far && setting.lower() || render.simplify()) return;
+    down(ms) {
+      offer(ms);
+      if (ms > 40 && setting.lower() || render.simplify()) return;
       if (ratio > 1) {
         most = Math.max(1, ratio - .5);
         resolve();
@@ -186,6 +196,13 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       }
     }
   });
+  // Whoever chose a setting that is far too slow here may not know about Auto.
+  let offered = false;
+  function offer(ms) {
+    if (ms < 50 || setting.auto || offered || ui.open) return;
+    offered = true;
+    ui.say('Too slow? Set Detail to Auto in the menu.', 8000);
+  }
   // Once all has come, time a few frames in a row to see whether the setting suits this computer. It may just be busy, so
   // look three times, unless it is far too slow.
   let costs = [], strikes = 0;
@@ -194,6 +211,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (costs.length < 12) return redraw();
     const middle = costs.slice(4).sort((a, b) => a - b)[4];
     costs = null;
+    offer(middle);
     strikes += middle > 40 ? 3 : 1;
     const smaller = strikes > 2 && pace.shrink([middle, 0]);
     if (middle < 20 || strikes > 2 && !smaller && !setting.lower()) return;
@@ -294,10 +312,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     // At street level it hides the edge of what is drawn.
     const water = ground.some(mesh => mesh.userData.water && frustum.intersectsObject(mesh));
     if (!pictured) return;
+    if (timing) clock.begin();
     if (low) render(now, 100, 1500, water, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
     minimap.draw();
-    if (timing) timing(cost(start));
+    if (timing) {
+      const own = performance.now() - start;
+      clock.end();
+      timing(cost(start), own);
+    }
     else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
     else pace.frame(now, steady, () => {
       const own = performance.now() - start;
@@ -313,7 +336,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
-  const stream = setupStream({ ...place, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
+  const stream = setupStream({ ...place, redraw: arrived, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
   const models = setupModels({ ...place, hide: stream.hide });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   const world = setupCollision(stream, models, street), groundMeshes = stream.detailed;
@@ -460,7 +483,14 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   });
   if (!location.hash && spots.length) ui.openStart();
   if (timing) testSpeed({
-    gl, ui, setting, look,
+    gl, ui, setting, look, clock, spent: stream.spent,
+    // Draw a share of the pixels each way. Return how many that is.
+    pixels(part) {
+      share = part;
+      resolve();
+      renderer.setPixelRatio(ratio);
+      return `${renderer.domElement.width} x ${renderer.domElement.height}`;
+    },
     async ready() {
       do await new Promise(requestAnimationFrame);
       while (!document.body.dataset.ready || stream.pending);
@@ -468,8 +498,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     },
     time: count => new Promise(resolve => {
       const list = [];
-      timing = ms => {
-        if (list.push(ms) < count) return redraw();
+      timing = (all, own) => {
+        if (list.push([all, own]) < count) return redraw();
         timing = () => {};
         resolve(list);
       };
