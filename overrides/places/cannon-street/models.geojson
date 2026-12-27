@@ -23,7 +23,8 @@
         "sha256": "64fa757753314e410bdfb780ad7c648415ec86cb8f4d35f397aff47a3892d46a",
         "far": "models/cannon-street-far.glb",
         "far_sha256": "58c2ce4edacff996cb602f7c820bbe73ce81923313b99c7f02a07ec76ce42714",
-        "landmark": true,
+        "alone": true,
+        "level": 5.87,
         "replaces": {
           "way/1392992644": 3,
           "way/1392992642": 2,
