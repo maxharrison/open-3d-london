@@ -222,7 +222,7 @@ const cycleStand = () => ({
 });
 
 // The names are those in the files of the generator.
-const makers = { lamp: lampNew, lamp_old: lampOld, signal: trafficLight, beacon, bus_stop: busStop, bus_shelter: busShelter, phone_red: phoneBox, phone: phoneNew,
+const makers = { lamp: lampNew, lamp_guess: lampNew, lamp_old: lampOld, signal: trafficLight, beacon, bus_stop: busStop, bus_shelter: busShelter, phone_red: phoneBox, phone: phoneNew,
   post_box: postBox, bench, bollard, bin, cycle_stand: cycleStand, tube_entrance: tubeEntrance };
 
 export const createFurniture = () => Object.fromEntries(Object.entries(makers).map(([kind, make]) => [kind, make()]));
