@@ -213,7 +213,7 @@ export function createPerson() {
     let low = .06, high = .9;
     for (let i = 0; i < 12; i++) {
       const lean = (low + high) / 2;
-      if (pose(lean) > .59) low = lean;
+      if (pose(lean) > .575) low = lean;
       else high = lean;
     }
     pose(high);
