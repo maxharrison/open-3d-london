@@ -8,7 +8,7 @@ export const buildingScans = {};
 export const windows = { lit: { value: 0 }, lamp: { value: 1 } };
 // The sky that windows reflect and the background shows. sunshine is what a white wall facing the sun gives back.
 const vector = () => ({ value: new THREE.Vector3() });
-export const sky = { sunward: vector(), zenith: vector(), horizon: vector(), glow: vector(), sunshine: vector(), cloud: { value: 0 } };
+export const sky = { sunward: vector(), zenith: vector(), horizon: vector(), glow: vector(), afterglow: vector(), sunshine: vector(), cloud: { value: 0 } };
 
 // Colours tuned before three r152 colour management, kept as linear values.
 export function linear(hex) {

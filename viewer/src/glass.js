@@ -1,6 +1,6 @@
 // The sky as a function of direction, for the background and for reflections in windows.
 export const skyShader = `
-  uniform vec3 sunward, zenith, horizon, glow;
+  uniform vec3 sunward, zenith, horizon, glow, afterglow;
   uniform float cloud;
 
   float skyHash(vec2 p) {
@@ -15,7 +15,10 @@ export const skyShader = `
   // The clear sky, brighter towards the sun. Haze takes its colour from here too.
   vec3 air(vec3 dir) {
     float up = max(dir.y, 0.0), s = max(dot(dir, sunward), 0.0);
-    return mix(horizon, zenith, 1.0 - exp(-up * 4.2)) + glow * (.22 * pow(s, 6.0) + .5 * pow(s, 48.0)) * (1.0 - .6 * up);
+    // After sunset a warm band lies low in the sky, opposite the light that is left.
+    float west = max(0.0, .5 - .5 * dot(dir.xz, sunward.xz) / max(length(dir.xz) * length(sunward.xz), .001));
+    return mix(horizon, zenith, 1.0 - exp(-up * 4.2)) + glow * (.22 * pow(s, 6.0) + .5 * pow(s, 48.0)) * (1.0 - .6 * up)
+      + afterglow * west * west * west * exp(-up * 15.0);
   }
   vec3 cloudy(vec3 dir) {
     float s = max(dot(dir, sunward), 0.0);
@@ -51,7 +54,8 @@ export const cloudShader = `
     vec2 lift = sunward.xz * .08 - p * .11;
     float bright = clamp(.45 + 3.8 * (cloudField(p, 4) - cloudField(p + lift, 4)), 0.0, 1.0);
     bright = mix(1.0, bright, smoothstep(.0, .12, n - .5)) * (1.0 - .3 * smoothstep(.62, .8, n));
-    vec3 lining = mix(horizon * .5 + zenith * .25, horizon * vec3(1.5, 1.3, 1.15) + glow * .3, bright) + glow * .9 * pow(max(dot(dir, sunward), 0.0), 5.0);
+    vec3 lining = mix(horizon * .5 + zenith * .25, horizon * vec3(1.5, 1.3, 1.15) + glow * .3, bright) + glow * .9 * pow(max(dot(dir, sunward), 0.0), 5.0)
+      + (clear - mix(horizon, zenith, 1.0 - exp(-dir.y * 4.2))) * bright;
     return mix(clear, lining, thick * cover);
   }
 `;
