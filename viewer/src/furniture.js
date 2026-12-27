@@ -118,7 +118,7 @@ const lampNew = () => ({
   near: join([STEEL, 0, post([[.09, 0], [.085, 1.25], [.05, 1.35], [.036, 6.75]], 6), beam([0, 6.7, 0], [0, 7, .42], .03), stack([[6.99, .11, .3], [7.06, .07, .24]], 0, .68)],
     [COOL, 1, new THREE.PlaneGeometry(.17, .46).rotateX(Math.PI / 2).translate(0, 6.985, .68)]),
   far: join([STEEL, 0, skin([[0, .075], [6.98, .04]].map(([y, w]) => [0, 1, 2].map(k => new THREE.Vector3(w * Math.cos(2.1 * k), y, -w * Math.sin(2.1 * k))))),
-      new THREE.PlaneGeometry(.2, .95).rotateX(-Math.PI / 2).translate(0, 7.02, .48)],
+      box(.2, .08, .95, 0, 7.05, .48)],
     [COOL, 1, new THREE.PlaneGeometry(.2, .6).rotateX(Math.PI / 2).translate(0, 7, .66)]),
   solid: [.1, .1, 6.7]
 });

@@ -10,11 +10,22 @@ The next task is first.
 - [ ] Compare engines. Load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
 - [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
-- [ ] Draw street objects such as signals and lamps, once Generator writes them.
+- [ ] Let the lamps light the ground at dusk. Today only their glass shines.
 
 ## Done
 
 Newest first.
+
+### 2026-12-27: What stands in the streets
+
+`street.js` draws lamps, traffic lights, beacons, bus stops and shelters, phone boxes, post boxes, benches, bollards, bins, cycle stands and the stairs to the Underground. The positions come from the new files `street_<col>_<row>.js` of the generator, and the models from `furniture.js`. A person, a bike and a car stop at them, and the camera passes them. A click names them, and says which lamps are estimated.
+
+Checked on Generator's files for all of London: a picture of each kind by day and at dusk except the old lamp, the sides of each kind against a person and a car, and all 56 starts. In 45 seconds of riding at three places, no frame took longer than 20 ms, as before.
+
+Problems left:
+
+- Some lamps stand in the crown of a tree.
+- Lamps do not light the ground.
 
 ### 2026-12-27: All ways to travel joined
 
