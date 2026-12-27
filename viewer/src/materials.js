@@ -325,7 +325,7 @@ export function createSurfaces(renderer, redraw) {
     };
     return material;
   }
-  const paving = surface(slabs, [1.32, 1.36, 1.43], .52, 'PAVING');
+  const paving = surface(slabs, [1.2, 1.34, 1.52], .52, 'PAVING');
   const road = surface(asphalt, [1.95, 1.86, 1.74], .48, 'ROAD');
   const paint = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0xe1ded1), roughness: .86,

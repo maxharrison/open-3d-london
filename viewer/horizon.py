@@ -31,7 +31,7 @@ CELL, SQUARE, STEPS = 768, 8, 12
 PIXELS, SAMPLES = 96, 4
 # The average colours of the ground in src/materials.js, in linear light. Others are paving. Lawns and gravel are darker
 # here, because their relief shades them there.
-PAVING = (.321, .275, .232)
+PAVING = (.292, .271, .247)
 COLOURS = {
     "grass": (.062, .109, .025), "garden": (.062, .109, .025), "scrub": (.05, .094, .02), "flowerbed": (.088, .072, .015),
     "gravel": (.12, .095, .063), "construction": (.11, .07, .035), "sand": (.175, .122, .059), "road": (.117, .115, .109),
