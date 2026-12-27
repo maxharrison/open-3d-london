@@ -31,7 +31,7 @@ function squares(count, bounds) {
   each((square, i) => { items[next[square]++] = i; });
   return { west, north, across, down: south - north + 1, starts, items };
 }
-// Triangles as the numbers of their three corners in a list of points, with what they are: 1 for a road, 2 for water.
+// Triangles as the numbers of their three corners in a list of points, with what they are: 1 for a road, 2 for water, 4 for stairs.
 function triangles(corners, kinds, at) {
   const list = whole(corners.reduce((most, corner) => Math.max(most, corner), 0), corners);
   return { corners: list, kinds: Uint8Array.from(kinds), grid: squares(list.length / 3, i => {
@@ -54,7 +54,7 @@ export function indexGround({ positions, index, levels, step }, kinds) {
   const surfaces = [], what = [], undersides = [], walls = [];
   let from = 0;
   for (const level of levels) level.forEach((size, k) => {
-    const kind = kinds[k], flags = Number(ROADS.has(kind)) + 2 * Number(WATER.has(kind));
+    const kind = kinds[k], flags = Number(ROADS.has(kind)) + 2 * Number(WATER.has(kind)) + 4 * Number(kind === 'steps');
     if (kind !== 'kerb') for (let i = from; i < from + size; i += 3) {
       const a = 4 * index[i], b = 4 * index[i+1], c = 4 * index[i+2];
       if (kind !== 'structure') {

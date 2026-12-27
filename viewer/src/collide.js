@@ -167,6 +167,11 @@ export function setupCollision(stream, models) {
     });
     return best;
   }
+  function stairs(x, z, y) {
+    let found = false;
+    heights(nearby.map(tile => tile.surfaces), x, z, (h, kind) => { found ||= kind & 4 && Math.abs(h - y) < .85; });
+    return found;
+  }
   // Find the highest ground, water or roof that is no higher than a limit.
   function floor(x, z, limit) {
     let best;
@@ -187,5 +192,5 @@ export function setupCollision(stream, models) {
   function updateGround() {
     centre.x = Infinity;
   }
-  return { near, prepare, updateGround, height, floor, ceiling, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
+  return { near, prepare, updateGround, height, stairs, floor, ceiling, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
 }

@@ -2,15 +2,18 @@ import { about, ARTICLE, card, github, SOURCE } from './about.js';
 import { gamepad, names } from './pad.js';
 import { setupUpdates } from './updates.js';
 
-const MODES = [['walk', 'Walk'], ['drive', 'Drive'], ['fly', 'Fly']];
+const MODES = [['walk', 'Walk'], ['cycle', 'Cycle'], ['drive', 'Drive'], ['fly', 'Fly']];
 // What each button does, for the table in the menu. A pad button goes by its name in pad.js.
 const TABLE = [
   ['Everywhere', [
-    ['Walk, drive or fly', '1, 2, 3', '▼'], ['Look around', 'Mouse', 'Right stick'], ['Look behind', 'C', 'r3'],
+    ['Walk, cycle, drive or fly', '1, 2, 3, 4', '▼'], ['Look around', 'Mouse', 'Right stick'], ['Look behind', 'C', 'r3'],
     ['Camera distance', 'V', 'view'], ['Get in or out', 'F', 'y'], ['Show the controls', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
     ['Report a fault', 'I', ''], ['Menu', 'Esc', 'menu']]],
   ['Walk', [
     ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Free camera', 'T', 'In the Menu']]],
+  ['Cycle', [
+    ['Steer', 'A D', 'Left stick'], ['Pedal', 'W', 'r2'], ['Brake, roll back', 'S', 'l2'], ['Stop', 'Space', 'r1'],
+    ['Change bike', 'Q E', '◀ ▶'], ['Start again', 'R', '▲']]],
   ['Drive', [
     ['Steer', 'A D', 'Left stick'], ['Faster', 'W', 'r2'], ['Brake, reverse', 'S', 'l2'], ['Handbrake', 'Space', 'r1'],
     ['Change vehicle', 'Q E', '◀ ▶'], ['Start again', 'R', '▲']]],
@@ -25,7 +28,7 @@ const TABLE = [
 
 // The line at the foot, most important first, because the last ones go where there is no room. Each has the pad button, the key
 // and what it does. This is the one of the map. The others come with the figures.
-const FREE = [['', 'Drag', 'Turn'], ['', 'Right-drag', 'Move'], ['', 'Scroll', 'Zoom'], ['', 'Esc', 'Menu'], ['', '1 2 3', 'Walk · Drive · Fly']];
+const FREE = [['', 'Drag', 'Turn'], ['', 'Right-drag', 'Move'], ['', 'Scroll', 'Zoom'], ['', 'Esc', 'Menu'], ['', '1 2 3 4', 'Walk · Cycle · Drive · Fly']];
 
 // Everything on the page but the picture: figures, button chips, notes, the picker and the menu.
 // The page passes what they do to connect(). The pad reaches all of them without a mouse.
@@ -154,7 +157,7 @@ export function setupInterface() {
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
       ['Detail', 0, does.detail, by => does.nextDetail(by)],
       (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
-      (mode === 'drive' || mode === 'fly') && ['Start again', () => { close(); does.restart(); }],
+      mode && mode !== 'walk' && ['Start again', () => { close(); does.restart(); }],
       !touch && ['Controls', () => { show('controls'); drawControls(); }],
       ARTICLE && ['How it was built', () => window.open(ARTICLE, '_blank', 'noopener')],
       ['About', () => drawText(about)],
@@ -184,7 +187,7 @@ export function setupInterface() {
         ask('vehicle');
       }]);
       rows.push(['Look around freely', close]);
-      row = Math.min(chosen, 2);
+      row = Math.min(chosen, MODES.length - 1);
     },
     vehicle() {
       const [mode] = MODES[chosen], kinds = does.kinds(mode), now = kinds.indexOf(does.kind(mode));
@@ -232,8 +235,8 @@ export function setupInterface() {
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
       if (step === 'where') head.lastChild.insertAdjacentHTML('beforeend', github);
-      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. On a computer you can also walk, drive and fly.'
-        : 'An open 3D model of London, made with AI from open data. Walk, drive or fly around it.'),
+      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. On a computer you can also walk, cycle, drive and fly.'
+        : 'An open 3D model of London, made with AI from open data. Walk, cycle, drive or fly around it.'),
         element('p', 'intro goal', 'The goal is to model London accurately enough to build on. For now it is something fun to play with. One day it could be the base for games, films or simulations.'));
       head.append(element('p', '', { where: 'Where do you want to go?', how: 'How do you want to go?', vehicle: 'With which one?' }[step]));
     }
@@ -354,7 +357,7 @@ export function setupInterface() {
       drawMenu();
       if (down) rest();
     } else {
-      if (across) chosen = (chosen + across + 3) % 3;
+      if (across) chosen = (chosen + across + MODES.length) % MODES.length;
       else does.step(MODES[chosen][0], down);
       drawModes();
     }
@@ -410,7 +413,7 @@ export function setupInterface() {
     travels();
     // Let the keys reach the links and buttons of a page in the menu.
     if ((open === 'controls' || e.target.closest?.('.card, .mark')) && (e.code === 'Enter' || e.code === 'Space')) return;
-    const mode = { Digit1: 'walk', Digit2: 'drive', Digit3: 'fly' }[e.code];
+    const mode = MODES[['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code)]?.[0];
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (mode) {
       if (!e.repeat && (open === 'start' || does.able())) start(mode);
@@ -461,7 +464,7 @@ export function setupInterface() {
       fresh = false;
       flash();
     },
-    // Take the page to walk, drive, fly or back to the start.
+    // Take the page to walk, cycle, drive, fly or back to the start.
     enter(mode) {
       if (mode === body.dataset.mode) return flash();
       if (mode) body.dataset.mode = mode;

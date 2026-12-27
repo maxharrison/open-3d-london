@@ -16,6 +16,23 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: All ways to travel joined
+
+The order is now walk, cycle, drive and fly, with the keys **1** to **4**. The start screen, the menu, the controls, the road names and the report of a fault know the bike.
+
+Checked on Generator's `london-3`: all 56 starts, every change from one way to another, the menu with keys and a made-up controller, typing an email address, windows from 1600 to 700 pixels, and a ride in Firefox and in WebKit. In 45 seconds of riding at three places, no frame took longer than 20 ms.
+
+### 2026-12-27: Riding a bike
+
+There are two bikes to ride, a hire bike with a motor and a folding bike. `cycle.js` holds the riding, and the models are in `bikes/`. The person sits on the saddle, pedals, steers, leans into curves and puts a foot on the ground to wait. **F** gets off and leaves the bike there. All 14 places have a start for it. The ground now knows which surfaces are stairs, because they stop a bike.
+
+Checked with key events in headless Chrome on the map of London, on both bikes: speed on the flat and on slopes, kerbs, grass, walls, stairs, a lake, Tower Bridge and Holborn Viaduct. Each of the 14 starts was ridden for 5 seconds. In 880,000 frames of random riding at six places, no wheel stood on stairs or in water, and no bike ended in a wall. An imitated controller works.
+
+Problems left:
+
+- In a few narrow corners between walls, such as one in the Barbican, the bike can turn in and only gets out by steering the other way.
+- Not tested with a real controller, and nobody has listened to the sound.
+
 ### 2026-12-27: Buildings and trees on the small map
 
 `minimap.py` draws the buildings and trees of the finished near files into the pictures of the small map. Landmarks are warmer, and no building covers a road.
