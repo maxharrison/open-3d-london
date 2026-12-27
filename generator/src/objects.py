@@ -167,7 +167,10 @@ def estimator(outlines, gardens, sites, lidar):
         height = surface(rest if rest.area > 20 else polygon, sites, lidar)
         # Lower values are cleared sites.
         if height < 3:
-            height = float(np.median(heights[known][nearby.query(s.get_coordinates(polygon.centroid)[0], k=7)[1]]))
+            # A small area can have fewer outlines with a height, or none.
+            count = min(7, nearby.n)
+            near = count and nearby.query(s.get_coordinates(polygon.centroid)[0], k=count)[1]
+            height = float(np.median(heights[known][near])) if count else 2 * FLOOR
         return height, "LiDAR p90, or the median of the 7 nearest outlines with heights"
 
     def counted(polygon, floors):

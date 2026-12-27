@@ -43,6 +43,11 @@ Checked in the free view, on foot, in a car and in a plane. The links opened the
 - **Walk**, **Drive** and **Fly** work from the untouched view of a place whose middle lies in the river. Where no road is near, driving starts at the start of a place within 400 m.
 
 Checked with keys and a made-up controller in windows from 1600 to 700 pixels, and the first trip also on lines of 6 and 20 Mbit/s. From all 42 starts, a person, a car and a plane moved off. The frame rate was compared with a separate count, also while the page was made slow.
+### 2026-12-27: Updates by email
+
+The start screen has a card with what is planned and a form for updates by email. A small Worker keeps the list in a database. The database does not exist yet, and nothing sends email. The README says how to do both, under **Email list**.
+
+Checked with a local Worker and database: sign up, sign up twice, a bad address, the hidden field, another origin, too many tries, a server that does not answer, and leaving. In Chrome, checked keys, windows of 1440 by 810 and 1280 by 621, an imitated phone and the page from disk. Not checked on Cloudflare itself, with a screen reader, in Firefox or in Safari.
 
 ### 2026-12-26: Tiny areas
 

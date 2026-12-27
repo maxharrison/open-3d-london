@@ -9,7 +9,7 @@ from scipy.sparse import coo_array
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-from cells import CELL, ORIGIN
+from cells import CELL, ORIGIN, read_area
 from decks import polygonal
 from scenery import features
 
@@ -83,6 +83,8 @@ def suburban(shapes):
     a, b = tree.query(shapes, predicate="dwithin", distance=.4)
     row = connected_components(coo_array((np.ones(len(a)), (a, b)), shape=(len(shapes),) * 2))[1]
     homes = (np.bincount(row)[row] <= SHORT) & (area > HOME[0]) & (area < HOME[1])
+    if not homes.any():
+        return [], [], []
     large = area > HOME[0]
     middle = s.get_coordinates(s.centroid(shapes))
     near = cKDTree(middle[large]).query(middle[homes], k=min(20, large.sum()))[1].reshape(homes.sum(), -1)
@@ -104,16 +106,19 @@ def draw(net):
              "buildings": [geom.buffer(0) for tags, geom in features("buildings") if tags.get("building", "no") != "no"
                            and tags.get("location") != "underground"],
              "housing": [], "hard": []}
-    trees["homes"], trees["doors"], trees["drives"] = suburban(np.array(trees["buildings"]))
+    trees["homes"], trees["doors"], trees["drives"] = suburban(np.array(trees["buildings"], dtype=object))
     for tags, geom in features("zones"):
         if any(tags.get(key) in values for key, values in HARD.items()):
             trees["hard"].append(geom.buffer(0))
         elif tags.get("landuse") == "residential":
             trees["housing"].append(geom.buffer(0))
     trees = {name: s.STRtree(shapes) for name, shapes in trees.items()}
-    west, south, east, north = s.total_bounds(trees["roads"].geometries)
-    first, last = (np.floor((np.array(corner) - ORIGIN) * [1, -1] / CELL).astype(int)
-                   for corner in ((west, north), (east, south)))
+    if len(trees["roads"].geometries):
+        west, south, east, north = s.total_bounds(trees["roads"].geometries)
+        first, last = (np.floor((np.array(corner) - ORIGIN) * [1, -1] / CELL).astype(int)
+                       for corner in ((west, north), (east, south)))
+    else:
+        first, last = (read_area()[key] for key in ("first", "last"))
     with ProcessPoolExecutor() as pool:
         jobs = []
         for col in range(first[0], last[0] + 1):

@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::27700" } },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-clapham-common-clock-tower",
+      "geometry": { "type": "Point", "coordinates": [529442, 175298] },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "file": "models/clapham-common-clock-tower.glb",
+        "sha256": "8962452da8cf71038327a3505c45320c5b6abd464eef8ea4dddac93aab734c8c",
+        "barriers": [
+          { "line": [[529443.02, 175298.24], [529442.35, 175299.43], [529441.16, 175298.76], [529441.83, 175297.57], [529443.02, 175298.24]], "height": 6 }
+        ],
+        "source": "OSM way/226662398 v3 for the place and the direction, the photo listed for the shape, and LiDAR of the Tube station behind the tower for the scale",
+        "photos": [
+          { "page": "https://www.geograph.org.uk/photo/5200443", "author": "David Smith", "date": "2016-11-17", "licence": "CC BY-SA 2.0" }
+        ],
+        "reason": "The generator leaves out buildings under 2 square metres, so the clock tower is missing"
+      }
+    }
+  ]
+}

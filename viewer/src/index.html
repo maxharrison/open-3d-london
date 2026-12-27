@@ -33,6 +33,7 @@
   #status, #note, #hud, #chips, #strip, footer { position: absolute; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   #status { top: 22px; left: 26px; }
   body:has(.start) #status { left: auto; right: 26px; }
+  @media (min-width: 921px) { body:has(.updates) #status { right: 412px; } }
   /* Until the first picture is there, say so in the middle. */
   body:not([data-shown]) #status { top: 44vh; left: 0; right: 0; text-align: center; font-size: 19px; }
   body:not([data-shown]):has(.start) #status { left: 48vw; }
@@ -148,6 +149,25 @@
     .card { position: static; width: auto; margin: 16px 0 44px; }
     #menu .card:nth-child(n) pre { max-height: none; }
   }
+  /* The card for updates by email stands above the other one, which then grows less. */
+  .updates { position: fixed; right: 26px; top: 22px; width: 328px; padding: 14px 22px; border-radius: 14px; background: #1a242be0; }
+  .updates summary { font-size: 19px; font-weight: 600; cursor: pointer; }
+  .updates p { margin-top: 4px; color: #d5dcdf; }
+  .updates p:empty { display: none; }
+  .updates form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .updates [type="email"] { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid #ffffff73; border-radius: 9px; background: #0006; color: inherit; font: 16px system-ui; }
+  .updates button { padding: 7px 12px; border-radius: 9px; background: #f4f3ea; color: #101a20; font-weight: 600; }
+  .updates button:disabled { opacity: .5; }
+  .updates label, .updates small { width: 100%; font-size: 14px; }
+  .updates small { font-size: 12.5px; color: #d5dcdf; }
+  .updates [type="checkbox"] { margin: 0 6px 0 0; vertical-align: -1px; accent-color: var(--warm); }
+  .updates .trap { position: absolute; left: -9999px; }
+  #menu:has(.updates[open]) .card pre { max-height: max(80px, 100vh - 624px); }
+  @media (max-height: 720px) and (min-width: 921px) {
+    #menu:has(.updates[open]) .card.grown > p { display: none; }
+    #menu:has(.updates[open]) .card pre { max-height: max(80px, 100vh - 505px); }
+  }
+  @media (max-width: 920px) { .updates { position: static; width: auto; margin: 0 0 44px; } .card:has(+ .updates) { margin-bottom: 14px; } }
   .start .help { margin: 1.4vh 16px; }
   /* A low window has no room for the goal. */
   @media (max-height: 720px) { .goal { display: none; } .head .intro { margin-bottom: 2.4vh; } #menu > div { margin: 5vh 0 10px 6vw; } }
