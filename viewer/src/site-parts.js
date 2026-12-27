@@ -12,6 +12,8 @@ import { join, pair, plate, post, shaft, stack } from './furniture.js';
 //   crane_jib   4 m long. The first starts at 1.4 m in front of the middle of the mast, at the height of crane_top.
 //   crane_tip   where the last section ends
 //   crane_hook  anywhere below the jib, at the height of crane_top
+//   crane_top_luffing  takes the place of crane_top, for a jib that slants up. Place the sections and the tip as above, then turn
+//               them together about the line y = 2.1, z = 1.4 by 50 to 70 degrees. The ropes to the tip start at x = +-0.3, y = 9.2, z = -3.4.
 // A second row of cabins stands 2.6 m higher. cabin_stairs goes 3.4 m to the left of the middle of a cabin and 1.25 m in front of it, so
 // that its landing lies before the door of the second row.
 
@@ -67,6 +69,22 @@ function craneTop() {
       [WHITE, 0, box(1.15, .5, 1.7, 1.5, .6, .9), box(1.2, .12, 1.8, 1.5, 2.25, .9)], [GLASS, 0, box(1.1, 1.4, 1.6, 1.5, 1.5, .9)],
       // Rails along the short arm.
       [GALVANISED, 0, ...pair(x => [rod([.6 * x, LOW + 1.05, tail], [.6 * x, LOW + 1.05, -1], .025)])]),
+    far: null, solid: null
+  };
+}
+// The jib of this one slants up. Its arm behind is short, and a frame above that holds the ropes to the jib.
+function craneTopLuffing() {
+  const tail = -7, top = 9.2, back = -3.4;
+  return {
+    near: hung([PAINT, 0, stack([[.35, 1], [1.1, .95]]), ...pair(x => [rod([.75 * x, 1.6, tail], [.75 * x, 1.6, ROOT], .17, 4), rod([.75 * x, 1.6, ROOT], [HALF * x, LOW + .1, ROOT], .16, 4),
+      // The front legs of the frame carry, the back legs hold.
+      rod([.75 * x, 1.6, .2], [.3 * x, top, back], .11, 4), rod([.75 * x, 1.6, -5.4], [.3 * x, top, back], .08, 4), rod([.62 * x, 4, -.75], [.63 * x, 4, -4.8], .05)]),
+      ...[[4, -.75, 1.26], [6.4, -1.9, .98], [top, back, .75]].map(([y, z, w]) => box(w, .12, .12, 0, y, z)), rod([.62, 4, -.75], [-.47, 6.4, -1.9], .045), rod([-.75, 1.6, .2], [.62, 4, -.75], .045)],
+      [DARK, 0, stack([[-.05, 1.05], [.35, 1.1]]), box(1.5, .06, 7.6, 0, 1.76, -3.2), box(1.3, 1, 1.5, 0, 2.3, -2.6), new THREE.CylinderGeometry(.4, .4, 1.1, 10).rotateZ(Math.PI / 2).translate(0, 2.3, -4.4), ...pair(x => [new THREE.CylinderGeometry(.28, .28, .08, 8).rotateZ(Math.PI / 2).translate(.3 * x, top, back)])],
+      [CONCRETE, 0, ...[0, 1, 2].map(k => box(2.1, 2.3, .5, 0, 1.55, tail + .3 + .56 * k))],
+      [WHITE, 0, box(1.15, .5, 1.7, 1.55, .6, .9), box(1.2, .12, 1.8, 1.55, 2.25, .9)], [GLASS, 0, box(1.1, 1.4, 1.6, 1.55, 1.5, .9)],
+      // Rails along the arm.
+      [GALVANISED, 0, ...pair(x => [rod([.95 * x, 2.8, tail], [.95 * x, 2.8, -.6], .025), ...[tail, -3.8, -.6].map(z => rod([.95 * x, 1.7, z], [.95 * x, 2.8, z], .025))])]),
     far: null, solid: null
   };
 }
@@ -191,7 +209,7 @@ const steel = () => ({
   solid: [1.5, .65, .6]
 });
 
-const makers = { crane_base: craneBase, crane_mast: craneMast, crane_top: craneTop, crane_jib: craneJib, crane_tip: craneTip, crane_hook: craneHook, digger, lorry, cabin, cabin_stairs: cabinStairs,
+const makers = { crane_base: craneBase, crane_mast: craneMast, crane_top: craneTop, crane_top_luffing: craneTopLuffing, crane_jib: craneJib, crane_tip: craneTip, crane_hook: craneHook, digger, lorry, cabin, cabin_stairs: cabinStairs,
   hoarding, gate, heap, materials_0: planks, materials_1: bricks, materials_2: pipes, materials_3: steel };
 
 export const createSiteParts = () => Object.fromEntries(Object.entries(makers).map(([kind, make]) => [kind, make()]));

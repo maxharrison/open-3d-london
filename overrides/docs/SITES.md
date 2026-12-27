@@ -113,6 +113,7 @@ All sizes are in metres. Everything is plain, with no logos, names or lettering.
 | `crane_base` | 156 | On the ground, 1.4 m high |
 | `crane_mast` | 86 | Sections of 3 m |
 | `crane_top` | 262 | On the mast, with the cab, the peak and the short arm. The jib starts 1.4 m in front of its middle. |
+| `crane_top_luffing` | 396 | In place of `crane_top`, for a jib that slants up by 50 to 70 degrees |
 | `crane_jib`, `crane_tip` | 78 and 34 | Sections of 4 m, and the end of 1.2 m |
 | `crane_hook` | 42 | Anywhere below the jib |
 | `digger`, `lorry` | 316, 38 and 614, 34 | The lorry carries earth |
@@ -137,7 +138,7 @@ References for the look, not textures.
 | Stage 4: glass up to about 60%, bare floors above it and the core at the top, at Lexicon in City Road. | [Stephen McKay, 2015, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Lexicon_London_from_Elia_Street_-_geograph.org.uk_-_4392403.jpg) |
 | Cranes only, at King's Cross. No photo of stage 5 yet. | [Philip Halling, 2021, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Cranes_at_King%27s_Cross_-_geograph.org.uk_-_7016689.jpg) |
 
-Most cranes in these photos have a jib that slants up steeply and a short arm behind. The parts have a level jib.
+Most cranes in these photos have a jib that slants up steeply and a short arm behind. So most cranes of the map get `crane_top_luffing`, and the rest a level jib.
 
 ## Tile format
 
