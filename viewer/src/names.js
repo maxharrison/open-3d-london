@@ -56,8 +56,9 @@ export function setupNames({ nearby, where }) {
     // A ramp counts as a bridge before it is high, and as ground after.
     if (place && !name) name = find({ ...place, deck: !place.deck });
     if (name !== next) [next, since] = [name, performance.now()];
-    // Wait a second before a change, so that a crossing does not flicker. The first name comes at once.
-    if (next === shown || shown && performance.now() - since < 1000) return;
+    // Wait a second before a change, so that a crossing does not flicker. The first name comes at once, and the end of a trip
+    // takes the last one away.
+    if (next === shown || shown && place && performance.now() - since < 1000) return;
     shown = next;
     label.className = '';
     if (shown) setTimeout(() => {
