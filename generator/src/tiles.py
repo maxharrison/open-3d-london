@@ -15,7 +15,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinat
 
 from banks import Banks, tread_areas
 from cells import CELL, ORIGIN, OUT, TILE, inside, pack_mesh, planes, read_area, save, split
-from decks import ABUTMENT, DEPTH, lay_out, polygonal, structure
+from decks import ABUTMENT, DEPTH, PAVED, lay_out, polygonal, structure
 from far import HEIGHTS, write_far
 from sites import dig, moved as from_cell
 from spans import join_models
@@ -384,8 +384,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
     lay_out(decks, layers, origin, heights, smoothed)
     roads = [deck for deck in decks if not deck.rail]
     streets = [s.transform(p, lambda xy: (xy - origin) * [1, -1])
-               for kind in ("road", "paved_road", "sett_road", "pavement", "asphalt_path", "cycleway", "paved_cycleway",
-                            "steps", "setts", "cobbles", "plaza") for p in layers[kind]]
+               for kind in PAVED for p in layers[kind]]
     lay_beds(grades, [*streets, *(mouth.buffer(2.5) for deck in roads for mouth in deck.mouths)], np.array(origin),
              heights, smoothed)
     terraces = find_terraces(roads, origin, smoothed)
@@ -405,8 +404,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
                                zip((banks.faces, banks.tops), guards(roads, ends, origin, street),
                                    side_walls(climbs, flights, [*decks, *terraces], street, origin)))
     slabs = platforms(rails, decks, streets, np.array(origin), partial(sample, street))
+    paved = s.STRtree(streets)
     for slab in slabs:
-        slab.sink(street)
+        slab.sink(street, paved)
     corner = np.array(about["corner"])
     objects, homes, trees, models, shared, works = write_objects(folder, origin, smoothed, layers, streets,
                                                                  passages, [*decks, *terraces])

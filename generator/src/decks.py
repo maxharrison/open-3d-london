@@ -48,6 +48,11 @@ REACH = 40
 UNDER, BESIDE, SIDEWALK = 2.5, 6, 2
 
 
+# The surfaces that people walk and drive on.
+PAVED = ("road", "paved_road", "sett_road", "pavement", "asphalt_path", "cycleway", "paved_cycleway", "steps", "setts",
+         "cobbles", "plaza")
+
+
 class Deck:
     """One connected stretch of raised road or railway on one layer."""
     def __init__(self, layer, rail=False):
@@ -690,8 +695,10 @@ def lay_out(decks, layers, origin, heights, smoothed):
         # tracks.py lays the beds of the railways, and leaves the streets beside them alone.
         if not deck.rail:
             raise_streets(deck, local, heights, smoothed)
+    # The end of a viaduct leaves the streets beside it alone.
+    streets = s.STRtree([s.transform(p, local) for kind in PAVED for p in layers[kind]])
     for deck in decks:
-        fit_ground(deck, heights, smoothed)
+        fit_ground(deck, heights, smoothed, streets if deck.rail else None)
         # Run the surfaces of the deck a little way onto the ground, or a hairline of soil can show at the joint.
         for mouth, (*_, other) in zip(deck.mouths, deck.joints):
             if other < 0:
@@ -718,8 +725,9 @@ def settle(decks):
         deck.field.grid = deck.field.grid + shift
 
 
-def fit_ground(deck, heights, smoothed):
-    """Bring the ground up to the deck where they meet, and keep it below the deck everywhere else."""
+def fit_ground(deck, heights, smoothed, streets=None):
+    """Bring the ground up to the deck where they meet, and keep it below the deck everywhere else. streets is an
+    STRtree of what does not come up."""
     field = deck.field
     rows, cols = (field.corner[1], field.corner[1] + field.grid.shape[0]), (field.corner[0], field.corner[0] + field.grid.shape[1])
     ends = s.union_all([mouth for mouth, (*_, other) in zip(deck.mouths, deck.joints) if other < 0])
@@ -730,6 +738,9 @@ def fit_ground(deck, heights, smoothed):
     ahead = s.contains_xy(ends.buffer(AWAY, cap_style="flat"), field.x, field.y) & ~s.contains_xy(lanes, field.x, field.y)
     # Nothing beside the deck stands above it either, but leave the street at its end alone.
     under = s.contains_xy(deck.area, field.x, field.y)
+    if streets is not None:
+        paved = streets.query(points.ravel(), predicate="dwithin", distance=1.2)[0]
+        front.flat[paved] = ahead.flat[paved] = False
     beside = s.contains_xy(deck.area.buffer(1), field.x, field.y) & ~under & (away > 3.5)
     limit = field.grid - np.where(beside, 0, np.clip(away - .8, 0, 1))
     under |= beside

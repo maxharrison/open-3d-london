@@ -11,7 +11,7 @@ from rasterio.windows import from_bounds
 from scipy.ndimage import distance_transform_edt, gaussian_filter, grey_closing
 
 from lidar import DSM, GROUND
-from levels import level as layer
+from levels import level as layer, open_rails
 from profiles import ROADS, on_ground, way_width
 from scenery import features
 
@@ -57,8 +57,7 @@ with rasterio.open("out/terrain.tif") as src:
         ground = np.where(valid, corrected.read(1), ground)
     # A railway in a cutting is no pit, and neither is the hall of its station. The strip between two tracks, such as a
     # platform, is as low as they are.
-    tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in features("rails")
-              if tags.get("tunnel", "no") == "no"]
+    tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in open_rails(features("rails"), [])]
     sunk, beds, raised = (s.get_parts(s.union_all([bed for side, bed in tracks if side == level]).buffer(BESIDE)
                                       .buffer(-BESIDE)).tolist() for level in (-1, 0, 1))
     crossed = s.STRtree([bed for _, bed in tracks])

@@ -57,12 +57,13 @@ class Slab:
         xy = np.asarray(xy)
         return heights_at(xy.reshape(-1, 2), self.lines).reshape(xy.shape[:-1]) + PLATFORM
 
-    def sink(self, ground):
-        """Keep the ground below the platform."""
+    def sink(self, ground, streets):
+        """Keep the ground below the platform, but not a street beside or above it. streets is an STRtree."""
         x0, y0, x1, y1 = np.r_[np.floor(self.area.bounds[:2]) - 1, np.ceil(self.area.bounds[2:]) + 1].astype(int)
         x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, ground.shape[1]), min(y1, ground.shape[0])
         x, y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
         on = s.contains_xy(self.area.buffer(.7), x, y)
+        on.flat[streets.query(s.points(x, y).ravel(), predicate="dwithin", distance=1.2)[0]] = False
         if on.any():
             part = ground[y0:y1, x0:x1]
             part[on] = np.minimum(part[on], self.field(np.column_stack((x[on], y[on]))) - PLATFORM)
