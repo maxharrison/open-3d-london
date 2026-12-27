@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-25-canada-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537658,
+          180204
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/25-canada-square.glb",
+        "sha256": "b42f3b0a3e5e66f8dd777337493abbf586d7d7e75c62bf3a599bf4864d50ab20",
+        "far": "models/25-canada-square-far.glb",
+        "far_sha256": "664734e8f14265d83177a35936bece7898511b00c4376eb97e5f7e79c9b27a8b",
+        "landmark": true,
+        "replaces": {
+          "way/190714752": 9
+        },
+        "source": "OSM way/190714752 v9 for the outline, EA 1 m LiDAR (first return DSM) for the steps in the plan and all heights, and the listed photos for the bays, the floors, the ribs, the crown and the service tower. The columns, doors and canopies at the foot are a guess.",
+        "reason": "The generated building is a plain blue box as tall as the tower over the whole plot, without the steps at the corners and the lower service tower.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Citigroup_tower_2025-03-27.jpg",
+            "author": "Matt Brown",
+            "date": "2025-03-27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:33_Canada_Square_25.05.2021_(2).jpg",
+            "author": "QuintusPetillius",
+            "date": "2021-05-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_India_Docks,_East_Wintergarden,_Citigroup_Centre_%26_10_Upper_Bank_Street.jpg",
+            "author": "Edison McCullen",
+            "date": "2019-06-26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Citigroup_Centre,_London_(29254388124).jpg",
+            "author": "Davide D'Amico from London, United Kingdom",
+            "date": "2016-09-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_looking_up.jpg",
+            "author": "The wub",
+            "date": "2014-03-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_from_Marsh_Hall_-_geograph.org.uk_-_3876663.jpg",
+            "author": "Ian S",
+            "date": "2014-03-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:25CanadaSquare.jpg",
+            "author": "Jack8080 at en.wikipedia",
+            "date": "Taken on 9",
+            "licence": "Attribution"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canary_Wharf_Skyline_2,_London_UK_-_Oct_2012.jpg",
+            "author": "Diliff",
+            "date": "29 October",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0I8_Canary_Wharf.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-03-14",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
