@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { glassShader, skyShader } from './glass.js';
-import { buildingScans, daylight, masonry, release, sky } from './materials.js';
+import { glassShader, lampShader, skyShader } from './glass.js';
+import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
 import { bytesOf, read } from './read.js';
 
 // Materials with these names use the map's own wall scans.
@@ -76,7 +76,7 @@ function modelMesh(buffer, material, clear) {
 function modelMaterial() {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, buildingScans, sky);
+    Object.assign(shader.uniforms, buildingScans, sky, windows);
     const varyings = 'varying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
     shader.vertexShader = 'attribute vec4 finish;\n' + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
@@ -89,8 +89,10 @@ function modelMaterial() {
     `);
     shader.fragmentShader = varyings + `
       uniform sampler2D brick, stone, render;
+      uniform float lit, lamp;
       ${masonry}
       ${skyShader}
+      ${lampShader}
       ${glassShader}
     ` + shader.fragmentShader
       .replace('#include <lights_fragment_maps>', daylight)
@@ -118,6 +120,13 @@ function modelMaterial() {
             outward, wall, 3.0, max(fwidth(wall.x), fwidth(wall.y)));
           float shine = .13 + .87 * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
           totalEmissiveRadiance += mix(diffuseColor.rgb * .22, mirrored, shine);
+          // Rooms with bays of 1.5 m behind upright glass, but none behind a roof.
+          if (abs(outward.y) < .35) {
+            float fade = 1.0 - smoothstep(.3, 1.2, max(fwidth(wall.x), fwidth(wall.y) * .5));
+            vec2 bay = wall / vec2(1.5, 3.6);
+            // The lamps hang under the ceiling.
+            totalEmissiveRadiance += OFFICE * lamp * mix(.32 * lit, officeLamps(floor(bay), 3.0, .5 * lit) * (.4 + .8 * fract(bay.y)), fade);
+          }
           diffuseColor.rgb *= .05;
         }
       `);

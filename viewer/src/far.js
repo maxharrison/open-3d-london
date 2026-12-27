@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lampColours } from './glass.js';
 import { bound } from './layers.js';
 import { daylight, release, sky, windows } from './materials.js';
 
@@ -13,7 +14,7 @@ material.onBeforeCompile = shader => {
     paint = vec4(pow(paintwork.rgb, vec3(2.2)), paintwork.a);
     place = mat3(modelMatrix) * position;
   `);
-  shader.fragmentShader = `uniform float lit, lamp;\nuniform vec3 horizon;\n${varyings}
+  shader.fragmentShader = `uniform float lit, lamp;\nuniform vec3 horizon;\n${lampColours}\n${varyings}
     float blockHash(vec2 p) {
       vec3 q = fract(p.xyx * vec3(.1031, .1030, .0973));
       q += dot(q, q.yzx + 33.33);
@@ -45,11 +46,12 @@ material.onBeforeCompile = shader => {
     .replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
       float share = lit * (1.0 - .4 * tower), reach = log2(max(1.0, grain * 4.0)), size = exp2(floor(reach));
-      vec2 panes = spot * vec2(2, 1);
-      float on = .7 * mix(lamps(panes, size, share), lamps(panes, 2.0 * size, share), fract(reach));
+      // The lamps of a glass tower burn in rows, as in layers.js.
+      vec2 panes = spot * vec2(2, 1), rows = panes * vec2(1.0 - .6 * tower, 1);
+      float on = .7 * mix(lamps(rows, size, share), lamps(rows, 2.0 * size, share), fract(reach));
       // The lit panes of a glass tower fade towards their average, or it outshines the near ones.
       on = mix(on, .7 * share, tower * .65 * smoothstep(.12, .3, grain));
-      totalEmissiveRadiance += vec3(.23, .135, .06) * lamp * on * pane * (1.0 - .2 * tower)
+      totalEmissiveRadiance += mix(HOME, OFFICE, tower) * lamp * on * pane * (1.0 - .2 * tower)
         + horizon * vec3(.72, .91, 1.05) * tower * mix(.22, .21 + .2 * step(.94, blockHash(floor(panes))), near) * (1.0 - .35 * near * step(.8, fract(spot.y)))
         + horizon * .05 * pane * (1.0 - tower);
     `);

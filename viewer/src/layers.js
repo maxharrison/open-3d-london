@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { detail } from './detail.js';
-import { glassShader, skyShader } from './glass.js';
+import { glassShader, lampShader, skyShader } from './glass.js';
 import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
 import { roofMaterial, roofShader } from './roofs.js';
 
@@ -101,6 +101,7 @@ export function facadeMaterial(table) {
       float shaded = 0.0;
       uniform float lit, lamp;
       ${skyShader}
+      ${lampShader}
       ${glassShader}
 
       float paneHash(vec2 id) {
@@ -269,7 +270,8 @@ export function facadeMaterial(table) {
             float blinds = smoothstep(.82, .86, blind) * smoothstep(-aa.y, aa.y, blindEdge);
             float slats = 1.0 + .21 * sin(blindEdge * 120.0) * (1.0 - smoothstep(.015, .03, pixel.y));
             // Far away, spread the light of the lamps over every pane.
-            float glow = mix(lit * (curtain ? .25 : .5), step(1.0 - lit * (curtain ? .6 : 1.0), lamps) * (.35 + .65 * paneHash(whole + 7.0)), fade);
+            float glow = curtain ? mix(.48 * lit, officeLamps(floor(cell), surface.y, .6 * lit), fade)
+              : mix(.5 * lit, step(1.0 - lit, lamps) * (.35 + .65 * paneHash(whole + 7.0)), fade);
             float paneMask = coverage * glazing * mix(1.0, reveal.x * reveal.y, close);
 
             if (paneMask > .004) {
@@ -301,7 +303,7 @@ export function facadeMaterial(table) {
               vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
               inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
               mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);
-              totalEmissiveRadiance += paneMask * (mix(inside, mirrored, shine) + vec3(.23,.135,.06) * lamp * glow);
+              totalEmissiveRadiance += paneMask * (mix(inside, mirrored, shine) + (curtain ? OFFICE : HOME) * lamp * glow);
             }
             vec3 window = mix(frame.rgb, vec3(.38,.35,.29) * slats * .7 * blinds * fade, glazing) * mix(1.0, .48 + .52 * shade, close);
             vec3 jamb = diffuseColor.rgb * (back.y < -.5 ? 1.18 : .32);

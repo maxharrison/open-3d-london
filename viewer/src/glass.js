@@ -56,6 +56,20 @@ export const cloudShader = `
   }
 `;
 
+// The cool light of an office and the warm one of a home.
+export const lampColours = 'const vec3 OFFICE = vec3(.14, .122, .088), HOME = vec3(.23, .135, .06);';
+// How bright the lamps are in one bay of an office. They burn in rows of three to eight bays, more on one floor than on another.
+// share is how many burn.
+export const lampShader = `
+  ${lampColours}
+  float officeLamps(vec2 bay, float seed, float share) {
+    float level = skyHash(vec2(bay.y, seed + 11.0)), row = 3.0 + floor(6.0 * skyHash(vec2(bay.y, seed + 29.0)));
+    float group = floor((bay.x + 40.0 * level) / row);
+    return step(1.0 - share * (.25 + 1.5 * level), skyHash(vec2(group, 1.7 * bay.y + seed)))
+      * (.7 + .3 * skyHash(bay + seed)) * step(.06, skyHash(bay + seed + 19.0));
+  }
+`;
+
 // What a window shows: the sky or an invented street opposite in the reflection, and a room behind.
 // Distances are in metres. Directions are along the wall, up and outwards.
 export const glassShader = `
