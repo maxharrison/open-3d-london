@@ -1,0 +1,98 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-1-leadenhall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533066,
+          181097
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/1-leadenhall.glb",
+        "sha256": "d8e263ef4c920aa7b924aa98a34d060db91f255b79c4d2d8e930377aa6b6a9c1",
+        "far": "models/1-leadenhall-far.glb",
+        "far_sha256": "cd4ecf657ade07c3d7545cb9d80b96d67a36a0d429415ce0c1a8a9bc9b42c23c",
+        "landmark": true,
+        "replaces": {
+          "way/1354946227": 3,
+          "way/1354946228": 3,
+          "way/1354946226": 3,
+          "way/1354946229": 3,
+          "way/1354946230": 3,
+          "way/1354946223": 3,
+          "way/1354946231": 3,
+          "way/1354946235": 3,
+          "way/1354946224": 1,
+          "way/1354946236": 3,
+          "way/1354946252": 3,
+          "way/1354946232": 1,
+          "way/1354946237": 3,
+          "way/1354946233": 1,
+          "way/143113934": 17,
+          "way/1354946234": 3,
+          "way/1354946238": 3,
+          "way/1354946239": 3,
+          "way/330572625": 8,
+          "way/1354946249": 3,
+          "way/1354946241": 3,
+          "way/1354946225": 1,
+          "way/1354946251": 3,
+          "way/1354946242": 3,
+          "way/1354946250": 3,
+          "way/1354946240": 3,
+          "way/1354946243": 3,
+          "way/1354946244": 3,
+          "way/1354946245": 3,
+          "way/1354946246": 3,
+          "way/1354946248": 3,
+          "way/1354946247": 3
+        },
+        "source": "OSM way/143113934 v17 and its parts for the plan, the heights, the columns and the arcade. A camera fitted to photo 05 of the list finds the roof corners within about 2 m. The listed photos for the panes, the floors, the dark strips at the top and the slots between the blocks. No photo shows the finished base, so its grid is a guess.",
+        "reason": "The three glass blocks with dark slots between them, and the base on columns, cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Leadenhall_and_Lloyd%27s_building_2023-11-25.jpg",
+            "author": "It's No Game",
+            "date": "2023-11-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Leadenhall_Street_November_2023_(1).jpg",
+            "author": "Mortadella42",
+            "date": "2023-11-17",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Leadenhall_Street_November_2023_(2).jpg",
+            "author": "Mortadella42",
+            "date": "2023-11-17",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Core_of_1_Leadenhall_Street_from_22_Bishopsgate.jpg",
+            "author": "Matt Brown",
+            "date": "2023-09-14",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lloyd%27s_of_London,_Lime_Street,_City_of_London.jpg",
+            "author": "Victor Ochieng",
+            "date": "2025-07-28",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

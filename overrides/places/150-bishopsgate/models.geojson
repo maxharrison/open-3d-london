@@ -1,0 +1,83 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-150-bishopsgate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533299,
+          181480
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/150-bishopsgate.glb",
+        "sha256": "c1bc04875edafd8e350d693822552f9610a432688966c04b402c2bd407fa3f7d",
+        "far": "models/150-bishopsgate-far.glb",
+        "far_sha256": "fd7e1231c3880cdc002bb22732d3e707b5695206490e2bfe1b5d30b5a58344b6",
+        "alone": true,
+        "level": 15.03,
+        "replaces": {
+          "way/1366764633": 2,
+          "way/1366764632": 1,
+          "way/556687378": 5,
+          "way/1366764631": 1
+        },
+        "source": "OSM way/556687378 v5 and its parts for the plan and the tops of the screens, EA 1 m LiDAR (first return DSM) for the roofs and the plant room, and the listed photos for the storeys, the windows, the glass wings, the rods, the columns and the canopy. The east side and the foot in the north are a guess.",
+        "reason": "The generated blocks have plain walls without the sharp glass edges, the screens and the canopy. It has alone because the canopy over the west entrance stands outside the outline, and the overlap would stay under 0.90.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bishopsgate_Heron_Tower_City_of_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2025-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bishopsgate_Heron_Tower_City_of_London_England_03.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bishopsgate_Heron_Tower_City_of_London_England_04.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Bishopsgate_Plaza_24.05.2021_(5).jpg",
+            "author": "QuintusPetillius",
+            "date": "2021-05-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Bishopsgate_Plaza_From_Front.jpg",
+            "author": "Sebastiandoe5",
+            "date": "2021-08-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:One_Bishopsgate_Plaza_from_Ground_Level.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_from_Bishopsgate.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-17",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

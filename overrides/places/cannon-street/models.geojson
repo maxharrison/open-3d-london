@@ -1,0 +1,139 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cannon-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532591,
+          180780
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cannon-street.glb",
+        "sha256": "64fa757753314e410bdfb780ad7c648415ec86cb8f4d35f397aff47a3892d46a",
+        "far": "models/cannon-street-far.glb",
+        "far_sha256": "58c2ce4edacff996cb602f7c820bbe73ce81923313b99c7f02a07ec76ce42714",
+        "alone": true,
+        "level": 5.87,
+        "replaces": {
+          "way/1392992644": 3,
+          "way/1392992642": 2,
+          "way/1392992643": 3,
+          "way/1392992646": 3,
+          "way/1392992640": 1,
+          "way/1392992650": 1,
+          "way/1393111577": 1,
+          "way/1392992647": 2,
+          "way/1392992639": 2,
+          "way/1392992645": 2,
+          "way/1392992648": 1,
+          "way/1392992649": 1,
+          "way/529813079": 7,
+          "way/140208745": 30,
+          "way/1392992638": 1,
+          "way/529813070": 8,
+          "way/1392992652": 1,
+          "way/1392992654": 1,
+          "way/529813071": 4,
+          "way/529813068": 2,
+          "way/1392992641": 1,
+          "way/1392992653": 1,
+          "way/1392992637": 1,
+          "way/1392992655": 2
+        },
+        "source": "OSM way/140208745 v30 and its parts for the outline and all plans, EA 1 m LiDAR (first return DSM) for the height of every roof, OSM for the tracks, platforms, steps and ways through, and the listed photos for the entrance, the curved end, the brick walls and the garden.",
+        "reason": "The generated building has no steel frame, no open entrance, no roof garden and no platforms between the two towers.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Stree_Towers_101.jpg",
+            "author": "Ian Beales",
+            "date": "2018-07-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_twin_towers_(25750927655).jpg",
+            "author": "It's No Game",
+            "date": "2015-11-02",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Pair_of_Towers_at_Cannon_Street_Station_City_of_London_1192326_20230822_0076.jpg",
+            "author": "Tilman2007",
+            "date": "2023-08-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Bridge_Roof_Gardens.jpg",
+            "author": "Colin",
+            "date": "2017-09-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Railway_Bridge_and_the_City_of_London_-_geograph.org.uk_-_8137640.jpg",
+            "author": "Mat Fascione",
+            "date": "2025-08-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_station_and_railway_bridge._(29824605132).jpg",
+            "author": "It's No Game",
+            "date": "2016-09-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Station_seen_from_London_Bridge_-_geograph.org.uk_-_8226642.jpg",
+            "author": "Christine Matthews",
+            "date": "2025-12-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_exterior.jpg",
+            "author": "Tom Morris",
+            "date": "2011-12-07",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_railway_station_new_entrance1.JPG",
+            "author": "Sunil060902",
+            "date": "2012-07-02",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Station_(29823525982).jpg",
+            "author": "It's No Game",
+            "date": "2016-09-17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cannon_Street_Station_-_geograph.org.uk_-_3247055.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2012-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Across_the_platforms_at_London_Cannon_Street_(1)_-_geograph.org.uk_-_4140821.jpg",
+            "author": "Richard Vince",
+            "date": "2014-05-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_MMB_%C2%BB0W2_Southwark_Bridge.jpg",
+            "author": "mattbuck (category)",
+            "date": "2014-05-16",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

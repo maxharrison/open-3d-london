@@ -3,7 +3,7 @@
 A hand-made model is a GLB file, the script that makes it and an entry in `models.geojson`. It does one of four things:
 
 - A full model replaces one or more generated buildings, such as the City of London Club.
-- An add-on sits on a generated building and hides nothing, such as the steel frame on Broadgate Tower.
+- An add-on sits on a generated building and hides nothing, such as the steel frame on 201 Bishopsgate.
 - A [bridge model](#bridges) gives a generated road deck its arches, piers, towers and parapets, or makes a whole foot or railway bridge.
 - A model that [stands on its own](#models-that-stand-on-their-own), such as a cable car, a flood barrier or a dock crane.
 

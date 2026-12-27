@@ -1,0 +1,76 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-100-bishopsgate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533218,
+          181385
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/100-bishopsgate.glb",
+        "sha256": "a035e84bdfbad1dad19735969655af6817661b7761c8eab988aa6d7f650de74b",
+        "far": "models/100-bishopsgate-far.glb",
+        "far_sha256": "1c6285aa0f2821b6c65c84c6fcc58cbfe83272c6d2e14e58987f032e7163640c",
+        "landmark": true,
+        "replaces": {
+          "way/665615924": 5,
+          "way/665615923": 11,
+          "way/665978087": 4,
+          "way/665978085": 5
+        },
+        "source": "OSM way/665615923 v11 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the top and for the length of the tower to the south east, and the listed photos for the storeys, the folds, the frames and the smooth glass. The lobby and the east side are a guess.",
+        "reason": "The generated blocks have plain walls, and the sloping planes of glass are two loose wedges.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:100_Bishopsgate_from_Clerks_Place_2025-04-03.jpg",
+            "author": "Tom Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:70_St_Mary_Axe_%26_100_Bishopsgate_2025-02-10.jpg",
+            "author": "Tom Page",
+            "date": "2025-02-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Windows_100_Bishopsgate_2024-10-16.jpg",
+            "author": "Matt Brown",
+            "date": "2024-10-16",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:100_Bishopsgate_2.jpg",
+            "author": "Back_ache",
+            "date": "3 Septembe",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_from_Bishopsgate.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London,_seen_from_Tower_Bridge.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

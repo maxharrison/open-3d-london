@@ -1,0 +1,100 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-heron-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533254,
+          181448
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/heron-tower.glb",
+        "sha256": "6f4e2ea5b354ecb0efdcc0f54cd7dd60a18d012a3c42f30af12e853d2ccb1f43",
+        "far": "models/heron-tower-far.glb",
+        "far_sha256": "bf6522f641242b67755b8b46c322ab18afd2ed3a0977fb9b75d8874a1cd21c52",
+        "landmark": true,
+        "replaces": {
+          "way/346331361": 8,
+          "way/363753983": 5,
+          "way/346331362": 3,
+          "way/346331363": 1,
+          "way/346331365": 1,
+          "way/346331834": 1,
+          "way/363753984": 4,
+          "way/96937598": 25,
+          "way/346331366": 6,
+          "way/346331364": 2
+        },
+        "source": "OSM way/96937598 v25 and its parts for the plan and the height of every block, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the steel frames, the floors, the bays and the ledges.",
+        "reason": "The steps, the braced steel on the north side and the lined south side cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe_Gherkin_110_Bishopsgate_Heron_Tower_from_Bishops_Square_Spitalfields_London_England.jpg",
+            "author": "Acabashi",
+            "date": "2025-11-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower,_110_Bishopsgate,_London.jpg",
+            "author": "Eluveitie",
+            "date": "2012-01-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_(12439969914).jpg",
+            "author": "It's No Game",
+            "date": "2013-11-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_(50380020002).jpg",
+            "author": "It's No Game",
+            "date": "2020-09-23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_-_Bishopsgate_-_South_2011-05-04.jpg",
+            "author": "Colin",
+            "date": "2011-05-04",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_from_Bishopsgate.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_from_London_Wall_2011-05-04.jpg",
+            "author": "Colin",
+            "date": "2011-05-04",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_from_Wormwood_St.JPG",
+            "author": "Tbmurray",
+            "date": "2012-02-24",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heron_Tower_north_elevation_(12747293795).jpg",
+            "author": "Images George Rex from London, England",
+            "date": "22 Februar",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-willis-building",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533222,
+          181066
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/willis-building.glb",
+        "sha256": "dfcc16232f85d13ab06e3a259f3cf54912ee3b9bbd2a03878e3ecee20f54a66f",
+        "far": "models/willis-building-far.glb",
+        "far_sha256": "510824561bfbb2ea8c7e7a9ed3e5d8310523c15f6e4c8e68f001c1e321f44a8a",
+        "landmark": true,
+        "replaces": {
+          "way/309499454": 4,
+          "way/309499453": 5,
+          "way/150335048": 21,
+          "way/309499452": 5
+        },
+        "source": "OSM way/150335048 v21 and its parts for the plan. EA 1 m LiDAR (first return DSM) for the three roofs. The listed photos for the floors, the bays, the pleats and the foot.",
+        "reason": "Three overlapping curved shells with sharp edges and pleated ends cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_from_Lime_Street,_City_of_London_-_2023-10-09.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_architecture_(51432920787).jpg",
+            "author": "It's No Game",
+            "date": "2021-09-04",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Willis_Building_Entrance.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Willis_Building_(28645348036).jpg",
+            "author": "Paul Trafford",
+            "date": "2016-07-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Views_to_the_north_from_20_Fenchurch_Street_-_01.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-08-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_the_Willis_Building_from_Fen_Court_-_geograph.org.uk_-_5147578.jpg",
+            "author": "Robert Lamb",
+            "date": "2016-10-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Willis_Building_(20125810115).jpg",
+            "author": "mhx from London, United Kingdom",
+            "date": "2015-07-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London,_seen_from_Tower_Bridge.jpg",
+            "author": "Tristan Surtel",
+            "date": "2018-04-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Close-up_of_the_Willis_Building_from_Lime_Street_-_geograph.org.uk_-_4022209.jpg",
+            "author": "Robert Lamb",
+            "date": "2014-06-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
