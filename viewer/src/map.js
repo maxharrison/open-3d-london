@@ -354,6 +354,20 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       if (mode === 'drive') driving.step(by);
       else if (mode === 'fly') roaming.step(by);
     },
+    // Where one is and looks, in the grid, with a link that opens the page there.
+    where() {
+      const at = travel.active ? travel.pos : controls.target, way = camera.getWorldDirection(new THREE.Vector3());
+      const grid = p => [origin[0] + p.x, origin[1] - p.z, p.y], [east, north, up] = grid(at), aim = at.clone();
+      const doing = driving.active ? 'driving' : { walk: 'walking', fly: 'flying' }[document.body.dataset.mode] ?? 'looking around';
+      // On the ground, aim the link at the spot where the view meets the ground, but not too far away.
+      if (travel.active && !travel.flight) {
+        const flat = Math.hypot(way.x, way.z), reach = way.y < 0 ? Math.min(150, (camera.position.y - at.y) * flat / -way.y) : 150;
+        aim.set(camera.position.x + way.x / flat * reach, at.y, camera.position.z + way.z / flat * reach);
+      }
+      const bearing = (THREE.MathUtils.radToDeg(Math.atan2(way.x, -way.z)) + 360) % 360, tilt = THREE.MathUtils.radToDeg(Math.asin(way.y));
+      const link = document.querySelector('link[rel=canonical]').href + '#' + [...grid(aim), ...camera.position.clone().sub(aim)].map(v => +v.toFixed(1)).join();
+      return `BNG E${east.toFixed(1)} N${north.toFixed(1)} · height ${up.toFixed(1)} m · ${doing}, looking to ${Math.round(bearing) % 360}°, ${Math.abs(Math.round(tilt))}° ${tilt < 0 ? 'down' : 'up'} · ${link}`;
+    },
     whole: () => view('city'),
     leave: () => travel.stop(),
     resume() {

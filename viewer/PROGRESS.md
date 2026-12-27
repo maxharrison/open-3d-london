@@ -16,6 +16,12 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: Report a fault from the map
+
+**See something wrong? Fix it on GitHub** stands beside the frame rate, and **I** does the same. It opens the form **Report a fault** with the place, the height, the way of travel, the direction of view and a link to the same view.
+
+Checked in the free view, on foot, in a car and in a plane. The links opened the same views again. The form itself was not opened, because the repository was not public yet.
+
 ### 2026-12-27: The menu, the controls and the frame rate
 
 - The order is walk, drive and fly everywhere, with the keys **1**, **2** and **3**. **Enter** twice walks at Tower Bridge.

@@ -154,6 +154,7 @@ These work everywhere:
 | Get in, get out, jump from a plane | **F** | Triangle | Y |
 | Show the line of controls clearly | **H** | Open and close the picker | Open and close the picker |
 | Sound on or off | **M** | In the menu | In the menu |
+| Report a fault on GitHub, with the place filled in | **I**, or click the line at the top left | | |
 
 The right stick sets how fast the camera turns, up to 126° a second. The camera slides back behind you after three seconds without input. On foot it does so only while you walk.
 

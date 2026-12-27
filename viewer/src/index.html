@@ -38,6 +38,10 @@
   body:not([data-shown]):has(.start) #status { left: 48vw; }
   /* The frames per second stand above all else, small and pale. */
   #rate { position: absolute; top: 5px; left: 10px; font-size: 11px; font-variant-numeric: tabular-nums; opacity: .6; pointer-events: none; text-shadow: 0 1px 2px #000b; }
+  #fault { position: absolute; top: 5px; left: 62px; font-size: 11px; line-height: 15px; opacity: .6; text-decoration: none; text-shadow: 0 1px 2px #000b; }
+  #fault:hover { opacity: 1; text-decoration: underline; }
+  #fault kbd { font-size: 10px; line-height: 13px; margin: 0 0 0 6px; padding: 0 4px; }
+  body[data-open] #fault, body[data-touch] #fault kbd { display: none; }
   #touch { display: none; position: absolute; left: 0; right: 0; bottom: 64px; padding: 0 24px; text-align: center; font-size: 16px; pointer-events: none;
     text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   body[data-touch]:not([data-mode], [data-open]) #touch { display: block; }
@@ -205,6 +209,7 @@
 <p id="touch">Drag to look around, and pinch to zoom. Walking, driving and flying need a keyboard or a controller.</p>
 <div id="menu" hidden><div></div></div>
 <p id="rate" aria-hidden="true"></p>
+<a id="fault" target="_blank" rel="noopener" href="#">See something wrong? Fix it on GitHub<kbd>I</kbd></a>
 <footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · © <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Environment Agency 2022</a></footer>
 <script>
   // Say what is wrong instead of leaving a dark page. Old browsers run this too, so keep the language simple.
