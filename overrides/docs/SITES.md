@@ -125,6 +125,20 @@ Engine draws cranes from afar as thin boxes, so their parts have no far level.
 
 Faces in pure white take the colour of a copy: the crane, the hoarding, the cabins and the cab of the lorry. Engine builds the slabs, columns, cores, walls, screens, scaffolding and netting from each footprint.
 
+## Photos
+
+References for the look, not textures.
+
+| Shows | Photo |
+| --- | --- |
+| Stage 1, only in part: steel sheet walls at Deptford Creek. No photo of a pit yet. | [Stephen Craven, 2009, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Sheet_piling,_Deptford_Creek_-_geograph.org.uk_-_1607747.jpg) |
+| Stage 2: two bare concrete cores with vertical joints and small openings, one with its crane on top, at London Bridge. | [Stephen McKay, 2012, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Development_at_London_Bridge_-_geograph.org.uk_-_2754608.jpg) |
+| Stage 3: a dark steel frame with bare floors and rails, the core several floors ahead with bars on top, and a white sheet along one floor, in Braham Street. | [Free Man, 2019, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Cranes_in_Braham_Street,_Whitechapel_-_geograph.org.uk_-_6122719.jpg) |
+| Stage 4: glass up to about 60%, bare floors above it and the core at the top, at Lexicon in City Road. | [Stephen McKay, 2015, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Lexicon_London_from_Elia_Street_-_geograph.org.uk_-_4392403.jpg) |
+| Cranes only, at King's Cross. No photo of stage 5 yet. | [Philip Halling, 2021, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Cranes_at_King%27s_Cross_-_geograph.org.uk_-_7016689.jpg) |
+
+Most cranes in these photos have a jib that slants up steeply and a short arm behind. The parts have a level jib.
+
 ## Tile format
 
 Each cell has a file `out/tiles/<piece>/sites_<col>_<row>.js`, also when it is empty. It calls `sites(...)` with gzipped JSON in base64. A site belongs to the cell of its middle. The value is a list of sites:
