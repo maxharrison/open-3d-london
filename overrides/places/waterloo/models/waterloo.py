@@ -542,7 +542,8 @@ def tube_frame(m, detail):
 
 
 def tube_floor(m, detail):
-    ts = [*np.linspace(0, TUBE_GATES, 17 if detail else 7)]
+    # The simple file has its cuts where the platforms bend most, so that people stand on what they see.
+    ts = [*np.linspace(0, TUBE_GATES, 17)] if detail else [0, 58, 114, 154, 208, 234, 266, 302, 332, TUBE_GATES]
     def edges(t):
         w = wide(t)
         room = (w - .4 - 3.8 - 14) / 3 * np.array([1.08, 1.08, .84])

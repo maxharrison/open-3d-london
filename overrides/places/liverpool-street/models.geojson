@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/liverpool-street.glb",
-        "sha256": "53fd0b17c20895928e8fd8a29f6c96db1e088814fd9115b6fb1a5848fd667f46",
+        "sha256": "6d1496f52cec05f6de6997e229ee00662c3ae687a6236b516f4d8848c124fa5c",
         "far": "models/liverpool-street-far.glb",
-        "far_sha256": "2fcabf9c806dc8e32f2c791ac0428db95539a4d06a4f27895cc8009120758a3e",
+        "far_sha256": "444380ed6e15a2d5524c9062bf0d2ca823ccd23e019e4e860316a33e82942431",
         "landmark": true,
         "replaces": {
           "way/835331037": 2,

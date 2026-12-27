@@ -285,7 +285,7 @@ def hall(m, detail):
     flat(m, DECK, H0 - .35, H1 + .35, S0 - .35, S1 + .35, top)
     # The walls inside: white below, a gallery with windows above.
     for c, look, sign in ((H0, RIGHT, 1), (H1, LEFT, -1)):
-        long(m, PALE, c, S0, S1, FLOOR_Z, 29.4, look)
+        long(m, PALE, c, S0, S1, DEPTH, 29.4, look)
         long(m, GLASS, c, S0, S1, 29.4, 32, look)
         long(m, CONCRETE, c, S0, S1, 32, 32.7, look)
         if detail:
@@ -523,10 +523,10 @@ def tracks(m, detail):
     flat(m, FLOOR, SIDE, INNER, S1, GATES, FLOOR_Z)
     flat(m, CONCRETE, SIDE, INNER, S1 - .1, RIDGES, CEILING, DOWN)
     for c0, c1 in ((SIDE, H0), (H1, INNER)):
-        side(m, PALE, S1, c0, c1, FLOOR_Z, CEILING, IN)
+        side(m, PALE, S1, c0, c1, DEPTH, CEILING, IN)
     side(m, CONCRETE, S1, H0, H1, 28, CEILING, IN)
     for c, look in ((SIDE, RIGHT), (INNER, LEFT)):
-        long(m, PALE, c, S1, GATES, FLOOR_Z, CEILING, look)
+        long(m, PALE, c, S1, GATES, DEPTH, CEILING, look)
         long(m, CONCRETE, c, GATES, END if c > 0 else YARD, 19.5, SOFFIT, look)
     if detail:
         for c in np.arange(H0 + 3 * BAY, H1 - 1, 3 * BAY):
@@ -641,18 +641,22 @@ def ramp(m, detail):
 
 def fences(m):
     """Walls below the floors, in the simple file only, where the map draws a road under them: the service road across the
-    tracks, the road on the deck and the ramp. The page starts people and cars on roads, and would put them under the floor.
+    tracks, the road on the deck, a road beside the concourse and the ramp. The page starts people and cars on roads, and would put them under the floor.
     The walls stand closer than a car is wide, so nothing fits there."""
     def fence(points, tops):
         strip(m, CONCRETE, [p * [1, 0, 1] + [0, DEPTH - LEVEL, 0] for p in points], [p + t * UP for p, t in zip(points, tops)], RIGHT)
     edges = [97.5, INNER, BEDS[7][1], BEDS[7][0], BEDS[6][1]]
-    for shift in (-1.9, 0, 1.9):
+    for shift in (-1.9, 0, 1.9, 3.8, 5.7):
         ls = [250 + (97.5 + shift - c) * 1.87 for c in edges]
         for c0, c1, l0, l1, k, high in zip(edges[1:], edges[2:], ls[1:], ls[2:], (7, 7, 6), (HIGH, 0, HIGH)):
             l0, l1 = min(l0, END), min(l1, END)
             if l1 > l0:
                 fence([at(c0, l0, bed(k, l0) + high), at(c1, l1, bed(k, l1) + high)], [LIP, LIP])
-        fence([at(107 + shift * .9, l, UPPER) for l in (174, 228)], [0, 0])
+    for c in (105.3, 107, 108.7):
+        fence([at(c, l, UPPER) for l in (174, 228)], [0, 0])
+    # The end of the road that goes down beside the concourse.
+    for c in (-34.9, -33.4):
+        fence([at(c, l, FLOOR_Z) for l in (49, GATES)], [0, 0])
     left, right = ([at(*p[k], p[2]) for p in RAMP] for k in (0, 1))
     for share in (.25, .5, .75):
         line = [p + share * (q - p) for p, q in zip(left[3:], right[3:])]

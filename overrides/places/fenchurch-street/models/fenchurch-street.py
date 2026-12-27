@@ -612,6 +612,14 @@ def porch(m, detail):
             bar(m, WHITE, p, q, .14)
 
 
+def fences(m):
+    """Walls across the lane that runs through the closed base below the concourse, in the simple file only. The page starts
+    people and cars on roads, and would shut them in there. The walls stand closer than a car is wide, so nothing fits there."""
+    lane = [(0, 48.7), (18, 40.9), (WIDE, 39.2)]
+    for d in (-1.9, 0, 1.9):
+        strip(m, BRICK, [at(c, l + d, BASE) for c, l in lane], [at(c, l + d, 16) for c, l in lane], IN)
+
+
 def build(detail):
     m = Model(MATERIALS)
     front(m, detail)
@@ -621,6 +629,8 @@ def build(detail):
     floors(m, detail)
     roofs(m, detail)
     porch(m, detail)
+    if not detail:
+        fences(m)
     return m
 
 
