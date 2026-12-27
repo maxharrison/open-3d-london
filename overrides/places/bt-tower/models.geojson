@@ -27,6 +27,10 @@
         "replaces": {
           "way/331901551": 3,
           "way/5022282": 21,
+          "way/331903528": 3,
+          "way/331903529": 3,
+          "way/331903530": 3,
+          "way/331903531": 3,
           "way/331901552": 3
         },
         "source": "EA 1 m LiDAR (first return DSM) for the middle of the tower, the roof at 177 m and the width of the drum, OSM way/5022282 v21 for the top of the mast, and the listed photos for all other widths, heights and the facade. The circle in OSM is 13 m wide and stands 3 m to the south-east of the tower in the survey.",
