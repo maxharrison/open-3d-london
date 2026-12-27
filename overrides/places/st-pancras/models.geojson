@@ -1,0 +1,130 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-st-pancras-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530040,
+          183118
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-pancras-station.glb",
+        "sha256": "f290bad8a40edca7deefefed5d3eceb309135a8e9b8d9b98d8d49356f6816144",
+        "far": "models/st-pancras-station-far.glb",
+        "far_sha256": "4f624921a78f4d683021463ace7a0df0627765c83f368f20538777ff0c382361",
+        "landmark": true,
+        "replaces": {
+          "way/483759587": 1,
+          "way/483759496": 1,
+          "way/483759582": 1,
+          "way/4256246": 54
+        },
+        "source": "OSM way/4256246 v54 for the outline, EA 1 m LiDAR (first return DSM) for the curve of the shed, the teeth of the long roof, all other roofs, and the tracks and platforms beyond the north end, and the listed photos for the glass, ribs, end screens, walls and entrances.",
+        "reason": "The generated building is one flat block without the arched train shed, the platforms or the entrances.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_St._Pancras_aerial_view,_image_2.jpg",
+            "author": "Héctor Ochoa 'Robot8A'",
+            "date": "2016-09-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_St._Pancras_aerial_view,_image_3.jpg",
+            "author": "Héctor Ochoa 'Robot8A'",
+            "date": "2016-09-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Euston_Road_area_07.jpg",
+            "author": "ell brown",
+            "date": "2015-08-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Station,_Midland_Road_entrance_-_geograph.org.uk_-_8349115.jpg",
+            "author": "Dylan Moore",
+            "date": "2026-06-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Along_the_roof,_St_Pancras_station.jpg",
+            "author": "Matt Brown",
+            "date": "2015-03-13",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Flat_roof_extension,_St_Pancras_station.jpg",
+            "author": "Matt Brown",
+            "date": "2015-03-13",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_St_Pancras_International_Rail_-_Single_Roof_Span_1868_by_William_Henry_Barlow_%26_Rowland_Mason_Ordish_-_ICE_Photocompilation_Viewing_SSE_%26_Up.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_St_Pancras_International_Rail_-_Single_Roof_Span_1868_by_William_Henry_Barlow_%26_Rowland_Mason_Ordish_-_View_SSE_%26_Up.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Long_plated_roofs,_St_Pancras_station.jpg",
+            "author": "Matt Brown",
+            "date": "2015-03-13",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_down_the_roof,_St_Pancras_station.jpg",
+            "author": "Matt Brown",
+            "date": "2015-03-13",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:On_top_of_the_Barlow_roof,_St_Pancras_station.jpg",
+            "author": "Matt Brown",
+            "date": "2015-03-13",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Renaissance_London_Hotel_and_St_Pancras_Chambers.jpg",
+            "author": "Yair Haklai",
+            "date": "2022-08-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_St_Pancras_International_Station_-_clock_tower_(20905872776).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2015-08-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Inside_St_Pancras_station_-_geograph.org.uk_-_2675775.jpg",
+            "author": "Derek Bennett",
+            "date": "2011-10-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Inside_St_Pancras_Station_-_geograph.org.uk_-_5325678.jpg",
+            "author": "Neil Theasby",
+            "date": "2017-03-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
