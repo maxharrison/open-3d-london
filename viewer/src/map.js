@@ -11,6 +11,7 @@ import { createSurfaces } from './materials.js';
 import { setupInterface } from './interface.js';
 import { setupMinimap } from './minimap.js';
 import { setupModels } from './models.js';
+import { setupNames } from './names.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupPace } from './pace.js';
 import { places } from './places.js';
@@ -29,6 +30,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
   const origin = [easting + west, northing - north];
+  // What the view of the whole map shows. approach() makes it smaller.
+  const seen = { ...area };
   const ui = setupInterface();
   // Reversed depth stays exact for many kilometres, though the camera also has to see what is 15 cm away.
   // Only the finished picture reaches the screen. occlusion.js smooths the edges before that.
@@ -112,6 +115,24 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   function redraw() {
     if (!frame) frame = requestAnimationFrame(update);
   }
+  // Count the frames that the browser shows while the page draws. Between two frames, the page may just have nothing to draw,
+  // so count the browser's own beats, which come late when drawing takes long. At rest, the last number stays. While a place
+  // loads, the beats are uneven, and that number would stay.
+  let drawn = 0, beating = 0, beats = 0, since = 0, beaten = 0, warm = false, loading = true;
+  function beat(now) {
+    beating = 0;
+    // After a rest, or in a tab that was hidden, start again.
+    if (now - beaten > 1000 || loading) [beats, since, warm] = [-1, now, false];
+    beaten = now;
+    if (now - drawn > 200) return void (beaten = 0);
+    beats++;
+    if (now - since >= 500) {
+      // The first half second is often uneven.
+      if (warm) ui.rate(Math.round(beats * 1000 / (now - since)) + ' fps');
+      [beats, since, warm] = [0, now, true];
+    }
+    beating = requestAnimationFrame(beat);
+  }
   // The time that a frame took so far, with the work of the graphics chip. The time between frames says little, because a
   // browser may draw only 30 a second to save power.
   const gl = renderer.getContext(), pixel = new Uint8Array(4);
@@ -154,6 +175,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   }
   function update(now) {
     frame = 0;
+    drawn = now;
+    if (!beating) beating = requestAnimationFrame(beat);
     const start = performance.now();
     const street = driving.active || roaming.walking;
     const target = controls.target;
@@ -192,16 +215,21 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp);
     const waiting = !pictured || !stream.settled(frustum);
+    loading = waiting && !travel.active || arriving;
+    if (!waiting && !arriving) ui.loaded();
     if (!waiting && !sharp) {
       sharp = true;
       performance.mark('complete');
+      // Count for a moment, so that there is a number from the start.
+      drawn = now + 1200;
       surfaces.sharpen(detail.pictures);
+      approach();
     }
     // A trip can start before the distance has come.
     able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
     if (able && !began) began = performance.mark('able');
     ui.ready(able);
-    if (pictured && !stream.failed && !timing) ui.status(waiting && !travel.active || arriving ? 'Loading…' : '');
+    if (pictured && !stream.failed && !timing) ui.status(loading ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';
@@ -226,6 +254,13 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (timing) timing(cost(start));
     else if (costs && !waiting && !stream.pending && !travel.active) measure(start);
     else pace.frame(now, () => cost(start));
+  }
+  // A small map covers only a part of its cells. Once all of its ground is there, go closer, so that it fills the window.
+  function approach() {
+    if (![...stream.cells.values()].every(cell => cell.shown !== 'horizon')) return;
+    const { min, max } = stream.ground().reduce((box, mesh) => box.expandByObject(mesh), new THREE.Box3());
+    Object.assign(seen, { west: min.x, east: max.x, north: min.z, south: max.z });
+    if (!location.hash && !ui.open && !travel.active) view('city');
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
@@ -272,18 +307,28 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       driving.teleport(x, z);
     }
   };
+  setupNames({ nearby: stream.nearby, where() {
+    if (!driving.active && !roaming.walking || ui.open) return;
+    // Whoever has other ground or water well below stands on a deck.
+    const { x, y, z } = travel.pos;
+    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) };
+  } });
   const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
   // The places of the start screen that this map holds.
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), drive: spot(place.drive), fly: spot(place.fly) };
   }).filter(({ drive: { x, z } }) => stream.has(x, z));
-  const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  const { view, look, stopFocus } = setupControls({ renderer, scene, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
+  let shown;
   ui.connect({
     able: () => able, places: spots,
     look: spot => {
+      shown = spot;
       stopFocus();
       look(...spot.view);
+      // The picture moves beside the list, even if the view was the same before.
+      redraw();
       stream.expect(spot.drive);
     },
     start(mode, spot) {
@@ -297,18 +342,38 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     kinds: mode => (mode === 'drive' ? vehicles : aircraft).map(({ name }) => name),
     go(mode) {
       stopFocus();
-      if (mode !== 'drive') roaming.go(mode);
+      // As long as the view of a place is not moved, start where the start screen would. Its middle can lie in the river.
+      const { x, z } = controls.target;
+      if (!travel.active && shown && x === shown.view[0] - origin[0] && z === origin[1] - shown.view[1]) this.start(mode, shown);
+      else if (mode !== 'drive') roaming.go(mode);
       else if (!driving.active && !roaming.getIn()) {
         // From the place of the walk or the flight, or from the middle of the view.
         const { x, z } = travel.pos;
         roaming.stop();
-        driving.start(x, z);
+        if (driving.start(x, z)) return;
+        // No road is near, such as on a quay. Take the start of a place close by.
+        const away = ({ drive }) => Math.hypot(drive.x - x, drive.z - z), [place] = spots.toSorted((a, b) => away(a) - away(b));
+        if (place && away(place) < 400) this.start(mode, place);
       }
     },
     kind: mode => mode === 'drive' ? driving.kind : mode === 'fly' ? roaming.kind : '',
     step(mode, by) {
       if (mode === 'drive') driving.step(by);
       else if (mode === 'fly') roaming.step(by);
+    },
+    // Where one is and looks, in the grid, with a link that opens the page there.
+    where() {
+      const at = travel.active ? travel.pos : controls.target, way = camera.getWorldDirection(new THREE.Vector3());
+      const grid = p => [origin[0] + p.x, origin[1] - p.z, p.y], [east, north, up] = grid(at), aim = at.clone();
+      const doing = driving.active ? 'driving' : { walk: 'walking', fly: 'flying' }[document.body.dataset.mode] ?? 'looking around';
+      // On the ground, aim the link at the spot where the view meets the ground, but not too far away.
+      if (travel.active && !travel.flight) {
+        const flat = Math.hypot(way.x, way.z), reach = way.y < 0 ? Math.min(150, (camera.position.y - at.y) * flat / -way.y) : 150;
+        aim.set(camera.position.x + way.x / flat * reach, at.y, camera.position.z + way.z / flat * reach);
+      }
+      const bearing = (THREE.MathUtils.radToDeg(Math.atan2(way.x, -way.z)) + 360) % 360, tilt = THREE.MathUtils.radToDeg(Math.asin(way.y));
+      const link = document.querySelector('link[rel=canonical]').href + '#' + [...grid(aim), ...camera.position.clone().sub(aim)].map(v => +v.toFixed(1)).join();
+      return `BNG E${east.toFixed(1)} N${north.toFixed(1)} · height ${up.toFixed(1)} m · ${doing}, looking to ${Math.round(bearing) % 360}°, ${Math.abs(Math.round(tilt))}° ${tilt < 0 ? 'down' : 'up'} · ${link}`;
     },
     whole: () => view('city'),
     leave: () => travel.stop(),

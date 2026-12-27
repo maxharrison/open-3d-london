@@ -1,6 +1,6 @@
 # Open 3D London
 
-**An open 3D model of London, built with AI and open data. Drive, walk and fly around it in your browser.**
+**An open 3D model of London, built with AI and open data. Walk, drive and fly around it in your browser.**
 
 **Open the map: [open-3d-london.maxharrison.me](https://open-3d-london.maxharrison.me)**
 
@@ -34,7 +34,7 @@ The first build downloads missing textures. Subsequent builds reuse the cache.
 
 ## Explore the map
 
-The page opens on the start screen, over Tower Bridge. Choose a place, then **Drive**, **Walk** or **Fly**, then a vehicle. **Enter** three times drives over Tower Bridge. **Look around freely** goes to the map without a trip.
+The page opens on the start screen, over Tower Bridge. Choose a place, then **Walk**, **Drive**, **Fly** or **Look around freely**, then a vehicle. **Enter** twice walks at Tower Bridge.
 
 You need a keyboard or a game controller to travel. A phone or tablet alone can look around.
 
@@ -42,17 +42,17 @@ You need a keyboard or a game controller to travel. A phone or tablet alone can 
 | --- | --- | --- | --- |
 | Choose in a list | Arrow keys, then **Enter**, or the mouse | D-pad, then Cross | D-pad, then A |
 | Open the menu, or go back | **Esc** | Options | Menu |
-| Drive, walk or fly | **1**, **2**, **3** | D-pad down | D-pad down |
+| Walk, drive or fly | **1**, **2**, **3** | D-pad down | D-pad down |
 | Move | **WASD** | Left stick, R2 and L2 | Left stick, RT and LT |
 | Look around | Mouse, or drag while driving | Right stick | Right stick |
 | Get in, get out, or jump from a plane | **F** | Triangle | Y |
 | Change the camera distance | **V** | Create | View |
 
-A plane also needs the arrow keys to climb, dive and roll. The [driving](viewer/README.md#drive) and [walking and flying](viewer/README.md#walk-and-fly) guides have all the controls, and so does **Controls** in the menu.
+A plane also needs the arrow keys to climb, dive and roll. The guides for [walking](viewer/README.md#walk), [driving](viewer/README.md#drive) and [flying](viewer/README.md#fly) have all the controls, and so does **Controls** in the menu.
 
 The menu also has:
 
-- **Places**, to go back to the start screen.
+- **Back to home**, to end the trip and choose another place on the start screen.
 - **Whole map**, to see all of it at once.
 - **Light**, for a clear day, golden hour or dusk.
 - **Detail**, which the page sets for your computer. Choose **Low** if it runs slowly, or **High** if you have a fast graphics chip.
@@ -86,7 +86,7 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 1. `scripts/download.sh` fetches the OSM extract and LiDAR for the chosen area.
 2. `scripts/build.sh` clips the OSM layers and applies reviewed corrections from `overrides/`.
 3. `generator/` turns those layers and the LiDAR into streets, terrain, bridges, buildings and trees, and writes them to `out/tiles/`. It works procedurally, with nothing placed by hand. See [what the map estimates](generator/README.md#what-the-map-estimates).
-4. `viewer/` loads the tiles in the browser and adds materials, lighting, controls, driving, walking and flying.
+4. `viewer/` loads the tiles in the browser and adds materials, lighting, controls, walking, driving and flying.
 
 ## Work streams
 

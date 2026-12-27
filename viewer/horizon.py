@@ -126,10 +126,7 @@ def levels(soil, kinds):
     v = ((x - a[:, 0]) * (c[:, 2] - a[:, 2]) - (z - a[:, 2]) * (c[:, 0] - a[:, 0])) / area
     w = ((b[:, 0] - a[:, 0]) * (z - a[:, 2]) - (b[:, 2] - a[:, 2]) * (x - a[:, 0])) / area
     height = np.where((v > -.002) & (w > -.002) & (v + w < 1.002), a[:, 1] + v * (b[:, 1] - a[:, 1]) + w * (c[:, 1] - a[:, 1]), np.nan)
-    known = ~np.isnan(height).all(axis=1)
-    result = np.full(len(x), np.nan)
-    result[known] = np.nanmax(height[known], axis=1)
-    return result.reshape(STEPS + 1, STEPS + 1)
+    return np.fmax.reduce(height, axis=1, initial=np.nan).reshape(STEPS + 1, STEPS + 1)
 
 
 def buildings(blocks, ground, corner):
@@ -210,6 +207,9 @@ def write_square(square, cells, kinds):
         counts.append(found)
         solid += raw
         boxes.append(own)
+    # A tiny map can lie between all of these points.
+    if np.isnan(height).all():
+        height[:] = 0
     # Beyond the edge of the map, the ground goes on as high as beside it. The picture leaves it out there.
     height = height[tuple(distance_transform_edt(np.isnan(height), return_distances=False, return_indices=True))]
     boxes = np.concatenate(boxes)

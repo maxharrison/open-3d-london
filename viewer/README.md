@@ -6,13 +6,14 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 
 ## Files
 
-`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes, the small map to `out/minimap/`, and with `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
+`build.py` bundles the modules in `src/` with esbuild into `out/map.html`. It also writes the pictures for materials to `out/textures/`, in two sizes. `minimap.py` writes the small map to `out/minimap/`, and `horizon.py` the simplest level of the map to `out/horizon/`. Keep all three folders beside the page.
 
 | File in `src/` | Contents |
 | --- | --- |
 | `index.html` | The page, and the messages for browsers that cannot draw it |
 | `about.js` | The credits, the page that invites people to help, and the addresses of the source code and the article |
 | `places.js` | The places on the start screen |
+| `updates.js`, `consent.js` | The card for updates by email with the list of what is planned, the privacy text, and the words that people agree to |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
@@ -38,6 +39,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
 | `minimap.js` | The minimap |
+| `names.js` | The name of the road, path or park at the top |
 | `materials.js` | Shaders and lighting |
 | `layers.js`, `roofs.js` | Materials of buildings, roofs and trees |
 | `doors.js`, `trims.js`, `squares.js` | Doors, shopfronts, ledges, window surrounds, dormers and chimney pots near the camera |
@@ -90,13 +92,41 @@ All files but the page and the preview lie in a folder named after their content
 
 `_headers` sets the cache rules. It also lets the page run only its own scripts and load only its own files.
 
+## Email list
+
+`server/updates.js` is the only code on the server. Cloudflare runs it for `/updates` and `/updates/leave`, and also for addresses without a file, which get a 404. It serves the files without it.
+
+The list is in a D1 database. Do this once before the next deploy. The jurisdiction cannot change later, and the privacy text names it.
+
+1. Run `npx wrangler@4.177.0 d1 create open-3d-london-updates --jurisdiction eu`. If it offers to change the settings, say no.
+2. Put the `database_id` that it prints in `wrangler.jsonc`.
+3. Run `npx wrangler@4.177.0 d1 migrations apply open-3d-london-updates --remote --config viewer/wrangler.jsonc`.
+
+Each row has the address, the choice about multiplayer, the time, the version of the text in `consent.js`, a random token, and whether the address is confirmed. A second sign-up only changes the choice. The rate limit counts by IP address, which the database never gets.
+
+To read the list, or to delete someone who asks:
+
+```sh
+npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "SELECT email, multiplayer, time, confirmed FROM updates"
+npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "DELETE FROM updates WHERE email = 'ann@example.com'"
+```
+
+To try it, run `npx wrangler@4.177.0 d1 migrations apply open-3d-london-updates --local --config viewer/wrangler.jsonc`, then `wrangler dev --local` with the same config. `wrangler dev` watches every file and fails with `spawn EBADF` on the big map, so point `assets.directory` at a smaller copy.
+
+Nothing sends email yet. All rows have `confirmed` 0, because anyone can type any address. Before the first update:
+
+1. Set up a service that sends email, such as Cloudflare Email Service. It needs the paid plan and DNS records for the domain, and a `send_email` binding in `wrangler.jsonc`.
+2. Add a page `/updates/confirm?token=…` with a button that sets `confirmed` to 1 by POST, like the page to leave.
+3. Send each address one email with that link. Delete the rows that nobody confirms.
+4. Send updates only to confirmed addresses. Put `/updates/leave?token=…` in each one, and also in the headers `List-Unsubscribe` and `List-Unsubscribe-Post`, which that page already understands.
+
 ## Test another computer
 
 1. Copy `map.html` with `tiles/`, `horizon/`, `textures/` and `minimap/` to the computer, or open the hosted page.
 2. Plug the computer in, and close other programs and tabs.
 3. Open `map.html#speed` in a new window of full size. Leave it in front until the table appears, which takes one or two minutes.
 4. Press **Copy** and paste the text into a message. The page sends nothing itself.
-5. Open the page again without `#speed`. Drive, walk and fly for a minute each.
+5. Open the page again without `#speed`. Walk, drive and fly for a minute each.
 6. Look up the memory of the page: in Chrome or Edge under **More tools**, then **Task manager**. Note the figures of the tab and of the GPU process.
 7. Write down what you saw: black or missing parts, flicker, stripes, long pauses, and whether the setting that the page chose felt right.
 
@@ -122,15 +152,19 @@ The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when abo
 
 `interface.js` draws everything on the page but the picture and the small map.
 
-The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** three times drives over Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Drive**, **Walk** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
+The number at the top left is how many frames a second the browser shows. The page draws only when something moves, so the number stands still while nothing does. While a place loads, it waits.
 
-Beside the list of places is a card with **Help build it**, a link to GitHub and one to the article about the map. In a narrow window it stands below the list. The right arrow key goes to it, and the left one back. **Help build it** and the article are also in the menu. The first one has a prompt that people paste into an AI coding agent to model a building. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds the text of the card and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
+The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** twice walks at Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Walk**, **Drive** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
+
+Beside the list of places is a card that asks people to help. In a narrow window it stands below the list. The right arrow key goes to it, and the left one back. **Show prompt** makes the card grow and show a prompt for an AI coding agent, and the same button then copies it. The card stays open until the page loads again. If the browser does not let the page copy, the prompt is selected instead. The card also links to GitHub and to the article about the map. The menu shows the same card. In its rows with values, such as **Light**, the right arrow key changes the value instead. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds the text of the card and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
+
+At the top right is a card for updates by email. In a low window it is one line that opens, and in a narrow one it stands below the card that asks for help. **Tab** reaches it. While it has the focus, the keys belong to it, and **Esc** gives them back. From disk it has no form. `PLANNED` in `updates.js` is the list of what is planned, and has to agree with `ROADMAP.md`.
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
 
-While you travel, the page shows the speed in km/h, the height when flying, and the small map. A row of buttons fades after seven seconds and comes back after a change. A warning shows only while you need it.
+While you travel, the page shows the speed in km/h, the height when flying, and the small map. On the ground it also shows the name of the road, path, square or park at the top. A new name has to last a second, and a crossing keeps the road that you follow. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 
-**Esc** or Options opens the menu with the start screen under **Places**, the whole map, light, camera, sound, all controls and the way back to the map. D-pad down opens the picker for **Drive**, **Walk** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
+**Esc** or Options opens the menu with the whole map, light, camera, sound, all controls and **Back to home**, which ends the trip and opens the start screen. D-pad down opens the picker for **Walk**, **Drive** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
 
 While you do not travel, drag to turn the map, right-drag to move it and scroll to zoom. Click to name what is there, double-click to centre it, and right-click to copy the coordinates.
 
@@ -144,16 +178,30 @@ These work everywhere:
 
 | Action | Keyboard and mouse | PlayStation | Xbox |
 | --- | --- | --- | --- |
-| Drive, walk or fly | **1**, **2**, **3** | D-pad down | D-pad down |
+| Walk, drive or fly | **1**, **2**, **3** | D-pad down | D-pad down |
 | Menu | **Esc** | Options | Menu |
 | Look around | Mouse, or drag while driving | Right stick | Right stick |
 | Look behind | Hold **C** | Hold R3 | Hold RS |
 | Change the camera distance | **V** | Create | View |
 | Get in, get out, jump from a plane | **F** | Triangle | Y |
-| Show the row of buttons | **H** | Open and close the picker | Open and close the picker |
+| Show the line of controls clearly | **H** | Open and close the picker | Open and close the picker |
 | Sound on or off | **M** | In the menu | In the menu |
+| Report a fault on GitHub, with the place filled in | **I**, or click the line at the top left | | |
 
 The right stick sets how fast the camera turns, up to 126° a second. The camera slides back behind you after three seconds without input. On foot it does so only while you walk.
+
+## Walk
+
+Choose **Walk** to start on the nearest road.
+
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Walk, or steer the parachute | **WASD** or the arrow keys | Left stick | Left stick |
+| Run | Hold **Shift** | Hold Cross | Hold A |
+| Jump | **Space** | Square | X |
+| Free camera, and back | **T** | In the menu, Triangle to go back | In the menu, Y to go back |
+
+Away from a car or a plane, **F** or Triangle starts a flight. In the free camera, **E** and **Q** go up and down.
 
 ## Drive
 
@@ -176,22 +224,7 @@ The handbrake starts a drift, which holds under power until you straighten up. K
 
 While driving, the view reaches 1.6 km. If frames slow down, the map turns off ambient occlusion and then lowers the resolution until driving is smooth again.
 
-## Walk and fly
-
-### Walk
-
-Choose **Walk** to start on the nearest road.
-
-| Action | Keyboard | PlayStation | Xbox |
-| --- | --- | --- | --- |
-| Walk, or steer the parachute | **WASD** or the arrow keys | Left stick | Left stick |
-| Run | Hold **Shift** | Hold Cross | Hold A |
-| Jump | **Space** | Square | X |
-| Free camera, and back | **T** | In the menu, Triangle to go back | In the menu, Y to go back |
-
-Away from a car or a plane, **F** or Triangle starts a flight. In the free camera, **E** and **Q** go up and down.
-
-### Fly
+## Fly
 
 Choose a plane, then **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land.
 
@@ -227,4 +260,6 @@ After a stop, get out and walk around. The same plane waits for you. To take off
 
 ## Small map
 
-The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point. `build.py` cuts the static map of each piece into one picture for each cell, in `out/minimap/`. Keep that folder beside `out/map.html`.
+The small map shows the static map round you and turns with you, so that ahead is at the top. **N** marks north. On the ground it stays close, and you can scroll over it to zoom. In the air it shows more of the city the higher and faster you fly, with the landing places. Click it to drive from the nearest road to that point.
+
+`minimap.py` cuts the static map of each piece into pictures of each cell, in `out/minimap/`. Keep that folder beside `out/map.html`. It draws the buildings and trees of the finished near files into them, with landmarks in a warmer colour. Nothing covers a road but a light shade of the trees. The far pictures leave out the edges of buildings. The overview also leaves out the trees, and its buildings are fainter.

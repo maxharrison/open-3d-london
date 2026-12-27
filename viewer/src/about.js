@@ -1,3 +1,5 @@
+import { privacy } from './updates.js';
+
 // The page about the map in the menu: what it is, and whom to thank. The README has the same credits.
 // The address of the source code, https://github.com/maxharrison/open-3d-london, once it is public. Empty leaves it out.
 export const SOURCE = 'https://github.com/maxharrison/open-3d-london';
@@ -8,7 +10,7 @@ const haven = names => names.map(name => link('https://polyhaven.com/a/' + name.
 
 export const about = `
   <h2>Open 3D London</h2>
-  <p>A model of London at true scale, made with AI from open data. Drive, walk and fly around it.</p>
+  <p>A model of London at true scale, made with AI from open data. Walk, drive and fly around it.</p>
   <p>Parts of it are estimates, such as fronts, roofs, trees and street markings. Do not use it to find your way, or for
     anything where safety counts.</p>
   <p>Houses come from OpenStreetMap. Where it has none yet, such as in parts of Wembley, the map shows grass. You can
@@ -29,27 +31,23 @@ export const about = `
     'Gravel Stones', 'Bitumen', 'Roof Slates 02', 'Clay Roof Tiles 02'])}. The light of the sky comes from ${haven(['Canary Wharf'])}.</p>
   <p>Some landmarks are modelled by hand after photographs${SOURCE && ', which the source code lists with their authors and licences'}.</p>
   <p>Drawn with ${link('https://threejs.org', 'Three.js')} under the ${link('https://github.com/mrdoob/three.js/blob/dev/LICENSE', 'MIT licence')}.
-    The page sets no cookies, tracks nobody and loads nothing from other sites.</p>`;
+    The page sets no cookies, tracks nobody and loads nothing from other sites.</p>
+  ${privacy}`;
 
-// build.py puts in PROMPT, which people can paste into an AI coding agent, from CONTRIBUTING.md. It needs the public source code.
-export const help = SOURCE && `
-  <h2>Help model London</h2>
-  <p>Most of the city is generated from OpenStreetMap and a laser survey, so most buildings are only an estimate of how they
-    really look. The latest AI models are very good at 3D modelling. With open data and openly licensed photos, we can model
-    London accurately, building by building.</p>
-  <p>Everything is on ${link(SOURCE, 'GitHub')}, and contributions are very welcome. The code is under the MIT licence, the
-    models under CC BY-SA 4.0 and the map data under the ODbL.</p>
-  <p>Pick any place you like. Copy this prompt into your AI coding agent, such as Claude Code or Codex. It models the place
-    with you and prepares a pull request:</p>
-  <pre>${PROMPT}</pre>
-  <p><button class="copy">Copy</button></p>
-  <p>${link(SOURCE + '/blob/main/CONTRIBUTING.md', 'Contributing guide')} · ${link(SOURCE, 'Source code')}</p>`;
+const MARK = '<svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+// The sign of GitHub beside the title.
+export const github = SOURCE && `<a class="mark" href="${SOURCE}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${MARK}</a>`;
 
-// The card beside the list of places.
+// The card on the start screen and in the menu. It grows to show the prompt, and then its button copies it. build.py puts in
+// PROMPT from CONTRIBUTING.md.
 export const card = SOURCE && `
   <h2>Help model London</h2>
   <p>Most of the city is generated from OpenStreetMap, so most buildings are only an estimate. The latest AI models are very good
     at 3D modelling. With open data and photos, we can get London right, building by building.</p>
-  <button>Get the AI prompt</button>
-  <a class="github" href="${SOURCE}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  <div class="more"><div>
+    <pre>${PROMPT}</pre>
+    <p>Paste it into your AI coding agent, such as Claude Code or Codex. ${link(SOURCE + '/blob/main/CONTRIBUTING.md', 'Contributing guide')}</p>
+  </div></div>
+  <button class="copy">Show prompt</button>
+  <a class="github" href="${SOURCE}" target="_blank" rel="noopener">${MARK}GitHub</a>
   ${ARTICLE && `<p>${link(ARTICLE, 'How it was built')}</p>`}`;

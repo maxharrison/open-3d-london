@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Open 3D London</title>
-<meta name="description" content="Drive, walk and fly around a 3D model of London in your browser, made with AI from OpenStreetMap and open LiDAR data.">
+<meta name="description" content="Walk, drive and fly around a 3D model of London in your browser, made with AI from OpenStreetMap and open LiDAR data.">
 <link rel="canonical" href="https://open-3d-london.maxharrison.me/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open 3D London">
 <meta property="og:title" content="Open 3D London">
-<meta property="og:description" content="Drive, walk and fly around a 3D model of London in your browser.">
+<meta property="og:description" content="Walk, drive and fly around a 3D model of London in your browser.">
 <meta property="og:url" content="https://open-3d-london.maxharrison.me/">
 <meta property="og:image" content="https://open-3d-london.maxharrison.me/preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -33,9 +33,19 @@
   #status, #note, #hud, #chips, #strip, footer { position: absolute; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   #status { top: 22px; left: 26px; }
   body:has(.start) #status { left: auto; right: 26px; }
+  @media (min-width: 921px) { body:has(.updates) #status { right: 412px; } }
   /* Until the first picture is there, say so in the middle. */
   body:not([data-shown]) #status { top: 44vh; left: 0; right: 0; text-align: center; font-size: 19px; }
   body:not([data-shown]):has(.start) #status { left: 48vw; }
+  /* The frames per second stand above all else, small and pale. */
+  #rate { position: absolute; top: 5px; left: 10px; font-size: 11px; font-variant-numeric: tabular-nums; opacity: .6; pointer-events: none; text-shadow: 0 1px 2px #000b; }
+  #fault { position: absolute; top: 5px; left: 62px; font-size: 11px; line-height: 15px; opacity: .6; text-decoration: none; text-shadow: 0 1px 2px #000b; }
+  #fault:hover { opacity: 1; text-decoration: underline; }
+  #fault kbd { font-size: 10px; line-height: 13px; margin: 0 0 0 6px; padding: 0 4px; }
+  body[data-open] #fault, body[data-touch] #fault kbd { display: none; }
+  #street { position: absolute; top: 24px; left: 50%; max-width: 70vw; translate: -50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
+  #street.on { opacity: .85; }
+  body[data-open] #street { display: none; }
   #touch { display: none; position: absolute; left: 0; right: 0; bottom: 64px; padding: 0 24px; text-align: center; font-size: 16px; pointer-events: none;
     text-shadow: 0 1px 2px #000b, 0 0 14px #0009; }
   body[data-touch]:not([data-mode], [data-open]) #touch { display: block; }
@@ -58,8 +68,10 @@
   #hud:has(#speed:not(:empty))::before { content: ''; position: absolute; inset: -18px -40px -4px -60px; z-index: -1; background: radial-gradient(closest-side, #060d1273, transparent); }
   #hint { height: 21px; margin-top: 2px; }
   #hud.alarm b { color: var(--warm); }
-  #chips { left: 30px; right: 30px; bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
-  #chips span { opacity: 0; transition: opacity .7s; white-space: nowrap; }
+  /* Two lines at most. What has no room there goes. The credits stand to the right. */
+  #chips { left: 30px; right: 380px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; max-height: 42px; overflow: hidden; font-size: 13px; line-height: 19px; }
+  #chips span { opacity: .5; transition: opacity 1.5s; white-space: nowrap; }
+  #chips kbd { font-size: 11px; line-height: 16px; padding: 0 5px; margin-right: 6px; }
   #chips.on span, #chips .keep { opacity: 1; transition-duration: .15s; }
   #note { left: 0; right: 0; bottom: 27vh; text-align: center; font-size: 21px; font-weight: 600; opacity: 0; transition: opacity .3s; }
   #note.on { opacity: 1; }
@@ -86,20 +98,27 @@
   body[data-open="picker"] #pickHelp { bottom: calc(42vh - 38px); }
 
   /* The menu leaves the right of the picture free, to show the light as it changes. */
-  #menu { position: absolute; inset: 0; background: linear-gradient(90deg, var(--veil) 38%, transparent 72%); overflow: auto; }
+  #menu { position: absolute; inset: 0; /* The steps follow a soft curve, so that no edge shows in the fade. */
+    background: linear-gradient(90deg, var(--veil) 30%, color-mix(in srgb, var(--veil) 96%, transparent) 38%, color-mix(in srgb, var(--veil) 85%, transparent) 46%, color-mix(in srgb, var(--veil) 69%, transparent) 53%,
+      color-mix(in srgb, var(--veil) 50%, transparent) 61%, color-mix(in srgb, var(--veil) 31%, transparent) 69%, color-mix(in srgb, var(--veil) 15%, transparent) 76%,
+      color-mix(in srgb, var(--veil) 4%, transparent) 84%, transparent 92%); overflow: auto; scrollbar-width: thin; scrollbar-color: #ffffff59 transparent; }
   .head h1 { margin: 0 16px 6px; font-size: 34px; letter-spacing: -.5px; }
   .head p { margin: 0 16px 18px; opacity: .85; }
-  .head .intro { margin-bottom: 1.6vh; }
+  .head .intro { margin-bottom: .9vh; }
+  .head .goal { margin-bottom: 3.6vh; }
+  .mark { display: inline-block; margin-left: 13px; vertical-align: 1px; opacity: .85; }
+  .mark:hover { opacity: 1; }
+  .mark svg { width: 25px; height: 25px; fill: currentColor; display: block; }
   .head .back { margin-left: 14px; }
   #menu.wide { background: var(--veil); }
   #menu > div { max-width: 440px; margin: 13vh 0 60px 6vw; padding: 0 24px; }
-  #menu.start > div { margin: 5vh 0 0 6vw; }
+  #menu.start > div { margin: 4.4vh 0 0 2.6vw; }
   #menu.wide > div { max-width: 760px; margin-top: 7vh; }
   #menu h2 { margin: 26px 0 8px; font-size: 19px; font-weight: 600; }
   #menu .about p { margin-bottom: 11px; }
   .back + .back { margin-left: 28px; }
-  #menu .copy { padding: 8px 18px; border-radius: 10px; background: #f4f3ea; color: #101a20; }
-  #menu .about pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 10px; background: #0006; }
+  #menu .copy { min-width: 136px; padding: 8px 16px; border: 1px solid transparent; border-radius: 9px; background: #f4f3ea; color: #101a20; font-weight: 600; text-align: center; }
+  #menu .card pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 10px; background: #0006; }
   #menu pre { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; user-select: text; }
   .back { margin: 0 0 22px -4px; padding: 6px 4px; font-size: 17px; }
   .help { margin: 22px 16px; font-size: 13px; opacity: .75; white-space: pre; }
@@ -109,18 +128,49 @@
   /* All places fit on a screen of 620 pixels or more. */
   .start .head p:last-child { margin-bottom: 1.4vh; }
   .start .row { font-size: clamp(15px, 1.8vh + 4px, 19px); }
-  .start .row > button { padding: clamp(1px, 2.1vh - 11.6px, 11px) 0; }
+  .start .row > button { padding: clamp(1px, 1.95vh - 12.2px, 11px) 0; }
   .card { position: fixed; right: 26px; bottom: 44px; width: 328px; padding: 20px 22px; border-radius: 14px; background: #1a242be0; }
   #menu .card h2 { margin: 0 0 6px; }
   .card p { margin-bottom: 14px; color: #d5dcdf; }
-  .card p:last-child { margin: 13px 0 0; font-size: 14.5px; }
-  .card > button, .github { display: inline-block; margin-right: 8px; padding: 8px 16px; border: 1px solid #ffffff73; border-radius: 9px; font-weight: 500; text-decoration: none; }
-  .card > button { border-color: transparent; background: #f4f3ea; color: #101a20; font-weight: 600; }
+  .card > p:last-child { margin: 13px 0 0; font-size: 14.5px; }
+  .github { display: inline-block; margin-left: 8px; padding: 8px 16px; border: 1px solid #ffffff73; border-radius: 9px; font-weight: 500; text-decoration: none; }
   .github svg { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; fill: currentColor; }
   .card .chosen { outline: 3px solid var(--warm); outline-offset: 2px; }
+  /* The bottom of the card stays, so it grows upwards. A long prompt scrolls in its box. */
+  .more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: .25s ease-out; }
+  .more > div { overflow: hidden; }
+  .more p { font-size: 14px; }
+  .grown .more { grid-template-rows: 1fr; visibility: visible; }
+  #menu .card pre { max-height: max(80px, 100vh - 424px); overflow: hidden auto; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #ffffff59 transparent; }
+  #menu .card:has(> p:last-child) pre { max-height: max(80px, 100vh - 459px); }
+  @media (prefers-reduced-motion: reduce) { .more { transition: none; } }
   /* Where the card has no room beside the list, it stands below. */
-  @media (max-width: 920px) { .card { position: static; width: auto; margin: 16px 0 44px; } }
+  @media (max-width: 920px) {
+    .card { position: static; width: auto; margin: 16px 0 44px; }
+    #menu .card:nth-child(n) pre { max-height: none; }
+  }
+  /* The card for updates by email stands above the other one, which then grows less. */
+  .updates { position: fixed; right: 26px; top: 22px; width: 328px; padding: 14px 22px; border-radius: 14px; background: #1a242be0; }
+  .updates summary { font-size: 19px; font-weight: 600; cursor: pointer; }
+  .updates p { margin-top: 4px; color: #d5dcdf; }
+  .updates p:empty { display: none; }
+  .updates form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .updates [type="email"] { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid #ffffff73; border-radius: 9px; background: #0006; color: inherit; font: 16px system-ui; }
+  .updates button { padding: 7px 12px; border-radius: 9px; background: #f4f3ea; color: #101a20; font-weight: 600; }
+  .updates button:disabled { opacity: .5; }
+  .updates label, .updates small { width: 100%; font-size: 14px; }
+  .updates small { font-size: 12.5px; color: #d5dcdf; }
+  .updates [type="checkbox"] { margin: 0 6px 0 0; vertical-align: -1px; accent-color: var(--warm); }
+  .updates .trap { position: absolute; left: -9999px; }
+  #menu:has(.updates[open]) .card pre { max-height: max(80px, 100vh - 624px); }
+  @media (max-height: 720px) and (min-width: 921px) {
+    #menu:has(.updates[open]) .card.grown > p { display: none; }
+    #menu:has(.updates[open]) .card pre { max-height: max(80px, 100vh - 505px); }
+  }
+  @media (max-width: 920px) { .updates { position: static; width: auto; margin: 0 0 44px; } .card:has(+ .updates) { margin-bottom: 14px; } }
   .start .help { margin: 1.4vh 16px; }
+  /* A low window has no room for the goal. */
+  @media (max-height: 720px) { .goal { display: none; } .head .intro { margin-bottom: 2.4vh; } #menu > div { margin: 5vh 0 10px 6vw; } }
   .row span { display: flex; align-items: center; opacity: .85; font-size: 16px; }
   .row span button { padding: 8px 12px; font-size: 20px; line-height: 1; }
   .row output { min-width: 150px; text-align: center; }
@@ -130,7 +180,7 @@
   td { padding: 5px 0; border-top: 1px solid #ffffff1f; width: 34%; vertical-align: top; }
   td:first-child { width: 32%; padding-right: 12px; }
 
-  [hidden], body:not([data-mode]) :is(#hud, #chips, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
+  [hidden], body:not([data-mode]) :is(#hud, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
   body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),
   body[data-open="menu"]:not(:has(.start)) footer, body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
   /* Where there are neither keys nor a pad, the button for the menu stays. */
@@ -144,7 +194,7 @@
     #hud { left: 16px; bottom: 98px; }
     #hud b { font-size: 42px; }
     #hud small { margin-right: 12px; }
-    #chips { left: 16px; right: 16px; bottom: 32px; gap: 6px 12px; font-size: 13px; }
+    #chips { left: 16px; right: 16px; bottom: 32px; gap: 4px 12px; }
     #minimap, #strip { width: 120px; right: 14px; }
     #minimap { height: 120px; bottom: 122px; }
     #strip { bottom: 100px; font-size: 11px; }
@@ -166,7 +216,7 @@
     table { font-size: 13px; }
   }
 </style>
-<noscript><div id="problem"><h1>The map needs JavaScript</h1><p>Turn it on for this page to drive, walk and fly around London.</p></div></noscript>
+<noscript><div id="problem"><h1>The map needs JavaScript</h1><p>Turn it on for this page to walk, drive and fly around London.</p></div></noscript>
 <p id="status" role="status">Loading…</p>
 <button id="open" aria-label="Menu">☰</button>
 <div id="hud">
@@ -174,13 +224,16 @@
   <p id="hint"></p>
 </div>
 <p id="note" role="status"></p>
+<p id="street"></p>
 <div id="chips"></div>
 <div id="minimap" title="Click to drive from the nearest road · Scroll to zoom"><canvas></canvas></div>
 <p id="strip"></p>
 <div id="modes"></div>
 <p id="pickHelp"></p>
-<p id="touch">Drag to look around, and pinch to zoom. Driving, walking and flying need a keyboard or a controller.</p>
+<p id="touch">Drag to look around, and pinch to zoom. Walking, driving and flying need a keyboard or a controller.</p>
 <div id="menu" hidden><div></div></div>
+<p id="rate" aria-hidden="true"></p>
+<a id="fault" target="_blank" rel="noopener" href="#">See something wrong? Fix it on GitHub<kbd>I</kbd></a>
 <footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · © <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Environment Agency 2022</a></footer>
 <script>
   // Say what is wrong instead of leaving a dark page. Old browsers run this too, so keep the language simple.
