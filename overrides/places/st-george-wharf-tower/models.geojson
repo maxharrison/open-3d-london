@@ -1,0 +1,101 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-st-george-wharf-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530078,
+          177893
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-george-wharf-tower.glb",
+        "sha256": "09fe9201ee2e5ba333d2a2db24e4ee41d51e25ab8d5f9a2a9ff8e4d8007550d9",
+        "far": "models/st-george-wharf-tower-far.glb",
+        "far_sha256": "899898df93bb8f7bdaf83e7456a4f7b6c8a0fc3d6c320b3fd5c3fe031b235d76",
+        "landmark": true,
+        "replaces": {
+          "way/184057015": 12,
+          "way/1429872269": 1,
+          "way/1429872271": 1,
+          "way/1429872268": 1,
+          "way/1429872270": 1
+        },
+        "source": "OSM way/184057015 v12 and its parts for the place, the outline and the round drums, EA 1 m LiDAR (first return DSM) for the angles of the fins, the shape of the fronts and the roofs, and the listed photos for the floors, the panes, the slots, the crown and the lobby.",
+        "reason": "The generated building is a plain round tower. The real one has five fronts that swing out to fins, slots with gardens and a wind turbine in a cage.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George_Wharf_Tower,_Vauxhall,_London,_England_(U.K.)_(53335858577).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-08-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George_Wharf_Tower,_Vauxhall,_London,_England_(U.K.)_(53338595409).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-08-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_west_from_Vauxhall_Bridge_(2)_-_2023-07-29.jpg",
+            "author": "The wub",
+            "date": "2023-07-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wharf.Reza_01.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Vauxhall_Skyline_-_geograph.org.uk_-_7764051.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George_Wharf_Tower.jpg",
+            "author": "Fæ",
+            "date": "2017-09-01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wandsworth_Road_SW8_-_23744732108.jpg",
+            "author": "sludgegulper",
+            "date": "2017-09-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George_Wharf_development,_Vauxhall_-_geograph.org.uk_-_5167717.jpg",
+            "author": "Jim Osley",
+            "date": "2016-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Approaching_St._George_Wharf_Tower_-_geograph.org.uk_-_4025335.jpg",
+            "author": "Gareth James",
+            "date": "2014-06-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Weekend_Walk_-_8th_August_St_George_Wharf_Tower_(20224054460).jpg",
+            "author": "Paul Hudson from United Kingdom",
+            "date": "2015-08-08",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

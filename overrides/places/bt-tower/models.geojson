@@ -1,0 +1,99 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-bt-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529224,
+          181922
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bt-tower.glb",
+        "sha256": "3c31406a024ef2c2048c436aad6fd42ddb2e48895c5a86041ec3a46742ca3a9e",
+        "far": "models/bt-tower-far.glb",
+        "far_sha256": "3dcbcba8b6c0b4eb28beff80eb50917328b9905cec108905aa15903aee96bd4a",
+        "alone": true,
+        "replaces": {
+          "way/331901551": 3,
+          "way/5022282": 21,
+          "way/331901552": 3
+        },
+        "source": "EA 1 m LiDAR (first return DSM) for the middle of the tower, the roof at 177 m and the width of the drum, OSM way/5022282 v21 for the top of the mast, and the listed photos for all other widths, heights and the facade. The circle in OSM is 13 m wide and stands 3 m to the south-east of the tower in the survey.",
+        "reason": "The generated building is a plain cylinder without the open decks, the drum and the screen. It has alone because the outline in OSM is narrower than every visible part of the tower.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BT_Tower_(52110581448).jpg",
+            "author": "Mr ATM",
+            "date": "2022-05-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BT_Tower_(Seen_From_Conway_Street_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-06-28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BT_Tower_(Seen_From_Conway_Street_-_02).jpg",
+            "author": "Doyle of London",
+            "date": "2022-06-28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BT_Tower_-_2024-08-28.jpg",
+            "author": "David",
+            "date": "2024-08-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Post_Office_Tower_-_geograph.org.uk_-_6868443.jpg",
+            "author": "Peter Trimming",
+            "date": "2021-06-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Post_Office_Tower_-_geograph.org.uk_-_8046329.jpg",
+            "author": "Peter Trimming",
+            "date": "2025-05-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:115_New_Cavendish_Street_and_BT_Tower_zoom,_2021.jpg",
+            "author": "TheFrog001",
+            "date": "2021-05-08",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BT_Tower_-_upper_detail_at_636.jpg",
+            "author": "Iron Bishop",
+            "date": "2010-10-30",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BT_Tower_from_Cleveland_Street,_Marylebone,_February_2023.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-02-20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BT_Tower_post_dish_removal_20181018.jpg",
+            "author": "Robidy",
+            "date": "2018-10-18",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

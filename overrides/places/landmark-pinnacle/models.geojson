@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-landmark-pinnacle",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          537141,
+          180046
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/landmark-pinnacle.glb",
+        "sha256": "a19d4dce6a1fc352782ada95c74e321b77a5f08f64492fa4cd0f35d55b329c65",
+        "far": "models/landmark-pinnacle-far.glb",
+        "far_sha256": "03bc6a2a29a2179ddffc6c5f68531a758797a573bf26bffaffbd2f5108aa6bc6",
+        "landmark": true,
+        "replaces": {
+          "way/365809822": 12
+        },
+        "source": "OSM way/365809822 v12 for the plan, EA 1 m LiDAR (first return DSM) for the roof, the glass screen and the machines on the roof, and the listed photos for the floors, the panes, the slots in the short ends, the foot and the entrance.",
+        "reason": "The generated building is a plain box. The real one is one of the tallest homes in London, with flat glass, a pale line at every floor and deep slots in its short ends.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Landmark_Pinnacle.Reza_01.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Landmark_Pinnacle.Reza_02.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Landmark_Pinnacle.Reza_03.jpg",
+            "author": "M R Karim Reza",
+            "date": "2024-10-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Like_mercury_(54148261054).jpg",
+            "author": "Winniepix",
+            "date": "2024-11-18",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Pinnacle_Park_2024-10-03.jpg",
+            "author": "Matt Brown",
+            "date": "2024-10-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cascades_and_the_Landmark_Pinnacle,_Isle_of_Dogs.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Newfoundland,_One_and_Five_Bank_Street,_and_the_Landmark_Pinnacle_in_Canary_Wharf.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Landmark_Pinnacle,_Canary_Wharf_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Landmark_Pinnacle,_Canary_Wharf_(02).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2021-08-10",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

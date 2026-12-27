@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-tower-42",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533050,
+          181328
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/tower-42.glb",
+        "sha256": "546b3847b2d79a4f59ce31e485bdf56bf20aa8b5244c84387398ee0da20c32eb",
+        "far": "models/tower-42-far.glb",
+        "far_sha256": "87ac9640a58317c65be0ccb99b2d196e3dcdd177b05bc250727ef09e2662bc05",
+        "landmark": true,
+        "replaces": {
+          "way/309500201": 10,
+          "way/309500200": 6,
+          "way/166431059": 15,
+          "way/309500203": 10,
+          "way/166431049": 3,
+          "way/309500202": 10
+        },
+        "source": "OSM way/166431059 v15 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the heights and the exact position, and the listed photos for the ribs, the floors, the plant floors, the soffit and the roof.",
+        "reason": "The plan of three leaves, their steel ribs and the overhang above the street cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_42_(14963417648).jpg",
+            "author": "Tom Parnell from Scottish Borders, Scotland",
+            "date": "2014-04-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_42_-_2025-04-03.jpg",
+            "author": "Tom Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_42_-_From_Below.jpg",
+            "author": "Fay1982",
+            "date": "2011-12-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_42_-_geograph.org.uk_-_3244817.jpg",
+            "author": "Mr Biz",
+            "date": "2012-11-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_at_Tower_42_from_Bishopsgate_-_geograph.org.uk_-_4675153.jpg",
+            "author": "Robert Lamb",
+            "date": "2015-09-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_42_from_Horizon_22.jpg",
+            "author": "The wub",
+            "date": "2023-10-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_42_from_Old_Broad_Street.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_42_looking_north_from_Bishopsgate_2011-05-04.jpg",
+            "author": "Colin",
+            "date": "2011-05-04",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_up_the_former_NatWest_Tower,_Old_Broad_Street,_EC2_-_geograph.org.uk_-_4967578.jpg",
+            "author": "Christopher Hilton",
+            "date": "2016-05-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

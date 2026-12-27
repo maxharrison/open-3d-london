@@ -20,6 +20,7 @@ Ask the maintainer before you start one of these.
 - [ ] Correct Camomile Street, Minories and the south of Gresham Street once Generator finds kerbs in LiDAR.
 - [ ] Draw the new layout of Bank when there is an open source for it. Until then it stays as generated.
 - [ ] Decide on the two pending heights at Temple Bar, in `places/st-pauls/`.
+- [ ] Find out what way/1423007806 is, E529921 N183358, north of St Pancras. OSM has it as `building=yes` since August 2025. The survey is older and shows only the tracks there, at about 23.5 m above sea level. The map draws a block of a guessed height in the way of the tracks. If it is the deck under the tracks, give it their height.
 
 ## Done
 

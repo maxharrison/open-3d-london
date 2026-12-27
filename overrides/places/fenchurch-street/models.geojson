@@ -1,0 +1,109 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-fenchurch-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533504,
+          180906
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fenchurch-street.glb",
+        "sha256": "0cee9a1f3290baaddc51427c12592904e69ae02c24fb3605739e2cecead4889b",
+        "far": "models/fenchurch-street-far.glb",
+        "far_sha256": "000ea16d308f9f48fc35842851eb12b70dabd0d75c36349bfec8423bae84ad9f",
+        "landmark": true,
+        "replaces": {
+          "way/22650557": 50
+        },
+        "source": "OSM way/22650557 v50 for the outline, EA 1 m LiDAR (first return DSM) for the height and shape of the offices, the roofs and the tracks, and the listed photos for the front, the canopy, the bridge over Cooper's Row and the platforms.",
+        "reason": "The generated building is one plain block without the brick front, the stepped offices, the viaduct and the platforms.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_railway_station_facade.jpg",
+            "author": "APK",
+            "date": "2026-05-09",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_Station_Entrance.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_station_front_2021.jpg",
+            "author": "TheFrog001",
+            "date": "2021-05-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_of_Fenchurch_Street_Station_-_geograph.org.uk_-_7764139.jpg",
+            "author": "David Hillas",
+            "date": "2024-03-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_railway_station_-_side_view.jpg",
+            "author": "APK",
+            "date": "2026-05-09",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_railway_station,_September_2014_(1).JPG",
+            "author": "Edgepedia",
+            "date": "2014-09-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_railway_station,_September_2014_(2).JPG",
+            "author": "Edgepedia",
+            "date": "2014-09-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_railway_station,_Cooper%27s_Row_entrance_-_DSC06965.JPG",
+            "author": "Rept0n1x",
+            "date": "2010-07-20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_stn_eastern_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-07-19",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_railway_station_MMB_01.jpg",
+            "author": "mattbuck (category)",
+            "date": "2009-08-18",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_stn_platform_1_look_east.JPG",
+            "author": "Sunil060902",
+            "date": "2009-07-19",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fenchurch_Street_railway_station,_September_2014_(3).JPG",
+            "author": "Edgepedia",
+            "date": "2014-09-06",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
