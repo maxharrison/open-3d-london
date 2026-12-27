@@ -58,6 +58,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `on` | OSM IDs and versions of the buildings an add-on sits on. Use `replaces` or `on`, never both. |
 | `ground` | Optional. The OSM ID that sets the ground level, from `replaces` or `on`. Without it, the largest outline does. |
 | `landmark` | Optional. `true` allows the landmark limits below. Set it only on a full model that the maintainer has agreed to as a landmark. |
+| `tracks` | Only for a station or a railway bridge with its own platforms and tracks. `area` is a list of outlines where the build draws no platform and no track. `ends` has the middle of each track where it leaves the model, as easting, northing and the height of the ballast above sea level. `rails` is `true` when the model has its own rails. A station with platforms only has no `ends`. |
 | `barriers` | Solid lines outside the building's outline, such as a front wall. `base` and `height` are the bottom and top in metres above the model's ground. `base` is 0 if left out. See [collisions](#collisions). |
 | `source`, `reason` | As in every override. A model has no `reviewed`. |
 | `photos` | Every photo used as a reference, with its page, author, date and licence |
