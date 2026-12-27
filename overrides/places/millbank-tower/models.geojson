@@ -1,0 +1,85 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-millbank-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530203,
+          178698
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/millbank-tower.glb",
+        "sha256": "f1dec88a52ea673bed682a622a3fcd96245fddc82f7077d116a64b473177bf7d",
+        "far": "models/millbank-tower-far.glb",
+        "far_sha256": "dc2df5cfaa2674206960af0be64ff2513d719e96304773e36818ef2764ced82e",
+        "landmark": true,
+        "replaces": {
+          "way/24553530": 14
+        },
+        "source": "OSM way/24553530 v14 for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the bays, the floors, the ribs, the recessed floor and the plant.",
+        "reason": "The two bowed and two hollow sides with their steel ribs cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millbank_Tower_2026-11-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-11-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millbank_Tower_2025-09-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-09-28",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millbank_Tower_2023-09-09.jpg",
+            "author": "Matt Brown",
+            "date": "2023-09-09",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millbank_Tower,_London_(August_2023)_01.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millbank_Tower,_London_(August_2023)_02.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millbank_Tower_-_geograph.org.uk_-_3439110.jpg",
+            "author": "Mr Biz",
+            "date": "2013-05-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millbank_Tower_from_Millbank.jpg",
+            "author": "sebastiandoe5",
+            "date": "2021-08-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tate_Britain_and_Millbank_Tower,_Pimlico_-_geograph.org.uk_-_5246079.jpg",
+            "author": "Jim Osley",
+            "date": "2017-01-06",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

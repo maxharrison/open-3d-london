@@ -1,0 +1,97 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-centre-point",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529868,
+          181353
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/centre-point.glb",
+        "sha256": "14bd18bf4e1673609322f18c3ebf7c0d877698fef9e50d96e3984416af703539",
+        "far": "models/centre-point-far.glb",
+        "far_sha256": "989224d933ef35a606455aea3570bffc27b90b3f78d61bb46bb5b045daee2529",
+        "landmark": true,
+        "replaces": {
+          "way/41117907": 17
+        },
+        "source": "OSM way/41117907 v17 for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the folded concrete front, the floors, the fins, the legs and the roof.",
+        "reason": "The folded concrete front and the legs of this well-known tower cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_from_Oxford_Street,_July_2025.jpg",
+            "author": "No Swan So Fine",
+            "date": "2025-07-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point,_London,_August_2023_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point,_London,_August_2023_02.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0166_-_Centre_Point.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_-_2025-05-11.jpg",
+            "author": "Paul Hudson",
+            "date": "2025-05-11",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_side_-_2025-05-11.jpg",
+            "author": "Paul Hudson",
+            "date": "2025-05-11",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Center_Point,_London,_July_2023_02.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Center_Point,_London,_July_2023_04.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Oxford_Street_2025-06-15.jpg",
+            "author": "Calvinsky",
+            "date": "2025-06-15",
+            "licence": "Public domain"
+          }
+        ]
+      }
+    }
+  ]
+}
