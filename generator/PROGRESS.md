@@ -19,7 +19,6 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] On the A406, E543195 N186286, a slit a few decimetres long is open between two decks that slope past each other, 0.5 to 1 m apart. A short piece of parapet stands alone there beside the right wall. The road itself is free.
 - [ ] A model with `replaces` can never take the place of a building with a part that is not drawn, such as one with height -0.1, way/949000145 at 20 Fenchurch Street. `left` in `models.py` could count only the parts that are drawn. Those models use `alone` with a `level` until then.
 - [ ] A lawn lies where the tracks run on their viaduct south-west of Waterloo, E531010 N179730. OSM has no `landuse=railway` there, so `greens.py` takes the ground for open ground far from a street. Ground within a few metres of a railway in the open is no lawn. Gravel would fit it until [TRACKS.md](TRACKS.md) brings the ballast. Look at suburbs too, where the change shows on every line.
-- [ ] A building that stands over a railway cutting, such as the entrance of a station on a bridge, sinks with the ground below it. The one at E532384 N185035 goes down by 4.6 m, below its street. Most others get closer to the survey, such as Willesden Green station and the substation at E526461 N184082. A building with a `layer` above 0 could keep the height of its street.
 - [ ] A mast such as the Crystal Palace transmitter, way/4960820, is drawn as a glass office tower. Without a model, leave out `man_made=mast` and `tower:type=communication`, or draw a plain shaft.
 - [ ] The levels of two canals that run through two pieces stand in `CANALS` in `tiles.py`, by hand. No other water needs it, because both pieces see the whole of it. Work the levels out from the whole extract, as `turned.json` does for the streets.
 - [ ] Banks of small rivers without a wall: 13 places in 1-3, the largest 6 m² at E525819 N173081, 5 in 0-3 and 1 in 0-2. Decks less than 4 m above a road: 37 places in 3-0, the largest 207 m² at E536169 N187048.
@@ -75,6 +74,14 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-27: Buildings over a railway
+
+- A building over or beside an open railway stands on the street above the tracks or on the ground beside them, whichever brings its roof nearest to the survey. Before, it took the middle height of the ground at its corners, and so sank into the cutting in `london-6`. The entrance at E532384 N185035 goes up by 4.4 m, to its street. Its walls still reach down to the tracks.
+- On the whole map 230 of 1,413 such buildings would move by more than 1 m, 74 of them up. The roofs that miss the survey by more than 4 m fall from 139 to 85. The rule reads the same survey, so this shows what it does and not that it is right everywhere.
+- A building that a model replaces keeps its level, because the model stands on it.
+- Checked with small builds at nine places. It needs a build of the pieces, and is not in `london-6`.
+- Left: no path leads from the street to such an entrance, because footbridges are not drawn. A building of which the survey says nothing new, such as one built after 2020, takes the lowest ground.
 
 ### 2026-12-27: The whole map again
 

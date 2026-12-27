@@ -148,9 +148,9 @@ def fences(props):
     return props.get("barriers", [])
 
 
-def replaced():
-    """What a shown model of a bridge or one that stands on its own takes the place of. It is not drawn at all."""
-    return {key for entry in json.loads(ENTRIES.read_text()) if entry["role"] in ("bridge", "alone") and entry["shown"]
+def replaced(roles=("bridge", "alone")):
+    """What a shown model takes the place of. For a bridge or one that stands on its own, it is not drawn at all."""
+    return {key for entry in json.loads(ENTRIES.read_text()) if entry["role"] in roles and entry["shown"]
             for key in entry["buildings"]}
 
 

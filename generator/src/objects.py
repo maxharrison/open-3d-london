@@ -38,6 +38,8 @@ EAVES = 5.4
 # A building that touches a taller one shows it in the survey for this many metres. Below TOWER, the ridge of a roof at
 # the wall to the next house looks the same, and the rule would do harm.
 OVERHANG, TOWER = 3, 20
+# How far a track bed reaches from the middle of its track, in metres.
+TRACK = 4
 # Columns, monuments and towers that OSM maps as areas without building=*.
 STRUCTURES = {"man_made": ("tower", "chimney", "obelisk", "column"), "historic": ("monument", "memorial")}
 
@@ -304,13 +306,14 @@ def write_objects(out, origin, terrain, layers, passages, decks):
         return map_coordinates(terrain, (xy[:, 1] - .5, xy[:, 0] - .5), order=1, mode="nearest")
 
     # Stacked parts share the outline's ground datum, even on sloping streets.
-    gone = replaced()
+    gone, modelled = replaced(), replaced(["replaces"])
     outlines, children, detached = footprints([(tags, geom) for tags, geom in features("buildings")
                                                if element(tags) not in gone])
     index = s.STRtree([row[0] for row in outlines])
     lidar = Lidar() if os.path.exists(DSM) else None
     missing, counted = estimator(outlines, layers["garden"], layers["construction"], lidar)
     tunnels = s.STRtree([line for line, *_ in passages])
+    tracks = s.STRtree([line.buffer(TRACK) for tags, line in features("rails") if tags.get("tunnel", "no") == "no"])
     blocks = []
     plant = {}
     styles = {}
@@ -369,6 +372,19 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     def ground_at(polygon):
         return sample(local(np.asarray(polygon.exterior.coords)[:-1]))
+
+    def footing(polygon, height, key):
+        """The height of the ground that a building stands on. Over or beside a railway that can be the street above the
+        tracks or the ground beside them, and the one that brings the roof nearest to the survey counts. A building
+        with a model keeps its level, because the model stands on it."""
+        base = float(np.median(ground_at(polygon)))
+        beside = key not in modelled and len(tracks.query(polygon, predicate="intersects"))
+        measured = lidar and beside and lidar.measure(polygon)
+        if measured:
+            around = sample(local(s.get_coordinates(s.segmentize(polygon.buffer(6).exterior, 3))))
+            base = float(np.clip(measured["ground"] + measured["p90"] - height, min(base, measured["ground"]),
+                                 max(base, around.max())))
+        return base
 
     def openings(polygon, raised, bottom, top):
         """The passages through a block, as (area, ceiling). The areas run on past its walls."""
@@ -603,7 +619,7 @@ def write_objects(out, origin, terrain, layers, passages, decks):
 
     for (polygon, tags, floors, height, clearance), rows, mapped, low, kind, plastered in zip(
             outlines, children, mapped_heights, bodies, kinds, stucco):
-        base = float(np.median(ground_at(polygon)))
+        base = footing(polygon, height, element(tags))
         storey = mapped / (floors + number(tags.get("roof:levels"))) if floors else 0
         whole = polygon, tags, floors, height, clearance
         likely, stately = standing(kind, polygon, tags, plastered)
