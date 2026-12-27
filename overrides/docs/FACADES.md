@@ -422,6 +422,57 @@ Use the first rule that fits. Where a rule lists several, pick from the seed.
 
 Few towers have a date in OSM, so rules 3 and 4 decide most of them.
 
+## Tall buildings
+
+A proposal of 2026-12-27. Generator and Engine have not agreed to it yet.
+
+Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. The map has about 400 more buildings of 60 m or more, and most of those are flats too. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
+
+`map:tower` picks the style of a building of 60 m or more. Without the tag, the rules below pick it.
+
+| Style | What people see from afar | Made from |
+| --- | --- | --- |
+| `bands` | A pale line at every floor, with a dark gap below it. Balconies run round the whole tower. | Slab balconies on every bay |
+| `stacks` | Upright dark columns of balconies between flat walls | Slab balconies on some bays |
+| `frame` | A deep grid of brick, stone or concrete with large windows | The look of `flats` with a deeper `reveal` and piers |
+| `panels` | Glass and solid panels that change places from floor to floor | New |
+| `fins` | Upright lines on glass | The glass type `fins` |
+| `sheet` | Smooth glass with thin lines | The glass types `silver`, `mirror` and `clear` |
+
+### Rules
+
+Use the first rule that fits. Where a rule lists several, pick from the seed.
+
+1. A model replaces the building: none.
+2. An estate, or built before 1990: `tower_flats` as today.
+3. `building:material` is `brick`, `stone` or `concrete`: `frame`, or `stacks` for homes.
+4. Homes: `bands`, `stacks`, `frame` or `panels`.
+5. The rest: `sheet`, `fins`, or `grid` from the glass types.
+
+Few towers have a date or a material in OSM. Of the 63, three have a date and six have a material. So Modeller tags the 63 by hand with `map:tower` and colours, from one or two open photos each. The rules are for the other 400.
+
+### What is new for the tiles
+
+Everything else is already part of steps 4 and 5 of [the build order](#order-to-build).
+
+- Balconies from afar. The plan draws a balcony only near the camera. On a tower the wall shader has to paint it at any distance: a pale edge at the floor and shade below it, on every bay or on every second or third one. `extras` of kind 4 already says which floors and how many bays between, so the format does not change.
+- `panels` needs a new kind in `extras`, 16: the share of solid panels, their colour, and whether they change places at every floor. Kind 11 has panels only under the windows.
+
+### Limits
+
+- The outline and the height stay as they are. A twist, a slope or a round corner that OSM does not have still needs a model.
+- Lines of less than about 0.3 m flicker from afar. The shader has to fade them to their mean colour.
+- The wall shader must not loop over floors.
+
+### Order
+
+1. Glass types, as planned. This gives `fins` and `sheet`.
+2. `frame`, which needs only a look in `building_types.json`.
+3. Balconies in the wall shader, for `bands` and `stacks`.
+4. `panels`.
+
+Check each step on Canary Wharf from Greenwich Park, and on Nine Elms from Vauxhall Bridge, by day and at dusk.
+
 ## Example
 
 39 Cornhill, a stucco front with an arched ground floor:

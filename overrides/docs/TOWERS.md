@@ -21,7 +21,7 @@ Best effect first. Photos come from Wikimedia Commons, and the maintainer has al
 | 11 | East and south-east London | 14 | |
 | 12 | Smaller stations: Clapham Junction, Stratford International, Farringdon, Ealing Broadway, Finsbury Park, Vauxhall, Whitechapel, Willesden Junction, Lewisham | 9 | |
 
-Batches 6 to 11 are mostly flats and offices that already have the right size. There a good set of facade styles for towers can do more than one model for each. Decide that after batch 5.
+Batches 6 to 11 are mostly flats and offices that already have the right size. There a good set of facade styles does more than one model for each. [The proposal](FACADES.md#tall-buildings) has six styles, and waits for Generator and Engine.
 
 ## Tall buildings
 
