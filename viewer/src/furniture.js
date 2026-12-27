@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, both, skin, tube } from './bikes/shapes.js';
+import { box, skin, tube } from './bikes/shapes.js';
 import { linear } from './materials.js';
 
 // Light models of what stands in the streets of London, for thousands of copies. Metres, the origin on the ground, the
@@ -132,30 +132,48 @@ const busStop = () => ({
   solid: [.08, .08, 2.9]
 });
 
+// Black steel with a red bench. The bays are open, because the glass is not drawn. The panel at the end and the frame in the
+// middle bay hold posters in the street, but are blank here.
 function busShelter() {
-  const L = 1.95, back = -.62, front = .5, roof = tube([[0, 2.36, back - .12], [0, 2.47, -.1], [0, 2.47, front + .25]], [2.05, .035], 4, 5);
+  const L = 1.95, back = -.62, front = .5, seat = back + .28;
   return {
-    near: join([GREY, 0, ...[-L, -L / 3, L / 3, L].map(x => box(.07, 2.36, .07, x, 1.18, back)), box(.07, 2.36, .07, -L, 1.18, front - .1),
-      ...[.36, 1.25, 2.14].map(y => box(3.9, .045, .03, 0, y, back)), ...[.36, 1.25, 2.14].map(y => box(.03, .045, 1, -L, y, -.1))],
-      [RED, 0, box(4.1, .13, .05, 0, 2.42, front + .27), box(2.5, .05, .24, -.4, .56, back + .2)],
-      [STEEL, 0, roof, ...[-1.3, -.4, .5].map(x => box(.05, .54, .05, x, .27, back + .2))], [COOL, .9, box(2.6, .02, .1, 0, 2.4, .05)], ...stopPole(L + .5)),
-    far: join([STEEL, 0, box(4.1, .1, 1.45, 0, 2.42, .06), shaft([[0, .06], [2.95, .05]], L + .5, 0, 3)], [GREY, 0, ...pair(x => [shaft([[0, .05], [2.36, .05]], x * L, back, 3)])],
-      [RED, 0, plate('z', 4.1, .16, 0, 2.42, front + .3), plate('y', 2.5, .24, -.4, .58, back + .2), plate('x', .42, .46, L + .53, 2.64, .25), plate('-x', .42, .46, L + .47, 2.64, .25)]),
+    near: join([BLACK, 0, ...[-L, -L / 3, L / 3, L].map(x => box(.07, 2.32, .07, x, 1.16, back)), box(.07, 2.32, .07, L, 1.16, front - .1),
+      ...[[.3, .1], [1.04, .08], [2.24, .06]].map(([y, h]) => box(3.9, h, .04, 0, y, back)), box(.72, 1.08, .05, 0, 1.6, back),
+      box(.12, 1.95, 1.04, -L, 1.2, -.08), ...[-.5, .34].map(z => box(.07, .24, .07, -L, .12, z)),
+      // The roof hangs over at both ends and falls a little towards the back.
+      box(4.6, .07, 1.5, -.1, 2.37, .02).rotateX(-.03), box(4.62, .15, .05, -.1, 2.41, front + .27)],
+      [RED, 0, beam([-1.53, .52, seat], [1.33, .52, seat], .032, 6), ...[-1.5, 1.3].map(x => beam([x, 0, seat], [x, .52, seat], .03, 6)), box(.24, .09, .02, 1.95, 2.41, front + .295)],
+      [WHITE, .35, plate('z', .6, .96, 0, 1.6, back + .03), plate('-z', .6, .96, 0, 1.6, back - .03), ...pair(x => plate(x > 0 ? 'x' : '-x', .88, 1.7, -L + .065 * x, 1.24, -.08))],
+      [COOL, .9, ...pair(x => box(.9, .02, .12, x * .95, 2.325, .1))], ...stopPole(L + .5)),
+    far: join([BLACK, 0, box(4.6, .14, 1.5, -.1, 2.4, .04), plate('x', 1.04, 2.2, -L, 1.1, -.08), plate('-x', 1.04, 2.2, -L, 1.1, -.08), shaft([[0, .05], [2.36, .05]], L, back, 3)],
+      [STEEL, 0, shaft([[0, .06], [2.95, .05]], L + .5, 0, 3)],
+      [RED, 0, plate('z', 2.8, .1, -.1, .52, seat), plate('x', .42, .46, L + .53, 2.64, .25), plate('-x', .42, .46, L + .47, 2.64, .25)]),
     solid: [2, .7, 2.4]
   };
 }
 
+// The head for the traffic looks along +z. The road is on the +x side, so the people who cross it see the small head there.
 function trafficLight() {
-  const lamps = [[0xe00200, 1, 3.05], [0x3a1500, 0, 2.77], [0x003010, 0, 2.49]];
-  const disc = (r, y, z) => new THREE.CylinderGeometry(r, r, .02, 10).rotateX(Math.PI / 2).translate(0, y, z);
-  // A hood over each lamp keeps the sun off.
-  const hood = y => [box(.23, .012, .13, 0, y + .115, .24), ...pair(x => [box(.012, .15, .1, .11 * x, y + .045, .225)])];
+  const disc = (r, y, z, sides = 10) => new THREE.CircleGeometry(r, sides).translate(0, y, z);
+  // A round hood over each lamp keeps the sun off. It is open below.
+  const hood = (r, y, z, long) => pair(way => {
+    const shape = new THREE.CylinderGeometry(r, r, long, 7, 1, true, -.68 * Math.PI, 1.36 * Math.PI).rotateX(-Math.PI / 2).translate(0, y, z + long / 2);
+    if (way < 0) { shape.index.array.reverse(); shape.attributes.normal.array.forEach((v, i, all) => { all[i] = -v; }); }
+    return [shape];
+  });
+  const head = (heights, r, wide) => {
+    const top = heights[0] + r + .05, low = heights.at(-1) - r - .05;
+    return [box(wide, top - low, .13, 0, (top + low) / 2, .13), ...heights.flatMap(y => hood(r + .012, y, .19, r * 1.7))];
+  };
+  const side = shape => shape.rotateY(Math.PI / 2);
   return {
-    near: join([GREY, 0, post([[.057, 0], [.057, 3.3], [.03, 3.33]], 8)], [WHITE, 0, box(.56, 1.13, .012, 0, 2.77, .075)],
-      [BLACK, 0, box(.49, 1.06, .02, 0, 2.77, .08), box(.27, .86, .12, 0, 2.77, .12), ...lamps.flatMap(([, , y]) => hood(y)), box(.12, .3, .09, 0, 1.1, .09)],
-      ...lamps.map(([colour, glow, y]) => [colour, glow, disc(.1, y, .18)]), [0xc08a00, 0, box(.13, .12, .095, 0, 1.17, .09)], [WHITE, .3, disc(.025, 1.02, .136)]),
-    far: join([GREY, 0, shaft([[0, .06], [3.3, .06]], 0, 0, 3)], [WHITE, 0, plate('z', .56, 1.13, 0, 2.77, .07), plate('-z', .56, 1.13, 0, 2.77, .06)],
-      [BLACK, 0, box(.47, 1.04, .1, 0, 2.77, .1)], [0xe00200, 1, plate('z', .17, .17, 0, 3.05, .16)]),
+    near: join([IRON, 0, post([[.057, 0], [.057, 3.36], [.03, 3.39]], 8)], [WHITE, 0, plate('z', .56, 1.13, 0, 2.77, .08)],
+      [BLACK, 0, box(.56, 1.13, .02, 0, 2.77, .069), box(.49, 1.06, .02, 0, 2.77, .08), ...head([3.05, 2.77, 2.49], .1, .27), ...head([2.62, 2.38], .085, .24).map(side), box(.1, .3, .18, -.115, 1.1, 0)],
+      [0xe00200, 1, disc(.1, 3.05, .197), side(disc(.05, 2.62, .197, 6).scale(.55, 1, 1))], [0x3a1500, 0, disc(.1, 2.77, .197)], [0x003010, 0, disc(.1, 2.49, .197), side(disc(.08, 2.38, .197, 8))],
+      // The box with the button is black, with a yellow back.
+      [0xc08a00, 0, box(.035, .31, .19, -.065, 1.1, 0)], [WHITE, 0, plate('-x', .14, .07, -.167, 1.19, 0)], [WHITE, .5, plate('-x', .14, .05, -.167, 1.115, 0)], [STEEL, 0, plate('-x', .035, .035, -.167, .99, 0)]),
+    far: join([IRON, 0, shaft([[0, .06], [3.36, .06]], 0, 0, 3)], [WHITE, 0, plate('z', .56, 1.13, 0, 2.77, .07)],
+      [BLACK, 0, plate('-z', .56, 1.13, 0, 2.77, .06), box(.47, 1.04, .1, 0, 2.77, .1)], [0xe00200, 1, plate('z', .17, .17, 0, 3.05, .16)], [0xc08a00, 0, plate('-x', .18, .3, -.08, 1.1, 0), plate('z', .1, .3, -.1, 1.1, .08)]),
     solid: [.07, .07, 3.3]
   };
 }
