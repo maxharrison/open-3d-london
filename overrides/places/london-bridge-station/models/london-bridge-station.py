@@ -509,7 +509,7 @@ def roof_ten(m, detail):
 def deck(m, detail):
     """The bed of the tracks, the platforms and the floor of the terminus."""
     holes = s.unary_union([hole for hole, *_ in STAIRS])
-    thin = (lambda p: p) if detail else (lambda p: p.simplify(1.5))
+    thin = (lambda p: p) if detail else (lambda p: p.simplify(.8))
     through = [thin(p).difference(holes) for p in THROUGH_PLATFORMS]
     lower = thin(LOWER_FLOOR.simplify(.1)).difference(holes)
     bed = THROUGH.difference(s.unary_union(through)).difference(holes)
@@ -523,11 +523,11 @@ def deck(m, detail):
     slab(m, PAVING, lower, level(FLOOR))
     sides(m, PALE, lower, level(TERMINUS), level(FLOOR), but=edge.union(holes.buffer(.1)).union(s.LineString(STEP).buffer(.3)))
     # The wall where the through tracks lie higher.
-    c = np.array(STEP[1:])
+    c = np.array(STEP[1:] if detail else s.LineString(STEP[1:]).simplify(.5).coords)
     foot = [at(*p, TERMINUS) for p in c]
     head = [at(*p, max(rising(*p) + .02, TERMINUS)) for p in c]
     strip(m, PALE, foot, head, way((-1, -1)))
-    strip(m, PALE, [p + .01 * UP for p in head], [p + 1.05 * UP for p in head], way((-1, -1)), True)
+    strip(m, PALE, [p + .01 * UP for p in head], [p + 1.05 * UP for p in head], way((-1, -1)), detail)
     if not detail:
         return
     bed_at = lambda p, end: TERMINUS if end else rising(*p)

@@ -22,7 +22,7 @@
         "file": "models/waterloo.glb",
         "sha256": "fbdb977c43c652707d7420da1ae66b5059e4612f03b081ddd64d4e5f90c54dd1",
         "far": "models/waterloo-far.glb",
-        "far_sha256": "a28430ccab32d0cf3c938bc868c2a0f6aab9b9a4f103879b90a7687c7910834e",
+        "far_sha256": "e56d0efc4ff0f02e9f408cb52f6997929e5ddddfa098df999d8abc35c3e2d52b",
         "landmark": true,
         "replaces": {
           "way/4245075": 73,
