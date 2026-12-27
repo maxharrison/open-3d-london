@@ -53,6 +53,11 @@
         "sha256": "a7b0387b31ccef943516743fecdfd67caefd83d0d20e0cebbf4854f6ea26a8a8",
         "far": "models/blackfriars-railway-far.glb",
         "far_sha256": "26fab9757c7e5fe370eddf6aaaa9e154b99ce499350bb4646ad3ce3ccb08421a",
+        "tracks": {
+          "area": [[[531706.9, 180551.8], [531705.8, 180879.9], [531747.3, 180879.9], [531747.6, 180795.4], [531739.4, 180742.8], [531740.2, 180551.7], [531740.5, 180531.6], [531734.6, 180531.6], [531732.2, 180519.0], [531707.2, 180519.2]]],
+          "ends": [[531713.4, 180519.3, 13.45], [531716.8, 180519.3, 13.45], [531728.1, 180519.3, 13.45], [531728.1, 180879.8, 13.48], [531731.5, 180519.3, 13.45], [531731.5, 180879.8, 13.48]],
+          "rails": true
+        },
         "source": "OSM bridge and pier outlines, station parts, railway lines and paths in British National Grid. EA LiDAR Composite First Return DSM 1 m (2022) for roof, track and capital levels. Details and proportions from the listed photographs.",
         "photos": [
           {

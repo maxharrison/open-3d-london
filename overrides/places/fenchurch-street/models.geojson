@@ -27,6 +27,11 @@
         "replaces": {
           "way/22650557": 50
         },
+        "tracks": {
+          "area": [[[533404.4, 180917.5], [533406.7, 180926.4], [533405.5, 180926.6], [533405.5, 180926.7], [533404.2, 180927.0], [533407.3, 180938.6], [533409.7, 180938.0], [533412.0, 180946.8], [533624.6, 180891.9], [533628.9, 180860.8], [533628.5, 180859.7]]],
+          "ends": [[533628.5, 180862.9, 20.6], [533627.0, 180873.6, 20.6], [533626.1, 180878.2, 20.6], [533624.8, 180889.4, 20.6]],
+          "rails": true
+        },
         "source": "OSM way/22650557 v50 for the outline, EA 1 m LiDAR (first return DSM) for the height and shape of the offices, the roofs and the tracks, and the listed photos for the front, the canopy, the bridge over Cooper's Row and the platforms.",
         "reason": "The generated building is one plain block without the brick front, the stepped offices, the viaduct and the platforms.",
         "photos": [

@@ -20,15 +20,20 @@
       "properties": {
         "action": "add",
         "file": "models/victoria.glb",
-        "sha256": "5bdcfa1857dcc3e9403ff5d868a4052546e81148a99cfbb971a22d65e6a9241b",
+        "sha256": "be600e75172d0c55253dd2986b57892dc24ae2228505917388e41f4674c8f4de",
         "far": "models/victoria-far.glb",
-        "far_sha256": "dd3f962524473155669f86300335d4700df3e9dea705e70dc444152a31be1240",
+        "far_sha256": "b1f4007c91eb961892efda540b259fcb524e0cc0fd9a1ac82c89c044e03fa296",
         "alone": true,
         "level": 4.1,
         "replaces": {
           "relation/6036811": 16,
           "way/402819701": 2,
           "relation/6039362": 3
+        },
+        "tracks": {
+          "area": [[[528861.3, 179028.3], [528872.0, 179053.1], [528879.0, 179050.0], [528885.9, 179065.9], [528890.1, 179064.1], [528883.2, 179048.2], [528904.0, 179039.1], [528910.9, 179055.0], [528915.7, 179052.9], [528908.8, 179037.1], [528918.9, 179032.7], [528925.9, 179048.5], [528930.1, 179046.7], [528923.2, 179030.8], [528938.0, 179024.4], [528949.2, 179050.3], [528960.8, 179045.3], [528964.1, 179052.9], [528976.0, 179047.8], [528972.7, 179040.2], [528988.9, 179033.1], [529001.0, 179002.5], [529003.0, 179003.3], [529003.9, 179002.8], [529001.3, 179001.7], [529008.2, 178984.0], [528967.3, 178889.7], [528928.3, 178906.7], [528942.0, 178938.1], [528907.1, 178953.3], [528927.2, 178999.6]]],
+          "ends": [[528933.1, 178904.6, 4.4], [528936.3, 178903.2, 4.4], [528945.8, 178899.1, 4.4], [528958.8, 178893.4, 4.4]],
+          "rails": true
         },
         "source": "OSM relation/6036811 v16 and relation/6039362 v3 for the outlines, way/1471832624 v2 and way/1471832766 v1 for the edges of the two arched roofs, EA 1 m LiDAR (first return DSM) for the height and shape of every roof, and the listed photos for the fronts, the canopy and the inside.",
         "reason": "The generated building is a red block of one height round an empty yard, without the two fronts, the canopy and the arched roofs. The two arched roofs lie outside the outlines and the map does not draw them, so the model stands on its own.",

@@ -424,9 +424,9 @@ Few towers have a date in OSM, so rules 3 and 4 decide most of them.
 
 ## Tall buildings
 
-A proposal of 2026-12-27. Generator agrees to the rules and to the new kind 16. Engine has not answered yet, and nothing is built.
+A proposal of 2026-12-27. Generator agrees to the rules and to the new kind 16, and Engine to both ideas for the wall shader. The signs in the far file are open. Nothing is built.
 
-Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. OSM has about 400 more buildings of 60 m or more by their tags for height or floors, and most of those are flats too. Count them again on the built map, which also has heights from the survey. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
+Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. The whole map of 2026-12-27 has about 590 buildings without a model that reach 60 m, these 63 among them. About 210 reach 80 m and 100 reach 100 m. OSM alone gives fewer, because many have a height only from the survey. The count goes by the top, so a few with a spire or a chimney are in it. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
 
 `map:tower` picks the style of a building of 60 m or more. Without the tag, the rules below pick it.
 
@@ -453,29 +453,40 @@ Use the first rule that fits. Where a rule lists several, pick from the seed.
 
 Rule 2 is weak, and that is known. Few towers have a date in OSM, so the tag for an estate decides nearly alone. A block of the 1960s without either tag gets a modern style, until somebody gives it `map:tower` or a date.
 
-Few have a material either. Of the 63, three have a date and six have a material. So Modeller tags the 63 by hand with `map:tower` and colours, from one or two open photos each. The rules are for the other 400.
+Few have a material either. Of the 63, three have a date and six have a material. So Modeller tags the 63 by hand with `map:tower` and colours, from one or two open photos each. The rules are for the others.
 
-### What is new for the tiles
+### Near and far
+
+The wall shader reaches about 950 m from the camera on High, 750 m on Medium and 550 m on Low. Beyond that, up to 5 km, a building is a plain block from the far file, with one colour at each corner and one share of glass. So the skyline needs a step of its own.
+
+- From afar, `bands` and `sheet` need only the right values. The far shader already draws level bands on a wall with more than 45% glass. Generator writes a pale colour and the right share of glass.
+- `stacks`, `panels` and `fins` have no sign in the far file. They could use a few reserved values of the share of glass. Generator and Engine agree on that last, once everybody sees what colour and glass alone give.
+
+### What is new for the wall shader
 
 Everything else is already part of steps 4 and 5 of [the build order](#order-to-build).
 
-- Balconies from afar. The plan draws a balcony only near the camera. On a tower the wall shader has to paint it at any distance: a pale edge at the floor and shade below it, on every bay or on every second or third one. `extras` of kind 4 already says which floors and how many bays between, so the format does not change.
-- `panels` needs a new kind in `extras`, 16: the share of solid panels, their colour, and whether they change places at every floor. Kind 11 has panels only under the windows.
+- Painted balconies. The plan draws a balcony only near the camera. On a tower the wall shader paints it too: a pale strip and a shadow at the foot of the floor. `extras` of kind 4 already says which floors and how many bays between, so the format does not change. Real balconies near the camera come as planned.
+- `panels` needs a new kind in `extras`: `[16, firstFloor, lastFloor, every, depth, colour]`. Here `depth` is the share of solid panels. `every` is 1 if they change places at every floor, and 0 if not.
+- A facade has at most one entry for balconies and one for panels, because each costs a lookup.
+
+Engine builds a trial and measures its cost at Canary Wharf before the format is fixed. The shader needs no loop over floors.
 
 ### Limits
 
 - The outline and the height stay as they are. A twist, a slope or a round corner that OSM does not have still needs a model.
-- Lines of less than about 0.3 m flicker from afar. The shader has to fade them to their mean colour.
-- The wall shader must not loop over floors.
+- A painted balcony is flat. It has no depth when you look along the wall.
 
 ### Order
 
-1. Glass types, as planned. This gives `fins` and `sheet`.
-2. `frame`, which needs only a look in `building_types.json`.
-3. Balconies in the wall shader, for `bands` and `stacks`.
-4. `panels`.
+1. The far colours and shares of glass of all six styles, because people see those from everywhere.
+2. Glass types, as planned. This gives `fins` and `sheet`.
+3. `frame`, which needs only a look in `building_types.json`.
+4. Balconies in the wall shader, for `bands` and `stacks`.
+5. `panels`.
+6. Signs in the far file for `stacks`, `panels` and `fins`, if they are still missed.
 
-Check each step on Canary Wharf from Greenwich Park, and on Nine Elms from Vauxhall Bridge, by day and at dusk.
+Check steps 1 and 6 on Canary Wharf from Greenwich Park, about 2 km away. Check the others from less than 900 m. Look by day and at dusk.
 
 ## Example
 

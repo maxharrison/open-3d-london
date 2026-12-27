@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/marylebone.glb",
-        "sha256": "33631cf266124d718b01981ca36ee4fab2d619ece480d0cf0c1462f12c6260b2",
+        "sha256": "723ca0bdc4eb252d60122a42a38cfd5d678966cb51114b17216ef601425d538d",
         "far": "models/marylebone-far.glb",
-        "far_sha256": "956bc660a776ae184f1e1e36282d48c94fc59da7985e0f6a77f025d431db013e",
+        "far_sha256": "fdcb31eca386bce7c26775b53294a165bba0f45a7dc12b0f22db171d0764c387",
         "alone": true,
         "level": 30.11,
         "replaces": {
@@ -34,6 +34,11 @@
           "relation/18045652": 2,
           "way/193375864": 11,
           "way/193375862": 6
+        },
+        "tracks": {
+          "area": [[[527470.5, 182007.5], [527485.3, 182012.1], [527485.1, 182012.7], [527539.3, 182029.5], [527496.7, 182166.5], [527500.9, 182167.7], [527498.2, 182176.7], [527529.7, 182186.5], [527570.8, 182053.9], [527571.0, 182054.0], [527575.1, 182040.6], [527570.1, 182039.1], [527579.6, 182008.5], [527494.6, 181982.1], [527489.3, 181999.3], [527476.6, 181995.4]], [[527492.1, 182147.8], [527463.9, 182238.6], [527472.3, 182241.2], [527500.4, 182150.4]]],
+          "ends": [[527498.8, 182167.1, 30.45], [527508.8, 182180.0, 30.45], [527512.0, 182181.0, 30.45], [527524.2, 182184.8, 30.45], [527527.5, 182185.8, 30.45]],
+          "rails": true
         },
         "source": "OSM way/193375859 v27 and the buildings and roofs around it for the plan, EA 1 m LiDAR (first return DSM) for all roofs, and the listed photos for the front, the ironwork, the inside and the colours.",
         "reason": "The generated station has flat blocks with plain windows. It has no gables, no iron canopy towards the hotel, no concourse and no train shed. It stands alone because the map does not draw the five roofs in the list.",

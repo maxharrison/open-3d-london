@@ -20,15 +20,20 @@
       "properties": {
         "action": "add",
         "file": "models/paddington.glb",
-        "sha256": "e374e14eaa738a43b9a15edcaa6ee2a97cecf4ff1ef635f7b72af7611d0f397b",
+        "sha256": "290bcc697b3c89bb0c39f6cd06b5575f6e746a0b834084fc9f75b3973e40e35c",
         "far": "models/paddington-far.glb",
-        "far_sha256": "775a9b74254d05df6a9beaa3318c441df34b6e392d517954cbe0d77711a824b2",
+        "far_sha256": "ee3ff452521dc9846ab2b0176a95459e1ffe3b33afdddc5e4a9a24925cb6da41",
         "landmark": true,
         "replaces": {
           "way/1540847324": 1,
           "way/1540847325": 1,
           "way/947381552": 6,
           "way/1422052603": 1
+        },
+        "tracks": {
+          "area": [[[526618.4, 181229.2], [526452.4, 181406.5], [526519.0, 181468.9], [526650.9, 181328.1], [526648.7, 181326.1], [526649.9, 181320.4], [526651.0, 181310.4], [526653.8, 181307.5], [526655.9, 181309.6], [526658.7, 181306.6], [526641.2, 181290.2], [526661.0, 181269.1]]],
+          "ends": [[526460.1, 181413.7, 24.16], [526462.6, 181416.1, 24.16], [526471.7, 181424.6, 24.16], [526474.3, 181427.0, 24.16], [526482.3, 181434.6, 24.16], [526484.9, 181437.0, 24.16], [526494.4, 181445.8, 24.16], [526496.9, 181448.2, 24.16], [526509.3, 181459.9, 24.16], [526511.9, 181462.3, 24.16]],
+          "rails": true
         },
         "source": "OSM way/947381552 v6 and way/1422052603 v1 for the outline, EA 1 m LiDAR (first return DSM) for the height and shape of every roof, and the listed photos for the arches, screens, platforms and walls.",
         "reason": "The generated building is one flat block without the barrel roofs, the transepts and the inside.",
