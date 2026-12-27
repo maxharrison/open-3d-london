@@ -8,7 +8,7 @@ const haven = names => names.map(name => link('https://polyhaven.com/a/' + name.
 
 export const about = `
   <h2>Open 3D London</h2>
-  <p>A model of London at true scale, made with AI from open data. Drive, walk and fly around it.</p>
+  <p>A model of London at true scale, made with AI from open data. Walk, drive and fly around it.</p>
   <p>Parts of it are estimates, such as fronts, roofs, trees and street markings. Do not use it to find your way, or for
     anything where safety counts.</p>
   <p>Houses come from OpenStreetMap. Where it has none yet, such as in parts of Wembley, the map shows grass. You can
@@ -35,21 +35,8 @@ const MARK = '<svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.
 // The sign of GitHub beside the title.
 export const github = SOURCE && `<a class="mark" href="${SOURCE}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">${MARK}</a>`;
 
-// build.py puts in PROMPT, which people can paste into an AI coding agent, from CONTRIBUTING.md. It needs the public source code.
-export const help = SOURCE && `
-  <h2>Help model London</h2>
-  <p>Most of the city is generated from OpenStreetMap and a laser survey, so most buildings are only an estimate of how they
-    really look. The latest AI models are very good at 3D modelling. With open data and openly licensed photos, we can model
-    London accurately, building by building.</p>
-  <p>Everything is on ${link(SOURCE, 'GitHub')}, and contributions are very welcome. The code is under the MIT licence, the
-    models under CC BY-SA 4.0 and the map data under the ODbL.</p>
-  <p>Pick any place you like. Copy this prompt into your AI coding agent, such as Claude Code or Codex. It models the place
-    with you and prepares a pull request:</p>
-  <pre>${PROMPT}</pre>
-  <p><button class="copy">Copy prompt</button></p>
-  <p>${link(SOURCE + '/blob/main/CONTRIBUTING.md', 'Contributing guide')} · ${link(SOURCE, 'Source code')}</p>`;
-
-// The card beside the list of places. It grows to show the prompt, and then its button copies it.
+// The card on the start screen and in the menu. It grows to show the prompt, and then its button copies it. build.py puts in
+// PROMPT from CONTRIBUTING.md.
 export const card = SOURCE && `
   <h2>Help model London</h2>
   <p>Most of the city is generated from OpenStreetMap, so most buildings are only an estimate. The latest AI models are very good

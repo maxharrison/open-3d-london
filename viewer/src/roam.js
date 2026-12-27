@@ -116,8 +116,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     person.visible = camera.position.distanceTo(head) > .7;
     const near = nearCar() || Boolean(nearPlane());
     ui.show({ hint: falling ? 'Parachute' : '' }, [
-      ...falling ? [] : [['y', 'F', near ? 'Get in' : 'Fly', near], ['a', 'Shift', 'Run'], ['x', 'Space', 'Jump']],
-      ['▼', '1 2 3', 'Drive · Walk · Fly'], ['menu', 'Esc', 'Menu']]);
+      ['Left stick', 'W A S D', falling ? 'Steer' : 'Walk'], ['Right stick', 'Mouse', 'Look'],
+      ...falling ? [] : [['y', 'F', near ? 'Get in' : 'Fly', near]], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3', 'Walk · Drive · Fly'],
+      ...falling ? [] : [['a', 'Shift', 'Run'], ['x', 'Space', 'Jump']], ['view', 'V', 'Camera']]);
   }
   function fly(dt, input, pad) {
     const { x, y } = stick(pad, 0, .1, 1.3);
@@ -143,8 +144,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     pos.copy(flight.pos);
     altitude = Math.max(0, flight.above);
     const stopped = flight.landed && !flight.speed;
-    ui.show(flight.figures(), [['y', 'F', flight.landed ? 'Get out' : 'Jump', stopped],
-      ['◀ ▶', 'Q E', flight.spec.name], ['▼', '1 2 3', 'Drive · Walk · Fly'], ['menu', 'Esc', 'Menu']]);
+    ui.show(flight.figures(), [['Left stick', '↑ ↓', 'Dive, climb'], ['Left stick', '← →', 'Roll'], ['r2 l2', 'W S', 'Speed'],
+      ['y', 'F', flight.landed ? 'Get out' : 'Jump', stopped], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3', 'Walk · Drive · Fly'],
+      ['l1 r1', 'A D', 'Rudder'], ['◀ ▶', 'Q E', flight.spec.name], ['l3', 'G', 'Wheels'], ['b', 'B', 'Flaps'], ['view', 'V', 'Camera']]);
   }
   function drift(dt, input) {
     // Only index the ground when it is close enough to hit.
@@ -166,7 +168,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     pos.y = Math.min(roof - EYE - .5, Math.max(pos.y + velocity.y * dt, below ?? -5));
     altitude = pos.y - (below ?? 10);
     camera.position.set(pos.x, pos.y + EYE, pos.z);
-    ui.show({ hint: 'Free camera' }, [['a b', 'E Q', 'Up, down'], ['r2', 'Shift', 'Faster'], ['y', 'T', 'Back'], ['menu', 'Esc', 'Menu']]);
+    ui.show({ hint: 'Free camera' }, [['Left stick', 'W A S D', 'Move'], ['Right stick', 'Mouse', 'Look'], ['a b', 'E Q', 'Up, down'], ['r2', 'Shift', 'Faster'], ['y', 'T', 'Back'], ['menu', 'Esc', 'Menu']]);
   }
   function tick(now) {
     if (!mode) return;

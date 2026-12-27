@@ -96,7 +96,7 @@ All files but the page and the preview lie in a folder named after their content
 2. Plug the computer in, and close other programs and tabs.
 3. Open `map.html#speed` in a new window of full size. Leave it in front until the table appears, which takes one or two minutes.
 4. Press **Copy** and paste the text into a message. The page sends nothing itself.
-5. Open the page again without `#speed`. Drive, walk and fly for a minute each.
+5. Open the page again without `#speed`. Walk, drive and fly for a minute each.
 6. Look up the memory of the page: in Chrome or Edge under **More tools**, then **Task manager**. Note the figures of the tab and of the GPU process.
 7. Write down what you saw: black or missing parts, flicker, stripes, long pauses, and whether the setting that the page chose felt right.
 
@@ -122,15 +122,17 @@ The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when abo
 
 `interface.js` draws everything on the page but the picture and the small map.
 
-The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** three times drives over Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Drive**, **Walk** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
+The number at the top left is how many frames a second the browser shows. The page draws only when something moves, so the number stands still while nothing does. While a place loads, it waits.
 
-Beside the list of places is a card that asks people to help. In a narrow window it stands below the list. The right arrow key goes to it, and the left one back. **Show prompt** makes the card grow and show a prompt for an AI coding agent, and the same button then copies it. The card stays open until the page loads again. If the browser does not let the page copy, the prompt is selected instead. The card also links to GitHub and to the article about the map. The menu has the same prompt under **Help model London**. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds the text of the card and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
+The page opens with the start screen, over Tower Bridge. It asks where to go, then how, then with which vehicle. The picture shows the place while you choose, and the ground where a trip would start loads in the meantime. **Enter** twice walks at Tower Bridge. **Esc** goes back one step, and from the list of places to the map with its buttons **Walk**, **Drive** and **Fly**. With only a touch screen, choosing a place goes straight to looking around.
+
+Beside the list of places is a card that asks people to help. In a narrow window it stands below the list. The right arrow key goes to it, and the left one back. **Show prompt** makes the card grow and show a prompt for an AI coding agent, and the same button then copies it. The card stays open until the page loads again. If the browser does not let the page copy, the prompt is selected instead. The card also links to GitHub and to the article about the map. The menu shows the same card. In its rows with values, such as **Light**, the right arrow key changes the value instead. The build takes the prompt from `CONTRIBUTING.md`, and `about.js` holds the text of the card and both addresses. While `SOURCE` or `ARTICLE` is empty, what needs it does not show.
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
 
-While you travel, the page shows the speed in km/h, the height when flying, and the small map. A row of buttons fades after seven seconds and comes back after a change. A warning shows only while you need it.
+While you travel, the page shows the speed in km/h, the height when flying, and the small map. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 
-**Esc** or Options opens the menu with the start screen under **Places**, the whole map, light, camera, sound, all controls and the way back to the map. D-pad down opens the picker for **Drive**, **Walk** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
+**Esc** or Options opens the menu with the whole map, light, camera, sound, all controls and **Back to home**, which ends the trip and opens the start screen. D-pad down opens the picker for **Walk**, **Drive** and **Fly**. Both work with the pad, the keys and the mouse, and everything stands still while they are open.
 
 While you do not travel, drag to turn the map, right-drag to move it and scroll to zoom. Click to name what is there, double-click to centre it, and right-click to copy the coordinates.
 
@@ -144,16 +146,29 @@ These work everywhere:
 
 | Action | Keyboard and mouse | PlayStation | Xbox |
 | --- | --- | --- | --- |
-| Drive, walk or fly | **1**, **2**, **3** | D-pad down | D-pad down |
+| Walk, drive or fly | **1**, **2**, **3** | D-pad down | D-pad down |
 | Menu | **Esc** | Options | Menu |
 | Look around | Mouse, or drag while driving | Right stick | Right stick |
 | Look behind | Hold **C** | Hold R3 | Hold RS |
 | Change the camera distance | **V** | Create | View |
 | Get in, get out, jump from a plane | **F** | Triangle | Y |
-| Show the row of buttons | **H** | Open and close the picker | Open and close the picker |
+| Show the line of controls clearly | **H** | Open and close the picker | Open and close the picker |
 | Sound on or off | **M** | In the menu | In the menu |
 
 The right stick sets how fast the camera turns, up to 126° a second. The camera slides back behind you after three seconds without input. On foot it does so only while you walk.
+
+## Walk
+
+Choose **Walk** to start on the nearest road.
+
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Walk, or steer the parachute | **WASD** or the arrow keys | Left stick | Left stick |
+| Run | Hold **Shift** | Hold Cross | Hold A |
+| Jump | **Space** | Square | X |
+| Free camera, and back | **T** | In the menu, Triangle to go back | In the menu, Y to go back |
+
+Away from a car or a plane, **F** or Triangle starts a flight. In the free camera, **E** and **Q** go up and down.
 
 ## Drive
 
@@ -176,22 +191,7 @@ The handbrake starts a drift, which holds under power until you straighten up. K
 
 While driving, the view reaches 1.6 km. If frames slow down, the map turns off ambient occlusion and then lowers the resolution until driving is smooth again.
 
-## Walk and fly
-
-### Walk
-
-Choose **Walk** to start on the nearest road.
-
-| Action | Keyboard | PlayStation | Xbox |
-| --- | --- | --- | --- |
-| Walk, or steer the parachute | **WASD** or the arrow keys | Left stick | Left stick |
-| Run | Hold **Shift** | Hold Cross | Hold A |
-| Jump | **Space** | Square | X |
-| Free camera, and back | **T** | In the menu, Triangle to go back | In the menu, Y to go back |
-
-Away from a car or a plane, **F** or Triangle starts a flight. In the free camera, **E** and **Q** go up and down.
-
-### Fly
+## Fly
 
 Choose a plane, then **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land.
 

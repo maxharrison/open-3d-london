@@ -16,6 +16,16 @@ The next task is first.
 
 Newest first.
 
+### 2026-12-27: The menu, the controls and the frame rate
+
+- The order is walk, drive and fly everywhere, with the keys **1**, **2** and **3**. **Enter** twice walks at Tower Bridge.
+- The menu shows the card with the prompt. **Back to home** ends the trip and opens the start screen. It replaces **Places** and **Back to the map**.
+- A line at the foot names the main controls of what you do. It is clear until seven seconds after the place has loaded, and then stays, paler.
+- The top left corner shows the frames per second. It counts only while the page draws, and waits while a place loads.
+- **Walk**, **Drive** and **Fly** work from the untouched view of a place whose middle lies in the river. Where no road is near, driving starts at the start of a place within 400 m.
+
+Checked with keys and a made-up controller in windows from 1600 to 700 pixels, and the first trip also on lines of 6 and 20 Mbit/s. From all 42 starts, a person, a car and a plane moved off. The frame rate was compared with a separate count, also while the page was made slow.
+
 ### 2026-12-26: Tiny areas
 
 `horizon.py` no longer stops where a cell has no ground at any of its points every 64 m. A cell without buildings and trees no longer writes an error to the console.
