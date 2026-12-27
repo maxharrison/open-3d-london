@@ -68,6 +68,8 @@ At 14 stations a person can now walk where the model is open: 25,000 m2 at Paddi
 
 A walk now also waits for the simple models near its start, which load before all else there. At 5 Mbit/s it could begin before them, and put a person below the floor at Paddington. The wait adds no time that shows, and the first view comes as fast as before.
 
+Where no road is near, a walk now starts on the floor of a model. Before, it could start on the ground below a floor at Liverpool Street and Victoria, or find no ground at all in the middle of Liverpool Street. Checked with Modeller's repaired stations: 686 starts over 14 stations, none below a floor and none without ground. Starts in parks and at the water are as before.
+
 ### 2026-12-27: Roads, clouds, dusk and The Mall
 
 Five changes to the look, after two reviews and open photos. Only the page and the horizon change, not the tiles.
