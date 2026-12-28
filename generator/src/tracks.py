@@ -45,7 +45,9 @@ ACROSS = 15
 # down to it over the last metres.
 RAIL, SLOPE = .15, 5
 # No track rises by more than this for each metre, with some room for the noise of the survey.
-STEEP, STEP = .1, .3
+STEEP, STEP = .06, .3
+# How many metres of the tracks before and after a track help to find its bed.
+AHEAD = 150
 
 
 class Slab:
@@ -261,8 +263,8 @@ class Ground:
 
     def height(self, xy, level, road=False):
         """The height of the ballast at each point, or that of the road. Viaducts can cross each other, so follow the
-        one that runs on evenly."""
-        local, found = (xy - ORIGIN) * [1, -1], [{} for _ in xy]
+        one that runs on evenly. level is one value, or one for each point."""
+        local, found, level = (xy - ORIGIN) * [1, -1], [{} for _ in xy], np.broadcast_to(level, len(xy))
         for halves, corner in self.around(xy):
             points = local - corner
             # A point on the edge of two tiles lies in both.
@@ -270,9 +272,11 @@ class Ground:
             for raised, half in enumerate(halves if len(near) else ()):
                 for kind, group in half.items():
                     if kind == "ballast" and not road or not raised and kind not in ("ballast", "kerb"):
-                        # Without a bed, any ground will do. A bridge has its bed above the ground.
-                        cost = 5 if kind != "ballast" else .5 * (raised != (level > 0))
+                        # Without a bed, any ground will do. A bridge has its bed above the ground. Not every viaduct is
+                        # mapped as one.
                         for i, z in zip(*beds(group, points[near])):
+                            bridge = level[near[i]] > 0
+                            cost = 5 if kind != "ballast" else 0 if raised == bridge else .5 if bridge else .02
                             found[near[i]].setdefault(round(float(z), 2), cost)
         # What lies over the bed hides it, such as a street over a covered track. There the line runs straight on.
         if any(cost < 5 for heights in found for cost in heights.values()):
@@ -280,18 +284,41 @@ class Ground:
         at = [i for i, heights in enumerate(found) if heights]
         if not at:
             return np.full(len(xy), np.nan)
+        along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xy, axis=0), axis=1))]
         best = {z: (cost, None) for z, cost in found[at[0]].items()}
         steps = [best]
-        for i in at[1:]:
-            best = {z: min((total + cost + abs(z - before), before) for before, (total, _) in best.items())
-                    for z, cost in found[i].items()}
+        for last, i in zip(at, at[1:]):
+            # A slope that a train can climb costs little.
+            free = .75 * STEEP * (along[i] - along[last])
+            best = {z: min((total + cost + max(abs(z - before) - free, .05 * abs(z - before)), before)
+                           for before, (total, _) in best.items()) for z, cost in found[i].items()}
             steps.append(best)
         z = [min(best, key=lambda height: best[height][0])]
         for step in steps[:0:-1]:
             z.append(step[z[-1]][1])
-        along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xy, axis=0), axis=1))]
         at, z = steady(along[at], np.array(z[::-1]))
         return np.interp(along, at, z)
+
+
+def neighbours(tracks):
+    """For each track, the points of the one that runs on before it and after it, each with their level."""
+    ends = defaultdict(list)
+    for i, (line, *_) in enumerate(tracks):
+        for last in (False, True):
+            # The points from this end into the track.
+            xy = s.get_coordinates(s.segmentize(line, SPACING))[::-1 if last else 1]
+            ends[line.coords[-1 if last else 0]].append((i, last, xy))
+    found = [[(np.empty((0, 2)), 0), (np.empty((0, 2)), 0)] for _ in tracks]
+    for arms in ends.values():
+        for i, last, xy in arms:
+            way = (xy[1] - xy[0]) / np.linalg.norm(xy[1] - xy[0])
+            other = min(((way @ (to[1] - to[0]) / np.linalg.norm(to[1] - to[0]), k, to) for k, _, to in arms if k != i),
+                        default=(0, 0, None), key=lambda arm: arm[:2])
+            if other[0] < -.8:
+                _, k, to = other
+                near = np.r_[0, np.cumsum(np.linalg.norm(np.diff(to, axis=0), axis=1))] <= AHEAD
+                found[i][last] = to[near][1:], tracks[k][6]
+    return found
 
 
 def through(line, point):
@@ -345,7 +372,7 @@ def cell_tracks(job, folders, tiles, kinds, marks, stations):
     corner = ORIGIN + np.multiply(cell, CELL) * [1, -1]
     box, ground = s.box(corner[0], corner[1] - CELL, corner[0] + CELL, corner[1]), Ground(folders, tiles, kinds)
     texts, rows, length = {}, [], 0
-    for line, name, operator, kind, use, way, level, speed in tracks:
+    for (line, name, operator, kind, use, way, level, speed), (before, after) in tracks:
         points = marks.geometries[marks.query(line, predicate="dwithin", distance=.1)] if level == 0 else ()
         near = [point for point in points if box.distance(point) < 2 * ACROSS]
         others = sorted([*inside(line, stations), *crossed(line, near, ground)], key=lambda row: row[0])
@@ -368,8 +395,14 @@ def cell_tracks(job, folders, tiles, kinds, marks, stations):
                         if first < line.project(slope) < last:
                             part = through(part, slope)
                     xy = s.get_coordinates(part)
-                    z = ground.height(xy, level)
                     along = s.line_locate_point(line, s.points(xy))
+                    # The parts of the track beyond this one, and then the tracks that it leads to.
+                    whole, at = s.get_coordinates(line), s.line_locate_point(line, s.points(line.coords))
+                    lead, trail = whole[at < along[0] - .01], whole[at > along[-1] + .01]
+                    sides = [before[0][::-1], lead, xy, trail, after[0]]
+                    levels = np.repeat([before[1], level, level, level, after[1]], [len(side) for side in sides])
+                    start = len(sides[0]) + len(lead)
+                    z = ground.height(np.concatenate(sides), levels)[start:start + len(xy)]
                     for at, height in ends:
                         z += np.clip(1 - abs(along - at) / SLOPE, 0, 1) * (height - z)
                 if np.isnan(z).any():
@@ -389,13 +422,13 @@ def main(extract, every):
     text = (OUT / "models.js").read_text()
     stations = halls({row[0] for row in json.loads(text[text.index("(") + 1:text.rindex(")")])})
     tracks = list(network(extract, stations))
-    tree = s.STRtree([line for line, *_ in tracks])
+    tree, joined = s.STRtree([line for line, *_ in tracks]), neighbours(tracks)
     jobs = []
     for col, row, *_ in index(every)["cells"]:
         corner = ORIGIN + np.multiply((col, row), CELL) * [1, -1]
         box = s.box(corner[0], corner[1] - CELL, corner[0] + CELL, corner[1])
         jobs.append(((col, row), folders[col, row] / f"tracks_{col}_{row}.js",
-                     [tracks[i] for i in np.sort(tree.query(box, predicate="intersects"))]))
+                     [(tracks[i], joined[i]) for i in np.sort(tree.query(box, predicate="intersects"))]))
     write = partial(cell_tracks, folders=folders, tiles={(col, row) for _, col, row in listed(everything)},
                     kinds=everything["kinds"], stations=stations,
                     marks=s.STRtree([point for _, point in read(extract, "points", CROSSINGS)]))
