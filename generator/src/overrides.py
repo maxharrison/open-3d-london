@@ -12,6 +12,7 @@ from pathlib import Path
 from shapely.geometry import Point, box, shape
 
 import models
+import towers
 from building_styles import BASES, BRICK, MATERIALS, PATTERNS, PRESETS, TOPS, colour
 from building_types import DOORS, DORMERS, NAMES, PORCHES, SURROUNDS, read_floors, read_ledges
 from cells import edges, read_area
@@ -30,15 +31,13 @@ LAYERS = {
 CRS = "urn:ogc:def:crs:EPSG::27700"
 # What furniture.geojson can place.
 KINDS = ("lamp", "lamp_old", "phone", "phone_red", "post_box", "bench", "bollard", "bin", "cycle_stand", "bus_stop")
-# The styles of tall buildings, in the order of their numbers in the map.
-TOWERS = ("bands", "stacks", "frame", "panels", "fins", "sheet")
 CHOICES = {"map:building:class": dict.fromkeys((*NAMES, *PRESETS)), "map:brick:type": BRICK,
            "map:window:pattern": PATTERNS,
            "map:base:type": BASES, "map:top:type": TOPS, "map:sides": ("auto", "all"),
            "map:back:material": MATERIALS, "map:door": ("no", *DOORS), "map:door:porch": PORCHES,
            "map:base:material": MATERIALS, "map:base:opening": ("square", "arch"),
            "map:top:brackets": ("yes", "no"), "map:window:surround": SURROUNDS, "map:dormer": DORMERS,
-           "map:chimneys": ("yes", "no"), "map:tower": TOWERS}
+           "map:chimneys": ("yes", "no"), "map:tower": towers.STYLES}
 RANGES = {"map:bay:width": (.5, 20), "map:storey:height": (1, 20), "map:window:ratio": (0, 1),
           "map:base:height": (0, 20), "map:top:height": (0, 20), "map:window:lit_fraction": (0, 1),
           "map:back:window:ratio": (0, 1), "map:door:bay": (1, 200), "map:door:steps": (0, 6),
