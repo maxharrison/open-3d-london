@@ -35,6 +35,16 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-28: Loading goes on after a dropped line or a lost worker
+
+A file that failed four times was never asked for again, so after a line that dropped for ten seconds a place stayed empty and no walk could start there. Now the page goes on trying, less and less often, also for hand-made models. It says "Trying again…" meanwhile.
+
+The browser can end a worker without a word when memory runs out. Then nothing loaded any more, and the page said "Loading…" for ever. Now the page asks its workers for a sign of life every 5 seconds while something waits. After about 20 seconds without one, it starts a new worker and asks for the files again. Modeller found this in a long test.
+
+Checked with a server that failed for 30 seconds: the place is complete within 5 seconds after that. After the end of either worker, a walk starts within 27 seconds. A line of 0.8 Mbit/s does not count as a lost worker.
+
+Problems left: whether a phone ends workers is not known.
+
 ### 2026-12-27: Walk on phones and tablets
 
 `touch.js` gives the left thumb a stick where it lands, and lets the right one look around. **Jump** is at the lower right. The menu, **Leave** and the small map stand at the top, clear of both thumbs. The start screen offers **Walk** and **Look around freely**, and says that the rest is for computers. A key or a controller brings the rest at once.

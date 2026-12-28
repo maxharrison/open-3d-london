@@ -200,9 +200,13 @@ export function setupModels({ scene, prepare, west, north, hide, redraw }) {
         show(model, model.mesh);
       }
     } catch (error) {
-      // The generated building or the simple bridge stays in place.
+      // The generated building or the simple bridge stays in place. Try again later.
       console.error(error);
       model.failed = true;
+      setTimeout(() => {
+        model.failed = false;
+        redraw();
+      }, 20000);
     }
     model.loading = false;
     pending--;

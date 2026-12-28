@@ -39,9 +39,13 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
 
   // Two workers, so that the ground does not wait for the buildings.
   const code = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })), asked = new Map();
-  const workers = [0, 1].map(() => {
-    const worker = new Worker(code);
+  const workers = [], silent = [0, 0];
+  function hire(which) {
+    const worker = workers[which] = new Worker(code);
+    silent[which] = 0;
     worker.onmessage = ({ data: { id, result, error, fetched, worked } }) => {
+      silent[which] = 0;
+      if (!asked.has(id)) return;
       const { resolve, reject } = asked.get(id);
       asked.delete(id);
       if (fetched) {
@@ -52,8 +56,28 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       if (error) reject(new Error(error));
       else resolve(result);
     };
-    return worker;
-  });
+  }
+  hire(0);
+  hire(1);
+  // The browser can end a worker without a word when memory runs out. So ask for a sign of life while something waits. After
+  // 20 seconds without one, start a new worker. load() then asks for the files again.
+  setInterval(() => {
+    for (const which of [0, 1]) {
+      const waiting = [...asked].filter(([, ask]) => ask.which === which);
+      if (!waiting.length) silent[which] = 0;
+      else if (silent[which]++ < 4) workers[which].postMessage({ job: 'ping' });
+      else {
+        workers[which].terminate();
+        hire(which);
+        // The new one does not know the buildings of the old one.
+        if (which) for (const { near } of cells.values()) drop(near);
+        for (const [id, { reject }] of waiting) {
+          asked.delete(id);
+          reject(new Error('A worker has died'));
+        }
+      }
+    }
+  }, 5000);
   let asks = 0;
   // For the speed test: how many files came, and the milliseconds that all of them took to come, to unpack, and to wait for
   // their shaders.
@@ -65,7 +89,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
   }
   function ask(which, job, data) {
     return new Promise((resolve, reject) => {
-      asked.set(++asks, { resolve, reject });
+      asked.set(++asks, { which, resolve, reject });
       workers[which].postMessage({ id: asks, job, ...data });
     });
   }
@@ -191,10 +215,12 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       };
     }
   };
-  const squares = setupSquares((cell, { kind, ids }, hidden) => ask(1, 'square', { name: cell.name, kind, ids, hidden }), redraw);
+  const squares = setupSquares((cell, { kind, ids }, hidden) => ask(1, 'square', { name: cell.name, kind, ids, hidden }).catch(console.error), redraw);
   scene.add(squares.group);
 
-  let queue = [], pending = 0, failed = false, soon;
+  // lost holds what has failed again and again.
+  let queue = [], pending = 0, soon;
+  const lost = new Set();
   async function load(item) {
     const step = item.wanted;
     item.loading = true;
@@ -203,23 +229,22 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       const put = await makers[item.job](item, step);
       put();
       item.step = step;
+      item.tries = 0;
+      lost.delete(item);
       scene.add(item.mesh);
       changed();
       // It may be out of range again by now.
       if (!item.wanted) drop(item);
     } catch (error) {
       console.error(error);
-      // A line can drop for a moment, so try three more times.
+      // A line can drop, so go on trying, less and less often. A trip can only start once all is there.
       item.failed = true;
       item.tries = (item.tries ?? 0) + 1;
-      if (item.tries < 4) setTimeout(() => {
+      if (item.tries > 3) lost.add(item);
+      setTimeout(() => {
         item.failed = false;
         redraw();
-      }, 1500 * item.tries);
-      else {
-        failed = true;
-        ui.status('Some of the map did not load. ' + MISSING);
-      }
+      }, Math.min(20000, 1500 * item.tries));
     }
     pending--;
     item.loading = false;
@@ -235,6 +260,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     queue = [];
     const want = (item, wanted, distance) => {
       item.wanted = wanted;
+      if (!wanted) lost.delete(item);
       if (wanted && !item.loading && !item.failed && (!item.mesh || item.job === 'tile' && item.step !== wanted)) queue.push([distance, item]);
     };
     // The horizon is small and shows the whole city, so it comes first.
@@ -282,7 +308,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     // Where a trip will probably start, so that it is there by then. It comes after what is in sight.
     expect(point) { soon = point && new THREE.Vector3(point.x, point.y, point.z); }, porches: squares.group,
     get pending() { return pending + queue.length; },
-    get failed() { return failed; },
+    get failed() { return lost.size > 0; },
     // Whether this view is complete, or at least what is near. Simple blocks beyond 2.5 km can still be on their way, because
     // the horizon shows nearly the same.
     settled(frustum, near = false) {

@@ -84,7 +84,7 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 Without a mouse or trackpad, the page starts on Low with a shorter view, and offers to [walk by touch](#walk) or to look around. A key or a controller brings **Cycle**, **Drive** and **Fly**. The page draws up to the edges of the screen, and `--top`, `--right`, `--bottom` and `--left` in `index.html` keep the buttons clear of the camera and the rounded corners.
 
-`problem()` in `index.html` puts a message over the page, with a button to load it again. It says so when the browser has no WebGL 2, when the page does not start, when its first files are missing and when the browser takes the graphics chip away. After the last one, the page starts again on Low by itself, once. A tile that does not load is tried three more times.
+`problem()` in `index.html` puts a message over the page, with a button to load it again. It says so when the browser has no WebGL 2, when the page does not start, when its first files are missing and when the browser takes the graphics chip away. After the last one, the page starts again on Low by itself, once. A file that does not load is tried again, less and less often, for as long as it is needed.
 
 ## Put the map online
 
