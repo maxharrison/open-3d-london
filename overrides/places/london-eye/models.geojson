@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/london-eye.glb",
-        "sha256": "9ffeb675ad483480eb521806c160b50685f9468860e7b5759540d734765c5312",
+        "sha256": "c08c16dff594bbcba0867cd07099406cb9171edd36fd184c1b207b9414b07b56",
         "far": "models/london-eye-far.glb",
-        "far_sha256": "4edd4d1b73399b9a6826bc2523f059a903403cf3112c8343d95e1f22cd12b65f",
+        "far_sha256": "dfb1226e53e9940bf704f5d23e2964b54b211d1826d2d4af01d3d48594e20270",
         "level": 5.1,
         "replaces": {
           "way/204068874": 46,
@@ -462,12 +462,6 @@
             "licence": "Public domain"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:London_-_View_of_the_London_Eye_from_the_Shard_(50383098027).jpg",
-            "author": "RykJ",
-            "date": "2019-09-26 06:41",
-            "licence": "CC BY-SA 2.0"
-          },
-          {
             "page": "https://commons.wikimedia.org/wiki/File:London_Eye_and_County_Hall_-_2023-10-26.jpg",
             "author": "Capt' Gorgeous",
             "date": "2023-10-26 17:37:41",
@@ -550,6 +544,12 @@
             "author": "Mark Ahsmann",
             "date": "2011-05-30",
             "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Observation.wheel.london.eye.topview.arp.750pix.jpg",
+            "author": "Not given on the page",
+            "date": "Not given on the page",
+            "licence": "Public domain"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:The_Structure_of_The_London_Eye_-_geograph.org.uk_-_371590.jpg",
