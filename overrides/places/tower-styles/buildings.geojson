@@ -283,7 +283,7 @@
           "building:colour": "#6c7072",
           "window:colour": "#373e45",
           "map:tower": "fins",
-          "map:tower:colour": "#c2c5c7"
+          "map:tower:colour": "#9a9ea1"
         },
         "source": "https://commons.wikimedia.org/wiki/File:25_Bank_Street_2024-03-09.jpg (Tom Page, 2024-03-09, CC BY-SA 2.0)",
         "reason": "JP Morgan, 25 Bank Street. Steel strips and screens in front of dark glass. The photo is black and white, so the tint of the glass is a guess. The colours are read from the photo, and set a little darker and greyer, because the page shows them brighter.",
