@@ -90,6 +90,78 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-trafalgar-fountains",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530008,
+          180452
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/trafalgar-fountains.glb",
+        "sha256": "fdcf1bb12f2376655a7e9c38d595e7b855b73339b23a11cb8c011d8c5b4b4b07",
+        "far": "models/trafalgar-fountains-far.glb",
+        "far_sha256": "ba176c7c64697d66e4f560705b8af937fba8074cf47bdbf929c85fe3ce1fc64b",
+        "alone": true,
+        "level": 9.3,
+        "source": "OSM relations 5257684 v7 and 13047719 v5 with the walls 95782138 v9 and 150915494 v7 for the basins, ways 153342445 v7 and 969826222 v2 for the round bases, nodes 9552480429 to 9552480432 v2 for the bronze groups, EA 1 m LiDAR (first return DSM) for the water, the rim and the bowls, and the listed photos for the shapes.",
+        "reason": "The map draws the basins as flat water on the paving, without rims, bowls and statues.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_fountain_(1)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 15:24",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_western_fountain_center_spray.jpg",
+            "author": "Andr€a",
+            "date": "2019-07-19 11:50:13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_Fountain_2026-05-07.jpg",
+            "author": "Brett Jordan",
+            "date": "2026-05-07 11:56:28",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square,_Merman_-_panoramio.jpg",
+            "author": "Quentin UK",
+            "date": "Taken on 25 Septemb",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_2025-04-03.jpg",
+            "author": "oatsy40",
+            "date": "2025-04-03 13:35:18",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Trafalgar_Square_-_View_SSE.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-10 11:08:37",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_Panorama.jpg",
+            "author": "Kowarisuki",
+            "date": "Autumn 2005date QS:",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Empty_Trafalgar_Square_2023-12-04.jpg",
+            "author": "Matt Brown",
+            "date": "2023-12-04 14:57:43",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
     }
   ]
 }
