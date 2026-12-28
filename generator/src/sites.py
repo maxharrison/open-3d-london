@@ -12,7 +12,7 @@ from building_styles import number
 from decks import polygonal
 from levels import level
 from profiles import ROADS, way_width
-from scenery import features
+from scenery import cover, features
 
 # Metres that stay clear beside a building and beside the edge of a street or path.
 WALL, KERB = 3, 1.5
@@ -53,11 +53,18 @@ def margins(buildings, ways):
     return s.STRtree(walls), s.STRtree(streets)
 
 
-def sites(areas, buildings, ways):
-    """Yield the tags, outline, kind and free parts of each site."""
+def ashore(shape, waters):
+    """The part of a site that is not on water."""
+    wet = waters.geometries[waters.query(shape, predicate="intersects")]
+    return polygonal(shape.difference(s.union_all(s.buffer(wet, 0))) if len(wet) else shape)
+
+
+def sites(areas, buildings, ways, waters):
+    """Yield the tags, outline, kind and free parts of each site. The part of a site on water is left out."""
     trees = margins(buildings, ways)
+    waters = s.STRtree(waters)
     found = [(tags, site) for tags, shape in areas if tags.get("landuse") == "construction"
-             for site in s.get_parts(polygonal(shape.buffer(0))) if site.area >= 1]
+             for site in s.get_parts(ashore(shape.buffer(0), waters)) if site.area >= 1]
     # Some sites are mapped twice, as a whole and in parts. The largest outline counts.
     found.sort(key=lambda row: (-round(row[1].area, 1), element(row[0])))
     tree = s.STRtree([site for _, site in found])
@@ -388,7 +395,9 @@ def invent(outlines, modelled, paved, origin, terrain, ground):
               if tags.get("building") == "construction" and element(tags) not in modelled
               for part in s.get_parts(polygonal(shape.buffer(0))) if part.area > LEAST / 2]
     found, used = [], set()
-    for tags, site, kind, parts in sites(features("areas"), buildings, ways):
+    areas = list(features("areas"))
+    waters = [shape for _, shape in features("river")] + [shape for tags, shape in areas if cover(tags) == "lake"]
+    for tags, site, kind, parts in sites(areas, buildings, ways, waters):
         if tags.get("map:site") == "none" or len(models.query(site, predicate="intersects")):
             continue
         mapped = []
