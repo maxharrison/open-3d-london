@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/992157125",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "landuse": "construction",
+          "name": "The Mall"
+        },
+        "tags": {
+          "map:site": "works"
+        },
+        "source": "OSM way/992157125 v6, edited on 2025-07-10, and the models of Admiralty Arch and the square.",
+        "reason": "The site takes up part of the road and the pavement in front of Admiralty Arch. The build takes it for a new building, and puts a rising tower and a crane before the arch. No building fits there. With open ground it keeps the hoarding, the cabins and the lorries. That it serves the works on the arch is a guess.",
+        "reviewed": false
+      }
+    }
+  ]
+}
