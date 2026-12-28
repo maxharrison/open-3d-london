@@ -892,7 +892,7 @@ def car_parks(areas):
 def main():
     with open("data/build/river.geojson") as file:
         river = [p for row in json.load(file)["features"] for p in get_parts(shape(row["geometry"])) if p.area > 0]
-    ways, areas, decks, steps, rails, grades = split(
+    ways, areas, decks, steps, rails, grades, dips = split(
         list(simple(features("ways"))), list(car_parks(list(features("areas")))), list(features("bridges")),
         union_all(river))
     net = build_network(ways, areas, features("kerbs"), features("kerb_points"),
@@ -908,7 +908,7 @@ def main():
         paint_map(net, decks, shade)
     for i, deck in enumerate(decks):
         deck.level = net.decks[i]
-    build_tiles(net.layers, net.constraints, decks, net.passages, net.flights, steps, rails, grades)
+    build_tiles(net.layers, net.constraints, decks, net.passages, net.flights, steps, rails, grades, dips)
 
 
 if __name__ == "__main__":

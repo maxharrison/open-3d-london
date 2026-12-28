@@ -214,15 +214,16 @@ def number(net, z, up, layer, outlines):
 def split(ways, areas, outlines, water):
     """Cut the roads and railways where they leave the ground. Return the ways and areas, with each raised one tagged
     with its deck, the decks, those of the railways last, the heights at both ends of each flight of steps, by its
-    line, the railways in the open like the ways, and the points and heights of those on the ground."""
+    line, the railways in the open like the ways, the points and heights of those on the ground, and the streets of
+    buried."""
     rails = [(row[5], row[0]) for row in levels.ways([])]
     if not any(row[4] for row in levels.ways(ways)):
-        return ways, areas, [], {}, rails, []
+        return ways, areas, [], {}, rails, [], []
     net = levels.build(ways)
     dsm, dtm, buildings = levels.surveys(net)
     height, trust, ground = levels.observe(net, dsm, dtm, buildings)
     z = levels.solve(net, height, trust, ground)[net.node]
-    ground = beneath(net, z, ground, ways)
+    ground, dips = buried(net, z, beneath(net, z, ground, ways))
     first = np.searchsorted(net.way, np.arange(len(net.rows) + 1))
     steps = {row[0].wkb: (z[a], z[b - 1]) for row, a, b in zip(net.rows, first, first[1:])
              if row[5].get("highway") == "steps"}
@@ -240,7 +241,7 @@ def split(ways, areas, outlines, water):
     viaducts, pieces, *_, grades = cut(net, "rail", survey, outlines)
     rails = [(tags | {"deck": tags["deck"] + len(decks)} if "deck" in tags else tags, part)
              for row in rails for tags, part in pieces.get(row[1].wkb, [row])]
-    return result, areas, decks + viaducts, steps, rails, grades
+    return result, areas, decks + viaducts, steps, rails, grades, dips
 
 
 def beneath(net, z, ground, ways):
@@ -267,6 +268,59 @@ def beneath(net, z, ground, ways):
         clear = (away < BESIDE) & (z[road] - z[low[k]] > UNDER)
         ground[road[clear]] = np.minimum(ground[road], z[low[k]])[clear]
     return ground
+
+
+def buried(net, z, ground):
+    """The ground below each sample, where a street on a bridge crosses another street. There the bare survey can show
+    the upper one. Also return the stretches of the lower streets that lie in that ground, as (points, heights, half
+    width)."""
+    ground, bare = ground.copy(), ground
+    road = np.array([row[1] == "road" for row in net.rows])[net.way]
+    low, over = np.flatnonzero(road & ~net.raised), np.flatnonzero(road & net.raised)
+    if not len(low) or not len(over):
+        return ground, []
+    reach, sunk = net.half[low] + SIDEWALK, np.zeros(len(z), dtype=bool)
+    near = cKDTree(net.xy[low]).query_ball_point(net.xy[over], reach.max())
+    for i, k in zip(over, near):
+        k = low[[j for j in k if np.linalg.norm(net.xy[low[j]] - net.xy[i]) < reach[j]]]
+        k = k[z[i] - z[k] > UNDER]
+        if len(k):
+            ground[i] = min(ground[i], z[k].min())
+            sunk[k] = True
+    sunk &= bare - z > RISE
+    dips = []
+    for way in np.unique(net.way[sunk]):
+        i = np.flatnonzero(net.way == way)
+        at = np.flatnonzero(sunk[i])
+        # The survey blurs the edge of the bridge, so go on to where the street lies on its ground.
+        first, last = at[0], at[-1]
+        while first > 0 and bare[i[first]] - z[i[first]] > .1:
+            first -= 1
+        while last < len(i) - 1 and bare[i[last]] - z[i[last]] > .1:
+            last += 1
+        if last > first:
+            i = i[first:last + 1]
+            dips.append((net.xy[i], z[i], net.half[i[0]]))
+    return ground, dips
+
+
+def dig_streets(dips, origin, *grids):
+    """Lower the ground under the streets of buried to their heights. The banks beside them rise over two metres."""
+    for xy, z, half in dips:
+        xy, wide = (xy - origin) * [1, -1], half + SIDEWALK
+        x0, y0 = np.floor(xy.min(axis=0) - wide - 2).astype(int).clip(0)
+        x1, y1 = np.minimum(np.ceil(xy.max(axis=0) + wide + 2).astype(int), grids[0].shape[::-1])
+        if x1 <= x0 or y1 <= y0:
+            continue
+        points = np.stack(np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5), axis=-1)
+        # The ends stay flat, so that they do not cut into the street that runs on.
+        lane = s.LineString(xy)
+        away = s.distance(s.points(points), lane.buffer(wide, cap_style="flat"))
+        share = np.clip(1 - away / 2, 0, 1)
+        level = heights_at(points.reshape(-1, 2), [(xy, z)]).reshape(share.shape)
+        for grid in grids:
+            part = grid[y0:y1, x0:x1]
+            part += (share * np.minimum(level - part, 0)).astype(part.dtype)
 
 
 def cut(net, wanted, survey, outlines):
