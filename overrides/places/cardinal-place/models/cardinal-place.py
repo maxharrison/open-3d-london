@@ -15,7 +15,7 @@ import shapely as s
 from kit import Model
 from shapes import DOWN, UP, band, block, cover, frame, p3, poly, post, quad, rail, rounded, sheet, shops, sides, tube, uv, way
 
-MATERIALS = {"glass": (0x9CB4B0, 0, .08), "glass:pale": (0xB9CCCC, 0, .08), "clear": (0x9FB6B3, 0, .08), "dark": (0x2D3235, .1, .6),
+MATERIALS = {"glass": (0x849E9A, 0, .08), "glass:pale": (0xB9CCCC, 0, .08), "clear": (0x9FB6B3, 0, .08), "dark": (0x2D3235, .1, .6),
              "steel": (0x878E92, .25, .45), "white": (0xC9CCCB, 0, .5), "panel": (0x66696B, .1, .5), "terrace": (0x8E8A81, 0, .9)}
 TIP = (-52.52, -91.38)                                      # The point, from the origin E529165 N179266
 STREET, AXIS = 15, np.radians(25.3)                         # Victoria Street from east, and the axis of the west building from it
@@ -46,7 +46,7 @@ CANOPY_EDGE = [(15.3, 18.8), (10.5, 24.3), (7.2, 29), (4.5, 33.5), (2.6, 38), (3
                (26.6, 115.4), (37, 85), (40, 81.6), (44.4, 80.6), (57.9, 81.6), (69.2, 85), (69.6, 79), (65.5, 72)]
 # Portland House, from its own origin.
 TOWER = [(-1.1, -36.3), (15.8, -31.3), (15.0, -13.8), (7.6, 11.6), (-1.1, 26.9), (-18.0, 21.9), (-17.2, 4.4), (-9.8, -21.0)]
-COLUMNS = [(14.5, 24.5), (9, 32), (29.5, 44), (30, 57), (30.5, 70), (31, 84), (43.5, 57), (47.5, 71), (60.5, 76.5), (27.5, 101), (8.5, 107.5), (20.5, 109.5)]
+COLUMNS = [(12.6, 26.6), (9, 32), (29.5, 44), (30, 57), (30.5, 70), (28.6, 85), (43.5, 57), (47.5, 71), (60.5, 76.5), (27.5, 101), (8.5, 107.5), (20.5, 109.5)]
 CA, SA = np.cos(AXIS), np.sin(AXIS)
 
 
@@ -210,7 +210,7 @@ def buildings(m, far, west, east, roof):
         if outline is west:
             hood = hood.intersection(poly([wq(12.5, -40), wq(70, -40), wq(70, 40), wq(12.5, 40)]))
         if far:
-            hood = hood.simplify(.7)
+            hood = hood.simplify(.9)
             for a, b, n in sides(hood):
                 sheet(m, "steel", a, b, n, SHOPS, SHOPS + .4)
         ring = hood.difference(floors[1].buffer(-.3))
@@ -423,7 +423,7 @@ def canopy(m, far, west, east):
             quad(m, "white", p3(a, CANOPY + .1), p3(b, CANOPY + .1), p3(b - n * .25, CANOPY + .1), p3(a - n * .25, CANOPY + .1), UP)
             quad(m, "white", p3(a, CANOPY - .4), p3(b, CANOPY - .4), p3(b - n * .25, CANOPY - .4), p3(a - n * .25, CANOPY - .4), DOWN)
     for p in COLUMNS:
-        tube(m, "white", p3(p, BASE), p3(p, CANOPY - .6), .45 if not far else .5, 10 if not far else 4)
+        tube(m, "white", p3(p, BASE), p3(p, CANOPY - .6), .45 if not far else .55, 10 if not far else 3)
         if not far:                                         # Four arms carry the glass
             for d in ((3, 2), (-3, 2), (3, -2), (-3, -2)):
                 q = (p[0] + d[0], p[1] + d[1])
@@ -444,13 +444,14 @@ def canopy(m, far, west, east):
                 tube(m, "white", p3(c[0], CANOPY - .2), p3(c[-1], CANOPY - .2), .12, 4)
 
 
-def square(m):
-    """Boxes for plants and benches where the photos show them. People walk through them, because the far file has no room."""
+def square(m, far):
+    """Boxes for plants, with a bench, where the photos show them. They are high enough to stop people, and leave the ways free."""
     for u, v, length, turn in ((57.5, 33, 5, 107), (54, 45, 4, 107), (47.5, 60, 6, 60), (36.5, 66, 5, 15)):
         c, t = np.array([u, v]), np.radians(turn)
         a, b = np.array([np.cos(t), np.sin(t)]) * length / 2, np.array([-np.sin(t), np.cos(t)]) * .55
-        block(m, "terrace", poly([c - a - b, c + a - b, c + a + b, c - a + b]), -.3, .5, "dark")
-        block(m, "terrace", poly([c - a - b * 2, c + a - b * 2, c + a - b * 1.05, c - a - b * 1.05]), .35, .45, None, "dark")
+        block(m, "terrace", poly([c - a - b, c + a - b, c + a + b, c - a + b]), -.3, .95, "dark")
+        if not far:
+            block(m, "terrace", poly([c - a - b * 2, c + a - b * 2, c + a - b * 1.05, c - a - b * 1.05]), .35, .45, None, "dark")
 
 
 def model(far):
@@ -465,8 +466,7 @@ def model(far):
     east_top(m, far, roof)
     walk(m, far)
     canopy(m, far, west, east)
-    if not far:
-        square(m)
+    square(m, far)
     return m
 
 

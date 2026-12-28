@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/cardinal-place.glb",
-        "sha256": "d2205cab041bc4e4004c44f0c18a2abb23724bda75e5f05656ee2a1b993612b8",
+        "sha256": "fc46e40b1837dfe6c01edd9084501ba5852b0817249813e2ccd27924e7e01770",
         "far": "models/cardinal-place-far.glb",
-        "far_sha256": "ca9047370f9e81629256ad44a874f7be64a3c701f9f9021a35f1fc98fab52011",
+        "far_sha256": "27a8d0595415e5b39fd10012ca6115a12ea09a20391373357bb707bc7b38df0a",
         "alone": true,
         "level": 5.35,
         "replaces": {
@@ -138,17 +138,18 @@
       "properties": {
         "action": "add",
         "file": "models/cardinal-place-north.glb",
-        "sha256": "38e7a2d83987a2c89ce2247f036df02e28d1d46c54ace1c74a70e3f8a5636758",
+        "sha256": "ce9c8d100a2a021d5c58afc0533c44ca2709de796256861b626d625276108ddb",
         "far": "models/cardinal-place-north-far.glb",
-        "far_sha256": "a3cb75cfc846742b24ef1b2c6e7a64eddf9578c714a08771df175e3e1eb77133",
+        "far_sha256": "3a77bda8c42e1eca153f0f92ab6327c1972f38c801dac278eeb8ccc62592b47f",
         "alone": true,
         "level": 5.35,
         "replaces": {
           "relation/20172283": 3,
           "way/1474251696": 2,
-          "way/1474251697": 1
+          "way/1474251697": 1,
+          "way/962600887": 8
         },
-        "source": "OSM relation/20172283 v3 for the outline and the wing round the garden, ways 1028638377 to 1028638379, 962230808, 510331228, 1474251696 v2 and 1474251697 v1 for the garden, EA 1 m LiDAR (first return DSM) for all levels and the stairs, and the listed photos for the garden and the shops.",
+        "source": "OSM relation/20172283 v3 for the outline and the wing round the garden, ways 1028638377 to 1028638379, 962230808, 510331228, 1474251696 v2, 1474251697 v1 and 962600887 v8 for the garden, EA 1 m LiDAR (first return DSM) for all levels and the stairs, and the listed photos for the garden and the shops.",
         "reason": "The generated building is a ring of offices round a yard on the ground. In reality its ground floor is full of shops, and the garden lies on their roof, up a flight of stairs.",
         "photos": [
           {
@@ -266,9 +267,9 @@
       "properties": {
         "action": "add",
         "file": "models/nova-south.glb",
-        "sha256": "398fab1697bc960c6526478e81c1d3dea83841263e02e2a837a3c5c688a5df84",
+        "sha256": "d6022c0670721d1f3a94e1712d3491515bb4216f768691a4289d3dd59e694359",
         "far": "models/nova-south-far.glb",
-        "far_sha256": "5fa9bd5d6e48f4bc86e89fb10c181b8e02b548227d15eefacfec67e36482e562",
+        "far_sha256": "3f8a9291e025db56f95a6f2767424d2f5d173bf91c8b600a6935ebdeef5a050e",
         "alone": true,
         "level": 4.4,
         "replaces": {
@@ -359,9 +360,9 @@
       "properties": {
         "action": "add",
         "file": "models/nova-north.glb",
-        "sha256": "084b313ad76ad2a7f57b04583cc7450c05fb807529a2ed0292abeae0b0c03d53",
+        "sha256": "e80099cf6f2064d51428e0ba119a7642fef9942a130f61849be214eb409b987c",
         "far": "models/nova-north-far.glb",
-        "far_sha256": "4bc309ce2875cf89677a2876f157ab75e2229a13b599b4a5ab9486031c2477f9",
+        "far_sha256": "7470fd1853c3c79b01b5332a71f2d38f3d0659d43d9abf96962df64bb52775a2",
         "alone": true,
         "level": 4.6,
         "replaces": {

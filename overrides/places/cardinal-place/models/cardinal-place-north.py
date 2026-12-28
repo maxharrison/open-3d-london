@@ -14,8 +14,8 @@ import shapely as s
 from kit import Model
 from shapes import DOWN, UP, band, block, cover, frame, p3, poly, post, quad, rail, rounded, sheet, shops, sides, tube, way
 
-MATERIALS = {"glass": (0x9CB4B0, 0, .08), "glass:pale": (0xB9CCCC, 0, .08), "clear": (0x9FB6B3, 0, .08), "dark": (0x2D3235, .1, .6),
-             "steel": (0x878E92, .25, .45), "white": (0xC9CCCB, 0, .5), "terrace": (0x8E8A81, 0, .9), "grass": (0x4C5F33, 0, .95)}
+MATERIALS = {"glass": (0x849E9A, 0, .08), "glass:pale": (0xB9CCCC, 0, .08), "clear": (0x9FB6B3, 0, .08), "dark": (0x2D3235, .1, .6),
+             "steel": (0x878E92, .25, .45), "white": (0xC9CCCB, 0, .5), "terrace": (0x8E8A81, 0, .9), "grass": (0x68724F, 0, .95)}
 BASE = -2.6
 OUTLINE = [(17.4, 206.6), (16.7, 201.8), (15.5, 158.7), (15.5, 140.6), (17.2, 131), (19.6, 120.6), (21.3, 114.7), (26.7, 115.6), (37.1, 85), (40, 81.5),
            (44.2, 80.5), (57.7, 81.5), (69.1, 84.9), (69.2, 122.5), (68.6, 143.3), (76.2, 177.2), (25.6, 211.9), (19.4, 209.9)]
