@@ -1,0 +1,259 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-nelsons-column",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530017,
+          180419
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/nelsons-column.glb",
+        "sha256": "13e5f5b202b2add377d4dc6dceda4187bfa4f842f81e6b8be25ab2f1696434b0",
+        "far": "models/nelsons-column-far.glb",
+        "far_sha256": "0bbdced0da05098151c501863af50d2f3d22db93c8df61ab977902211a0e4cf6",
+        "alone": true,
+        "replaces": {
+          "way/150920358": 14,
+          "way/1171085532": 2,
+          "way/153342472": 8,
+          "way/153342474": 6,
+          "way/153342467": 8,
+          "way/153342470": 8,
+          "way/1386955197": 1,
+          "way/583919299": 9,
+          "way/1386955198": 1,
+          "way/1222903661": 1
+        },
+        "level": 9.3,
+        "source": "OSM ways 150920358 v14, 1171085532 v2, 153342472 v8, 153342474 v6, 153342467 v8, 153342470 v8, 1386955197 v1, 583919299 v9 and 1386955198 v1 for the plan, 1222903661 v1 for the top, EA 1 m LiDAR (first return DSM) for the height of the base and the cornice, and the listed photos for the heights above it, the mouldings, the capital, the statue and the lions.",
+        "reason": "The generated monument is a pile of plain blocks, without the lions, the reliefs, the flutes, the capital and Nelson.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_2026-04-14.jpg",
+            "author": "pelican",
+            "date": "2026-04-14 17:36:34",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greater_London_-_Nelson%27s_Column_-_2026-09-10_16-53-56_001.jpg",
+            "author": "Francesca_Musiu",
+            "date": "2026-03-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Statue_of_Lord_Nelson_atop_Nelson%27s_Column,_London,_2023.jpg",
+            "author": "Thomas Dahlstrøm Nielsen",
+            "date": "2023-04-17 14:17:46",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Column_top.jpg",
+            "author": "Robert MacPherson",
+            "date": "2006-05-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Column,_Trafalgar_Square_-_2023-10-26.jpg",
+            "author": "Ben Salter",
+            "date": "2023-10-26 18:02:28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lion_side_view,_Trafalgar_Square,_2026-04-27.jpg",
+            "author": "Cory Doctorow",
+            "date": "2026-04-27 14:36:25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lion,_Trafalgar_Square,_2026-04-27.jpg",
+            "author": "Cory Doctorow",
+            "date": "2026-04-27 14:21:41",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lion_at_Nelson%27s_Column_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 15:21",
+            "licence": "CC0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-trafalgar-fountains",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530008,
+          180452
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/trafalgar-fountains.glb",
+        "sha256": "fdcf1bb12f2376655a7e9c38d595e7b855b73339b23a11cb8c011d8c5b4b4b07",
+        "far": "models/trafalgar-fountains-far.glb",
+        "far_sha256": "ba176c7c64697d66e4f560705b8af937fba8074cf47bdbf929c85fe3ce1fc64b",
+        "alone": true,
+        "level": 9.3,
+        "source": "OSM relations 5257684 v7 and 13047719 v5 with the walls 95782138 v9 and 150915494 v7 for the basins, ways 153342445 v7 and 969826222 v2 for the round bases, nodes 9552480429 to 9552480432 v2 for the bronze groups, EA 1 m LiDAR (first return DSM) for the water, the rim and the bowls, and the listed photos for the shapes.",
+        "reason": "The map draws the basins as flat water on the paving, without rims, bowls and statues.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_fountain_(1)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 15:24",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_western_fountain_center_spray.jpg",
+            "author": "Andr€a",
+            "date": "2019-07-19 11:50:13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_Fountain_2026-05-07.jpg",
+            "author": "Brett Jordan",
+            "date": "2026-05-07 11:56:28",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square,_Merman_-_panoramio.jpg",
+            "author": "Quentin UK",
+            "date": "Taken on 25 Septemb",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_2025-04-03.jpg",
+            "author": "oatsy40",
+            "date": "2025-04-03 13:35:18",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Trafalgar_Square_-_View_SSE.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-10 11:08:37",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_Panorama.jpg",
+            "author": "Kowarisuki",
+            "date": "Autumn 2005date QS:",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Empty_Trafalgar_Square_2023-12-04.jpg",
+            "author": "Matt Brown",
+            "date": "2023-12-04 14:57:43",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-trafalgar-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180480
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/trafalgar-square.glb",
+        "sha256": "934912b6a2ec31f9f4de4240deedb3a1fe096ef55514a5f5cc616665f9408bd8",
+        "far": "models/trafalgar-square-far.glb",
+        "far_sha256": "b70366a622e955aafe4724b0d9f313104be7d909e9d6315984189555e3a8eaae",
+        "alone": true,
+        "replaces": {
+          "way/1387454882": 2,
+          "way/1387454883": 1,
+          "way/153342464": 5,
+          "way/1171085534": 1,
+          "way/153342457": 5,
+          "way/1171085533": 1
+        },
+        "level": 9.3,
+        "source": "OSM ways 267205319 v9, 267212515 v7, 221671316 v8 and 221671318 v9 for the walls, 150915471 v9, 267217552 v6, 267217553 v11, 267217554 v8 and 267217555 v6 for the steps, 153342477 v9, 267212514 v7, 153342466 v13 and 153342473 v11 for the plinths, 1387454882 v2 and 1387454883 v1 for the glass boxes, EA 1 m LiDAR (first return DSM and DTM) for the heights, and the listed photos for the balustrades, the busts, the plinths and the statues.",
+        "reason": "The map draws the terrace as a bare slope with two blue houses, and two of the plinths as white blocks.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_National_Gallery_(52100282629).jpg",
+            "author": "Matt Brown from London, England",
+            "date": "2022-05-18 13:17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_National_Gallery_from_north_end_of_Trafalgar_Square_(4029374549).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2009-10-16 15:51",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_Steps_(76494895).jpeg",
+            "author": "Phyther",
+            "date": "25 April 2014, 17:2",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Trafalgar_Square_-_View_SSW.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-10 12:10:49",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Trafalgar_Square_-_View_SSE.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-10 11:08:37",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_fountain_(1)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 15:24",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_Panorama.jpg",
+            "author": "Kowarisuki",
+            "date": "Autumn 2005date QS:",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_(1)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 15:24",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_wing_of_the_National_Gallery,_London_(exterior).jpg",
+            "author": "Freepenguin",
+            "date": "2011-12-03 12:19:01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Column,_Trafalgar_Square_-_2023-10-26.jpg",
+            "author": "Ben Salter",
+            "date": "2023-10-26 18:02:28",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
