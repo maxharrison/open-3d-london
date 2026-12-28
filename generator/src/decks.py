@@ -271,12 +271,12 @@ def beneath(net, z, ground, ways):
 
 
 def buried(net, z, ground):
-    """The ground below each sample, where a street on a bridge crosses another street. There the bare survey can show
-    the upper one. Also return the stretches of the lower streets that lie in that ground, as (points, heights, half
-    width)."""
+    """The ground below each sample, where a railway or a street on a bridge crosses another street. There the bare
+    survey can show the upper one, or a bank between two bridges. Also return the stretches of the lower streets that lie
+    in that ground, as (points, heights, half width)."""
     ground, bare = ground.copy(), ground
     road = np.array([row[1] == "road" for row in net.rows])[net.way]
-    low, over = np.flatnonzero(road & ~net.raised), np.flatnonzero(road & net.raised)
+    low, over = np.flatnonzero(road & ~net.raised), np.flatnonzero(road & net.raised | net.rail & (net.layer >= 0))
     if not len(low) or not len(over):
         return ground, []
     reach, sunk = net.half[low] + SIDEWALK, np.zeros(len(z), dtype=bool)
@@ -286,6 +286,8 @@ def buried(net, z, ground):
         k = k[z[i] - z[k] > UNDER]
         if len(k):
             ground[i] = min(ground[i], z[k].min())
+            # A viaduct is a bridge there, also without a tag.
+            net.raised[i] = True
             sunk[k] = True
     sunk &= bare - z > RISE
     dips = []
