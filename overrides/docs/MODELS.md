@@ -92,7 +92,7 @@ The part of the name after the prefix keeps its meaning, so `ride-glass` looks l
 The full and the simple file both say how the wheel turns, inside `asset`, because the build refuses other new keys:
 
 ```json
-"asset": { "version": "2.0", "extras": { "turn": { "point": [0, 69, 0], "axis": [-0.9945, 0, -0.1045], "seconds": 1800, "riders": 32 } } }
+"asset": { "version": "2.0", "extras": { "turn": { "point": [0, 69, 0], "axis": [0.9945, 0, 0.1045], "seconds": 1800, "riders": 32 } } }
 ```
 
 - `point` and `axis` use the coordinates of the model. `axis` has length 1. With the right thumb along it, the fingers show the direction of turning.

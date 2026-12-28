@@ -25,8 +25,8 @@ HUB = 69.0
 # Middle of the capsules. The survey gives 64.8, OSM 65.5.
 RIDE = 65.0
 CAPSULES = 32
-# Which way the wheel turns: 1 when its top goes to the north. No photo tells, so this is a guess.
-WAY = 1
+# Which way the wheel turns: 1 when its top goes to the north, -1 to the south. It turns clockwise, seen from the river.
+WAY = -1
 # The rim: one tube inside and two outside with the rails for the tyres. The survey has the rails 61.3 m from the axis.
 INNER, OUTER, HALF = 55.0, 60.85, 3.9
 STEP = 2 * np.pi / 64
