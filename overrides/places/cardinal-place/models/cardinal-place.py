@@ -384,11 +384,11 @@ def walk(m, far):
             quad(m, "steel", p3(a - n * .1, z), p3(b - n * .1, z), p3(b + n * .1, z), p3(a + n * .1, z), DOWN)
         for t in (.02, .34, .67, .98):
             tube(m, "white", p3(a + (b - a) * t, CANOPY), p3(a + (b - a) * t, 44.8), .4)
-    bridge(m, far, wq(BACK - 1, -12.5), wq(75, -12.5), (0, 1), 1.5)
-    bridge(m, far, np.array([60.6, 83.5]), np.array([60.6, 67.8]), (1, 0), 1.4)
+    bridge(m, far, wq(BACK - 1, -12.5), wq(75, -12.5), 1.5)
+    bridge(m, far, np.array([60.6, 83.5]), np.array([60.6, 67.8]), 1.4)
 
 
-def bridge(m, far, a, b, _, half):
+def bridge(m, far, a, b, half):
     """A bridge with sides of glass, level with the top of the shops."""
     along = (b - a) / np.linalg.norm(b - a)
     n = np.array([along[1], -along[0]])
@@ -444,9 +444,9 @@ def canopy(m, far, west, east):
                 tube(m, "white", p3(c[0], CANOPY - .2), p3(c[-1], CANOPY - .2), .12, 4)
 
 
-def square(m, far):
+def square(m):
     """Boxes for plants and benches where the photos show them. People walk through them, because the far file has no room."""
-    for u, v, length, turn in () if far else ((57.5, 33, 5, 107), (54, 45, 4, 107), (47.5, 60, 6, 60), (36.5, 66, 5, 15)):
+    for u, v, length, turn in ((57.5, 33, 5, 107), (54, 45, 4, 107), (47.5, 60, 6, 60), (36.5, 66, 5, 15)):
         c, t = np.array([u, v]), np.radians(turn)
         a, b = np.array([np.cos(t), np.sin(t)]) * length / 2, np.array([-np.sin(t), np.cos(t)]) * .55
         block(m, "terrace", poly([c - a - b, c + a - b, c + a + b, c - a + b]), -.3, .5, "dark")
@@ -465,7 +465,8 @@ def model(far):
     east_top(m, far, roof)
     walk(m, far)
     canopy(m, far, west, east)
-    square(m, far)
+    if not far:
+        square(m)
     return m
 
 
