@@ -1,0 +1,81 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/1028638377",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 3,
+        "expect": {
+          "leisure": "outdoor_seating",
+          "landuse": "grass"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), and the photos in places/cardinal-place/models.geojson. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A lawn of the roof garden of Cardinal Place, several metres above the street. LiDAR shows the raised garden there, and the build takes it for the crowns of trees. So it plants trees that stand through the model, one of them over the stairs. The model has its own lawns, hedge and trees.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1028638378",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 6,
+        "expect": {
+          "landuse": "grass"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), and the photos in places/cardinal-place/models.geojson. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A lawn of the roof garden of Cardinal Place, several metres above the street. LiDAR shows the raised garden there, and the build takes it for the crowns of trees. So it plants trees that stand through the model, one of them over the stairs. The model has its own lawns, hedge and trees.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1028638379",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 5,
+        "expect": {
+          "landuse": "grass"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), and the photos in places/cardinal-place/models.geojson. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A lawn of the roof garden of Cardinal Place, several metres above the street. LiDAR shows the raised garden there, and the build takes it for the crowns of trees. So it plants trees that stand through the model, one of them over the stairs. The model has its own lawns, hedge and trees.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1267950516",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 5,
+        "expect": {
+          "landuse": "grass"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), and the photos in places/cardinal-place/models.geojson. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A lawn of the roof garden of Cardinal Place, several metres above the street. LiDAR shows the raised garden there, and the build takes it for the crowns of trees. So it plants trees that stand through the model, one of them over the stairs. The model has its own lawns, hedge and trees.",
+        "reviewed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/20172284",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 3,
+        "expect": {
+          "leisure": "park"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), and the photos in places/cardinal-place/models.geojson. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A lawn of the roof garden of Cardinal Place, several metres above the street. LiDAR shows the raised garden there, and the build takes it for the crowns of trees. So it plants trees that stand through the model, one of them over the stairs. The model has its own lawns, hedge and trees.",
+        "reviewed": true
+      }
+    }
+  ]
+}
