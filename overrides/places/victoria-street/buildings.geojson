@@ -20,7 +20,7 @@
         },
         "source": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_-_17_May_2026.jpg (Aethonatic, 2026-05-17, CC0)",
         "reason": "The View. The photo shows what is probably its south end: pale grey-blue panels with a thin white band at every floor, and one column of balconies. The colours are read from the photo, a little darker.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -42,7 +42,7 @@
         },
         "source": "https://commons.wikimedia.org/wiki/File:Nova_South_-_geograph.org.uk_-_8090068.jpg (Ian Capper, 2025-07-03, CC BY-SA 2.0) and https://commons.wikimedia.org/wiki/File:New_Building_in_Victoria_-_geograph.org.uk_-_7022436.jpg (Christine Matthews, 2021-11-18, CC BY-SA 2.0)",
         "reason": "Verde SW1. Both photos show only a small piece of it behind Nova North: dark green glass with a thin pale band at every floor. The colours are read from the photos.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
