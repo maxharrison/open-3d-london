@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { aircraft } from './aircraft.js';
+import { setupHelicopter } from './helicopter.js';
 import { gamepad, press, setupBoom, setupLook, setupSlide, squeeze, stick, WAIT } from './pad.js';
 import { createPerson } from './person.js';
 import { setupPlane } from './plane.js';
@@ -7,9 +9,9 @@ import { setupTouch } from './touch.js';
 const EYE = 1.7;
 const turnTo = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-// Walk as a person seen from behind, fly a plane, or look around with a free camera. All three share
+// Walk as a person seen from behind, fly a plane or a helicopter, or look around with a free camera. All three share
 // the ground, walls and roofs that stop the car.
-export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest }) {
+export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest, shaded }) {
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3(), wish = new THREE.Vector3(), ahead = new THREE.Vector3(),
     head = new THREE.Vector3(), seen = new THREE.Matrix4();
   const keys = new Set();
@@ -19,8 +21,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     new THREE.MeshStandardMaterial({ color: 0xd8451c, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
   canopy.position.y = 2.6;
   canopy.castShadow = true;
-  const flight = setupPlane({ world, scene, camera, area, highest });
-  let parked, nextRumble = 0;
+  const planes = setupPlane({ world, scene, camera, area, highest }), copter = setupHelicopter({ world, camera, area, highest, shaded, muted: () => driving.muted });
+  // parked is the plane or the helicopter that stands and waits.
+  let flight = planes, parked, nextRumble = 0;
   // mode is walk, fly or look. back is what looking around returns to.
   let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car;
 
@@ -72,7 +75,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     velocity.x += (wish.x - velocity.x) * grip;
     velocity.z += (wish.z - velocity.z) * grip;
     advance(dt, .3, .5, EYE, (x, z) => falling ||
-      ((!parked || !flight.blocks(x, z)) && world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
+      ((!parked || !parked.blocks(x, z)) && world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
     const floor = world.floor(pos.x, pos.z, pos.y + .5), ground = floor?.height;
     if (grounded && input.jump) {
       velocity.y = 4.5;
@@ -142,7 +145,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     }, pad);
     if (crash) {
       ui.say('Back in the air');
-      flight.launch(flight.pos.x, flight.pos.z, flight.yaw);
+      flight.crash();
     }
     const now = performance.now();
     if (impact || (now >= nextRumble && (warning || rolling))) {
@@ -154,7 +157,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     pos.copy(flight.pos);
     altitude = Math.max(0, flight.above);
     const stopped = flight.landed && !flight.speed;
-    ui.show(flight.figures(), [['Left stick', '↑ ↓', 'Dive, climb'], ['Left stick', '← →', 'Roll'], ['r2 l2', 'W S', 'Speed'],
+    ui.show(flight.figures(), flight === copter ? [['r2 l2', 'W S', 'Up, down'], ['Left stick', '↑ ↓ ← →', 'Move'], ['l1 r1', 'A D', 'Turn'],
+      ['y', 'F', stopped ? 'Get out' : 'Jump', stopped], ['Right stick', 'Mouse', 'Look'], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
+      ['◀ ▶', 'Q E', flight.spec.name], ['view', 'V', 'Camera']] : [['Left stick', '↑ ↓', 'Dive, climb'], ['Left stick', '← →', 'Roll'], ['r2 l2', 'W S', 'Speed'],
       ['y', 'F', flight.landed ? 'Get out' : 'Jump', stopped], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ['l1 r1', 'A D', 'Rudder'], ['◀ ▶', 'Q E', flight.spec.name], ['l3', 'G', 'Wheels'], ['b', 'B', 'Flaps'], ['view', 'V', 'Camera']]);
   }
@@ -189,6 +194,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const pad = gamepad();
     if (ui.paused) {
       thumb.drop();
+      copter.hush();
       previous = pad?.buttons.map(button => button.pressed) ?? [];
       return;
     }
@@ -210,16 +216,19 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     camera.updateMatrixWorld();
     // The sun, haze and tile order follow the target.
     controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(ahead), Math.max(10, altitude));
-    // Rest while nothing moves.
-    if (!seen.equals(camera.matrixWorld)) redraw();
+    // Rest while nothing moves. The rotor of a parked helicopter runs down.
+    if (parked?.rest?.(dt) || (mode === 'fly' && flight.moving) || !seen.equals(camera.matrixWorld)) redraw();
   }
   // Show what the current way of moving needs, and nothing else.
   function dress() {
     const shown = mode === 'look' ? back : mode;
-    for (const [object, name] of [[person, 'walk'], [flight.plane, 'fly'], [flight.mark, 'fly']]) {
-      if (shown === name || (name === 'fly' && parked)) scene.add(object);
-      else scene.remove(object);
+    for (const [there, ...objects] of [[shown === 'walk', person], ...[planes, copter].map(craft => [parked === craft || (shown === 'fly' && flight === craft), craft.plane, craft.mark])]) {
+      for (const object of objects) {
+        if (there) scene.add(object);
+        else scene.remove(object);
+      }
     }
+    if (mode !== 'fly') copter.hush();
     person.visible = true;
     camera.fov = 60;
   }
@@ -245,8 +254,22 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   function grab() {
     if (!ui.touch && document.pointerLockElement !== canvas) canvas.requestPointerLock()?.catch?.(() => {});
   }
+  // The planes and the helicopter are one list.
+  function choose(by) {
+    const all = aircraft.length + 1, next = ((flight === copter ? aircraft.length : planes.index) + by + all) % all;
+    flight = next < aircraft.length ? planes : copter;
+    if (flight === planes) planes.pick(next);
+  }
   function command(name) {
-    const text = flight.command(name);
+    if (name === 'next' || name === 'last') {
+      const { pos: { x, y, z }, yaw: heading } = flight;
+      choose(name === 'next' ? 1 : -1);
+      if (flight === copter) copter.take(x, y, z, heading);
+      else planes.launch(x, z, heading);
+      dress();
+    }
+    if (name === 'restart') flight.restart();
+    const text = flight.command?.(name);
     if (text) ui.say(text);
     else ui.flash();
   }
@@ -286,7 +309,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   // Start at a place that is known to be good.
   function startAt(name, { x, y, z, heading }) {
     if (mode) stop();
-    if (name === 'fly') launch(x, z, heading);
+    if (name === 'fly') launch(x, z, heading, y);
     else arrive(x, z, () => {
       world.prepare(new THREE.Vector3(x, y, z));
       const floor = world.floor(x, z, y + 3);
@@ -294,15 +317,20 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       else startWalk(x, z);
     }, y, heading);
   }
-  function launch(x, z, heading) {
+  function launch(x, z, heading, y) {
     parked = false;
-    flight.launch(x, z, heading);
-    pos.copy(flight.pos);
-    altitude = flight.above;
-    enter('fly');
+    const begin = low => {
+      flight.launch(x, z, heading, low);
+      pos.copy(flight.pos);
+      altitude = flight.above;
+      enter('fly');
+    };
+    // A plane starts in the air. The helicopter needs the ground there first.
+    if (flight === planes || mode) begin(pos.y);
+    else arrive(x, z, () => begin(world.height(x, z, controls.target.y, 1e3) ?? controls.target.y), y, heading);
   }
   function nearPlane() {
-    return parked && pos.distanceTo(flight.pos) < 4;
+    return parked && pos.distanceTo(parked.pos) < 4;
   }
   // Stand within a step or two of the side of the car or the bike, whatever its size.
   function nearCar() {
@@ -325,16 +353,18 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
           const z = pos.z - Math.sin(heading) * side * (spec.width + .85) + Math.cos(heading) * forward;
           const floor = world.floor(x, z, pos.y);
           if (!floor || floor.wet || world.pushOut(x, z, 0, .3, .3, floor.height + .4, floor.height + EYE).hits.length) continue;
-          parked = true;
+          parked = flight;
           return stand(x, floor.height, z, heading);
         }
         return ui.say('No room to get out');
       }
       stand(flight.pos.x, flight.pos.y, flight.pos.z, heading);
       grounded = false;
-      velocity.set(Math.sin(heading) * 12, -2, Math.cos(heading) * 12);
+      const fast = Math.min(12, flight.speed);
+      velocity.set(Math.sin(heading) * fast, -2, Math.cos(heading) * fast);
       person.add(canopy);
     } else if (nearPlane()) {
+      flight = parked;
       parked = false;
       flight.board();
       enter('fly');
@@ -383,6 +413,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     cancelAnimationFrame(frame);
     mode = undefined;
     parked = false;
+    copter.hush();
     canopy.removeFromParent();
     dress();
     document.exitPointerLock?.();
@@ -465,11 +496,13 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     // The way the camera looks, which a turning person does not disturb.
     get outlook() { return mode === 'fly' ? flight.yaw : yaw + Math.PI; },
     get flight() { return flight; },
+    // The helicopter starts on the ground, where a walk would.
+    get grounded() { return flight === copter; },
     get look() { return mode === 'fly' ? flight.look : stroll; },
     get kind() { return flight.kind; },
     step(by) {
       if (mode === 'fly') command(by > 0 ? 'next' : 'last');
-      else flight.choose(by);
+      else choose(by);
       redraw();
     },
     restart: () => command('restart'),

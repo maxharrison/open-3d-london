@@ -108,14 +108,6 @@ export function setupPlane({ world, scene, camera, area, highest }) {
       setting = setting === undefined ? 0 : setting < 2 ? setting + 1 : undefined;
       return 'Flaps ' + (setting === undefined ? 'automatic' : setting * 15 + '°');
     }
-    if (action === 'next' || action === 'last') {
-      choose(action === 'next' ? 1 : -1);
-      launch(pos.x, pos.z, yaw);
-    }
-    if (action === 'restart') launch(start.x, start.z, heading);
-  }
-  function choose(by) {
-    kind = (kind + by + aircraft.length) % aircraft.length;
   }
   function move(dt, input) {
     const rate = input.keyboard ? 6 : 14, { power } = input;
@@ -429,8 +421,9 @@ export function setupPlane({ world, scene, camera, area, highest }) {
       warning: stalled ? 'Stall · push forward' : warning > .1 && speed < approach * 1.2 ? 'Too slow' : returning ? 'Turning back to the city'
         : steep && near ? 'Sinking too fast' : above < 30 && sink > .5 && near && speed > approach * 1.5 ? 'Too fast to land' : '' };
   }
-  return { plane, mark, pos, look, begin, launch, step, command, choose, figures, blocks, board() { kind = aircraft.indexOf(spec); },
-    get kind() { return aircraft[kind].name; },
+  return { plane, mark, pos, look, begin, launch, step, command, figures, blocks, board() { kind = aircraft.indexOf(spec); },
+    pick(i) { kind = i; }, restart() { launch(start.x, start.z, heading); }, crash() { launch(pos.x, pos.z, yaw); },
+    get index() { return kind; }, get kind() { return aircraft[kind].name; },
     get yaw() { return yaw; }, get above() { return above; },
     get speed() { return speed; }, get landed() { return landed; }, get spec() { return spec; } };
 }

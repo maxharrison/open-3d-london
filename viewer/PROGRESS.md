@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-28: A helicopter
+
+**Fly** also offers a light helicopter. `helicopter.js` has the same functions as `plane.js`, so `roam.js` changes between them. The keys ask for a speed and not for a force. So it hovers when nobody touches them, and nobody has to learn to balance it. The rotor counts as round for walls, and what lies in the streets does not stop it.
+
+Checked at the 14 places of the start screen: it stood on open ground at each, took off, stopped by itself and came down softly. It landed on flat roofs, the helipad of the Royal London Hospital, a street and the beach at Bankside, and a person got out and in again. It refused the roof of St Paul's, the edge of a roof and the river. It slid along a slanted row of houses, and a hard hit started it again above. A flight of 40 seconds at 220 km/h had no frame over 50 ms on High and Low. The three planes start as before.
+
+It also flew in Firefox and WebKit, without a sound device and with the sound off. Phones and tablets do not offer it. The maintainer has flown it. The controller was a simulated one.
+
 ### 2026-12-28: Six styles for towers
 
 The wall shader draws the six styles for tall buildings of [FACADES.md](../overrides/docs/FACADES.md): bands, stacks, frame, panels, fins and sheet. A facade gets a ninth value for it, `tower`: `[style, colour, every, share]`. Without it nothing changes, so today's map looks the same. The style goes for all floors above the ground floor and for all sides that have windows. It counts in bays of about 3 m, whatever the bays of the building are. The glass of a tower also has its own colour, light or dark, and not only a tint.

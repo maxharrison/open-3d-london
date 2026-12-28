@@ -41,9 +41,9 @@ export function setupCollision(stream, models, copies) {
   }
   // Push a turned box out of the walls it overlaps, along the shortest way for each.
   // Return where it ends up, what it touched, and whether it is now free of every wall.
-  function pushOut(x, z, yaw, halfWidth, halfLength, low, high) {
+  function pushOut(x, z, yaw, halfWidth, halfLength, low, high, things = true) {
     const fx = Math.sin(yaw), fz = Math.cos(yaw), hits = [];
-    const near = wallsNear(x, z, Math.hypot(halfWidth, halfLength) + .5, low, high, [...walls, ...posts]);
+    const near = wallsNear(x, z, Math.hypot(halfWidth, halfLength) + .5, low, high, things ? [...walls, ...posts] : walls);
     for (let pass = 0; pass < 8; pass++) {
       let free = true;
       for (const w of near) {

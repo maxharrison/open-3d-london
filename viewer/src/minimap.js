@@ -30,7 +30,7 @@ export function setupMinimap({ travel, cells, area, origin }) {
     const wide = canvas.clientWidth, size = wide * dot, half = size / 2;
     if (canvas.width !== size) canvas.width = canvas.height = size;
     // Metres across, and the turn that puts the way ahead at the top. A loop turns the plane round at once, the map not.
-    const across = flight ? clamp(900 + 7 * flight.above + 9 * flight.speed, 1000, 6500) : 170;
+    const across = flight && flight.spec.vertical ? clamp(260 + 5 * flight.above + 14 * flight.speed, 300, 4000) : flight ? clamp(900 + 7 * flight.above + 9 * flight.speed, 1000, 6500) : 170;
     const goal = wide / across, angle = outlook - Math.PI;
     const fresh = Boolean(flight) !== flew;
     flew = Boolean(flight);
@@ -64,7 +64,7 @@ export function setupMinimap({ travel, cells, area, origin }) {
     }
     for (const [name, picture] of squares) if (!shown.has(name)) picture.bitmap?.close();
     squares = shown;
-    if (flight) drawStrips(px, pz, half, ratio, dot);
+    if (flight && !flight.spec.vertical) drawStrips(px, pz, half, ratio, dot);
     context.save();
     context.rotate(Math.PI - heading);
     const r = 9 * dot;
