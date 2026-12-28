@@ -1,0 +1,67 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-south-africa-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530105,
+          180465
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/south-africa-house.glb",
+        "sha256": "cd54004da605b5f4c9f39ed94f5558dc0b4be63cb54e1b8d3c9201336ac844bf",
+        "far": "models/south-africa-house-far.glb",
+        "far_sha256": "0dfbaf9d482ecc9712e1f78647faccd2fc9d71350e6e9ac5b053efa680352b1d",
+        "landmark": true,
+        "replaces": {
+          "way/30734455": 11
+        },
+        "source": "OSM way 30734455 v11 for the plan, EA 1 m LiDAR (first return DSM) for the portico, the terrace and the roofs, and the listed photos for the heights below them, the windows, the columns and the carvings.",
+        "reason": "The generated building is a plain block without the rounded corner with its columns, the portico and the terrace.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Africa_House_and_Adjacent_Building,_The_Strand.jpg",
+            "author": "Doyle of London",
+            "date": "2022-03-24 14:00:32",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Africa_House_-_geograph.org.uk_-_6378533.jpg",
+            "author": "Robin Webster",
+            "date": "2020-01-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_South_African_High_Commission_from_Trafalgar_Square_-_geograph.org.uk_-_3981436.jpg",
+            "author": "Robert Lamb",
+            "date": "2014-05-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Africa_House_-_geograph.org.uk_-_5505765.jpg",
+            "author": "N Chadwick",
+            "date": "2017-04-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_South_African_Embassy,_corner_of_Trafalgar_Square_and_The_Strand_-_geograph.org.uk_-_1022710.jpg",
+            "author": "Nigel Chadwick",
+            "date": "2008-10-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
