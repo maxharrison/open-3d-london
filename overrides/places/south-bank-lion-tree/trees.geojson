@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "node/2623952530",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 1,
+        "expect": {
+          "natural": "tree"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), © Environment Agency copyright and/or database right 2022, OGL v3.0, and the photo from 2019 in places/south-bank-lion/models.geojson.",
+        "reason": "This tree stood beside the South Bank Lion in an aerial picture before 2014. The survey shows the bare pavement at this point, level at 8 m above sea level, with no crown within 5 m. The photo from 2019 shows no tree beside the lion either. The build gives the tree the height of County Hall behind it, 21 m, and it hides the lion.",
+        "reviewed": false
+      }
+    }
+  ]
+}
