@@ -21,9 +21,9 @@
         "action": "add",
         "alone": true,
         "file": "models/london-eye.glb",
-        "sha256": "eb319a67a00237c8e81c719127ecdfd7ac8972a51f8e9f25fe9b305d5ce3b4fc",
+        "sha256": "00e490b370a5d6bb3ae9785cda41fa5fa83788c987ef1efd372fbd792df7ca30",
         "far": "models/london-eye-far.glb",
-        "far_sha256": "27f55b737d252a562fc39b48ea434db2b6e78953416c8fe201504b6bea6aba65",
+        "far_sha256": "72cbc9254f715790c6ad080a7641e144b63242594b52a1d2ee7f41e3d49fb0ec",
         "level": 5.1,
         "replaces": {
           "way/204068874": 46,

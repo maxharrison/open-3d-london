@@ -361,14 +361,14 @@ def legs(m):
 
 
 # The glass case over the anchor in Jubilee Gardens, from OSM way/335716202.
-CASE = (-1.7, 2.5, 75.3, 80.2, .4, 2.75)
+CASE = (-1.8, 2.4, 73.6, 78.5, .4, 2.75)
 
 
 def stays():
     """The six stays from the anchor. The two outer ones go to the end of the spindle, the others to the collar."""
     for u, high in ((-1.5, P(-.7, 18.5, HUB + .2)), (1.5, P(.7, 18.5, HUB + .2)), (-.95, P(-1.3, 7.4, HUB - .8)),
                     (.95, P(1.3, 7.4, HUB - .8)), (-.38, P(-.5, 7.4, HUB - .8)), (.38, P(.5, 7.4, HUB - .8))):
-        yield P(.4 + u, 78.6, .8), high
+        yield P(.3 + u, 76.9, .8), high
 
 
 def anchor(m):
@@ -386,7 +386,7 @@ def anchor(m):
     for (a, b), (c, d) in zip(corners, corners[1:] + corners[:1]):
         m.tube("grey", P(a, b, .75), P(a, b, y1), .06, 4)
         m.tube("grey", P(a, b, y1), P(c, d, y1), .07, 4)
-    m.box("grey", -.1, .9, 79.2, 79.7, .75, 1.5)
+    m.box("grey", -.2, .8, 77.5, 78, .75, 1.5)
 
 
 # The stations north and south of the lowest point hold the rim between tyres. Heights of the deck are from the survey.
@@ -491,21 +491,28 @@ def below(m):
 
 
 # The way to the capsules. From the walk through the glass house, up to the deck where people wait, back on a ramp to
-# the capsules, and down again. Each part: u0, u1, v0, v1, height at u0, height at u1.
+# the capsules, and down again. The places are from OSM way/153273222 and its parts. The edge of the walk is at v = 14.
+# OSM has the edge at the capsules at 4.2, but the step of a capsule reaches to 4.45.
+# Each part: u0, u1, v0, v1, height at u0, height at u1.
 FLOORS = [
-    (-24.8, -20.9, 14.8, 16.8, .3, .3), (-30.7, -20.2, 8.7, 14.9, .3, .3), (-20.2, -10, 11.7, 15.5, .3, 1.0),
-    (-10, 21, 11.7, 15.5, 1.0, 1.0), (21, 25.4, 8.5, 15.5, 1.0, 1.0), (5.5, 21, 8.5, 11.5, 3.0, 1.0),
-    (-5.5, 5.5, 4.9, 11.5, 3.0, 3.0), (-20.2, -5.5, 8.5, 11.5, .3, 3.0),
-    (5.5, 14.5, 4.9, 8.4, 3.0, 4.3), (-14.5, -5.5, 4.9, 8.4, 4.3, 3.0)]
+    (-25.1, -20.6, 13.2, 15.1, .34, .34), (-31.3, -20.6, 7.1, 13.3, .34, .34), (-20.6, -10, 10.1, 14, .34, 1.0),
+    (-10, 20.6, 10.1, 14, 1.0, 1.0), (20.6, 24.8, 7, 14, 1.0, 1.0), (5.5, 20.6, 7, 9.9, 3.0, 1.0),
+    (-5.5, 5.5, 4.9, 9.9, 3.0, 3.0), (-20.6, -5.5, 7, 9.9, .34, 3.0),
+    (5.5, 14.5, 4.9, 6.9, 3.0, 4.3), (-14.5, -5.5, 4.9, 6.9, 4.3, 3.0)]
 # Glass roofs on white beams: u0, u1, v0, v1, height. The survey has 5.2 m above the walk. The middle is higher here, or
 # people would hit their heads at the top of the ramps.
-ROOFS = [(-19.8, -12, 8.6, 14.9, 5.15), (12, 30, 8.6, 14.9, 5.15), (-12, 12, 8.6, 14.9, 5.9), (-6.5, 6.5, 5.7, 8.6, 5.9)]
+ROOFS = [(-20.2, -12, 7, 13.3, 5.15), (12, 29.4, 7, 13.3, 5.15), (-12, 12, 7, 13.3, 5.9), (-6.5, 6.5, 5.1, 7, 5.9)]
 # Edges with a railing: u0, v0, y0, u1, v1, y1.
-EDGES = [(-20.2, 11.6, .2, -5.5, 11.6, 3.0), (-5.5, 11.6, 3.0, 5.5, 11.6, 3.0), (5.5, 11.6, 3.0, 21, 11.6, 1.0),
-         (25.3, 8.6, 1, 25.3, 15.4, 1), (21, 8.5, 1, 25.3, 8.6, 1), (14.5, 8.45, 1.9, 21, 8.45, 1), (-20.2, 8.45, .2, -14.5, 8.45, 1.3),
-         (14.4, 5, 4.3, 14.4, 8.4, 4.3), (-14.4, 5, 4.3, -14.4, 8.4, 4.3),
-         (5.5, 8.45, 3.0, 14.4, 8.45, 4.3), (-5.5, 8.45, 3.0, -14.4, 8.45, 4.3), (-20.2, 15.45, .3, -10, 15.45, 1),
-         (-10, 15.45, 1, 25.3, 15.45, 1), (6, 4.95, 3.07, 14.4, 4.95, 4.3), (-6, 4.95, 3.07, -14.4, 4.95, 4.3)]
+EDGES = [(-20.6, 10, .3, -5.5, 10, 3.0), (-5.5, 10, 3.0, 5.5, 10, 3.0), (5.5, 10, 3.0, 20.6, 10, 1.0),
+         (24.7, 7.1, 1, 24.7, 13.9, 1), (20.6, 7, 1, 24.7, 7.1, 1), (14.5, 6.95, 1.8, 20.6, 6.95, 1),
+         (-20.6, 6.95, .3, -14.5, 6.95, 1.4), (14.4, 5, 4.3, 14.4, 6.9, 4.3), (-14.4, 5, 4.3, -14.4, 6.9, 4.3),
+         (5.5, 6.95, 3.0, 14.4, 6.95, 4.3), (-5.5, 6.95, 3.0, -14.4, 6.95, 4.3), (-20.6, 13.95, .3, -10, 13.95, 1),
+         (-10, 13.95, 1, 24.7, 13.95, 1), (6, 4.95, 3.07, 14.4, 4.95, 4.3), (-6, 4.95, 3.07, -14.4, 4.95, 4.3)]
+# The glass house at the entrance, open to the walk and to the ramps: its walls and its roof.
+HOUSE = (((-31.3, 7.1), (-20.6, 7.1)), ((-31.3, 13.3), (-31.3, 7.1)), ((-25.1, 13.3), (-31.3, 13.3)))
+HOUSE_ROOF = -31.5, -20.4, 6.9, 13.5, 4.7, 5
+# The house of wood at the north end.
+HUT = 25, 29, 7.2, 13
 
 
 def platform(m):
@@ -517,57 +524,60 @@ def platform(m):
     for a, b, c, d, e, f in EDGES:
         m.rail([P(a, b, c), P(d, e, f)], gap=2)
     for u in range(-28, 26, 6):
-        for v in (9.4, 14.2):
+        for v in (7.7, 12.6):
             m.tube("white", P(u, v, BED), P(u, v, .1), .3, 6)
-        m.tube("grey", P(u, 9.4, -4), P(u + 3, 14.2, .1), .15, 4)
+        m.tube("grey", P(u, 7.7, -4), P(u + 3, 12.6, .1), .15, 4)
     for u in (-12, -4, 4, 12):
         m.tube("white", P(u, 5.6, BED), P(u, 5.6, 2.9), .35, 6)
-        m.tube("grey", P(u, 5.6, -3), P(u, 9.4, .4), .18, 4)
+        m.tube("grey", P(u, 5.6, -3), P(u, 7.7, .4), .18, 4)
     for u0, u1, v0, v1, y in ROOFS:
         m.pane("clear", P(u0, v0, y), P(u1, v0, y), P(u1, v1, y), P(u0, v1, y))
         for u in np.arange(u0, u1 + .1, (u1 - u0) / round((u1 - u0) / 3.2)):
             m.beam("white", P(u, v0, y - .16), P(u, v1, y - .16), .12, .24, [0, 1, 0])
         for v in (v0 + .1, v1 - .1):
             m.beam("white", P(u0, v, y - .3), P(u1, v, y - .3), .16, .3, [0, 1, 0])
-    for u in (-19, -11, -3, 5, 13, 21, 25.2):
-        floor, top = np.interp(u, [-20.2, -10], [.2, 1]), 5.6 if abs(u) < 12 else 4.9
-        m.tube("white", P(u, 14.8, floor), P(u, 14.8, top), .11, 6)
-        m.tube("white", P(u, 11.6, floor), P(u, 11.6, top), .11, 6)
+    for u in (-19, -11, -3, 5, 13, 21, 24.6):
+        floor, top = np.interp(u, [-20.6, -10], [.3, 1]), 5.6 if abs(u) < 12 else 4.9
+        m.tube("white", P(u, 13.2, floor), P(u, 13.2, top), .11, 6)
+        m.tube("white", P(u, 10, floor), P(u, 10, top), .11, 6)
     for u in (-6.2, 0, 6.2):
-        m.tube("white", P(u, 8.45, 3), P(u, 8.45, 5.6), .11, 6)
-    # The glass house at the entrance, open to the walk and to the ramps.
-    for a, b in (((-30.7, 8.7), (-20.2, 8.7)), ((-30.7, 14.9), (-30.7, 8.7)), ((-24.8, 14.9), (-30.7, 14.9))):
+        m.tube("white", P(u, 6.95, 3), P(u, 6.95, 5.6), .11, 6)
+    for a, b in HOUSE:
         m.pane("clear", P(*a, .2), P(*b, .2), P(*b, 4.7), P(*a, 4.7))
         n = round(np.hypot(b[0] - a[0], b[1] - a[1]) / 1.6)
         for k in range(n + 1):
             u, v = np.array(a) + (np.array(b) - a) * k / n
             m.tube("white", P(u, v, .2), P(u, v, 4.7), .07, 4)
-    m.box("white", -30.9, -20, 8.5, 15.1, 4.7, 5)
-    m.box("white", 26, 30, 9, 14.8, 0, 4.1)
-    m.box("grey", 25.4, 30.6, 8.8, 15.4, -.3, 0)
+    m.box("white", *HOUSE_ROOF)
+    m.box("white", *HUT, 0, 4.1)
+    m.box("grey", 24.8, 29.4, 7, 13.9, -.3, 0)
 
 
-# The two bridges to the pier. The map draws their decks and railings, and this adds the white frames beside them.
-# Each: u of both frames, and the height of the deck at v = 15, 5 and beyond.
-BRIDGES = ((-35.45, -31.05, .3, -.7), (32.2, 36.2, .1, -.8))
+# The two bridges to the pier, OSM way/204068877. The map draws their decks and railings, and this adds the white frames
+# beside them. Each: u of both frames at the walk and at the pier, and how the deck of the map falls from its height at
+# the walk to -0.85, between two places in v.
+BRIDGES = (((-35.65, -35.35), (-31.7, -31.1), .3, (13, 4)), ((31.85, 31.85), (35.85, 36.25), .12, (13.9, 5.6)))
+
+
+def bridge(v, u, land, fall):
+    """A point of the deck beside a frame."""
+    return P(np.interp(v, [-46, 14], u[::-1]), v, np.interp(v, fall[::-1], [-.85, land]) - .05)
 
 
 def bridges(m):
-    for left, right, land, river in BRIDGES:
-        def low(v):
-            return np.interp(v, [2, 14], [river, land]) - .1
-        vs = np.linspace(12.5, -43.5, 15)
+    up = np.array([0, 2.9, 0])
+    for left, right, land, fall in BRIDGES:
+        vs = np.linspace(11, -45, 15)
         for u in (left, right):
+            at = lambda v: bridge(v, u, land, fall)
             for a, b in zip(vs, vs[1:]):
                 c = (a + b) / 2
-                m.tube("white", P(u, a, low(a)), P(u, c, low(c) + 2.9), .09, 4)
-                m.tube("white", P(u, c, low(c) + 2.9), P(u, b, low(b)), .09, 4)
-            line = [vs[0], 2, vs[-1]]
-            for h, inside in ((0, 0), (2.9, 1.6)):
-                m.path("white", [P(u, v, low(v) + h) for v in (line[0] - inside, 2, line[2] + inside)], .13, 5)
+                m.tube("white", at(a), at(c) + up, .09, 4)
+                m.tube("white", at(c) + up, at(b), .09, 4)
+            for h, inside in ((0 * up, 0), (up, 1.6)):
+                m.path("white", [at(v) + h for v in (vs[0] - inside, fall[1], vs[-1] + inside)], .13, 5)
         for a, b in zip(vs, vs[1:]):
-            c = (a + b) / 2
-            m.tube("white", P(left, c, low(c) + 2.9), P(right, c, low(c) + 2.9), .09, 4)
+            m.tube("white", *(bridge((a + b) / 2, u, land, fall) + up for u in (left, right)), .09, 4)
 
 
 def full():
@@ -641,14 +651,15 @@ def simple():
         m.add("white", [q[:3], [q[0], q[2], q[3]]])
     for u0, u1, v0, v1, y in ROOFS[:3]:
         m.add("clear", [[P(u0, v0, y), P(u0, v1, y), P(u1, v0, y)], [P(u1, v0, y), P(u0, v1, y), P(u1, v1, y)]])
-    for a, b in (((-30.7, 8.7), (-20.2, 8.7)), ((-30.7, 14.9), (-30.7, 8.7)), ((-24.8, 14.9), (-30.7, 14.9))):
+    for a, b in HOUSE:
         q = P(*a, .2), P(*b, .2), P(*b, 4.7), P(*a, 4.7)
         m.add("clear", [q[:3], [q[0], q[2], q[3]]])
-    m.box("white", -30.9, -20, 8.5, 15.1, 4.7, 5, (0, 3))
-    m.box("white", 26, 30, 9, 14.8, -.3, 4.1, (0,))
-    for left, right, _, river in BRIDGES:
-        u = right if left < 0 else left
-        m.pane("white", P(u, 12.5, 2.4), P(u, -43.5, river + 2.2), P(u, -43.5, river + 2.9), P(u, 12.5, 3.1))
+    m.box("white", *HOUSE_ROOF, (0, 3))
+    m.box("white", *HUT, -.3, 4.1, (0,))
+    for left, right, land, fall in BRIDGES:
+        u = right if left[0] < 0 else left
+        q = [bridge(v, u, land, (13, 4)) + [0, h, 0] for v, h in ((11, 2.2), (-45, 2.2), (-45, 2.9), (11, 2.9))]
+        m.pane("white", *q)
     return m
 
 
