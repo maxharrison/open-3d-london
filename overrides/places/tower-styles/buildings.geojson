@@ -58,7 +58,7 @@
         },
         "tags": {
           "building:colour": "#4a4e54",
-          "window:colour": "#5c7484",
+          "window:colour": "#485a67",
           "map:tower": "fins",
           "map:tower:colour": "#b9b0a2"
         },
@@ -191,7 +191,7 @@
         },
         "tags": {
           "building:colour": "#4c4f52",
-          "window:colour": "#44576a",
+          "window:colour": "#354453",
           "map:tower": "fins",
           "map:tower:colour": "#c2c5c6"
         },
@@ -213,7 +213,7 @@
         },
         "tags": {
           "building:colour": "#6d7f8a",
-          "window:colour": "#486070",
+          "window:colour": "#384b57",
           "map:tower": "sheet",
           "map:tower:colour": "#b3c0c7"
         },
@@ -281,7 +281,7 @@
         },
         "tags": {
           "building:colour": "#6c7072",
-          "window:colour": "#465058",
+          "window:colour": "#373e45",
           "map:tower": "fins",
           "map:tower:colour": "#c2c5c7"
         },
@@ -303,7 +303,7 @@
         },
         "tags": {
           "building:colour": "#3f4043",
-          "window:colour": "#5e656b",
+          "window:colour": "#494f53",
           "map:tower": "sheet",
           "map:tower:colour": "#2f3236"
         },
@@ -325,7 +325,7 @@
         },
         "tags": {
           "building:colour": "#5c6f80",
-          "window:colour": "#495e7a",
+          "window:colour": "#39495f",
           "map:tower": "sheet",
           "map:tower:colour": "#8fa0ae"
         },
@@ -437,7 +437,7 @@
         },
         "tags": {
           "building:colour": "#7c98a8",
-          "window:colour": "#497390",
+          "window:colour": "#395a70",
           "map:tower": "sheet",
           "map:tower:colour": "#d5dde0"
         },
@@ -480,10 +480,10 @@
           "building:colour": null
         },
         "tags": {
-          "building:colour": "#3b3a40",
-          "window:colour": "#4a6888",
+          "building:colour": "#2c2c33",
+          "window:colour": "#33496a",
           "map:tower": "sheet",
-          "map:tower:colour": "#39434f"
+          "map:tower:colour": "#2c3541"
         },
         "source": "https://commons.wikimedia.org/wiki/File:Manhattan_Loft_Gardens_2025-01-29.jpg (Sludge G, 2025-01-29, CC BY-SA 2.0) and https://commons.wikimedia.org/wiki/File:Manhattan_Loft_Gardens_2026-07-01.jpg (Matt Brown, 2026-07-01, CC BY 4.0)",
         "reason": "The Stratford. Smooth blue glass with thin dark lines. The west side is dark brown, which is left out. The colours are read from the photo, and set a little darker and greyer, because the page shows them brighter.",
@@ -547,7 +547,7 @@
         },
         "tags": {
           "building:colour": "#4e443c",
-          "window:colour": "#35547a",
+          "window:colour": "#29425f",
           "map:tower": "fins",
           "map:tower:colour": "#6f5d4c"
         },
@@ -637,10 +637,10 @@
           "building:colour": null
         },
         "tags": {
-          "building:colour": "#7d828b",
-          "window:colour": "#627a88",
+          "building:colour": "#5d6268",
+          "window:colour": "#47596a",
           "map:tower": "fins",
-          "map:tower:colour": "#a9a7ad"
+          "map:tower:colour": "#8b8a90"
         },
         "source": "https://commons.wikimedia.org/wiki/File:Halo_Tower,_Stratford_2025-08-17.jpg (Matt Brown, 2025-08-17, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:150_High_Street,_Stratford,_London,_October_2025_(1).jpg (Mortadella42, 2025-09-29, CC BY 4.0)",
         "reason": "Halo. Upright silver strips on pale glass. The red strips on one side are left out. The colours are read from the photo, and set a little darker and greyer, because the page shows them brighter.",
@@ -682,7 +682,7 @@
         },
         "tags": {
           "building:colour": "#93a0a9",
-          "window:colour": "#6f8290",
+          "window:colour": "#576570",
           "map:tower": "sheet",
           "map:tower:colour": "#cdd5da"
         },
@@ -704,7 +704,7 @@
         },
         "tags": {
           "building:colour": "#93a8b3",
-          "window:colour": "#5d7f97",
+          "window:colour": "#496376",
           "map:tower": "sheet",
           "map:tower:colour": "#cfdce1"
         },
@@ -793,7 +793,7 @@
         },
         "tags": {
           "building:colour": "#5b6670",
-          "window:colour": "#4a5d6e",
+          "window:colour": "#3a4956",
           "map:tower": "sheet",
           "map:tower:colour": "#bcc3c4"
         },
@@ -839,7 +839,7 @@
         },
         "tags": {
           "building:colour": "#96654e",
-          "window:colour": "#7d8f9b",
+          "window:colour": "#627079",
           "map:tower": "fins",
           "map:tower:colour": "#a97458"
         },
@@ -1158,7 +1158,7 @@
         },
         "tags": {
           "building:colour": "#a3aaad",
-          "window:colour": "#848f95",
+          "window:colour": "#677074",
           "map:tower": "sheet",
           "map:tower:colour": "#c9cdce"
         },
@@ -1293,7 +1293,7 @@
         },
         "tags": {
           "building:colour": "#8496a2",
-          "window:colour": "#556e7c",
+          "window:colour": "#425661",
           "map:tower": "sheet",
           "map:tower:colour": "#b9c4ca"
         },
@@ -1337,7 +1337,7 @@
         },
         "tags": {
           "building:colour": "#8ca0b0",
-          "window:colour": "#5a7083",
+          "window:colour": "#465766",
           "map:tower": "sheet",
           "map:tower:colour": "#a3b6c2"
         },
@@ -1425,7 +1425,7 @@
         },
         "tags": {
           "building:colour": "#4c4f52",
-          "window:colour": "#44576a",
+          "window:colour": "#354453",
           "map:tower": "fins",
           "map:tower:colour": "#c2c5c6"
         },
