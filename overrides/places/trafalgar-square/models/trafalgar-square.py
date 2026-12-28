@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 from kit import Model
-from sculpt import ball, block, box, cover, cut, finish, lathe, limb, loft, melt, person, quads, stack, stand, statue, walls
+from sculpt import ball, block, box, cover, cut, finish, lathe, limb, loft, melt, person, quads, stack, stand, statue
 
 HERE = Path(__file__).parent
 POINT = np.array([530000, 180480])

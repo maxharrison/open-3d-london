@@ -73,13 +73,6 @@ def cover(model, name, shape, height):
         model.add(name, [[(u, at(u, v), v) for u, v in c]])
 
 
-def walls(model, name, ring, h0, h1, closed=True):
-    """Upright faces along a line. Outside is to the right, so an outline goes anticlockwise."""
-    ring = np.asarray(ring, float)
-    low, high = (np.column_stack([ring[:, 0], np.full(len(ring), 1.) * h, ring[:, 1]]) for h in (h0, h1))
-    loft(model, name, [low, high], closed)
-
-
 # Statues. A lump is a function that gives how far points lie outside it, roughly in metres.
 def ball(middle, radii, turn=None):
     """An ellipsoid. turn has the directions of its axes as rows."""
