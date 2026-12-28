@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/charing-cross.glb",
-        "sha256": "b61062772627dd1b5d813a74c5b563f7344d0301d17e86e3c7ee43f7a257723f",
+        "sha256": "df4961a943dded3490b1feff83f2c2c11625fdb21844afedc7f8019811e8c320",
         "far": "models/charing-cross-far.glb",
-        "far_sha256": "7ad809ca9e4016b4c3678e3bc9a764987c6ce097d68a72a7d579c36a01b67385",
+        "far_sha256": "53be84cd3d55d9a44ec3690cc8f2138fdcfae500d660de2352d3b0b23e797d06",
         "landmark": true,
         "replaces": {
           "way/1376788580": 3,

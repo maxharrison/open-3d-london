@@ -10,7 +10,7 @@ import numpy as np
 
 from kit import Model
 
-LEVEL = 24.22                               # the level of the entry
+LEVEL = 24.33                               # the map puts y = 0 at 24.14 m, and all heights here are .2 m lower on it
 CREAM, ROOF, MAROON, IRON, GLASS, PAVING, BRONZE, BALLAST = "cream", "roof", "maroon", "iron", "glass", "paving", "bronze", "ballast"
 MATERIALS = {CREAM: (0xE2DCCB, 0, .7), ROOF: (0x888D90, .1, .7), MAROON: (0x7A3A30, 0, .8), IRON: (0x4C555A, .1, .7),
              GLASS: (0xB9C8CB, .2, .15), PAVING: (0xC9B595, 0, .8), BRONZE: (0x8E7F66, .3, .5), BALLAST: (0x57504A, 0, 1)}
