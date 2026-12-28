@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/nelsons-column.glb",
-        "sha256": "13e5f5b202b2add377d4dc6dceda4187bfa4f842f81e6b8be25ab2f1696434b0",
+        "sha256": "4a34aa49d8e5bf095ea40138bfe202a0d5a2417ef0395e9b43129ff9b5727b6e",
         "far": "models/nelsons-column-far.glb",
-        "far_sha256": "0bbdced0da05098151c501863af50d2f3d22db93c8df61ab977902211a0e4cf6",
+        "far_sha256": "92235d4297b66110825087a8cbab4a5469d94cd06dd8ddad7a7c37fadd39f7c6",
         "alone": true,
         "replaces": {
           "way/150920358": 14,
@@ -176,7 +176,7 @@
       "properties": {
         "action": "add",
         "file": "models/trafalgar-square.glb",
-        "sha256": "934912b6a2ec31f9f4de4240deedb3a1fe096ef55514a5f5cc616665f9408bd8",
+        "sha256": "942f8285cd08d6dda69eae08ddc986f18b7e119bfebfd31904d2cacc062b2b58",
         "far": "models/trafalgar-square-far.glb",
         "far_sha256": "b70366a622e955aafe4724b0d9f313104be7d909e9d6315984189555e3a8eaae",
         "alone": true,

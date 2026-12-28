@@ -362,5 +362,5 @@ def far():
 
 
 if __name__ == "__main__":
-    finish(full(), POINT, HERE / "trafalgar-square.glb")
+    finish(full(), POINT, HERE / "trafalgar-square.glb", {"bronze": 60})
     finish(far(), POINT, HERE / "trafalgar-square-far.glb")
