@@ -15,8 +15,8 @@ from shapely.affinity import scale
 from kit import Front, Model
 from shapes import block, cover, frame, p3, poly, sheet, sides, tube
 
-MATERIALS = {"stone": (0xC6C3BA, 0, .85), "white": (0xCECCC5, 0, .75), "glass": (0x4C5A60, 0, .08), "timber": (0x6A3E22, 0, .55),
-             "dark": (0x2F2B2B, .1, .6), "gold": (0xC9962B, .55, .35), "brick": (0x8A7560, 0, .9), "roof": (0x74746F, 0, .95)}
+MATERIALS = {"stone": (0xC6C3BA, 0, .85), "white": (0xCECCC5, 0, .75), "glass": (0x4C5A60, 0, .08), "timber": (0x5C3F2A, 0, .55),
+             "dark": (0x2F2B2B, .1, .6), "gold": (0xC9962B, .55, .35), "brick": (0x7B6C5C, 0, .9), "roof": (0x74746F, 0, .95)}
 BASE = -2.6
 WEST, EAST, SOUTH = -6.85, 10.75, -27.6                     # The front block
 W = EAST - WEST
@@ -84,8 +84,9 @@ def main_front(m, far):
         f.reveal("stone", shape, -.45, 0)
         f.relief("stone", shape.difference(window), -.45, -.45, "none")
         f.relief("glass", window, -.5, -.5, "none")
-        for r in (.16, -.16):
-            f.box("white", x + r - .03, x + r + .03, 11.8, 13.2, -.5, -.44, (0, 1, 4))
+        for z in (12, 12.33, 12.66, 13):
+            f.relief("white", window.intersection(s.box(x - 1, z - .03, x + 1, z + .03)), -.46, -.46, "none")
+        f.relief("white", window.intersection(s.box(x - .03, 0, x + .03, 20)), -.45, -.45, "none")
         f.surround("white", window, .16, -.45, -.3, False)
         f.garland("white", x - .85, x + .85, 13.75, .35, -.42, .13, 7)
         f.bump("white", x, 13.6, .26, -.45, .3, 6)
@@ -191,24 +192,24 @@ def turret(m, f, far):
     # Eight columns stand on the corners. The faces that look to the street and along it are open, the others are closed.
     at = lambda angle, r: (x + r * np.sin(np.radians(angle)), d + r * np.cos(np.radians(angle)))
     n = 8
-    f.lathe("stone", x, d, [(2.75, 14.8), (2.75, 19), (2.6, 19), (2.6, 19.35), (0, 19.35)], n)
-    f.lathe("white", x, d, [(0, 22.4), (2.55, 22.4), (2.62, 22.9), (2.95, 23.05), (2.95, 23.3), (1.95, 23.3), (1.95, 23.75)], n)
+    f.lathe("stone", x, d, [(3, 14.8), (3, 19), (2.95, 19.35), (0, 19.35)], n)
+    f.lathe("white", x, d, [(0, 22.4), (2.8, 22.4), (2.85, 22.9), (3.15, 23.05), (3.15, 23.3), (2, 23.3), (2, 23.75)], n)
     f.lathe("white", x, d, [(1.85, 23.75), *[(1.8 * np.cos(a), 23.8 + 1.95 * np.sin(a)) for a in np.linspace(.1, 1.36, 3 if far else 6)], (.4, 25.8),
                             (.32, 26.2), (.46, 26.35), (.46, 26.55), (.3, 26.7), (.22, 26.9), (0, 26.9)], 8 if far else 16)
     for k in range(8):
         a = 22.5 + 45 * k
-        s_, q = at(a, 2.32)
-        f.lathe("white", s_, q, [(.3, 19.35), (.3, 19.55), (.21, 19.6), (.19, 22), (.32, 22.4)] if not far else [(.25, 19.35), (.25, 22.4)], 4 if far else 9)
+        s_, q = at(a, 2.55)
+        f.lathe("white", s_, q, [(.36, 19.35), (.36, 19.6), (.27, 19.65), (.24, 21.95), (.4, 22.4)] if not far else [(.25, 19.35), (.25, 22.4)], 4 if far else 9)
         if not far:                                         # A scroll over each column
-            s_, q = at(a, 2.45)
+            s_, q = at(a, 2.6)
             f.lathe("white", s_, q, [(.34, 23.3), (.3, 23.6), (.12, 23.75), (0, 23.78)], 6)
     for k in range(4):
         a = 45 + 90 * k
-        (s0, d0), (s1, d1) = at(a - 17, 2.2), at(a + 17, 2.2)
-        (s2, d2), (s3, d3) = at(a + 17, 1.75), at(a - 17, 1.75)
+        (s0, d0), (s1, d1) = at(a - 16, 1.95), at(a + 16, 1.95)
+        (s2, d2), (s3, d3) = at(a + 16, 1.6), at(a - 16, 1.6)
         m.hexa("stone", [f.at(p, z, q) for z in (19.35, 22.4) for p, q in ((s0, d0), (s1, d1), (s2, d2), (s3, d3))])
         if not far:                                         # A lamp in front of each closed face
-            s_, q = at(a, 2.5)
+            s_, q = at(a, 2.45)
             f.lathe("dark", s_, q, [(.05, 19.35), (.08, 20.3), (.16, 20.7), (.05, 20.8)], 5)
             f.lathe("gold", s_, q, [(.12, 20.8), (.13, 21), (0, 21.3)], 5)
     dancer(m, f, far, x, d, 26.9)

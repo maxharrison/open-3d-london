@@ -210,9 +210,9 @@
       "properties": {
         "action": "add",
         "file": "models/victoria-palace.glb",
-        "sha256": "bd78e17068138d23b9b094c187ba6321fead88f119157dc7a644454dad6d679a",
+        "sha256": "ceb7d94962db9eefbdc563ccfff2bd173ddc1de17ab75af9e0a5583e387adeae",
         "far": "models/victoria-palace-far.glb",
-        "far_sha256": "0d1bae53c67a9dd70412213d14e13c8a3a4617504f060c11b61f4e69bae6aaa2",
+        "far_sha256": "5bfc69281aab3049a14f1c0badc91f9ad8d2f0c4426098ef7851efed07e70640",
         "landmark": true,
         "replaces": {
           "way/107160897": 17,
@@ -249,6 +249,61 @@
             "author": "Christinagrabelusshaikh",
             "date": "2025-09-30",
             "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Street_and_Cardinal_Place,_London,_England_(U.K.)_(53323022574).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-09-01",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-123-victoria-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529322,
+          179189
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/123-victoria-street.glb",
+        "sha256": "6ba2e30b54076bda95c4b5f78d73cb03507e054a7478b361d2f9b3743beefcd4",
+        "far": "models/123-victoria-street-far.glb",
+        "far_sha256": "027ab26f2013f27691b2019a212ce18c931b51fbaa4a16d20e68813d0484ae1d",
+        "landmark": true,
+        "replaces": {
+          "way/118705197": 13,
+          "way/1436675437": 1,
+          "way/1436675439": 1,
+          "way/1436675438": 1,
+          "way/1436675440": 1,
+          "way/1436675443": 1,
+          "way/1436675433": 1,
+          "way/1436675434": 1,
+          "way/1436675435": 1,
+          "way/1436675436": 1,
+          "way/1436675441": 1,
+          "way/1436675442": 1
+        },
+        "source": "OSM way/118705197 v13 and its parts for the plan and the floors, EA 1 m LiDAR (first return DSM) for the heights and the east wing, and the listed photos for the bands of glass and granite, the sloping edges and the columns.",
+        "reason": "Offices of granite and glass that step in and out in square bays, with columns along the street and a road through the middle. The generated building is pale with plain windows.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_St_-_geograph.org.uk_-_8312130.jpg",
+            "author": "N Chadwick",
+            "date": "2025-02-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Westminster_City_Hall.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:Victoria_Street_and_Cardinal_Place,_London,_England_(U.K.)_(53323022574).jpg",
