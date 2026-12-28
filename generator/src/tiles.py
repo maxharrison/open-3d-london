@@ -15,7 +15,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinat
 
 from banks import Banks, tread_areas
 from cells import CELL, ORIGIN, OUT, TILE, inside, pack_mesh, planes, read_area, save, split
-from decks import ABUTMENT, DEPTH, PAVED, lay_out, polygonal, structure
+from decks import ABUTMENT, DEPTH, PAVED, dig_streets, lay_out, polygonal, structure
 from far import HEIGHTS, write_far
 from sites import dig, moved as from_cell
 from spans import join_models
@@ -346,7 +346,7 @@ def build_cell(folder, cell, tiles, kinds, corner, near, hidden, frames):
     return [*cell, mask, west, north, east, south, bottom, top]
 
 
-def build_tiles(layers, constraints, decks, passages, flights, steps, rails, grades):
+def build_tiles(layers, constraints, decks, passages, flights, steps, rails, grades, dips):
     about = read_area()
     folder = OUT / about["piece"]
     # Only pieces of the same map can stay beside this one.
@@ -381,6 +381,7 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
         level = next((known for point, known in CANALS.items() if water.contains(s.Point(point))), level)
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
+    dig_streets(dips, origin, heights, smoothed)
     lay_out(decks, layers, origin, heights, smoothed)
     roads = [deck for deck in decks if not deck.rail]
     streets = [s.transform(p, lambda xy: (xy - origin) * [1, -1])
