@@ -375,6 +375,9 @@ def tracks(m, detail):
             for d in (-.72, .72):
                 box(m, DARK, c + d - .14, c + d + .14, HEADS + .2, HEADS + 1.2, bed, bed + .6, (0,))
     wall(m, PAVING, (PLATFORMS[0][0], END + 1.8), (PLATFORMS[1][1], END + 1.8), DEPTH, low + lip, AWAY)
+    if not detail:
+        # The map's own platforms drop just before the end, and people got in below the floor there. A step catches them.
+        flat(m, PAVING, PLATFORMS[0][0], BEDS[-1][1], END + 1.8, END + 2.6, low - .3)
     # West of the first bed the wall of the shed ends early. In the south-east a wall closes the shed beside the concourse.
     u0, _, bed, _ = BEDS[0]
     strip(m, STONE, [at(u0, v, DEPTH) for v in (82, 91.6, 99.4)], [at(u0, v, z + lip) for v, z in ((82, bed), (91.6, bed), (99.4, low))], LEFT)

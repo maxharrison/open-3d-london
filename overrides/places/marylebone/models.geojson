@@ -22,7 +22,7 @@
         "file": "models/marylebone.glb",
         "sha256": "723ca0bdc4eb252d60122a42a38cfd5d678966cb51114b17216ef601425d538d",
         "far": "models/marylebone-far.glb",
-        "far_sha256": "fdcb31eca386bce7c26775b53294a165bba0f45a7dc12b0f22db171d0764c387",
+        "far_sha256": "f0ea74b5320bf454371cff4f123c14c8e7a104b3ff75fcf8d3d35286305ae9fd",
         "alone": true,
         "level": 30.11,
         "replaces": {

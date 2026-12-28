@@ -489,7 +489,7 @@ def tube_roof(m, detail):
     for a, b, c, d in zip(east, east[1:], top[1:], top):
         look = np.cross(b - a, UP)
         lift = lambda p, z: np.array([p[0], z - LEVEL, p[2]])
-        for f in (look, -look):
+        for f in (look, -look) if detail else (look,):
             quad(m, WHITE, lift(a, FLOOR - .8), lift(b, FLOOR - .8), c, d, f)
 
 
@@ -677,15 +677,12 @@ def ground(m, detail):
             quad(m, PAVING, *(at(*r, FLOOR) for r in (a, b, c, d)), UP)
             if detail:
                 quad(m, STONE, at(*a, BED), at(*b, BED), at(*b, FLOOR), at(*a, FLOOR), side(a, b))
-    if not detail:
-        end = 1
     for x0, x1 in beds:
         (a, d), (b, c) = line(x0), line(x1)
         d, c = a + (d - a) * end, b + (c - b) * end
         quad(m, DARK, *(at(*r, BED) for r in (a, b, c, d)), UP)
         quad(m, STONE, at(*d, BED), at(*c, BED), at(*c, FLOOR), at(*d, FLOOR), side(d, c))
-        if detail:
-            quad(m, PAVING, at(*d, FLOOR), at(*c, FLOOR), at(*line(x1)[1], FLOOR), at(*line(x0)[1], FLOOR), UP)
+        quad(m, PAVING, at(*d, FLOOR), at(*c, FLOOR), at(*line(x1)[1], FLOOR), at(*line(x0)[1], FLOOR), UP)
         for p, q, hand in ((a, d, True), (b, c, False)):
             if detail:
                 wall(m, STONE, [p, q], BED, FLOOR, hand)
@@ -1028,6 +1025,16 @@ def victory_arch(m, detail):
         quad(m, STONE, f.at(x, h(DEPTH), start), f.at(y, h(DEPTH), start), f.at(y, h(z0 + .9), start), f.at(x, h(z0 + .9), start), f.normal)
         # The passage behind.
         quad(m, STONE, f.at(x, h(6), -deep), f.at(x, h(6), -13.6), f.at(x, h(lintel), -13.6), f.at(x, h(lintel), -deep), -across)
+    # The passage and the gate in the wall of the concourse do not quite line up. A wall closes the gap on both sides.
+    q, r = np.array(INNER[0]), np.array(INNER[1])
+    along = (r - q) / np.hypot(*(r - q))
+    gate = [at(*(q + along * s_), FLOOR) for s_ in (15.2 - 3.6, 15.2 + 3.6)]
+    for x, hand in side_walls:
+        a = f.at(x, h(6), -13.6)
+        b = min(gate, key=lambda g: np.hypot(*(g - a)[[0, 2]]))
+        b = np.array([b[0], a[1], b[2]])
+        tall = (h(lintel) - h(6)) * UP
+        quad(m, STONE, a, b, b + tall, a + tall, f.at(c, 0, 0) - f.at(x, 0, 0))
     quad(m, WHITE, *(f.at(x, h(lintel), d) for x, d in ((c - half, -deep), (c + half, -deep), (c + half, -13.6), (c - half, -13.6))), DOWN)
     quad(m, PAVING, f.at(c - half, h(FLOOR), stop), f.at(c + half, h(FLOOR), stop), f.at(c + half, h(FLOOR), -14), f.at(c - half, h(FLOOR), -14), UP)
     if detail:
