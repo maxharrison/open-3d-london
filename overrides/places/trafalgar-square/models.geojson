@@ -104,9 +104,9 @@
       "properties": {
         "action": "add",
         "file": "models/trafalgar-fountains.glb",
-        "sha256": "fdcf1bb12f2376655a7e9c38d595e7b855b73339b23a11cb8c011d8c5b4b4b07",
+        "sha256": "30f41db5fd0c8424b5e5c114eebf0a321cc699dc9fa9d809b115216dfaaacfb4",
         "far": "models/trafalgar-fountains-far.glb",
-        "far_sha256": "ba176c7c64697d66e4f560705b8af937fba8074cf47bdbf929c85fe3ce1fc64b",
+        "far_sha256": "3a8d70d81627de389a58cb3d878eabd9652eabc3b2e276430dc38f6ed6d1013b",
         "alone": true,
         "level": 9.3,
         "source": "OSM relations 5257684 v7 and 13047719 v5 with the walls 95782138 v9 and 150915494 v7 for the basins, ways 153342445 v7 and 969826222 v2 for the round bases, nodes 9552480429 to 9552480432 v2 for the bronze groups, EA 1 m LiDAR (first return DSM) for the water, the rim and the bowls, and the listed photos for the shapes.",

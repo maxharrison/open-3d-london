@@ -18,8 +18,8 @@ DEEP = -3
 RIM, WATER = 1.2, .85
 # The middle of a bronze group from the middle of its fountain, to the east and to the west.
 GROUP = 10.75
-COLOURS = {"rim": (0x7d7b75, 0, .8), "basin": (0x8c8169, 0, .7), "bowl": (0x6b6251, 0, .7), "bronze": (0x59645d, .15, .55),
-           "spray": (0xd3dcde, 0, .5), "water": (0x1f4b4d, 0, .15)}
+COLOURS = {"rim": (0x7d7b75, 0, .8), "basin": (0x978b71, 0, .7), "bowl": (0x6b6251, 0, .7), "bronze": (0x66716a, .15, .55),
+           "spray": (0xd3dcde, 0, .5), "water": (0x88aca7, 0, .12)}
 
 
 def outline(u, v, inset, h, steps=14):
@@ -140,5 +140,5 @@ def far():
 
 
 if __name__ == "__main__":
-    finish(full(), POINT, HERE / "trafalgar-fountains.glb")
+    finish(full(), POINT, HERE / "trafalgar-fountains.glb", {"bronze": 85, "rim": 35, "basin": 35, "bowl": 35, "spray": 60})
     finish(far(), POINT, HERE / "trafalgar-fountains-far.glb")
