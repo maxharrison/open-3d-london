@@ -1,0 +1,293 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/814956421",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "height": "15"
+        },
+        "tags": {
+          "height": "64"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Camellia House, Paddington. OSM says 15 m, LiDAR reads a median of 63 m and a p90 of 64 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/814956420",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "height": "15"
+        },
+        "tags": {
+          "height": "58"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Betula House, Paddington. OSM says 15 m, LiDAR reads a median of 56 m and a p90 of 58 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/814956422",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "height": "15"
+        },
+        "tags": {
+          "height": "59"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Dahlia House, Paddington. OSM says 15 m, LiDAR reads a median of 53 m and a p90 of 59 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/814956419",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "height": "15"
+        },
+        "tags": {
+          "height": "51"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Aster House, Paddington. The roof is stepped, from about 40 to 51 m. OSM says 15 m, LiDAR reads a median of 40 m and a p90 of 51 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/814956418",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "height": "15"
+        },
+        "tags": {
+          "height": "47"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A block of flats beside Aster House. The roof is stepped, from about 33 to 47 m. OSM says 15 m, LiDAR reads a median of 33 m and a p90 of 47 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1546082729",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "height": "16"
+        },
+        "tags": {
+          "height": "51"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Part of Brick Kiln 2, Lewisham. 16 may be the number of floors. OSM says 16 m, LiDAR reads a median of 50 m and a p90 of 51 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/15999248",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "height": "20"
+        },
+        "tags": {
+          "height": "60"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A block of flats in Church Street, Paddington. The roof is stepped, from about 37 to 60 m. OSM says 20 m, LiDAR reads a median of 53 m and a p90 of 60 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1183695595",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "height": "20"
+        },
+        "tags": {
+          "height": "60"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Asquith House, a part of relation/15999248 with the same wrong height. OSM says 20 m, LiDAR reads a median of 53 m and a p90 of 60 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/15999249",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "height": "20"
+        },
+        "tags": {
+          "height": "40"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Garrett Mansions, Edgware Road. OSM says 20 m, LiDAR reads a median of 38 m and a p90 of 40 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/3603889",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "height": "3"
+        },
+        "tags": {
+          "height": "36"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Grosvenor House Hotel, Park Lane. OSM says 3 m, LiDAR reads a median of 31 m and a p90 of 36 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/288304680",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "height": "25"
+        },
+        "tags": {
+          "height": "60"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "5 Merchant Square, Paddington. OSM says 25 m, LiDAR reads a median of 51 m and a p90 of 60 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/57777272",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "height": "25"
+        },
+        "tags": {
+          "height": "64"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Paddington Gardens. The roof is stepped, from about 30 to 64 m. OSM says 25 m, LiDAR reads a median of 50 m and a p90 of 64 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/1817062",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "height": "18"
+        },
+        "tags": {
+          "height": "39"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Fountain House, Park Lane. Its 10 floors and roof floor need about twice 18 m. OSM says 18 m, LiDAR reads a median of 38 m and a p90 of 39 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/11707154",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "height": "13"
+        },
+        "tags": {
+          "height": "38"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A stone part at E535071 N185168. Its note in OSM says that the height is estimated. OSM says 13 m, LiDAR reads a median of 32 m and a p90 of 38 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/125751764",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "height": "45"
+        },
+        "tags": {
+          "height": "63"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A glass block at E529788 N182663. OSM says 45 m, LiDAR reads a median of 63 m and a p90 of 63 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/331904806",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "height": "10 m"
+        },
+        "tags": {
+          "height": "28"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite, flown 2017 to 2020) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "A part at E529218 N181897. OSM says 10 m, LiDAR reads a median of 27 m and a p90 of 28 m above the ground. Set to the p90.",
+        "reviewed": false
+      }
+    }
+  ]
+}
