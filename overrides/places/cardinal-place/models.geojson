@@ -1,0 +1,129 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cardinal-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529165,
+          179266
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cardinal-place.glb",
+        "sha256": "def9edb4b9217148680ff63e422b920bd641f4df43fb8a94808bfeb3117b673e",
+        "far": "models/cardinal-place-far.glb",
+        "far_sha256": "42ce35ac3dcf04aeb0527ac601ed0e0dcba64c653b0023d4ff3b7f2462ec4036",
+        "alone": true,
+        "level": 5.35,
+        "replaces": {
+          "way/107063631": 7,
+          "way/107063630": 10
+        },
+        "source": "OSM way/107063631 v7 and way/107063630 v10 for the outlines, EA 1 m LiDAR (first return DSM) for the curve of the roof, all terraces and the edge of the canopy, and the listed photos for the floors, the shops, the ribs and the passage.",
+        "reason": "The generated buildings are two closed blocks with flat roofs. The curved roof, the glass front that comes down to a point, the covered walk and the canopy behind are missing.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Cardinal_Place.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Portland_House_Cardinal_Place.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place,_London_interior_crossing_in_2026.jpg",
+            "author": "Blythwood",
+            "date": "2026-11-19",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Building_One_at_Cardinal_Place_-_geograph.org.uk_-_3926897.jpg",
+            "author": "Thomas Nugent",
+            "date": "2014-04-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place,_Victoria_-_geograph.org.uk_-_7360912.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-12-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_(3709860013).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2009-07-10",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:100_Victoria_Street,_Westminster.jpg",
+            "author": "Antiquary",
+            "date": "2016-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk_(54261825029).jpg",
+            "author": "Amanda Slater from Coventry, West Midlands, UK",
+            "date": "2025-01-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk,_Cardinal_Place,_from_above_-_geograph.org.uk_-_1293972.jpg",
+            "author": "David Hawgood",
+            "date": "2009-05-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk_(4)_-_geograph.org.uk_-_2374749.jpg",
+            "author": "Basher Eyre",
+            "date": "2011-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_garden,_Cardinal_Place,_Victoria_-_geograph.org.uk_-_1293953.jpg",
+            "author": "David Hawgood",
+            "date": "2009-05-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shopping_centre,_Bessenden_Place_SW1_-_geograph.org.uk_-_2581019.jpg",
+            "author": "Robin Sones",
+            "date": "2011-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Cardinal_Place_Shopping_Centre_-_geograph.org.uk_-_7930371.jpg",
+            "author": "Lewis Clarke",
+            "date": "2024-11-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_in_Victoria_-_geograph.org.uk_-_8218310.jpg",
+            "author": "Mr Ignavy",
+            "date": "2025-09-24",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
