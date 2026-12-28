@@ -14,8 +14,8 @@ from kit import Front, Model
 LEVEL = 13.27                               # where the map puts y = 0
 DEPTH = 9                                   # the foot of all walls. The ground falls to 11.4 m in the west
 STONE, WORN, SHADE, LEAD, ZINC, GLASS, SKY, IRON = "stone", "worn", "shade", "lead", "zinc", "glass", "skylight", "iron"
-MATERIALS = {STONE: (0xC3BAA9, 0, .85), WORN: (0x9E9585, 0, .9), SHADE: (0xA18F76, 0, .9), LEAD: (0x727577, .1, .7), ZINC: (0x999EA2, .1, .6),
-             GLASS: (0x3A4248, .1, .2), SKY: (0x9DA3A5, 0, .5), IRON: (0x202226, .2, .6)}
+MATERIALS = {STONE: (0xC3BAA9, 0, .85), WORN: (0x9E9585, 0, .9), SHADE: (0xA18F76, 0, .9), LEAD: (0x727577, .1, .7), ZINC: (0x787D80, .1, .7),
+             GLASS: (0x3A4248, .1, .2), SKY: (0x868C8E, 0, .6), IRON: (0x202226, .2, .6)}
 
 TURN = np.radians(15.95)
 U, V = np.array([np.cos(TURN), np.sin(TURN)]), np.array([-np.sin(TURN), np.cos(TURN)])
@@ -440,7 +440,7 @@ def crown(m):
         middle = (s0 + s1) / 2
         attic(m, middle - 3.1, middle + 3.1, face - .02, face + .9, 29.4)
         attic(m, *sorted((side * 5, side * 11)), 7.2 if side < 0 else 7.42, 10.5, 30.25, (side,))
-    box(m, IRON, -31.9, -31.72, 7.5, 7.68, 29, 36)          # the flagpole
+    box(m, STONE, -31.9, -31.72, 7.5, 7.68, 29, 36)          # the flagpole
 
 
 def post(m, p, step, half):
