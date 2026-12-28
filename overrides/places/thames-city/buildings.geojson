@@ -15,14 +15,13 @@
           "building:levels": null
         },
         "tags": {
-          "height": "177",
           "building:colour": "#b4b5b0",
           "window:colour": "#59636b",
           "map:tower": "frame",
           "map:tower:colour": "#b4b5b0"
         },
-        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0. Style and colours: https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Wandsworth_Road,_London,_November_2025_(1).jpg (Gazamp, 2025-11, CC BY-SA 4.0)",
-        "reason": "No. 8 Thames City, Nine Elms. OSM gives the part no height and no floors, so the map draws a tower as a block of 10 m, like the podium. LiDAR reads median 159.7, p90 174.3, p98 177.1, max 178.4 m above ground 2.6 m ODN (967 m²). The roof is stepped, and 89% of it is above 100 m. Set to the p98. The photo shows a stepped tower with a pale grey grid in this direction.",
+        "source": "https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Wandsworth_Road,_London,_November_2025_(1).jpg (Gazamp, 2025-11, CC BY-SA 4.0)",
+        "reason": "No. 8 Thames City, Nine Elms. A tower of about 177 m with a stepped roof and a pale grey grid, seen in this direction in the photo. OSM gives it no height, and the build takes that from LiDAR.",
         "reviewed": false
       }
     },
@@ -40,14 +39,13 @@
           "building:levels": null
         },
         "tags": {
-          "height": "125",
           "building:colour": "#b4b5b0",
           "window:colour": "#59636b",
           "map:tower": "frame",
           "map:tower:colour": "#b4b5b0"
         },
-        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0. Style and colours: https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Wandsworth_Road,_London,_November_2025_(1).jpg (Gazamp, 2025-11, CC BY-SA 4.0)",
-        "reason": "No. 9 Thames City, Nine Elms. OSM gives the part no height and no floors, so the map draws a tower as a block of 10 m, like the podium. LiDAR reads median 90.3, p90 121.9, p98 124.8, max 125.0 m above ground 3.6 m ODN (1,114 m²). The roof is stepped, or the tower was not finished at the survey. Set to the p98. The photo shows a stepped tower with a pale grey grid in this direction.",
+        "source": "https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Wandsworth_Road,_London,_November_2025_(1).jpg (Gazamp, 2025-11, CC BY-SA 4.0)",
+        "reason": "No. 9 Thames City, Nine Elms. A tower of about 125 m with a stepped roof and a pale grey grid, seen in this direction in the photo. OSM gives it no height, and the build takes that from LiDAR.",
         "reviewed": false
       }
     }
