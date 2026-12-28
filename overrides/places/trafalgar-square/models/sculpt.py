@@ -5,6 +5,9 @@ All parts are drawn in the axes of the square: u to the east along the foot of t
 u = 0, v = 0 is the middle of the foot of the steps. h = 0 is 9.3 m above sea level, the paving of the square in the
 survey. The map draws its paving 0.15 m higher."""
 
+import json
+import struct
+
 import numpy as np
 import scipy.sparse as sparse
 import shapely as s
@@ -14,8 +17,9 @@ TURN = np.radians(16.7)
 MIDDLE = np.array([530000.06, 180478.2])
 
 
-def finish(model, point, path):
-    """Turn a model from the axes of the square to east, up and south of its point, and write it."""
+def finish(model, point, path, smooth=None):
+    """Turn a model from the axes of the square to east, up and south of its point, and write it. smooth has the
+    materials that look round, with the angle in degrees at which an edge stays sharp."""
     c, t = np.cos(TURN), np.sin(TURN)
     east, north = MIDDLE - point
     for parts in model.tris.values():
@@ -23,6 +27,59 @@ def finish(model, point, path):
             u, h, v = np.moveaxis(p, -1, 0)
             parts[k] = np.stack([east + u * c - v * t, h, -(north + u * t + v * c)], -1)
     model.save(path)
+    if smooth:
+        add_normals(path, smooth)
+
+
+def add_normals(path, creases):
+    """Give the parts of a GLB with these materials a normal at each corner: the mean of the faces round it, or that of
+    its own face where the mean turns more than the crease of the material away, as on the edge of a box. The kit writes no normals, and without them the map shows every face flat."""
+    data = path.read_bytes()
+    size = struct.unpack("<I", data[12:16])[0]
+    doc, old, blob = json.loads(data[20:20 + size]), data[28 + size:], b""
+
+    def read(k, kind, width):
+        a = doc["accessors"][k]
+        return np.frombuffer(old, kind, a["count"] * width, doc["bufferViews"][a["bufferView"]]["byteOffset"]).reshape(-1, width)
+    views, accessors = [], []
+
+    def write(array, target, more):
+        nonlocal blob
+        raw = array.tobytes()
+        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(raw), "target": target})
+        blob += raw + b"\0" * (-len(raw) % 4)
+        accessors.append({"bufferView": len(views) - 1, "count": len(array)} | more)
+        return len(accessors) - 1
+    for part in doc["meshes"][0]["primitives"]:
+        k = part["indices"]
+        v, t = read(part["attributes"]["POSITION"], "<f4", 3), read(k, "<u2" if doc["accessors"][k]["componentType"] == 5123 else "<u4", 1).reshape(-1, 3).astype(int)
+        columns = v
+        crease = creases.get(doc["materials"][part["material"]]["name"])
+        if crease:
+            p = v[t].astype(float)
+            face = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+            face /= np.maximum(np.linalg.norm(face, axis=1), 1e-12)[:, None]
+            a, b = np.roll(p, -1, 1) - p, np.roll(p, 1, 1) - p
+            angle = np.arccos(np.clip((a * b).sum(2) / np.maximum(np.linalg.norm(a, axis=2) * np.linalg.norm(b, axis=2), 1e-12), -1, 1)).ravel()
+            normal = np.zeros((len(v), 3))
+            np.add.at(normal, t.ravel(), np.repeat(face, 3, 0) * angle[:, None])
+            normal /= np.maximum(np.linalg.norm(normal, axis=1), 1e-12)[:, None]
+            normal, own = normal[t.ravel()], np.repeat(face, 3, 0)
+            sharp = (normal * own).sum(1) < np.cos(np.radians(crease))
+            normal[sharp] = own[sharp]
+            # A normal of a face without a size points up.
+            normal[np.linalg.norm(normal, axis=1) < .5] = 0, 1, 0
+            columns, t = np.unique(np.column_stack([v[t.ravel()], normal.round(2)]).astype("<f4"), axis=0, return_inverse=True)
+        part["attributes"]["POSITION"] = write(columns[:, :3], 34962, {"componentType": 5126, "type": "VEC3", "min": columns[:, :3].min(0).tolist(), "max": columns[:, :3].max(0).tolist()})
+        if columns.shape[1] > 3:
+            n = columns[:, 3:] / np.linalg.norm(columns[:, 3:], axis=1)[:, None]
+            part["attributes"]["NORMAL"] = write(n.astype("<f4"), 34962, {"componentType": 5126, "type": "VEC3"})
+        wide = len(columns) >= 65536
+        part["indices"] = write(t.reshape(-1).astype("<u4" if wide else "<u2"), 34963, {"componentType": 5125 if wide else 5123, "type": "SCALAR"})
+    doc |= {"bufferViews": views, "accessors": accessors, "buffers": [{"byteLength": len(blob)}]}
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    path.write_bytes(struct.pack("<IIIII", 0x46546C67, 2, 28 + len(text) + len(blob), len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + blob)
 
 
 # Plain shapes. Corners go anticlockwise as seen from outside.
@@ -197,8 +254,9 @@ def skin(lump, low, high, step):
     return corners, np.concatenate(tris)
 
 
-def simplify(v, t, wanted):
-    """Collapse edges until about the wanted number of triangles is left, first where the surface is flat."""
+def simplify(v, t, wanted, care=None):
+    """Collapse edges until about the wanted number of triangles is left, first where the surface is flat. care gives
+    how much more a place counts."""
     v, t = v.copy(), t.copy()
 
     def planes(v, t):
@@ -211,6 +269,8 @@ def simplify(v, t, wanted):
     q = np.zeros((len(v), 4, 4))
     for k in range(3):
         np.add.at(q, t[:, k], each)
+    if care:
+        q *= care(v)[:, None, None]
     refused = np.zeros(0, int)
     for _ in range(400):
         if len(t) <= wanted:
@@ -267,10 +327,10 @@ def simplify(v, t, wanted):
     return v, t
 
 
-def statue(lump, low, high, step, wanted):
+def statue(lump, low, high, step, wanted, care=None):
     """The triangles of a lump, in its own axes: x forward, y up, z to its right."""
     v, t = skin(lump, low, high, step)
-    v, t = simplify(v, t, wanted)
+    v, t = simplify(v, t, wanted, care)
     return v[t]
 
 

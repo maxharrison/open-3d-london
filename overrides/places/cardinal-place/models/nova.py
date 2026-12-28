@@ -16,6 +16,7 @@ from shapes import cover, frame, p3, poly, quad, tube
 MATERIALS = {"glass": (0x86A39C, 0, .08), "glass:red": (0xA82233, 0, .08), "glass:pale": (0xB4C6C2, 0, .08), "dark": (0x2A2F31, .1, .6),
              "white": (0xC3C5C4, 0, .5), "shade": (0x6F7675, 0, .6), "strut": (0x7C8183, .2, .5), "roof": (0x565C5E, .1, .7)}
 BASE, FOOT, FLOOR = -3, 8.2, 3.9                            # Below the ground, the top of the open foot, and a floor
+DEEP, SHOP, FLUSH = 1.3, .5, .02                            # How far the glass at the ground stands behind the wall above
 
 
 class Face:
@@ -149,10 +150,36 @@ def red(f, far, low, diamonds=True):
     f.shape("white", face.difference(face.buffer(-.4, join_style="mitre")) if not far else face.difference(face.buffer(-.6, join_style="mitre")), .18)
 
 
-def foot(f, far, struts=True, d=-1.3):
-    """The open foot: dark glass set back, and slanting struts in front of it."""
-    inside = Face(f.m, f.a - f.out * -d, f.b - f.out * -d, f.roof)
-    inside.fill("glass", BASE, FOOT)
+def ground(m, faces):
+    """The walls at the ground, as one closed ring, so that nobody gets in at a corner. faces lists each wall of the outline in
+    turn with its depth behind the wall above. Glass that is set back runs on to the next wall, or a short wall joins the two."""
+    along = lambda f: (f.b - f.a) / f.length
+    ends = [[f.a - f.out * d, f.b - f.out * d] for f, d in faces]
+    for i, (f, _) in enumerate(faces):
+        j = (i + 1) % len(faces)
+        g, turn = faces[j][0], np.cross([*along(f), 0], [*along(faces[j][0]), 0])[2]
+        if abs(turn) > .3:
+            step = ends[j][0] - ends[i][1]
+            ends[i][1] = ends[j][0] = ends[i][1] + along(f) * np.cross([*step, 0], [*along(g), 0])[2] / turn
+        elif np.linalg.norm(ends[j][0] - ends[i][1]) > .01:
+            upright(m, "glass", ends[i][1], ends[j][0], BASE, FOOT)
+    for (f, d), (a, b) in zip(faces, ends):
+        if d < .1:
+            upright(m, "glass:red", a, b, BASE, FOOT)
+        else:
+            Face(m, a, b, f.roof).fill("glass", BASE, FOOT)
+
+
+def upright(m, name, a, b, z0, z1):
+    """A wall that is seen from both sides."""
+    n = p3((b[1] - a[1], a[0] - b[0]), 0) - p3((0, 0), 0)
+    for out in (n, -n):
+        quad(m, name, p3(a, z0), p3(b, z0), p3(b, z1), p3(a, z1), out)
+
+
+def foot(f, far, struts=True, d=-DEEP):
+    """The open foot: bars on the dark glass of ground(), and slanting struts in front of it."""
+    inside = Face(f.m, f.a + f.out * d, f.b + f.out * d, f.roof)
     f.quad("strut", (0, FOOT - .4), (f.length, FOOT - .4), (f.length, FOOT), (0, FOOT), .02)
     if far:
         return
@@ -230,19 +257,20 @@ def south(far):
     wall = Face(m, split, tip, high)
     reach = lambda x: wall.a + (wall.b - wall.a) * x / wall.length
     red(wall, far, lambda x: max(0, low(reach(x)) - .6) if reach(x)[1] > -27 else 0)
-    wall.quad("glass", (wall.length - 9, BASE), (wall.length, BASE), (wall.length, .1), (wall.length - 9, .1))
     side = Face(m, heel, east, high, (tip, east))
     shingles(side, far, rng, 5)
     foot5(side, far)
     strip = Face(m, tip, heel, lambda p: high(np.array(tip)), (tip, (tip[0] + .2, tip[1])))
     red(strip, far, 0, diamonds=False)
-    strip.quad("glass:red", (0, BASE), (strip.length, BASE), (strip.length, .1), (0, .1))
     back = Face(m, east, split, high)
     shingles(back, far, rng)
     foot(back, far)
     small = Face(m, split, peak, low)
     shingles(small, far, rng)
     foot(small, far, False)
+    # The red wall meets the ground from the line of the south front on.
+    red_foot = Face(m, tip + (split - tip) * (notch[1] - tip[1]) / (split[1] - tip[1]), tip, high)
+    ground(m, [(front, DEEP), (red_foot, FLUSH), (strip, FLUSH), (side, SHOP), (back, DEEP), (small, DEEP), (west, DEEP)])
     top(m, far, poly([west_cut, south_cut, notch, split, peak]), low, turn=-.045)
     top(m, far, poly([tip, east, split]), high, turn=-.045)
     cover(m, "strut", poly([corner, notch, tip, heel, east, peak]), FOOT, False)
@@ -258,7 +286,6 @@ def south(far):
 
 def foot5(f, far):
     """The foot below the shingles in the east: shop windows up to the first floor."""
-    f.fill("glass", BASE, 5, d=-.5)
     f.quad("strut", (0, 4.6), (f.length, 4.6), (f.length, 5.1), (0, 5.1), .1)
     if not far:
         for x in np.arange(1, f.length, 2.2):
@@ -285,13 +312,13 @@ def north(far):
     red(wall, far, 48.3)
     strip = Face(m, point, end, flat)
     red(strip, far, 0)
-    strip.quad("glass:red", (0, BASE), (strip.length, BASE), (strip.length, .1), (0, .1))
     side = Face(m, end, east, flat)
     shingles(side, far, rng, 5)
     foot5(side, far)
     back = Face(m, east, head, flat, (east, north_cut))
     ribs(back, far, rng)
     foot(back, far)
+    ground(m, [(front, DEEP), (strip, FLUSH), (side, SHOP), (back, DEEP), (west, DEEP)])
     wedge(m, far, head, north_cut, west_cut, lambda p: 48.9)
     top(m, far, poly([corner, point, west_cut]), high, turn=-.015)
     level = poly([point, end, east, north_cut, west_cut])

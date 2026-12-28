@@ -2,6 +2,18 @@
 
 The next task is first.
 
+## Paused on 2026-12-28 at 16:00
+
+All jobs and helpers are stopped. Nothing is pushed or merged into `main`.
+
+- The map for the user to walk through: the National Gallery, the Sainsbury Wing and St Martin-in-the-Fields are in the test map `pb.2`, on a true copy of the live tiles. The patch of Trafalgar Square was stopped halfway and has to start again. Then follow the London Eye, Cardinal Place with Portland House and Nova, the National Gallery once more with its paler roofs and the closed porch, and County Hall. All models are on this branch, `modeller-places`. The page is `engine-turning`, aab63cb. After that: walk the steps, ramps and passages, check that nothing of the old London Eye is left, and send the path and the list of changed files.
+- The way the London Eye turns is an assumption: anticlockwise, seen from the river. The user has the question.
+- `modeller-trafalgar-houses`: Admiralty Arch and South Africa House are committed, but not yet compared by me. Canada House is not started.
+- `modeller-westminster-cathedral`: nothing committed yet. The South Bank Lion comes first, then the cathedral.
+- `modeller-victoria-2`: nothing committed yet. n2, the Zig Zag Building, Kings Gate, the Victoria Palace Theatre, City Hall, Verde, The View and 123 Victoria Street.
+- `modeller-round-2`: takes the eight trees out of the roof garden of Cardinal Place. It waits for approval and a build.
+- `modeller-tower-styles`: the styles of 64 towers and 16 heights wait for approval. Generator writes them into the map.
+
 - [ ] Check the fitted models again when Generator corrects the ground beside buildings. The survey guesses the ground under a building, and the guess spills out beside it. Then take back the terrace floor of Flamsteed House, which covers ground that is 2.8 m too low, and its raised steps. Look also at Newfoundland and at the west colonnade of the Queen's House.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449).

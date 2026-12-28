@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/nelsons-column.glb",
-        "sha256": "13e5f5b202b2add377d4dc6dceda4187bfa4f842f81e6b8be25ab2f1696434b0",
+        "sha256": "4a34aa49d8e5bf095ea40138bfe202a0d5a2417ef0395e9b43129ff9b5727b6e",
         "far": "models/nelsons-column-far.glb",
-        "far_sha256": "0bbdced0da05098151c501863af50d2f3d22db93c8df61ab977902211a0e4cf6",
+        "far_sha256": "92235d4297b66110825087a8cbab4a5469d94cd06dd8ddad7a7c37fadd39f7c6",
         "alone": true,
         "replaces": {
           "way/150920358": 14,
@@ -104,9 +104,9 @@
       "properties": {
         "action": "add",
         "file": "models/trafalgar-fountains.glb",
-        "sha256": "fdcf1bb12f2376655a7e9c38d595e7b855b73339b23a11cb8c011d8c5b4b4b07",
+        "sha256": "255f1069639dbd2832bf6c14e23cd1ae7e2dbb87b860a4f18eb11067dc65db01",
         "far": "models/trafalgar-fountains-far.glb",
-        "far_sha256": "ba176c7c64697d66e4f560705b8af937fba8074cf47bdbf929c85fe3ce1fc64b",
+        "far_sha256": "145786a94fbf6040ad1f89357912e65a1bb0b949503825db7427fa0df17e4610",
         "alone": true,
         "level": 9.3,
         "source": "OSM relations 5257684 v7 and 13047719 v5 with the walls 95782138 v9 and 150915494 v7 for the basins, ways 153342445 v7 and 969826222 v2 for the round bases, nodes 9552480429 to 9552480432 v2 for the bronze groups, EA 1 m LiDAR (first return DSM) for the water, the rim and the bowls, and the listed photos for the shapes.",
@@ -176,7 +176,7 @@
       "properties": {
         "action": "add",
         "file": "models/trafalgar-square.glb",
-        "sha256": "934912b6a2ec31f9f4de4240deedb3a1fe096ef55514a5f5cc616665f9408bd8",
+        "sha256": "942f8285cd08d6dda69eae08ddc986f18b7e119bfebfd31904d2cacc062b2b58",
         "far": "models/trafalgar-square-far.glb",
         "far_sha256": "b70366a622e955aafe4724b0d9f313104be7d909e9d6315984189555e3a8eaae",
         "alone": true,

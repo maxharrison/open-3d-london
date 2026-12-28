@@ -267,9 +267,9 @@
       "properties": {
         "action": "add",
         "file": "models/nova-south.glb",
-        "sha256": "d6022c0670721d1f3a94e1712d3491515bb4216f768691a4289d3dd59e694359",
+        "sha256": "038adfe3799e48975241b433af6c15638194327909eafedc8c621aed936beec9",
         "far": "models/nova-south-far.glb",
-        "far_sha256": "3f8a9291e025db56f95a6f2767424d2f5d173bf91c8b600a6935ebdeef5a050e",
+        "far_sha256": "85c2ab1c67d18610039727d7400166db5654aae87258a66e79f5141b5a6d6067",
         "alone": true,
         "level": 4.4,
         "replaces": {
@@ -360,9 +360,9 @@
       "properties": {
         "action": "add",
         "file": "models/nova-north.glb",
-        "sha256": "e80099cf6f2064d51428e0ba119a7642fef9942a130f61849be214eb409b987c",
+        "sha256": "1fa590aac316cfc5c64c6d4da194344a01f1efadee725ef2ff31782d743b35d1",
         "far": "models/nova-north-far.glb",
-        "far_sha256": "7470fd1853c3c79b01b5332a71f2d38f3d0659d43d9abf96962df64bb52775a2",
+        "far_sha256": "c6e74e5183309c58c9a6078ec64dbec53962afea73c89ca1dbb457a5c785db06",
         "alone": true,
         "level": 4.6,
         "replaces": {

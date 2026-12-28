@@ -77,6 +77,29 @@ A building can be in the `replaces` list of one model only. It can also have an 
 
 No textures means no photo is copied into the map. Photos are used only to see shapes and colours.
 
+## Parts that turn, and water
+
+The names of the materials say what moves. Everything else stands still. `london-eye.py` is the example.
+
+| Name | What the page does with it |
+| --- | --- |
+| `turn-` and a name, such as `turn-white` | Turns with the wheel |
+| `ride-` and a name, such as `ride-glass` | The cabins. They move along the circle and stay upright. |
+| `water` | Gets waves and reflections. It has to be flat and level. Its base colour is what older pages show. |
+
+The part of the name after the prefix keeps its meaning, so `ride-glass` looks like `glass`.
+
+The full and the simple file both say how the wheel turns, inside `asset`, because the build refuses other new keys:
+
+```json
+"asset": { "version": "2.0", "extras": { "turn": { "point": [0, 69, 0], "axis": [-0.9945, 0, -0.1045], "seconds": 1800, "riders": 32 } } }
+```
+
+- `point` and `axis` use the coordinates of the model. `axis` has length 1. With the right thumb along it, the fingers show the direction of turning.
+- `riders` is the number of cabins. In each `ride-` part, all triangles of the first cabin come first, then all of the second, in the direction of turning. All cabins have to be alike, because the page draws the first one again for each.
+- `kit.py` sorts and joins vertices, so the script needs its own way to save such a file.
+- The solid shape does not turn. Keep everything that stands still out of the path of the wheel.
+
 ## Coordinates
 
 OSM uses longitude and latitude, and the map uses British National Grid. The conversion needs the OSTN15 grid of the Ordnance Survey. Without it, GDAL gives no error, but everything from OSM lies about 1.7 m too far east and 0.2 m too far north, and the model stands beside its building.

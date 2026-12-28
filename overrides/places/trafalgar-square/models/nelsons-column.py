@@ -13,7 +13,7 @@ POINT = np.array([530017, 180419])
 U, V = -.75, -61.3
 DEEP = -3
 COLOURS = {"stone": (0x9d9a93, 0, .85), "panel": (0x85827b, 0, .95), "column": (0x928b80, 0, .85),
-           "statue": (0x8d8476, 0, .85), "bronze": (0x4d5254, .15, .5), "relief": (0x464b4d, .15, .55)}
+           "statue": (0x8d8476, 0, .85), "bronze": (0x4d5254, .15, .5), "relief": (0x464b4d, .15, .55), "capital": (0x4d5254, .15, .5)}
 
 
 def outline(inset, h, tip=16.35, half=1.44, side=8.4):
@@ -65,24 +65,26 @@ def lion():
         limb((.6, .36, .74 * z, .36), (1.55, .3, .77 * z, .29), (2.55, .23, .76 * z, .24)),
         ball((2.76, .2, .76 * z), (.4, .25, .34)),
         *(ball((3.03, .15, (.76 + d) * z), (.2, .17, .095)) for d in (-.26, -.09, .09, .26)))]
-    mane = melt(.2, limb((.95, 2.22, 0, .58), (.62, 1.55, 0, .82), (.38, 1, 0, .93)), ball((1.08, .8, 0), (.64, .78, .62)),
+    mane = melt(.2, limb((.95, 2.22, 0, .58), (.62, 1.55, 0, .82), (.38, 1, 0, .93)), ball((1.08, .8, 0), (.68, .8, .7)),
                 *pair(lambda z: ball((.9, 2.05, .34 * z), (.4, .75, .32))), ball((1.12, 2.74, 0), (.27, .15, .28)))
 
     def hair(p):
         x, y, z = np.moveaxis(p, -1, 0)
         a = np.arctan2(z, x - .35)
-        locks = np.sin(15 * a + 1.6 * np.sin(2.3 * y + 1.5 * a)) + .7 * np.sin(6.2 * y + 5 * np.sin(4 * a))
-        return mane(p) - .042 * locks
+        # Thick locks with furrows between them, that wind a little on their way down.
+        locks = 1 - 2 * np.exp(-(np.sin(7.5 * a + 1.3 * np.sin(2.4 * y + 2 * a)) / .42) ** 2) - .7 * np.exp(-(np.sin(2.1 * y + 2.5 * np.sin(3.5 * a)) / .4) ** 2)
+        return mane(p) - .05 * (locks - .6)
     head = melt(.09, ball((1.14, 2.26, 0), (.47, .47, .43)), limb((1.25, 2.5, 0, .19), (1.72, 2.18, 0, .15)),
                 ball((1.55, 2, 0), (.32, .22, .24)), *pair(lambda z: ball((1.66, 1.93, .12 * z), (.21, .17, .15))),
-                *pair(lambda z: ball((1.4, 2.47, .2 * z), (.17, .09, .15))), *pair(lambda z: ball((1.22, 2.02, .3 * z), (.27, .32, .15))))
-    head = cut(.05, head, *pair(lambda z: ball((1.6, 2.33, .23 * z), (.1, .075, .09))))
-    jaw = melt(.06, limb((1.1, 1.7, 0, .22), (1.6, 1.57, 0, .13)), ball((1.69, 1.53, 0), (.15, .15, .14)))
+                *pair(lambda z: ball((1.44, 2.5, .21 * z), (.18, .08, .15))), *pair(lambda z: ball((1.22, 2.02, .3 * z), (.27, .32, .15))))
+    head = cut(.03, head, *pair(lambda z: ball((1.6, 2.35, .26 * z), (.17, .09, .12))))
+    eyes = pair(lambda z: ball((1.47, 2.35, .25 * z), .08))
+    jaw = melt(.14, limb((1.05, 1.68, 0, .26), (1.5, 1.57, 0, .17), (1.68, 1.57, 0, .11)), ball((1.62, 1.47, 0), (.12, .17, .13)))
     nose = ball((1.86, 2.13, 0), (.09, .085, .13))
     ears = [cut(.03, ball((.72, 2.45, .5 * z), (.12, .2, .15)), ball((.83, 2.46, .58 * z), (.08, .12, .09))) for z in (1, -1)]
     tail = melt(.05, limb((-2.5, .4, 0, .16), (-2.88, .2, .4, .13), (-2.82, .13, .98, .12), (-2.2, .15, 1.24, .115), (-1.5, .2, 1.22, .1)),
                 ball((-1.15, .17, 1.17), (.36, .17, .16)))
-    whole = melt(.06, melt(.12, body, *hind), melt(.08, *fore), hair, jaw, nose, *ears, tail, head)
+    whole = melt(.06, melt(.12, body, *hind), melt(.08, *fore), hair, jaw, nose, *ears, tail, melt(.01, head, *eyes))
     # The mouth is open. Everything stops at the pedestal.
     return cut(.02, whole, ball((1.82, 1.74, 0), (.36, .07, .17)), block((0, -.52, 0), (5, .5, 3)))
 
@@ -192,10 +194,10 @@ def full():
     lathe(m, "column", U, V, [(1.64, 15.35), (1.63, 15.6), (1.62, 21.5), (1.56, 29), (1.46, 36), (1.4, 39.9), (1.42, 40.1)], 96, r=flutes, high=False)
     lathe(m, "column", U, V, [(1.42, 40.1), (1.5, 40.16), (1.5, 40.32), (1.42, 40.38)], 24, high=False)
     # The capital: a bell, two rows of leaves, horns that roll up under the corners, and a flower on each side.
-    lathe(m, "bronze", U, V, [(1.36, 40.36), (1.34, 41.6), (1.42, 42.5), (1.75, 43.3), (2.05, 43.62)], 16, high=False)
+    lathe(m, "capital", U, V, [(1.36, 40.36), (1.34, 41.6), (1.42, 42.5), (1.75, 43.3), (2.05, 43.62)], 16, high=False)
     for k in range(8):
-        leaf(m, "bronze", np.pi * k / 4, 1.46, 1.74, 40.38, 41.75, 1.16, .5)
-        leaf(m, "bronze", np.pi * (k + .5) / 4, 1.46, 1.88, 40.9, 42.8, 1.12, .6)
+        leaf(m, "capital", np.pi * k / 4, 1.46, 1.74, 40.38, 41.75, 1.16, .5)
+        leaf(m, "capital", np.pi * (k + .5) / 4, 1.46, 1.88, 40.9, 42.8, 1.12, .6)
     for k in range(4):
         a = np.pi * (k + .5) / 2
         out, side = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
@@ -206,17 +208,17 @@ def full():
             rings = [disc(.5, -.17), disc(.5, .1), disc(.3, .1), disc(.24, .2)]
             for low, high in zip(rings, rings[1:]):
                 n, f = low[1:] + low[:1], high[1:] + high[:1]
-                quads(m, "bronze", *((low, high, f, n) if s > 0 else (n, f, high, low)))
+                quads(m, "capital", *((low, high, f, n) if s > 0 else (n, f, high, low)))
             hub = [[(mid[0] + side[0] * .2 * s, 43.12, mid[1] + side[1] * .2 * s), p, q][::s] for p, q in zip(rings[-1], rings[-1][1:] + rings[-1][:1])]
-            m.add("bronze", [t[::-1] for t in hub])
+            m.add("capital", [t[::-1] for t in hub])
         stem = [np.array([U, V]) + out * r for r in (1.5, 1.95, 2.35)]
         for (p, h, w), (q, g, x) in zip(zip(stem, (41.9, 42.9, 43.35), (.22, .2, .16)), zip(stem[1:], (42.9, 43.35), (.2, .16))):
             at = lambda c, h, w, d: (c[0] + side[0] * w + out[0] * d, h, c[1] + side[1] * w + out[1] * d)
             low = [at(p, h, -w, -.1), at(p, h, -w, .12), at(p, h, w, .12), at(p, h, w, -.1)]
             high = [at(q, g, -x, -.1), at(q, g, -x, .12), at(q, g, x, .12), at(q, g, x, -.1)]
-            loft(m, "bronze", [low, high])
+            loft(m, "capital", [low, high])
         b = np.pi * k / 2
-        lathe(m, "bronze", U + 1.92 * np.cos(b), V + 1.92 * np.sin(b), [(.12, 43.3), (.34, 43.55), (.4, 43.85), (.26, 44.2), (.05, 44.36)], 7)
+        lathe(m, "capital", U + 1.92 * np.cos(b), V + 1.92 * np.sin(b), [(.12, 43.3), (.34, 43.55), (.4, 43.85), (.26, 44.2), (.05, 44.36)], 7)
     abacus(m, "column", 43.62, 44.35, 2.38, 1.78)
     # The drum that carries the statue.
     lathe(m, "column", U, V, [(1.5, 44.35), (1.5, 44.6), (1.38, 44.72), (1.3, 45), (1.2, 45.3), (1.1, 45.8), (1.08, 46.2), (1.16, 46.26), (1.16, 46.42)], 20)
@@ -230,7 +232,9 @@ def full():
         c = turned(0, -2.61, turn)
         stand(m, "relief", tris[(tris[..., 0].max(1) > .01)], c[0], 6, c[1], 90 * turn - 90)
     # The lions lie on low blocks and look out along the arms. Their tails are on the side of the pedestal's front.
-    mould = statue(lion(), (-3.2, -.1, -1.35), (3.35, 3.05, 1.45), .047, 5000)
+    # People stand before their heads, so those get most of the triangles.
+    head = lambda p: np.where((p[:, 0] > .1) & (p[:, 1] > 1), 12, 1)
+    mould = statue(lion(), (-3.2, -.1, -1.35), (3.35, 3.05, 1.45), .038, 5900, head)
     mould = mould[mould[..., 1].max(1) > .03]
     for turn in range(4):
         a = np.pi * (turn + .5) / 2 - np.pi / 2
@@ -253,7 +257,7 @@ def far(mould):
     stack(m, "stone", U, V, [(4.38, 2.72), (4.38, 3.62)])
     stack(m, "stone", U, V, [(3.57, 3.62), (3.57, 4.9), (2.61, 5.5), (2.61, 11.3), (2.8, 11.9), (3.35, 12), (3.35, 12.7), (2.5, 13.3), (2.5, 14)])
     lathe(m, "column", U, V, [(2.2, 14), (2.2, 14.45), (1.6, 15.3), (1.58, 21.5), (1.36, 39.9), (1.45, 40.36)], 14, high=False)
-    lathe(m, "bronze", U, V, [(1.5, 40.36), (1.62, 41.5), (2, 42.6), (2.35, 43.62)], 12, high=False)
+    lathe(m, "capital", U, V, [(1.5, 40.36), (1.62, 41.5), (2, 42.6), (2.35, 43.62)], 12, high=False)
     abacus(m, "column", 43.62, 44.35, 2.38, 1.78, steps=2)
     lathe(m, "column", U, V, [(1.5, 44.35), (1.3, 45), (1.1, 45.8), (1.13, 46.42)], 10)
     stand(m, "statue", statue(nelson(), (-.62, -.04, -.55), (.45, 1.97, .5), .035, 330), U, 46.42, V, -90, 2.77)
@@ -268,6 +272,6 @@ def far(mould):
 
 if __name__ == "__main__":
     model, _ = full()
-    finish(model, POINT, HERE / "nelsons-column.glb")
+    finish(model, POINT, HERE / "nelsons-column.glb", {"bronze": 85, "statue": 85, "relief": 50})
     low = statue(lion(), (-3.2, -.1, -1.35), (3.35, 3.05, 1.45), .09, 260)
     finish(far(low[low[..., 1].max(1) > .1]), POINT, HERE / "nelsons-column-far.glb")
