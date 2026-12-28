@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-south-bank-lion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530601,
+          179675
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/south-bank-lion.glb",
+        "sha256": "59a8d66996885daac0334bd66c9847050268bc2fe80aeb5ae8771a55e9604293",
+        "far": "models/south-bank-lion-far.glb",
+        "far_sha256": "b4f4f759055397b12b07a1658a96fd16a3ecf1ff0ecac18e986447d930855588",
+        "alone": true,
+        "level": 8.6,
+        "replaces": {
+          "way/256759731": 6
+        },
+        "source": "OSM way/256759731 v6, the Environment Agency LiDAR and the photo listed",
+        "reason": "The white lion that greets everybody who walks over Westminster Bridge",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Westminster_Bridge_Road_01.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-15 11:19:19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
