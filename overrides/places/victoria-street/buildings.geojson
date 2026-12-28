@@ -1,0 +1,49 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/154125901",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "name": "The View",
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "map:building:class": "flats",
+          "building:colour": "#aab4ba",
+          "window:colour": "#5a6a74"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_-_17_May_2026.jpg (Aethonatic, 2026-05-17, CC0)",
+        "reason": "The View. The photo shows what is probably its south end: pale grey-blue panels with a thin white band at every floor, and one column of balconies. The colours are read from the photo, a little darker.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/26869552",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 11,
+        "expect": {
+          "name": "Verde SW1",
+          "building": "commercial",
+          "building:colour": null
+        },
+        "tags": {
+          "map:building:class": "glass",
+          "building:colour": "#6c7a78",
+          "window:colour": "#2f4a48"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Nova_South_-_geograph.org.uk_-_8090068.jpg (Ian Capper, 2025-07-03, CC BY-SA 2.0) and https://commons.wikimedia.org/wiki/File:New_Building_in_Victoria_-_geograph.org.uk_-_7022436.jpg (Christine Matthews, 2021-11-18, CC BY-SA 2.0)",
+        "reason": "Verde SW1. Both photos show only a small piece of it behind Nova North: dark green glass with a thin pale band at every floor. The colours are read from the photos.",
+        "reviewed": false
+      }
+    }
+  ]
+}
