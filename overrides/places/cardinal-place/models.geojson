@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/cardinal-place.glb",
-        "sha256": "64d84f14a9fe8372a97db41e59a7b0a3477180b22e580731d1783ed5c8deb2db",
+        "sha256": "d2205cab041bc4e4004c44f0c18a2abb23724bda75e5f05656ee2a1b993612b8",
         "far": "models/cardinal-place-far.glb",
-        "far_sha256": "42ce35ac3dcf04aeb0527ac601ed0e0dcba64c653b0023d4ff3b7f2462ec4036",
+        "far_sha256": "ca9047370f9e81629256ad44a874f7be64a3c701f9f9021a35f1fc98fab52011",
         "alone": true,
         "level": 5.35,
         "replaces": {
@@ -174,6 +174,81 @@
             "author": "Photo: Andreas Praefcke",
             "date": "2011-06-14",
             "licence": "CC BY 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-portland-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529107,
+          179249
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/portland-house.glb",
+        "sha256": "bfec8b2b7a5c5e31a02f5b09f1ba969af7a320aa70dd292c8ada08851bfd99e8",
+        "far": "models/portland-house-far.glb",
+        "far_sha256": "3c9493cf78927e258a7386c976b48fd5d484189959929160667236386e01f6c5",
+        "alone": true,
+        "level": 5.1,
+        "replaces": {
+          "way/25337197": 9
+        },
+        "source": "EA 1 m LiDAR (first return DSM) for the place, size and heights, OSM way/25337197 v9 for the shape of the plan, and the listed photos for the windows, the base, the crown and the new colour.",
+        "reason": "A slab with a bent front that people know from afar. The generated building has a flat glass front in the wrong colour, and stands 4.7 m too far north.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_in_Victoria_-_geograph.org.uk_-_8218310.jpg",
+            "author": "Mr Ignavy",
+            "date": "2025-09-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House_recladding_2024-09-30.jpg",
+            "author": "Matt Brown",
+            "date": "2024-09-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House,_Stag_Place,_London_SW1_-_geograph.org.uk_-_7014800.jpg",
+            "author": "Stefan Czapski",
+            "date": "2021-11-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House,_Bressenden_Place_(3)_-_geograph.org.uk_-_7848075.jpg",
+            "author": "Stephen Richards",
+            "date": "2017-11-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House,_London,_England.jpg",
+            "author": "Ian James Dennis (dennoir)",
+            "date": "2010-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Portland_House_Cardinal_Place.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_outside_Victoria_station_-_geograph.org.uk_-_7204342.jpg",
+            "author": "Stephen Craven",
+            "date": "2022-05-31",
+            "licence": "CC BY-SA 2.0"
           }
         ]
       }
