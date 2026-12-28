@@ -140,6 +140,15 @@ def cut(k, lump, *holes):
     return far
 
 
+def person(coat, *more):
+    """A standing figure of life size: legs, trunk, neck and head. coat has the lumps that hang from the waist."""
+    return melt(.05, limb((.02, .08, .11, .075), (.0, .5, .11, .075), (0, .92, .09, .11)),
+                limb((.1, .08, -.12, .075), (.08, .5, -.12, .075), (0, .92, -.09, .11)),
+                ball((.1, .05, .13), (.16, .065, .065)), ball((.18, .05, -.14), (.16, .065, .065)),
+                ball((0, 1, 0), (.15, .2, .2)), ball((.01, 1.25, 0), (.16, .26, .22)), ball((0, 1.4, 0), (.11, .1, .24)),
+                limb((0, 1.4, 0, .1), (.02, 1.5, 0, .07)), ball((.03, 1.6, 0), (.115, .135, .098)), ball((.145, 1.58, 0), (.03, .035, .02)), *coat, *more)
+
+
 def skin(lump, low, high, step):
     """The surface of a lump as corners and triangles, one corner in each cell that it crosses."""
     low, high = np.asarray(low, float), np.asarray(high, float)

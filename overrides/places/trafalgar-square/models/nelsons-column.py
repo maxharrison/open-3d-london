@@ -6,13 +6,13 @@ from pathlib import Path
 
 import numpy as np
 from kit import Model
-from sculpt import (ball, block, box, cut, finish, lathe, limb, loft, melt, quads, simplify, skin, stack, stand, statue)
+from sculpt import ball, block, cut, finish, lathe, limb, loft, melt, person, quads, stack, stand, statue
 
 HERE = Path(__file__).parent
 POINT = np.array([530017, 180419])
 U, V = -.75, -61.3
 DEEP = -3
-COLOURS = {"granite": (0x9d9a93, 0, .85), "panel": (0x85827b, 0, .95), "column": (0x928b80, 0, .85),
+COLOURS = {"stone": (0x9d9a93, 0, .85), "panel": (0x85827b, 0, .95), "column": (0x928b80, 0, .85),
            "statue": (0x8d8476, 0, .85), "bronze": (0x4d5254, .15, .5), "relief": (0x464b4d, .15, .55)}
 
 
@@ -86,15 +86,6 @@ def lion():
     return cut(.01, whole, block((0, -.52, 0), (5, .5, 3)))
 
 
-def person(coat, *more):
-    """A standing figure of life size: legs, trunk, neck and head. coat has the lumps that hang from the waist."""
-    return melt(.05, limb((.02, .08, .11, .075), (.0, .5, .11, .075), (0, .92, .09, .11)),
-                limb((.1, .08, -.12, .075), (.08, .5, -.12, .075), (0, .92, -.09, .11)),
-                ball((.1, .05, .13), (.16, .065, .065)), ball((.18, .05, -.14), (.16, .065, .065)),
-                ball((0, 1, 0), (.15, .2, .2)), ball((.01, 1.25, 0), (.16, .26, .22)), ball((0, 1.4, 0), (.11, .1, .24)),
-                limb((0, 1.4, 0, .1), (.02, 1.5, 0, .07)), ball((.03, 1.6, 0), (.115, .135, .098)), ball((.145, 1.58, 0), (.03, .035, .02)), *coat, *more)
-
-
 def nelson():
     """The hat across, the empty right sleeve on the chest, the left hand on the sword, and a coil of rope behind."""
     hat = cut(.015, ball((.02, 1.66, 0), (.12, .22, .245)), ball((.05, 1.5, 0), (.4, .19, .4)))
@@ -166,11 +157,11 @@ def full():
     m = Model(COLOURS)
     # The base. Its foot leans in to the wall, which has rough panels under a flat coping.
     rows = [(0, DEEP), (0, .48), (.08, .52), (.24, .66), (.28, .7), (.28, 1.44), (.23, 1.46), (.23, 1.7)]
-    loft(m, "granite", [outline(i, h) for i, h in rows])
-    m.add("granite", [[outline(.23, 1.7)[i] for i in t] for t in
+    loft(m, "stone", [outline(i, h) for i, h in rows])
+    m.add("stone", [[outline(.23, 1.7)[i] for i in t] for t in
                       [(a + k * 4, b + k * 4, c + k * 4) for k in range(4) for a, b, c in ((0, 1, 2), (0, 2, 3))]])
     ring = outline(.23, 1.7)
-    m.add("granite", [[(U, 1.7, V), p, q] for p, q in zip(ring[3::4] + ring[::4], ring[4::4] + ring[:1] + ring[3::4])])
+    m.add("stone", [[(U, 1.7, V), p, q] for p, q in zip(ring[3::4] + ring[::4], ring[4::4] + ring[:1] + ring[3::4])])
     face = [(u, v) for u, _, v in outline(.28, 0)]
     for k in range(16):
         p, q = np.array(face[k]), np.array(face[(k + 1) % 16])
@@ -182,9 +173,9 @@ def full():
         for a, b in spans:
             slab(m, "panel", p + (q - p) * a / long, p + (q - p) * b / long, .8, 1.36)
     # The three high steps, the pedestal and its mouldings.
-    stack(m, "granite", U, V, [(5.13, 1.7), (5.13, 2.72)])
-    stack(m, "granite", U, V, [(4.38, 2.72), (4.38, 3.62)])
-    stack(m, "granite", U, V, [(3.57, 3.62), (3.57, 4.6), (3.6, 4.64), (3.64, 4.78), (3.55, 4.95), (3.4, 5), (3.2, 5.12),
+    stack(m, "stone", U, V, [(5.13, 1.7), (5.13, 2.72)])
+    stack(m, "stone", U, V, [(4.38, 2.72), (4.38, 3.62)])
+    stack(m, "stone", U, V, [(3.57, 3.62), (3.57, 4.6), (3.6, 4.64), (3.64, 4.78), (3.55, 4.95), (3.4, 5), (3.2, 5.12),
                                (2.95, 5.25), (2.86, 5.42), (2.61, 5.5), (2.61, 11.2), (2.68, 11.3), (2.76, 11.42), (2.76, 11.5),
                                (2.76, 11.86), (2.95, 11.95), (3.3, 12.02), (3.3, 12.5), (3.39, 12.6), (3.39, 12.72),
                                (2.98, 13), (2.9, 13.05), (2.9, 13.2), (2.55, 13.32), (2.5, 13.36), (2.5, 14)])
@@ -192,7 +183,7 @@ def full():
         for k in range(17):
             c = -2.72 + 5.44 * (k + .5) / 17
             corners = [turned(a, b, turn) for a, b in ((c - .1, -2.92), (c + .1, -2.92), (c + .1, -2.76), (c - .1, -2.76))]
-            loft(m, "granite", [[(u, h, v) for u, v in corners] for h in (11.56, 11.9)], low=True)
+            loft(m, "stone", [[(u, h, v) for u, v in corners] for h in (11.56, 11.9)], low=True)
     # The base of the column, 24 flutes and a shaft that gets narrower.
     lathe(m, "column", U, V, [(2.15, 14), (2.24, 14.1), (2.26, 14.28), (2.16, 14.48), (1.95, 14.52), (1.86, 14.68), (1.9, 14.8), (1.98, 14.86),
                               (1.98, 15), (1.84, 15.1), (1.72, 15.14), (1.64, 15.35)], 32, high=False)
@@ -245,7 +236,7 @@ def full():
         out = np.array([np.cos(a), np.sin(a)])
         side = np.array([-out[1], out[0]])
         at = lambda d, w: np.array([U, V]) + out * d + side * w
-        loft(m, "granite", [[(*at(d, w)[:1], h, at(d, w)[1]) for d, w in ((9.35, -1.22), (16.12, -1.22), (16.12, 1.22), (9.35, 1.22))] for h in (1.69, 1.84)], high=True)
+        loft(m, "stone", [[(*at(d, w)[:1], h, at(d, w)[1]) for d, w in ((9.35, -1.22), (16.12, -1.22), (16.12, 1.22), (9.35, 1.22))] for h in (1.69, 1.84)], high=True)
         c = at(12.75, 0)
         stand(m, "bronze", mould, c[0], 1.83, c[1], np.degrees(a), mirror=turn % 2 == 1)
     return m, mould
@@ -253,13 +244,13 @@ def full():
 
 def far(mould):
     m = Model(COLOURS)
-    loft(m, "granite", [outline(.05, DEEP), outline(.05, .5), outline(.26, .7), outline(.26, 1.7)])
+    loft(m, "stone", [outline(.05, DEEP), outline(.05, .45), outline(.26, 1.05), outline(.26, 1.7)])
     ring = outline(.26, 1.7)
-    m.add("granite", [[ring[a + k * 4], ring[b + k * 4], ring[c + k * 4]] for k in range(4) for a, b, c in ((0, 1, 2), (0, 2, 3))])
-    m.add("granite", [[(U, 1.7, V), p, q] for p, q in zip(ring[3::4] + ring[::4], ring[4::4] + ring[:1] + ring[3::4])])
-    stack(m, "granite", U, V, [(5.13, 1.7), (5.13, 2.72)])
-    stack(m, "granite", U, V, [(4.38, 2.72), (4.38, 3.62)])
-    stack(m, "granite", U, V, [(3.57, 3.62), (3.57, 4.9), (2.61, 5.5), (2.61, 11.3), (2.8, 11.9), (3.35, 12), (3.35, 12.7), (2.5, 13.3), (2.5, 14)])
+    m.add("stone", [[ring[a + k * 4], ring[b + k * 4], ring[c + k * 4]] for k in range(4) for a, b, c in ((0, 1, 2), (0, 2, 3))])
+    m.add("stone", [[(U, 1.7, V), p, q] for p, q in zip(ring[3::4] + ring[::4], ring[4::4] + ring[:1] + ring[3::4])])
+    stack(m, "stone", U, V, [(5.13, 1.7), (5.13, 2.72)])
+    stack(m, "stone", U, V, [(4.38, 2.72), (4.38, 3.62)])
+    stack(m, "stone", U, V, [(3.57, 3.62), (3.57, 4.9), (2.61, 5.5), (2.61, 11.3), (2.8, 11.9), (3.35, 12), (3.35, 12.7), (2.5, 13.3), (2.5, 14)])
     lathe(m, "column", U, V, [(2.2, 14), (2.2, 14.45), (1.6, 15.3), (1.58, 21.5), (1.36, 39.9), (1.45, 40.36)], 14, high=False)
     lathe(m, "bronze", U, V, [(1.5, 40.36), (1.62, 41.5), (2, 42.6), (2.35, 43.62)], 12, high=False)
     abacus(m, "column", 43.62, 44.35, 2.38, 1.78, steps=2)
