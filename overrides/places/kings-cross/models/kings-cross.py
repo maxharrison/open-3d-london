@@ -796,7 +796,7 @@ def suburban(m, far):
     # The long walls, the beam at the north end and the floor.
     slab(m, "brick", [sub(o, a) for o, a in ((0, 0), (.6, 0), (.6, LAST), (0, LAST))], BASE, low + .2, "stone")
     slab(m, "brick", [sub(o, a) for o, a in ((WIDTH, 22), (WIDTH + .6, 22), (WIDTH + .6, LAST - 3), (WIDTH, LAST - 3))], BASE, low + .3, "stone")
-    slab(m, "steel", [sub(o, a) for o, a in ((0, LAST - .5), (WIDTH, LAST - .5), (WIDTH, LAST), (0, LAST))], 8, low + .1, None, "steel")
+    slab(m, "steel", [sub(o, a) for o, a in ((0, LAST - .5), (WIDTH, LAST - .5), (WIDTH, LAST), (0, LAST))], 8, low + .1, None, None if far else "steel")
     start = 34
     beds = [(4.2, 8), (12.2, 16)]
     floors = [(.5, 4.2), (8, 12.2), (16, WIDTH + .1)]
@@ -807,6 +807,10 @@ def suburban(m, far):
             if not far and 1 < o < WIDTH:
                 inner = o + (.35 if o == a else -.35)
                 cover(m, "white", s.Polygon([sub(*q) for q in ((o, start), (inner, start), (inner, LAST), (o, LAST))]), PLATFORM + .03)
+    # The map's own platforms and ballast go on about .5 m lower. That is too low for a wall to stop people and too high for a
+    # step, so they got in below the floor. A step halfway lets them walk up.
+    for a, b, z in [(a, b, PLATFORM) for a, b in floors] + [(a, b, 1.15) for a, b in beds] if far else ():
+        quad(m, "floor", *(p3(*sub(o, q), z - .26) for o, q in ((a, LAST), (b, LAST), (b, LAST + .7), (a, LAST + .7))), UP)
     for a, b in beds:
         slab(m, "dark", [sub(o, q) for o, q in ((a, start), (b, start), (b, LAST), (a, LAST))], BASE, 1.15)
         if not far:
@@ -840,7 +844,10 @@ def between(m, far):
     for k in range(4):
         a, b, c, d = yard[k], yard[(k + 1) % 4], inner[(k + 1) % 4], inner[k]
         quad(m, "steel", p3(*a, 11.2), p3(*b, 11.2), p3(*c, 14.6), p3(*d, 14.6), UP)
-    slab(m, "steel", inner, 14, 14.6)
+    if far:                                                 # without the hidden sides
+        cover(m, "steel", s.Polygon(inner), 14.6)
+    else:
+        slab(m, "steel", inner, 14, 14.6)
     box(m, "glass", -23, -15.6, 43, 60, 14.6, 15.7)
     wedge = [sub(WIDTH + .6, 56), (-11.7, 70.4), (-11.7, 121), sub(WIDTH + .6, 104)]
     slab(m, "brick", wedge, BASE, 13.1, "steel")
