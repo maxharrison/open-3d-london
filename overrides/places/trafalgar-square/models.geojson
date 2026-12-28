@@ -1,0 +1,95 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-nelsons-column",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530017,
+          180419
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/nelsons-column.glb",
+        "sha256": "5d6f75441292a392df25c5fae07f409c5b952003c686dfc71e45c7f916bdc714",
+        "far": "models/nelsons-column-far.glb",
+        "far_sha256": "bb49d150fc2869c787ef1ec4f55b8b7482527a6c580f26898d02531af7c1a998",
+        "alone": true,
+        "replaces": {
+          "way/150920358": 14,
+          "way/1171085532": 2,
+          "way/153342472": 8,
+          "way/153342474": 6,
+          "way/153342467": 8,
+          "way/153342470": 8,
+          "way/1386955197": 1,
+          "way/583919299": 9,
+          "way/1386955198": 1,
+          "way/1222903661": 1
+        },
+        "level": 9.3,
+        "source": "OSM ways 150920358 v14, 1171085532 v2, 153342472 v8, 153342474 v6, 153342467 v8, 153342470 v8, 1386955197 v1, 583919299 v9 and 1386955198 v1 for the plan, 1222903661 v1 for the top, EA 1 m LiDAR (first return DSM) for the height of the base and the cornice, and the listed photos for the heights above it, the mouldings, the capital, the statue and the lions.",
+        "reason": "The generated monument is a pile of plain blocks, without the lions, the reliefs, the flutes, the capital and Nelson.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square_2026-04-14.jpg",
+            "author": "pelican",
+            "date": "2026-04-14 17:36:34",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greater_London_-_Nelson%27s_Column_-_2026-09-10_16-53-56_001.jpg",
+            "author": "Francesca_Musiu",
+            "date": "2026-03-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Statue_of_Lord_Nelson_atop_Nelson%27s_Column,_London,_2023.jpg",
+            "author": "Thomas Dahlstrøm Nielsen",
+            "date": "2023-04-17 14:17:46",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Column_top.jpg",
+            "author": "Robert MacPherson",
+            "date": "2006-05-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nelson%27s_Column,_Trafalgar_Square_-_2023-10-26.jpg",
+            "author": "Ben Salter",
+            "date": "2023-10-26 18:02:28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lion_side_view,_Trafalgar_Square,_2026-04-27.jpg",
+            "author": "Cory Doctorow",
+            "date": "2026-04-27 14:36:25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lion,_Trafalgar_Square,_2026-04-27.jpg",
+            "author": "Cory Doctorow",
+            "date": "2026-04-27 14:21:41",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lion_at_Nelson%27s_Column_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 15:21",
+            "licence": "CC0"
+          }
+        ]
+      }
+    }
+  ]
+}
