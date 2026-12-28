@@ -1,0 +1,407 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cardinal-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529165,
+          179266
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cardinal-place.glb",
+        "sha256": "d2205cab041bc4e4004c44f0c18a2abb23724bda75e5f05656ee2a1b993612b8",
+        "far": "models/cardinal-place-far.glb",
+        "far_sha256": "ca9047370f9e81629256ad44a874f7be64a3c701f9f9021a35f1fc98fab52011",
+        "alone": true,
+        "level": 5.35,
+        "replaces": {
+          "way/107063631": 7,
+          "way/107063630": 10
+        },
+        "source": "OSM way/107063631 v7 and way/107063630 v10 for the outlines, EA 1 m LiDAR (first return DSM) for the curve of the roof, all terraces and the edge of the canopy, and the listed photos for the floors, the shops, the ribs and the passage.",
+        "reason": "The generated buildings are two closed blocks with flat roofs. The curved roof, the glass front that comes down to a point, the covered walk and the canopy behind are missing.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Cardinal_Place.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Portland_House_Cardinal_Place.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place,_London_interior_crossing_in_2026.jpg",
+            "author": "Blythwood",
+            "date": "2026-11-19",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Building_One_at_Cardinal_Place_-_geograph.org.uk_-_3926897.jpg",
+            "author": "Thomas Nugent",
+            "date": "2014-04-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place,_Victoria_-_geograph.org.uk_-_7360912.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-12-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_(3709860013).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2009-07-10",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:100_Victoria_Street,_Westminster.jpg",
+            "author": "Antiquary",
+            "date": "2016-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk_(54261825029).jpg",
+            "author": "Amanda Slater from Coventry, West Midlands, UK",
+            "date": "2025-01-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk,_Cardinal_Place,_from_above_-_geograph.org.uk_-_1293972.jpg",
+            "author": "David Hawgood",
+            "date": "2009-05-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk_(4)_-_geograph.org.uk_-_2374749.jpg",
+            "author": "Basher Eyre",
+            "date": "2011-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_garden,_Cardinal_Place,_Victoria_-_geograph.org.uk_-_1293953.jpg",
+            "author": "David Hawgood",
+            "date": "2009-05-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shopping_centre,_Bessenden_Place_SW1_-_geograph.org.uk_-_2581019.jpg",
+            "author": "Robin Sones",
+            "date": "2011-08-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_,_Westminster_-_Cardinal_Place_Shopping_Centre_-_geograph.org.uk_-_7930371.jpg",
+            "author": "Lewis Clarke",
+            "date": "2024-11-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_in_Victoria_-_geograph.org.uk_-_8218310.jpg",
+            "author": "Mr Ignavy",
+            "date": "2025-09-24",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-cardinal-place-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529165,
+          179266
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cardinal-place-north.glb",
+        "sha256": "38e7a2d83987a2c89ce2247f036df02e28d1d46c54ace1c74a70e3f8a5636758",
+        "far": "models/cardinal-place-north-far.glb",
+        "far_sha256": "a3cb75cfc846742b24ef1b2c6e7a64eddf9578c714a08771df175e3e1eb77133",
+        "alone": true,
+        "level": 5.35,
+        "replaces": {
+          "relation/20172283": 3,
+          "way/1474251696": 2,
+          "way/1474251697": 1
+        },
+        "source": "OSM relation/20172283 v3 for the outline and the wing round the garden, ways 1028638377 to 1028638379, 962230808, 510331228, 1474251696 v2 and 1474251697 v1 for the garden, EA 1 m LiDAR (first return DSM) for all levels and the stairs, and the listed photos for the garden and the shops.",
+        "reason": "The generated building is a ring of offices round a yard on the ground. In reality its ground floor is full of shops, and the garden lies on their roof, up a flight of stairs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_garden,_Cardinal_Place,_Victoria_-_geograph.org.uk_-_1293953.jpg",
+            "author": "David Hawgood",
+            "date": "2009-05-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk,_Cardinal_Place,_from_above_-_geograph.org.uk_-_1293972.jpg",
+            "author": "David Hawgood",
+            "date": "2009-05-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cathedral_Walk_(4)_-_geograph.org.uk_-_2374749.jpg",
+            "author": "Basher Eyre",
+            "date": "2011-04-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Portland_House_Cardinal_Place.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-portland-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529107,
+          179249
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/portland-house.glb",
+        "sha256": "c0c1ca6dc2ac6d8e2f1ca1083ae19b548b544a4766c246afbeea31cc2873a8ff",
+        "far": "models/portland-house-far.glb",
+        "far_sha256": "8adb932653e3de0f8f5410f2cbc78676ab89d1eab2668aa22a93f627da8603d8",
+        "alone": true,
+        "level": 5.1,
+        "replaces": {
+          "way/25337197": 9
+        },
+        "source": "EA 1 m LiDAR (first return DSM) for the place, size and heights, OSM way/25337197 v9 for the shape of the plan, and the listed photos for the windows, the base, the crown and the new colour.",
+        "reason": "A slab with a bent front that people know from afar. The generated building has a flat glass front in the wrong colour, and stands 4.7 m too far north.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_in_Victoria_-_geograph.org.uk_-_8218310.jpg",
+            "author": "Mr Ignavy",
+            "date": "2025-09-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House_recladding_2024-09-30.jpg",
+            "author": "Matt Brown",
+            "date": "2024-09-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House,_Stag_Place,_London_SW1_-_geograph.org.uk_-_7014800.jpg",
+            "author": "Stefan Czapski",
+            "date": "2021-11-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House,_Bressenden_Place_(3)_-_geograph.org.uk_-_7848075.jpg",
+            "author": "Stephen Richards",
+            "date": "2017-11-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House,_London,_England.jpg",
+            "author": "Ian James Dennis (dennoir)",
+            "date": "2010-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Portland_House_Cardinal_Place.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_outside_Victoria_station_-_geograph.org.uk_-_7204342.jpg",
+            "author": "Stephen Craven",
+            "date": "2022-05-31",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-nova-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528970,
+          179194
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/nova-south.glb",
+        "sha256": "398fab1697bc960c6526478e81c1d3dea83841263e02e2a837a3c5c688a5df84",
+        "far": "models/nova-south-far.glb",
+        "far_sha256": "5fa9bd5d6e48f4bc86e89fb10c181b8e02b548227d15eefacfec67e36482e562",
+        "alone": true,
+        "level": 4.4,
+        "replaces": {
+          "way/451259201": 3
+        },
+        "source": "EA 1 m LiDAR (first return DSM) for the edges and the tilt of both roofs, OSM way/451259201 v3 for the shape, and the listed photos for the walls, the red wedges, the ribs, the diamonds and the foot.",
+        "reason": "Two sharp prisms with red glass that people know. The generated building is a plain block with a flat roof.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nova_South_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nova_South_-_geograph.org.uk_-_8090068.jpg",
+            "author": "Ian Capper",
+            "date": "2025-07-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nova_Victoria_from_Victoria_Street_2024-09-25.jpg",
+            "author": "Ted Potters",
+            "date": "2024-09-25",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nova_Victoria,_79_Buckingham_Palace_Rd,_City_of_Westminster,_London.jpg",
+            "author": "Acabashi",
+            "date": "2018-05-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nova_Victoria_(41297679770).jpg",
+            "author": "Garry Knight from London, England",
+            "date": "2018-05-13",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_Building_in_Victoria_-_geograph.org.uk_-_7022436.jpg",
+            "author": "Christine Matthews",
+            "date": "2021-11-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_outside_Victoria_station_-_geograph.org.uk_-_7204342.jpg",
+            "author": "Stephen Craven",
+            "date": "2022-05-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Nova_South.jpg",
+            "author": "Fred Romero from Paris, France",
+            "date": "Taken on 9",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_-_Sir_Simon_Milton_Square_-_geograph.org.uk_-_7763420.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Sir_Simon_Milton_Square_-_geograph.org.uk_-_7204344.jpg",
+            "author": "Stephen Craven",
+            "date": "2022-05-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_into_Nova_Victoria_from_Buckingham_Palace_Road_-_geograph.org.uk_-_6931490.jpg",
+            "author": "Robert Lamb",
+            "date": "2021-08-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-nova-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528990,
+          179259
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/nova-north.glb",
+        "sha256": "084b313ad76ad2a7f57b04583cc7450c05fb807529a2ed0292abeae0b0c03d53",
+        "far": "models/nova-north-far.glb",
+        "far_sha256": "4bc309ce2875cf89677a2876f157ab75e2229a13b599b4a5ab9486031c2477f9",
+        "alone": true,
+        "level": 4.6,
+        "replaces": {
+          "way/451259202": 4
+        },
+        "source": "EA 1 m LiDAR (first return DSM) for the edges and the tilt of the roofs, OSM way/451259202 v4 for the shape, and the listed photos for the walls. Its red walls follow those of Nova South where no photo shows them.",
+        "reason": "The sister of Nova South, with the same prisms and red glass. The generated building is a plain block with a flat roof.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nova_South_-_geograph.org.uk_-_8090068.jpg",
+            "author": "Ian Capper",
+            "date": "2025-07-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_Building_in_Victoria_-_geograph.org.uk_-_7022436.jpg",
+            "author": "Christine Matthews",
+            "date": "2021-11-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_-_Sir_Simon_Milton_Square_-_geograph.org.uk_-_7763420.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Sir_Simon_Milton_Square_-_geograph.org.uk_-_7204344.jpg",
+            "author": "Stephen Craven",
+            "date": "2022-05-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_into_Nova_Victoria_from_Buckingham_Palace_Road_-_geograph.org.uk_-_6931490.jpg",
+            "author": "Robert Lamb",
+            "date": "2021-08-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
