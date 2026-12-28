@@ -84,6 +84,14 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 A model can have parts that turn, such as the London Eye. `asset.extras.turn` in its GLB file gives a `point` and the direction of the `axis`, the `seconds` of a turn and how many `riders` there are. Materials whose names begin with `turn-` turn with the wheel. Those with `ride-` are the riders, one after the other and all alike. They move along the circle and stay upright, and their glass has no lamps behind it at dusk. The angle follows the clock, so everybody sees the same. Close to such a model the page draws on at rest, more often the nearer it is. The solid shape stands still. A material named `water` keeps its base colour and gets waves and reflections. It has to be flat and level.
 
+## Below ground
+
+A person can walk from the street into a model such as a Tube station. The ground tiles have no triangles where the stairs are, and people walk on the simple file of the model, which has ramps in place of steps. `asset.extras.underground` in both GLB files says that a model goes below ground. Its height 0 is the street.
+
+- A few steps down, daylight gives way to a light of its own, the same at any time of day. A material named `lamp` shines.
+- A file that lies wholly below the street, such as a platform, loads when somebody is on the stairs, and shows only to those below ground. The rest of the station loads within 100 m.
+- Beside a platform edge, a jump is high enough to climb up from the track.
+
 ## Settings
 
 **Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows. It takes one sample for each pixel in place of four, and smooths the edges in the last pass. Its shadows move only every third frame.

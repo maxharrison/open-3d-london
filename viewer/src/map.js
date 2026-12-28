@@ -267,7 +267,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     const wide = innerWidth > 640;
     if (ui.open === 'start') camera.setViewOffset(innerWidth, innerHeight, wide ? -.17 * innerWidth : 0, wide ? 0 : .24 * innerHeight, innerWidth, innerHeight);
     else camera.clearViewOffset();
-    camera.far = low ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
+    // Far below the street there is only the station to draw.
+    camera.far = low && models.depth(camera.position) > 6 ? 500 : low ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
@@ -374,7 +375,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff: () => roaming.getOut(cycling), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded
+    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded, depth: models.depth
   });
   const travel = {
     get active() { return driving.active || cycling.active || roaming.active; },
@@ -397,7 +398,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (!driving.active && !cycling.active && !roaming.walking || ui.open) return;
     // Whoever has other ground or water well below stands on a deck.
     const { x, y, z } = travel.pos;
-    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) };
+    if (models.depth(travel.pos) > 2) return;
+    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) && !models.depth({ x, y: y - 2.5, z }) };
   } });
   const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
   // The places of the start screen that this map holds.

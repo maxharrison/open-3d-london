@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { glassShader, lampShader, skyShader } from './glass.js';
-import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
+import { buildingScans, daylight, lamplight, masonry, release, sky, tubes, windows } from './materials.js';
 import { bytesOf, read, within } from './read.js';
 
 // Materials with these names use the map's own wall scans.
@@ -10,7 +10,7 @@ const SCANS = { brick: 1, stone: 2, stucco: 4 };
 // Merge its materials into one mesh, with the colour and finish on each vertex. What moves comes after what stands still, then
 // water, and clear glass last. Each of them is a mesh of its own over the same vertices. So the solid shape has all of them, with
 // the wheel as the file has it.
-function modelMesh(buffer, material, clear, pool) {
+function modelMesh(buffer, street, cellar, clear, pool) {
   const view = new DataView(buffer);
   const length = view.getUint32(12, true);
   const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
@@ -40,7 +40,7 @@ function modelMesh(buffer, material, clear, pool) {
     normals.push(part.attributes.normal.array);
     const [r, g, b] = look.baseColorFactor.map(c => Math.round(c * 65535));
     // The glass of a rider has no rooms behind it, so no lamps light up there.
-    const finish = [look.roughnessFactor * 255, look.metallicFactor * 255, name !== 'glass' ? 0 : role === 'ride-' ? 160 : 255, SCANS[name] ?? 0];
+    const finish = [look.roughnessFactor * 255, look.metallicFactor * 255, name === 'lamp' ? 60 : name !== 'glass' ? 0 : role === 'ride-' ? 160 : 255, SCANS[name] ?? 0];
     for (let i = 0; i < part.attributes.position.count; i++) {
       colours.push(r, g, b, 65535);
       finishes.push(...finish);
@@ -64,7 +64,7 @@ function modelMesh(buffer, material, clear, pool) {
   geometry.setAttribute('normal', new THREE.BufferAttribute(join(normals), 3).onUpload(release));
   geometry.setAttribute('color', new THREE.Uint16BufferAttribute(colours, 4, true).onUpload(release));
   geometry.setAttribute('finish', new THREE.Uint8BufferAttribute(finishes, 4, true).onUpload(release));
-  const mesh = new THREE.Mesh(geometry, material);
+  const material = gltf.asset.extras?.underground ? cellar : street, mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.userData.kind = 'model';
   geometry.setDrawRange(0, pieces[0].role ? 0 : pieces[0].count);
@@ -84,6 +84,8 @@ function modelMesh(buffer, material, clear, pool) {
     // The middle of the first rider, from the axis.
     arm: middleOf(geometry.attributes.position, pieces.find(({ role }) => role === 'ride-'), turn) };
   mesh.userData.wet = pieces.some(({ role }) => role === 'water');
+  // The street is at height 0 of a model that goes below ground.
+  if (gltf.asset.extras?.underground) mesh.userData.below = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position);
   return mesh;
 }
 function middleOf({ array }, piece, { riders, point }) {
@@ -107,15 +109,19 @@ function turnWheel(mesh) {
   }
 }
 
-// All models share this. Glass and walls look like those in the building shader.
-function modelMaterial() {
+// All models share this, and those that go below ground another one. Glass and walls look like those in the building shader.
+function modelMaterial(below) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
+  if (below) material.defines.BELOW = 1;
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, buildingScans, sky, windows);
-    const varyings = 'varying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
+    Object.assign(shader.uniforms, buildingScans, sky, windows, tubes);
+    const varyings = 'varying float deep;\nvarying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
     shader.vertexShader = 'attribute vec4 finish;\n' + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       modelFinish = finish;
+      #ifdef BELOW
+        deep = 1.0 - smoothstep(-1.5, -.1, position.y);
+      #endif
       // Metres along and up a wall, or across a flat top.
       vec2 along = normalize(vec2(-normal.z, normal.x) + vec2(.00001, 0));
       vec4 spot = vec4(position, 1.0);
@@ -128,13 +134,14 @@ function modelMaterial() {
     `);
     shader.fragmentShader = varyings + `
       uniform sampler2D brick, stone, render;
-      uniform float lit, lamp;
+      uniform float lit, lamp, tube;
       ${masonry}
       ${skyShader}
       ${lampShader}
       ${glassShader}
     ` + shader.fragmentShader
       .replace('#include <lights_fragment_maps>', daylight)
+      .replace('#include <aomap_fragment>', below ? lamplight : '#include <aomap_fragment>')
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
         float scan = modelFinish.w * 255.0;
@@ -150,6 +157,8 @@ function modelMaterial() {
       .replace('#include <metalnessmap_fragment>', `
         #include <metalnessmap_fragment>
         bool pane = modelFinish.z > .5;
+        // A lamp shines by itself.
+        if (modelFinish.z > .1 && !pane) totalEmissiveRadiance += diffuseColor.rgb * tube * 1.6;
         roughnessFactor = pane ? .09 : modelFinish.x;
         metalnessFactor = pane ? 0.0 : modelFinish.y;
         if (pane) {
@@ -193,7 +202,7 @@ function clearMaterial() {
 // A bridge or a model that stands on its own has no building to swap with. The simple model of any of them shows from afar, and
 // is always its solid shape.
 export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw, pool }) {
-  const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial(), solids = [];
+  const group = new THREE.Group(), material = modelMaterial(), cellar = modelMaterial(true), clear = clearMaterial(), solids = [];
   let models = [], pending = 0, soon;
   scene.add(group);
   landmarks.then(rows => {
@@ -219,11 +228,13 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
   }
   async function build(model, suffix, priority) {
     const stream = new Blob([bytesOf(await read(`tiles/${model.file}${suffix}.js`, 'model', priority))]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear, pool);
+    const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, cellar, clear, pool);
     mesh.position.copy(model.position);
     mesh.rotation.y = model.turn;
     if (mesh.userData.turn) turnWheel(mesh);
     mesh.updateMatrixWorld();
+    // A little wider, for a camera behind somebody who stands at a wall.
+    mesh.userData.below?.applyMatrix4(mesh.matrixWorld).expandByScalar(2);
     await prepare(mesh);
     return mesh;
   }
@@ -251,7 +262,13 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
     pending--;
     redraw();
   }
+  // How many metres a point lies below the street in a model that goes below ground.
+  function depth({ x, y, z }) {
+    const inside = models.find(({ position, far }) => far?.userData.below && y < position.y && far.userData.below.containsPoint(place.set(x, Math.min(y, far.userData.below.max.y - .1), z)));
+    return inside ? inside.position.y - y : 0;
+  }
   return {
+    depth,
     // Whether a model in view has water.
     wet: frustum => models.some(({ mesh, far }) => [mesh, far].some(shape => shape?.parent && shape.userData.wet && frustum.intersectsObject(shape))),
     solids,
@@ -262,9 +279,17 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
     // The simple models come at once, because the far view has gaps in their places. The full ones farther away wait until the
     // first view is complete.
     update(eye, complete, frustum) {
-      const wanted = [];
+      const wanted = [], deep = depth(eye);
       for (const model of models) {
-        const distance = model.position.distanceTo(eye), reach = 250 + 4 * model.radius, shown = model.mesh ?? model.far;
+        const box = model.far?.userData.below, shown = model.mesh ?? model.far;
+        let distance = model.position.distanceTo(eye), reach = 250 + 4 * model.radius;
+        if (box) {
+          // What lies wholly below the street shows only to those who are far down. It loads when they are on the stairs.
+          const hidden = box.max.y < model.position.y;
+          [distance, reach] = [box.distanceToPoint(eye), 100];
+          shown.visible = !hidden || deep > 5;
+          if (hidden && !model.mesh && deep < 1) distance = Infinity;
+        }
         if (shown?.userData.turn) {
           turnWheel(shown);
           // A wheel moves on while all else rests. From farther away it takes longer to cross a pixel.

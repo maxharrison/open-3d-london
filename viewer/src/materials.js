@@ -6,6 +6,8 @@ import { LAKE, RIVER } from './water.js';
 export const buildingScans = {};
 // The share of windows with a lamp on, and how bright the lamps are.
 export const windows = { lit: { value: 0 }, lamp: { value: 1 } };
+// The light below ground, the same at any time of day.
+export const tubes = { tube: { value: 1 } };
 // The sky that windows reflect and the background shows. sunshine is what a white wall facing the sun gives back.
 const vector = () => ({ value: new THREE.Vector3() });
 export const sky = { sunward: vector(), zenith: vector(), horizon: vector(), glow: vector(), afterglow: vector(), sunshine: vector(), cloud: { value: 0 } };
@@ -30,6 +32,20 @@ export const daylight = `
     iblIrradiance *= sky > 0.0 ? mix(vec3(1.06, .90, .72), vec3(.58, .5, .42), sky) : mix(vec3(1.06, .90, .72), vec3(1.1, 1.25, 1.35), -sky);
     radiance *= 1.0 - .55 * material.roughness;
   #endif
+`;
+
+// Below ground there is no sun and no sky, only lamps under the ceiling. deep goes from 0 in the street to 1 a few steps
+// down. Put this after all light is added up.
+export const lamplight = `
+  #include <aomap_fragment>
+  if (deep > 0.0) {
+    vec3 facing = inverseTransformDirection(normal, viewMatrix);
+    float reach = .74 + .26 * facing.y + .07 * facing.x;
+    reflectedLight.directDiffuse *= 1.0 - deep;
+    reflectedLight.directSpecular *= 1.0 - deep;
+    reflectedLight.indirectSpecular *= 1.0 - .85 * deep;
+    reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(1.0, .95, .86) * tube * reach * material.diffuseColor, deep);
+  }
 `;
 
 // Map the ground scans by world position, so the tiles need no texture coordinates.

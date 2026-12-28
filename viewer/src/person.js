@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lamplight, tubes } from './materials.js';
 import { linear } from './materials.js';
 
 const THIGH = .43, SHIN = .42, ANKLE = .08, TOE = .15, HIP = .1, ARM = .31, HAND = .36, BALL = .13;
@@ -120,7 +121,12 @@ export function createPerson() {
   geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(joints, 4));
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
   geometry.computeVertexNormals();
-  const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }));
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), deep = { value: 0 };
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, tubes, { deep });
+    shader.fragmentShader = 'uniform float deep, tube;\n' + shader.fragmentShader.replace('#include <aomap_fragment>', lamplight);
+  };
+  const mesh = new THREE.SkinnedMesh(geometry, material);
   mesh.bind(new THREE.Skeleton(bones));
   mesh.castShadow = mesh.receiveShadow = true;
   person.add(mesh);
@@ -230,5 +236,5 @@ export function createPerson() {
     });
   }
   animate(1, 0, 0, false, () => 0);
-  return { person, animate, ride };
+  return { person, animate, ride, deep };
 }
