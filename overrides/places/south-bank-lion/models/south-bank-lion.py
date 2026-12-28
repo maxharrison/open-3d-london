@@ -271,8 +271,9 @@ def statue(lump, low, high, step, wanted, care=None):
     return v[t]
 
 
-def lion():
-    """Standing, the left paw a step ahead, the head turned to its left and the tail down to the ground."""
+def lion(locks=True):
+    """Standing, the left paw a step ahead, the head turned to its left and the tail down to the ground. Without locks the
+    mane is smooth, for the simple file."""
     pair = lambda make: [make(1), make(-1)]
     body = melt(.2, ball((-1, 1.45, 0), (.72, .52, .5)), limb((-1, 1.5, 0, .48), (.3, 1.55, 0, .52)), ball((.6, 1.55, 0), (.68, .74, .62)))
     # The right legs stand straight. The left ones are a little ahead.
@@ -308,7 +309,7 @@ def lion():
     ears = pair(lambda z: ball((-.08, .36, .4 * z), (.1, .16, .1)))
     skull = cut(.02, melt(.04, face, jaw, ball((.74, -.03, 0), (.07, .07, .1)), crest, *ears), ball((.72, -.31, 0), (.3, .035, .13)))
     tail = limb((-1.6, 1.62, 0, .13), (-1.9, 1.35, .02, .115), (-1.98, .85, .06, .1), (-1.88, .4, .12, .1), (-1.62, .1, .2, .13))
-    whole = melt(.06, melt(.1, body, *legs), hair, place(skull), tail)
+    whole = melt(.06, melt(.1, body, *legs), hair if locks else mane, place(skull), tail)
     return cut(.02, whole, block((0, -.5, 0), (5, .5, 3)))
 
 
@@ -369,7 +370,7 @@ def full():
 def far():
     m = Model(MATERIALS)
     plinth(m, True)
-    stand(m, "coade", statue(lion(), (-2.2, -.06, -1), (2.1, 3.6, 1), .07, 420))
+    stand(m, "coade", statue(lion(False), (-2.2, -.06, -1), (2.1, 3.6, 1), .06, 560))
     return m
 
 

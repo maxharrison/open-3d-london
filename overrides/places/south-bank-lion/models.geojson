@@ -22,7 +22,7 @@
         "file": "models/south-bank-lion.glb",
         "sha256": "59a8d66996885daac0334bd66c9847050268bc2fe80aeb5ae8771a55e9604293",
         "far": "models/south-bank-lion-far.glb",
-        "far_sha256": "b4f4f759055397b12b07a1658a96fd16a3ecf1ff0ecac18e986447d930855588",
+        "far_sha256": "3dcfc534f5c7caf5a500d3b8c3369d41907f36c23c7b2b96de5b625e1addf626",
         "alone": true,
         "level": 8.6,
         "replaces": {
