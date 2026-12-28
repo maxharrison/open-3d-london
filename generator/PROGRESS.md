@@ -5,12 +5,15 @@ The next task is first. Counts are for the central London rectangle, from the De
 ## Now
 
 - [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-- [ ] Build all 20 pieces again with "Keep streets near viaducts at their surveyed height". `london-7` was built without it and has humps at 130 places. Engine's new page has to go live together with the map.
+- [ ] Put `london-7b` live together with Engine's new page.
+- [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
 ## Faults to fix
 
+- [ ] Allow `level` as a number for models with `replaces`, as for those with `alone`. Now such a model moves up or down with the ground at its point. In `london-7` Euston, Charing Cross and Paddington moved by 0.2 to 0.3 m, away from the heights in their `tracks`.
+- [ ] Streets near viaducts that are still steep: Dock Road at E539796 N180572 (31%), Marshgate Lane at E537924 N183622 (49%), Leamore Street at E523002 N178666 (35%), and the service roads at E528473 N185387 (66%) and E542665 N174881 (34%).
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
 - [ ] Two small places of the corrected ground, which Modeller found. A short piece of retaining wall stands across the end of the slope at Chelsea Bridge, E528556 N177917. The ground rises to the surface of the access ramp at the Thames Barrier, E541443 N179850, by 1.8 m.
 - [ ] Ground shows through a deck at two small places that are new in `east-4`, E538015 N183189 (2 m²) and E539448 N179034 (1.3 m²). The raised ground is the likely cause.
@@ -74,6 +77,15 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-28: The whole map again without the humps
+
+- `london-7b` has 18 pieces from 72c7b4f, and 3-0 and 4-0 from e555ecd. Its joins moved points by 15 cm at most, and no tile has more than 12 m² of open ground.
+- 138 places with a fault in `london-7` were measured in the tiles. 123 are now at most 12% steep, or no more than 3 points steeper than on the live map.
+- The ground of all pieces was compared with the survey and the live map before the build, every 2 m along each street. It showed that a tunnel opened below a railway could cut through a street above it, at three places. Such a tunnel stays closed now.
+- The part of a construction site on water is left out, such as 2.3 ha of the Thames at Nine Elms.
+- The first join stopped on Eastern Avenue at E538994 N186858. The middle line of a street took other cells in each of the two pieces. It takes every cell that the line touches now.
+- All 157 models stand at the same heights as in `london-7`.
 
 ### 2026-12-28: The whole map with tracks and construction sites
 
