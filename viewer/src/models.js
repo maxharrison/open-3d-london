@@ -39,7 +39,8 @@ function modelMesh(buffer, material, clear, lake) {
     positions.push(part.attributes.position.array);
     normals.push(part.attributes.normal.array);
     const [r, g, b] = look.baseColorFactor.map(c => Math.round(c * 65535));
-    const finish = [look.roughnessFactor * 255, look.metallicFactor * 255, name === 'glass' ? 255 : 0, SCANS[name] ?? 0];
+    // The glass of a rider has no rooms behind it, so no lamps light up there.
+    const finish = [look.roughnessFactor * 255, look.metallicFactor * 255, name !== 'glass' ? 0 : role === 'ride-' ? 160 : 255, SCANS[name] ?? 0];
     for (let i = 0; i < part.attributes.position.count; i++) {
       colours.push(r, g, b, 65535);
       finishes.push(...finish);
@@ -159,7 +160,7 @@ function modelMaterial() {
           float shine = .13 + .87 * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
           totalEmissiveRadiance += mix(diffuseColor.rgb * .22, mirrored, shine);
           // Rooms with bays of 1.5 m behind upright glass, but none behind a roof.
-          if (abs(outward.y) < .35) {
+          if (abs(outward.y) < .35 && modelFinish.z > .9) {
             float fade = 1.0 - smoothstep(.3, 1.2, max(fwidth(wall.x), fwidth(wall.y) * .5));
             vec2 bay = wall / vec2(1.5, 3.6);
             // The lamps hang under the ceiling.
