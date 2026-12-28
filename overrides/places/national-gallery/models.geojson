@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/national-gallery.glb",
-        "sha256": "8671af5a93a97529b1bdf5e2aa6a84804d4cff668f0ba4bb74812d278664c9e6",
+        "sha256": "0e73124fe8bd3b33199c19526ac0cdaf78263f5d90a1fb381ec3c9fa43f9e8f2",
         "far": "models/national-gallery-far.glb",
-        "far_sha256": "98cd8a4534fa7c77a31524406cc789eb472b82469b8887e9471a5769d7799ec6",
+        "far_sha256": "62a05a2072bda8839ad5a0c758b510134ebc9ef27dddd9aff70abd58bccc0eba",
         "landmark": true,
         "replaces": {
           "way/1387097848": 1,
