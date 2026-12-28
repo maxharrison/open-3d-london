@@ -30,17 +30,17 @@ WAY = 1
 # The rim: one tube inside and two outside with the rails for the tyres. The survey has the rails 61.3 m from the axis.
 INNER, OUTER, HALF = 55.0, 60.85, 3.9
 STEP = 2 * np.pi / 64
-# The real cables are about 7 cm thick. Below 0.13 they break up into dots at 300 m, and this is nearly whole there.
-CABLE = .16
+# The real cables are about 7 cm thick. At 0.10 they break up into dots at 300 m, and at 0.17 they look heavy from below.
+CABLE = .13
 BED = -11.4
 
 MATERIALS = {
     "turn-white": (0xc9cccc, .1, .5),
     "turn-cable": (0x6c7174, .3, .5),
-    "ride-white": (0xb3b7b9, .1, .45),
+    "ride-white": (0xa4a9ac, .1, .45),
     "ride-glass": (0x42555d, .1, .12),
     "white": (0xc9cccc, .1, .5),
-    "orange": (0xc4561c, .1, .55),
+    "orange": (0xa04a20, .1, .55),
     "grey": (0x85878a, .1, .7),
     "clear": (0x9fb8b4, 0, .1),
 }
@@ -113,7 +113,7 @@ class Eye(Model):
         a, b, c, d = corners
         self.add(name, [[a, b, c], [a, c, d], [a, c, b], [a, d, c]])
 
-    def rail(self, points, high=1.1, gap=1.6, rails=(1, .55), name="white"):
+    def rail(self, points, high=1.1, gap=1.8, rails=(1, .55), name="white"):
         """Posts and rails on a line."""
         up = np.array([0, high, 0])
         for a, b in zip(points, points[1:]):
@@ -266,7 +266,8 @@ def hub(m):
     m.tube("white", P(0, 5.2, HUB), P(0, 9, HUB), 1.2, 16)
     m.tube("white", P(0, 9, HUB), P(0, 19.2, HUB + .1), 1.2, 16, .8, caps=True)
     # The dark steel collar that sits on the legs, and the walkway below the spindle.
-    m.plate("grey", [(-2.1, HUB - 1.2), (-1.6, HUB - 2.9), (1.6, HUB - 2.9), (2.1, HUB - 1.2), (1.5, HUB + .9), (-1.5, HUB + .9)], 5.3, 7.4)
+    m.plate("grey", [(-2.1, HUB - 1.2), (-1.6, HUB - 2.9), (1.6, HUB - 2.9), (2.1, HUB - 1.2), (1.5, HUB + .9), (-1.5, HUB + .9)], 5.6, 7.4)
+    m.tube("grey", P(0, 5.25, HUB), P(0, 5.6, HUB), 2.45, 16, caps=True)
     m.box("grey", -.7, .7, 7.4, 19, HUB - 2.3, HUB - 2.15)
     for u in (-.7, .7):
         m.rail([P(u, 7.4, HUB - 2.15), P(u, 19, HUB - 2.15)], gap=1.45, name="grey")
@@ -298,7 +299,7 @@ def capsule(m):
     # The frame of the glass: a hoop towards each end and a bar along each side.
     for v in (-3.3, 3.3):
         w = .06 * np.sign(v)
-        for a, b in zip(turns[:11:2], turns[2:11:2]):
+        for a, b in zip(turns[:11], turns[1:11]):
             q = [skin(v - w, a, .05), skin(v + w, a, .05), skin(v + w, b, .05), skin(v - w, b, .05)]
             q = q if v > 0 else [q[1], q[0], q[3], q[2]]
             m.put_ride("ride-white", [[q[0], q[2], q[1]], [q[0], q[3], q[2]]])
@@ -411,21 +412,30 @@ def station(m, end, side):
         m.tube("white", at(u, 7.5, y - .8), at(u, 9.2, y), .1, 4)
     edge = [at(u, 9.35, y) for u, y in DECK]
     m.rail([at(16.5, 5, DECK[0][1]), *edge, at(32.3, 5, DECK[-1][1])], gap=1.35, rails=(1, .15))
-    # The drive: a long beam on two legs, and a truck with four tyres at each end of it.
-    m.beam("orange", at(20.8, 6.1, rail_at(20.8) - .9), at(28.6, 6.1, rail_at(28.6) - .9), 1.1, 1.0, V)
+    # The drive: a beam on two legs with three round lids, and a truck at each end that grips the rail between tyres.
+    along = lambda u, v, drop: at(u, v, rail_at(u) - drop)
+    m.beam("orange", along(21.8, 6.2, 1), along(27.4, 6.2, 1), 1.1, .9, V)
+    for u in (23.3, 24.7, 26.1):
+        m.tube("orange", along(u, 6.6, 1.05), along(u, 6.75, 1.05), .4, 8, caps=True)
     for u in (22.6, 26.6):
-        low, high = np.interp(u, *zip(*DECK)), rail_at(u) - 1.2
-        m.beam("orange", at(u - .4, 6.1, low), at(u, 6.1, high), 1.0, .9, V)
-    m.beam("orange", at(28.6, 7.4, 13.2), at(30.4, 7.4, 13.8), 1.7, .8, V)
-    for u in (19.6, 29.6):
-        slope = np.arctan2(u, 60)
-        m.beam("orange", at(u - 1.5, 5.6, rail_at(u - 1.5) - .55), at(u + 1.5, 5.6, rail_at(u + 1.5) - .55), 1.0, 1.3, V)
-        for d in (-1.2, 1.2):
-            for r, v in ((OUTER + .45 + .42, 4.05), (OUTER - .1 - .42, 4.55)):
-                a = np.arcsin(u / OUTER) + d / OUTER
+        low = np.interp(u, *zip(*DECK))
+        m.beam("orange", at(u - .3, 6.2, low), along(u, 6.2, 1.3), .9, .8, V)
+    # The cabinet with the switches.
+    m.beam("orange", at(28.9, 8, 13.0), at(30.5, 8, 13.6), 1.5, .7, V)
+    for u in (20, 29.4):
+        m.beam("orange", along(u - 1.1, 5.7, .75), along(u + 1.1, 5.7, .75), .8, 1.1, V)
+        # The arm from the beam to the truck.
+        m.beam("orange", along(u, 6.0, .9), along(21.8 if u < 24 else 27.4, 6.2, 1), .5, .5, V)
+        for d in (-1.8, 1.8):
+            a = np.arcsin(u / OUTER) + d / OUTER
+            for r in (OUTER + .45 + .47, OUTER - .3 - .47):
                 c = lambda q: P(end * r * np.sin(a), side * q, HUB - r * np.cos(a))
-                m.tube("grey", c(v), c(v + .4), .42, 9, caps=True)
-                m.tube("orange", c(v + .4), c(5.6), .2, 5)
+                m.tube("grey", c(4.4), c(4.85), .47, 8, caps=True)
+                m.tube("orange", c(4.85), c(5.5), .2, 5)
+            # The fork that holds both tyres.
+            e, f = (P(end * r * np.sin(a), side * 5.4, HUB - r * np.cos(a)) for r in (OUTER - .77, OUTER + .92))
+            m.beam("orange", e, f, .3, .25, V)
+            m.beam("orange", (e + f) / 2, along(u, 5.6, .75), .35, .3, V)
     if side == RIVER:
         # The small crane for repairs.
         p = [at(31.4, 7.4, 12.9), at(31.4, 7.4, 16), at(29.4, 7.2, 17.8), at(26.4, 7, 14.9)]
@@ -484,15 +494,18 @@ def below(m):
 # the capsules, and down again. Each part: u0, u1, v0, v1, height at u0, height at u1.
 FLOORS = [
     (-24.8, -20.9, 14.8, 16.8, .3, .3), (-30.7, -20.2, 8.7, 14.9, .3, .3), (-20.2, -10, 11.7, 15.5, .3, 1.0),
-    (-10, 21, 11.7, 15.5, 1.0, 1.0), (21, 25.4, 8.5, 15.5, 1.0, 1.0), (5.5, 21, 8.5, 11.5, 3.1, 1.0),
-    (-5.5, 5.5, 4.9, 11.5, 3.1, 3.1), (-20.2, -5.5, 8.5, 11.5, .3, 3.1),
-    (5.5, 14.5, 4.9, 8.4, 3.1, 4.3), (-14.5, -5.5, 4.9, 8.4, 4.3, 3.1)]
+    (-10, 21, 11.7, 15.5, 1.0, 1.0), (21, 25.4, 8.5, 15.5, 1.0, 1.0), (5.5, 21, 8.5, 11.5, 3.0, 1.0),
+    (-5.5, 5.5, 4.9, 11.5, 3.0, 3.0), (-20.2, -5.5, 8.5, 11.5, .3, 3.0),
+    (5.5, 14.5, 4.9, 8.4, 3.0, 4.3), (-14.5, -5.5, 4.9, 8.4, 4.3, 3.0)]
+# Glass roofs on white beams: u0, u1, v0, v1, height. The survey has 5.2 m above the walk. The middle is higher here, or
+# people would hit their heads at the top of the ramps.
+ROOFS = [(-19.8, -12, 8.6, 14.9, 5.15), (12, 30, 8.6, 14.9, 5.15), (-12, 12, 8.6, 14.9, 5.9), (-6.5, 6.5, 5.7, 8.6, 5.9)]
 # Edges with a railing: u0, v0, y0, u1, v1, y1.
-EDGES = [(-20.2, 11.6, .2, -5.5, 11.6, 3.1), (-5.5, 11.6, 3.1, 5.5, 11.6, 3.1), (5.5, 11.6, 3.1, 21, 11.6, 1.0),
+EDGES = [(-20.2, 11.6, .2, -5.5, 11.6, 3.0), (-5.5, 11.6, 3.0, 5.5, 11.6, 3.0), (5.5, 11.6, 3.0, 21, 11.6, 1.0),
          (25.3, 8.6, 1, 25.3, 15.4, 1), (21, 8.5, 1, 25.3, 8.6, 1), (14.5, 8.45, 1.9, 21, 8.45, 1), (-20.2, 8.45, .2, -14.5, 8.45, 1.3),
          (14.4, 5, 4.3, 14.4, 8.4, 4.3), (-14.4, 5, 4.3, -14.4, 8.4, 4.3),
-         (5.5, 8.45, 3.1, 14.4, 8.45, 4.3), (-5.5, 8.45, 3.1, -14.4, 8.45, 4.3), (-20.2, 15.45, .3, -10, 15.45, 1),
-         (-10, 15.45, 1, 25.3, 15.45, 1), (6, 4.95, 3.17, 14.4, 4.95, 4.3), (-6, 4.95, 3.17, -14.4, 4.95, 4.3)]
+         (5.5, 8.45, 3.0, 14.4, 8.45, 4.3), (-5.5, 8.45, 3.0, -14.4, 8.45, 4.3), (-20.2, 15.45, .3, -10, 15.45, 1),
+         (-10, 15.45, 1, 25.3, 15.45, 1), (6, 4.95, 3.07, 14.4, 4.95, 4.3), (-6, 4.95, 3.07, -14.4, 4.95, 4.3)]
 
 
 def platform(m):
@@ -502,7 +515,7 @@ def platform(m):
         for v in (v0 + .08, v1 - .08):
             m.slope("white", u0, u1, v - .1, v + .1, y0 - .06, y1 - .06, .6, (0, 1))
     for a, b, c, d, e, f in EDGES:
-        m.rail([P(a, b, c), P(d, e, f)], gap=1.7)
+        m.rail([P(a, b, c), P(d, e, f)], gap=2)
     for u in range(-28, 26, 6):
         for v in (9.4, 14.2):
             m.tube("white", P(u, v, BED), P(u, v, .1), .3, 6)
@@ -510,19 +523,18 @@ def platform(m):
     for u in (-12, -4, 4, 12):
         m.tube("white", P(u, 5.6, BED), P(u, 5.6, 2.9), .35, 6)
         m.tube("grey", P(u, 5.6, -3), P(u, 9.4, .4), .18, 4)
-    # Glass roofs on white beams. The survey has them 5.2 m above the walk.
-    for u0, u1, v0, v1, y in ((-19.8, 30, 8.6, 14.9, 5.15), (-6.5, 6.5, 5.7, 8.6, 5.65)):
+    for u0, u1, v0, v1, y in ROOFS:
         m.pane("clear", P(u0, v0, y), P(u1, v0, y), P(u1, v1, y), P(u0, v1, y))
         for u in np.arange(u0, u1 + .1, (u1 - u0) / round((u1 - u0) / 3.2)):
             m.beam("white", P(u, v0, y - .16), P(u, v1, y - .16), .12, .24, [0, 1, 0])
         for v in (v0 + .1, v1 - .1):
             m.beam("white", P(u0, v, y - .3), P(u1, v, y - .3), .16, .3, [0, 1, 0])
     for u in (-19, -11, -3, 5, 13, 21, 25.2):
-        floor = np.interp(u, [-20.2, -10], [.2, 1])
-        m.tube("white", P(u, 14.8, floor), P(u, 14.8, 4.9), .11, 6)
-        m.tube("white", P(u, 11.6, floor), P(u, 11.6, 5), .11, 6)
+        floor, top = np.interp(u, [-20.2, -10], [.2, 1]), 5.6 if abs(u) < 12 else 4.9
+        m.tube("white", P(u, 14.8, floor), P(u, 14.8, top), .11, 6)
+        m.tube("white", P(u, 11.6, floor), P(u, 11.6, top), .11, 6)
     for u in (-6.2, 0, 6.2):
-        m.tube("white", P(u, 8.45, 3), P(u, 8.45, 5.4), .11, 6)
+        m.tube("white", P(u, 8.45, 3), P(u, 8.45, 5.6), .11, 6)
     # The glass house at the entrance, open to the walk and to the ramps.
     for a, b in (((-30.7, 8.7), (-20.2, 8.7)), ((-30.7, 14.9), (-30.7, 8.7)), ((-24.8, 14.9), (-30.7, 14.9))):
         m.pane("clear", P(*a, .2), P(*b, .2), P(*b, 4.7), P(*a, 4.7))
@@ -544,7 +556,7 @@ def bridges(m):
     for left, right, land, river in BRIDGES:
         def low(v):
             return np.interp(v, [2, 14], [river, land]) - .1
-        vs = np.linspace(12.5, -43.5, 18)
+        vs = np.linspace(12.5, -43.5, 15)
         for u in (left, right):
             for a, b in zip(vs, vs[1:]):
                 c = (a + b) / 2
@@ -593,7 +605,7 @@ def simple():
     m.tube("turn-white", P(0, -4.6, HUB), P(0, 5.2, HUB), 1.95, 8)
     m.tube("turn-white", P(0, -4.7, HUB), P(0, -4.6, HUB), 0, 8, 1.95)
     m.tube("white", P(0, 5.2, HUB), P(0, 19.2, HUB), 1.15, 6, .85)
-    m.box("grey", -.8, .8, 5.3, 19, HUB - 2.4, HUB - 1.6, (3, 5))
+    m.box("grey", -.8, .8, 5.3, 19, HUB - 2.4, HUB - 1.6, (0, 3, 5))
     # A capsule: glass over a belly.
     long = 2.7
     for name, ring in (("ride-glass", [(2.05, -.4), (1.2, 1.85), (-1.2, 1.85), (-2.05, -.4)]), ("ride-white", [(-2.05, -.4), (0, -2.2), (2.05, -.4)])):
@@ -627,11 +639,12 @@ def simple():
     for a, b, c, d, e, f in EDGES:
         q = P(a, b, c), P(d, e, f), P(d, e, f + 1.1), P(a, b, c + 1.1)
         m.add("white", [q[:3], [q[0], q[2], q[3]]])
-    m.add("clear", [[P(-19.8, 8.6, 5.15), P(-19.8, 14.9, 5.15), P(30, 8.6, 5.15)], [P(30, 8.6, 5.15), P(-19.8, 14.9, 5.15), P(30, 14.9, 5.15)]])
+    for u0, u1, v0, v1, y in ROOFS[:3]:
+        m.add("clear", [[P(u0, v0, y), P(u0, v1, y), P(u1, v0, y)], [P(u1, v0, y), P(u0, v1, y), P(u1, v1, y)]])
     for a, b in (((-30.7, 8.7), (-20.2, 8.7)), ((-30.7, 14.9), (-30.7, 8.7)), ((-24.8, 14.9), (-30.7, 14.9))):
         q = P(*a, .2), P(*b, .2), P(*b, 4.7), P(*a, 4.7)
         m.add("clear", [q[:3], [q[0], q[2], q[3]]])
-    m.box("white", -30.9, -20, 8.5, 15.1, 4.7, 5, (0,))
+    m.box("white", -30.9, -20, 8.5, 15.1, 4.7, 5, (0, 3))
     m.box("white", 26, 30, 9, 14.8, -.3, 4.1, (0,))
     for left, right, _, river in BRIDGES:
         u = right if left < 0 else left
