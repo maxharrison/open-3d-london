@@ -13,7 +13,7 @@ from scipy.sparse.csgraph import connected_components
 
 from levels import level
 from lidar import DSM, DTM
-from profiles import PATHS, ROADS, on_ground
+from profiles import PATHS, ROADS
 from scenery import features
 
 WAYS = Path("data/build/ways.geojson")
@@ -99,8 +99,8 @@ def main():
     tunnels = s.STRtree([line for i, (tags, line) in enumerate(ways)
                          if i not in open_now and tags.get("tunnel") == "yes" and road(tags)])
     found = [row for row in found if not len(tunnels.query(row[1], predicate="dwithin", distance=NEXT))]
-    others = s.STRtree([line for tags, line in ways if road(tags) and on_ground(tags)
-                        and tags.get("tunnel", "no") == "no"])
+    # Also a street on a bridge, because the bank at its end can reach far below it.
+    others = s.STRtree([line for tags, line in ways if road(tags) and tags.get("tunnel", "no") == "no"])
 
     def buried(whole, ends):
         places = [xy for k in others.query(whole, predicate="crosses")
