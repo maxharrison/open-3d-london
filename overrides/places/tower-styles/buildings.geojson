@@ -325,11 +325,11 @@
         "tags": {
           "building:colour": "#5c6f80",
           "window:colour": "#495e7a",
-          "map:tower": "fins",
-          "map:tower:colour": "#a9b4bd"
+          "map:tower": "sheet",
+          "map:tower:colour": "#8fa0ae"
         },
         "source": "https://commons.wikimedia.org/wiki/File:10_Upper_Bank_Street_-_November_2023.jpg (Mortadella42, 2023-11-07, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:10upperbank.jpg (Leewilliams1974, 2016-10-29, CC BY-SA 4.0)",
-        "reason": "10 Upper Bank Street. Blue glass with fine upright silver lines. The colours are read from the photo.",
+        "reason": "10 Upper Bank Street. Smooth blue glass with thin lines. The long side has fine upright silver strips, which are left out. The colours are read from the photo.",
         "reviewed": false
       }
     },
@@ -731,7 +731,7 @@
           "map:tower:colour": "#7d4a40"
         },
         "source": "https://commons.wikimedia.org/wiki/File:DAMAC_Tower_-_December_%2724.jpg (Wyatt Dixon Homes, 2024-12-16, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:St_George_Wharf_and_Nine_Elms_2026-07-08.jpg (Matt Brown, 2026-07-08, CC BY 4.0)",
-        "reason": "Keybridge Tower. The upper part of a dark red brick grid, behind DAMAC Tower. The colours are read from the photo.",
+        "reason": "Keybridge Tower. The upper part of a dark red brick grid, to the right behind DAMAC Tower. Its direction fits. The colours are read from the photo.",
         "reviewed": false
       }
     },
@@ -1026,8 +1026,8 @@
           "map:tower:colour": "#cbbfae",
           "map:tower:every": "4"
         },
-        "source": "https://commons.wikimedia.org/wiki/File:Harbour_Central_Maine_Tower.jpg (Caledonianl, 2019-09-13, CC BY-SA 4.0)",
-        "reason": "Sirocco Tower. Only a strip of the tower at the right edge of the photo: pale upright piers and balconies. The colours are read from the photo.",
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Sirocco Tower. Style and colours are a guess. The tower at the right edge of https://commons.wikimedia.org/wiki/File:Harbour_Central_Maine_Tower.jpg is probably this one: pale upright piers and balconies.",
         "reviewed": false
       }
     },
@@ -1065,13 +1065,13 @@
           "building:colour": null
         },
         "tags": {
-          "building:colour": "#717880",
-          "window:colour": "#454f5a",
+          "building:colour": "#a3abb0",
+          "window:colour": "#6f808b",
           "map:tower": "bands",
-          "map:tower:colour": "#b4b9bf"
+          "map:tower:colour": "#d3d9db"
         },
-        "source": "https://commons.wikimedia.org/wiki/File:Gladwin_Tower_Nine_Elms_20.06.2021_(1).jpg (QuintusPetillius, 2021-06-20, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:DAMAC_Tower_Nine_Elms,_Vauxhall,_London,_England_(U.K.)_(53337074744).jpg (Charles from Port Chester, New York, 2023-08-30, CC BY 2.0)",
-        "reason": "Sky Gardens. The round tower on the left, with a silver strip at every floor. Its round outline in OSM fits. The colours are read from the photo.",
+        "source": "https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Wandsworth_Road,_London,_November_2025_(1).jpg (Gazamp, 2025-11, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:Gladwin_Tower_Nine_Elms_20.06.2021_(1).jpg (QuintusPetillius, 2021-06-20, CC BY-SA 4.0)",
+        "reason": "Sky Gardens. The round pale tower, with a silver strip at every floor and grey-blue glass between. Its round outline in OSM fits, and so does its direction from the place where the first photo was taken. The colours are read from the photo.",
         "reviewed": false
       }
     },

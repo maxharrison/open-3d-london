@@ -460,7 +460,7 @@ Use the first rule that fits. Where a rule lists several, pick from the seed.
 
 Rule 2 is weak, and that is known. Few towers have a date in OSM, so the tag for an estate decides nearly alone. A block of the 1960s without either tag gets a modern style, until somebody gives it `map:tower` or a date.
 
-Few have a material either. Of the 63, three have a date and six have a material. So Modeller tagged the 63 by hand with `map:tower` and colours. 45 are from one or two open photos each. For the other 18 no open photo shows the tower clearly, so they are guesses, and their entries say so. The rules are for the other towers.
+Few have a material either. Of the 63, three have a date and six have a material. So Modeller tagged the 63 by hand with `map:tower` and colours. 44 are from one or two open photos each. For the other 19 no open photo shows the tower clearly, so they are guesses, and their entries say so. The rules are for the other towers.
 
 ### Near and far
 
