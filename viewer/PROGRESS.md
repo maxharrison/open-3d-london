@@ -40,7 +40,7 @@ At Clapham Common a person walks from the street to the platform and back, on th
 
 Checked in a test area: down through all three doors, and up again. On both sides, a person who falls onto the track climbs back. The camera stays inside the rooms in seven narrow places. The platform looks alike by day, at golden hour and at dusk. A picture takes 2.1 ms on the platform and 2.8 ms in the street on High. It works in WebKit too. The starts on foot and by car on the full map are as before.
 
-Open: the model has a hole beside the last stairs and open ends of the tunnels. Every simple file loads at the start, which is too much for all stations. A bike or a car can go down the stairs. Firefox is not tested.
+Open: the model has a hole beside the last stairs and open ends of the tunnels. Every simple file loads at the start, which is too much for all stations. Bikes and cars stop at all three doors, and Firefox works too.
 
 ### 2026-12-28: Models with a wheel and with water
 

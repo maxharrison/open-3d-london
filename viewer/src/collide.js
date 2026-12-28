@@ -126,7 +126,8 @@ export function setupCollision(stream, models, copies) {
           for (let i = 0; i < list.length; i += 3) point.fromArray(list, i).applyMatrix4(mesh.matrixWorld).toArray(list, i);
           return { list, index: indexSolid(list) };
         });
-        return place(index, { x: 0, z: 0 }, { list, width: 3, step: 1 });
+        // Only people walk into a model that goes below ground.
+        return { ...place(index, { x: 0, z: 0 }, { list, width: 3, step: 1 }), stairs: Boolean(mesh.userData.below) };
       })];
     }
     walls = [...blocks, ...nearby].map(block => block.walls);
@@ -163,7 +164,7 @@ export function setupCollision(stream, models, copies) {
   function height(x, z, y, limit = .85, roadsOnly = false) {
     let best;
     const off = h => h > y + .35 ? h - y : Math.max(0, y - h);
-    heights(nearby.map(tile => tile.surfaces), x, z, (h, kind) => {
+    heights(nearby.filter(tile => !tile.stairs).map(tile => tile.surfaces), x, z, (h, kind) => {
       if (kind & 2 || (roadsOnly && !(kind & 1))) return;
       if (Math.abs(h - y) < limit && !(off(h) > off(best) || (off(h) === off(best) && h < best))) best = h;
     });

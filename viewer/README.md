@@ -91,6 +91,7 @@ A person can walk from the street into a model such as a Tube station. The groun
 - A few steps down, daylight gives way to a light of its own, the same at any time of day. A material named `lamp` shines.
 - A file that lies wholly below the street, such as a platform, loads when somebody is on the stairs, and shows only to those below ground. The rest of the station loads within 100 m.
 - Beside a platform edge, a jump is high enough to climb up from the track.
+- Bikes and cars stop at the top of the stairs.
 
 ## Settings
 
