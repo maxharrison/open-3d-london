@@ -17,12 +17,12 @@ from kit import Front, Model
 LEVEL = 5.06                                # where the map puts y = 0
 DEPTH = 2.5                                 # the foot of all walls. The ground falls to 4.6 m behind the apse
 BRICK, STONE, SLATE, LEAD, COPPER, GLASS, DARK, GOLD = "brick", "stone", "slate", "lead", "copper", "glass", "dark", "gold"
-MATERIALS = {BRICK: (0x774B3B, 0, .9), STONE: (0xACA79C, 0, .85), SLATE: (0x56544F, 0, .9), LEAD: (0x7F878B, 0, .7),
-             COPPER: (0x84998B, 0, .8), GLASS: (0x2C343A, .1, .2), DARK: (0x2E2521, 0, .9), GOLD: (0x94774A, 0, .7)}
+MATERIALS = {BRICK: (0x966B57, 0, .9), STONE: (0xACA79C, 0, .85), SLATE: (0x56544F, 0, .9), LEAD: (0x7F878B, 0, .7),
+             COPPER: (0x84998B, 0, .8), GLASS: (0x2C343A, .1, .2), DARK: (0x382C26, 0, .9), GOLD: (0x94774A, 0, .7)}
 
 # From far away the bands melt into one colour. The simple file has it in place of gold, and keeps real bands on the tower.
 MIX = "mix"
-SIMPLE = {k: v for k, v in MATERIALS.items() if k != GOLD} | {MIX: (0x8E7063, 0, .9)}
+SIMPLE = {k: v for k, v in MATERIALS.items() if k != GOLD} | {MIX: (0x9E8374, 0, .9)}
 
 BEARING = np.radians(146.03)                # the way of y
 U, V = np.array([np.sin(BEARING + np.pi / 2), np.cos(BEARING + np.pi / 2)]), np.array([np.sin(BEARING), np.cos(BEARING)])
@@ -499,7 +499,7 @@ def porch(m, far=False):
         f.relief(STONE, s.box(a - half - .3, FLOOR, a + half + .3, top + .3).difference(hole), 0, .18)
     for q in (-3.5, 3.5):
         for e in (-.45, .45):
-            window(f, c + q + e, .24, 10.7, 11.7, .1, GOLD, flat_=True)
+            window(f, c + q + e, .24, 10.7, 11.7, .1, DARK, flat_=True)
     # Five columns on a high foot on either side of the doors, with round shields between them.
     for q in (-1, 1):
         a, b = sorted((c + q * 4.55, c + q * 9.1))
@@ -794,6 +794,8 @@ def side(m, sign, far=False):
         face(g, s.box(0, 15.5 if look < 0 else DEPTH, g.size, 27.2), *spec)
     f = wall(inner, 47, 69)
     f.relief(BRICK, s.box(0, 27, f.size, 29.2), 0, 0, "none")
+    f = wall(inner, 66.6, 69)
+    f.relief(BRICK, s.box(0, DEPTH, f.size, 27), 0, 0, "none")
     # The square turret with a pyramid of slate.
     x = outer - sign * 1.7
     ring = [(x - 1.7, 66), (x + 1.7, 66), (x + 1.7, 69.4), (x - 1.7, 69.4)]
@@ -929,7 +931,7 @@ def choir(m, far=False):
 def sacristy(m, far=False):
     """The low wing behind the choir that leads to the clergy house."""
     spec = 1.4, .45
-    ring = [(12.6, 90.8), (23.8, 90.8), (23.8, 94), (12.6, 94)]
+    ring = [(9.4, 90.8), (23.8, 90.8), (23.8, 94), (9.4, 94)]
     drum(m, ring, DEPTH, 15.5, *spec)
     flat(m, SLATE, s.Polygon(ring), 15.5)
     a, b, y0, y1 = 10.3, 27.4, 93.9, 104.8
@@ -947,7 +949,7 @@ def sacristy(m, far=False):
 
 def domes(m, far=False):
     flat(m, LEAD, s.box(AXIS - NAVE, 4.3, AXIS + NAVE, 69), EAVES)
-    n = 12 if far else 32
+    n = 10 if far else 32
     for y in DOMES:
         if not far:
             turned(m, COPPER, AXIS + .2, y, [(9.5, EAVES - .2), (9.5, EAVES + .35), (9.3, EAVES + .4)], n)

@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/westminster-cathedral.glb",
-        "sha256": "092d767d9eb2e5a5ce475e0d7af921e9cc9c831d7f396f1b2e8b780f4af9e078",
+        "sha256": "2afef2ac731892ce497805063fc64893ca6c28f7583bc5c9b4773283d1d9d411",
         "far": "models/westminster-cathedral-far.glb",
-        "far_sha256": "fb7a3d6a21b4580ead2750e03e5feed04fd05452ee239ab46b5bf372eb30fa17",
+        "far_sha256": "a29a57baeb2f10f6d5c98eff370d0360753819d3b2ba8c3daba6f7921c674082",
         "landmark": true,
         "replaces": {
           "way/1436670422": 2,
