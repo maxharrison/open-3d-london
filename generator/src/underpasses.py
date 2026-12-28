@@ -13,14 +13,15 @@ from scipy.sparse.csgraph import connected_components
 
 from levels import level
 from lidar import DSM, DTM
-from profiles import PATHS, ROADS
+from profiles import PATHS, ROADS, on_ground
 from scenery import features
 
 WAYS = Path("data/build/ways.geojson")
 # The longest one, in metres, and how far the track has to lie above the street.
 LONGEST, ROOM = 100, 2.5
-# One that leads on into another tunnel within this many metres stays a tunnel.
-NEXT = 30
+# One that leads on into another tunnel within this many metres stays a tunnel. So does one below another street that
+# lies more than ABOVE metres higher, because the open cut would go through that street.
+NEXT, ABOVE = 30, 1.5
 # The tag with the ends of such a street and the height of the ground there.
 ENDS = "map:under"
 
@@ -98,6 +99,14 @@ def main():
     tunnels = s.STRtree([line for i, (tags, line) in enumerate(ways)
                          if i not in open_now and tags.get("tunnel") == "yes" and road(tags)])
     found = [row for row in found if not len(tunnels.query(row[1], predicate="dwithin", distance=NEXT))]
+    others = s.STRtree([line for tags, line in ways if road(tags) and on_ground(tags)
+                        and tags.get("tunnel", "no") == "no"])
+
+    def buried(whole, ends):
+        places = [xy for k in others.query(whole, predicate="crosses")
+                  for xy in s.get_coordinates(whole.intersection(others.geometries[k]))]
+        return any(np.median(bare.around(xy, 1)) - between(np.array(ends), [xy])[0] > ABOVE for xy in places)
+    found = [row for row in found if not buried(*row[1:])]
     for parts, _, ends in found:
         for i in parts:
             props = layer["features"][i]["properties"]
