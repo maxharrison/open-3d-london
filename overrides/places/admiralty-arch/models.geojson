@@ -1,0 +1,90 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-admiralty-arch",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529966,
+          180303
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/admiralty-arch.glb",
+        "sha256": "ab95a437b18af0b57de4ac3a7bbaaf2c4415a62bd747ff084c4fcec7caf7794c",
+        "far": "models/admiralty-arch-far.glb",
+        "far_sha256": "fc137129164415b1b0dff2dc5e0c8fe12a7cd3862ba25b3db49cf2556d8fdeb9",
+        "landmark": true,
+        "replaces": {
+          "relation/17074208": 2,
+          "way/1242515121": 1,
+          "way/1242515122": 1,
+          "way/1242515123": 1,
+          "way/1242515124": 1,
+          "way/1242515125": 1,
+          "way/1242515126": 1,
+          "way/1242515127": 1,
+          "way/1242515128": 1,
+          "way/1242515129": 2,
+          "way/1242515130": 1,
+          "way/1242515131": 1
+        },
+        "source": "OSM relation 17074208 v2 and its parts 1242515121 to 1242515131 for the plan and the passages, ways 382312383 v1, 382312385 v2, 382312387 v2 and 382312389 v3 for the low walls, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the heights below them and for both fronts.",
+        "reason": "The generated building is of brown brick with a flat bridge over the road, without the arches, the columns and the attic.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Arch_-_01.jpg",
+            "author": "Carlos Delgado",
+            "date": "2011-10-14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Arch_12_April_2015.jpg",
+            "author": "Berit Watkin",
+            "date": "2015-04-12 13:51:32",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Arch_-_London.jpg",
+            "author": "Kulter20",
+            "date": "2012-03-13 11:25:54",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Arch_from_The_Mall,_London_-_August_2022.jpg",
+            "author": "Captain Galaxy",
+            "date": "2022-08-18 10:15:29",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Arch_-_geograph.org.uk_-_7033389.jpg",
+            "author": "Lauren",
+            "date": "2009-05-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Arch_-_geograph.org.uk_-_6750458.jpg",
+            "author": "Sandy Gerrard",
+            "date": "1980-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Arch_from_Trafalgar_-_panoramio.jpg",
+            "author": "oswaldo bautista",
+            "date": "Taken on 23 June 20",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}
