@@ -2,18 +2,14 @@
 
 The next task is first.
 
-## Paused on 2026-12-28 at 16:00
-
-All jobs and helpers are stopped. Nothing is pushed or merged into `main`.
-
-- The map for the user to walk through: the National Gallery, the Sainsbury Wing and St Martin-in-the-Fields are in the test map `pb.2`, on a true copy of the live tiles. The patch of Trafalgar Square was stopped halfway and has to start again. Then follow the London Eye, Cardinal Place with Portland House and Nova, the National Gallery once more with its paler roofs and the closed porch, and County Hall. All models are on this branch, `modeller-places`. The page is `engine-turning`, aab63cb. After that: walk the steps, ramps and passages, check that nothing of the old London Eye is left, and send the path and the list of changed files.
-- The way the London Eye turns is an assumption: anticlockwise, seen from the river. The user has the question.
-- `modeller-trafalgar-houses`: Admiralty Arch and South Africa House are committed, but not yet compared by me. Canada House is not started.
-- `modeller-westminster-cathedral`: nothing committed yet. The South Bank Lion comes first, then the cathedral.
-- `modeller-victoria-2`: nothing committed yet. n2, the Zig Zag Building, Kings Gate, the Victoria Palace Theatre, City Hall, Verde, The View and 123 Victoria Street.
-- `modeller-round-2`: takes the eight trees out of the roof garden of Cardinal Place. It waits for approval and a build.
-- `modeller-tower-styles`: the styles of 64 towers and 16 heights wait for approval. Generator writes them into the map.
-
+- [ ] Put round 1 on the live map, once the user has said yes to the test map: the London Eye, County Hall, Trafalgar Square, the National Gallery, the Sainsbury Wing, St Martin-in-the-Fields, Cardinal Place, Portland House and Nova. The London Eye needs a page that has the turning wheel, such as `engine-turning`.
+- [ ] Ask which way the London Eye turns. The model assumes anticlockwise, seen from the river, without a source.
+- [ ] Finish round 2, on the branch `modeller-round-2`: Westminster Cathedral, the South Bank Lion, Admiralty Arch, South Africa House, Canada House and Victoria Street.
+- [ ] Get the roof garden of Cardinal Place approved. The correction is on `modeller-round-2` and takes away the five lawns that bring eight large trees. It still needs a build.
+- [ ] Get the 16 heights from the survey approved, on the branch `modeller-tower-styles`. For One Casson Square the survey shows 123 m and the map has 105 m. That height is not in the files, because one building can only have one correction, and its style already has it.
+- [ ] A tree of the map stands in the river terrace of County Hall and covers part of the front from the river.
+- [ ] A small place where people stand below a floor, at County Hall, on 2 m².
+- [ ] Find out if the building site in front of Admiralty Arch is still there (way/992157125). OSM maps it as `landuse=construction`.
 - [ ] Check the fitted models again when Generator corrects the ground beside buildings. The survey guesses the ground under a building, and the guess spills out beside it. Then take back the terrace floor of Flamsteed House, which covers ground that is 2.8 m too low, and its raised steps. Look also at Newfoundland and at the west colonnade of the Queen's House.
 - [ ] Give the platform steps and the white lift tower at the north end to the Poplar footbridge, once the station there is no longer a solid block. The generated station and lifts fill their space now.
 - [ ] Model the white covered footbridge on the south side of Crossrail Place (way/704503449).
@@ -43,6 +39,7 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-28: Modelled the London Eye, County Hall, Trafalgar Square with Nelson's Column and its fountains, the National Gallery, the Sainsbury Wing, St Martin-in-the-Fields, Cardinal Place, Portland House and the two buildings of Nova. The wheel turns and the fountains have water. Checked on a copy of the live tiles, by walking with the keys up the steps, into the porticos, onto the boarding deck, through Cathedral Walk and up to the roof garden. The interiors are closed. No full build was run. The terrace of the square and the rims of the fountains are slightly too high, and the lamps on the terrace are the modern ones of the map. [MODELS.md](docs/MODELS.md) now says how to convert coordinates, because a wrong conversion had moved three models by 1.7 m.
 - 2026-12-28: Repaired the simple files of Marylebone and Waterloo stations. At the open end of Marylebone a step catches people where the map's own platforms drop, so 0 of 61 m² are left. The simple tracks of Waterloo ran 1.5% too far, below the visible concourse. 13 of 103 m² are left there, under the front steps. A gap beside the gate in Waterloo's front is closed too. An earlier note blamed the curved platforms, which was wrong. Checked in the page on `london-7b`.
 - 2026-12-28: Brought Euston, Charing Cross and Paddington back to their heights. The map puts `y = 0` of such a model at its ground at the point of the entry, and that ground had changed by 0.2 to 0.3 m, so the models no longer met their tracks, and the ground covered the track beds of Euston. The scripts allow for it now. Paddington stands 0.1 m higher than before, to stay above the ground.
 - 2026-12-28: Closed a way in below the floor of King's Cross. The map draws its own platforms at the north end of the suburban shed now, about 0.5 m lower than those of the model. The simple file has a step there. Checked in the page on `london-7b`, where nobody gets in below the floor any more.
