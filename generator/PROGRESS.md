@@ -5,7 +5,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 ## Now
 
 - [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-- [ ] Build all 20 pieces with the tracks and the construction sites. Engine's new page has to go live together with them.
+- [ ] Build all 20 pieces again with "Keep streets near viaducts at their surveyed height". `london-7` was built without it and has humps at 130 places. Engine's new page has to go live together with the map.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
@@ -74,6 +74,15 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-28: The whole map with tracks and construction sites
+
+- All 20 pieces are built from 836d3d1 and joined as `london-7`: 6.4 GB in 30,887 files. The joins moved points by 15 cm at most, and a second run moved none.
+- It has 1,714 km of track, 906 construction sites with 1,309 buildings, and 594 cranes.
+- A building pit in a street that dips below a viaduct is filled now, and a path through the pit of a construction site stays level.
+- That fill also lifted the ground at 130 places near viaducts by 1 to 8.7 m, over 3.7 ha. The North Circular Road at E519915 N184305 has a hump of 29%. The cause was a street that climbs one way, which counted as a pit, and the middle of streets that took the filled height. "Keep streets near viaducts at their surveyed height" repairs both. Checked on the ground of all pieces and on four small builds: the steepest slope there falls to 12%, and Latchmere Road stays level.
+- Left: 75 places where a track climbs more than 1 m at over 10%, and 39 where two ends differ by more than 1 m. The largest is 19.5 m at E538740 N184751 in Stratford.
+- Left: 385 stretches of deck edge without a wall in the check script, up from 122. The three longest, about 120 m each, lie side by side in the tracks south of Waterloo at E530982 N179772.
 
 ### 2026-12-27: Streets below and beside railways
 
