@@ -99,8 +99,11 @@ with rasterio.open("out/terrain.tif") as src:
         dip = rasterize([streets[i][0].buffer(streets[i][1] + 3) for i in found], out_shape=ground.shape,
                         transform=src.transform).astype(bool) & valid
         away = distance_transform_edt(~rasterize(raised, out_shape=ground.shape, transform=src.transform).astype(bool))
-        # The middle of a street keeps its surveyed height there, as everywhere else.
-        share = np.where(roads, 0, np.clip((away - LOW) / (HIGH - LOW), 0, 1))
+        # The middle of a street keeps its surveyed height there, as everywhere else. It takes every cell that the line
+        # touches, because a thinner line can take other cells in the next piece of the map.
+        middle = rasterize([streets[i][0] for i in found], out_shape=ground.shape, transform=src.transform,
+                           all_touched=True).astype(bool)
+        share = np.where(middle, 0, np.clip((away - LOW) / (HIGH - LOW), 0, 1))
         tunnels = [line for tags, line in features("ways") if tags.get("tunnel") == "yes"
                    and (tags.get("highway") or "").removesuffix("_link") in ROADS]
         mouths = [s.Point(xy) for xy in s.get_coordinates([line.boundary for line in tunnels])]
