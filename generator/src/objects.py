@@ -14,7 +14,7 @@ from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
 from building_styles import building_class, material, number, resolve, roof_finish, year
-from building_types import Look, dress, grand, load, looks_at, pick_types, rises, storeys
+from building_types import SMALL, Look, dress, grand, load, looks_at, pick_types, rises, storeys
 from cells import cell_of, edges, inside as writes, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
@@ -40,6 +40,10 @@ EAVES = 5.4
 # A building that touches a taller one shows it in the survey for this many metres. Below TOWER, the ridge of a roof at
 # the wall to the next house looks the same, and the rule would do harm.
 OVERHANG, TOWER = 3, 20
+# The survey is worth more than a floor count when half of a roof is higher than STRETCH for each floor, or ABOVE all of
+# them. Differences up to NEAR say nothing, nor do footprints under SPOT square metres or narrower than 4 m, where the
+# survey reads the neighbour. No tree is as tall as TREE.
+STRETCH, ABOVE, NEAR, SPOT, TREE = 6, 10, 3, 30, 30
 # How far a track bed reaches from the middle of its track, in metres.
 TRACK = 4
 # Columns, monuments and towers that OSM maps as areas without building=*.
@@ -154,10 +158,11 @@ def footprints(buildings):
 
 
 def estimator(outlines, gardens, sites, lidar):
-    """Return two functions giving the height, and how it was found, for a footprint without a mapped height.
-    missing is for one without a floor count either. Small outlines are sheds. Others use LiDAR or the
+    """Return functions for the heights that OSM does not give. The first two give the height of a footprint, and how it
+    was found. missing is for one without a floor count either. Small outlines are sheds. Others use LiDAR or the
     7 nearest outlines with heights, counting each tower once however many parts
-    it has. Construction outlines count as sites. counted takes the number of floors."""
+    it has. Construction outlines count as sites. counted takes the number of floors. surveyed is for all rows, once
+    their outline has a height."""
     heights = np.array([row[3] for row in outlines])
     known = heights > 0
     nearby = cKDTree(s.get_coordinates(s.centroid([row[0] for row in outlines]))[known])
@@ -165,6 +170,9 @@ def estimator(outlines, gardens, sites, lidar):
     sites = s.STRtree(sites + [row[0] for row in outlines if row[1].get("building") == "construction"])
 
     everyone = s.STRtree([row[0] for row in outlines])
+    bridges = s.STRtree([area for _, area in features("bridges")] + [
+        line.buffer(5) for kind in ("ways", "rails") for tags, line in features(kind)
+        if tags.get("bridge", "no") != "no"])
 
     def alone(polygon, height, low, parts):
         """The height without the walls and overhangs of a taller building that touches it, which the survey shows
@@ -207,7 +215,39 @@ def estimator(outlines, gardens, sites, lidar):
         if 2 <= height / floors <= 8:
             return height, "LiDAR p90, which fits the floor count"
         return floors * FLOOR, f"{FLOOR} m for each floor"
-    return missing, counted
+
+    def surveyed(row, rows=(), building=None):
+        """The row with the height of the survey over its own ground, or the same row where that says nothing better.
+        A part without a height would else be as tall as its building, and a ground floor shop mapped as a part would
+        leave a hole in it. rows are the parts of the building, and building is the outline around a part."""
+        polygon, tags, floors, height, clearance = row
+        site = sites.query(polygon.representative_point(), predicate="within").size
+        if not lidar or number(tags.get("height")) or tags.get("height", "").startswith("-") or not (
+                floors or building or site):
+            return row
+        usual = height or building[3]
+        over = [part[0] for part in rows if not building or (part[3] or building[3]) > usual + 1]
+        free = polygon.difference(s.union_all(over)) if over else polygon
+        found = lidar.measure(free) if free.area >= SPOT and not free.buffer(-2).is_empty else None
+        if not found:
+            return row
+        low, top = found["median"], min(found["p90"], 1.5 * found["median"])
+        if floors:
+            better = (low > min(STRETCH / FLOOR * usual, usual + ABOVE) and top == found["p90"]
+                      and (tags.get("building:part") if building else tags.get("building")) not in SMALL)
+        elif not building:
+            better = top > usual
+        else:
+            # A building newer than the survey is far taller than all that the survey shows there.
+            better = low >= 3 and (top > usual or lidar.measure(building[0])["p98"] > .8 * usual)
+        if not better or abs(top - usual) <= NEAR or top <= clearance or low < TREE and lidar.rough(free) > .3:
+            return row
+        # The survey shows the tracks or the road above the arches of a bridge.
+        above = bridges.geometries[bridges.query(free, predicate="intersects")]
+        if len(above) and free.intersection(s.union_all(above)).area > .2 * free.area:
+            return row
+        return polygon, tags, 0, float(top), clearance
+    return missing, counted, surveyed
 
 
 def roof(tags, rings):
@@ -317,7 +357,7 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
                                                                                  or element(tags) in modelled)])
     index = s.STRtree([row[0] for row in outlines])
     lidar = Lidar() if os.path.exists(DSM) else None
-    missing, counted = estimator(outlines, layers["garden"], layers["construction"] + rising, lidar)
+    missing, counted, surveyed = estimator(outlines, layers["garden"], layers["construction"] + rising, lidar)
     tunnels = s.STRtree([line for line, *_ in passages])
     tracks = s.STRtree([line.buffer(TRACK) for tags, line in features("rails") if tags.get("tunnel", "no") == "no"])
     blocks = []
@@ -553,8 +593,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
             height = missing(polygon, parts=rows)[0]
         elif only_floors(tags) and not rows:
             height = counted(polygon, floors + number(tags.get("roof:levels")))[0]
-        outlines[i] = polygon, tags, floors, height, clearance
-    detached = [(*row[:3], row[3] or missing(row[0], outline=False)[0], row[4]) for row in detached]
+        outlines[i] = whole = surveyed((polygon, tags, floors, height, clearance), rows)
+        children[i] = [surveyed(part, rows, whole) for part in rows]
+    detached = [surveyed((*row[:3], row[3] or missing(row[0], outline=False)[0], row[4])) for row in detached]
     # The walls of a building that is going up are those of a finished one.
     works = invent(outlines, gone | modelled, streets, np.array(origin), terrain, sample)
     outlines += works["walls"]
