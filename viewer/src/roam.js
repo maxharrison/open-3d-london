@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { gamepad, press, setupBoom, setupLook, setupSlide, squeeze, stick, WAIT } from './pad.js';
 import { createPerson } from './person.js';
 import { setupPlane } from './plane.js';
+import { setupTouch } from './touch.js';
 
 const EYE = 1.7;
 const turnTo = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -23,16 +24,23 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   // mode is walk, fly or look. back is what looking around returns to.
   let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car;
 
+  const thumb = setupTouch(canvas, {
+    active: () => ui.touch && !ui.open && mode === 'walk',
+    look(turn, tilt) {
+      quiet = 0;
+      look(turn, tilt);
+    }
+  });
   const held = (...codes) => codes.some(code => keys.has(code));
   const axis = (more, less) => Number(held(...more)) - Number(held(...less));
   function read(pad) {
     const move = stick(pad, 0, .12, 1);
     return {
-      right: axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']) || move.x,
-      forward: axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']) || -move.y,
+      right: axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']) || move.x || thumb.x,
+      forward: axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']) || -move.y || -thumb.y,
       up: axis(['Space', 'KeyE'], ['KeyQ']) || Number(press(pad, 0)) - Number(press(pad, 1)),
-      jump: held('Space') || press(pad, 2),
-      run: held('ShiftLeft', 'ShiftRight') || press(pad, mode === 'walk' ? 0 : 7) || press(pad, 10),
+      jump: held('Space') || press(pad, 2) || thumb.jump,
+      run: held('ShiftLeft', 'ShiftRight') || press(pad, mode === 'walk' ? 0 : 7) || press(pad, 10) || thumb.run,
       behind: held('KeyC') || press(pad, 11)
     };
   }
@@ -106,6 +114,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     });
     person.position.set(pos.x, level, pos.z);
     person.rotation.y = facing;
+    // A phone held upright is narrow, so look higher and lower instead.
+    camera.fov = Math.max(50, 2 * THREE.MathUtils.radToDeg(Math.atan(.34 / camera.aspect)));
     camera.rotation.set(input.behind ? -.12 : pitch, input.behind ? yaw + Math.PI : yaw, 0, 'YXZ');
     // Look over the right shoulder. Come closer where a wall is in the way, and stay above the ground.
     head.set(pos.x, level + 1.55, pos.z);
@@ -178,6 +188,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     last = now;
     const pad = gamepad();
     if (ui.paused) {
+      thumb.drop();
       previous = pad?.buttons.map(button => button.pressed) ?? [];
       return;
     }
@@ -210,7 +221,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       else scene.remove(object);
     }
     person.visible = true;
-    camera.fov = mode === 'walk' ? 50 : 60;
+    camera.fov = 60;
   }
   function zoom() {
     (mode === 'fly' ? flight.look : stroll).next();
@@ -222,6 +233,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     dress();
     ui.enter(mode === 'look' ? back : mode);
     if (!fresh) return;
+    ui.help();
     controls.enabled = false;
     keys.clear();
     previous = gamepad()?.buttons.map(button => button.pressed) ?? [];
@@ -229,9 +241,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
-  // Without pointer lock, dragging looks around instead.
+  // Without pointer lock, dragging looks around instead. Phones have none.
   function grab() {
-    if (document.pointerLockElement !== canvas) canvas.requestPointerLock()?.catch?.(() => {});
+    if (!ui.touch && document.pointerLockElement !== canvas) canvas.requestPointerLock()?.catch?.(() => {});
   }
   function command(name) {
     const text = flight.command(name);
@@ -373,7 +385,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     parked = false;
     canopy.removeFromParent();
     dress();
-    document.exitPointerLock();
+    document.exitPointerLock?.();
   }
   function stop() {
     car = null;
@@ -386,9 +398,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     camera.fov = 40;
     // Turn back to the orbit view around what is ahead.
     camera.getWorldDirection(ahead);
-    const drop = Math.max(20, altitude);
+    // A narrow picture shows less, so step farther back.
+    const drop = Math.max(20, altitude), away = Math.max(1, 1 / camera.aspect);
     controls.target.set(pos.x + ahead.x * drop, pos.y - altitude, pos.z + ahead.z * drop);
-    camera.position.set(pos.x - ahead.x * 20, pos.y + 30, pos.z - ahead.z * 20);
+    camera.position.set(pos.x - ahead.x * 20 * away, pos.y + 30 * away, pos.z - ahead.z * 20 * away);
     camera.up.set(0, 1, 0);
     controls.update();
     redraw();
@@ -431,7 +444,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
   canvas.addEventListener('pointermove', e => {
-    if (!mode) return;
+    if (!mode || ui.touch) return;
     quiet = 0;
     if (document.pointerLockElement === canvas) look(e.movementX * -.0022, e.movementY * -.0022);
     else if (e.buttons) look(e.movementX * .004, e.movementY * .004);

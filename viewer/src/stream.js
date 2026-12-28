@@ -12,7 +12,7 @@ const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, LATE = 10000, NONE = new Se
 // Hold only what is near the camera in full, the cells of 768 m round that as one simple file each, and the whole map as
 // a horizon.
 // A tile is a square of 192 m of ground, in steps of 1 m near the camera and of 8 m beyond.
-export function setupStream({ renderer, scene, prepare, cells: list, pieces, kinds, west, north, landmarks, surfaces, ui, redraw, changed }) {
+export function setupStream({ renderer, scene, prepare: build, cells: list, pieces, kinds, west, north, landmarks, surfaces, ui, redraw, changed }) {
   const materials = [...kinds.map(kind => surfaces[kind]), surfaces.distant(kinds)], flat = kinds.indexOf('structure');
   const wet = ['river', 'lake', 'fountain'].map(kind => kinds.indexOf(kind));
   const cells = new Map(), horizon = new Map();
@@ -41,15 +41,28 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
   const code = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })), asked = new Map();
   const workers = [0, 1].map(() => {
     const worker = new Worker(code);
-    worker.onmessage = ({ data: { id, result, error } }) => {
+    worker.onmessage = ({ data: { id, result, error, fetched, worked } }) => {
       const { resolve, reject } = asked.get(id);
       asked.delete(id);
+      if (fetched) {
+        spent.files++;
+        spent.fetched += fetched;
+        spent.worked += worked;
+      }
       if (error) reject(new Error(error));
       else resolve(result);
     };
     return worker;
   });
   let asks = 0;
+  // For the speed test: how many files came, and the milliseconds that all of them took to come, to unpack, and to wait for
+  // their shaders.
+  const spent = { files: 0, fetched: 0, worked: 0, built: 0 };
+  async function prepare(mesh) {
+    const start = performance.now();
+    await build(mesh);
+    spent.built += performance.now() - start;
+  }
   function ask(which, job, data) {
     return new Promise((resolve, reject) => {
       asked.set(++asks, { resolve, reject });
@@ -268,7 +281,7 @@ export function setupStream({ renderer, scene, prepare, cells: list, pieces, kin
   const nearby = (point, reach) => [...cells.values()].filter(cell => cell.box.distanceToPoint(new THREE.Vector3(point.x, cell.box.min.y, point.z)) < reach);
 
   return {
-    cells, update, nearby, has,
+    cells, update, nearby, has, spent,
     // Where a trip will probably start, so that it is there by then. It comes after what is in sight.
     expect(point) { soon = point && new THREE.Vector3(point.x, point.y, point.z); }, porches: squares.group,
     get pending() { return pending + queue.length; },

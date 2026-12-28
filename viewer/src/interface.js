@@ -31,6 +31,8 @@ const TABLE = [
 // and what it does. This is the one of the map. The others come with the figures.
 const FREE = [['', 'Drag', 'Move'], ['', 'Scroll', 'Zoom'], ['', 'Right-drag', 'Turn and tilt'], ['', 'Esc', 'Menu'], ['', '1 2 3 4', 'Walk · Cycle · Drive · Fly']];
 
+const LATER = 'Cycling, driving and flying are available on a computer.';
+
 // Everything on the page but the picture: figures, button chips, notes, the picker and the menu.
 // The page passes what they do to connect(). The pad reaches all of them without a mouse.
 export function setupInterface() {
@@ -49,14 +51,17 @@ export function setupInterface() {
   // A button by its name on the pad in use, or its key.
   const label = (button, key) => pad ? button.split(' ').map(name => names(pad)[name] ?? name).join(' ') : key;
 
-  // With only a touch screen, people can look around. A key or a controller brings the ways to travel.
-  let touch = !matchMedia('(any-pointer: fine)').matches;
+  // With only a touch screen, people can walk and look around. A key or a controller brings the other ways to travel.
+  let touch = !matchMedia('(any-pointer: fine)').matches, helped = false;
   body.toggleAttribute('data-touch', touch);
   function travels() {
     if (!touch) return;
     touch = false;
     delete body.dataset.touch;
+    drawModes();
     drawChips();
+    if (step === 'how' && open === 'start') ask(step);
+    else if (listing()) drawMenu();
   }
 
   // Remember what the person used last, a pad or the keys, and name its buttons.
@@ -72,8 +77,8 @@ export function setupInterface() {
     flash();
   }
   function drawChips() {
-    // On the map, a pad has its own help below the three ways to travel, and a finger another one.
-    const now = body.dataset.mode ? chipList : pad || touch ? [] : FREE, list = JSON.stringify([now, pad]);
+    // On the map, a pad has its own help below the ways to travel. A finger has another one.
+    const now = touch ? [] : body.dataset.mode ? chipList : pad ? [] : FREE, list = JSON.stringify([now, pad]);
     if (list === shown) return;
     shown = list;
     chips.replaceChildren(...now.map(([button, key, text, keep]) => {
@@ -88,21 +93,21 @@ export function setupInterface() {
     clearTimeout(flashing);
     if (!fresh) flashing = setTimeout(() => chips.classList.remove('on'), 7000);
   }
-  function say(text) {
+  function say(text, long = 3000) {
     set(note, text);
     note.className = 'on';
     clearTimeout(saying);
     saying = setTimeout(() => {
       saying = 0;
       note.className = '';
-    }, 3000);
+    }, long);
   }
 
   function drawModes() {
-    modes.replaceChildren(...MODES.map(([mode, title], i) => {
+    modes.replaceChildren(...MODES.slice(0, touch ? 1 : undefined).map(([mode, title], i) => {
       const box = element('div', i === chosen && (pad || open === 'picker') ? 'chosen' : '');
       const go = element('button', 'go', title, () => start(mode));
-      if (!pad) go.prepend(element('kbd', '', i + 1));
+      if (!pad && !touch) go.prepend(element('kbd', '', i + 1));
       go.id = mode;
       go.disabled = !does?.able();
       const kind = element('p', 'kind');
@@ -157,7 +162,7 @@ export function setupInterface() {
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
       ['Detail', 0, does.detail, by => does.nextDetail(by)],
-      (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
+      !touch && (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
       mode && mode !== 'walk' && ['Start again', () => { close(); does.restart(); }],
       !touch && ['Controls', () => { show('controls'); drawControls(); }],
       ARTICLE && ['How it was built', () => window.open(ARTICLE, '_blank', 'noopener')],
@@ -178,17 +183,17 @@ export function setupInterface() {
         does.look(place);
       };
       const at = Math.max(0, does.places.indexOf(spot));
-      rows = does.places.map(place => [place.title, () => { go(place)(); touch ? close() : ask('how'); }, , , go(place)]);
+      rows = does.places.map(place => [place.title, () => { go(place)(); ask('how'); }, , , go(place)]);
       row = at;
     },
     how() {
-      rows = MODES.map(([mode, title]) => [title, () => {
+      rows = MODES.slice(0, touch ? 1 : undefined).map(([mode, title]) => [title, () => {
         if (mode === 'walk') return begin(mode);
         chosen = MODES.findIndex(([name]) => name === mode);
         ask('vehicle');
       }]);
       rows.push(['Look around freely', close]);
-      row = Math.min(chosen, MODES.length - 1);
+      row = Math.min(chosen, rows.length - 2);
     },
     vehicle() {
       const [mode] = MODES[chosen], kinds = does.kinds(mode), now = kinds.indexOf(does.kind(mode));
@@ -249,7 +254,7 @@ export function setupInterface() {
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
       if (step === 'where') head.lastChild.insertAdjacentHTML('beforeend', github);
-      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. On a computer you can also walk, cycle, drive and fly.'
+      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. Walk through it, or look at it from above.'
         : 'An open 3D model of London, made with AI from open data. Walk, cycle, drive or fly around it.'),
         element('p', 'intro goal', 'The goal is to model London accurately enough to build on. For now it is something fun to play with. One day it could be the base for games, films or simulations.'));
       const ask = element('div', 'ask');
@@ -278,7 +283,7 @@ export function setupInterface() {
         rest();
       };
       return line;
-    }), element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    }), touch && step === 'how' && open === 'start' ? element('p', 'later', LATER) : '', element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
     if (card && (open === 'menu' || step === 'where')) {
       const box = element('div', 'card' + (grown ? ' grown' : ''));
       box.innerHTML = card;
@@ -450,7 +455,12 @@ export function setupInterface() {
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
-  $('open').onclick = openMenu;
+  // While another thumb is down, a phone sends no click.
+  for (const [id, run] of [['open', openMenu], ['leave', () => does.leave()]]) {
+    $(id).onclick = run;
+    $(id).onpointerup = e => { if (e.pointerType === 'touch') run(); };
+  }
+  $('later').textContent = LATER;
   // Open the form for a fault on GitHub, with the place filled in.
   const fault = $('fault');
   fault.hidden = !SOURCE;
@@ -469,6 +479,13 @@ export function setupInterface() {
     // Nothing moves behind the picker or the menu.
     get paused() { return Boolean(open || waiting); },
     get open() { return open; },
+    get touch() { return touch; },
+    // Say once how two thumbs walk.
+    help() {
+      if (!touch || helped) return;
+      helped = true;
+      say('Left thumb to walk, farther to run. Right thumb to look.', 7000);
+    },
     openMenu, openStart, say, flash, report,
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
