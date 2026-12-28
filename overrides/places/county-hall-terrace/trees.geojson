@@ -14,7 +14,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), © Environment Agency copyright and/or database right 2022, OGL v3.0, and the photos of the river front from 2023 in places/county-hall/models.geojson.",
         "reason": "This tree is gone. OSM has it from a list of trees with the note \"Accurate as of 2010\". The survey shows the paved terrace of County Hall at this point, level at 8.2 to 8.3 m above sea level, with no crown. The photos of the river front from 2023 show no tree on the terrace either. The build gives the tree the height of the building behind it, so it covers part of the front.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -30,7 +30,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), © Environment Agency copyright and/or database right 2022, OGL v3.0, and the photos of the river front from 2023 in places/county-hall/models.geojson.",
         "reason": "This tree is gone. OSM has it from a list of trees with the note \"Accurate as of 2010\". The survey shows the paved terrace of County Hall at this point, level at 8.2 to 8.3 m above sea level, with no crown. The photos of the river front from 2023 show no tree on the terrace either. The build gives the tree the height of the building behind it, so it covers part of the front.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -46,7 +46,7 @@
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite), © Environment Agency copyright and/or database right 2022, OGL v3.0, and the photos of the river front from 2023 in places/county-hall/models.geojson.",
         "reason": "This tree is gone. OSM has it from a list of trees with the note \"Accurate as of 2010\". The survey shows the paved terrace of County Hall at this point, level at 8.2 to 8.3 m above sea level, with no crown. The photos of the river front from 2023 show no tree on the terrace either. The build gives the tree the height of the building behind it, so it covers part of the front.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
