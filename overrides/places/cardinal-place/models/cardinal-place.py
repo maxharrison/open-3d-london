@@ -13,11 +13,12 @@ import numpy as np
 import shapely as s
 
 from kit import Model
+from shapes import DOWN, UP, band, block, cover, frame, p3, poly, post, quad, rail, rounded, sheet, shops, sides, tube, uv, way
 
 MATERIALS = {"glass": (0x9CB4B0, 0, .08), "glass:pale": (0xB9CCCC, 0, .08), "clear": (0x9FB6B3, 0, .08), "dark": (0x2D3235, .1, .6),
              "steel": (0x878E92, .25, .45), "white": (0xC9CCCB, 0, .5), "panel": (0x66696B, .1, .5), "terrace": (0x8E8A81, 0, .9)}
-TIP = np.array([-52.52, -91.38])                            # The point, from the origin E529165 N179266
-STREET, AXIS = np.radians(15), np.radians(25.3)             # Victoria Street, and the axis of the west building from it
+TIP = (-52.52, -91.38)                                      # The point, from the origin E529165 N179266
+STREET, AXIS = 15, np.radians(25.3)                         # Victoria Street from east, and the axis of the west building from it
 BASE = -2.6
 SHOPS, OFFICES, FLOOR = 5.3, 13.2, 3.96                     # Top of the shops, start of the offices
 FLOORS = [0, SHOPS, 9.25, *[OFFICES + FLOOR * k for k in range(10)]]
@@ -45,13 +46,7 @@ CANOPY_EDGE = [(15.3, 18.8), (10.5, 24.3), (7.2, 29), (4.5, 33.5), (2.6, 38), (3
                (26.6, 115.4), (37, 85), (40, 81.6), (44.4, 80.6), (57.9, 81.6), (69.2, 85), (69.6, 79), (65.5, 72)]
 TOWER = [(-14.98, 25.45), (-13.44, 6.19), (-9.9, -13.27), (-2.0, -36.5), (15.42, -31.3), (13.5, -10.95), (7.6, 10.41), (-.6, 28.2)]   # Portland House, from its own origin
 COLUMNS = [(14.5, 24.5), (9, 32), (29.5, 44), (30, 57), (30.5, 70), (31, 84), (43.5, 57), (47.5, 71), (60.5, 76.5), (27.5, 101), (8.5, 107.5), (20.5, 109.5)]
-UP, DOWN = np.array([0., 1, 0]), np.array([0., -1, 0])
-CU, SU, CA, SA = np.cos(STREET), np.sin(STREET), np.cos(AXIS), np.sin(AXIS)
-
-
-def p3(p, z):
-    u, v = p
-    return np.array([TIP[0] + u * CU - v * SU, z, -(TIP[1] + u * SU + v * CU)])
+CA, SA = np.cos(AXIS), np.sin(AXIS)
 
 
 def wq(w, q):
@@ -69,101 +64,6 @@ def west_roof(p):
 
 def east_roof(p):
     return float(np.interp(p[0], *EAST.T))
-
-
-def way(n):
-    return p3(n, 0) - p3((0, 0), 0)
-
-
-def quad(m, name, a, b, c, d, out):
-    """A face with four corners that looks the given way."""
-    f = np.array([[a, b, c], [a, c, d]])
-    m.add(name, f if np.dot(np.cross(c - a, d - b), out) > 0 else f[:, ::-1])
-
-
-def cover(m, name, shape, z, up=True):
-    """A flat shape in (u, v), at one height or at a height that depends on the place."""
-    z = z if callable(z) else (lambda p, z=z: z)
-    for part in s.get_parts(shape):
-        if part.geom_type == "Polygon" and part.area > .01:
-            t = [np.asarray(s.geometry.polygon.orient(q).exterior.coords)[:3] for q in s.get_parts(s.constrained_delaunay_triangles(part))]
-            t = np.array([[p3(p, z(p)) for p in q] for q in t])
-            m.add(name, t if up else t[:, ::-1])
-
-
-def sides(shape):
-    """The straight pieces of an outline, each with its ends and the way it looks. The inside is on the left."""
-    for part in s.get_parts(shape):
-        if part.geom_type != "Polygon":
-            continue
-        part = s.geometry.polygon.orient(part)
-        for ring in [part.exterior, *part.interiors]:
-            c = np.asarray(ring.coords)
-            for a, b in zip(c, c[1:]):
-                length = np.linalg.norm(b - a)
-                if length > .02:
-                    yield a, b, np.array([b[1] - a[1], a[0] - b[0]]) / length
-
-
-def sheet(m, name, a, b, n, z0, z1, d=0, roof=None, piece=3):
-    """An upright face from a to b, d in front of the wall. It stops at the roof."""
-    a, b = a + n * d, b + n * d
-    k = 1 if roof is None else max(1, int(np.ceil(np.linalg.norm(b - a) / piece)))
-    for t0, t1 in zip(np.arange(k) / k, np.arange(1, k + 1) / k):
-        p, q = a + (b - a) * t0, a + (b - a) * t1
-        h, j = (z1, z1) if roof is None else (min(z1, roof(p)), min(z1, roof(q)))
-        if max(h, j) - z0 < .05:
-            continue
-        if min(h, j) < z0:                                  # The roof cuts the floor line here
-            cut = p + (q - p) * (z0 - h) / (j - h)
-            p, q, h, j = (cut, q, z0, j) if h < j else (p, cut, h, z0)
-        quad(m, name, p3(p, z0), p3(q, z0), p3(q, j), p3(p, h), way(n))
-
-
-def band(m, name, a, b, n, z0, z1, d0, d1, roof=None):
-    """A bar along a wall, with its top and its underside."""
-    if roof and min(roof(a), roof(b)) < z1:
-        return
-    sheet(m, name, a, b, n, z0, z1, d1)
-    for z, out in ((z1, UP), (z0, DOWN)):
-        quad(m, name, p3(a + n * d0, z), p3(b + n * d0, z), p3(b + n * d1, z), p3(a + n * d1, z), out)
-
-
-def post(m, name, p, n, z0, z1, width, d0, d1):
-    """An upright bar on a wall. Without a depth it is only its face."""
-    t = np.array([-n[1], n[0]]) * width / 2
-    quad(m, name, p3(p - t + n * d1, z0), p3(p + t + n * d1, z0), p3(p + t + n * d1, z1), p3(p - t + n * d1, z1), way(n))
-    if d1 - d0 > .05:
-        for sign in (-1, 1):
-            quad(m, name, p3(p + sign * t + n * d0, z0), p3(p + sign * t + n * d1, z0), p3(p + sign * t + n * d1, z1), p3(p + sign * t + n * d0, z1), way(sign * t))
-
-
-def block(m, name, shape, z0, z1, top=None, under=None):
-    for a, b, n in sides(shape):
-        sheet(m, name, a, b, n, z0, z1)
-    cover(m, top or name, shape, z1)
-    if under:
-        cover(m, under, shape, z0, False)
-
-
-def tube(m, name, a, b, thick, n=6):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    along = (b - a) / np.linalg.norm(b - a)
-    side = np.cross(along, UP if abs(along[1]) < .9 else [1, 0, 0])
-    side /= np.linalg.norm(side)
-    up = np.cross(side, along)
-    turn = np.arange(n) * 2 * np.pi / n
-    ring = thick / 2 * (np.cos(turn)[:, None] * side + np.sin(turn)[:, None] * up)
-    r = np.roll(ring, -1, axis=0)
-    m.add(name, np.concatenate([np.stack([a + ring, a + r, b + r], 1), np.stack([a + ring, b + r, b + ring], 1)])[:, ::-1])
-
-
-def poly(points):
-    return s.Polygon(points).buffer(0)
-
-
-def rounded(shape, r):
-    return shape.buffer(-r, join_style="mitre").buffer(r, quad_segs=5)
 
 
 # The outlines, floor by floor
@@ -228,8 +128,9 @@ def facade(m, far, floors, k, roof, rng, kind):
         elif k:
             sheet(m, "glass:pale" if look == "pale" else "glass", a, b, n, z0, z1, 0, limit)
         if k == 0:
-            shops(m, a, b, n, look, rng)
-            continue
+            if look != "hall":
+                shops(m, a, b, n, rng)
+                continue
         if look in ("office", "walk"):
             band(m, "steel", a, b, n, z0 - .25, z0 + .2, 0, .35 if look == "office" else .5, limit)
             sheet(m, "steel", a, b, n, z0 + .95, z0 + 1.05, .06, limit)
@@ -254,49 +155,6 @@ def facade(m, far, floors, k, roof, rng, kind):
             if look in ("office", "walk") and rng.random() < .22 and x + 1.4 < length and top == z1:
                 q = p + (b - a) / length * 1.4
                 sheet(m, "glass:pale", p + (b - a) / length * .1, q, n, z1 - rng.choice([1.2, 2.2, 3.1]), z1 - .25, .03)
-
-
-def shops(m, a, b, n, look, rng):
-    """The shop fronts: a low sill, tall panes, doors, and louvres under the canopy. A shallow room lies behind the glass."""
-    length = np.linalg.norm(b - a)
-    along = (b - a) / length
-    if look == "hall":
-        for z in (2.6, 5.2):
-            sheet(m, "steel", a, b, n, z - .05, z + .05, .06)
-        for x in np.arange(1.5, length, 3):
-            post(m, "steel", a + along * x, n, 0, SHOPS, .1, .06, .06)
-        return
-    sheet(m, "clear", a, b, n, .25, 4)
-    deep = 2.4
-    sheet(m, "dark", a, b, n, BASE, 4, -deep)
-    quad(m, "white", p3(a, 4), p3(b, 4), p3(b - n * deep, 4), p3(a - n * deep, 4), DOWN)
-    for x in np.arange(.2, length - 1.2, 1.5):              # Shelves and pictures on the back wall
-        low = rng.choice([.1, .8, 1.4])
-        sheet(m, ["terrace", "white", "glass:pale", "steel"][rng.integers(4)], a + along * x, a + along * (x + rng.choice([.9, 1.3])), n, low, low + rng.choice([1.1, 1.9, 2.4]), .06 - deep)
-    sheet(m, "steel", a, b, n, BASE, .25, .12)
-    band(m, "steel", a, b, n, 3.95, 4.15, 0, .2)
-    sheet(m, "dark", a, b, n, 4.15, SHOPS, .06)
-    for z in np.arange(4.35, 5.2, .25):
-        sheet(m, "steel", a, b, n, z, z + .1, .09)
-    count = max(1, round(length / 3))
-    for k in range(count + 1) if length > 2 else ():
-        p = a + along * length * k / count
-        post(m, "steel" if k % 3 == 0 else "dark", p, n, 0, 4.15, .35 if k % 3 == 0 else .1, 0, .2 if k % 3 == 0 else .08)
-        if k % 3 == 1 and k < count:                        # A pair of doors in every third bay
-            c = p + along * length / count / 2
-            sheet(m, "glass:pale", c - along * 1.1, c + along * 1.1, n, .02, 2.5, .15)
-            band(m, "steel", c - along * 1.25, c + along * 1.25, n, 2.5, 2.65, 0, .3)
-            for x in (-1.2, 0, 1.2):
-                post(m, "steel", c + along * x, n, 0, 2.5, .1, .0, .22)
-            for x in (-.25, .25):
-                post(m, "steel", c + along * x, n, .8, 1.7, .1, .1, .3)
-
-
-def rail(m, a, b, n, z, back_=.35):
-    a, b = a - n * back_, b - n * back_
-    for sign in (1, -1):
-        quad(m, "clear", p3(a, z), p3(b, z), p3(b, z + 1), p3(a, z + 1), way(n) * sign)
-    band(m, "steel", a, b, n, z + 1, z + 1.1, -.05, .05)
 
 
 def terraces(m, far, low, high, z, outline):
@@ -429,11 +287,11 @@ def west_top(m, far):
         lift = lambda p, up: p3(p, z(back(p)[0]) + up)
         for x in ([0] if b <= GAP[0] else [-.5, 0, .5]):    # The joints of the panes
             f = lambda w, side: wq(w, x * inner(w) + side)
-            quad(m, "dark", lift(f(a, -.06), .05), lift(f(b, -.06), .05), lift(f(b, .06), .05), lift(f(a, .06), .05), UP)
+            quad(m, "steel", lift(f(a, -.06), .05), lift(f(b, -.06), .05), lift(f(b, .06), .05), lift(f(a, .06), .05), UP)
         if a >= 34:                                         # Rows of solar cells
             for w in (a + .5, a + 1.5):
                 quad(m, "dark", *(lift(wq(q, x * inner(q)), .04) for q, x in ((w - .3, -1), (w + .3, -1), (w + .3, 1), (w - .3, 1))), UP)
-        quad(m, "dark" if b <= 34 else "steel", lift(wq(a - .06, -inner(a)), .06), lift(wq(a + .06, -inner(a)), .06), lift(wq(a + .06, inner(a)), .06), lift(wq(a - .06, inner(a)), .06), UP)
+        quad(m, "steel", lift(wq(a - .06, -inner(a)), .06), lift(wq(a + .06, -inner(a)), .06), lift(wq(a + .06, inner(a)), .06), lift(wq(a - .06, inner(a)), .06), UP)
     # The open terrace: a floor, a wall of glass behind it, and one leaning column.
     a, b = GAP
     floor = 21.6
@@ -477,8 +335,8 @@ def east_top(m, far, roof):
     for a, b, n in sides(roof):
         if n[0] < -.8 and max(a[1], b[1]) < 62:             # The roof runs on over Cathedral Walk
             continue
-        cuts = [a, b] if abs(b[0] - a[0]) < 3 else [np.array([u, np.interp(u, *sorted([tuple(a), tuple(b)])) if False else a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])])
-                                                    for u in ([a[0], *[x for x in (lines if b[0] > a[0] else lines[::-1]) if min(a[0], b[0]) < x < max(a[0], b[0])], b[0]])]
+        stops = [u for u in lines if min(a[0], b[0]) + .1 < u < max(a[0], b[0]) - .1]
+        cuts = [a, *(a + (b - a) * (u - a[0]) / (b[0] - a[0]) for u in (stops if b[0] > a[0] else stops[::-1])), b]
         for p, q in zip(cuts, cuts[1:]):
             rim(m, p, q, n, east_roof, .8, .3, .6, far)
     if not far:                                             # The arm for cleaning the windows, which lies on the roof in the survey
@@ -550,7 +408,7 @@ def bridge(m, far, a, b, _, half):
 
 def canopy(m, far, west, east):
     """The glass roof over the square, on white tubes."""
-    tower = poly([np.array([p3p[0], p3p[1]]) for p3p in (to_uv(529107 + x - 529165, 179249 + y - 179266) for x, y in TOWER)])
+    tower = poly([uv(x - 58, y - 17) for x, y in TOWER])
     shape = poly(CANOPY_EDGE).union(poly([(15, 18), (60, 66), (65.5, 72), (40, 81), (30, 84), (27, 101), (3, 101), (3, 38)]))
     shape = shape.difference(s.union_all([west.buffer(.05), east.buffer(.05), tower.buffer(.15, join_style="mitre")]))
     shape = max(s.get_parts(shape), key=lambda p: p.area).simplify(.15 if not far else .6)
@@ -585,11 +443,6 @@ def canopy(m, far, west, east):
                 tube(m, "white", p3(c[0], CANOPY - .2), p3(c[-1], CANOPY - .2), .12, 4)
 
 
-def to_uv(x, y):
-    x, y = x - TIP[0], y - TIP[1]
-    return np.array([x * CU + y * SU, -x * SU + y * CU])
-
-
 def square(m, far):
     """Boxes for plants and benches where the photos show them. People walk through them, because the far file has no room."""
     for u, v, length, turn in () if far else ((57.5, 33, 5, 107), (54, 45, 4, 107), (47.5, 60, 6, 60), (36.5, 66, 5, 15)):
@@ -600,6 +453,7 @@ def square(m, far):
 
 
 def model(far):
+    frame(*TIP, STREET)
     m = Model(MATERIALS)
     west, east = west_shape(), rounded(poly(OUTLINE), 4)
     roof = poly([(70, SOUTH), (141.6, SOUTH), *NORTH_EDGE[::-1], (54, 57)])
