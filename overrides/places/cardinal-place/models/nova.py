@@ -76,7 +76,7 @@ def levels(low, high):
 def ribs(f, far, rng, d=0):
     """Green glass behind white ribs that bend a little at every floor."""
     f.fill("glass", FOOT, d=d)
-    count = round(f.length / 2.25)
+    count = round(f.length / 2)
     xs = [f.length * (k + .5) / count for k in range(count)]
     if far:
         for x in xs:
@@ -89,10 +89,10 @@ def ribs(f, far, rng, d=0):
             for h, wide in ((z, .16), (z + 1, .1)):
                 f.quad("dark", (reach[0], h), (reach[-1], h), (reach[-1], h + wide), (reach[0], h + wide), .04)
             for x in xs:
-                if rng.random() < .18 and f.top(x) > z + FLOOR and x + 2.1 < f.length:
-                    f.quad("glass:pale", (x + .15, z + rng.choice([1.2, 2])), (x + 2.1, z + rng.choice([1.2, 2])), (x + 2.1, z + FLOOR - .1), (x + .15, z + FLOOR - .1), .02)
+                if rng.random() < .18 and f.top(x) > z + FLOOR and x + 1.85 < f.length:
+                    f.quad("glass:pale", (x + .15, z + rng.choice([1.2, 2])), (x + 1.85, z + rng.choice([1.2, 2])), (x + 1.85, z + FLOOR - .1), (x + .15, z + FLOOR - .1), .02)
     for n, x in enumerate(xs):
-        bend = lambda k: .34 * np.sin(1.9 * k + .55 * n)
+        bend = lambda k: .2 * np.sin(1.9 * k + .55 * n)
         nodes = [FOOT, *[z for z in np.arange(FOOT + FLOOR, f.top(x), FLOOR)], f.top(x) + .5]
         for k, (z0, z1) in enumerate(zip(nodes, nodes[1:])):
             f.bar("white", (x + bend(k), z0), (x + bend(k + 1), z1), .2, 0, .5)
@@ -166,7 +166,7 @@ def foot(f, far, struts=True, d=-1.3):
         if struts:
             for sign in (-1, 1):
                 tube(f.m, "strut", f.at(c, FOOT - .2, -.3), f.at(c + sign * 2.2, -1, -.3) - [0, .6, 0], .42, 6)
-                tube(f.m, "white", f.at(c + sign * 1.1, FOOT, -.25), f.at(c + sign * 1.1, FOOT * .55, -.3), .16, 4)
+                tube(f.m, "white", f.at(c + sign * 1.1, FOOT, -.25), f.at(c + sign * 1.1, 3.2, -.3), .16, 4)
         # A door below every second strut.
         if k % 2:
             for x in (-1.1, 0, 1.1):
@@ -200,7 +200,7 @@ def top(m, far, plan, roof, step=1.6, name="roof", turn=0):
     """A roof in one plane. White slats lie on it, in line with the front."""
     cover(m, name, plan, roof)
     if far:
-        step *= 2.5
+        step *= 1.5
     x0, y0, x1, y1 = plan.bounds
     for y in np.arange(y0 - 12, y1 + 12, step):
         strip = poly([(x0 - 9, y + turn * (x0 - 9)), (x1 + 9, y + turn * (x1 + 9)), (x1 + 9, y + turn * (x1 + 9) + step * .42), (x0 - 9, y + turn * (x0 - 9) + step * .42)])
