@@ -205,6 +205,9 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       const replaced = (await landmarks).flatMap(([, , , , , , , , simple, rows]) => simple ? rows[cell.name] ?? [] : []);
       const found = await ask(1, 'near', { file, name: cell.name, share: detail.trees, replaced });
       const mesh = new THREE.Group(), facade = facadeMaterial(found.table), parts = found.parts.map(part => buildingPart(part, facade));
+      // Where each tree stands and how wide its crown is, because the graphics chip takes the rest.
+      const crowns = found.trees.flatMap(({ x, z, whole: { matrices: m } }) => Array.from({ length: m.length / 16 }, (_, i) =>
+        [cell.x + x + m[16*i+12], cell.z + z + m[16*i+14], Math.hypot(m[16*i], m[16*i+2])]));
       for (const part of [...parts, ...found.trees.map(treePart)]) mesh.add(part);
       mesh.position.set(cell.x, 0, cell.z);
       mesh.updateMatrixWorld();
@@ -212,6 +215,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       return () => {
         Object.assign(cell.near, { mesh, facade, table: facade.userData.table });
         cell.parts = parts;
+        cell.crowns = crowns;
         mesh.visible = cell.shown === 'near';
         cell.squares = found.squares;
         if (cell.hidden.size) for (const part of cell.parts) hideRows(part, cell.hidden);
@@ -324,6 +328,8 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     detailed: () => [...cells.values()].flatMap(cell => cell.shown === 'near' ? cell.tiles.map(tile => tile.mesh) : []).filter(Boolean),
     // Load buildings and trees again, after a change of the setting.
     refresh() { for (const { near, far } of cells.values()) for (const item of [near, far]) drop(item); },
+    // Whether a crown reaches into a circle.
+    shaded: (x, z, r) => nearby({ x, z }, r + 10).some(cell => cell.crowns?.some(([u, v, wide]) => Math.hypot(u - x, v - z) < wide + r)),
     // The highest point of the cells that a box crosses.
     highest: box => Math.max(0, ...[...cells.values()].filter(cell => cell.box.intersectsBox(box)).map(cell => cell.high)),
     // Leave out the buildings that models replace now: a map from a cell's name to its rows.

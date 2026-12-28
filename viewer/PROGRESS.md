@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-28: A helicopter
+
+**Fly** also offers a light helicopter. `helicopter.js` has the same functions as `plane.js`, so `roam.js` changes between them. The keys ask for a speed and not for a force. So it hovers when nobody touches them, and nobody has to learn to balance it. The rotor counts as round for walls, and what lies in the streets does not stop it.
+
+Checked at the 14 places of the start screen: it stood on open ground at each, took off, stopped by itself and came down softly. It landed on flat roofs, the helipad of the Royal London Hospital, a street and the beach at Bankside, and a person got out and in again. It refused the roof of St Paul's, the edge of a roof and the river. It slid along a slanted row of houses, and a hard hit started it again above. A flight of 40 seconds at 220 km/h had no frame over 50 ms on High and Low. The three planes start as before.
+
+The controller was a simulated one. Nobody has listened to the sound yet. Only its level and its beat of 13.5 Hz were measured.
+
 ### 2026-12-28: Loading goes on after a dropped line or a lost worker
 
 A file that failed four times was never asked for again, so after a line that dropped for ten seconds a place stayed empty and no walk could start there. Now the page goes on trying, less and less often, also for hand-made models. It says "Trying again…" meanwhile.
