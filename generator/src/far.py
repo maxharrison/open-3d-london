@@ -16,6 +16,7 @@ from cells import (CELL, OUT, STEP, TILE, differences, index, listed, load, pack
 from decks import polygonal
 from sides import BAYED, WALLED
 from terraces import sample
+from towers import afar
 
 # The heights of the ground in the last build, in metres from its corner.
 HEIGHTS = "data/build/smoothed.npy"
@@ -227,6 +228,9 @@ def blocks(rows, styles, facades):
         wall, glass = abs(style[0]), min(250, round(255 * window_share(row, style, facades)))
         if style[20]:
             wall, glass = style[13], 255
+        tower = row[7] >= 0 and facades[row[7]][8:]
+        if tower:
+            wall, glass = afar(style, *tower)
         dim = DIM.get(style[21], 1)
         roof = [round((abs(style[1]) >> shift & 255) * dim) for shift in (16, 8, 0)]
         kind, rise, angle, glazed = (row[11:15] + [None, 0, 0, 0][len(row[11:15]):])
@@ -241,7 +245,7 @@ def blocks(rows, styles, facades):
         slope = (way, (shell @ way).min(), (shell @ way).max()) if leaning else None
         tip = row[2] if pointed else top
         entry = (shape, row[1], top, tip, wall, glass, (*roof, 255 * bool(glazed)), slope, RINGS.get(kind),
-                 painted(row, style, styles, facades, (wall, glass)), row[1] - row[3] > 3)
+                 painted(row, styles, facades, (wall, glass)), row[1] - row[3] > 3)
         # Only neighbours of about the same height and colour can become one block.
         key = len(groups) if pointed else (round(top), glass // 64, *(wall >> shift & 192 for shift in (16, 8, 0)))
         groups.setdefault(("pointed", key) if pointed else key, []).append(entry)
@@ -328,11 +332,11 @@ def blocks(rows, styles, facades):
     return (len(vertices), len(index), first), raw + pack_index(index, len(vertices))
 
 
-def painted(row, style, styles, facades, front):
+def painted(row, styles, facades, front):
     """The walls of a row with their paint and share of glass. Backs and sides have a style of their own, and a side
-    has no windows."""
+    has no windows. A tower is the same all round."""
     paint = {"f": front, "": front}
-    if row[7] >= 0:
+    if row[7] >= 0 and len(facades[row[7]]) == 8:
         number, floors, *_ = facades[row[7]]
         back = styles[number]
         bay, across, high = back[2:5]

@@ -1,0 +1,112 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-county-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530670,
+          179793
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/county-hall.glb",
+        "sha256": "2be517f0b6e4a44b1091eb45daa264b09be6a1e011959c768fbec4ee573d6aff",
+        "far": "models/county-hall-far.glb",
+        "far_sha256": "114028702eb475be99aa4cc3321810dbfb2d769045bce971e8d13e96ed94690f",
+        "alone": true,
+        "level": 3.57,
+        "replaces": {
+          "relation/1789966": 20,
+          "way/716826100": 4,
+          "way/315860437": 5
+        },
+        "source": "OSM relation/1789966 v20 with way/716826100 and the terrace way/315860437, the Environment Agency LiDAR and the photos listed",
+        "reason": "The long front beside the London Eye, with a crescent of columns and a terrace that people walk on",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall_-_London,_England_2023-10-27_(01).jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-27 13:03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall,_London_(August_2023)_01.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-07 09:59:08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall,_London_(August_2023)_02.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-07 10:13:13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall,_London_(August_2023)_03.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-07 10:16:11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall,_London_(August_2023)_04.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-07 09:58:18",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall_viewed_from_Westminster_Bridge_-_geograph.org.uk_-_1688572.jpg",
+            "author": "Robert Lamb",
+            "date": "2010-01-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall,_the_Colonnade_-_geograph.org.uk_-_3418760.jpg",
+            "author": "Christopher Hilton",
+            "date": "1990-08-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Forecourt_and_entrance,_County_Hall,_Belvedere_Road_SE1_-_geograph.org.uk_-_2406970.jpg",
+            "author": "Robin Sones",
+            "date": "2011-04-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_entrance_of_County_Hall_-_geograph.org.uk_-_3763204.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2013-11-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall_seen_from_Forum_Magnum_Square.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31 12:09:14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ENG_London_Westminster_Bridge_Road_01.jpg",
+            "author": "-wuppertaler",
+            "date": "2019-01-15 11:19:19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:County_Hall_by_the_River_Thames_-_geograph.org.uk_-_6873625.jpg",
+            "author": "Steve Daniels",
+            "date": "2014-06-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
