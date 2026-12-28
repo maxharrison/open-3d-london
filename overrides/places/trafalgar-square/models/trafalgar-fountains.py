@@ -19,7 +19,7 @@ RIM, WATER = 1.2, .85
 # The middle of a bronze group from the middle of its fountain, to the east and to the west.
 GROUP = 10.75
 COLOURS = {"rim": (0x7d7b75, 0, .8), "basin": (0x978b71, 0, .7), "bowl": (0x6b6251, 0, .7), "bronze": (0x66716a, .15, .55),
-           "spray": (0xd3dcde, 0, .5), "water": (0x7f9c97, 0, .12)}
+           "spray": (0xd3dcde, 0, .5), "water": (0x808f80, 0, .12)}
 
 
 def outline(u, v, inset, h, steps=14):
