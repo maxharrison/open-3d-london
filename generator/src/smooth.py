@@ -99,7 +99,8 @@ with rasterio.open("out/terrain.tif") as src:
         dip = rasterize([streets[i][0].buffer(streets[i][1] + 3) for i in found], out_shape=ground.shape,
                         transform=src.transform).astype(bool) & valid
         away = distance_transform_edt(~rasterize(raised, out_shape=ground.shape, transform=src.transform).astype(bool))
-        share = np.clip((away - LOW) / (HIGH - LOW), 0, 1)
+        # The middle of a street keeps its surveyed height there, as everywhere else.
+        share = np.where(roads, 0, np.clip((away - LOW) / (HIGH - LOW), 0, 1))
         tunnels = [line for tags, line in features("ways") if tags.get("tunnel") == "yes"
                    and (tags.get("highway") or "").removesuffix("_link") in ROADS]
         mouths = [s.Point(xy) for xy in s.get_coordinates([line.boundary for line in tunnels])]
@@ -115,7 +116,10 @@ with rasterio.open("out/terrain.tif") as src:
             inside = (rows >= 0) & (rows < ground.shape[0]) & (cols >= 0) & (cols < ground.shape[1])
             along, xy, rows, cols = along[inside], xy[inside], rows[inside], cols[inside]
             here = ground[rows, cols]
-            filled = (here - STEEP * abs(along[:, None] - along)).max(axis=1) if len(along) else here
+            # A pit has higher ground on both sides. A street that only climbs one way has none.
+            rise = here - STEEP * abs(along[:, None] - along)
+            filled = np.minimum(*(np.where(side(np.ones_like(rise)), rise, -np.inf).max(axis=1)
+                                  for side in (np.tril, np.triu))) if len(along) else here
             for k in np.flatnonzero(filled - here > PIT):
                 y, x = (np.arange(max(v - 9, 0), v + 10) for v in (rows[k], cols[k]))
                 y, x = y[y < ground.shape[0]], x[x < ground.shape[1]]
