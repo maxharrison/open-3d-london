@@ -9,6 +9,7 @@ The next task is first.
 - [ ] Open the parapet at the north-west stairs of Waterloo Bridge again, once Generator opens the passage through Brettenham House for them (way/1348379526). The stations are in a comment in `waterloo-bridge.py`.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
+- [ ] Look at the 63 towers in the map once Engine and Generator show their styles, and correct colours that look wrong. The 18 guesses need a photo or a visit. `places/tower-styles/` waits for the maintainer's approval.
 
 Ask the maintainer before you start one of these.
 
@@ -31,6 +32,7 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-28: Chose a style and three colours for each of the 63 towers without a model, in `places/tower-styles/`. 45 come from open photos and 18 are guesses. Checked against the version of each building in the OSM extract, and side by side with the photos as flat drawings. Not seen in the map yet. The build does not know the `map:tower` keys, so a build of central London stops at this file until Generator adds them.
 - 2026-12-28: Repaired the simple files of Marylebone and Waterloo stations. At the open end of Marylebone a step catches people where the map's own platforms drop, so 0 of 61 m² are left. The simple tracks of Waterloo ran 1.5% too far, below the visible concourse. 13 of 103 m² are left there, under the front steps. A gap beside the gate in Waterloo's front is closed too. An earlier note blamed the curved platforms, which was wrong. Checked in the page on `london-7b`.
 - 2026-12-28: Brought Euston, Charing Cross and Paddington back to their heights. The map puts `y = 0` of such a model at its ground at the point of the entry, and that ground had changed by 0.2 to 0.3 m, so the models no longer met their tracks, and the ground covered the track beds of Euston. The scripts allow for it now. Paddington stands 0.1 m higher than before, to stay above the ground.
 - 2026-12-28: Closed a way in below the floor of King's Cross. The map draws its own platforms at the north end of the suburban shed now, about 0.5 m lower than those of the model. The simple file has a step there. Checked in the page on `london-7b`, where nobody gets in below the floor any more.

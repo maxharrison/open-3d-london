@@ -1,0 +1,1415 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/362219033",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 17,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8f8b84",
+          "window:colour": "#3f4a52",
+          "map:tower": "fins",
+          "map:tower:colour": "#d5cfc4"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Hampton Tower. Style and colours are a guess. Harcourt Gardens next door, of the same estate, has pale upright fins.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/499615259",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "residential",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#4a4d4e",
+          "window:colour": "#2f3a42",
+          "map:tower": "bands",
+          "map:tower:colour": "#dcdcd8"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Wardian_London_2026-03-18.jpg (Matt Brown, 2026-03-18, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:WardianEastCanaryWharf.jpg (BlueandWhiteStripes, 2020-08-30, CC BY-SA 4.0)",
+        "reason": "Bagshaw Building (Wardian East). White balcony edges run round the whole tower at every floor, with a dark gap below each. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/373827544",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 11,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#4a4e54",
+          "window:colour": "#5c7484",
+          "map:tower": "fins",
+          "map:tower:colour": "#b9b0a2"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Amory_Tower.Reza_01.jpg (M R Karim Reza, 2024-10-27, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:Amory_Tower_near_Canary_Wharf.jpg (Matt Brown, 2022-11-19, CC BY 2.0)",
+        "reason": "Amory Tower. Thin upright metal strips of a warm grey stand between grey-blue panes. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1184563649",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#c6cbca",
+          "window:colour": "#44666e",
+          "map:tower": "frame",
+          "map:tower:colour": "#c6cbca"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:DAMAC_Tower_-_December_%2724.jpg (Wyatt Dixon Homes, 2024-12-16, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:DAMAC_Tower_Nine_Elms,_Vauxhall,_London,_England_(U.K.)_(53337074744).jpg (Charles from Port Chester, New York, 2023-08-30, CC BY 2.0)",
+        "reason": "DAMAC Tower. A pale grid with large teal windows. The dark belts between the blocks are left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/381545886",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 20,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#5a5d60",
+          "window:colour": "#3a4248",
+          "map:tower": "fins",
+          "map:tower:colour": "#ebe7de"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Harcourt_Gardens_(SQP_4)_-_May_2024_(1).jpg (Mortadella42, 2024-05-15, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:Harcourt_Gardens_(SQP_4)_-_May_2024_(2).jpg (Mortadella42, 2024-05-15, CC BY 4.0)",
+        "reason": "Harcourt Tower. White fins run up the whole tower between dark windows. The two open garden floors are left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/499615258",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building": "residential",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#4a4d4e",
+          "window:colour": "#2f3a42",
+          "map:tower": "bands",
+          "map:tower:colour": "#dcdcd8"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Wardian_London_-_West_Tower_-_Canary_Wharf,_Isle_of_Dogs_-_May_2024_(1).jpg (Mortadella42, 2024-05-15, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:Wardian_London_-_West_Tower_-_Canary_Wharf,_Isle_of_Dogs_-_May_2024_(2).jpg (Mortadella42, 2024-05-15, CC BY 4.0)",
+        "reason": "Hobart Building (Wardian West). White balcony edges run round the whole tower at every floor, with a dark gap below each. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/791658610",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 12,
+        "expect": {
+          "building": "construction",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#4b5058",
+          "window:colour": "#4e5c69",
+          "map:tower": "bands",
+          "map:tower:colour": "#8e959b"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:40_Charter_Street.jpg (Coz4836, 2025-07-31, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:40_Charter_Street_(E4),_50-60_Charter_Street_(J1_%26_J3)_under_construction_October_2023.jpg (Mortadella42, 2023-10-13, CC BY-SA 4.0)",
+        "reason": "40 Charter Street. A wavy dark tower with a thin grey line at every floor. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/964724670",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "construction",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#4c443a",
+          "window:colour": "#355b5d",
+          "map:tower": "frame",
+          "map:tower:colour": "#4c443a"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Bankside_Yards_One_Blackfriars_Southwark_London_England_01.jpg (Acabashi, 2026-01-04, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:Bankside_Yards_One_Blackfriars_Southwark_London_England_02.jpg (Acabashi, 2026-01-04, CC BY-SA 4.0)",
+        "reason": "Opus. A dark bronze grid with green glass. The tower was not finished on the photo. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1052491830",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 8,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#55585b",
+          "window:colour": "#5b7184",
+          "map:tower": "fins",
+          "map:tower:colour": "#dcdedd"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:One_Nine_Elms_Towers_October_2023_(5).jpg (Mortadella42, 2023-10-20, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:One_Nine_Elms_Towers_October_2023_(1).jpg (Mortadella42, 2023-10-20, CC BY-SA 4.0)",
+        "reason": "Park Hyatt, One Nine Elms. White upright lines on blue-grey glass. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/31106556",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 21,
+        "expect": {
+          "building": "commercial",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#6d7f8a",
+          "window:colour": "#5a7688",
+          "map:tower": "sheet",
+          "map:tower:colour": "#b3c0c7"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Bellmouth_Promenade_West_5_Churchill_Place_20_Churchill_Place_Canary_Wharf_London_England_02.jpg (Acabashi, 2025-11-23, CC BY-SA 4.0)",
+        "reason": "5 Churchill Place. Smooth blue-grey glass with thin pale lines. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/140129371",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 15,
+        "expect": {
+          "building": "office",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#bdb9ab",
+          "window:colour": "#445458",
+          "map:tower": "frame",
+          "map:tower:colour": "#bdb9ab"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:40_Bank_Street_skyscraper_in_London,_spring_2013.JPG (Chmee2, 2013-05-16, CC BY-SA 3.0) and https://commons.wikimedia.org/wiki/File:Canary_Wharf_-_40_Bank_Street.jpg (ell brown, 2011-11-26, CC BY 2.0)",
+        "reason": "40 Bank Street. A pale stone grid with one window in each field. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/792032030",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 15,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#6a6a66",
+          "window:colour": "#4a525a",
+          "map:tower": "panels",
+          "map:tower:colour": "#d9d8cf",
+          "map:tower:every": "1",
+          "map:tower:share": "0.5"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:40_Charter_Street_(E4),_50-60_Charter_Street_(J1_%26_J3)_under_construction_October_2023.jpg (Mortadella42, 2023-10-13, CC BY-SA 4.0)",
+        "reason": "50-60 Charter Street. Pale upright panels and dark windows that change places every few floors. The towers were not finished on the photo. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/140144145",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 17,
+        "expect": {
+          "building": "office",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#6c7072",
+          "window:colour": "#465058",
+          "map:tower": "fins",
+          "map:tower:colour": "#c2c5c7"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:25_Bank_Street_2024-03-09.jpg (Tom Page, 2024-03-09, CC BY-SA 2.0)",
+        "reason": "JP Morgan, 25 Bank Street. Steel strips and screens in front of dark glass. The photo is black and white, so the tint of the glass is a guess. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/534611893",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#4c4c51",
+          "window:colour": "#868d92",
+          "map:tower": "sheet",
+          "map:tower:colour": "#2f3236"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Carrara_Tower,_250_City_Road,_London_2025-02-20.jpg (The wub, 2025-02-20, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:250_City_Road_Tower_1_-_November_2024.jpg (Mortadella42, 2024-11-20, CC BY 4.0)",
+        "reason": "Carrara Tower. Silver-grey glass in dark frames. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/183241875",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 14,
+        "expect": {
+          "building": "office",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#5c6f80",
+          "window:colour": "#495e7a",
+          "map:tower": "fins",
+          "map:tower:colour": "#a9b4bd"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:10_Upper_Bank_Street_-_November_2023.jpg (Mortadella42, 2023-11-07, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:10upperbank.jpg (Leewilliams1974, 2016-10-29, CC BY-SA 4.0)",
+        "reason": "10 Upper Bank Street. Blue glass with fine upright silver lines. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/534219765",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 14,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#a09b97",
+          "window:colour": "#434a58",
+          "map:tower": "bands",
+          "map:tower:colour": "#bcb7b1"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:One_Park_Drive,_2_June_2021.jpg (Images George Rex, 2021-06-02, CC BY-SA 2.0) and https://commons.wikimedia.org/wiki/File:10_Park_Drive_29.05.2021_(2).jpg (QuintusPetillius, 2021-05-29, CC BY-SA 4.0)",
+        "reason": "10 Park Drive. A pale strip at every floor, with dark windows between. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/952004363",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building": "hospital",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8d897b",
+          "window:colour": "#4b4f4c",
+          "map:tower": "bands",
+          "map:tower:colour": "#c9c3ac"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:The_Shard_and_Guy%27s_Tower_2023-11-15.jpg (Matt Brown, 2023-11-15, CC BY 2.0) and https://commons.wikimedia.org/wiki/File:Guy%27s_Tower_and_The_Shard_2025-10-22.jpg (Matt Brown, 2025-10-22, CC BY 4.0)",
+        "reason": "Guy's Hospital, Tower Wing. A deep strip of pale concrete at every floor. The bare lift tower at its side is left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/527051892",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#c6bab8",
+          "window:colour": "#535869",
+          "map:tower": "stacks",
+          "map:tower:colour": "#8e8a4c",
+          "map:tower:every": "4"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:E%26Chighrises.jpg (Zefrog, 2021-06-08, CC BY-SA 4.0)",
+        "reason": "UNCLE Elephant & Castle. A pale shaft with columns of olive green balconies at the corners. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/189241330",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "residential",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#c9c9c8",
+          "window:colour": "#4d545c",
+          "map:tower": "stacks",
+          "map:tower:colour": "#8a8d90",
+          "map:tower:every": "4"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:London_MMB_Q2_Pan_Peninsula.jpg (mattbuck (category), 2013-04-11, CC BY-SA 3.0) and https://commons.wikimedia.org/wiki/File:London_MMB_%C2%AB75_Pan_Peninsula.jpg (mattbuck (category), 2013-06-03, CC BY-SA 3.0)",
+        "reason": "Pan Peninsula. Pale flat walls between columns of balconies. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/532616071",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "office",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#7c98a8",
+          "window:colour": "#497390",
+          "map:tower": "sheet",
+          "map:tower:colour": "#d5dde0"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:One_and_Five_Bank_Street,_Canary_Wharf_(West_Face).jpg (Ethan Doyle White, 2021-08-10, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:One_Bank_Street_2024-10-03.jpg (Matt Brown, 2024-10-03, CC BY 2.0)",
+        "reason": "1-5 Bank Street. Smooth blue glass with thin pale lines. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/16275714",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "building": "dormitory",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#c3c4c2",
+          "window:colour": "#4b5a66",
+          "map:tower": "frame",
+          "map:tower:colour": "#c3c4c2"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Rudolf_Place_-_October_2023.jpg (Mortadella42, 2023-10-20, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:DAMAC_Tower_-_December_%2724.jpg (Wyatt Dixon Homes, 2024-12-16, CC BY-SA 4.0)",
+        "reason": "Vega. A pale stone grid with one window in each field. One side is a strip of blue glass, which is left out. The photo calls it Rudolf Place, after its street. Its outline in OSM and its place behind DAMAC Tower fit. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/548832209",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 11,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#3b3a40",
+          "window:colour": "#4a6888",
+          "map:tower": "sheet",
+          "map:tower:colour": "#39434f"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Manhattan_Loft_Gardens_2025-01-29.jpg (Sludge G, 2025-01-29, CC BY-SA 2.0) and https://commons.wikimedia.org/wiki/File:Manhattan_Loft_Gardens_2026-07-01.jpg (Matt Brown, 2026-07-01, CC BY 4.0)",
+        "reason": "The Stratford. Smooth blue glass with thin dark lines. The west side is dark brown, which is left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/190297834",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 14,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8d9194",
+          "window:colour": "#46525c",
+          "map:tower": "bands",
+          "map:tower:colour": "#c9cccd"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "One Thames Quay. Style and colours are a guess. A block of flats of 46 floors.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/140235072",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#7c8287",
+          "window:colour": "#4a5a66",
+          "map:tower": "bands",
+          "map:tower:colour": "#c4c9cb"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Landmark East Tower. Style and colours are a guess. A block of flats of 44 floors, tagged as glass in OSM.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/489800176",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#4e443c",
+          "window:colour": "#3f5e83",
+          "map:tower": "stacks",
+          "map:tower:colour": "#7a6450",
+          "map:tower:every": "4"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Harbour_Central_Maine_Tower.jpg (Caledonianl, 2019-09-13, CC BY-SA 4.0)",
+        "reason": "Maine Tower. Bronze frames round blue glass, with a column of balconies in the middle. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1592277627",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#626875",
+          "window:colour": "#3c4756",
+          "map:tower": "bands",
+          "map:tower:colour": "#dfe3e7"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:2_Trafalgar_Way,_14_July_2025.jpg (Keith Page, 2025-07-14, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:Two_Trafalgar_Way_from_Poplar_Dock_2025-02-10.jpg (Tom Page, 2025-02-10, CC BY-SA 2.0)",
+        "reason": "2 Trafalgar Way. A white line at every floor round three rounded towers. They were not finished on the photo. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/448738030",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 9,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8a939b",
+          "window:colour": "#6f8090",
+          "map:tower": "panels",
+          "map:tower:colour": "#dfe2e6",
+          "map:tower:every": "1",
+          "map:tower:share": "0.45"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Charrington_Tower_29.05.2021_(2).jpg (QuintusPetillius, 2021-05-29, CC BY-SA 4.0)",
+        "reason": "Charrington Tower. White balconies and pale glass that change places from floor to floor. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/705417791",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#bdbdb7",
+          "window:colour": "#48525a",
+          "map:tower": "stacks",
+          "map:tower:colour": "#3a3d40",
+          "map:tower:every": "3"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Atlas_Building_2023.jpg (Caledonianl, 2023-10-10, CC BY-SA 4.0)",
+        "reason": "Atlas Building. Columns of dark balconies between upright strips of pale stone. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/179864973",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 11,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8f949e",
+          "window:colour": "#7d95a3",
+          "map:tower": "fins",
+          "map:tower:colour": "#b9b6bd"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Halo_Tower,_Stratford_2025-08-17.jpg (Matt Brown, 2025-08-17, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:150_High_Street,_Stratford,_London,_October_2025_(1).jpg (Mortadella42, 2025-09-29, CC BY 4.0)",
+        "reason": "Halo. Upright silver strips on pale glass. The red strips on one side are left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1021878979",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8d9399",
+          "window:colour": "#5c6b78",
+          "map:tower": "bands",
+          "map:tower:colour": "#d3d6d8"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Icon Tower. Style and colours are a guess. One photo from far away, page https://commons.wikimedia.org/wiki/File:North_Acton_garden,_view_to_new_tower_blocks_-_geograph.org.uk_-_7998873.jpg, shows two pale towers, but not which is which.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1317516706",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 1,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#a9b5bd",
+          "window:colour": "#8fa2b1",
+          "map:tower": "sheet",
+          "map:tower:colour": "#dfe6ea"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Paddington_Square,_Paddington,_August_2026.jpg (No Swan So Fine, 2026-08-07, CC BY-SA 4.0)",
+        "reason": "Paddington Square. Silver glass with thin white lines. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/183241873",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building": "office",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#a9bcc6",
+          "window:colour": "#7497ae",
+          "map:tower": "sheet",
+          "map:tower:colour": "#dfeaee"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:25_Churchill_Place.jpg (UnionMan from United Kingdom, 2014-07-30, CC BY 2.0) and https://commons.wikimedia.org/wiki/File:25_Churchill_Place_02.jpg (UnionMan from United Kingdom, 2014-07-30, CC BY 2.0)",
+        "reason": "25-30 Churchill Place. Smooth pale blue glass with a white line at each floor. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1175607965",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#7d4a40",
+          "window:colour": "#3d444a",
+          "map:tower": "frame",
+          "map:tower:colour": "#7d4a40"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:DAMAC_Tower_-_December_%2724.jpg (Wyatt Dixon Homes, 2024-12-16, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:St_George_Wharf_and_Nine_Elms_2026-07-08.jpg (Matt Brown, 2026-07-08, CC BY 4.0)",
+        "reason": "Keybridge Tower. The upper part of a dark red brick grid, behind DAMAC Tower. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/511760789",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#d3d6db",
+          "window:colour": "#4e6a8a",
+          "map:tower": "frame",
+          "map:tower:colour": "#d3d6db"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:251SouthwarkBridgeRd.jpg (Zefrog, 2021-06-13, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:TwoFiftyOne_24.04.2021_(3).jpg (QuintusPetillius, 2021-04-23, CC BY-SA 4.0)",
+        "reason": "Two Fifty One. A white grid with blue windows. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/534219762",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 11,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#3b4048",
+          "window:colour": "#3d4f66",
+          "map:tower": "stacks",
+          "map:tower:colour": "#7d7a72",
+          "map:tower:every": "2"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:10GeorgeStreetCanaryWharf.jpg (BlueandWhiteStripes, 2020-08-30, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:40_Charter_Street.jpg (Coz4836, 2025-07-31, CC BY-SA 4.0)",
+        "reason": "Vertus - 10 George Street. The long sides are dark glass, the ends are full of angled balconies. The style mixes the two. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1187839962",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#5b6670",
+          "window:colour": "#5d7284",
+          "map:tower": "sheet",
+          "map:tower:colour": "#d2d8d6"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:250_City_Road_Tower_2_-_November_2024.jpg (Mortadella42, 2024-11-20, CC BY 4.0)",
+        "reason": "Valencia Tower. Blue-grey glass with pale lines. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1388504212",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "building": "construction",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#393b3b",
+          "window:colour": "#52656c",
+          "map:tower": "stacks",
+          "map:tower:colour": "#74797a",
+          "map:tower:every": "3"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:The_Stage_-_October_2023.jpg (Mortadella42, 2023-10-20, CC BY-SA 4.0)",
+        "reason": "The Stage. A dark tower with columns of balconies at the corners and on one side. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1580114520",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#a8603f",
+          "window:colour": "#7d8f9b",
+          "map:tower": "fins",
+          "map:tower:colour": "#c47a50"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:One_Crown_Place_Towers_from_City_Road_London.jpg (Oleg Yunakov, 2026-06-25, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:One_Crown_Place_-_July_2024_(1).jpg (Mortadella42, 2024-07-24, CC BY 4.0)",
+        "reason": "One Crown Place. Glass with upright strips of orange, yellow and red, and orange side walls. One orange stands for all. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/690915336",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 9,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#93705a",
+          "window:colour": "#46505a",
+          "map:tower": "frame",
+          "map:tower:colour": "#93705a"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Exchange Point. Style and colours are a guess. Tagged as brick in OSM.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/365809829",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 14,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#dbe5e3",
+          "window:colour": "#53687c",
+          "map:tower": "panels",
+          "map:tower:colour": "#dbe5e3",
+          "map:tower:every": "1",
+          "map:tower:share": "0.65"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Aspen_at_Consort_Place_-_Completed_project_August_2025_2.jpg (Mortadella42, 2025-08-04, CC BY 4.0)",
+        "reason": "Novotel London Canary Wharf. White and pale green panels, with small windows that change places at every floor. The tower stands on the left of the photo. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/492847912",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building": "apartments",
+          "building:colour": "white"
+        },
+        "tags": {
+          "building:colour": "#9c9a7c",
+          "window:colour": "#4a5358",
+          "map:tower": "panels",
+          "map:tower:colour": "#a9a680",
+          "map:tower:every": "1",
+          "map:tower:share": "0.65"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Gladwin_Tower_-_October_2023.jpg (Mortadella42, 2023-10-20, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:Gladwin_Tower_Nine_Elms_20.06.2021_(1).jpg (QuintusPetillius, 2021-06-20, CC BY-SA 4.0)",
+        "reason": "Gladwin Tower. Sand-coloured panels with windows that change places every few floors. The grey half is left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/934758665",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8d9396",
+          "window:colour": "#5a6c78",
+          "map:tower": "panels",
+          "map:tower:colour": "#c3c6c5",
+          "map:tower:every": "1",
+          "map:tower:share": "0.4"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Hightail Point. Style and colours are a guess. Tagged as glass in OSM. Its neighbour Skylark Point gets the same look.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/531655892",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#c3c0b8",
+          "window:colour": "#414e60",
+          "map:tower": "stacks",
+          "map:tower:colour": "#c9c6bd",
+          "map:tower:every": "3"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:One_The_Elephant_24.04.2021_(2).jpg (QuintusPetillius, 2021-04-24, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:E%26Chighrises.jpg (Zefrog, 2021-06-08, CC BY-SA 4.0)",
+        "reason": "One The Elephant. Pale stone piers with columns of balconies between them. The gold strips are left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1021878981",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#a79e93",
+          "window:colour": "#4c5a66",
+          "map:tower": "frame",
+          "map:tower:colour": "#a79e93"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Legacy Point. Style and colours are a guess. One photo from far away, page https://commons.wikimedia.org/wiki/File:North_Acton_garden,_view_to_new_tower_blocks_-_geograph.org.uk_-_7998873.jpg, shows two pale towers, but not which is which.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/535308531",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#b3aca1",
+          "window:colour": "#43494f",
+          "map:tower": "frame",
+          "map:tower:colour": "#b3aca1"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:South_Bank_buildings_from_Waterloo_Bridge_-_2022-09-10.jpg (The wub, 2022-09-10, CC BY-SA 4.0)",
+        "reason": "One Casson Square. A pale stone grid with tall dark windows. The photo shows the group, not which tower is which. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/489800175",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#937e6e",
+          "window:colour": "#4b5a62",
+          "map:tower": "stacks",
+          "map:tower:colour": "#cbbfae",
+          "map:tower:every": "4"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Harbour_Central_Maine_Tower.jpg (Caledonianl, 2019-09-13, CC BY-SA 4.0)",
+        "reason": "Sirocco Tower. Only a strip of the tower at the right edge of the photo: pale upright piers and balconies. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/532315465",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#9aa6ad",
+          "window:colour": "#5f7887",
+          "map:tower": "bands",
+          "map:tower:colour": "#d5dadb"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Chelsea Waterfront - Tower West. Style and colours are a guess. A block of flats of 37 floors.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/498824923",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#717880",
+          "window:colour": "#454f5a",
+          "map:tower": "bands",
+          "map:tower:colour": "#b4b9bf"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Gladwin_Tower_Nine_Elms_20.06.2021_(1).jpg (QuintusPetillius, 2021-06-20, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:DAMAC_Tower_Nine_Elms,_Vauxhall,_London,_England_(U.K.)_(53337074744).jpg (Charles from Port Chester, New York, 2023-08-30, CC BY 2.0)",
+        "reason": "Sky Gardens. The round tower on the left, with a silver strip at every floor. Its round outline in OSM fits. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/653108299",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#9a6a50",
+          "window:colour": "#7f8f9d",
+          "map:tower": "panels",
+          "map:tower:colour": "#a5694a",
+          "map:tower:every": "1",
+          "map:tower:share": "0.6"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:At_London_2024_430.jpg (Photograph by Mike Peel (www.mikepeel.net)., 2024-11-13, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:White_City_North_Campus_over_the_Westway,_Wood_Lane_(cropped).jpg (Shadowssettle, 2020-06-18, CC BY-SA 4.0)",
+        "reason": "88 Wood Lane. Orange-brown panels with narrow windows that change places from floor to floor. The strips of glass are left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/350999343",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "building": "yes",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#868989",
+          "window:colour": "#454b4c",
+          "map:tower": "fins",
+          "map:tower:colour": "#b6bab9"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Empress_State_Building_2024-03-13.jpg (Matt Brown, 2024-03-13, CC BY 2.0) and https://commons.wikimedia.org/wiki/File:Empress_State_Building_2025-05-21.jpg (Matt Brown, 2025-05-21, CC BY 2.0)",
+        "reason": "Empress State Building. Fine upright lines on dark curved fronts. The narrow ends are pale. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/444749544",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#b9bcbd",
+          "window:colour": "#4d5a65",
+          "map:tower": "stacks",
+          "map:tower:colour": "#dadcdc",
+          "map:tower:every": "3"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Stratosphere Tower. Style and colours are a guess. A block of flats of 38 floors.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/480848873",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#b9bfc1",
+          "window:colour": "#a1acb2",
+          "map:tower": "sheet",
+          "map:tower:colour": "#dcdfdf"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:250_City_Road_Towers_and_Chronicle_Tower_-_November_2024.jpg (Mortadella42, 2024-11-20, CC BY 4.0) and https://commons.wikimedia.org/wiki/File:Tower_blocks,_EC1V,_London,_2018-09-22.jpg (Colin, 2018-09-22, CC BY-SA 4.0)",
+        "reason": "Chronicle Tower. Smooth pale glass with thin pale lines. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/160277268",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building": "residential",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#6d8492",
+          "window:colour": "#58707c",
+          "map:tower": "stacks",
+          "map:tower:colour": "#39434a",
+          "map:tower:every": "2"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:The_Heron_and_CityPoint,_London,_April_2023_01.jpg (No Swan So Fine, 2023-04-21, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:The_Heron,_London,_April_2023_01.jpg (No Swan So Fine, 2023-04-21, CC BY-SA 4.0)",
+        "reason": "The Heron. Dark angled balconies on the long side, and glass on the other sides. The style mixes the two. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/743690450",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 6,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#a9a297",
+          "window:colour": "#4c5862",
+          "map:tower": "frame",
+          "map:tower:colour": "#a9a297"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Insignia Point. Style and colours are a guess. A block of flats.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1266074127",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 12,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8a5d4a",
+          "window:colour": "#48525b",
+          "map:tower": "frame",
+          "map:tower:colour": "#8a5d4a"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Redwood Tower. Style and colours are a guess. A block of flats of 36 floors.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1302094390",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 9,
+        "expect": {
+          "building": "residential",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#b0a899",
+          "window:colour": "#4b5660",
+          "map:tower": "frame",
+          "map:tower:colour": "#b0a899"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "2 Farthingale Walk, Stratford. Style and colours are a guess. A block of flats of 36 floors, finished in November 2026 by OSM.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/934758664",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "apartments",
+          "building:colour": "grey"
+        },
+        "tags": {
+          "building:colour": "#8d9396",
+          "window:colour": "#5a6c78",
+          "map:tower": "panels",
+          "map:tower:colour": "#c3c6c5",
+          "map:tower:every": "1",
+          "map:tower:share": "0.4"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Skylark Point. Style and colours are a guess. Tagged as grey and glass in OSM.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/309188472",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building": "commercial",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8496a2",
+          "window:colour": "#66808f",
+          "map:tower": "sheet",
+          "map:tower:colour": "#b9c4ca"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "1 West India Quay. Style and colours are a guess. A hotel and flats of 33 floors with one curved side.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/389377043",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 10,
+        "expect": {
+          "building": "apartments",
+          "building:colour": "white"
+        },
+        "tags": {
+          "building:colour": "#d6d6d2",
+          "window:colour": "#4d5b66",
+          "map:tower": "bands",
+          "map:tower:colour": "#e2e2de"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Sky View Tower. Style and colours are a guess. Tagged as white in OSM.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/366741338",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#8ca0b0",
+          "window:colour": "#7690a4",
+          "map:tower": "sheet",
+          "map:tower:colour": "#b9cbd6"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:DollarBayCanaryWharf.jpg (BlueandWhiteStripes, 2020-08-30, CC BY-SA 4.0) and https://commons.wikimedia.org/wiki/File:Dollar_Bay_Tower_E14_9BX.jpg (Hjamesberglen, 2021-03-24, CC BY-SA 4.0)",
+        "reason": "Dollar Bay. Smooth silver-blue glass with odd panes. The folds are left out. The colours are read from the photo.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/997427875",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 4,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#c2bfb8",
+          "window:colour": "#4f5c66",
+          "map:tower": "bands",
+          "map:tower:colour": "#dedcd6"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Cassini. Style and colours are a guess. A block of flats of 35 floors with one round end.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1247826614",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 2,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#a5836c",
+          "window:colour": "#48525b",
+          "map:tower": "frame",
+          "map:tower:colour": "#a5836c"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "Bale House. Style and colours are a guess. A block of flats of 35 floors.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1330247335",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 3,
+        "expect": {
+          "building": "apartments",
+          "building:colour": null
+        },
+        "tags": {
+          "building:colour": "#b5b0a6",
+          "window:colour": "#4a565f",
+          "map:tower": "frame",
+          "map:tower:colour": "#b5b0a6"
+        },
+        "source": "No open photo that shows it clearly on Wikimedia Commons on 2026-12-28",
+        "reason": "The Founding. Style and colours are a guess. A block of flats of 35 floors.",
+        "reviewed": false
+      }
+    }
+  ]
+}
