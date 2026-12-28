@@ -1,0 +1,202 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-national-gallery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529990.26,
+          180510.8
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/national-gallery.glb",
+        "sha256": "0e73124fe8bd3b33199c19526ac0cdaf78263f5d90a1fb381ec3c9fa43f9e8f2",
+        "far": "models/national-gallery-far.glb",
+        "far_sha256": "62a05a2072bda8839ad5a0c758b510134ebc9ef27dddd9aff70abd58bccc0eba",
+        "landmark": true,
+        "replaces": {
+          "way/1387097848": 1,
+          "way/1145174506": 8,
+          "way/1145174469": 3,
+          "way/1145174470": 3,
+          "way/1145174471": 3,
+          "way/1145174472": 3,
+          "way/1145174473": 3,
+          "way/1145174474": 5,
+          "way/1145174475": 5,
+          "way/1145174476": 3,
+          "way/1145174477": 3,
+          "way/1145174478": 3,
+          "way/1145174479": 3,
+          "way/1145174480": 3,
+          "way/1145174481": 3,
+          "way/1145174482": 3,
+          "way/1145174483": 4,
+          "way/1145174484": 3,
+          "way/1145174485": 3,
+          "way/1145174486": 3,
+          "way/1145174487": 3,
+          "way/1145174488": 3,
+          "way/1145174489": 3,
+          "way/1145174490": 3,
+          "way/1145174491": 3,
+          "way/1145174492": 3,
+          "way/1145174493": 3,
+          "way/1145174494": 4,
+          "way/1145174495": 4,
+          "way/1145174496": 4,
+          "way/1145174497": 4,
+          "way/1145174498": 5,
+          "way/1145174499": 3
+        },
+        "source": "OSM ways 1387097848 and 1145174506 with their parts, the Environment Agency LiDAR and the photos listed",
+        "reason": "The long front of Trafalgar Square, with a portico that people walk into",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_(1)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 15:24",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_(2)_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 17:23",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_front_2026-04-25.jpg",
+            "author": "The wub",
+            "date": "2026-04-25 13:07:09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_front_(2)_2026-04-25.jpg",
+            "author": "The wub",
+            "date": "2026-04-25 12:57:40",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery,_London_2025-09-11.jpg",
+            "author": "Matt Brown",
+            "date": "2025-09-11 11:16:58",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery,_London_(29_December_2023)_01.jpg",
+            "author": "DiscoA340",
+            "date": "2023-12-29 18:24:18",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery,_London_(29_December_2023)_03.jpg",
+            "author": "DiscoA340",
+            "date": "2023-12-29 18:27:01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery,_London_(29_December_2023)_37.jpg",
+            "author": "DiscoA340",
+            "date": "2023-12-29 20:13:06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_National_Gallery_(52100282629).jpg",
+            "author": "Matt Brown from London, England",
+            "date": "2022-05-18 13:17",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_wing_of_the_National_Gallery,_London_(exterior).jpg",
+            "author": "Freepenguin",
+            "date": "2011-12-03 12:19:01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Trafalgar_Square_-_View_NNW_on_The_National_Gallery_1838_William_Wilkins.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08 17:26:31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Trafalgar_Square_-_View_East_on_National_Gallery_1838_William_Wilkins.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2010-09-10 11:09:27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Side_view_of_the_National_Gallery_with_St_Martin-in-the-Fields.jpg",
+            "author": "klndonnelly",
+            "date": "2005-12-27 06:14:29",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_National_Gallery_-_South_East.jpg",
+            "author": "Kieran Roper",
+            "date": "2018-02-03 15:08:36",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_National_Gallery_from_north_end_of_Trafalgar_Square_(4029374549).jpg",
+            "author": "Elliott Brown from Birmingham, United Kingdom",
+            "date": "2009-10-16 15:51",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_Steps_(76494895).jpeg",
+            "author": "Phyther",
+            "date": "25 April 2014, 17:2",
+            "licence": "CC BY 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-sainsbury-wing",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529883.26,
+          180509.8
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/sainsbury-wing.glb",
+        "sha256": "8e7ad7565fbb664539ed94fe8655ca2eed1b693e3fa2528d47df7020df5b2429",
+        "far": "models/sainsbury-wing-far.glb",
+        "far_sha256": "686b8492816c709a8d9f1488b97196ee582299c16491bf36e81b03d0caa3ac74",
+        "landmark": true,
+        "replaces": {
+          "way/1387097847": 1,
+          "way/1034513245": 7,
+          "way/1145174505": 3,
+          "way/1376092789": 2,
+          "way/1376096242": 1,
+          "way/659696478": 8
+        },
+        "source": "OSM way/1387097847 v1 with its parts, the Environment Agency LiDAR and the photo listed",
+        "reason": "The folded stone front beside the National Gallery",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_front_(2)_2026-04-25.jpg",
+            "author": "The wub",
+            "date": "2026-04-25 12:57:40",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
