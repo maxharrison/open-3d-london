@@ -46,9 +46,9 @@ It also flew in Firefox and WebKit, without a sound device and with the sound of
 
 The wall shader draws the six styles for tall buildings of [FACADES.md](../overrides/docs/FACADES.md): bands, stacks, frame, panels, fins and sheet. A facade gets a ninth value for it, `tower`: `[style, colour, every, share]`. Without it nothing changes, so today's map looks the same. The style goes for all floors above the ground floor and for all sides that have windows. It counts in bays of about 3 m, whatever the bays of the building are. The glass of a tower also has its own colour, light or dark, and not only a tint.
 
-Checked in a copy of the map with the 63 towers of Modeller, by day, at dusk, close up, from 900 m and on Low. Places without towers are the same to the pixel. With the styles on and off in turns in one page, they take up to 0.3 ms a frame on High and 0.2 ms on Low. Only smooth glass that fills the whole screen takes about 0.6 ms on High.
+Checked in a copy of the map with the 63 towers of Modeller, by day, at dusk, close up, from 900 m and on Low. Places without towers are the same to the pixel. With the styles on and off in turns in one page, on the real tiles, they take up to 0.2 ms a frame on High and on Low.
 
-Beyond about 1 km the blocks of the far files show the colours of the towers, but not the pattern. The colour of a block has to be the average of the style, or a tower changes as one comes closer. The test map has these averages, and the generator still has to write them.
+Beyond about 1 km the blocks of the far files show the colours of the towers, but not the pattern. The colour of a block has to be the average of the style, or a tower changes as one comes closer. The generator writes these averages. Its tiles agree with the test map in all 121 parts of the 62 towers that both have.
 
 ### 2026-12-28: Loading goes on after a dropped line or a lost worker
 
