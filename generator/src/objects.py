@@ -25,6 +25,7 @@ from roofs import Roofs, inset, place_stacks
 from scenery import features
 from sites import invent
 from sides import fit_windows, place_bays, place_doors, place_walls, sort_walls
+from towers import KEYS, put_on, read
 
 # The viewer draws these roof shapes. Rarer shapes use the closest one.
 SHAPES = {"dome": "dome", "onion": "dome", "pyramidal": "pyramidal", "cone": "pyramidal",
@@ -524,6 +525,8 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
 
     # Which building each row belongs to, and the tags of each building.
     owners, owned, wanted, smoking, bayed, homes_in = [], [], [], [], [], []
+    # The tags of the part that a row shows.
+    parted = {}
     # What each OSM building became, for the models that stand in for it.
     drawn = defaultdict(list)
     inside = defaultdict(set)
@@ -640,6 +643,7 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
             first = len(blocks)
             block(row, base, look, seed, height, parent=tags, siblings=rows, storey=storey)
             record(row[1], row[0], base, first)
+            parted |= dict.fromkeys(range(first, len(blocks)), row[1])
             inside[element(tags)].add(element(row[1]))
         outline, first = polygon, len(blocks)
         if rows:
@@ -659,6 +663,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
         smoking.append(stack)
         bayed.append(bay)
         homes_in.append(homed.get(element(tags), 0) if kind == "semi" else 0)
+    # The outline of a building under construction is not drawn, but its finished parts are.
+    towering = [(geom, {key: tags[key] for key in KEYS if tags.get(key)}) for tags, geom in features("buildings")
+                if tags.get("building") == "construction" and tags.get("map:tower")]
     for row, kind, plastered in zip(detached, kinds[len(outlines):], stucco[len(outlines):]):
         base, first = float(np.median(ground_at(row[0]))), len(blocks)
         likely, stately = standing(kind, row[0], row[1], plastered)
@@ -666,7 +673,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
         block(row, base, worn[0], seed)
         record(row[1], row[0], base, first)
         owners += [len(owned)] * (len(blocks) - len(owners))
-        owned.append(sided(kind, row[1], stately))
+        middle = row[0].representative_point()
+        styled = next((tags for geom, tags in towering if geom.contains(middle)), {})
+        owned.append(sided(kind, row[1], stately) | styled)
         wanted.append(door)
         smoking.append(stack)
         bayed.append(bay)
@@ -710,6 +719,10 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
     place_bays(blocks, walls, owners, homes_in, bayed, styles, facades, carriageways)
     lawns = s.STRtree([s.transform(shape, local) for shape in layers["grass"]])
     place_walls(blocks, walls, owners, homes_in, styles, facades, carriageways, lawns, sample)
+    for k, (row, owner) in enumerate(zip(blocks, owners)):
+        tower = read(owned[owner], parted.get(k))
+        if tower:
+            put_on(row, tower, styles, facades)
     models = write_models(out, drawn, inside, lambda point: float(sample(local(np.array([point], dtype=float)))[0]))
 
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered]
