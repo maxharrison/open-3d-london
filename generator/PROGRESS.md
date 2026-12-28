@@ -11,6 +11,7 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 ## Faults to fix
 
+- [ ] Allow `level` as a number for models with `replaces`, as for those with `alone`. Now such a model moves up or down with the ground at its point. In `london-7` Euston, Charing Cross and Paddington moved by 0.2 to 0.3 m, away from the heights in their `tracks`.
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
 - [ ] Two small places of the corrected ground, which Modeller found. A short piece of retaining wall stands across the end of the slope at Chelsea Bridge, E528556 N177917. The ground rises to the surface of the access ramp at the Thames Barrier, E541443 N179850, by 1.8 m.
 - [ ] Ground shows through a deck at two small places that are new in `east-4`, E538015 N183189 (2 m²) and E539448 N179034 (1.3 m²). The raised ground is the likely cause.

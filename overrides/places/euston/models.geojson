@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/euston.glb",
-        "sha256": "340148c7d79d86cd9aba2e7b3ee7459a910c66bc2d5132a7a06a2583eaa76790",
+        "sha256": "6ba899bd8cf2e9a44ccd288a5b9784e6e5e27d9c76361aaabd84175acf3a88d5",
         "far": "models/euston-far.glb",
-        "far_sha256": "2e77c9e418a49873f080b0655c60043310048a3f4fa29ca142a07603a090ad57",
+        "far_sha256": "d22b7a38fc89eac1b016fad18e5368bc5b7d4bc458a6afbd61717652775bc0e6",
         "landmark": true,
         "replaces": {
           "way/681419349": 3,

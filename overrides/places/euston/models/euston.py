@@ -13,7 +13,7 @@ import shapely as s
 
 from kit import Model
 
-LEVEL = 22.25                               # the level of the entry
+LEVEL = 22.06                               # where the map puts y = 0: its ground at the point of the entry
 BLACK, GLASS, CONCRETE, ROOF, DECK, FLOOR, BALLAST, PALE = "black", "glass", "concrete", "roof", "deck", "floor", "ballast", "pale"
 MATERIALS = {BLACK: (0x262B31, .1, .55), GLASS: (0x7C909B, .2, .12), CONCRETE: (0x88847B, 0, .85), ROOF: (0x6A6F72, .1, .7),
              DECK: (0x55585A, 0, .85), FLOOR: (0x9C968A, 0, .5), BALLAST: (0x57504A, 0, 1), PALE: (0xD8D7D0, 0, .7)}

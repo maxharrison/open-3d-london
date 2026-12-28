@@ -17,7 +17,7 @@ from kit import Model
 
 MATERIALS = {"glass": (0x4C5F69, 0, .08), "brick": (0xAE9F80, 0, .85), "stone": (0xD6CEBF, 0, .75), "white": (0xDDE0DE, .1, .5),
              "lead": (0x6C7377, .2, .6), "dark": (0x30383A, .2, .6), "jade": (0x7DB8AA, .1, .5), "ballast": (0x726C64, 0, .95)}
-GROUND = 5.96                                  # The map puts y = 0 here
+GROUND = 5.67                                  # The map puts y = 0 at 5.44 m, and all heights here are .23 m lower on it
 DEEP = 2                                       # All walls reach down to this
 FLOOR, BED = 13.6, 12.37                       # Platforms and track beds
 STRAND = 13.3                                  # The forecourt of the hotel
