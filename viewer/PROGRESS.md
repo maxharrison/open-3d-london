@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-28: Six styles for towers
+
+The wall shader draws the six styles for tall buildings of [FACADES.md](../overrides/docs/FACADES.md): bands, stacks, frame, panels, fins and sheet. A facade gets a ninth value for it, `tower`: `[style, colour, every, share]`. Without it nothing changes, so today's map looks the same. The style goes for all floors above the ground floor and for all sides that have windows. It counts in bays of about 3 m, whatever the bays of the building are. The glass of a tower also has its own colour, light or dark, and not only a tint.
+
+Checked in a copy of the map with the 63 towers of Modeller, by day, at dusk, close up, from 900 m and on Low. Places without towers are the same to the pixel. In the trial the dearest style took 0.17 ms a frame. The cost of this version still has to be measured on a quiet computer.
+
+Beyond 950 m the blocks of the far files show no style yet, only the colours that the generator gives them.
+
 ### 2026-12-28: Loading goes on after a dropped line or a lost worker
 
 A file that failed four times was never asked for again, so after a line that dropped for ten seconds a place stayed empty and no walk could start there. Now the page goes on trying, less and less often, also for hand-made models. It says "Trying again…" meanwhile.

@@ -145,6 +145,11 @@ export function facadeMaterial(table) {
         vec2 size = pane.xy;
         float sill = pane.z, head = pane.w, scan = surface.x;
         vec2 divisions = detail.zw;
+        // How far along the wall in bays, and the same step as pixel.x.
+        float along = facade.x, wide = pixel.x;
+        // The style of a tall building, what of it stands out here, in which colour, and the shadow it throws.
+        float style = 0.0, slab = 0.0, dim = 1.0;
+        vec3 paint = vec3(0);
         if (bands.w < 0.0) {
           int row = int(-bands.w - .5);
           vec4 street = texelFetch(facades, ivec2(0, row), 0);
@@ -172,6 +177,45 @@ export function facadeMaterial(table) {
           if (ground && street.z > 0.0) {
             diffuseColor.rgb = texelFetch(facades, ivec2(1, row), 0).rgb;
             scan = street.y;
+          }
+          if (street.a > .5 && level > .5 && y < bands.y && bay > 0.0) {
+            style = mod(street.a, 8.0);
+            float every = mod(floor(street.a / 8.0), 16.0), share = floor(street.a / 128.0) * .01, packed = texelFetch(facades, ivec2(1, row), 0).a;
+            paint = vec3(floor(packed / 65536.0), mod(floor(packed / 256.0), 256.0), mod(packed, 256.0)) / 255.0;
+            // Bays of about 3 m, however wide those of the building are.
+            float bays = bay < 3.0 ? 1.0 / floor(3.0 / bay + .5) : floor(bay / 3.0 + .5);
+            along *= bays;
+            wide *= bays;
+            vec2 spot = vec2(along, level + (y - from) / pitch), soft = vec2(wide, pixel.y / pitch);
+            float up = fract(spot.y), sharp = 1.0 - smoothstep(.2, .6, max(soft.x, soft.y));
+            if (style < 2.5) {
+              // A balcony: its front at the foot of the floor, and its shadow at the head of the one below.
+              float column = style < 1.5 ? 1.0 : 1.0 - step(.5, mod(floor(along), max(every, 1.0)));
+              slab = column * mix(.3, 1.0 - smoothstep(.3 - soft.y, .3 + soft.y, up), sharp);
+              dim = 1.0 - .55 * column * mix(.3, smoothstep(.62, 1.0, up), sharp);
+              size = mix(vec2(.5), vec2(.94, .66), column);
+              sill = mix(.28, .31, column);
+            } else if (style < 3.5) {
+              size = vec2(.68, .72);
+              sill = .14;
+            } else if (style < 4.5) {
+              // Glass and solid panels, which change places from floor to floor. A thin edge of wall shows between floors.
+              float solid = step(paneHash(vec2(floor(along), every * floor(spot.y)) + surface.y), share);
+              size = vec2(1.02, .92);
+              sill = .08;
+              slab = solid * mix(.92, smoothstep(.08 - soft.y, .08 + soft.y, up), sharp);
+            } else {
+              curtain = true;
+              size = vec2(1.02);
+              sill = 0.0;
+              if (style < 5.5) {
+                // Fins stand out, so from the side they hide the glass between them.
+                float fin = .16 + clamp(abs(eye.x / max(abs(eye.z), .01)) * .35, 0.0, .5), at = abs(fract(along * 2.0) - .5) * 2.0, w = 2.0 * soft.x;
+                slab = mix(fin, 1.0 - smoothstep(fin - w, fin + w, at), 1.0 - smoothstep(.2, .6, w));
+              } else slab = .5 * mix(.05, max(1.0 - smoothstep(.03, .03 + 2.0 * soft.y, up), 1.0 - smoothstep(.025, .025 + 2.0 * soft.x, fract(along * 2.0))), sharp);
+            }
+            divisions = vec2(1);
+            head = 0.0;
           }
         }
         bool trimStone = frame.a > .5 && (ground || y >= bands.y);
@@ -221,8 +265,8 @@ export function facadeMaterial(table) {
             else diffuseColor.rgb *= base < 3.5 ? .73 : base < 4.5 ? .58 : .45;
           } else if (bands.w < 0.0 && y < pane.y * 2.55) diffuseColor.rgb *= base < .5 ? .92 : .73;
           if (size.x > 0.0 && (!ground || (base > 1.5 && y >= 0.0))) {
-            vec2 cell = vec2(facade.x, level + (y - from) / pitch);
-            vec2 fw = pixel.xy / vec2(1.0, pitch);
+            vec2 cell = vec2(along, level + (y - from) / pitch);
+            vec2 fw = vec2(wide, pixel.y / pitch);
             if (ground && bands.w > 0.0) {
               if (base < 2.5) size.y = .72;
               else size = base < 3.5 ? vec2(.9,.79) : base < 4.5 ? vec2(.8,.87) : vec2(.72,.35);
@@ -230,16 +274,20 @@ export function facadeMaterial(table) {
             }
             float fade = 1.0 - smoothstep(.16, .5, max(fw.x, fw.y));
             float close = 1.0 - smoothstep(.035, .18, footprint);
-            vec2 span = size * vec2(pixel.z / pixel.x, pitch);
+            vec2 span = size * vec2(pixel.z / wide, pitch);
             vec2 p = (fract(cell) - vec2(.5, sill + size.y * .5)) / size;
             vec2 edge = openingEdge(p, head, span) * span;
             vec2 aa = .5 * pixel.zy;
             vec2 mask = smoothstep(-aa, aa, edge);
             float coverage = mix(size.x * size.y, mask.x * mask.y, fade);
-            if (curtain) {
+            if (style > .5) {
+              coverage *= 1.0 - slab;
+              diffuseColor.rgb = mix(style > 4.5 ? glass * .38 : diffuseColor.rgb, paint, slab) * dim;
+              if (style > 4.5) roughnessFactor = .42;
+            } else if (curtain) {
               // Dark insulated spandrels cover the floor slabs behind the glass.
-              float slab = 1.0 - smoothstep(.16 - fw.y, .16 + fw.y, fract(cell.y));
-              coverage *= 1.0 - mix(.12, slab, fade);
+              float edge = 1.0 - smoothstep(.16 - fw.y, .16 + fw.y, fract(cell.y));
+              coverage *= 1.0 - mix(.12, edge, fade);
               diffuseColor.rgb = mix(diffuseColor.rgb, glass * .38, .9);
               roughnessFactor = .42;
             } else if (head < 1.5 || head > 2.5) {
@@ -268,6 +316,8 @@ export function facadeMaterial(table) {
             float shade = smoothstep(.0, .16, min(inset.x, (.5 - back.y) * span.y));
             float blindEdge = (back.y + .5 - lamps * .8) * span.y;
             float blinds = smoothstep(.82, .86, blind) * smoothstep(-aa.y, aa.y, blindEdge);
+            // Smooth glass keeps its colour over the whole tower, so there the blinds are faint.
+            if (style > 4.5) blinds *= .2;
             float slats = 1.0 + .21 * sin(blindEdge * 120.0) * (1.0 - smoothstep(.015, .03, pixel.y));
             // Far away, spread the light of the lamps over every pane.
             float glow = curtain ? mix(.48 * lit, officeLamps(floor(cell), surface.y, .6 * lit), fade)
@@ -289,23 +339,26 @@ export function facadeMaterial(table) {
               float street = surface.w > .5 ? y : cameraPosition.y - eye.y - 13.0;
               vec3 mirrored = reflection(ray, world, outward, vec2(facade.z, street), surface.y, footprint);
               // Offices share a room behind three bays. Other windows have one each.
-              float bays = curtain ? 3.0 : 1.0, metres = pixel.z / pixel.x;
-              vec2 house = vec2(floor(facade.x / bays), floor(cell.y));
+              float bays = curtain ? 3.0 : 1.0, metres = pixel.z / wide;
+              vec2 house = vec2(floor(along / bays), floor(cell.y));
               float use = paneHash(house + surface.y);
               vec3 inside = vec3(.05);
-              if (fade > 0.0) inside = mix(inside, room(vec2(mod(facade.x, bays) * metres, fract(cell.y) * pitch), slope,
+              if (fade > 0.0) inside = mix(inside, room(vec2(mod(along, bays) * metres, fract(cell.y) * pitch), slope,
                 vec3(bays * metres, pitch, 3.5 + 4.0 * use), use, step(.5, use)), fade);
               // Up close, a lit window shows the shapes in its room.
               glow *= mix(1.0, clamp(dot(inside, vec3(4.0)), .3, 1.5), close);
               #endif
-              float shine = curtain ? .28 : .13;
+              float shine = curtain && style < .5 ? .28 : .13;
               shine += (1.0 - shine) * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
               vec3 stain = glass / max(max(glass.r, glass.g), max(glass.b, .01));
               inside *= mix(vec3(1), stain, curtain ? .85 : .25) * (1.0 - blinds * fade);
+              if (style > .5) inside *= .4;
               mirrored *= mix(vec3(1), stain, curtain ? .45 : .1);
               totalEmissiveRadiance += paneMask * (mix(inside, mirrored, shine) + (curtain ? OFFICE : HOME) * lamp * glow);
             }
             vec3 window = mix(frame.rgb, vec3(.38,.35,.29) * slats * .7 * blinds * fade, glazing) * mix(1.0, .48 + .52 * shade, close);
+            // The glass of a tower has its own colour from afar, light or dark, and not only that of the sky.
+            if (style > .5) window += glass * glazing * (1.0 - blinds);
             vec3 jamb = diffuseColor.rgb * (back.y < -.5 ? 1.18 : .32);
             diffuseColor.rgb = mix(diffuseColor.rgb, mix(jamb, window, mix(1.0, reveal.x * reveal.y, close)), coverage);
             roughnessFactor = mix(roughnessFactor, .09 + .065 * rand * fade, paneMask);
