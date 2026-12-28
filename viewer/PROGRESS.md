@@ -40,7 +40,7 @@ Newest first.
 
 Checked at the 14 places of the start screen: it stood on open ground at each, took off, stopped by itself and came down softly. It landed on flat roofs, the helipad of the Royal London Hospital, a street and the beach at Bankside, and a person got out and in again. It refused the roof of St Paul's, the edge of a roof and the river. It slid along a slanted row of houses, and a hard hit started it again above. A flight of 40 seconds at 220 km/h had no frame over 50 ms on High and Low. The three planes start as before.
 
-The controller was a simulated one. Nobody has listened to the sound yet. Only its level and its beat of 13.5 Hz were measured.
+It also flew in Firefox and WebKit, without a sound device and with the sound off. Phones and tablets do not offer it. The maintainer has flown it. The controller was a simulated one.
 
 ### 2026-12-28: Loading goes on after a dropped line or a lost worker
 

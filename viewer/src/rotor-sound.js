@@ -51,7 +51,8 @@ export function setupRotorSound() {
   function play(spin, load, speed, distance) {
     if (!audio) build();
     const { ctx } = audio, t = ctx.currentTime, set = (param, value) => param.setTargetAtTime(value, t, .08);
-    ctx.resume();
+    // The silent stand-in does not resume.
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
     set(audio.out, .8 * Math.min(1, spin * 1.4) / (1 + distance / 45));
     set(audio.far, 300 + 6000 / (1 + distance / 40));
     set(audio.beat, 1 + 12.5 * spin);
