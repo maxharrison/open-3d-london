@@ -160,6 +160,43 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-sainsbury-wing",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529885,
+          180510
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/sainsbury-wing.glb",
+        "sha256": "b52e2cff7747d9b5521fbdab02f575c90d3e58cfcdf1507ad40fe4a452c13a84",
+        "far": "models/sainsbury-wing-far.glb",
+        "far_sha256": "5e7513547c8752442da14b5b19258510567bc35d38616922e030c78c9e4a3188",
+        "landmark": true,
+        "replaces": {
+          "way/1387097847": 1,
+          "way/1034513245": 7,
+          "way/1145174505": 3,
+          "way/1376092789": 2,
+          "way/1376096242": 1,
+          "way/659696478": 8
+        },
+        "source": "OSM way/1387097847 v1 with its parts, the Environment Agency LiDAR and the photo listed",
+        "reason": "The folded stone front beside the National Gallery",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:National_Gallery_front_(2)_2026-04-25.jpg",
+            "author": "The wub",
+            "date": "2026-04-25 12:57:40",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
