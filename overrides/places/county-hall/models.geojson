@@ -20,10 +20,11 @@
       "properties": {
         "action": "add",
         "file": "models/county-hall.glb",
-        "sha256": "fd627a6974b43ed4caa17074543afce35fea27b05c6953ebe1478173bbfcf804",
+        "sha256": "2be517f0b6e4a44b1091eb45daa264b09be6a1e011959c768fbec4ee573d6aff",
         "far": "models/county-hall-far.glb",
-        "far_sha256": "5c4d4bac31263b3acb5071e6d1850b4522facd7072094c1e8ccf7ea103f225e6",
-        "landmark": true,
+        "far_sha256": "114028702eb475be99aa4cc3321810dbfb2d769045bce971e8d13e96ed94690f",
+        "alone": true,
+        "level": 3.57,
         "replaces": {
           "relation/1789966": 20,
           "way/716826100": 4,

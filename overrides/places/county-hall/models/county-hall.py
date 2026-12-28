@@ -16,8 +16,8 @@ from kit import Front, Model
 LEVEL = 3.57                                # where the map puts y = 0
 DEPTH = 0                                   # the foot of all walls. The ground falls to 2.8 m in the north
 STONE, WORN, GLASS, SASH, TILE, COPPER, LEAD, IRON = "stone", "worn", "glass", "sash", "tile", "copper", "lead", "iron"
-MATERIALS = {STONE: (0xC3BDAF, 0, .85), WORN: (0x9A9385, 0, .9), GLASS: (0x39424A, .1, .2), SASH: (0xCFCCC2, 0, .7), TILE: (0x54382D, 0, .9),
-             COPPER: (0x6FA08C, 0, .7), LEAD: (0x6A6C6C, 0, .8), IRON: (0x24272A, .1, .7)}
+MATERIALS = {STONE: (0xAFAA9E, 0, .85), WORN: (0x888277, 0, .9), GLASS: (0x39424A, .1, .2), SASH: (0xC4C1B8, 0, .7), TILE: (0x3B312D, 0, .95),
+             COPPER: (0x6E9084, 0, .8), LEAD: (0x6A6C6C, 0, .8), IRON: (0x24272A, .1, .7)}
 
 BEARING = np.radians(5.744)
 U, V = np.array([-np.sin(BEARING), -np.cos(BEARING)]), np.array([np.cos(BEARING), -np.sin(BEARING)])
@@ -47,7 +47,7 @@ CAPITAL = 23.4                              # the top of all tall columns
 
 # The courts. The passage from Westminster Bridge Road leads to the first at the level of the street there.
 COURT = [(73.07, 45.72), (74.09, 66.03), (40.12, 70.36), (37.73, 25), (71.71, 25.65)]
-COURT_FLOOR, STREET = 6.5, 7.28
+COURT_FLOOR, STREET = 7.5, 7.28
 GATE = (115.6, 42.6), (72.9, 45.6)          # the middle of the passage at both ends
 GATE_HALF = 2.6
 SOUTH_COURTS = [(84, 18.5), (100, 18.5), (98, 37.5), (84.8, 37.5)], [(85.3, 51.5), (99.5, 51.5), (101, 69), (87.5, 70.5)]
@@ -206,16 +206,18 @@ def bays(f, centres, hoods=True):
     return holes
 
 
-def belts(f, a, b):
+def belts(f, a, b, gap=None):
+    """The mouldings along a wall. gap is the middle of a gate, where the lower two stop."""
     for z0, z1, d in ((BASE - .5, BASE, .28), (STRING - .25, STRING, .14), (22.4, 22.65, .16)):
-        f.box(STONE, a, b, z0, z1, 0, d, (4,))
+        for x0, x1 in ((a, gap - GATE_HALF), (gap + GATE_HALF, b)) if gap and z1 < 15 else ((a, b),):
+            f.box(STONE, x0, x1, z0, z1, 0, d, (4,))
 
 
-def wing(f, a, b, centres, extra=(), hoods=True):
+def wing(f, a, b, centres, extra=(), hoods=True, gap=None):
     """A long wall with five rows of windows."""
     holes = bays(f, centres, hoods) + list(extra)
     f.relief(STONE, s.box(a, DEPTH, b, CORNICE).difference(s.union_all(holes)), -.28, 0, "holes")
-    belts(f, a, b)
+    belts(f, a, b, gap)
     gaps = [h.buffer(.02) for h in holes]
     grooves(f, a, b, 6.6, 9.8, .8, gaps)
 
@@ -293,11 +295,11 @@ def ionic(m, a, b, z0, z1, r, facing):
     c = np.array([a, b])
     t = np.arange(6) * np.pi / 3
     for q in (-1, 1):
-        ring = [(c + side * (q * 1.2 * r + .52 * r * np.cos(k)), z1 - .62 + .52 * r * np.sin(k)) for k in t]
+        ring = [(c + side * (q * 1.08 * r + .62 * r * np.cos(k)), z1 - .66 + .62 * r * np.sin(k)) for k in t]
         near, back = ([at(*(p + face * e), z) for p, z in ring] for e in (1.08 * r, -1.08 * r))
         for i in range(6):
             j = (i + 1) % 6
-            quad(m, STONE, near[i], near[j], back[j], back[i], (near[i] + near[j]) / 2 - at(*(c + side * q * 1.2 * r + face * 1.08 * r), z1 - .62))
+            quad(m, STONE, near[i], near[j], back[j], back[i], (near[i] + near[j]) / 2 - at(*(c + side * q * 1.08 * r + face * 1.08 * r), z1 - .66))
         for k in range(1, 5):
             f = [near[0], near[k], near[k + 1]]
             m.add(STONE, f if np.dot(np.cross(f[1] - f[0], f[2] - f[0]), way(*face)) > 0 else f[::-1])
@@ -306,7 +308,7 @@ def ionic(m, a, b, z0, z1, r, facing):
 
 
 def urn(m, a, b, z, k=1.):
-    turned(m, STONE, a, b, [(.75 * k, z), (.75 * k, z + .5 * k), (.4 * k, z + .65 * k), (.85 * k, z + 1.3 * k), (.6 * k, z + 1.9 * k), (0, z + 2.4 * k)], 6)
+    turned(m, STONE, a, b, [(1.05 * k, z), (1.05 * k, z + .45 * k), (.85 * k, z + .5 * k), (.8 * k, z + 1 * k), (.45 * k, z + 1.6 * k), (0, z + 2.2 * k)], 7)
 
 
 def pavilion(m, f, a, b, gate=True):
@@ -366,8 +368,12 @@ def crown(m):
     profile = [(0, 24.95), (.12, 25), (.12, 25.3), (.5, 25.45), (.5, 25.7), (.8, 25.85), (.8, 26.15), (.9, CORNICE), (.1, CORNICE + .05), (.1, PARAPET), (-.7, PARAPET + .05)]
     band(m, STONE, LINE, profile)
     # The attics of the pavilions.
-    for box_ in ATTICS:
-        band(m, STONE, box_, [(0, CORNICE), (.05, 31.3), (.4, 31.45), (.4, 31.8), (.1, 31.9), (.1, 32.3), (-.6, 32.35)], True)
+    for k, box_ in enumerate(ATTICS):
+        for i in range(len(box_)):              # the wall of the front has the round window, so nothing covers it
+            if not (k < 2 and i == 0 or k == 2 and i == 1 or k == 3 and i == 0):
+                a, b = box_[i], box_[(i + 1) % len(box_)]
+                quad(m, STONE, at(*a, CORNICE), at(*b, CORNICE), at(*b, 31.4), at(*a, 31.4), way(b[1] - a[1], a[0] - b[0]))
+        band(m, STONE, box_, [(0, 31.3), (.4, 31.45), (.4, 31.8), (.1, 31.9), (.1, 32.3), (-.6, 32.35)], True)
         flat(m, LEAD, s.Polygon(offset(box_, -.6, True)), 32.35)
 
 
@@ -544,7 +550,7 @@ def terrace(m, far=False):
             levels += [(r0 + k * tread, z0 + (k + 1) * rise), (r0 + (k + 1) * tread, z0 + (k + 1) * rise)]
         if far:
             levels.append((r1, z1))
-    levels.append((WALL, PLATFORM))
+    levels.append((WALL + .7, PLATFORM))         # the floor runs on below the wall, so that no gap opens between them
     for (r0, z0), (r1, z1) in zip(levels, levels[1:]):
         if abs(r1 - r0) < 1e-6:
             line = clipped(r0, n)
@@ -557,7 +563,7 @@ def terrace(m, far=False):
     # The ends of the ground beside the steps, which are hidden in the walls of the pavilions.
     flat(m, STONE, whole.difference(WELL).intersection(s.box(-26.9, EDGE, 26.9, 3)), TERRACE - .01)
     # The front wall with its shop windows, and a parapet.
-    box(m, STONE, -26.6, 26.6, EDGE, EDGE + .4, DEPTH, 9.55, (0,))
+    box(m, STONE, -26.95, 26.95, EDGE, EDGE + .4, DEPTH, 9.55, (0,))
     f = Slant(m, (-26.6, EDGE), (26.6, EDGE))
     if not far:
         f.box(STONE, 0, 53.2, 9.35, 9.6, -.45, .12, (4,))
@@ -565,8 +571,8 @@ def terrace(m, far=False):
             f.relief(GLASS, s.box(a - 2.1, 5, a + 2.1, 7.7), .02, .02, "none")
             f.relief(IRON, s.box(a - 2.1, 7.7, a + 2.1, 8), .03, .03, "none")
     # The solid blocks at both ends. The south one hides the stairs.
-    box(m, STONE, -26.6, -19.5, EDGE + .4, .4, TERRACE - 1, 10.9, (0,))
-    box(m, STONE, 19.5, 26.6, EDGE - .02, WELL.bounds[1], DEPTH, 10.9, (0,))
+    box(m, STONE, -26.95, -19.5, EDGE + .4, .4, TERRACE - 1, 10.9, (0,))
+    box(m, STONE, 19.5, 26.95, EDGE - .02, WELL.bounds[1], DEPTH, 10.9, (0,))
     a0, b0, a1, b1 = WELL.bounds
     count = 21
     line = [(a0, TERRACE)]
@@ -578,8 +584,8 @@ def terrace(m, far=False):
             line += [(a0 + k * tread, TERRACE - (k + 1) * rise), (a0 + (k + 1) * tread, TERRACE - (k + 1) * rise)]
     for (a, z), (b, y) in zip(line, line[1:]):
         quad(m, STONE, at(a, b0, z), at(b, b0, y), at(b, b1, y), at(a, b1, z), way(.5, 0, 1))
-    quad(m, STONE, at(a0, b1, DEPTH), at(a1, b1, DEPTH), at(a1, b1, TERRACE), at(a0, b1, TERRACE), way(0, -1))
-    box(m, STONE, a0 - .3, 26.9, b1, -.45, TERRACE - .5, 10.9, (0,))
+    quad(m, STONE, at(a0, b1, DEPTH), at(26.95, b1, DEPTH), at(26.95, b1, TERRACE), at(a0, b1, TERRACE), way(0, -1))
+    box(m, STONE, a0 - .3, 26.95, b1, -.45, DEPTH, 10.9, (0,))
     for q in (-1, 1):                           # what closes the gap to the pavilion
         quad(m, STONE, at(q * 26.9, WELL.bounds[3] if q > 0 else EDGE, DEPTH), at(q * 26.9, 6, DEPTH), at(q * 26.9, 6, TERRACE), at(q * 26.9, WELL.bounds[3] if q > 0 else EDGE, TERRACE), way(q, 0))
 
@@ -630,8 +636,8 @@ def east_centre(m, f):
         p, q = plan(f.a + f.along * x), plan(f.a + f.along * x - f.out * 2.3)
         quad(m, STONE, at(*p, 10.8), at(*q, 10.8), at(*q, CAPITAL), at(*p, CAPITAL), way(*(plan(f.along, True) * look)))
     f.relief(STONE, s.box(0, CAPITAL, size, 25), 0, 0, "none")
-    f.box(STONE, 0, size, CORNICE, 29.3, -1.2, -.3, (0, 4))
-    h = shifted(f, -2.9)
+    f.box(STONE, 0, size, CORNICE, 29.3, -1.8, -.3, (0, 4))
+    h = shifted(f, -1.7)
     h.box(STONE, .6, size - .6, 27, 35, -1, 0, (0,))
     h.box(STONE, .3, size - .3, 35, 35.4, -1.2, .35)
     for k in range(5):
@@ -640,7 +646,7 @@ def east_centre(m, f):
             h.box(COPPER, c - .7, c + .7, 32.8, 34.4, 0, .4, (4,))
         else:
             h.bump(STONE, c, 34.2, .45, 0, .45)
-        p = plan(f.a + f.along * c - f.out * 2.3)
+        p = plan(f.a + f.along * c - f.out * 1.5)
         turned(m, SASH, *p, [(.12, 29 if k == 2 else 34.3), (.08, 45 if k == 2 else 42.5), (0, 45.2 if k == 2 else 42.7)], 4)
 
 
@@ -705,8 +711,8 @@ def south_front(m, f, far=False):
         f.box(STONE, c + q * 1.7 - .3, c + q * 1.7 + .3, 18.6, 22, 0, .3, (4,))
         f.box(STONE, c + q * 3.9 - .9, c + q * 3.9 + .9, DEPTH, 9.4, 0, 1.6, (4,))
         turned(m, IRON, *plan(f.a + f.along * (c + q * 3.9) + f.out * .9), [(.3, 9.4), (.12, 9.9), (.1, 12), (.35, 12.2), (.3, 12.9), (0, 13.2)], 6)
-    fan(f, c, 12.3, 2.7, 5, 15, .16)
-    wing(f, 13.4, size - 13.35, centres, [gate, oculus, top])
+    fan(f, c, 12.3, 2.7, 3.9, 13, .16)
+    wing(f, 13.4, size - 13.35, centres, [gate, oculus, top], gap=c)
     end(f, 0, 13.4, gate=False), end(f, size - 13.35, size, gate=False)
 
 
@@ -730,15 +736,16 @@ def courts(m, far=False):
             if north:
                 c = 21.4 if a[1] < b[1] else f.size - 21.4
                 door = arched(c, 2.25, DEPTH + .3, 12, 14.3)
-                f.relief(IRON, door, -.6, -.6, "none")
-                f.relief(GLASS, s.box(c - 1.6, COURT_FLOOR, c + 1.6, 11.5), -.55, -.55, "none")
-                fan(f, c, 12, 2.35, 4.4, 13, .15)
-                centres, extra = [x for x in centres if abs(x - c) > 3], [door]
+                f.relief(IRON, door, -.28, -.28, "none")
+                f.relief(GLASS, s.box(c - 1.6, COURT_FLOOR, c + 1.6, 11.5), -.24, -.24, "none")
+                fan(f, c, 12, 2.35, 3.2, 11, .15)
+                centres, extra = [x for x in centres if abs(x - c) > 4], [door]
             for c in centres:                   # plain windows
                 for foot, top_ in (FIRST, SECOND, THIRD, FOURTH):
                     f.relief(GLASS, s.box(c - .76, foot, c + .76, top_), .02, .02, "none")
                     f.relief(SASH, s.box(c - .05, foot, c + .05, top_), .04, .04, "none")
-            f.box(STONE, 0, f.size, STRING - .25, STRING, 0, .14, (4,))
+            if hole.is_empty:
+                f.box(STONE, 0, f.size, STRING - .25, STRING, 0, .14, (4,))
         shape = wall.difference(s.union_all([hole, *extra]))
         f.relief(STONE, shape, -.28, 0, "holes" if extra else "none")
     flat(m, LEAD, s.Polygon(ring), COURT_FLOOR)
@@ -896,7 +903,7 @@ def full():
             centres = [1.8, *(5.6 + BAY * n for n in range(14))]
             centres = centres if south else [size - c for c in centres]
             door = s.box(centres[7] - .95, DEPTH + .3, centres[7] + .95, 9.25)
-            f.relief(IRON, door, -.5, -.5, "none")
+            f.relief(IRON, door, -.28, -.28, "none")
             f.box(STONE, centres[7] - 1.7, centres[7] + 1.7, 10.2, 10.5, 0, 1.1)
             f.box(IRON, centres[7] - 1.6, centres[7] + 1.6, 10.5, 11.4, .95, 1, (0,))
             wing(f, a, b, centres, [door])
@@ -962,7 +969,7 @@ def far():
             centres = [1.8, *(5.6 + BAY * n for n in range(14))]
             for c in centres if k == 3 else [size - c for c in centres]:
                 dark(f, c, .55, FIRST[0], THIRD[1])
-            dark(f, 63.6 if k == 3 else size - 63.6, 1.7, BASE, 20.8, WORN)
+            dark(f, 63.6 if k == 3 else size - 63.6, 1, 10.7, 20.3)
         elif k in (4, 18, 7, 15):
             a, b, n = {4: (13.4, size - 13.4, 13), 18: (13.4, size - 13.4, 12), 7: (.6, size - .6, 16), 15: (.6, size - .6, 16)}[k]
             for c in spread(a, b, n):
@@ -970,15 +977,15 @@ def far():
                     dark(f, c, .55, FIRST[0], THIRD[1])
             if k in (4, 18):
                 for c in (6.7, size - 6.7):
-                    dark(f, c, 1.7, BASE, 20.8, WORN)
+                    dark(f, c, 1, 10.7, 20.3)
         elif k in (1, 9, 13, 21):
-            dark(f, size / 2, 4.2, 11, CAPITAL, WORN)
+            dark(f, size / 2, 1.8, 11.1, 21.5)
             dark(f, size / 2, 2, 27.1, 29, GLASS)
         elif k == 11:
             for c in (4.45, 12.75, size / 2, size - 12.75, size - 4.45):
                 f.relief(WORN, s.box(c - 2.9, 11, c + 2.9, CAPITAL), .04, .04, "none")
                 f.relief(IRON, s.box(c - 1.35, DEPTH, c + 1.35, 9.15), .04, .04, "none")
-            h = shifted(f, -2.9)
+            h = shifted(f, -1.7)
             h.box(STONE, .3, size - .3, 26, 35.4, -1, 0, (0,))
     band(m, STONE, LINE, [(0, 24.9), (.85, CORNICE), (.1, PARAPET), (-.8, PARAPET)])
     for ring in ATTICS:
@@ -987,7 +994,7 @@ def far():
     # The crescent.
     n = 8
     edge = np.degrees(np.arcsin(26.9 / FACE))
-    band(m, STONE, arc(WALL, -63, 63, n), [(0, PLATFORM - .5), (0, CAPITAL)])
+    band(m, STONE, arc(WALL, -63, 63, n), [(0, DEPTH), (0, CAPITAL)])
     for a0, a1 in zip(sorted(COLUMNS), sorted(COLUMNS)[1:]):
         f = Slant(m, round_(a0, WALL - .1), round_(a1, WALL - .1))
         dark(f, f.size / 2, 1.7 if a0 == -FIRST_COLUMN else .7, PLATFORM, 22 if a0 != -FIRST_COLUMN else 17)
