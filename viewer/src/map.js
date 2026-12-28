@@ -343,7 +343,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
   const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, landmarks, hide: stream.hide, lake: surfaces.lake });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });

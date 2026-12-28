@@ -10,7 +10,7 @@ const SCANS = { brick: 1, stone: 2, stucco: 4 };
 // Merge its materials into one mesh, with the colour and finish on each vertex. What moves comes after what stands still, then
 // water, and clear glass last. Each of them is a mesh of its own over the same vertices. So the solid shape has all of them, with
 // the wheel as the file has it.
-function modelMesh(buffer, material, clear, lake) {
+function modelMesh(buffer, material, clear, pool) {
   const view = new DataView(buffer);
   const length = view.getUint32(12, true);
   const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
@@ -73,7 +73,7 @@ function modelMesh(buffer, material, clear, lake) {
     const shape = new THREE.BufferGeometry(), riders = role === 'ride-' && turn.riders;
     Object.assign(shape.attributes, geometry.attributes);
     shape.setDrawRange(start, riders ? count / riders : count);
-    const finish = role === 'clear' ? clear : role === 'water' ? lake : material;
+    const finish = role === 'clear' ? clear : role === 'water' ? pool : material;
     const part = riders ? new THREE.InstancedMesh(shape, finish, riders) : new THREE.Mesh(shape, finish);
     part.castShadow = role.endsWith('-');
     part.receiveShadow = role !== 'clear';
@@ -192,7 +192,7 @@ function clearMaterial() {
 // Swap generated buildings for hand-made models near the camera, and back again far away.
 // A bridge or a model that stands on its own has no building to swap with. The simple model of any of them shows from afar, and
 // is always its solid shape.
-export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw, lake }) {
+export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw, pool }) {
   const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial(), solids = [];
   let models = [], pending = 0, soon;
   scene.add(group);
@@ -219,7 +219,7 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
   }
   async function build(model, suffix, priority) {
     const stream = new Blob([bytesOf(await read(`tiles/${model.file}${suffix}.js`, 'model', priority))]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear, lake);
+    const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear, pool);
     mesh.position.copy(model.position);
     mesh.rotation.y = model.turn;
     if (mesh.userData.turn) turnWheel(mesh);
