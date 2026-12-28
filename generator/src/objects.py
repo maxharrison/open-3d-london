@@ -236,7 +236,8 @@ def estimator(outlines, gardens, sites, lidar):
             return row
         low, top = found["median"], min(found["p90"], 1.5 * found["median"])
         if floors:
-            better = (low > min(STRETCH / FLOOR * usual, usual + ABOVE) and top == found["p90"]
+            # On a building site OSM is newer than the survey, which can show what stood there before.
+            better = (not site and low > min(STRETCH / FLOOR * usual, usual + ABOVE) and top == found["p90"]
                       and (tags.get("building:part") if building else tags.get("building")) not in SMALL)
         elif not building:
             better = top > usual
@@ -249,6 +250,10 @@ def estimator(outlines, gardens, sites, lidar):
         above = bridges.geometries[bridges.query(free, predicate="intersects")]
         if len(above) and free.intersection(s.union_all(above)).area > .2 * free.area:
             return row
+        # Where a tower stands in a wide part, both would now have a wall in one plane, up to the top of the lower one.
+        pieces = [piece for piece in s.get_parts(free) if piece.area > 1]
+        if building and len(pieces) == 1 and pieces[0].geom_type == "Polygon":
+            polygon = pieces[0]
         return polygon, tags, 0, float(top), clearance
     return missing, counted, surveyed
 
