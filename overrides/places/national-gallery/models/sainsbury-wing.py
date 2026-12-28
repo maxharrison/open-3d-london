@@ -176,7 +176,8 @@ def porch(m):
     """The open porch behind the front: its floor, its ceiling and the wall of glass at its back."""
     line = FOLDS[:]
     inner = [tuple(q) for q in offset(line, -4)]
-    inner[0], inner[-1] = (-109, -4.6), (-79.3, 16)
+    # Both ends meet the side walls, or people get in behind the glass.
+    inner[0], inner[-1] = (-111.29, -4.6), (-78.53, 16)
     area = s.Polygon([*line, *inner[::-1]]).buffer(0)
     flat(m, STONE, area, FLOOR)
     flat(m, STONE, area, OPENING, False)

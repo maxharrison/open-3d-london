@@ -174,9 +174,9 @@
       "properties": {
         "action": "add",
         "file": "models/sainsbury-wing.glb",
-        "sha256": "b52e2cff7747d9b5521fbdab02f575c90d3e58cfcdf1507ad40fe4a452c13a84",
+        "sha256": "8e7ad7565fbb664539ed94fe8655ca2eed1b693e3fa2528d47df7020df5b2429",
         "far": "models/sainsbury-wing-far.glb",
-        "far_sha256": "5e7513547c8752442da14b5b19258510567bc35d38616922e030c78c9e4a3188",
+        "far_sha256": "686b8492816c709a8d9f1488b97196ee582299c16491bf36e81b03d0caa3ac74",
         "landmark": true,
         "replaces": {
           "way/1387097847": 1,
