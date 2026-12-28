@@ -85,7 +85,9 @@ Checked on Generator's first areas at Canning Town, in the City and at the Eusto
 
 Checked on the whole map london-7b too, with 593 cranes, 48 km of driving after 81 km on london-7, and flights right across it without a slow frame. Sites, cranes and tracks together cost at most 0.5 ms.
 
-Problems left: pale cranes are hard to see before a bright sky from 2 km. The hoist on a frame is only a plain shape. Nothing moves.
+White cranes were lost before a bright sky, so from afar they are 60% darker.
+
+Problems left: the hoist on a frame is only a plain shape. Nothing moves.
 
 ### 2026-12-27: Railway tracks
 

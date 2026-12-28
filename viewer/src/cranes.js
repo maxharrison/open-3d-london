@@ -23,7 +23,9 @@ function lineMaterial(near) {
         vec3 side = normalize(cross(along, sight) + vec3(.00001, 0, 0));
         // Near the camera the real lattice takes over.
         float shown = step(near, distance(cameraPosition.xz, foot.xz));
-        tint = vec4(paint, shown * wide.y * wide.x / (2.0 * reach) * exp(-away / 9000.0));
+        // Half of a lattice lies in its own shade. Pale paint would else be lost before the sky.
+        vec3 dim = paint * (1.0 - .6 * smoothstep(.45, .6, dot(paint, vec3(.2, .7, .1))));
+        tint = vec4(dim, shown * wide.y * wide.x / (2.0 * reach) * exp(-away / 9000.0));
         gl_Position = projectionMatrix * viewMatrix * vec4(spot + side * reach * position.x * shown, 1.0);
       }
     `,
