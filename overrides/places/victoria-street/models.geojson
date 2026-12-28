@@ -1,0 +1,318 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-n2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529041,
+          179255
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/n2.glb",
+        "sha256": "66928f1f71076dc177e6b6db5c95890e50a03713e62c8498f9a2f85b4b2ad948",
+        "far": "models/n2-far.glb",
+        "far_sha256": "fb7080821373b078389970fdc2eb982d53f7510cd21ab5d601f05e4c29c7df21",
+        "landmark": true,
+        "replaces": {
+          "way/1243118521": 5
+        },
+        "source": "OSM way/1243118521 v5 for the outline and the number of floors, a photo of 2024 whose camera was worked out from four corners of Nova for the heights, and the listed photos for the grid, the balconies and the open foot. The survey is older than the building.",
+        "reason": "A tall block beside Nova with a white grid. The survey does not have it, so the generated building has the wrong height and front.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Victoria_-_Sir_Simon_Milton_Square_-_geograph.org.uk_-_7763420.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nova_South_-_geograph.org.uk_-_8090068.jpg",
+            "author": "Ian Capper",
+            "date": "2025-07-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Portland_House_recladding_2024-09-30.jpg",
+            "author": "Matt Brown",
+            "date": "2024-09-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_buildings_outside_Victoria_station_-_geograph.org.uk_-_7204342.jpg",
+            "author": "Stephen Craven",
+            "date": "2022-05-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_Building_in_Victoria_-_geograph.org.uk_-_7022436.jpg",
+            "author": "Christine Matthews",
+            "date": "2021-11-18",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-zig-zag",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529302,
+          179239
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/zig-zag.glb",
+        "sha256": "53f54f51d316ea43d2f99a88e3b6502d214eb5dfdc74af26de27ee43eda0a3e7",
+        "far": "models/zig-zag-far.glb",
+        "far_sha256": "62de5a13013067173c3696e4967f74d7289624d5826cfbc8076b44f3cd16edd8",
+        "alone": true,
+        "level": 5.2,
+        "replaces": {
+          "way/385880916": 5
+        },
+        "source": "EA 1 m LiDAR (first return DSM) for the folded outline of the upper floors, the terraces and the roof, OSM way/385880916 v5 for the ground floor, and the listed photos for the fins, the arcade and the shrubs.",
+        "reason": "Folded fronts with bronze fins over an open arcade. The generated building is one block with a flat roof and no arcade.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Street,_London_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cardinal_Place_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:100_Victoria_Street,_Westminster.jpg",
+            "author": "Antiquary",
+            "date": "2016-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Street_and_Cardinal_Place,_London,_England_(U.K.)_(53323022574).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-09-01",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-gate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529360,
+          179260
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/kings-gate.glb",
+        "sha256": "e7460c3c05318fc2150d972f529157045cce8795f30295e928bbdfbaccf7936c",
+        "far": "models/kings-gate-far.glb",
+        "far_sha256": "1ad2943a844d9099e33c25aa93f78bbf1408839d03a3303d4711eb1a7d4eb93a",
+        "alone": true,
+        "level": 5.2,
+        "replaces": {
+          "way/385880915": 3
+        },
+        "source": "OSM way/385880915 v3 for the shape of the plan, EA 1 m LiDAR (first return DSM) for its place and height, and the listed photos for the frames and the colonnade.",
+        "reason": "A deep grid of pale stone over an open colonnade. The generated building has flat walls down to the street.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_City_Hall_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_City_Hall,_June_2024.jpg",
+            "author": "Richard Kelly",
+            "date": "2024-06-19",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-city-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529393,
+          179273
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/city-hall.glb",
+        "sha256": "2b31082dcf382256dd6851b0287fd34c532694a140d1f958a36fe772ae549263",
+        "far": "models/city-hall-far.glb",
+        "far_sha256": "1e6813afb5d1b953e5a8a933ccb7d01d89ec019aceca0704c43e5ccb20b437b7",
+        "landmark": true,
+        "replaces": {
+          "way/16409717": 16
+        },
+        "source": "OSM way/16409717 v16 for the plan, EA 1 m LiDAR (first return DSM) for the heights and the south end, and the listed photos for the windows and the open foot.",
+        "reason": "A tall slab that people see from far away. The generated building has the wrong windows and a closed foot.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_City_Hall_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_City_Hall,_June_2024.jpg",
+            "author": "Richard Kelly",
+            "date": "2024-06-19",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Westminster_City_Hall.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-victoria-palace",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529041,
+          179185
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/victoria-palace.glb",
+        "sha256": "ceb7d94962db9eefbdc563ccfff2bd173ddc1de17ab75af9e0a5583e387adeae",
+        "far": "models/victoria-palace-far.glb",
+        "far_sha256": "5bfc69281aab3049a14f1c0badc91f9ad8d2f0c4426098ef7851efed07e70640",
+        "landmark": true,
+        "replaces": {
+          "way/107160897": 17,
+          "way/1487884314": 1,
+          "way/1487884315": 1,
+          "way/1487884316": 1,
+          "way/1487884317": 1,
+          "way/1487884318": 1,
+          "way/1487884319": 1
+        },
+        "source": "OSM way/107160897 v17 and its parts for the walls, EA 1 m LiDAR (first return DSM) for the heights of the halls, and two of the listed photos, solved together, for the heights of the front and the turret, which the survey does not show.",
+        "reason": "A white theatre of 1911 with a loggia, an open turret and a golden dancer. The generated building has none of them.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Palace_Theatre,_London,_frontage_01.jpg",
+            "author": "Acabashi",
+            "date": "2018-05-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Palace_Theatre,_London,_frontage_02.jpg",
+            "author": "Acabashi",
+            "date": "2018-05-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cupola_on_Victoria_Palace_-_geograph.org.uk_-_7720462.jpg",
+            "author": "Philip Halling",
+            "date": "2024-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greater_London_-_Victoria_Palace_Theatre_-_2026-09-09_03-40-31_001.JPG",
+            "author": "Christinagrabelusshaikh",
+            "date": "2025-09-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Street_and_Cardinal_Place,_London,_England_(U.K.)_(53323022574).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-09-01",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-123-victoria-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529322,
+          179189
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/123-victoria-street.glb",
+        "sha256": "48d83095297eb2797aa432c8b644458db55e4668513d33c94c01259b107db198",
+        "far": "models/123-victoria-street-far.glb",
+        "far_sha256": "a876f91c83be8687d48b7c3619e777aeaf374492daf42fe0240bdc14af11e9cf",
+        "landmark": true,
+        "replaces": {
+          "way/118705197": 13,
+          "way/1436675437": 1,
+          "way/1436675439": 1,
+          "way/1436675438": 1,
+          "way/1436675440": 1,
+          "way/1436675443": 1,
+          "way/1436675433": 1,
+          "way/1436675434": 1,
+          "way/1436675435": 1,
+          "way/1436675436": 1,
+          "way/1436675441": 1,
+          "way/1436675442": 1
+        },
+        "source": "OSM way/118705197 v13 and its parts for the plan and the floors, EA 1 m LiDAR (first return DSM) for the heights and the east wing, and the listed photos for the bands of glass and granite, the sloping edges and the columns.",
+        "reason": "Offices of granite and glass that step in and out in square bays, with columns along the street and a road through the middle. The generated building is pale with plain windows.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_St_-_geograph.org.uk_-_8312130.jpg",
+            "author": "N Chadwick",
+            "date": "2025-02-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Westminster_Cathedral_2011_Westminster_City_Hall.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Street_and_Cardinal_Place,_London,_England_(U.K.)_(53323022574).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-09-01",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

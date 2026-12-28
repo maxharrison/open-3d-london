@@ -30,6 +30,8 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
 - [ ] Poplar station, way/170221172, is a brick block of five floors on the ground, E537674 N180621. The real one is a hall across the tracks, on a viaduct. The tracks stand at about 7.4 m, the platforms at 8.5 m and the roof at 16 to 19 m, over ground at about 3 m. The hall cannot be lifted before the viaduct and the platforms are drawn, which is stage 3 of [LEVELS.md](LEVELS.md). 20 stations in central and the East have tracks on a raised layer through them, such as Westferry, Pudding Mill Lane and Canary Wharf.
 - [ ] A building without a mapped material can take the wall of its mapped neighbours, as terraces already do. In central, 16,154 of 55,406 buildings without a mapped material or colour draw a red wall by chance.
+- [ ] A construction site loses its hoarding, cabins and lorries as soon as a building with a model touches it, and only the bare earth is left. Leave a site out only where the model covers most of it. Modeller found this beside the Victoria Palace Theatre, way/1243118520, which has a real site next to it. The line is in `invent` in `sites.py`.
+- [ ] A mapped tree takes the height of a building that stands close to it, when the tree itself is gone. Three stood on the terrace of County Hall with up to 29 m, and one beside the South Bank Lion with 21 m. The survey shows flat ground at the trunk in all four cases, so it could tell.
 
 ## Next, in order
 

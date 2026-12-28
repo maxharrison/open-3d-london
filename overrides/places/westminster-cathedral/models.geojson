@@ -1,0 +1,129 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-westminster-cathedral",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529250,
+          179075
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/westminster-cathedral.glb",
+        "sha256": "2afef2ac731892ce497805063fc64893ca6c28f7583bc5c9b4773283d1d9d411",
+        "far": "models/westminster-cathedral-far.glb",
+        "far_sha256": "a29a57baeb2f10f6d5c98eff370d0360753819d3b2ba8c3daba6f7921c674082",
+        "landmark": true,
+        "replaces": {
+          "way/1436670422": 2,
+          "way/450215213": 1,
+          "relation/19693992": 1,
+          "way/1436670424": 1,
+          "way/450215208": 1,
+          "way/450215212": 1,
+          "relation/6679854": 1,
+          "way/450215205": 1,
+          "way/450215204": 1,
+          "way/450215219": 1,
+          "way/10810446": 62,
+          "way/450215218": 1,
+          "way/450215222": 1,
+          "way/450215210": 1,
+          "way/316505885": 4
+        },
+        "source": "OSM way/10810446 v62 with its parts, the Environment Agency LiDAR and the photos listed",
+        "reason": "A Byzantine church in bands of brick and stone, with a bell tower that is seen from far away",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Cathedral_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 14:21",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Cathedral_(wide)_2025-01-18.jpg",
+            "author": "The wub",
+            "date": "2025-01-18 13:15:53",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Cathedral_-_east_side_-_geograph.org.uk_-_2353924.jpg",
+            "author": "Mike Quinn",
+            "date": "2011-04-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roofs_of_Westminster_Cathedral_2011_01.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roofs_of_Westminster_Cathedral_2011_03.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_domes_of_Westminster_Cathedral_(2)_-_geograph.org.uk_-_2353902.jpg",
+            "author": "Mike Quinn",
+            "date": "2011-04-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North-west_entrance_of_Westminster_Cathedral.jpg",
+            "author": "Antiquary",
+            "date": "2016-05-04",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_bell_tower_of_Westminster_Cathedral_-_geograph.org.uk_-_2353919.jpg",
+            "author": "Mike Quinn",
+            "date": "2011-04-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_Westminster_Cathedral_from_Altitude_360_-_geograph.org.uk_-_2043713.jpg",
+            "author": "Robert Lamb",
+            "date": "2010-08-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Westminster_Cathedral_Tower_from_Altitude_360_-_geograph.org.uk_-_2043622.jpg",
+            "author": "Robert Lamb",
+            "date": "2010-08-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ambrosden_Avenue_SW1_-_geograph.org.uk_-_1275636.jpg",
+            "author": "R Sones",
+            "date": "2006-06-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Piazza_of_Westminster_Cathedral,_London_-_geograph.org.uk_-_2281783.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2011-02-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Westminster_Cathedral_-_01.jpg",
+            "author": "Carlos Delgado",
+            "date": "2011-10-14",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}
