@@ -34,6 +34,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-28: Models with a wheel and with water
+
+`models.js` turns the parts of a model that its file marks, for the London Eye, and draws a material named `water` like the lakes. [README.md](README.md#levels-of-detail) has the form. Models without these names look as before, to the pixel.
+
+Checked with the first files of the Eye: after 56.25 seconds, which is one capsule farther, the picture is the same again, and the capsules stay upright. At rest the page draws 11 pictures a second from 60 m, 3 from 150 m, one from 400 m and none from 900 m. A pool with a wall shows waves and mirrors the building behind it.
+
 ### 2026-12-28: A helicopter
 
 **Fly** also offers a light helicopter. `helicopter.js` has the same functions as `plane.js`, so `roam.js` changes between them. The keys ask for a speed and not for a force. So it hovers when nobody touches them, and nobody has to learn to balance it. The rotor counts as round for walls, and what lies in the streets does not stop it.

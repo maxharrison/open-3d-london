@@ -273,7 +273,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       camera.coordinateSystem, camera.reversedDepth);
     stream.update(camera.position, frustum);
-    models.update(camera.position, sharp);
+    models.update(camera.position, sharp, frustum);
     street.update(camera.position);
     if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
@@ -314,7 +314,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     sun.position.copy(light.direction).setLength(350 + extent).add(target);
     // Move the haze back with the camera so the whole map stays legible from above.
     // At street level it hides the edge of what is drawn.
-    const water = ground.some(mesh => mesh.userData.water && frustum.intersectsObject(mesh));
+    const water = ground.some(mesh => mesh.userData.water && frustum.intersectsObject(mesh)) || models.wet(frustum);
     if (!pictured) return;
     if (timing) clock.begin();
     if (low) render(now, 100, 1500, water, 1500);
@@ -343,7 +343,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
   const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, landmarks, hide: stream.hide });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide, lake: surfaces.lake });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
