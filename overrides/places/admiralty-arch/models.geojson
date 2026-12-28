@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/admiralty-arch.glb",
-        "sha256": "ab95a437b18af0b57de4ac3a7bbaaf2c4415a62bd747ff084c4fcec7caf7794c",
+        "sha256": "4ca563554792c25a96762f16bdfe04a9d942c546c3b3d2caab595681e6a48730",
         "far": "models/admiralty-arch-far.glb",
-        "far_sha256": "fc137129164415b1b0dff2dc5e0c8fe12a7cd3862ba25b3db49cf2556d8fdeb9",
+        "far_sha256": "3da3e7331fd4683d03a325ed537a65e73cbaf36a80ca1c47a5606fff5b3e1f80",
         "landmark": true,
         "replaces": {
           "relation/17074208": 2,
