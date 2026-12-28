@@ -1,0 +1,81 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-canada-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529912,
+          180440
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/canada-house.glb",
+        "sha256": "eed8af1c023d220511d62eee70f155d7066fbec2ac033a7d9029f5686ced8105",
+        "far": "models/canada-house-far.glb",
+        "far_sha256": "345386fd2936ff45bc68444c25b86e3a54137ef1345ea2fc35bce1eae2ee6639",
+        "landmark": true,
+        "replaces": {
+          "relation/20346396": 2,
+          "relation/20346395": 1,
+          "way/1490112080": 1,
+          "way/1490112081": 1,
+          "way/1490112082": 1,
+          "way/1490112083": 1,
+          "way/1490112084": 1,
+          "way/1490112085": 1,
+          "way/1490112086": 1
+        },
+        "source": "OSM relation 20346396 v2 with its parts, relation 20346395 v1 and ways 1490112080 to 1490112086 v1, for the plan and the steps of the roofs, EA 1 m LiDAR (first return DSM) for their heights, and the listed photos for the columns, the windows and the mouldings.",
+        "reason": "The generated building is a heap of plain blocks without the porticos and the columns, and in one colour.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_House_City_of_Westminster_1217724_20230824_0004.jpg",
+            "author": "Tilman2007",
+            "date": "2023-08-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_House_entrance_-_geograph.org.uk_-_7609080.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2023-09-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_House_-_geograph.org.uk_-_7066613.jpg",
+            "author": "Lauren",
+            "date": "2012-06-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_House_-_side_elevation_-_geograph.org.uk_-_7609082.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2023-09-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_House_-_geograph.org.uk_-_8076323.jpg",
+            "author": "N Chadwick",
+            "date": "2024-06-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canada_House_and_the_Sainsbury_Wing_-_geograph.org.uk_-_7079977.jpg",
+            "author": "John Sutton",
+            "date": "2022-01-25",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
