@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/n2.glb",
-        "sha256": "2e3dcb5df6ecf7592fabffe065ed9692d0b936709cdf379acc6362bc0a6762e0",
+        "sha256": "367b83984c62a15f8ee81c10a046ad2f8de95e9df0cb90556949cf3ac49fc75b",
         "far": "models/n2-far.glb",
         "far_sha256": "fb7080821373b078389970fdc2eb982d53f7510cd21ab5d601f05e4c29c7df21",
         "landmark": true,
@@ -76,9 +76,9 @@
       "properties": {
         "action": "add",
         "file": "models/zig-zag.glb",
-        "sha256": "9162a4b51e238b65adde6c3c72249a6ac500d5bbe388c0a38238ebbe584d6714",
+        "sha256": "e668bb75a3a732569531f26ec50603ffbbfc7cd2fa761695325886a58ef78e0f",
         "far": "models/zig-zag-far.glb",
-        "far_sha256": "76cd4e99f7fa7c88d0be2912151a856d42f4134c52d838a4c7c1a1edb926d0e6",
+        "far_sha256": "266f754b1893de6266b80acd3487c26ae5c555a42ee22461eae4ee5179e0eb33",
         "alone": true,
         "level": 5.2,
         "replaces": {
@@ -127,7 +127,7 @@
       "properties": {
         "action": "add",
         "file": "models/kings-gate.glb",
-        "sha256": "9e387855722cb9092a64d4261b436ca03dc7abf3201c7a7bbb0257a675ded24a",
+        "sha256": "2d373c21838670f073b9836f89051006a62ccb1d333dd38dac4f37e9ea1fe143",
         "far": "models/kings-gate-far.glb",
         "far_sha256": "bd05e64e0b072d61c5e4793f2e438aeb14c8134b325aeb81cdb4c755e7eb2dff",
         "alone": true,
@@ -166,9 +166,9 @@
       "properties": {
         "action": "add",
         "file": "models/city-hall.glb",
-        "sha256": "2f6f2d4c118d6450cec1eac24f433178a06fd3361882e459fd4d96be8193fea0",
+        "sha256": "9a73ec3b34ee7f55c0baf128e373a08b30378bb7b22f9b454ba492c15038abd5",
         "far": "models/city-hall-far.glb",
-        "far_sha256": "f7dc78135ab58750ab5dcfa6ef7c4d679f02e712b50038a5b8dd7c9a1f75b392",
+        "far_sha256": "1e6813afb5d1b953e5a8a933ccb7d01d89ec019aceca0704c43e5ccb20b437b7",
         "landmark": true,
         "replaces": {
           "way/16409717": 16
@@ -193,6 +193,68 @@
             "author": "Photo: Andreas Praefcke",
             "date": "2011-06-14",
             "licence": "CC BY 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-victoria-palace",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529041,
+          179185
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/victoria-palace.glb",
+        "sha256": "bd78e17068138d23b9b094c187ba6321fead88f119157dc7a644454dad6d679a",
+        "far": "models/victoria-palace-far.glb",
+        "far_sha256": "0d1bae53c67a9dd70412213d14e13c8a3a4617504f060c11b61f4e69bae6aaa2",
+        "landmark": true,
+        "replaces": {
+          "way/107160897": 17,
+          "way/1487884314": 1,
+          "way/1487884315": 1,
+          "way/1487884316": 1,
+          "way/1487884317": 1,
+          "way/1487884318": 1,
+          "way/1487884319": 1
+        },
+        "source": "OSM way/107160897 v17 and its parts for the walls, EA 1 m LiDAR (first return DSM) for the heights of the halls, and two of the listed photos, solved together, for the heights of the front and the turret, which the survey does not show.",
+        "reason": "A white theatre of 1911 with a loggia, an open turret and a golden dancer. The generated building has none of them.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Palace_Theatre,_London,_frontage_01.jpg",
+            "author": "Acabashi",
+            "date": "2018-05-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Palace_Theatre,_London,_frontage_02.jpg",
+            "author": "Acabashi",
+            "date": "2018-05-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cupola_on_Victoria_Palace_-_geograph.org.uk_-_7720462.jpg",
+            "author": "Philip Halling",
+            "date": "2024-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Greater_London_-_Victoria_Palace_Theatre_-_2026-09-09_03-40-31_001.JPG",
+            "author": "Christinagrabelusshaikh",
+            "date": "2025-09-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_Street_and_Cardinal_Place,_London,_England_(U.K.)_(53323022574).jpg",
+            "author": "Charles from Port Chester, New York",
+            "date": "2023-09-01",
+            "licence": "CC BY 2.0"
           }
         ]
       }

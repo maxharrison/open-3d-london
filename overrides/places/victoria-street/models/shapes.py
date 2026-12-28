@@ -153,12 +153,21 @@ def blinds(m, name, posts, n, levels, rng, share, deep, reach=(.3, .6, .9)):
                 sheet(m, name, p, q, n, z1 - (z1 - z0) * rng.choice(reach), z1, .04 - deep)
 
 
-def lobby(m, far, shape, top, pitch=1.6, glass="glass", frame_name="dark", base=-3, doors=2, floor=lambda p: 0):
+def lobby(m, far, shape, top, pitch=1.6, glass="glass", frame_name="dark", base=-3, doors=2, floor=lambda p: 0, back="roof"):
     """The glass walls of a ground floor, closed down into the ground, with doors in the middle of its longest sides. floor gives
-    the height of the ground at a place."""
+    the height of the ground at a place. Behind the clear glass lies a shallow room with a few pale panels."""
+    if not far:
+        inner = shape.buffer(-2.5, join_style="mitre")
+        cover(m, back, shape.difference(inner), top - .95, False)
+        for k, (a, b, n) in enumerate(sides(inner)):
+            sheet(m, back, a, b, n, base, top)
+            for j, (p, q) in enumerate(zip(split(a, b, 2.6), split(a, b, 2.6)[1:])):
+                low, high = ((.1, 2.3), (.9, 2.1), (1.2, 3.1))[(j * 2 + k) % 3]
+                z = floor(p)
+                sheet(m, "glass:pale", p + (q - p) * .15, p + (q - p) * (.55 + .1 * (j % 3)), n, z + low, z + high, .05)
     longest = sorted((np.linalg.norm(b - a) for a, b, _ in sides(shape)), reverse=True)[:doors]
     for a, b, n in sides(shape):
-        sheet(m, glass, a, b, n, base, top)
+        sheet(m, glass if far else "clear", a, b, n, base, top)
         length = np.linalg.norm(b - a)
         if far:
             continue

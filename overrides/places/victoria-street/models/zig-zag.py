@@ -15,7 +15,7 @@ from kit import Model
 from shapes import band, block, cover, frame, lobby, p3, poly, post, quad, sheet, sides, split, tube, way
 
 MATERIALS = {"glass": (0x59676A, 0, .08), "glass:pale": (0xA9B3B0, 0, .08), "clear": (0x9FB6B3, 0, .08), "dark": (0x2A2C2C, .1, .6),
-             "bronze": (0x7C7466, .25, .5), "stone": (0xAFACA3, 0, .85), "roof": (0x7E7D78, 0, .95), "green": (0x55683A, 0, .95)}
+             "bronze": (0x686761, .05, .6), "stone": (0xAFACA3, 0, .85), "roof": (0x7E7D78, 0, .95), "green": (0x485632, 0, .95)}
 FOOT, FLOOR = 9.4, 3.85                                     # The underside of the offices, and a floor
 UPPER = [(-44, -14.6), (-16.9, -18.7), (-14, -14.8), (7.2, -17.7), (10.2, -14), (31.8, -16.8), (35, -13.4), (40.3, -12.4), (39.4, 20.3), (29, 22.5),
          (22.5, 20.4), (15.8, 21.7), (.5, 16.9), (-9.3, 18.4), (-23.2, 13.9), (-42.7, 14.1)]
@@ -50,18 +50,18 @@ def storey(m, far, shape, z, k, rng):
         ends = abs(n[0]) > .85                              # The short sides have wide panes and few fins
         sheet(m, "glass", a, b, n, z, top)
         if far:
-            sheet(m, "bronze", a, b, n, z - .3, z + .45, .2)
+            sheet(m, "bronze", a, b, n, z - .3, z + .3, .2)
             step = 7 if ends else 4.4
             for p in split(a, b, step)[:-1] if length > 4 else ():
-                post(m, "bronze", p + along * step * (.25 + .5 * (k % 2)), n, z + .45, top - .3, 1.45, .2, .2)
+                post(m, "bronze", p + along * step * (.25 + .5 * (k % 2)), n, z + .3, top - .3, 1.7, .2, .2)
             continue
-        band(m, "bronze", a, b, n, z - .3, z + .45, 0, .5)
-        pitch = 3 if ends else 1.45
+        band(m, "bronze", a, b, n, z - .2, z + .2, 0, .55)
+        pitch = 3 if ends else 1.15
         for p, q in zip(split(a, b, pitch), split(a, b, pitch)[1:]):
             step = np.linalg.norm(q - p)
             c = p + along * step * (.3 + .4 * (k % 2))
-            post(m, "bronze", c, n, z + .45, top - .3, .42, 0, .48)
-            post(m, "dark", p, n, z + .45, top - .3, .1, .05, .05)
+            post(m, "bronze", c, n, z + .2, top - .2, .42, 0, .48)
+            post(m, "dark", p, n, z + .2, top - .2, .1, .05, .05)
             if rng.random() < .15:
                 sheet(m, "glass:pale", p, q, n, top - rng.choice([1.2, 2.2]), top - .3, .03)
 
