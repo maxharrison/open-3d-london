@@ -172,8 +172,8 @@ def lobby(m, far, shape, top, pitch=1.6, glass="glass", frame_name="dark", base=
         if far:
             continue
         z0 = floor((a + b) / 2)
-        for z, high in ((z0 - .1, .35), (z0 + 2.7, .15), (top - .9, .9)):
-            sheet(m, frame_name, a, b, n, z, z + high, .06)
+        for low, high in ((base, z0 + .25), (z0 + 2.7, z0 + 2.85), (top - .9, top)):
+            sheet(m, frame_name, a, b, n, low, high, .06)
         for p in split(a, b, pitch):
             post(m, frame_name, p, n, z0, top, .1, 0, .08)
         if length >= longest[-1] - .01 and length > 5:

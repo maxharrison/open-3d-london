@@ -67,7 +67,7 @@ def storey(m, far, shape, above, z, top, rng, new):
             if new:                                         # Equal floors above each other share one wall
                 sheet(m, "glass", a, b, n, z, new)
             if length > 5:
-                sheet(m, "granite", a, b, n, z - .4, z + .8, .06)
+                sheet(m, "granite", a, b, n, z - .45, z + 1.2, .06)
         else:
             sheet(m, "glass", a, b, n, z, top, -.35)
             band(m, "granite", a, b, n, z - .45, z + .75, -.35, 0)

@@ -59,7 +59,7 @@ def model(far):
     for a, b, n in sides(plan):
         for z in levels:
             if far:
-                sheet(m, "edge", a, b, n, z - .3, z + .12, .06)
+                sheet(m, "stone", a, b, n, z - .5, z + .35, .06)
             else:
                 band(m, "stone", a, b, n, z - .3, z + .05, -DEEP, 0)
         band(m, "stone", a, b, n, TOP, TOP + .5, -.6, .06 if far else 0)
@@ -67,7 +67,7 @@ def model(far):
         for row, z in enumerate(levels[:-1]):
             lines = uprights(a, b, row)
             for p in lines[::2 if row < 6 else 1] if far else lines:
-                post(m, "stone", p, n, z + .05, z + FLOOR - .3, .7 if far and row < 6 else .42 if far else .3, .05 if far else -DEEP, .05 if far else 0)
+                post(m, "stone", p, n, z + .05, z + FLOOR - .3, 1.9 if far and row < 6 else 1.15 if far else .3, .05 if far else -DEEP, .05 if far else 0)
         if not far:                                         # Rails of glass behind the uprights
             for z in levels[2:-1]:
                 for sign in (1, -1):

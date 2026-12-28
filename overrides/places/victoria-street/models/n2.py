@@ -20,6 +20,8 @@ OUTLINE = [(-16.55, -19.09), (22.43, -14.41), (17.66, 3.84), (.48, 19.53), (-9.4
 FOOT, FLOOR, BAY = 9.2, 3.65, 3                             # The map puts the model at 3.85 m, the lowest ground beside it
 LEDGE, SHELF, ROOF = FOOT + 11 * FLOOR, FOOT + 13 * FLOOR, 67.7
 TOP = 69.3
+# The ground of the map beside the lobby, as x, y and its height: it rises from the north-west to the east.
+LEVELS = [(-13, -15, .2), (3, -14, 1.1), (18, -12, 1.5), (17, -5, 1.6), (7, 10, 1.4), (-1, 17, 1.1), (-5, 19, .4), (-9, 18, .3), (-11, 10, 0), (-13, -6, 1.2)]
 
 
 def section(m, far, shape, levels, rng, wide, loggia=False):
@@ -64,8 +66,7 @@ def model(far):
                     block(m, "green", s.Point(p - n * 1.2).buffer(.6, quad_segs=2), SHELF + .3, SHELF + 1.5)
 
     # The foot: a lobby of glass set back under the building, and slanting columns in pairs.
-    # The ground rises from 3.6 m in the south-west to 5.3 m in the north-east.
-    ground = lambda p: float(np.interp(p[0] + p[1], [-30, -8, 12], [-.1, .9, 1.4]))
+    ground = lambda p: min(LEVELS, key=lambda q: np.hypot(q[0] - p[0], q[1] - p[1]))[2]
     lobby(m, far, whole.buffer(-3.2, join_style="mitre"), FOOT, floor=ground)
     cover(m, "white", whole, FOOT - .3, False)
     for a, b, n in sides(whole):

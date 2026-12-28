@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/n2.glb",
-        "sha256": "367b83984c62a15f8ee81c10a046ad2f8de95e9df0cb90556949cf3ac49fc75b",
+        "sha256": "66928f1f71076dc177e6b6db5c95890e50a03713e62c8498f9a2f85b4b2ad948",
         "far": "models/n2-far.glb",
         "far_sha256": "fb7080821373b078389970fdc2eb982d53f7510cd21ab5d601f05e4c29c7df21",
         "landmark": true,
@@ -76,9 +76,9 @@
       "properties": {
         "action": "add",
         "file": "models/zig-zag.glb",
-        "sha256": "e668bb75a3a732569531f26ec50603ffbbfc7cd2fa761695325886a58ef78e0f",
+        "sha256": "53f54f51d316ea43d2f99a88e3b6502d214eb5dfdc74af26de27ee43eda0a3e7",
         "far": "models/zig-zag-far.glb",
-        "far_sha256": "266f754b1893de6266b80acd3487c26ae5c555a42ee22461eae4ee5179e0eb33",
+        "far_sha256": "62de5a13013067173c3696e4967f74d7289624d5826cfbc8076b44f3cd16edd8",
         "alone": true,
         "level": 5.2,
         "replaces": {
@@ -127,9 +127,9 @@
       "properties": {
         "action": "add",
         "file": "models/kings-gate.glb",
-        "sha256": "2d373c21838670f073b9836f89051006a62ccb1d333dd38dac4f37e9ea1fe143",
+        "sha256": "e7460c3c05318fc2150d972f529157045cce8795f30295e928bbdfbaccf7936c",
         "far": "models/kings-gate-far.glb",
-        "far_sha256": "bd05e64e0b072d61c5e4793f2e438aeb14c8134b325aeb81cdb4c755e7eb2dff",
+        "far_sha256": "1ad2943a844d9099e33c25aa93f78bbf1408839d03a3303d4711eb1a7d4eb93a",
         "alone": true,
         "level": 5.2,
         "replaces": {
@@ -166,7 +166,7 @@
       "properties": {
         "action": "add",
         "file": "models/city-hall.glb",
-        "sha256": "9a73ec3b34ee7f55c0baf128e373a08b30378bb7b22f9b454ba492c15038abd5",
+        "sha256": "2b31082dcf382256dd6851b0287fd34c532694a140d1f958a36fe772ae549263",
         "far": "models/city-hall-far.glb",
         "far_sha256": "1e6813afb5d1b953e5a8a933ccb7d01d89ec019aceca0704c43e5ccb20b437b7",
         "landmark": true,
@@ -272,9 +272,9 @@
       "properties": {
         "action": "add",
         "file": "models/123-victoria-street.glb",
-        "sha256": "6ba2e30b54076bda95c4b5f78d73cb03507e054a7478b361d2f9b3743beefcd4",
+        "sha256": "48d83095297eb2797aa432c8b644458db55e4668513d33c94c01259b107db198",
         "far": "models/123-victoria-street-far.glb",
-        "far_sha256": "027ab26f2013f27691b2019a212ce18c931b51fbaa4a16d20e68813d0484ae1d",
+        "far_sha256": "a876f91c83be8687d48b7c3619e777aeaf374492daf42fe0240bdc14af11e9cf",
         "landmark": true,
         "replaces": {
           "way/118705197": 13,
