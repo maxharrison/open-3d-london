@@ -4,7 +4,7 @@ import { blocksMesh } from './far.js';
 import { bound, buildingPart, crowns, crownShapes, facadeMaterial, hideRows, treePart } from './layers.js';
 import { horizonMesh, show } from './horizon.js';
 import { release } from './materials.js';
-import { read } from './read.js';
+import { read, within } from './read.js';
 import { setupSquares } from './squares.js';
 
 const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, LATE = 10000, NONE = new Set();
@@ -218,7 +218,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       };
     }
   };
-  const squares = setupSquares((cell, { kind, ids }, hidden) => ask(1, 'square', { name: cell.name, kind, ids, hidden }).catch(console.error), redraw);
+  const squares = setupSquares((cell, { kind, ids }, hidden) => within(ask(1, 'square', { name: cell.name, kind, ids, hidden })).catch(console.error), redraw);
   scene.add(squares.group);
 
   // lost holds what has failed again and again.
@@ -229,7 +229,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     item.loading = true;
     pending++;
     try {
-      const put = await makers[item.job](item, step);
+      const put = await within(makers[item.job](item, step));
       put();
       item.step = step;
       item.tries = 0;

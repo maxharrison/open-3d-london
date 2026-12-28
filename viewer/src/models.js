@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { glassShader, lampShader, skyShader } from './glass.js';
 import { buildingScans, daylight, masonry, release, sky, windows } from './materials.js';
-import { bytesOf, read } from './read.js';
+import { bytesOf, read, within } from './read.js';
 
 // Materials with these names use the map's own wall scans.
 const SCANS = { brick: 1, stone: 2, stucco: 4 };
@@ -191,7 +191,7 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
     model.loading = true;
     pending++;
     try {
-      const mesh = await build(model, full ? '' : '_far', priority);
+      const mesh = await within(build(model, full ? '' : '_far', priority));
       if (full) show(model, mesh);
       else {
         model.far = mesh;

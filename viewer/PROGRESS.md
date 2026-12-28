@@ -42,7 +42,9 @@ The browser can end a worker without a word when memory runs out. Then nothing l
 
 Checked with a server that failed for 30 seconds: the place is complete within 5 seconds after that. After the end of either worker, a walk starts within 27 seconds. A line of 0.8 Mbit/s does not count as a lost worker.
 
-Problems left: whether a phone ends workers is not known.
+In a very long test by Modeller, with hundreds of jumps in one page, loading stopped although both workers lived. So no job may take more than two minutes now. After that the file is asked for again. Checked by swallowing the answers of eight jobs: before, no walk ever started, and now one does after 124 seconds.
+
+Problems left: what hung in that long test is not known yet, nor whether a phone ends workers.
 
 ### 2026-12-27: Walk on phones and tablets
 
