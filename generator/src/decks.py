@@ -127,7 +127,8 @@ def raised(net, z, ground, kind):
             k = k[(net.way[k] != net.way[i]) & (abs(z[k] - z[i]) < 1.5)
                   & (abs(net.normal[k] @ net.normal[i]) < .8)]
             up[i] &= not (np.linalg.norm(net.xy[k] - net.xy[i], axis=1) < net.half[k] + net.half[i] + 2).any()
-    # Where a bridge forks just before the ground, it ends at the fork, so that no wall stands between the streets.
+    # Where a bridge forks just before the ground, it ends at the fork, so that no wall stands between the streets. Two
+    # short pieces alone are a small bridge, which has to stay.
     forks = defaultdict(list)
     starts = np.flatnonzero(np.r_[True, np.diff(net.way) > 0, True])
     for a, b in zip(starts, starts[1:]):
@@ -136,8 +137,9 @@ def raised(net, z, ground, kind):
                 arm = run[:up[run].argmin()]
                 if len(arm) * levels.STEP < 15:
                     forks[net.node[arm[0]]].append(arm)
+    joined = np.bincount(net.node[up], minlength=net.node.max() + 1)
     for node, arms in forks.items():
-        if len(arms) > 1:
+        if 1 < len(arms) < joined[node]:
             up[np.concatenate(arms)] = False
             up[net.node == node] = False
     return bridges(up)
