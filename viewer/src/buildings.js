@@ -334,10 +334,10 @@ export function buildingPart({ styles, plant, facades, doors, stacks }, blocks) 
 // where the second to ninth runs of equal floors start, then two pixels per run. Heights are shares of the front's.
 export function facadeTable(fronts, styles) {
   // The backs follow in the same order, with smaller, square windows in the same places and a plain ground floor.
-  const facades = [...fronts, ...fronts.map(([style, floors]) => {
+  const facades = [...fronts, ...fronts.map(([style, floors, , , , , , , tower]) => {
     const [, , bay, across, high] = styles[style];
     return [style, floors.map(([share, width, height, sill]) =>
-      [share, width > bay ? .6 * bay : width * across, height * high, sill + height * (1 - high) / 2, 0]), 0];
+      [share, width > bay ? .6 * bay : width * across, height * high, sill + height * (1 - high) / 2, 0]), 0, , , , , , tower];
   })];
   const runs = facades.map(([, floors]) => {
     const list = [];
@@ -352,9 +352,15 @@ export function facadeTable(fronts, styles) {
   });
   const width = 4 + 2 * Math.max(1, ...runs.map(list => list.length)), data = new Float32Array(4 * width * Math.max(1, facades.length));
   const colour = new THREE.Color();
-  facades.forEach(([, , ground], i) => {
+  facades.forEach(([, , ground, , , , , , tower], i) => {
     const [kind, paint, scan] = ground || [0, -1, 0], row = 4 * width * i;
     data.set([kind, scan, Number(paint >= 0), 0, ...colour.set(Math.max(0, paint)).toArray(), 0], row);
+    if (tower) {
+      // The style of a tall building, in the two numbers that are left: style, every and share in one, the colour in the other.
+      const [style, stands, every, share] = tower, [r, g, b] = colour.set(stands).toArray().map(c => Math.round(255 * c));
+      data[row + 3] = style + 8 * every + 128 * Math.round(100 * share);
+      data[row + 7] = 65536 * r + 256 * g + b;
+    }
     data.set([1, 2, 3, 4, 5, 6, 7, 8].map(k => runs[i][k]?.at ?? 2), row + 8);
     runs[i].forEach(({ at, level, floor: [share, across, tall, sill, head] }, k) => {
       data.set([at, share, across, tall, sill, head, level, 0], row + 16 + 8 * k);
