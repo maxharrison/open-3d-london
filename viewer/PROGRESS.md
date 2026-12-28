@@ -34,6 +34,16 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-28: Loading goes on after a dropped line or a lost worker
+
+A file that failed four times was never asked for again, so after a line that dropped for ten seconds a place stayed empty and no walk could start there. Now the page goes on trying, less and less often, also for hand-made models. It says "Trying again…" meanwhile.
+
+The browser can end a worker without a word when memory runs out. Then nothing loaded any more, and the page said "Loading…" for ever. Now the page asks its workers for a sign of life every 5 seconds while something waits. After about 20 seconds without one, it starts a new worker and asks for the files again. Modeller found this in a long test.
+
+Checked with a server that failed for 30 seconds: the place is complete within 5 seconds after that. After the end of either worker, a walk starts within 27 seconds. A line of 0.8 Mbit/s does not count as a lost worker.
+
+Problems left: whether a phone ends workers is not known.
+
 ### 2026-12-27: Walk on phones and tablets
 
 `touch.js` gives the left thumb a stick where it lands, and lets the right one look around. **Jump** is at the lower right. The menu, **Leave** and the small map stand at the top, clear of both thumbs. The start screen offers **Walk** and **Look around freely**, and says that the rest is for computers. A key or a controller brings the rest at once.
@@ -63,7 +73,7 @@ The nets on unfinished buildings looked like solid white and green walls. Now th
 
 Checked at Canning Town and in the City, close and far, by day, at golden hour and at dusk, and in Firefox and WebKit.
 
-Problems left: a net that fills a screen of 3200 by 2000 pixels costs about 1.6 ms a frame, and one at 180 m about 0.2 ms. A build ran on the same Mac, so measure both again.
+A net that fills a screen of 2400 by 1370 pixels costs 0.6 ms a frame on High, and one at 180 m 0.1 ms.
 
 ### 2026-12-27: Construction sites and tower cranes
 
@@ -73,7 +83,9 @@ Hoardings, frames and cranes are solid. The gates are shut, so a person gets in 
 
 Checked on Generator's first areas at Canning Town, in the City and at the Euston works, by day, at golden hour and at dusk, and in Firefox and WebKit. The hoardings stop a person at 7,486 of 7,488 points. A frame costs at most 0.5 ms more on High and 0.2 ms on Low, which is within the noise. That holds with 595 cranes too, as many as the whole map has, spread by chance round Canning Town. All starts with the older tiles work as before.
 
-Problems left: the cranes of the whole map have not been seen at their real places. The hoist on a frame is only a plain shape. Nothing moves.
+Checked on the whole map london-7b too, with 593 cranes, 48 km of driving after 81 km on london-7, and flights right across it without a slow frame. Sites, cranes and tracks together cost at most 0.5 ms.
+
+Problems left: pale cranes are hard to see before a bright sky from 2 km. The hoist on a frame is only a plain shape. Nothing moves.
 
 ### 2026-12-27: Railway tracks
 

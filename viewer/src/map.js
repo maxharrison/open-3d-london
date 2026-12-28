@@ -290,7 +290,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
     if (able && !began) began = performance.mark('able');
     ui.ready(able);
-    if (pictured && !stream.failed && !timing) ui.status(loading ? 'Loading…' : '');
+    if (pictured && !timing) ui.status(stream.failed ? 'Some of the map did not load. Trying again…' : loading ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';

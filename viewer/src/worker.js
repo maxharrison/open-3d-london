@@ -167,6 +167,7 @@ function buffers(value, found = new Set()) {
   return found;
 }
 onmessage = async ({ data: { id, job, ...rest } }) => {
+  if (job === 'ping') return postMessage({});
   try {
     const start = performance.now(), result = await jobs[job](rest), fetched = rest.file?.fetched ?? 0;
     postMessage({ id, result, fetched, worked: performance.now() - start - fetched }, [...buffers(result)]);
