@@ -363,6 +363,9 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
     return material;
   }
   const lake = water(0x36452e, LAKE);
+  // The water of a model has the colour that the model gives it.
+  const pool = water(0xffffff, LAKE);
+  pool.vertexColors = true;
   // Both sides cast, or light leaks in where parapets meet the underside.
   const structure = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x897c70), flatShading: true, shadowSide: THREE.DoubleSide, vertexColors: true });
   // River walls are blocks of granite, green and dark up to the line of the tide. map.js marks them with their height.
@@ -405,7 +408,7 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
       across = size;
       for (const fill of pictures) await fill(size);
     },
-    river: water(0x4b4a37, RIVER), lake, fountain: lake,
+    river: water(0x4b4a37, RIVER), lake, fountain: lake, pool,
     ground: paving,
     grass: surface(turf, [.42, 1.06, .54], .65, 'LAWN'),
     garden: surface(turf, [.42, 1.06, .54], .65, 'LAWN'),

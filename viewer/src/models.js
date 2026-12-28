@@ -7,9 +7,10 @@ import { bytesOf, read, within } from './read.js';
 const SCANS = { brick: 1, stone: 2, stucco: 4 };
 
 // Read the one kind of GLB that overrides/docs/MODELS.md allows: plain triangles with flat colours.
-// Merge its materials into one mesh, with the colour and finish on each vertex. Clear glass comes last and is a
-// mesh of its own over the same vertices, because it casts no shadow.
-function modelMesh(buffer, material, clear) {
+// Merge its materials into one mesh, with the colour and finish on each vertex. What moves comes after what stands still, then
+// water, and clear glass last. Each of them is a mesh of its own over the same vertices. So the solid shape has all of them, with
+// the wheel as the file has it.
+function modelMesh(buffer, material, clear, pool) {
   const view = new DataView(buffer);
   const length = view.getUint32(12, true);
   const gltf = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, length)));
@@ -21,11 +22,13 @@ function modelMesh(buffer, material, clear) {
     return new Type(buffer.slice(start, start + count * size * Type.BYTES_PER_ELEMENT));
   }
   const positions = [], normals = [], colours = [], finishes = [];
-  const parts = gltf.meshes.flatMap(mesh => mesh.primitives), isClear = part => gltf.materials[part.material].name === 'clear';
-  let solid = 0;
-  for (const primitive of [...parts.filter(part => !isClear(part)), ...parts.filter(isClear)]) {
-    const { attributes, indices, material: id } = primitive;
-    const { name, pbrMetallicRoughness: look } = gltf.materials[id];
+  // A name can begin with what the part does: turn-white turns with the wheel, and ride-white rides on it and stays upright.
+  const nameOf = part => gltf.materials[part.material].name, turn = gltf.asset.extras?.turn;
+  const roleOf = part => nameOf(part).match(turn ? /^(turn|ride)-|^(water|clear)$/ : /^(water|clear)$/)?.[0] ?? '';
+  const roles = ['', 'turn-', 'ride-', 'water', 'clear'], pieces = [];
+  for (const primitive of gltf.meshes.flatMap(mesh => mesh.primitives).sort((a, b) => roles.indexOf(roleOf(a)) - roles.indexOf(roleOf(b)))) {
+    const { attributes, indices, material: id } = primitive, role = roleOf(primitive), start = colours.length / 4;
+    const { pbrMetallicRoughness: look } = gltf.materials[id], name = nameOf(primitive).replace(/^(turn|ride)-/, '');
     let part = new THREE.BufferGeometry();
     part.setAttribute('position', new THREE.BufferAttribute(read(attributes.POSITION), 3));
     if (attributes.NORMAL !== undefined) part.setAttribute('normal', new THREE.BufferAttribute(read(attributes.NORMAL), 3));
@@ -36,12 +39,16 @@ function modelMesh(buffer, material, clear) {
     positions.push(part.attributes.position.array);
     normals.push(part.attributes.normal.array);
     const [r, g, b] = look.baseColorFactor.map(c => Math.round(c * 65535));
-    const finish = [look.roughnessFactor * 255, look.metallicFactor * 255, name === 'glass' ? 255 : 0, SCANS[name] ?? 0];
+    // The glass of a rider has no rooms behind it, so no lamps light up there.
+    const finish = [look.roughnessFactor * 255, look.metallicFactor * 255, name !== 'glass' ? 0 : role === 'ride-' ? 160 : 255, SCANS[name] ?? 0];
     for (let i = 0; i < part.attributes.position.count; i++) {
       colours.push(r, g, b, 65535);
       finishes.push(...finish);
     }
-    if (!isClear(primitive)) solid = colours.length / 4;
+    // Riders keep their parts, because each part has all of them in turn. All else of one kind is one piece.
+    const count = colours.length / 4 - start, last = pieces.at(-1);
+    if (last?.role === role && role !== 'ride-') last.count += count;
+    else pieces.push({ role, start, count });
   }
   const join = arrays => {
     const joined = new Float32Array(arrays.reduce((sum, array) => sum + array.length, 0));
@@ -60,16 +67,44 @@ function modelMesh(buffer, material, clear) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.userData.kind = 'model';
-  const count = colours.length / 4;
-  if (solid < count) {
-    geometry.setDrawRange(0, solid);
-    const panes = new THREE.BufferGeometry();
-    Object.assign(panes.attributes, geometry.attributes);
-    panes.setDrawRange(solid, count - solid);
-    mesh.add(new THREE.Mesh(panes, clear));
-    mesh.children[0].userData.kind = 'model';
+  geometry.setDrawRange(0, pieces[0].role ? 0 : pieces[0].count);
+  for (const { role, start, count } of pieces) {
+    if (!role) continue;
+    const shape = new THREE.BufferGeometry(), riders = role === 'ride-' && turn.riders;
+    Object.assign(shape.attributes, geometry.attributes);
+    shape.setDrawRange(start, riders ? count / riders : count);
+    const finish = role === 'clear' ? clear : role === 'water' ? pool : material;
+    const part = riders ? new THREE.InstancedMesh(shape, finish, riders) : new THREE.Mesh(shape, finish);
+    part.castShadow = role.endsWith('-');
+    part.receiveShadow = role !== 'clear';
+    part.userData = { kind: 'model', role };
+    mesh.add(part);
   }
+  if (turn) mesh.userData.turn = { ...turn, point: new THREE.Vector3(...turn.point), axis: new THREE.Vector3(...turn.axis),
+    // The middle of the first rider, from the axis.
+    arm: middleOf(geometry.attributes.position, pieces.find(({ role }) => role === 'ride-'), turn) };
+  mesh.userData.wet = pieces.some(({ role }) => role === 'water');
   return mesh;
+}
+function middleOf({ array }, piece, { riders, point }) {
+  const box = new THREE.Box3(), p = new THREE.Vector3();
+  if (piece) for (let i = piece.start; i < piece.start + piece.count / riders; i++) box.expandByPoint(p.fromArray(array, 3 * i));
+  return piece && box.getCenter(new THREE.Vector3()).sub(p.set(...point));
+}
+// Turn a wheel by the clock, so that everybody sees it at the same angle.
+const place = new THREE.Vector3(), matrix = new THREE.Matrix4();
+function turnWheel(mesh) {
+  const { point, axis, seconds, riders, arm } = mesh.userData.turn, angle = 2 * Math.PI * (Date.now() / 1000 % seconds) / seconds;
+  for (const part of mesh.children) {
+    if (part.userData.role === 'turn-') {
+      part.quaternion.setFromAxisAngle(axis, angle);
+      part.position.copy(point).sub(place.copy(point).applyQuaternion(part.quaternion));
+    } else if (part.userData.role === 'ride-') {
+      // All riders are copies of the first one. They move along the circle without turning.
+      for (let i = 0; i < riders; i++) part.setMatrixAt(i, matrix.makeTranslation(place.copy(arm).applyAxisAngle(axis, angle + 2 * Math.PI * i / riders).sub(arm)));
+      part.instanceMatrix.needsUpdate = true;
+    }
+  }
 }
 
 // All models share this. Glass and walls look like those in the building shader.
@@ -83,7 +118,11 @@ function modelMaterial() {
       modelFinish = finish;
       // Metres along and up a wall, or across a flat top.
       vec2 along = normalize(vec2(-normal.z, normal.x) + vec2(.00001, 0));
-      vec3 view = cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz;
+      vec4 spot = vec4(position, 1.0);
+      #ifdef USE_INSTANCING
+        spot = instanceMatrix * spot;
+      #endif
+      vec3 view = cameraPosition - (modelMatrix * spot).xyz;
       look = vec3(dot(view.xz, along), view.y, dot(view, normal));
       wall = abs(normal.y) < .7 ? vec2(dot(position.xz, along), position.y) : position.xz;
     `);
@@ -121,7 +160,7 @@ function modelMaterial() {
           float shine = .13 + .87 * pow(1.0 - min(1.0, abs(sight.z)), 5.0);
           totalEmissiveRadiance += mix(diffuseColor.rgb * .22, mirrored, shine);
           // Rooms with bays of 1.5 m behind upright glass, but none behind a roof.
-          if (abs(outward.y) < .35) {
+          if (abs(outward.y) < .35 && modelFinish.z > .9) {
             float fade = 1.0 - smoothstep(.3, 1.2, max(fwidth(wall.x), fwidth(wall.y) * .5));
             vec2 bay = wall / vec2(1.5, 3.6);
             // The lamps hang under the ceiling.
@@ -153,9 +192,9 @@ function clearMaterial() {
 // Swap generated buildings for hand-made models near the camera, and back again far away.
 // A bridge or a model that stands on its own has no building to swap with. The simple model of any of them shows from afar, and
 // is always its solid shape.
-export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw }) {
+export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw, pool }) {
   const group = new THREE.Group(), material = modelMaterial(), clear = clearMaterial(), solids = [];
-  let models = [], pending = 0;
+  let models = [], pending = 0, soon;
   scene.add(group);
   landmarks.then(rows => {
     models = rows.map(([name, file, x, y, z, turn, radius, , simple, replaced, walls]) =>
@@ -180,9 +219,10 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
   }
   async function build(model, suffix, priority) {
     const stream = new Blob([bytesOf(await read(`tiles/${model.file}${suffix}.js`, 'model', priority))]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear);
+    const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, clear, pool);
     mesh.position.copy(model.position);
     mesh.rotation.y = model.turn;
+    if (mesh.userData.turn) turnWheel(mesh);
     mesh.updateMatrixWorld();
     await prepare(mesh);
     return mesh;
@@ -212,6 +252,8 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
     redraw();
   }
   return {
+    // Whether a model in view has water.
+    wet: frustum => models.some(({ mesh, far }) => [mesh, far].some(shape => shape?.parent && shape.userData.wet && frustum.intersectsObject(shape))),
     solids,
     near: point => models.filter(({ walls, position, radius }) => walls.length && Math.hypot(position.x - point.x, position.z - point.z) < radius + 150),
     // Whether the solid shapes round a point are there.
@@ -219,13 +261,24 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
       || Math.hypot(position.x - point.x, position.z - point.z) > radius + 100),
     // The simple models come at once, because the far view has gaps in their places. The full ones farther away wait until the
     // first view is complete.
-    update(eye, complete) {
+    update(eye, complete, frustum) {
       const wanted = [];
       for (const model of models) {
-        const distance = model.position.distanceTo(eye), reach = 250 + 4 * model.radius;
+        const distance = model.position.distanceTo(eye), reach = 250 + 4 * model.radius, shown = model.mesh ?? model.far;
+        if (shown?.userData.turn) {
+          turnWheel(shown);
+          // A wheel moves on while all else rests. From farther away it takes longer to cross a pixel.
+          if (model.mesh && frustum.intersectsObject(shown)) soon ??= setTimeout(() => {
+            soon = undefined;
+            redraw();
+          }, Math.max(80, 3 * (distance - model.radius)));
+        }
         if (model.mesh && distance > reach * 1.2) {
           model.mesh.removeFromParent();
-          model.mesh.traverse(part => part.geometry.dispose());
+          model.mesh.traverse(part => {
+            part.geometry.dispose();
+            part.dispose?.();
+          });
           show(model);
         } else if (!model.loading && !model.failed) {
           // The simple shape of a bridge is also what people walk on, so it comes first.
