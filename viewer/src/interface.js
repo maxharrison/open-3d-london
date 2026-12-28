@@ -21,6 +21,9 @@ const TABLE = [
     ['Dive, climb', '↑ ↓', 'Left stick'], ['Roll', '← →', 'Left stick'], ['Rudder', 'A D', 'l1 r1'], ['Faster', 'W', 'r2'],
     ['Slower, brake', 'S', 'l2'], ['Wheels', 'G', 'l3'], ['Flaps', 'B', 'b'], ['Change plane', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'],
     ['Free camera', 'T', 'In the Menu']]],
+  ['Fly the helicopter', [
+    ['Up, down', 'W S', 'r2 l2'], ['Forward, back', '↑ ↓', 'Left stick'], ['Sideways', '← →', 'Left stick'], ['Turn', 'A D', 'l1 r1'],
+    ['Change aircraft', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'], ['Free camera', 'T', 'In the Menu']]],
   ['On the map', [
     ['Move', 'Drag, or arrow keys', ''], ['Zoom', 'Scroll, or + −', ''], ['Zoom in at a point', 'Double-click', ''],
     ['Turn and tilt', 'Right-drag, or Shift + arrow keys', ''], ['North to the top', 'N', ''], ['North, straight down', 'R', ''],

@@ -40,6 +40,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `vehicles.js` | Vehicle models, handling and engine settings |
 | `roam.js`, `person.js` | Walking, the free camera and changing between car, bike, person and plane. `person.js` also seats the person on a bike. |
 | `plane.js`, `aircraft.js` | Flight, landing and the three plane models |
+| `helicopter.js`, `helicopter-shape.js`, `rotor-sound.js` | The helicopter: how it flies, its model and its sound |
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
@@ -296,7 +297,7 @@ While driving, the view reaches 1.6 km. If frames slow down, the map turns off a
 
 ## Fly
 
-Choose a plane, then **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land.
+Choose a plane, then **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land. The [helicopter](#fly-the-helicopter) stands beside them in the list and flies in its own way.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |
@@ -327,6 +328,25 @@ To land:
 A firm landing bounces. Only a very hard or steep one, a wall or the river ends the flight, and a new one starts overhead.
 
 After a stop, get out and walk around. The same plane waits for you. To take off, hold **W** or R2 and steer with the left stick or the rudder. Pull back gently once the plane is fast enough. To turn round, taxi slowly with the stick to one side. A new press of **S** or L2 after a stop backs up.
+
+## Fly the helicopter
+
+Choose **Fly**, then **Helicopter**. It starts on the ground, at the nearest level spot that is clear of walls, lamps and trees.
+
+| Action | Keyboard | PlayStation | Xbox |
+| --- | --- | --- | --- |
+| Up and down | **W** and **S** | R2 and L2 | RT and LT |
+| Forward and back | **↑** and **↓** | Left stick forward and back | Left stick forward and back |
+| Sideways, or into a turn at speed | **←** and **→** | Left stick left and right | Left stick left and right |
+| Turn on the spot | **A** and **D** | L1 and R1 | LB and RB |
+| Change the aircraft | **Q** and **E** | D-pad left and right | D-pad left and right |
+| Start again | **R** | D-pad up | D-pad up |
+
+Let go of everything and it stops and hovers. It flies at up to 220 km/h, and takes about eight seconds to stop from that. Look down with the mouse or the right stick to see what lies below.
+
+Hold **S** or L2 to land. It slows down by itself near the ground. It stands on streets, parks, beaches, flat roofs and helipads, but not on water or where the ground is too uneven. A wall pushes it away. Only a hard hit ends the flight, and the next one starts above the same place. Lamps, trees and cranes do not stop it.
+
+**F** or Triangle gets out on the ground, and jumps with the parachute in the air.
 
 ## Small map
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { aircraft } from './aircraft.js';
+import { helicopter } from './helicopter.js';
 import { setupCollision } from './collide.js';
 import { setupControls } from './controls.js';
 import { detail, setupDetail } from './detail.js';
@@ -373,7 +374,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff: () => roaming.getOut(cycling), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest
+    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded
   });
   const travel = {
     get active() { return driving.active || cycling.active || roaming.active; },
@@ -423,9 +424,9 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       const { x, y, z, heading } = spot[mode];
       if (mode === 'drive') driving.teleport(x, z, y, heading);
       else if (mode === 'cycle') cycling.teleport(x, z, y, heading);
-      else roaming.startAt(mode, spot[mode]);
+      else roaming.startAt(mode, mode === 'fly' && roaming.grounded ? spot.walk : spot[mode]);
     },
-    kinds: mode => (mode === 'drive' ? vehicles : mode === 'cycle' ? bikes : aircraft).map(({ name }) => name),
+    kinds: mode => (mode === 'drive' ? vehicles : mode === 'cycle' ? bikes : [...aircraft, helicopter]).map(({ name }) => name),
     go(mode) {
       stopFocus();
       // As long as the view of a place is not moved, start where the start screen would. Its middle can lie in the river.
