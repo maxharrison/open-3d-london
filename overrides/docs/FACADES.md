@@ -424,7 +424,7 @@ Few towers have a date in OSM, so rules 3 and 4 decide most of them.
 
 ## Tall buildings
 
-The maintainer agreed to the six styles on 2026-12-28. Engine has drawn all six in a trial at Canary Wharf, and they cost at most 0.17 ms a frame. The [entries for the 63 towers](../places/tower-styles/buildings.geojson) wait for the maintainer's approval. No finished map has the styles yet.
+The maintainer agreed to the six styles on 2026-12-28. Engine has drawn all six in a trial at Canary Wharf, and they cost at most 0.17 ms a frame. The [entries for the 63 towers and River Park Tower](../places/tower-styles/buildings.geojson) wait for the maintainer's approval. No finished map has the styles yet.
 
 Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a model. About two thirds are flats. The whole map of 2026-12-27 has about 590 buildings without a model that reach 60 m, these 63 among them. About 210 reach 80 m and 100 reach 100 m. OSM alone gives fewer, because many have a height only from the survey. The count goes by the top, so a few with a spire or a chimney are in it. Today they are plain boxes with small windows or blue glass, and people see them from everywhere. Six styles do more for the skyline than 63 single models.
 
@@ -435,7 +435,7 @@ Batches 6 to 11 of [the list of towers](TOWERS.md) hold 63 towers without a mode
 | `map:tower:every` | Whole number, 0 to 12 | `stacks`: a column of balconies every so many bays. `panels`: 1 if the panels change places at every floor, 0 if not. |
 | `map:tower:share` | 0 to 1 | `panels`: the share of solid panels |
 
-`building:colour` gives the wall and `window:colour` the glass. A style goes for all floors above the ground floor and for all sides. None of the 63 needs two styles above each other. Five look different from side to side: 10 George Street, The Heron, Vega, The Stratford and Gladwin Tower. They get the style that most people see.
+`building:colour` gives the wall and `window:colour` the glass. The page shows a colour brighter than it is in the file, so take one a little darker and greyer than in the photo. A style goes for all floors above the ground floor and for all sides. None of the 63 needs two styles above each other. Five look different from side to side: 10 George Street, The Heron, Vega, The Stratford and Gladwin Tower. They get the style that most people see.
 
 The height is the one that half of the footprint stays below, so that a spire does not decide. A mapped part that gets [a look of its own](#picking-the-type) is judged by its own height. Otherwise a tower on a wide podium would count as low.
 
@@ -474,7 +474,7 @@ The wall shader reaches about 950 m from the camera on High, 750 m on Medium and
 Everything else is already part of steps 4 and 5 of [the build order](#order-to-build).
 
 - Painted balconies. The plan draws a balcony only near the camera. On a tower the wall shader paints it too: a pale strip and a shadow at the foot of the floor. Real balconies near the camera come as planned.
-- A facade of a tower gets one more value at its end, `tower`: `[style, colour, every, share]`. The style is 1 for `bands`, 2 `stacks`, 3 `frame`, 4 `panels`, 5 `fins` and 6 `sheet`. `every` and `share` are 0 where a style does not use them.
+- A facade of a tower gets a ninth value after `extras`, `tower`: `[style, colour, every, share]`. The style is 1 for `bands`, 2 `stacks`, 3 `frame`, 4 `panels`, 5 `fins` and 6 `sheet`. `every` and `share` are 0 where a style does not use them.
 - A script can write `tower` and the colours into a finished map, without a new build. It also has to paint the blocks in the far file again, or a tower changes its colour as you come closer.
 
 ### Limits
