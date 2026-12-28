@@ -3,7 +3,6 @@
 The next task is first.
 
 - [ ] Put round 1 on the live map, once the user has said yes to the test map: the London Eye, County Hall, Trafalgar Square, the National Gallery, the Sainsbury Wing, St Martin-in-the-Fields, Cardinal Place, Portland House and Nova. The London Eye needs a page that has the turning wheel, such as `engine-turning`.
-- [ ] Ask which way the London Eye turns. The model assumes anticlockwise, seen from the river, without a source.
 - [ ] Finish round 2, on the branch `modeller-round-2`: Westminster Cathedral, the South Bank Lion, Admiralty Arch, South Africa House, Canada House and Victoria Street.
 - [ ] Get the roof garden of Cardinal Place approved. The correction is on `modeller-round-2` and takes away the five lawns that bring eight large trees. It still needs a build.
 - [ ] Get the 16 heights from the survey approved, on the branch `modeller-tower-styles`. For One Casson Square the survey shows 123 m and the map has 105 m. That height is not in the files, because one building can only have one correction, and its style already has it.
