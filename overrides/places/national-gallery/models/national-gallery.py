@@ -14,8 +14,8 @@ from kit import Front, Model
 LEVEL = 13.27                               # where the map puts y = 0
 DEPTH = 9                                   # the foot of all walls. The ground falls to 11.4 m in the west
 STONE, WORN, SHADE, LEAD, ZINC, GLASS, SKY, IRON = "stone", "worn", "shade", "lead", "zinc", "glass", "skylight", "iron"
-MATERIALS = {STONE: (0xC3BAA9, 0, .85), WORN: (0x9E9585, 0, .9), SHADE: (0xA18F76, 0, .9), LEAD: (0x727577, .1, .7), ZINC: (0x787D80, .1, .7),
-             GLASS: (0x3A4248, .1, .2), SKY: (0x868C8E, 0, .6), IRON: (0x202226, .2, .6)}
+MATERIALS = {STONE: (0xC3BAA9, 0, .85), WORN: (0x9E9585, 0, .9), SHADE: (0xA18F76, 0, .9), LEAD: (0x727577, .1, .7), ZINC: (0xA8AEB3, 0, .7),
+             GLASS: (0x3A4248, .1, .2), SKY: (0x959CA0, 0, .6), IRON: (0x202226, .2, .6)}
 
 TURN = np.radians(15.95)
 U, V = np.array([np.cos(TURN), np.sin(TURN)]), np.array([-np.sin(TURN), np.cos(TURN)])
@@ -585,7 +585,7 @@ def glazed(m, s0, s1, v0, v1, cheek, ridge, axis, low=FLAT):
 def heights(m, far=False):
     """The roofs behind the front."""
     ring = s.Polygon([*LINE, *BACK[1:], (-35.7, 76.2), *LEFT]).buffer(0)
-    flat(m, ZINC, ring, FLAT)
+    flat(m, LEAD, ring, FLAT)
     band(m, STONE, BACK, [(0, DEPTH), (0, 28.6), (-.35, 28.6), (-.35, FLAT)])
     band(m, STONE, LEFT, [(0, DEPTH), (0, 28.6), (-.35, 28.6), (-.35, FLAT)])
     band(m, STONE, LINE[:3], [(0, DEPTH), (0, CAP)])
@@ -593,7 +593,7 @@ def heights(m, far=False):
     # The extension of 1975 along Orange Street, with its machines on the roof.
     block = [(-35.65, 76.2), (-35.59, 116.04), (-79.96, 115.77), (-79.89, 76.26)]
     band(m, STONE, block, [(0, DEPTH), (0, 15.8), (-.12, 15.85), (-.12, 28.9), (0, 28.95), (0, 29.6), (-.4, 29.6), (-.4, 29.1)] if not far else [(0, DEPTH), (0, 29.6)], True)
-    flat(m, ZINC, s.Polygon(block).buffer(-.35, join_style="mitre"), 29.1 if not far else 29.6)
+    flat(m, LEAD, s.Polygon(block).buffer(-.35, join_style="mitre"), 29.1 if not far else 29.6)
     low = 29.1 if not far else 29.6
     for v0, v1 in ((78.2, 85.6), (87, 93.6), (95, 101.6)):
         for s0, s1 in ((-79, -63.6), (-53, -37)):
