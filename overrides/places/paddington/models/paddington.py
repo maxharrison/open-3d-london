@@ -2,13 +2,17 @@
 hotel, the canopy over the taxi road and the entrance hall by the canal.
 
 c goes across the station from the wall beside Eastbourne Terrace, l along it from the hotel to the open end, z is up
-from 24.23 m above sea level, all in metres. The survey gives every roof, OSM the outline, the photos the rest."""
+from 24.23 m above sea level, all in metres. The survey gives every roof, OSM the outline, the photos the rest.
+paddington-inside.py draws the shops, gates and galleries, and paddington-front.py the building in Eastbourne Terrace and
+the inside of the hall by the canal."""
 
 from pathlib import Path
 
 import numpy as np
+import shapely
 
 from kit import Model
+from station import DOORS, STREET
 
 LEVEL = 24.33                               # the map puts y = 0 at 24.14 m, and all heights here are .2 m lower on it
 CREAM, ROOF, MAROON, IRON, GLASS, PAVING, BRONZE, BALLAST = "cream", "roof", "maroon", "iron", "glass", "paving", "bronze", "ballast"
@@ -40,11 +44,10 @@ TRACKS = [(10.5, 17.5, 88), (26.5, 33.5, 88), (41, 48, 88), (57.5, 64.5, 100), (
 # People walk on the simple file. The viewer cuts its walls into level strips, so the top of a long wall that slopes can be
 # missing, and a rise of .5 to .6 m neither stops people nor lets them step up. There the edges of the floors rise this much.
 LIP = .35
+SEAM = .02
 BRIDGE = 236.5, 240.5                       # the footbridge under the glazed screens
 # The street beside the station lies higher. The ground of the map climbs to it inside the station, so a raised floor
-# covers it from c = 93 on. Its height at each l.
-STREET = [(28, 4.65), (55, 4.7), (73, 5.1), (91, 5.4), (102, 5.8), (132, 5.8), (136, 5.25), (154, 5.05), (181, 4.75), (208, 4.55),
-          (226, 4.5), (235, 4.65), (253, 4.7), (262, 5.35), (271, 6.2), (283, 6.6)]
+# covers it from c = 93 on. station.py has its height at each l.
 RAISED = 93
 
 
@@ -302,40 +305,30 @@ def arched(m, c, l, wide, z0, z1, look, name, n=5):
 
 def long_walls(m, detail):
     """The wall beside Eastbourne Terrace, and the wall that carries the raised floor on the other side."""
-    quad(m, CREAM, at(1.7, 0, 0), at(1.7, END, 0), at(1.7, END, 10.4), at(1.7, 0, 10.4), RIGHT)
+    # The doors go through it. The other side of the wall belongs to paddington-front.py.
+    cuts = [0, *(l + q * wide / 2 for l, wide, _ in DOORS for q in (-1, 1)), END]
+    for a, b in zip(cuts[::2], cuts[1::2]):
+        quad(m, CREAM, at(1.7, a, 0), at(1.7, b, 0), at(1.7, b, 10.4), at(1.7, a, 10.4), RIGHT)
+    for l, wide, top in DOORS:
+        a, b = l - wide / 2, l + wide / 2
+        quad(m, CREAM, at(1.7, a, top), at(1.7, b, top), at(1.7, b, 10.4), at(1.7, a, 10.4), RIGHT)
     flat(m, CREAM, 0, 1.7, 0, END, 10.4)
-    quad(m, CREAM, at(0, 0, DEPTH), at(0, END, DEPTH), at(0, END, 10.4), at(0, 0, 10.4), LEFT)
     quad(m, CREAM, at(0, END, DEPTH), at(1.7, END, DEPTH), at(1.7, END, 10.4), at(0, END, 10.4), IN)
-    ls = [30.8, 55, 73, 91, 102, 132, 136, 154, 181, 208, 226, 235, END]
-    foot, head = [at(RAISED, l, 0) for l in ls], [at(RAISED, l, street(l)) for l in ls]
-    strip(m, CREAM, foot, head, LEFT)
+    ls = [30.8, 55, 73, 91, 102, 132, 136, 154, 181, 208, 226, 235, 242, END]
+    strip(m, CREAM, [at(RAISED, l, 0) for l in ls], [at(RAISED, l, street(l)) for l in ls], LEFT)
     if not detail:
         return
     for part in bays():
         for a, b in zip(part, part[1:]):
             l = (a + b) / 2
-            arched(m, 1.76, l, 2.5, FLOOR, 5, RIGHT, IRON)
-            arched(m, 1.82, l, 1.9, FLOOR, 4.6, RIGHT, GLASS)
-            box(m, CREAM, 1.7, 1.95, a - .25, a + .25, FLOOR, SPRING + .3, (0, 4))
+            if not any(abs(l - door) < 2.6 for door, *_ in DOORS):
+                arched(m, 1.76, l, 2.5, FLOOR, 5, RIGHT, IRON)
+                arched(m, 1.82, l, 1.9, FLOOR, 4.6, RIGHT, GLASS)
+            box(m, CREAM, 1.7, 1.95, a - .25, a + .25, 4.7 if 84 < a < 97 else FLOOR, SPRING + .3, (0, 4))
             if l > 48:
                 arched(m, RAISED - .05, l, 2.3, floor(90, l), street(l) - .7, LEFT, IRON)
                 arched(m, RAISED - .1, l, 1.8, floor(90, l), street(l) - 1, LEFT, GLASS)
         box(m, CREAM, 1.7, 2.05, part[0], part[-1], 5.5, 5.8, (4,))
-    # The clock above platform 1.
-    box(m, IRON, 1.7, 4.3, 128.8, 130.4, 4.7, 7)
-    for l, look in ((128.75, OUT), (130.45, IN)):
-        t = np.linspace(0, 2 * np.pi, 13)
-        for a, b in zip(t, t[1:]):
-            f = np.array([at(3.2, l, 5.85), at(3.2 + .85 * np.cos(a), l, 5.85 + .85 * np.sin(a)), at(3.2 + .85 * np.cos(b), l, 5.85 + .85 * np.sin(b))])
-            m.add(CREAM, f if np.dot(np.cross(f[1] - f[0], f[2] - f[0]), look) > 0 else f[::-1])
-        for a, long in ((2.2, .5), (.6, .75)):
-            p, q = at(3.2, l, 5.85) + .03 * look, at(3.2 + long * np.cos(a), l, 5.85 + long * np.sin(a)) + .03 * look
-            side = np.cross(q - p, look) * .05 / long
-            quad(m, IRON, p - side, p + side, q + side, q - side, look)
-    # The rail of the raised floor.
-    for look in (LEFT, RIGHT):
-        strip(m, GLASS, [p + .05 * UP for p in head[2:]], [p + 1.1 * UP for p in head[2:]], look)
-    strip(m, CREAM, [p + 1.1 * UP - .06 * RIGHT for p in head[2:]], [p + 1.1 * UP + .06 * RIGHT for p in head[2:]], UP)
 
 
 # The ground of the map is higher in the corner by London Street, so the floor rises there.
@@ -356,22 +349,25 @@ def floor(c, l):
 def ground(m, detail):
     """Platforms, tracks and the raised floor beside the street."""
     lip = 0 if detail else LIP
+    # In the solid shape the pieces of the floor overlap by a hair, so that nobody falls through a seam.
+    more = 0 if detail else SEAM
+    floor_ = lambda c0, c1, l0, l1: flat(m, PAVING, c0 - more, c1 + more, l0 - more, l1 + more, FLOOR)
     tops = [at(1.7, 0, .78), at(60, 0, .78), at(60, START, FLOOR), at(1.7, START, FLOOR)]
     quad(m, PAVING, *tops, UP)
-    flat(m, PAVING, 1.7, 75, START, 50, FLOOR)
+    floor_(1.7, 75, START, 50)
     for i in range(len(CORNER_L) - 1):
         for j in range(len(CORNER_C) - 1):
             p = lambda a, b: at(CORNER_C[b], CORNER_L[a], CORNER_Z[a, b])
             quad(m, PAVING, p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), UP)
     strip(m, PAVING, [at(c, START, DEPTH) for c in CORNER_C], [at(c, START, z) for c, z in zip(CORNER_C, CORNER_Z[0])], OUT)
-    flat(m, PAVING, 1.7, RAISED, 50, 88, FLOOR)
+    floor_(1.7, RAISED, 50, 88)
     ramp = END - 8                          # the platforms slope down at their open ends
     for c0, c1 in PLATFORMS:
-        flat(m, PAVING, c0, c1, 88, ramp, FLOOR)
+        floor_(c0, c1, 88, ramp)
         quad(m, PAVING, at(c0, ramp, FLOOR), at(c1, ramp, FLOOR), at(c1, END, BED), at(c0, END, BED), UP)
     for c0, c1, l0 in TRACKS:
         if l0 > 88:
-            flat(m, PAVING, c0, c1, 88, l0, FLOOR)
+            floor_(c0, c1, 88, l0)
         flat(m, BALLAST, c0, c1, l0, END, BED)
         quad(m, BALLAST, at(c0, l0, BED), at(c1, l0, BED), at(c1, l0, FLOOR), at(c0, l0, FLOOR), IN)
         for c, look, d in ((c0, RIGHT, -1), (c1, LEFT, 1)):
@@ -380,14 +376,10 @@ def ground(m, detail):
                  [at(c, ramp, BED), at(c, END, BED), at(c, ramp, FLOOR + lip)]])])
             if detail:
                 flat(m, CREAM, min(c, c + d * .45), max(c, c + d * .45), l0, ramp, FLOOR + .02)
-                flat(m, BRONZE, min(c + d * 1.1, c + d * 1.25), max(c + d * 1.1, c + d * 1.25), l0, ramp, FLOOR + .02)
         if detail:
             for middle in (c0 + 1.75, c1 - 1.75):
                 for d in (-.72, .72):
                     box(m, ROOF, middle + d - .06, middle + d + .06, l0 + 1.5, END, BED, RAIL, (0, 2))
-                box(m, IRON, middle - 1.1, middle + 1.1, l0 + .6, l0 + 1.4, BED + .75, BED + 1.15)
-                for d in (-.72, .72):
-                    box(m, IRON, middle + d - .15, middle + d + .15, l0, l0 + 1.3, BED, BED + .8, (0,))
     # A short ramp leads down to the ground outside.
     foot = END + 4
     for c0, c1, z in ((0, 78, -.75), (78, RAISED, -1)):
@@ -396,24 +388,43 @@ def ground(m, detail):
     for c, z, look in ((0, -.75, LEFT), (RAISED, -1, RIGHT)):
         quad(m, BALLAST, at(c, END, DEPTH), at(c, foot, DEPTH), at(c, foot, z + lip), at(c, END, BED + lip), look)
     # The raised floor, under the fourth barrel and under the canopy.
-    ls = [30.8, 46.7, 55, 57.3, 73, 91, 102, 132, 136, 154, 181, 208, 226, 235, END]
+    ls = [30.8, 46.7, 55, 57.3, 73, 91, 102, 132, 136, 154, 181, 208, 226, 235, 242, END]
     outer = lambda l: np.interp(l, [30.8, 46.7, 57.3, 97.3, 102], [93, 106.5, 108.9, 109.8, 109.9])
     strip(m, PAVING, [at(RAISED, l, street(l)) for l in ls], [at(outer(l), l, street(l)) for l in ls], UP)
     right = lambda l: np.interp(l, [102, 132, 273], [124.8, 124.8, 123])
     edge = lambda l: np.interp(l, [242, 267, 273.8], [105.8, 105.3, 103.9])
-    for left, ls in ((lambda l: 109.9, [102, 132, 136, 154, 181, 208, 226, 235, END]), (edge, [END, 253, 262, 273.5])):
+    for left, ls in ((lambda l: 109.9, [102, 132, 136, 154, 181, 208, 226, 235, 242, END]), (edge, [END - more, 253, 262, 268, 271, 273.5])):
         strip(m, PAVING, [at(left(l), l, street(l)) for l in ls], [at(right(l), l, street(l)) for l in ls], UP)
-    ls = [102, 132, 136, 154, 181, 208, 226, 235, 253, 262, 273]
+    ls = [102, 132, 136, 154, 181, 208, 226, 235, 242, 253, 262, 268, 271, 273.5]
     strip(m, CREAM, [at(right(l), l, DEPTH) for l in ls], [at(right(l), l, street(l)) for l in ls], RIGHT)
-    flat(m, PAVING, 124.8, 138.5, 102, 131.8, 5.8)
+    flat(m, PAVING, 124.8 - more, 138.5, 102, 131.8, street(102))
     for a, b, look in (((109.9, 102), (138.5, 102), OUT), ((138.5, 102), (138.5, 131.8), RIGHT), ((138.5, 131.8), (124.8, 131.8), IN)):
-        quad(m, CREAM, at(*a, DEPTH), at(*b, DEPTH), at(*b, 5.8), at(*a, 5.8), look)
+        quad(m, CREAM, at(*a, DEPTH), at(*b, DEPTH), at(*b, street(102)), at(*a, street(102)), look)
     # Its wall above the tracks, beyond the end of the barrels.
     quad(m, CREAM, at(RAISED, END, DEPTH), at(109.9, END, DEPTH), at(109.9, END, street(END)), at(RAISED, END, street(END)), IN)
-    ls = [END, 253, 262, 273.5]
+    ls = [END, 253, 262, 268, 271, 273.5]
     strip(m, CREAM, [at(edge(l), l, DEPTH) for l in ls], [at(edge(l), l, street(l) + 1.1) for l in ls], LEFT)
     strip(m, CREAM, [at(edge(l) + .25, l, street(l)) for l in ls], [at(edge(l) + .25, l, street(l) + 1.1) for l in ls], RIGHT)
     strip(m, CREAM, [at(edge(l), l, street(l) + 1.1) for l in ls], [at(edge(l) + .25, l, street(l) + 1.1) for l in ls], UP)
+
+
+def floors(m):
+    """Paler and darker slabs among the yellow ones of the hall and the platforms, as in the photos."""
+    rng = np.random.default_rng(7)
+
+    def field(c0, c1, l0, l1, share):
+        for j in range(int((l1 - l0) / .9)):
+            c = c0 + rng.uniform(0, 1.2)
+            while c < c1 - 1.8:
+                wide = rng.uniform(1, 1.8)
+                if rng.random() < share:
+                    a, b = l0 + .9 * j, l0 + .9 * j + .88
+                    z = lambda l: (floor(10, l)) + .015
+                    quad(m, BRONZE if rng.random() < .16 else CREAM, at(c, a, z(a)), at(c + wide, a, z(a)), at(c + wide, b, z(b)), at(c, b, z(b)), UP)
+                c += wide
+    field(2, 59, 1.2, 25, .2), field(2, 74.6, 26, 87.6, .11), field(75, 92.4, 51, 87.6, .11)
+    for c0, c1, l0 in ((1.8, 9.2, 88.4), (18.8, 25.2, 88.4), (34.8, 39.7, 88.4), (49.3, 56.2, 88.4), (65.8, 76.7, 100.4), (86.3, 93, 104.4)):
+        field(c0, c1, l0, 226, .12)
 
 
 def screen(m, line, l, low, look, detail, tracery=True):
@@ -502,22 +513,23 @@ def ends(m, detail):
 def footbridge(m, detail):
     """The black bridge that crosses the platforms under the screens, with stairs."""
     a, b = BRIDGE
-    floor_ = 4.95
+    floor_, long = 4.95, 8.6                # the height of the bridge, and the length of a stair
     c0, c1 = 1.7, RAISED
-    flat(m, PAVING, c0, c1, a, b, floor_)
+    more = 0 if detail else SEAM
+    flat(m, PAVING, c0, c1 + more, a - more, b + more, floor_)
     flat(m, IRON, c0, c1, a, b, 4.45, DOWN)
-    stairs = [(5, 8), (18.4, 21), (36, 38.6), (49.4, 52), (69.5, 72.1), (88, 90.6)]
+    stairs = [(4.4, 8), (18.2, 21.8), (35.4, 39), (49.6, 53.2), (69, 72.6), (87.4, 91)]
     box(m, IRON, c0, c1, b - .3, b, 4.45, 6.35)
     edges = [c0, *[x for s in stairs for x in s], c1]
     for x, y in zip(edges[::2], edges[1::2]):
         box(m, IRON, x, y, a, a + .3, 4.45, 6.2)
     for x, y in stairs:
         box(m, IRON, x, y, a, a + .3, 4.45, floor_)
-        foot = a - 7.5
+        foot = a - long
         if detail:
-            steps = 14
+            steps = 22
             for k in range(steps):
-                l0, l1 = foot + 7.5 * k / steps, foot + 7.5 * (k + 1) / steps
+                l0, l1 = foot + long * k / steps, foot + long * (k + 1) / steps
                 z0, z1 = (FLOOR + (floor_ - FLOOR) * (k + q) / steps for q in (0, 1))
                 flat(m, PAVING, x, y, l0, l1, z1)
                 quad(m, IRON, at(x, l0, z0), at(y, l0, z0), at(y, l0, z1), at(x, l0, z1), OUT)
@@ -552,9 +564,6 @@ def lawn(m, detail):
                 bar(m, CREAM, at(b, l, 10.7), at((a + b) / 2, l, 9.6), .13)
         for l in (4, 11, 18, 24.6):
             bar(m, CREAM, at(1.7, l, 9.6), at(60, l, 9.6), .15)
-        for l in (4, 11, 18, 24.6):
-            for c in (12, 31, 45):
-                column(m, c, l, .7, 9.6, .16)
     else:
         for z, look in ((11.5, UP), (10.6, DOWN)):
             flat(m, GLASS, 1.7, 60, 0, last, z, look)
@@ -564,13 +573,6 @@ def lawn(m, detail):
     # The walls towards the hotel and the office block.
     quad(m, CREAM, at(1.7, .1, 0), at(60, .1, 0), at(60, .1, 11), at(1.7, .1, 11), IN)
     quad(m, CREAM, at(59.9, 0, 0), at(59.9, START, 0), at(59.9, START, 11), at(59.9, 0, 11), LEFT)
-    # The gallery with its shops below.
-    box(m, CREAM, 47, 59.9, 0, 24, 5.2, 5.65)
-    box(m, IRON, 51, 59.9, 0, 23, .5, 5.2, (0, 1, 3, 4))
-    if detail:
-        for l in np.arange(1, 22, 4.4):
-            quad(m, GLASS, at(50.95, l, 1.3), at(50.95, l + 3.8, 1.3), at(50.95, l + 3.8, 4.4), at(50.95, l, 4.4), LEFT)
-        both(m, GLASS, [at(47.1, 0, 5.65), at(47.1, 24, 5.65), at(59.9, 24, 5.65)], [at(47.1, 0, 6.75), at(47.1, 24, 6.75), at(59.9, 24, 6.75)], LEFT + IN)
 
 
 def outer_wall(m, detail):
@@ -623,47 +625,36 @@ def canopy(m, detail):
 
 
 def hall(m, detail):
-    """The entrance hall by the canal: bronze panels on pale stone, and a glass box in front."""
-    # A plan in c and l, as eastings and northings from the origin.
-    ring = lambda points: [tuple(CORNER - ORIGIN + c * ACROSS + l * ALONG) for c, l in points]
-    y = lambda z: z + 24.23 - LEVEL
+    """The entrance hall by the canal: bronze panels on pale stone. paddington-front.py has the walls with the ways in, the
+    glass box in front and the inside."""
     lower = [(103.8, 273.6), (120.8, 273.3), (117.8, 280.4), (90.1, 346.1), (84.5, 344.2), (75.6, 343.4), (79.5, 334)]
     upper = [(117.8, 280.4), (124.2, 283.5), (128.3, 285.2), (121, 302.4), (117, 310.9), (105.7, 336.9), (105.7, 346.3), (97.2, 346.2), (90.1, 346.1)]
-    front = [(121, 302.4), (129.5, 302.1), (129.8, 310.9), (117, 310.9)]
-    for points, low, high in ((lower, 6.4, 12.4), (upper, 8.4, 15.1)):
-        m.prism(CREAM if points is upper else IRON, ring(points), y(DEPTH), y(low), CREAM)
-        m.prism(BRONZE, ring(points), y(low), y(high), ROOF)
-    m.prism(GLASS, ring(front), y(DEPTH), y(15.05), ROOF)
-    if not detail:
-        return
-    # The joints of the panels.
-    for points, low, high in ((lower, 6.4, 12.4), (upper, 8.4, 15.1)):
-        middle = np.mean(points, axis=0)
-        for a, b in zip(points, points[1:] + points[:1]):
+    # The sides that are left out, by their number: the ways in, and the wall between the two parts.
+    for points, name, middle, top, out in ((lower, IRON, 6.4, 12.4, (0, 1, 2)), (upper, CREAM, 8.4, 15.1, (3, 8))):
+        for k, (a, b) in enumerate(zip(points, points[1:] + points[:1])):
             a, b = np.array(a), np.array(b)
             long = np.linalg.norm(b - a)
-            if long < 4:
+            out_ = np.array([b[1] - a[1], a[0] - b[0]]) / long
+            look = way(*out_)
+            if k in out:
+                if k == 8:
+                    quad(m, BRONZE, at(*a, 12.4), at(*b, 12.4), at(*b, top), at(*a, top), look)
                 continue
-            out = np.array([b[1] - a[1], a[0] - b[0]]) / long
-            d = (b - a) / long
-            look = way(*out)
+            for z0, z1, colour in ((DEPTH, middle, name), (middle, top, BRONZE)):
+                quad(m, colour, at(*a, z0), at(*b, z0), at(*b, z1), at(*a, z1), look)
+            if not detail or long < 4:
+                continue
+            d = (b - a) / long                      # the joints of the panels
             for s in np.arange(long / max(1, round(long / 3.3)), long - 1, long / max(1, round(long / 3.3))):
-                p = a + d * s + out * .05
-                quad(m, IRON, at(*(p - d * .06), low), at(*(p + d * .06), low), at(*(p + d * .06), high), at(*(p - d * .06), high), look)
-            half = (low + high) / 2 + .2
-            for h0, h1, name in ((half - .06, half + .06, IRON), (high - .35, high + .12, CREAM)):
-                p, q = a + out * .08, b + out * .08
-                quad(m, name, at(*p, h0), at(*q, h0), at(*q, h1), at(*p, h1), look)
-    # The frame of the glass box and its door.
-    for c in (129.65,):
-        for l0, l1, z0, z1 in ((302.1, 303, 5, 15.1), (310, 310.9, 5, 15.1), (302.1, 310.9, 14.5, 15.15), (302.1, 310.9, 8.5, 9.1),
-                               (305.6, 305.75, 9, 14.6), (307.9, 308.05, 9, 14.6), (302.1, 310.9, 11.9, 12.05)):
-            box(m, CREAM, c - .1, c + .12, l0, l1, z0, z1)
-        quad(m, IRON, at(c + .16, 303, 5), at(c + .16, 310, 5), at(c + .16, 310, 8.5), at(c + .16, 303, 8.5), RIGHT)
-    for l, look in ((302.15, OUT), (310.95, IN)):
-        for c in np.arange(121.5, 129.6, 1.6):
-            p, q = at(c, l, 5) + .1 * look, at(c, l, 15.05) + .1 * look
-            quad(m, CREAM, p - .08 * RIGHT, p + .08 * RIGHT, q + .08 * RIGHT, q - .08 * RIGHT, look)
+                p = a + d * s + out_ * .05
+                quad(m, IRON, at(*(p - d * .06), middle), at(*(p + d * .06), middle), at(*(p + d * .06), top), at(*(p - d * .06), top), look)
+            half = (middle + top) / 2 + .2
+            for h0, h1, colour in ((half - .06, half + .06, IRON), (top - .35, top + .12, CREAM)):
+                p, q = a + out_ * .08, b + out_ * .08
+                quad(m, colour, at(*p, h0), at(*q, h0), at(*q, h1), at(*p, h1), look)
+        for part in shapely.get_parts(shapely.constrained_delaunay_triangles(shapely.Polygon(points))):
+            f = np.array([at(*p, top) for p in np.array(part.exterior.coords)[:3]])
+            m.add(ROOF, f if np.cross(f[1] - f[0], f[2] - f[0])[1] > 0 else f[::-1])
 
 
 def fences(m):
@@ -689,6 +680,7 @@ def full():
     supports(m)
     long_walls(m, True)
     ground(m, True)
+    floors(m)
     ends(m, True)
     footbridge(m, True)
     lawn(m, True)
