@@ -1,0 +1,85 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-dominion-theatre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529850,
+          181425
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/dominion-theatre.glb",
+        "sha256": "2df7341faa6b4625e7f94dd3b940d4c01b11f64bbf32ee908a54d02b592d182d",
+        "far": "models/dominion-theatre-far.glb",
+        "far_sha256": "485379add249d75b48b9c5f1559845f5d152cf574c0bec0841d64e1b9acafec4",
+        "landmark": true,
+        "replaces": {
+          "way/183366864": 14,
+          "way/424507406": 1,
+          "way/424507419": 1,
+          "way/424507423": 2,
+          "way/424852310": 1,
+          "way/424852311": 3,
+          "way/733369589": 1
+        },
+        "source": "OSM way/183366864 v14 and its parts for the plan, the Environment Agency LiDAR for the roofs and the canopy, and the photos listed for the front",
+        "reason": "A theatre of 1929 with a curved stone front that everybody passes at Tottenham Court Road",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Devil_wears_Prada_at_the_Dominion_Theatre,_July_2025.jpg",
+            "author": "No Swan So Fine",
+            "date": "2025-07-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Devil_Wears_Prada_at_Dominion_Theatre_-_side_view.jpg",
+            "author": "APK",
+            "date": "2026-05-15 18:49:42",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Devil_wears_Prada_at_the_Dominion_Theatre_and_Centre_Point,_Tottenham_Court_Road,_July_2025.jpg",
+            "author": "No Swan So Fine",
+            "date": "2025-07-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dominion_Theatre_-_geograph.org.uk_-_6466270.jpg",
+            "author": "N Chadwick",
+            "date": "2019-03-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dominion_Theatre_-_geograph.org.uk_-_6752363.jpg",
+            "author": "N Chadwick",
+            "date": "2019-11-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dominion_Theatre_-_geograph.org.uk_-_8205691.jpg",
+            "author": "Thomas Nugent",
+            "date": "2025-11-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fire_exit,_rear_of_Dominion_Theatre,_Bainbridge_St,_London_-_geograph.org.uk_-_4398625.jpg",
+            "author": "Matt Harrop",
+            "date": "2015-03-22",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
