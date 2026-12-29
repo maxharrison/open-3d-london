@@ -34,6 +34,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Count which sites visitors come from
+
+A link such as `/?from=hn` counts one visit from that site in the new table `sources`: day, source and visits, and nothing else. Only the names in `sources.js` count. README.md says how to read the totals, under "Visits". The page about the map tells people.
+
+Checked with `wrangler dev --local`: 16 messages, of which only the known names count, the limits, and all earlier checks of the visits and the email list. In Chrome, Firefox and WebKit a link counts once and the name leaves the address. A reload, an unknown name, a driven browser and a page from disk count nothing.
+
 ### 2026-12-29: Play together with a secret link
 
 Whoever opens the page with the secret link can give a name and see up to 31 other people walk, cycle, drive and fly. See **Play together** in the README. Without the link nothing changes.
