@@ -19,7 +19,7 @@ import shapely as s
 from cells import CELL, ORIGIN, OUT, TILE, cell_of, index, listed, load, save
 from check import PAINT, ROADS, heights, merge_triangles, read as read_tile
 from decks import polygonal
-from models import triangles
+from models import AHEAD, triangles, ways_down
 from names import level, read
 from profiles import ROADS as STREETS, way_width
 
@@ -169,7 +169,7 @@ def mapped(extract):
 class Surroundings:
     """What the tiles and the near files show in a cell and close around it."""
 
-    def __init__(self, cell, tiles, folders, kinds, models):
+    def __init__(self, cell, tiles, folders, kinds, models, downs):
         corner = np.multiply(cell, CELL)
         low, high = corner - AROUND, corner + CELL + AROUND
         # Triangles by level, 0 for the ground and 1 for the decks, and by use.
@@ -214,6 +214,7 @@ class Surroundings:
             solid[..., :2] = solid[..., :2] @ [[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]
             solids.append(solid + [x, z, y])
             self.spans += [bool(bridge)] * len(solid)
+        self.downs = [area for area in downs if area.intersects(s.box(*low, *high))]
         solids = np.concatenate(solids)
         self.lows, self.highs = solids[..., 2].min(axis=1), solids[..., 2].max(axis=1)
         self.spans = np.array(self.spans, dtype=bool)
@@ -263,6 +264,7 @@ class Place:
             self.deck = 0
         self.road = around.area(self.deck, ("road",), point, AROUND)
         closed = [self.road, around.area(self.deck, ("wet", "steps", "cycle"), point, AROUND)]
+        closed += around.downs
         self.level = above if self.deck else below
         for i in around.walls.query(point, predicate="dwithin", distance=AROUND):
             if np.isnan(self.level) or around.bottoms[i] < self.level + ROOM:
@@ -449,6 +451,7 @@ def main(extract, every):
                 "kinds": everything["kinds"]}
     text = (OUT / "models.js").read_text()
     finished["models"] = json.loads(text[text.index("(") + 1:text.rindex(")")])
+    finished["downs"] = [flat(area).buffer(AHEAD) for area, _ in ways_down({row[0] for row in finished["models"]})]
     things, roads, shelters = mapped(extract)
     lines, areas = s.STRtree([line for line, _ in roads]), s.STRtree(shelters)
     own = defaultdict(list)

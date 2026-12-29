@@ -17,6 +17,7 @@ from banks import Banks, tread_areas
 from cells import CELL, ORIGIN, OUT, TILE, inside, pack_mesh, planes, read_area, save, split
 from decks import ABUTMENT, DEPTH, PAVED, dig_streets, lay_out, polygonal, structure
 from far import HEIGHTS, write_far
+from models import ways_down
 from sites import dig, moved as from_cell
 from spans import join_models
 from tracks import lay_beds, platforms
@@ -32,6 +33,9 @@ BEND = .05
 GUIDE = Path("data/build/street-guide.npy")
 MAP = Path("data/build/map.png")
 SHORE = Path("data/build/shore.npy")
+# How far a walk lies above the road, in metres.
+KERB = .14
+ROADS = ("road", "paved_road", "sett_road", "bus_lane")
 WALKS = ("ground", "pavement", "asphalt_path", "steps", "plaza", "setts", "cobbles")
 
 
@@ -144,14 +148,14 @@ def surface_groups(areas, bounds, height, step, drops, treads, rim=None):
             xy = triangulate(area, bounds, step, height)
         xyz = np.dstack((xy, height(xy)))
         if walk:
-            rise = np.full(xy.shape[:2], .14)
+            rise = np.full(xy.shape[:2], KERB)
             if not drops.is_empty:
                 points, ids = np.unique(xy.reshape(-1, 2), axis=0, return_inverse=True)
                 samples = s.points(points)
                 matches, delta = ramps.query_nearest(samples, max_distance=1.5, return_distance=True, all_matches=False)
                 distances = np.full(len(points), 1.5)
                 distances[matches[0]] = delta
-                rise = .14 * np.clip(distances[ids].reshape(rise.shape) / 1.5, 0, 1)
+                rise = KERB * np.clip(distances[ids].reshape(rise.shape) / 1.5, 0, 1)
             xyz[:, :, 2] += rise
             raised.append(xyz)
         groups.append(np.concatenate([*flat, xyz]))
@@ -272,10 +276,10 @@ def merged(nearby):
     return {kind: s.union_all(polygons, grid_size=.01) for kind, polygons in nearby.items()}
 
 
-def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edge, bank):
+def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edge, bank, hole):
     """Write both detail levels of one tile. This runs in a worker process.
     water has the river and the docks, each with its kind and level, and then the beaches. edge is the line of their
-    walls, and bank has the faces of those."""
+    walls, and bank has the faces of those. The fine level leaves hole open, where a stair leads down."""
     x, y, right, bottom = bounds
     corner = np.array([x, y])
 
@@ -313,6 +317,11 @@ def build_tile(name, bounds, remaining, nearby, kinds, treads, decks, water, edg
             xy = triangulate(covered, bounds, 8, field)[:, ::-1]
             soffits.append(np.dstack((xy, field(xy) - DEPTH)))
     for step in (8, 1):
+        if step == 1 and not hole.is_empty:
+            areas, height, drops, flights, rim = levels[0]
+            hole = moved(hole)
+            areas = {kind: polygonal(area.difference(hole, grid_size=.01)) for kind, area in areas.items()}
+            levels[0] = areas, height, drops, flights, s.union_all([hole.boundary, *([rim] if rim else [])])
         ground, *raised = [surface_groups(areas, bounds, height, step, drops, flights, rim)
                            for areas, height, drops, flights, rim in levels]
         for kind, area, height in wet:
@@ -364,6 +373,11 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
     # Filter before tiling so both detail levels agree at every seam.
     smoothed = gaussian_filter(heights, SMOOTHING, mode="nearest")
     flights = without_modelled(flights, steps, layers, origin)
+    # A model that people walk down into brings its own stairs.
+    opened = ways_down()
+    downs = s.union_all([area for area, _ in opened])
+    flights = [flight for flight in flights if not flight[0].intersects(downs)]
+    layers["steps"][:] = [area for area in layers["steps"] if not area.intersects(downs)]
     # The tide is a single level in this view.
     banks = Banks(layers, flights, origin, heights, valid, land, smoothed)
     # Include the bilinear sampling footprint at the edge of a lake so shared edge vertices stay flat at every LOD.
@@ -382,6 +396,11 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
         bank = rasterize([water.buffer(1.5)], out_shape=mask.shape, transform=transform).astype(bool)
         smoothed[region][bank] = level
     dig_streets(dips, origin, heights, smoothed)
+    # The pavement meets the top step of a stair that leads down into a model, or the floor of its hall. It lies a kerb
+    # above these heights, and 1 cm above the model, or the two would flicker where they overlap.
+    opened = [(s.transform(area, lambda xy: (xy - origin) * [1, -1]), level) for area, level in opened]
+    dig([(area, area.buffer(20), level + .01 - KERB, False) for area, level in opened],
+        [s.transform(p, lambda xy: (xy - origin) * [1, -1]) for kind in ROADS for p in layers[kind]], heights, smoothed)
     lay_out(decks, layers, origin, heights, smoothed)
     roads = [deck for deck in decks if not deck.rail]
     streets = [s.transform(p, lambda xy: (xy - origin) * [1, -1])
@@ -522,8 +541,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
                 water = water, polygonal(banks.beach.intersection(box))
                 edge = banks.open.boundary.intersection(box.buffer(1))
                 bank = [faces[within(at)] for faces, at in zip((banks.faces, banks.tops), middles)]
+                hole = s.union_all([area for area, _ in opened if area.intersects(box)])
                 jobs.append(pool.submit(build_tile, folder / f"{col}_{row}", bounds, remaining, nearby, list(layers),
-                                        steps, over, water, None if edge.is_empty else edge, bank))
+                                        steps, over, water, None if edge.is_empty else edge, bank, hole))
                 tiles[col // 4, row // 4].append((col, row))
         for job in jobs:
             job.result()

@@ -18,7 +18,7 @@ from building_types import Look, dress, grand, load, looks_at, pick_types, rises
 from cells import cell_of, edges, inside as writes, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
-from models import replaced, write_models
+from models import AHEAD, replaced, ways_down, write_models
 from planting import grow
 from profiles import ROADS
 from roofs import Roofs, inset, place_stacks
@@ -725,7 +725,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
             put_on(row, tower, styles, facades)
     models = write_models(out, drawn, inside, lambda point: float(sample(local(np.array([point], dtype=float)))[0]))
 
+    # No tree stands in the way down into a model.
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered]
+                      + [area.buffer(AHEAD) for area, _ in ways_down()]
                       + works["outlines"])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     paths = s.STRtree(layers["asphalt_path"] + layers["cycleway"] + layers["paved_cycleway"] + layers["steps"])
