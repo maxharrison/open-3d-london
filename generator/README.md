@@ -51,6 +51,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `heights.py` | Compares building heights with LiDAR |
 | `cid.py` | Compares OSM with TfL cycling data |
 | `patch.py` | Puts the models of one place into a finished map. `scripts/patch.sh` runs it. |
+| `patch_heights.py` | Puts the heights of the survey into a finished map, without building its ground |
 
 Run a tool with `uv run --locked generator/src/audit.py` after a build. The audit covers the area that was built last. A type is partly drawn when some of its features are missing or incomplete, and the reasons follow in brackets. It judges ground areas by their surface alone, so a pitch drawn as plain grass counts as drawn.
 
