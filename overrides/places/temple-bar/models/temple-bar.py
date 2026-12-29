@@ -4,7 +4,8 @@ to Paternoster Square.
 x runs along the gate to the east, y through it to the north and z up from the ground, from the middle of the outline in
 OSM, all in metres. OSM gives the plan. The heights come from a photo of the north front, at the scale of the outline.
 They agree with the 19 feet of the middle arch and the 44 feet of the whole that Parliament was told in 1984. In the
-survey the top is about half a metre higher, but there the roof lies 3 m too far west, so it does not decide. Both fronts are alike, except for their statues."""
+survey the top is about half a metre higher, but the roof lies 3 m too far west there, so it does not decide. Both fronts
+are alike, except for their statues."""
 
 import json
 import struct
