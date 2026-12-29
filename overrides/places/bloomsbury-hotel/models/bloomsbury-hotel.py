@@ -11,7 +11,7 @@ import shapely as s
 from kit import Front, Model
 
 MATERIALS = {"brick": (0x8B6456, 0, .9), "white": (0xD9D7D0, 0, .7), "stone": (0xBBB3A2, 0, .85), "glass": (0x4C5A62, .3, .12),
-             "tile": (0x76594B, 0, .9), "roof": (0x928F88, 0, .95), "iron": (0x25272A, .2, .6)}
+             "tile": (0x5E5650, 0, .9), "roof": (0x928F88, 0, .95), "iron": (0x25272A, .2, .6)}
 E0, N0 = 529918, 181465
 p = lambda e, n: (529000 + e - E0, 181000 + n - N0)
 NW, NE = np.array(p(896.54, 483.23)), np.array(p(921.28, 492.69))
