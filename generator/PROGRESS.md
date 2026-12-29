@@ -12,6 +12,7 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 ## Faults to fix
 
+- [ ] Stratford: platform 15 of the Jubilee line, way/48017710, is not drawn, because OSM gives it layer -1 and its track, way/48017674, none. At E538604 N184278 the tracks and platforms rise to 7.05 m below a flat roof at 8.25 m. The roof is on `modeller-stratford-inside`. Find out which of the two heights is wrong.
 - [ ] London Bridge: the edge of the bus station deck, way/282348817, runs through the glass hall of the station near E532925 N180175. Two walls below it cross the way to the Underground, from E532881 N180175 to E532909 N180207 and from E532869 N180185 to E532896 N180217.
 - [ ] Allow `level` as a number for models with `replaces`, as for those with `alone`. Now such a model moves up or down with the ground at its point. In `london-7` Euston, Charing Cross and Paddington moved by 0.2 to 0.3 m, away from the heights in their `tracks`.
 - [ ] Streets near viaducts that are still steep: Dock Road at E539796 N180572 (31%), Marshgate Lane at E537924 N183622 (49%), Leamore Street at E523002 N178666 (35%), and the service roads at E528473 N185387 (66%) and E542665 N174881 (34%).
