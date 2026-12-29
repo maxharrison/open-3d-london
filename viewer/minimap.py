@@ -48,7 +48,7 @@ def standing():
     for _, file, x, _, z, turn, _, kind, far, *_ in models:
         if kind != 2:
             continue
-        data = read(TILES / f"{file}{'_far' * far}.js")
+        data = read(TILES / f"{file}{'_far' * bool(far)}.js")
         length = struct.unpack("<I", data[12:16])[0]
         gltf = json.loads(data[20:20 + length])
 

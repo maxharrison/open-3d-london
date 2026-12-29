@@ -239,7 +239,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     // This empties the picture, so do it right before drawing.
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     controls.step(now);
-    const low = driving.active || cycling.active || roaming.walking || roaming.riding;
+    const low = driving.active || cycling.active || roaming.walking;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
       const x = target.x - mesh.position.x, z = target.z - mesh.position.z;
@@ -261,7 +261,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     }
     // Preserve depth precision between the asphalt and deck as we zoom out. Reversed depth does not need it, and then a tower
     // close to the camera stays whole.
-    camera.near = roaming.active ? (roaming.walking || roaming.riding ? .15 : .35) : Math.max(.1, Math.min(controls.getDistance() * .01, camera.reversedDepth ? .5 : Infinity));
+    camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, Math.min(controls.getDistance() * .01, camera.reversedDepth ? .5 : Infinity));
     // While driving or walking, draw only the nearest 1.6 km. Distant tiles then fall
     // outside the frustum, so they neither load nor draw.
     // The start screen covers the left, or the foot of a phone. Move the middle of the picture into the free part.
