@@ -6,6 +6,7 @@ first argument, and --all to write the names in every piece in index.js."""
 import argparse
 import json
 from collections import Counter, defaultdict
+from pathlib import Path
 
 import numpy as np
 import shapely as s
@@ -31,9 +32,11 @@ TOGETHER, SAME = 250, 400
 SHORT, LONG, AROUND = 50, 200, 1000
 # A long street belongs to the district of most of its points, which lie this far apart.
 STRIDE = 25
-SIGHTS = {"building", "tourism", "amenity", "leisure", "historic", "man_made", "natural", "waterway", "landuse"}
-NO_SIGHTS = {"highway", "boundary", "place", "route", "shop", "office", "public_transport", "brand", "brand:wikidata",
-             "network"}
+SIGHTS = {"building", "tourism", "amenity", "leisure", "historic", "man_made", "natural", "waterway", "landuse", "shop"}
+# A shop counts with a wikidata tag of its own, such as Harrods, but not with that of its brand.
+NO_SIGHTS = {"highway", "boundary", "place", "route", "office", "public_transport", "network"}
+# Names that people use and OSM does not have, by hand, as {"way/123": ["Heal's"]}.
+NAMES = Path("overrides/rules/names.json")
 
 
 def groups(shapes, reach):
@@ -77,6 +80,7 @@ def streets(extract, land):
 def things(extract, land, modelled):
     """The stations, pubs, sights and areas, like streets, and the districts as (name, point, size)."""
     found, districts = [], []
+    called = json.loads(NAMES.read_text()) if NAMES.exists() else {}
     over = s.STRtree([line for tags, line in read(extract, "lines", "highway IS NOT NULL")
                       if tags.get("bridge", "no") != "no"])
     asked = " OR ".join(f"other_tags LIKE '%\"{key}\"%'" for key in ("railway", "wikidata"))
@@ -93,15 +97,16 @@ def things(extract, land, modelled):
             shape = shape.intersection(land)
             if shape.is_empty:
                 continue
-            model = ({f"way/{tags.get('osm_way_id')}", f"relation/{tags.get('osm_id')}"} & modelled
-                     and tags.get("building") and "indoor" not in tags)
+            keys = {f"way/{tags.get('osm_way_id')}", f"relation/{tags.get('osm_id')}"} if (
+                layer == "multipolygons") else set()
+            model = keys & modelled and tags.get("building") and "indoor" not in tags
             if place in PLACES:
                 kind = AREA
             elif tags.get("railway") == "station":
                 kind = STATION
             elif tags.get("amenity") == "pub":
                 kind = PUB
-            elif model and layer == "multipolygons" or (
+            elif model or (
                     "wikidata" in tags and tags.keys() & SIGHTS and not {
                         key for key in tags.keys() & NO_SIGHTS if tags[key]}):
                 kind = SIGHT
@@ -113,6 +118,7 @@ def things(extract, land, modelled):
             estate = place == "neighbourhood" and (layer == "multipolygons" or tags["name"].endswith("Estate"))
             point = shape.representative_point()
             others = tags.get("alt_name", "").split(";") if kind in (STATION, SIGHT) else []
+            others += [name for key in keys for name in called.get(key, ())]
             for name in {tags["name"], *(other.strip() for other in others)} - {""}:
                 found.append((name, kind, point, SIZES.get(kind) or (ESTATE if estate else PLACES[place]), 0, 0,
                               [point]))

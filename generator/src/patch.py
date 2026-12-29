@@ -487,7 +487,7 @@ def main(place, source, target, code, deep):
                 if tuple(map(int, cell.split("_"))) not in cells}
         was, now = (value["gone"].get(name, {}) for value in (old, new))
         gone = kept | now
-        # Where the map has other rows than the block, only a model of this place takes the numbers of the block.
+        # Where the map has other rows than the block, only a model of this place takes all the numbers of the block.
         live = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()}
         for cell, (numbers, places) in other.items():
             if name in mine and was.get(cell) != now.get(cell):
@@ -496,7 +496,10 @@ def main(place, source, target, code, deep):
                     sys.exit(f"The map has no row for a building in near_{cell}.js that {name} hides.")
                 gone[cell] = sorted(at for found in rows_of for at in found)
             else:
-                gone[cell] = [numbers[number] for number in live.get(cell, []) if numbers[number] is not None]
+                stay = {at for at in numbers if at is not None}
+                gone[cell] = sorted([numbers[number] for number in live.get(cell, []) if numbers[number] is not None]
+                                    # A building that this place cuts has new rows, which stay as hidden as before.
+                                    + [at for number in now.get(cell, []) for at in places[number] if at not in stay])
             if not gone[cell]:
                 del gone[cell]
         if name in renumbered or not rows and name in new["gone"]:
