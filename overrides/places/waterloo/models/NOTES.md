@@ -15,8 +15,8 @@
 
 | Way | East | North | Height |
 | --- | ---: | ---: | ---: |
-| Victory Arch, up the steps | 531005.2 | 180005 | 7.3 m |
-| Door on the side road, five steps up | 531123.0 | 179975.5 | 10.5 m |
+| Victory Arch, up the steps | 531005.3 | 180008 | 7.3 m |
+| Door on the side road, five steps up | 531124.0 | 179977.3 | 10.5 m |
 | Waterloo Road, through a brick arch and up the moving stairs | 531194 | 179932.7 | 3.3 m |
 | York Road side, into the lower hall | 530962 | 179956 | 5.1 m |
 
@@ -36,7 +36,7 @@ Each is a closed dark grille with steel bars, 4.6 m wide and 2.53 m high above 4
 
 The first four stand in `TUBE_DOORS` in `waterloo-inside.py`. To open one, leave out the sheet called `DARK` and its bars in `underground()`, in both files.
 
-The entrance of the Underground in Waterloo Road needs a clear space 20 m wide, 16 m deep and 5.1 m high at E531156 N179962. No triangle of the three models is in it. People reach it through the second and the third brick arch, at E531171.6 N179961.4 and E531177.2 N179954.2.
+The entrance of the Underground in Waterloo Road needs a clear space 20 m wide, 16 m deep and 5.1 m high at E531156 N179962. No triangle of the three models is in it. People reach it through the second and the third brick arch, at E531171.8 N179961.5 and E531177.4 N179954.3.
 
 ## Differences from the real station
 

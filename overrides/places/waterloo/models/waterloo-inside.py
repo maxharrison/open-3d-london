@@ -41,7 +41,7 @@ CLOCK = 84.6, 86.6, 20.4
 MOVING = [((140.9, 28.1), (150.4, 19.3)), ((64.9, 107.2), (75.4, 103.3)), ((124.2, 59.9), (116.9, 68.8))]
 KIOSKS = [([(73, 59), (75.5, 62), (82, 57.3), (79.7, 54.3)], RED), ([(87.8, 48.1), (93.8, 43.6), (97.3, 48.6), (92.9, 54)], BLUE),
           ([(100.6, 62.4), (96.4, 57.8), (93.6, 60.4), (97.8, 65)], RED), ([(103.3, 35.5), (105.7, 37.7), (110, 33.2), (107.6, 30.8)], RED)]
-MACHINES = [((44, 96.5), (52.5, 90.2)), ((120.5, 34), (127, 28.2))]
+MACHINES = [((58, 95), (66.5, 88.7)), ((120.5, 34), (127, 28.2))]
 BOOTS = [(43.73, 43.85), (51.84, 37.57), (67.13, 57.24), (59.02, 63.5)]
 
 
@@ -432,9 +432,9 @@ def clock(m):
     for k in range(4):
         d = np.array([np.cos(k * np.pi / 2 + .87), np.sin(k * np.pi / 2 + .87)])
         r = np.array([-d[1], d[0]])
-        p = np.array([e, n]) + d * .62
+        p = np.array([e, n]) + d * 1.04
         f = Front(m, p - r, p + r, (e, n))
-        f.relief(DARK, s.Point(1, h(z)).buffer(1.02, 6), -.35, 0)
+        f.relief(DARK, s.Point(1, h(z)).buffer(1.02, 6), -.3, 0)
         f.relief(WHITE, s.Point(1, h(z)).buffer(.86, 6), .02, .02, "none")
         for i in range(12):
             a = i * np.pi / 6
@@ -444,7 +444,8 @@ def clock(m):
         for angle, long in ((np.radians(90 - 305), .46), (np.radians(90 - 60), .68)):
             tip = (1 + (-1 if hand else 1) * long * np.cos(angle), h(z) + long * np.sin(angle))
             f.relief(DARK, s.LineString([(1, h(z)), tip]).buffer(.045, cap_style="flat"), .05, .05, "none")
-    m.prism(DARK, [(e - .55, n - .55), (e + .55, n - .55), (e + .55, n + .55), (e - .55, n + .55)], h(z + .9), h(z + 1.25))
+    c, w = np.array([np.cos(.87), np.sin(.87)]) * .72, np.array([e, n])
+    m.prism(DARK, lane(w - c, w + c, .72), h(z - .8), h(z + 1.15))
 
 
 def middle(m, detail):
@@ -480,8 +481,8 @@ def middle(m, detail):
     f = Front(m, a, b, BOOTS[0])
     f.relief(BLUE, s.box(.8, h(FLOOR + 4.4), f.length - .8, h(18.4)), .05, .05, "none")
     # Benches with their backs to each other, and dark plates in the white floor
-    for (e, n), turn in (((58, 82), 40), ((70, 74), 40), ((83, 66), 40), ((99, 50), 40), ((112, 44), 40), ((40, 108), 15), ((-4, 125), 5), ((-22, 131), 0),
-                         ((133, 45), 55), ((60, 95), 20)):
+    for (e, n), turn in (((54, 84), 40), ((70, 74), 40), ((83, 66), 40), ((99, 50), 40), ((112, 44), 40), ((40, 108), 15), ((-4, 125), 5), ((-22, 131), 0),
+                         ((133, 45), 55), ((46, 99), 30)):
         d = np.array([np.cos(np.radians(-turn)), np.sin(np.radians(-turn))])
         p = np.array([e, n], float)
         for off in (-.32, .32):

@@ -193,9 +193,9 @@
       "properties": {
         "action": "add",
         "file": "models/waterloo-inside.glb",
-        "sha256": "50aa4b32247b848cacd48a10c1c353306fa6cbf8bac37246c320fb01d9cd960e",
+        "sha256": "5d01861e77606676d1e15d195bcf1b20bf1e26466a64804796f9a6f5d3599ddd",
         "far": "models/waterloo-inside-far.glb",
-        "far_sha256": "f22197c7925d4279e43c557c515c86386b4ed08723155b84dcd71255865291de",
+        "far_sha256": "641a964e22ff55abc649554e8b5c911f1daf42d998c8fba8715f94da34d486b4",
         "alone": true,
         "level": 3.61,
         "source": "OSM level tags for the gates, balcony, stairs, moving stairs, shops, kiosks, clock and lower hall, EA 1 m LiDAR for the ground below the lower hall, the listed photos for heights, shapes and colours. The model of the Underground gives the place of its three gates.",
