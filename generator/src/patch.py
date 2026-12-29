@@ -128,7 +128,10 @@ def merge(live, old, new):
         front = data[3][row[7]] if row[7] >= 0 else None
         return json.dumps([row[:5], data[0][row[5]], row[6], front and [data[0][front[0]], *front[1:]], row[8:]])
 
-    if len(live[1]) != len(old[1]) or any([a[4], a[6]] != [b[4], b[6]] or abs(a[3] - b[3]) >= .03
+    def spot(row):
+        return np.append(np.reshape(row[0][0], (-1, 2)).mean(axis=0), row[3])
+
+    if len(live[1]) != len(old[1]) or any(a[6] != b[6] or np.abs(spot(a) - spot(b)).max() >= .5
                                           for a, b in zip(live[1], old[1])):
         return None
     found = plain(live)
