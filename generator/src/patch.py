@@ -44,9 +44,12 @@ def spots(folder):
         if path.stem == "furniture":
             # furniture.py puts these in.
             continue
-        if path.stem not in LAYERS:
+        # The build leaves out what is not reviewed yet.
+        entries = [entry for entry in json.loads(path.read_text())["features"]
+                   if entry["properties"].get("reviewed", True)]
+        if entries and path.stem not in LAYERS:
             sys.exit(f"{path.relative_to(ROOT)} changes the streets or the ground. Build the piece.")
-        for entry in json.loads(path.read_text())["features"]:
+        for entry in entries:
             props, shape = entry["properties"], entry["geometry"]
             if "bridge" in props:
                 sys.exit(f"{entry['id']} is a bridge, which changes the deck of a road. Build the piece.")
