@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/heals.glb",
-        "sha256": "b12820317d7c85e9d660e185713e0f9ddecaeb0078adfb43cdbb013bd573a7e3",
+        "sha256": "8b78269b94dda9357e4fef73348a45fb8f8f3d15a338be7d9e83c6830d88d5c1",
         "far": "models/heals-far.glb",
-        "far_sha256": "ca35055dd78af63ea16e759596c3248ed92747ec52375c9b91d7e53118e2c5e8",
+        "far_sha256": "787b1470fc61dc2d494333199fe15299218ef5cf62e81c4733f537088917bb6d",
         "landmark": true,
         "replaces": {
           "way/40770458": 21

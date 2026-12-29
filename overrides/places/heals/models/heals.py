@@ -15,7 +15,7 @@ import numpy as np
 import shapely as s
 from kit import Front, Model
 
-MATERIALS = {"stone": (0xC6BFB3, 0, .85), "tile": (0x8A4B38, 0, .85), "brick": (0x8A7560, 0, .9), "glass": (0x4A5860, .3, .12),
+MATERIALS = {"stone": (0xC6BFB3, 0, .85), "tile": (0x73503F, 0, .85), "brick": (0x8A7560, 0, .9), "glass": (0x4A5860, .3, .12),
              "white": (0xD6D6D0, 0, .7), "blue": (0x3E7FA6, .1, .4), "gold": (0xB08C45, .4, .4), "dark": (0x4A4844, 0, .8)}
 E0, N0, LIFT = 529520, 181890, .13
 NORTH, SOUTH = np.array([529504.9-E0, 181903.4-N0]), np.array([529526.4-E0, 181870.9-N0])
