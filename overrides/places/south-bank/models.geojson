@@ -726,6 +726,37 @@
         "source": "OSM way/26595518 v19, Environment Agency LiDAR",
         "reason": "The university tower with its set back roof plant"
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-st-johns-waterloo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531133,
+          180093
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-johns-waterloo.glb",
+        "sha256": "e8ed15aa2d71dde8af58adc1149673d87d80cabbfee8f45283b81fb87fb05173",
+        "far": "models/st-johns-waterloo-far.glb",
+        "far_sha256": "802bc5b0f7da5158ee74652e2cdfafbe1cb3a52e79586e5f02324d6dc7df8931",
+        "replaces": {
+          "way/46251141": 14
+        },
+        "source": "OSM way/46251141 v14, Environment Agency LiDAR and the photos listed",
+        "reason": "The classical portico, clock and stepped steeple",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=187985377",
+            "author": "Matt Brown",
+            "date": "2026-03-25 16:26:36",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
     }
   ]
 }

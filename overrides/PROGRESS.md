@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Compared the church with the garden photo and checked 0.954 overlap. The survey misses the steeple, so its height is estimated.
+
 - 2026-12-29. Checked the set back roofs and street frontage in the map and 0.937 overlap. The window rhythm is estimated.
 
 - 2026-12-29. Checked the university frontage and raised roofs in the map and 0.973 overlap. The light wells are simplified.
