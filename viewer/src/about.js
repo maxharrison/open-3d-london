@@ -32,6 +32,7 @@ export const about = `
   <p>Some landmarks are modelled by hand after photographs${SOURCE && ', which the source code lists with their authors and licences'}.</p>
   <p>Drawn with ${link('https://threejs.org', 'Three.js')} under the ${link('https://github.com/mrdoob/three.js/blob/dev/LICENSE', 'MIT licence')}.
     The page sets no cookies, does not track you and loads nothing from other sites.</p>
+  <p>Not connected with Transport for London.</p>
   <h2>What the page counts</h2>
   <p>I want to know which parts of London people visit, to improve those first. So the page counts in which squares of 768 metres
     you are, for how many seconds, and whether you walk, cycle, drive, fly, ride the Tube or look around. It also counts in which
