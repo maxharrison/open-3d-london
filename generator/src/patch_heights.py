@@ -11,22 +11,18 @@ import shutil
 import struct
 import subprocess
 import sys
-from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from difflib import SequenceMatcher
 from functools import partial
 from pathlib import Path
 
 import numpy as np
 
-import far
-from cells import CELL, load, save
-from patch import ROOT, compare, git, read, write
+from cells import load, save
+from patch import ROOT, blocks, compare, frames, git, merge, plain, read, write
 
 BUILDS = ROOT / "data/heights"
 # What decides about the buildings. The rest of the code is that of the map.
 NEW = ("objects", "lidar", "heights", "models", "towers", "overrides")
-FLOOR = 3.5
 # The build stops here, when it knows the rows of each cell.
 STOP = "    def index(layers, constraints):\n        trees = {}\n"
 RESULT = '''    import os, pickle
@@ -81,71 +77,6 @@ def build(piece, code, before):
                            env=os.environ | {"AREA": piece})
         if not (folder / "data/build/objects.pkl").exists():
             sys.exit(f"The build failed. See {folder / 'build.log'}")
-
-
-def plain(value):
-    """A value as it is after a way through a file."""
-    return json.loads(json.dumps(value))
-
-
-def merge(live, old, new):
-    """The near file of the map with what new has more or less than old. Styles and facades have a number in each file,
-    and plant, doors and stacks name their row."""
-    def full(data, row):
-        front = data[3][row[7]] if row[7] >= 0 else None
-        return json.dumps([row[:5], data[0][row[5]], row[6], front and [data[0][front[0]], *front[1:]], row[8:]])
-
-    if len(live[1]) != len(old[1]) or any([a[4], a[6]] != [b[4], b[6]] or abs(a[3] - b[3]) >= .03
-                                          for a, b in zip(live[1], old[1])):
-        return None
-    found = plain(live)
-    found[1], found[2], found[4], found[5] = [], {}, {}, {}
-
-    def number(value, known):
-        if value not in known:
-            known.append(value)
-        return known.index(value)
-    same = SequenceMatcher(None, [full(old, row) for row in old[1]], [full(new, row) for row in new[1]], autojunk=False)
-    for tag, i, j, m, n in same.get_opcodes():
-        for step, k in enumerate(range(m, n)):
-            row, at = list(new[1][k]), str(len(found[1]))
-            if tag == "equal":
-                row = live[1][i + step]
-            else:
-                row[5] = number(new[0][row[5]], found[0])
-                if row[7] >= 0:
-                    base, *front = new[3][row[7]]
-                    row[7] = number([number(new[0][base], found[0]), *front], found[3])
-            found[1].append(row)
-            for part in (2, 4, 5):
-                value = new[part].get(str(k))
-                if tag == "equal" and old[part].get(str(i + step)) == value:
-                    value = live[part].get(str(i + step))
-                if value is not None:
-                    found[part][at] = value
-    return found
-
-
-def frames(tiles, pieces, cell):
-    """The bare floors above the walls of a building site, which only the far file holds as blocks."""
-    found = []
-    for col in range(cell[0] - 1, cell[0] + 2):
-        for row in range(cell[1] - 1, cell[1] + 2):
-            if (col, row) not in pieces:
-                continue
-            for site in json.loads(load(tiles / pieces[col, row] / f"sites_{col}_{row}.js")):
-                for ring, _, base, _, clad, floors, _ in site[2]:
-                    ring = np.reshape(ring, (-1, 2)) + np.multiply((col - cell[0], row - cell[1]), CELL)
-                    middle = ring.mean(0)
-                    if floors > clad and (middle >= 0).all() and (middle < CELL).all():
-                        found.append([[ring.round(2).ravel().tolist()], base + clad * FLOOR, base + floors * FLOOR,
-                                      base, 1, "C", 0, -1, "", (floors - clad) * FLOOR, 0])
-    return found
-
-
-def blocks(near, hidden, bare):
-    rows = [row for number, row in enumerate(near[1]) if number not in hidden]
-    return far.blocks(rows + [[*row[:5], len(near[0]), *row[6:]] for row in bare], [*near[0], far.CONCRETE], near[3])
 
 
 def put_cell(source, target, pieces, job):
