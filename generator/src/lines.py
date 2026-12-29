@@ -31,6 +31,8 @@ STRAIGHT = 4
 # The least radius of a curve between two stations, and the courses to try for it, the best one first: how far from a
 # station the track is free, and how much the course of OSM counts.
 TIGHT = 90
+# No train goes through a curve that is tighter than this.
+SHARP = 45
 COURSES = [(FREE, 1), (FREE, .1), (FREE / 2, 1), (FREE / 2, .1), (FREE / 4, 1), (FREE / 4, .1), (FREE, .001)]
 # How stiff a track is, in plan and in height.
 STIFF, LEVEL = 8e7, 1e10
@@ -245,6 +247,8 @@ class Track:
             if one["station"] == two["station"]:
                 least[:, number] = 0
         self.lay(paths, ways, [COURSES[k] for k in least.argmax(axis=0)])
+        # The ways that no train can take, by their number.
+        self.sharp = np.flatnonzero((least[:, 1:-1] > 0).any(axis=0) & (least[:, 1:-1].max(axis=0) < SHARP)) + 1
         # Only what is drawn has to keep clear of others.
         inside = np.flatnonzero(self.fixed)
         at = np.arange(len(self.fixed))
@@ -470,7 +474,12 @@ def tracks_of(extract, names):
     found = []
     for line, own in sorted(stations(names).items()):
         network = Network(extract, line)
-        found += [Track(network, line, order, ways) for order, ways in chains(network, own)]
+        for order, ways in chains(network, own):
+            track = Track(network, line, order, ways)
+            # Two stations whose models lie so that no train can go between them have a tunnel each, without trains.
+            ends = [0, *track.sharp, len(order)]
+            found += [track] if len(ends) == 2 else [
+                Track(network, line, order[a:b], ways[a:b - 1]) for a, b in zip(ends, ends[1:])]
     above = crossings(found)
     for _ in range(200):
         clear = part(found, above)
