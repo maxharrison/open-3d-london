@@ -1002,10 +1002,11 @@
           "building:colour": "#b3aca1",
           "window:colour": "#43494f",
           "map:tower": "frame",
-          "map:tower:colour": "#b3aca1"
+          "map:tower:colour": "#b3aca1",
+          "height": "123"
         },
         "source": "https://commons.wikimedia.org/wiki/File:South_Bank_buildings_from_Waterloo_Bridge_-_2022-09-10.jpg (The wub, 2022-09-10, CC BY-SA 4.0)",
-        "reason": "One Casson Square. A pale stone grid with tall dark windows. The photo shows the group, not which tower is which. The colours are read from the photo, and set a little darker and greyer, because the page shows them brighter.",
+        "reason": "One Casson Square. A pale stone grid with tall dark windows. The photo shows the group, not which tower is which. OSM says 105 m, but LiDAR (2022 composite, © Environment Agency, OGL v3.0) reads a median of 122 m and a p90 of 123 m. The colours are read from the photo, and set a little darker and greyer, because the page shows them brighter.",
         "reviewed": true
       }
     },
