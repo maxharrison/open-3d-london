@@ -757,6 +757,47 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-union-jack-club",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531238,
+          179977
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/union-jack-club.glb",
+        "sha256": "c5ab04dc90aaf6e73dc439e82d6bc2e73cc1b379e7b2ce9a376c1272d12fa269",
+        "far": "models/union-jack-club-far.glb",
+        "far_sha256": "46670ac072ac8e62d6a991e8c3c1d3708b9af2e6d75a41e2e4cb43998797014d",
+        "replaces": {
+          "way/332789587": 13,
+          "way/939967789": 4,
+          "way/1487939497": 1,
+          "way/1487939498": 1,
+          "way/1487939499": 1,
+          "way/1487939500": 1,
+          "way/1487939501": 1,
+          "way/1487939502": 1,
+          "way/1487939503": 1,
+          "way/1487939504": 1,
+          "way/1487939505": 1
+        },
+        "source": "OSM way/332789587 v13, way/939967789 v4, way/1487939497 v1, way/1487939498 v1, way/1487939499 v1, way/1487939500 v1, way/1487939501 v1, way/1487939502 v1, way/1487939503 v1, way/1487939504 v1, way/1487939505 v1, Environment Agency LiDAR and the photos listed",
+        "reason": "The tall slab and lower wings facing Waterloo",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113593174",
+            "author": "Stephen Richards",
+            "date": "2011-08-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
     }
   ]
 }
