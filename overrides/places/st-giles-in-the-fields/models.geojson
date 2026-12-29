@@ -108,6 +108,42 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-resurrection-gate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529938,
+          181256
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/resurrection-gate.glb",
+        "sha256": "977bbfce30bae810fed70186efef4715c0acbc004d84eb1fef84cd7d774de76a",
+        "far": "models/resurrection-gate-far.glb",
+        "far_sha256": "af83a55b32ae84b00db1a89d90132efb8fc0800e5241e7cd73224150e840c56a",
+        "alone": true,
+        "level": 24.7,
+        "source": "OSM node/5840695152 v4 for the place, and the photos listed for the columns and the height. The survey does not show it.",
+        "reason": "The old gateway of the churchyard, which OSM has only as a gate in the fence. It stands alone because OSM has no building there.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Giles_in_the_Fields_15_June_2016.jpg",
+            "author": "Philafrenzy",
+            "date": "2016-06-15 17:27:51",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0043.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-09",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
