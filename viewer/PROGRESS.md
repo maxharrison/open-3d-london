@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: A link to this place
+
+**Copy a link to this place** in the menu copies a link that opens the page at the same spot with the same view, and starts the same trip on foot, on a bike or in a car. README.md has the form under "Open at a fixed view".
+
+Checked: 21 links there and back, nine of them in streets above the Tube line and seven below ground, on foot, by bike, by car and from above. Spot, height and view are the same to 10 cm. Links with missing or wrong numbers show the whole map. A second link in the same tab opens too. On a phone a link to a car walks. Copying works in Chrome, Firefox and WebKit.
+
+Open: the link does not say which car or bike it was. From a plane it opens the view and no flight.
+
 ### 2026-12-29: Nobody falls through the street into the Tube
 
 Modeller saw people fall from Oxford Street into the tunnel at the start of a walk. For a moment the ground of the street was gone, and the tunnel was the only floor left. Three things took the ground away.

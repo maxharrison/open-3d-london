@@ -437,6 +437,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
   }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
+  const LINK = document.querySelector('link[rel=canonical]').href + '#';
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
   ui.connect({
@@ -498,9 +499,17 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
         aim.set(camera.position.x + way.x / flat * reach, at.y, camera.position.z + way.z / flat * reach);
       }
       const bearing = (THREE.MathUtils.radToDeg(Math.atan2(way.x, -way.z)) + 360) % 360, tilt = THREE.MathUtils.radToDeg(Math.asin(way.y));
-      const link = document.querySelector('link[rel=canonical]').href + '#' + [...grid(aim), ...camera.position.clone().sub(aim)].map(v => +v.toFixed(1)).join();
+      const link = LINK + [...grid(aim), ...camera.position.clone().sub(aim)].map(v => +v.toFixed(1)).join();
       return `BNG E${east.toFixed(1)} N${north.toFixed(1)} · height ${up.toFixed(1)} m · ${doing}, looking to ${Math.round(bearing) % 360}°, ${Math.abs(Math.round(tilt))}° ${tilt < 0 ? 'down' : 'up'} · ${link}`;
     },
+    // A link that starts the same trip at this place and looks the same way. In the air it opens only the view.
+    link() {
+      const mode = roaming.walking ? 'walk' : cycling.active ? 'cycle' : driving.active && 'drive';
+      if (!mode) return this.where().split(' · ').at(-1);
+      const { x, y, z } = travel.pos, bearing = (Math.PI - (mode === 'walk' ? travel.outlook : travel.heading)) * 180 / Math.PI;
+      return LINK + [mode, ...[origin[0] + x, origin[1] - z, y, (bearing % 360 + 360) % 360, ...mode === 'walk' ? [Math.asin(camera.getWorldDirection(new THREE.Vector3()).y) * 180 / Math.PI] : []].map(v => +v.toFixed(1))].join();
+    },
+    aboard: () => roaming.aboard,
     whole: () => view('city'),
     leave: () => travel.stop(),
     resume() {
@@ -538,6 +547,17 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
   if (!location.hash && spots.length) ui.openStart();
+  // A link of somebody else starts their trip.
+  const [mode, ...at] = location.hash.slice(1).split(','), [e, n, y, bearing, tilt] = at.map(Number), x = e - origin[0], z = origin[1] - n;
+  if (['walk', 'cycle', 'drive'].includes(mode) && stream.has(x, z) && Number.isFinite(y + bearing)) {
+    const heading = Math.PI - THREE.MathUtils.degToRad(bearing);
+    if (mode === 'drive' && !ui.touch) driving.teleport(x, z, y, heading);
+    else if (mode === 'cycle' && !ui.touch) cycling.teleport(x, z, y, heading);
+    // A start looks for a floor up to 3 m higher, but this height is exact.
+    else roaming.startAt('walk', { x, y: y - 2.5, z, heading, tilt: THREE.MathUtils.degToRad(tilt) });
+  }
+  // Another link in the same tab changes only the end of the address.
+  addEventListener('hashchange', () => location.reload());
   if (timing) testSpeed({
     gl, ui, setting, look, clock, spent: stream.spent,
     // Draw a share of the pixels each way. Return how many that is.
