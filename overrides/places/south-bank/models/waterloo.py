@@ -41,6 +41,45 @@ class Block(Model):
                 f.box(trim, x - .035, x + .035, base, top - .32 * step, .065, .1)
 
 
+    def tint(self, name, colour):
+        """One more colour. The part of the name before the colon picks the texture."""
+        self.materials[name] = (colour, 0, .84)
+        self.tris[name] = []
+
+    def grid(self, f, s0, s1, z0, z1, rows, pitch, wide, sill, high, wall, frame="white", cols=2, panes=2, depth=.2):
+        """Separate windows in a plain wall. The wall stands in front of long strips of glass, and leaves them open."""
+        n = max(1, round((s1 - s0) / pitch))
+        w, step = (s1 - s0) / n, (z1 - z0) / rows
+        side = (w - wide) / 2
+        flat = (0, 1, 3, 4, 5)
+        if self.far:
+            for z in z0 + step * np.arange(rows) + sill:
+                f.box("glass", s0, s1, z, z + high, 0, .06, flat)
+            for x in s0 + w * np.arange(n + 1):
+                f.box(wall, max(s0, x - side), min(s1, x + side), z0, z1, 0, .12, flat)
+            return []
+        for r in range(rows):
+            z = z0 + r * step
+            f.box("glass", s0, s1, z + sill, z + sill + high, 0, .04, (0, 1, 4))
+            f.box(wall, s0, s1, z + sill + high, z + step + (sill if r < rows - 1 else 0), 0, depth - .01, (4,))
+            for k in range(1, panes):
+                h = z + sill + high * k / panes
+                f.box(frame, s0, s1, h - .035, h + .035, .04, .08, (3, 4, 5))
+            for h in (z + sill, z + sill + high - .07):
+                f.box(frame, s0, s1, h, h + .07, .04, .1, (3, 4, 5))
+        f.box(wall, s0, s1, z0, z0 + sill, 0, depth - .01, (4,))
+        for i in range(n + 1):
+            x = s0 + i * w
+            f.box(wall, max(s0, x - side), min(s1, x + side), z0, z1, 0, depth, (4,))
+        for i in range(n):
+            x = s0 + i * w + side
+            for k in range(cols + 1):
+                c = x + wide * k / cols
+                t = .07 if k in (0, cols) else .04
+                f.box(frame, c - t, c + t, z0 + sill, z1 - step + sill + high, .04, .09, (0, 1, 4))
+        return [s0 + i * w for i in range(n + 1)]
+
+
 def build(script, draw):
     p = Path(script)
     for far in (False, True):

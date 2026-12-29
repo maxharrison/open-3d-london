@@ -646,14 +646,22 @@
       "properties": {
         "action": "add",
         "file": "models/county-hall-north.glb",
-        "sha256": "fea8dff15b34f2ad7902a989c9e27f978a5979514ed32d7eb257815f34e22675",
+        "sha256": "d2f2a1d24f3e70ebf635c93ce1ec52d4f1b14ab9e4f1f7d7ea7fa25f01f1e668",
         "far": "models/county-hall-north-far.glb",
-        "far_sha256": "540471ececa9b3984d9717c9f76581cde2d45141a2ad1550d2f5d15ea5bbc8fc",
+        "far_sha256": "f4ff05898383e3831b5671bae16f7616224e2dbd795d9079bd082861ae03b630",
         "replaces": {
           "way/23484134": 5
         },
         "source": "OSM way/23484134 v5, Environment Agency LiDAR",
-        "reason": "The curved return of the brick and stone county offices"
+        "reason": "The curved stone block with its red tiled roof",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_Block_-_geograph.org.uk_-_8179994.jpg",
+            "author": "N Chadwick",
+            "date": "2024-09-15",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
       }
     },
     {
@@ -669,15 +677,29 @@
       "properties": {
         "action": "add",
         "file": "models/whitehouse-apartments.glb",
-        "sha256": "4e9798f80480e54c748c18fb1493d5f1b42410fb3ced2d6a04dbd46679ef8098",
+        "sha256": "7453d1486acdfc19991f98c357d9aec01e614d17b640421db20a650df60a43b9",
         "far": "models/whitehouse-apartments-far.glb",
-        "far_sha256": "f845d66a5bcb400b4fe402c22c106cf6af3cb3a0a3dadcf48c64d3caeee5d399",
+        "far_sha256": "f254194a833a054d463933c8abe386e2c705ca7dd0380eef778df70f4a84fca6",
         "replaces": {
           "way/46250964": 10,
           "way/46250965": 8
         },
         "source": "OSM way/46250964 v10, way/46250965 v8, Environment Agency LiDAR",
-        "reason": "The curved apartment frontage and set back upper floors"
+        "reason": "The curved stone ranges with a green glazed top floor",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_House_-_geograph.org.uk_-_4466192.jpg",
+            "author": "N Chadwick",
+            "date": "2014-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shell_Centre_-_geograph.org.uk_-_3291131.jpg",
+            "author": "ad acta",
+            "date": "2013-01-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
       }
     },
     {
@@ -693,14 +715,28 @@
       "properties": {
         "action": "add",
         "file": "models/franklin-wilkins.glb",
-        "sha256": "f7899dc4ac98ff2d628830b0f271294ad0273ce52961a1fe2da76d5ed6b0f581",
+        "sha256": "5a238d834b0b6664a45e775569480e699f14919d0a6eb75bf96bb51bba0e63df",
         "far": "models/franklin-wilkins-far.glb",
-        "far_sha256": "eabc33be5948a4bbe8130e6bce93e794357c45843fd8b538ef21fa34ced8053c",
+        "far_sha256": "3e918b67976fad21cc53f4b863d69ca83cf2b9b867dd70409f7b320de0cdc3a7",
         "replaces": {
           "way/26595530": 14
         },
         "source": "OSM way/26595530 v14, Environment Agency LiDAR",
-        "reason": "The long university block with projecting end bays"
+        "reason": "The long ochre block with its white windows",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Franklin-Wilkins_Building,_Stamford_Street,_SE1_-_geograph.org.uk_-_3258767.jpg",
+            "author": "Robin Stott",
+            "date": "2012-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Franklin_Wilkins_Building_-_geograph.org.uk_-_3034846.jpg",
+            "author": "Rienk Mebius",
+            "date": "2012-05-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
       }
     },
     {
@@ -716,14 +752,28 @@
       "properties": {
         "action": "add",
         "file": "models/james-clerk-maxwell.glb",
-        "sha256": "44e812f10d8a89d05f270f17889b7bdc05d08d7c3dea40aea73452b02135eac4",
+        "sha256": "07f52d1c7df4715d483a943d296b6f2cb072a730eb39ef41acd8db93a32e98f5",
         "far": "models/james-clerk-maxwell-far.glb",
-        "far_sha256": "a377eeb5225b4d11eb3a6f944be322f79eba0da67977b7c5a68823d9f672c44f",
+        "far_sha256": "f55673d07283531d21a43d67bb039c343c8edb54786f1643fc66040dedf97f6f",
         "replaces": {
           "way/26595518": 19
         },
         "source": "OSM way/26595518 v19, Environment Agency LiDAR",
-        "reason": "The university tower with its set back roof plant"
+        "reason": "The red brick block over a stone ground floor",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_King%27s_College,_Waterloo_-_geograph.org.uk_-_2279740.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2011-02-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_Bridge_House_(8668018053).jpg",
+            "author": "Reading Tom from Reading, UK",
+            "date": "2013-04-20",
+            "licence": "CC BY 2.0"
+          }
+        ]
       }
     },
     {
@@ -811,15 +861,41 @@
       "properties": {
         "action": "add",
         "file": "models/old-vic.glb",
-        "sha256": "1ff2c3121d2307a7d0eb441b2a6abdb04fc27b237872cda8d11e3a9dadc12385",
+        "sha256": "6a26960fea1e74679cf1cd381b3e89ac8b063472f145d55963efd886af2762e9",
         "far": "models/old-vic-far.glb",
-        "far_sha256": "362e12c73d75b91c3942b2a49883fc0bc2abdf3934f08041b81e554919659ace",
+        "far_sha256": "2882de1a01186b1c1bdca64474f30907a2b704eab48052b1a9d77c171e31c989",
         "replaces": {
           "way/23486376": 46,
           "way/1419141130": 3
         },
         "source": "OSM way/23486376 v46, way/1419141130 v3, Environment Agency LiDAR",
-        "reason": "The rounded entrance, cornices and street canopy at the junction"
+        "reason": "The cream front with the canopy on columns and the dark brick sides",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_Theatre,_Waterloo_Exterior_5.jpg",
+            "author": "YellowFratello",
+            "date": "2013-09-25",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_Theatre,_Waterloo_Exterior_8.jpg",
+            "author": "YellowFratello",
+            "date": "2013-09-25",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_Theatre,_Waterloo_Exterior_10.jpg",
+            "author": "YellowFratello",
+            "date": "2013-09-25",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_and_Webber_Street_-_geograph.org.uk_-_175697.jpg",
+            "author": "Derek Harper",
+            "date": "2006-05-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
       }
     },
     {
