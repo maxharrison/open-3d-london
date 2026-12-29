@@ -31,6 +31,8 @@ LAYERS = ("models", "buildings")
 # A place changes the ground no further than this from its entries. Beyond it, two builds can cut the same ground in
 # another way.
 REACH = 100
+# A triangle this small is only a leftover of the cutting, in square centimetres.
+SLIVER = 50
 # The height of a storey on a building site.
 FLOOR = 3.5
 
@@ -270,7 +272,8 @@ def carry(live, old, new, kinds):
                 gone[shape] -= 1
             else:
                 kept.append(row)
-        if +gone:
+        # A sliver that only the block has leaves no gap that anybody sees.
+        if any(s.area(s.polygons(np.reshape(shape, (3, 3))[:, :2])) > SLIVER for shape in +gone):
             return None
         added = np.reshape(list((now - was).elements()), (-1, 3)).astype(int)
         corners.append(added)
