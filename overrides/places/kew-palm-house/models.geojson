@@ -1,0 +1,102 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-kew-palm-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          518654,
+          176948
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/kew-palm-house.glb",
+        "sha256": "306a0f316cbb25d571bf752d1bb18dc8bc6a69857107f1d7d7eb757afdda97fa",
+        "far": "models/kew-palm-house-far.glb",
+        "far_sha256": "92bb2ac0acab1f4fe9314925b5fecf1b425db5a2637af84ceef8240d48ebb8fc",
+        "alone": true,
+        "level": 6.5,
+        "replaces": {
+          "way/4803632": 20,
+          "way/1583378365": 1,
+          "way/1583378366": 1,
+          "way/1583378369": 2,
+          "way/1583378370": 3,
+          "way/1583378371": 2,
+          "way/1583378372": 2,
+          "way/1583378373": 2,
+          "way/1583380269": 1,
+          "way/1583380270": 1,
+          "way/1583380271": 1
+        },
+        "source": "OSM way/4803632 v20 for the plan, the Environment Agency LiDAR for the heights and the curves of the roofs, and the photos listed for the ribs, lanterns, porches and ladders",
+        "reason": "The great curved house of iron and glass in Kew Gardens. It stands alone because its glass leans in from the foot, so that what is above 3 m covers only just 90% of the outline.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kew_Gardens_Palm_House_2025-05-14.jpg",
+            "author": "Andy Li",
+            "date": "2025-05-14",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Palm_House_in_Kew_Gardens_-_2025-02-03.jpg",
+            "author": "Jim Linwood from London",
+            "date": "2025-02-03",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Palm_House,_Kew_Gardens_-_geograph.org.uk_-_8140351.jpg",
+            "author": "PAUL FARMER",
+            "date": "2025-06-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kew_Gardens_,_Palm_House_-_geograph.org.uk_-_7884091.jpg",
+            "author": "Jim Osley",
+            "date": "2024-09-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Palm_House_from_the_north-west_-_geograph.org.uk_-_6074960.jpg",
+            "author": "Paul Coueslant",
+            "date": "2014-08-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Palm_House_at_Kew_-_geograph.org.uk_-_7687650.jpg",
+            "author": "DS Pugh",
+            "date": "2024-01-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_Royal_Botanic_Gardens,_Kew_2025_005.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2025-05-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Palm_House_at_Kew_Gardens_-_geograph.org.uk_-_6820536.jpg",
+            "author": "Marathon",
+            "date": "2021-04-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Palm_House_WLM2020.jpg",
+            "author": "Polibil",
+            "date": "2019-08-23",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
