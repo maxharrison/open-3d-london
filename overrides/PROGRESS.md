@@ -35,9 +35,15 @@ Ask the maintainer before you start one of these.
 
 ## Done
 
+- 2026-12-29. Warmed the Barbican brick paving and roofs. Checked the Lakeside Terrace, Beech Gardens and Defoe Place views, 21,459 samples per model set and the overrides. Only the brick colour changed in the 49 GLBs.
+
 Newest first. Git has the details.
 
 - 2026-12-29. Opened the Euston railway frontage for the 11.6 m Tube piazza entrance in both files. Checked both bays from 18 m away to the stair top with the viewer collision code and live pavement. The pavement is 12 to 13 cm above the nominal sill. Compared the meshes outside the frontage.
+
+- 2026-12-29: Fitted brick paving and recessed seating at the Barbican, darkened the concrete and added trailing plants. Compared six views with Commons photos. The override check and 14,540 viewer collision samples passed. Deeper seating needs a cut in the bank.
+
+- 2026-12-29: Added 32 [Barbican Estate](places/barbican-estate/NOTES.md) exterior models around the existing towers. Checked the overrides, a local map, the Commons comparisons and the raised routes in both sets of GLBs. Engine still needs to test walking. The podium levels and school wings are simplified.
 
 - 2026-12-29: Modelled round 3: St Paul's Cathedral, Temple Bar, Marble Arch, Wellington Arch, HMS Belfast with her footbridge, Battersea Power Station with its square, and the old City Hall as the building site that it is in 2026. Checked on a copy of the live tiles, with the collisions of the page: people walk up the steps of St Paul's, through all three arches, from the quay over the bridge onto the deck of HMS Belfast, across the square at Battersea and along the river past the site. Nobody gets into a building or below the steps. The interiors are closed. The ground around the old City Hall and at the pier of HMS Belfast changed, and `check.py` finds nothing new there. No full build was run. Some trees beside Battersea and the old City Hall are far too tall, which is noted for Generator.
 - 2026-12-28: Modelled round 2 of the West End, eleven models from Westminster Cathedral to 123 Victoria Street, and took three trees off the terrace of County Hall. Checked on a copy of the live tiles: people walk up the steps of the cathedral, through Admiralty Arch and into the portico of Canada House, and nobody gets into a building or below a floor. The site before Admiralty Arch is open ground now, without the invented tower and its crane. A tree beside the lion that no longer exists is gone, and The View and Verde have the colours of their photos. The next full build takes the hoarding away beside the Victoria Palace Theatre and leaves bare earth, which is noted for Generator. No full build was run.
