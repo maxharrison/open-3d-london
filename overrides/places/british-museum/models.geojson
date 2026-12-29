@@ -481,6 +481,93 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-british-museum-wings",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530051, 181722]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/british-museum-wings.glb",
+        "sha256": "a00531792d1e16451706aa68a35af3d8943894160e76b33f2492eb0d3916dc6c",
+        "far": "models/british-museum-wings-far.glb",
+        "far_sha256": "1afaa4afea83e0df2cb3befee9c00cfcf43327cf1bb9b0bb18716ee0c916205a",
+        "alone": true,
+        "level": 26,
+        "source": "OSM relation/177044 v78 and its parts for the plans, the Environment Agency LiDAR for the heights of the roofs, and the photos listed for the front on Montague Place and the two houses",
+        "reason": "The King Edward VII Galleries with their twenty columns, the ranges round the Great Court, the conservation centre and the houses beside the forecourt. They stand alone because the entry of the south front replaces the outline.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_north_side.jpg",
+            "author": "Philafrenzy",
+            "date": "2017-01-07 13:50:58",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_(King_Edward_VII_Gallery)_-_geograph.org.uk_-_4327317.jpg",
+            "author": "N Chadwick",
+            "date": "2014-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_(King_Edward_VII_Gallery)_-_geograph.org.uk_-_4327314.jpg",
+            "author": "N Chadwick",
+            "date": "2014-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_Montague_Place_Londres.jpg",
+            "author": "CVB",
+            "date": "2024-05-14 08:58:18",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rear_entrance_to_the_British_Museum,_Montague_Place,_London_WC1_-_geograph.org.uk_-_894082.jpg",
+            "author": "Kevin Gordon",
+            "date": "2008-07-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_of_the_British_Museum_from_Montague_Place_-_geograph.org.uk_-_5072765.jpg",
+            "author": "Robert Lamb",
+            "date": "2016-08-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_side_view.JPG",
+            "author": "Sanoajulhaque",
+            "date": "2013-06-23 17:36:14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_2018.jpg",
+            "author": "Tiia Monto",
+            "date": "2018-08-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_Panorama.jpg",
+            "author": "Muffingg",
+            "date": "2010-08-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_(aerial).jpg",
+            "author": "Luke Massey & the Greater London National Park City Initiative",
+            "date": "2015-06-30 13:35:56",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BM;_Aerial.2.jpg",
+            "author": "unknown",
+            "date": "unknown",
+            "licence": "Public domain"
+          }
+        ]
+      }
     }
   ]
 }
