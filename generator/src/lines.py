@@ -23,6 +23,8 @@ from names import level, read
 # Metres between two points of a track, how far it goes on beyond its last station, and how far from a station it is
 # free to leave OSM.
 STEP, BEYOND, FREE = 2, 170, 260
+# Metres that a track runs straight on from the mouths of a station.
+STRAIGHT = 3
 # How stiff a track is, in plan and in height.
 STIFF, LEVEL = 3e7, 1e10
 # The least way between the middles of two tunnels side by side and above each other, and how far a crossing reaches. A
@@ -53,6 +55,13 @@ def dense(points, step=STEP):
     along = lengths(points)
     at = np.linspace(0, along[-1], max(1, round(along[-1] / step)) + 1)
     return np.stack([np.interp(at, along, axis) for axis in np.asarray(points, dtype=float).T], axis=1)
+
+
+def straight(points):
+    """The track of a station, a little longer at both ends."""
+    first, last = points[0] - points[1], points[-1] - points[-2]
+    return np.concatenate(([points[0] + first * STRAIGHT / np.linalg.norm(first)], points,
+                           [points[-1] + last * STRAIGHT / np.linalg.norm(last)]))
 
 
 def place(line, point):
@@ -162,13 +171,14 @@ class Track:
 
     def __init__(self, network, line, order, ways):
         self.line, self.order = line, order
+        paths = [straight(track["points"]) for track in order]
         ways = [network.on(order[0], False), *ways, network.on(order[-1], True)]
         self.layer = network.layer(np.concatenate(ways))
         guide, pull, self.height, self.fixed = [], [], [], []
         for number, way in enumerate(ways):
             way = dense(way) if len(way) > 1 else np.empty((0, 2))
-            ends = [order[number - 1]["points"][-1]] if number else []
-            ends += [order[number]["points"][0]] if number < len(order) else []
+            ends = [paths[number - 1][-1]] if number else []
+            ends += [paths[number][0]] if number < len(order) else []
             free = min(FREE, len(way) * STEP / 2.2) if len(ends) == 2 else FREE
             along = np.arange(len(way)) * STEP
             kept = np.ones(len(way), dtype=bool)
@@ -188,7 +198,7 @@ class Track:
             self.height.append(low + (high - low) * share ** 2 * (3 - 2 * share))
             self.fixed.append(np.zeros(len(guide[-1]), dtype=bool))
             if number < len(order):
-                points = dense(order[number]["points"], 1)
+                points = dense(paths[number], 1)
                 guide.append(points[:, :2])
                 pull.append(np.full(len(points), 1e6))
                 self.height.append(points[:, 2])
