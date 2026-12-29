@@ -309,19 +309,21 @@ export function noseShape(front) {
 }
 
 // A stretch of tunnel. frames holds, for each step along the line, a point on the top of the rails, the directions to the left
-// and ahead, and how far the bore lies to the left of the track. From inside, the lining, its ribs, the rails, the sleepers and the cables show.
+// and ahead, how far the bore lies to the left of the track, and how many times as wide it is. From inside, the lining, its ribs,
+// the rails, the sleepers and the cables show.
 const BORE = [[1.91, -.37], ...Array.from({ length: 13 }, (_, i) => [1.91 * Math.cos(i * Math.PI / 12), 1.46 + 1.91 * Math.sin(i * Math.PI / 12)]), [-1.91, -.37]];
 const RIB = BORE.slice(1, -1).map(([x, y]) => [.985 * x, 1.46 + .985 * (y - 1.46)]);
-// closed says whether a wall closes the first and the last frame, where a line ends.
-export function tunnelShape(frames, side, closed) {
+// closed says whether a wall closes the first and the last frame, where a line ends, and joins whether a station goes on there.
+export function tunnelShape(frames, side, closed, joins) {
   const { face, geometry } = collect(), at = ({ point, left, ahead }, x, y, z = 0) =>
     [point.x + x * left.x + z * ahead.x, point.y + y, point.z + x * left.z + z * ahead.z];
   // A strip of the wall, seen from inside. It can also end a little farther on in the same frame.
-  const strip = (a, b, outline, look, z0 = 0, z1 = 0, c = 0, d = 0) => outline.slice(1).forEach(([x, y], i) => {
+  const strip = (a, b, outline, look, z0 = 0, z1 = 0, c = x => x, d = c) => outline.slice(1).forEach(([x, y], i) => {
     const [u, v] = outline[i];
-    face([at(a, x + c, y, z0), at(a, u + c, v, z0), at(b, u + d, v, z1), at(b, x + d, y, z1)], look);
+    face([at(a, c(x), y, z0), at(a, c(u), v, z0), at(b, d(u), v, z1), at(b, d(x), y, z1)], look);
   });
-  const wall = (a, b, outline, look, z0, z1) => strip(a, b, outline, look, z0, z1, a.shift, b.shift);
+  const across = ({ shift, wide }) => x => x * wide + shift;
+  const wall = (a, b, outline, look, z0, z1) => strip(a, b, outline, look, z0, z1, across(a), across(b));
   const bar = (a, b, x0, x1, y0, y1, look, how = strip) => how(a, b, [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], look);
   frames.forEach((a, i) => {
     const b = frames[i + 1];
@@ -339,7 +341,17 @@ export function tunnelShape(frames, side, closed) {
       wall(a, a, s > 0 ? lamp : lamp.reverse(), LAMP, .4, 1.3);
     }
   });
-  if (closed[0]) face(BORE.map(([x, y]) => at(frames[0], x + frames[0].shift, y)), DARK);
-  if (closed[1]) face(BORE.map(([x, y]) => at(frames.at(-1), x + frames.at(-1).shift, y)).reverse(), DARK);
+  if (closed[0]) face(BORE.map(([x, y]) => at(frames[0], across(frames[0])(x), y)), DARK);
+  if (closed[1]) face(BORE.map(([x, y]) => at(frames.at(-1), across(frames.at(-1))(x), y)).reverse(), DARK);
+  // The tunnel of a station can lie a hand beside this one. A collar round the end, a little behind the wall of a platform, keeps
+  // the daylight out.
+  joins.forEach((join, last) => {
+    if (!join) return;
+    const frame = frames.at(-last), wide = across(frame), out = ([x, y]) => [1.3 * x, y < 0 ? y - .5 : 1.46 + 1.3 * (y - 1.46)];
+    BORE.slice(1).forEach((p, i) => {
+      const q = BORE[i], ring = [p, q, out(q), out(p)].map(([x, y]) => at(frame, wide(x), y, last ? -.06 : .06));
+      face(last ? ring : ring.reverse(), DARK);
+    });
+  });
   return geometry();
 }

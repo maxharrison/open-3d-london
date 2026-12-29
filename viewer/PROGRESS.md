@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: A wider tunnel in tight curves
+
+The page makes its tunnel up to 35 cm wider on each side where a track turns more than about 90 m of radius allow, as in version D between Embankment and Charing Cross with 52 m. A collar round each end of it hides a slit where the tunnel of a station lies a little beside it.
+
+Checked by numbers along all 12 tracks with trains in version D: a car stays at least 22 mm clear of every wall that the page makes, but for four places right beside a station, where the curve begins at its mouth. There the station has to end its own tunnel sooner. A ride through the tightest curve shows no wall in the car.
+
+One large picture that does not come no longer keeps the others small.
+
 ### 2026-12-29: Ride the same train together
 
 The place of each train now follows from a timetable and the clock. In a room the clock is that of the server, so two people get into the same train, stand beside each other and get out together. **Tab** to somebody in a train goes into the same car. Doors no longer wait, and trains no longer stop for a person on the track. See **Trains** and **Play together** in the README.

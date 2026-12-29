@@ -426,7 +426,8 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
     async sharpen(size) {
       if (size <= across) return;
       across = size;
-      for (const fill of pictures) await fill(size);
+      // One that does not come stays small, and the others go on.
+      for (const fill of pictures) await fill(size).catch(console.error);
     },
     river: water(0x4b4a37, RIVER), lake, fountain: lake, pool,
     ground: paving,

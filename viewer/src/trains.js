@@ -47,7 +47,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
         let from = 0;
         for (const [low, high] of [...gaps, [row.length, row.length]]) {
           const count = Math.ceil((low - from) / CHUNK);
-          for (let i = 0; i < count; i++) row.chunks.push({ from: from + (low - from) * i / count, to: from + (low - from) * (i + 1) / count });
+          for (let i = 0; i < count; i++) row.chunks.push({ from: from + (low - from) * i / count, to: from + (low - from) * (i + 1) / count, ends: [from, low] });
           for (const [at, on] of [[low, low > 0], [high, high < row.length]]) if (on) mouths.push(place(row, at));
           from = high;
         }
@@ -88,16 +88,24 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     return best;
   }
 
+  // How far a track turns within 12 m.
+  function bend(row, s) {
+    const [before, after] = [-6, 6].map(way => lay(row, clamp(s + way, 1, row.length - 1), 1).yaw);
+    return Math.atan2(Math.sin(after - before), Math.cos(after - before));
+  }
   async function dig(row, chunk) {
     building = true;
     const count = Math.max(1, Math.round((chunk.to - chunk.from) / STEP)), frames = [];
     for (let i = 0; i <= count; i++) {
       const s = chunk.from + (chunk.to - chunk.from) * i / count, { yaw } = lay(row, clamp(s, .5, row.length - .5), .5), x = Math.sin(yaw), z = Math.cos(yaw);
       // The ends of a car swing out in a curve more than its middle swings in, so the tunnel is a little wider outside.
-      const [before, after] = [-6, 6].map(way => lay(row, clamp(s + way, 1, row.length - 1), 1).yaw), shift = -5.7 / 12 * Math.atan2(Math.sin(after - before), Math.cos(after - before));
-      frames.push({ shift, point: place(row, s).sub(chunk.middle), left: { x: z, z: -x }, ahead: { x, z }, lamp: i % 8 === 4 });
+      // In a tight one that is not enough, and it is wider on both sides. Where a station goes on with it, both have to fit.
+      const ease = clamp(Math.min(s - chunk.ends[0], chunk.ends[1] - s) / 2, 0, 1), shift = -5.7 / 12 * bend(row, s) * ease;
+      const tight = Math.max(...[-9, -6, -3, 0, 3, 6, 9].map(way => Math.abs(bend(row, s + way)))), wide = clamp(2.6 * (tight - .115), 0, .35) * ease;
+      frames.push({ shift, wide: 1 + wide / 1.91, point: place(row, s).sub(chunk.middle), left: { x: z, z: -x }, ahead: { x, z }, lamp: i % 8 === 4 });
     }
-    const mesh = new THREE.Mesh(tunnelShape(frames, row.stops[0].doors || 1, [!chunk.from, chunk.to === row.length]), material);
+    const mesh = new THREE.Mesh(tunnelShape(frames, row.stops[0].doors || 1, [!chunk.from, chunk.to === row.length],
+      [chunk.from && chunk.from === chunk.ends[0], chunk.to < row.length && chunk.to === chunk.ends[1]]), material);
     mesh.position.copy(chunk.middle);
     mesh.updateMatrixWorld();
     await prepare(mesh);
