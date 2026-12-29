@@ -3,8 +3,8 @@ import { CONSENT, NOW } from './consent.js';
 // What is planned, in the order of ROADMAP.md. The card shows the first three. Change both files together.
 const PLANNED = [
   'Boats on the Thames',
-  'Trains that you can ride',
-  'The Underground with its stations',
+  'More Tube lines and stations',
+  'Main line trains that you can ride',
   'The real time, weather and tides of London',
   'Going inside landmarks',
   'London through time, such as 1666 and the Blitz',

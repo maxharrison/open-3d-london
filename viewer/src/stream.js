@@ -307,22 +307,25 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     pump();
     squares.update(eye, [...cells.values()].filter(cell => cell.shown === 'near' && cell.box.distanceToPoint(eye) < 400));
   }
+  // All that a view needs, or only what is near, each true once it is there.
+  const needs = (frustum, near) => [...cells.values()].filter(cell => frustum.intersectsBox(cell.box)).flatMap(cell =>
+    cell.close ? [cell.shown === 'near', cell.near.mesh, ...cell.tiles.map(tile => tile.step === tile.wanted || tile.ahead)] :
+      near || (cell.far.wanted && cell.distance < 2500 ? cell.far.mesh : cell.square.mesh));
   const has = (x, z) => [...cells.values()].some(cell => x >= cell.x && x < cell.x + CELL && z >= cell.z && z < cell.z + CELL);
+  // Whether all of the ground at a place is there. A cell can go for a moment, such as when the setting changes.
+  const there = (x, z) => cells.get(Math.floor((x + west) / CELL) + '_' + Math.floor((z + north) / CELL))?.shown === 'near';
   const nearby = (point, reach) => [...cells.values()].filter(cell => cell.box.distanceToPoint(new THREE.Vector3(point.x, cell.box.min.y, point.z)) < reach);
 
   return {
-    cells, update, nearby, has, spent,
+    cells, update, nearby, has, there, spent,
     // Where a trip will probably start, so that it is there by then. It comes after what is in sight.
     expect(point) { soon = point && new THREE.Vector3(point.x, point.y, point.z); }, porches: squares.group,
     get pending() { return pending + queue.length; },
     get failed() { return lost.size > 0; },
     // Whether this view is complete, or at least what is near. Simple blocks beyond 2.5 km can still be on their way, because
     // the horizon shows nearly the same.
-    settled(frustum, near = false) {
-      return ![...cells.values()].some(cell => frustum.intersectsBox(cell.box) &&
-        (cell.close ? cell.shown !== 'near' || cell.tiles.some(tile => tile.step !== tile.wanted && !tile.ahead) :
-          !near && !(cell.far.wanted && cell.distance < 2500 ? cell.far.mesh : cell.square.mesh)));
-    },
+    settled: (frustum, near = false) => needs(frustum, near).every(Boolean),
+    needs,
     ground: () => [...[...cells.values()].flatMap(cell => cell.shown === 'far' ? [cell.far.ground] : cell.shown === 'near' ? cell.tiles.map(tile => tile.mesh) : []),
       ...[...horizon.values()].filter(square => square.mesh?.visible).map(square => square.mesh.children[0])].filter(Boolean),
     detailed: () => [...cells.values()].flatMap(cell => cell.shown === 'near' ? cell.tiles.map(tile => tile.mesh) : []).filter(Boolean),

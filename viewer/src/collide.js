@@ -3,7 +3,7 @@ import { indexSolid, wallGrid } from './grid.js';
 
 // Sample the visible ground triangles, including their smoothed heights, and the building walls.
 // worker.js sorts them into squares. Ask only what lies near.
-export function setupCollision(stream, models, copies) {
+export function setupCollision(stream, models, copies, trains) {
   const made = new WeakMap();
   let parked, known = 0, grounded = true;
   // Each source has its walls or triangles, and where its own corner lies, which is a multiple of 4 m.
@@ -126,7 +126,8 @@ export function setupCollision(stream, models, copies) {
           for (let i = 0; i < list.length; i += 3) point.fromArray(list, i).applyMatrix4(mesh.matrixWorld).toArray(list, i);
           return { list, index: indexSolid(list) };
         });
-        return place(index, { x: 0, z: 0 }, { list, width: 3, step: 1 });
+        // Only people walk into a model that goes below ground.
+        return { ...place(index, { x: 0, z: 0 }, { list, width: 3, step: 1 }), stairs: Boolean(mesh.userData.below) };
       })];
     }
     walls = [...blocks, ...nearby].map(block => block.walls);
@@ -140,6 +141,8 @@ export function setupCollision(stream, models, copies) {
     // Hand-made models add their own walls, such as a railing in front of the building.
     for (const model of models.near(point)) walls.push({ x: 0, z: 0, ...once(model, () => lines(model.walls)) });
     if (parked) walls.push(parked);
+    const cars = trains.walls(point);
+    if (cars.length) walls.push({ x: 0, z: 0, ...once(cars, () => lines(cars)) });
     // Lamps, post boxes and construction sites stop a car, but the camera goes past them.
     posts = copies.map(part => part.solids(point)).filter(things => things.length).map(things => ({ x: 0, z: 0, ...once(things, () => lines(things)) }));
   }
@@ -163,7 +166,7 @@ export function setupCollision(stream, models, copies) {
   function height(x, z, y, limit = .85, roadsOnly = false) {
     let best;
     const off = h => h > y + .35 ? h - y : Math.max(0, y - h);
-    heights(nearby.map(tile => tile.surfaces), x, z, (h, kind) => {
+    heights(nearby.filter(tile => !tile.stairs).map(tile => tile.surfaces), x, z, (h, kind) => {
       if (kind & 2 || (roadsOnly && !(kind & 1))) return;
       if (Math.abs(h - y) < limit && !(off(h) > off(best) || (off(h) === off(best) && h < best))) best = h;
     });
@@ -174,13 +177,23 @@ export function setupCollision(stream, models, copies) {
     heights(nearby.map(tile => tile.surfaces), x, z, (h, kind) => { found ||= kind & 4 && Math.abs(h - y) < .85; });
     return found;
   }
-  // Find the highest ground, water or roof that is no higher than a limit.
+  // Find the highest ground, water or roof that is no higher than a limit. While the ground there is missing, a floor far below
+  // can be a tunnel under it, and does not count.
   function floor(x, z, limit) {
     let best;
     heights(floors, x, z, (h, kind) => {
       if (h <= limit && !(h <= best?.height)) best = { height: h, wet: kind === 2 };
     });
-    return best;
+    return best?.height < limit - 3 && !stream.there(x, z) ? undefined : best;
+  }
+  // Find the floor for feet at a height. While the ground is missing, nothing lower than a step counts, because it can be a hall
+  // under the street. Just below a street, the floor is the street and not that hall. buried says so.
+  function footing(x, z, y) {
+    const found = floor(x, z, y + .5);
+    if (!(found?.height < y - .6)) return found;
+    if (!stream.there(x, z)) return;
+    const street = height(x, z, y, 1.5);
+    return street > y ? { height: street, wet: false, buried: true } : found;
   }
   // Find the lowest deck or roof overhead that is higher than a limit.
   function ceiling(x, z, limit) {
@@ -207,5 +220,5 @@ export function setupCollision(stream, models, copies) {
   function updateGround() {
     centre.x = Infinity;
   }
-  return { near, prepare, updateGround, height, stairs, floor, lowest, ceiling, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
+  return { near, prepare, updateGround, height, stairs, floor, footing, lowest, ceiling, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
 }

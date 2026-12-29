@@ -14,6 +14,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `about.js` | The credits, the page that invites people to help, and the addresses of the source code and the article |
 | `places.js` | The places on the start screen |
 | `updates.js`, `consent.js` | The card for updates by email with the list of what is planned, the privacy text, and the words that people agree to |
+| `visits.js` | Counts in which squares people are, for the totals of each day |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
@@ -44,6 +45,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
+| `trains.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, their tunnels, and the shapes and sounds of them |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
@@ -84,6 +86,48 @@ A hand-made model replaces its generated building when the camera comes within 2
 
 A model can have parts that turn, such as the London Eye. `asset.extras.turn` in its GLB file gives a `point` and the direction of the `axis`, the `seconds` of a turn and how many `riders` there are. Materials whose names begin with `turn-` turn with the wheel. Those with `ride-` are the riders, one after the other and all alike. They move along the circle and stay upright, and their glass has no lamps behind it at dusk. The angle follows the clock, so everybody sees the same. Close to such a model the page draws on at rest, more often the nearer it is. The solid shape stands still. A material named `water` keeps its base colour and gets waves and reflections. It has to be flat and level.
 
+## Below ground
+
+A person can walk from the street into a model such as a Tube station. The ground tiles have no triangles where the stairs are, and people walk on the simple file of the model, which has ramps in place of steps. `asset.extras.underground` in both GLB files says that a model goes below ground. Its height 0 is the street.
+
+- A few steps down, daylight gives way to a light of its own, the same at any time of day. A material named `lamp` shines.
+- A file that lies wholly below the street, such as a platform, loads when somebody is on the stairs, and shows only to those below ground. The rest of the station loads within 100 m.
+- Beside a platform edge, a jump is high enough to climb up from the track.
+- Bikes and cars stop at the top of the stairs.
+
+In `models.js`, a simple file with the mark 2 loads only within 1.5 km, so that the stations do not all load at the start.
+
+### Trains
+
+With `"lines": true` in `index.js`, the page loads `tiles/lines.js` when somebody goes below ground. It has one row for each track, in the direction of travel:
+
+```js
+[line, direction, [x, y, z, ...], [[from, to], ...], [[station, stop, doors], ...]]
+```
+
+- The points are the top of the rails, in metres from the origin of the map, like the places in `models.js`.
+- `from`, `to` and `stop` are metres along the track. The page makes the tunnel everywhere but in the gaps between `from` and `to`, where a station has its own. The middle of the train stands at `stop`.
+- `doors` is 1 for the right side, -1 for the left and 0 for both.
+
+A train comes while somebody stands on a platform. A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again.
+
+`train-sound.js` makes the sounds of the loudest train: wheels, motors, brakes, and the doors. They are silent in the menu, with the sound off and where there is no sound device. A material named `cap` closes the end of a tunnel in a station. The page takes it away where a track goes on, and leaves it elsewhere.
+
+The roof of the train is as high as the tunnel allows, so its doors are lower than a person. Whoever goes through one ducks a little.
+
+Whoever stands in a door holds all of them. At the end of the line the train says so, and after half a minute it puts out who is still in it. It stops for a person on the track. Trains run only while somebody is on foot below ground, and only the tunnel near the camera exists. A track with stops at only one station, such as a loop, has no trains.
+
+#### Measures of the train
+
+The [TfL 1995 Tube Stock fact sheet, fourth edition](https://foi.tfl.gov.uk/FOI-0838-2122/1995ts%20%28Northern%29%20Fact%20Sheet%20-%204th%20Edition.pdf) gives the 17.77 m body, 250 mm gap, 2.63 m width, 2.875 m height, 11.124 m bogie centres, 770 mm wheels and 703 mm door leaves. Doors hang outside and slide along the sides. A driving car has one single and two double doors per side. Other cars have two of each.
+
+The model keeps the test platform's 980 mm floor above the rails and raises the roof to 3.08 m for headroom. Door positions, window and cab shapes, colours and furnishings are estimates. The shared car has fixed single doors with the cab covering the outermost one. The seat pattern is original.
+
+These Wikimedia Commons photos were visual references only.
+
+- [95 Tube Stock Finchley Central](https://commons.wikimedia.org/wiki/File:95_Tube_Stock_Finchley_Central.jpg), PeterSkuce, 15 September 2012, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [London Underground 1995 Stock DM interior](https://commons.wikimedia.org/wiki/File:London_Underground_1995_Stock_DM_interior.jpg), Elshad, 18 October 2018, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## Settings
 
 **Detail** in the menu has **Low**, **Medium**, **High** and **Auto**. The page remembers a choice. `detail.js` lists what each one draws. Low also draws half the trees, no ambient occlusion and a simpler wall shader, without the rooms and streets in windows. It takes one sample for each pixel in place of four, and smooths the edges in the last pass. Its shadows move only every third frame.
@@ -112,7 +156,7 @@ All files but the page and the preview lie in a folder named after their content
 
 ## Email list
 
-`server/updates.js` is the only code on the server. Cloudflare runs it for `/updates` and `/updates/leave`, and also for addresses without a file, which get a 404. It serves the files without it.
+`server/updates.js` is the code on the server, with `server/visits.js` for the [visits](#visits). Cloudflare runs it for `/updates`, `/updates/leave` and `/visits`, and also for addresses without a file, which get a 404. It serves the files without it.
 
 The list is in a D1 database. Do this once before the next deploy. The jurisdiction cannot change later, and the privacy text names it.
 
@@ -138,6 +182,21 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 3. Send each address one email with that link. Delete the rows that nobody confirms.
 4. Send updates only to confirmed addresses. Put `/updates/leave?token=…` in each one, and also in the headers `List-Unsubscribe` and `List-Unsubscribe-Post`, which that page already understands.
 
+## Visits
+
+The page counts in which cells of 768 m people are, for how many seconds, and how they travel. `visits.js` keeps the numbers in memory and sends them to `/visits` when the page is hidden. The server adds them to the totals of the day in the table `visits`. No row says anything about one person or one trip.
+
+- `starts` are trips that began in a square, such as at a place of the start screen. They are apart from `visits`, which count only who came in from another square.
+- A square counts after a second in it. Nothing counts in the menu, from more than 1.5 km above the map, or after a minute without any change of the view.
+- A page from disk and a browser that a program drives (`navigator.webdriver`) send nothing. If a message fails, its numbers are lost and nobody notices.
+- The server takes only squares of the map and known ways to travel, and caps every number. Change `COLUMNS` and `ROWS` in `server/visits.js` when the map grows.
+
+Run the migration before the deploy, as for the email list. To read the totals of the last 30 days:
+
+```sh
+npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "SELECT square, way, SUM(starts) AS starts, SUM(visits) AS visits, SUM(seconds) AS seconds FROM visits WHERE day >= date('now', '-30 days') GROUP BY square, way ORDER BY seconds DESC"
+```
+
 ## Test another computer
 
 1. Copy `map.html` with `tiles/`, `horizon/`, `textures/` and `minimap/` to the computer, or open the hosted page.
@@ -155,6 +214,8 @@ The most useful computers are a Windows laptop with Intel graphics, a Mac with 8
 The page shows nothing but **Loading…** until the small pictures of 512 pixels are there. Shaders build in the background, and nothing shows before its shader is ready, so the page never stands still for them. Firefox cannot do this. It builds its 28 or so shaders one after another, and the page says **Preparing the graphics** and stands still for about 3 seconds on the first visit. The horizon comes first, because it is small and shows the whole city. Then the files come from near to far, and all those in sight before the rest. **Loading…** goes away once everything within 2.5 km is there. Simple blocks beyond that replace the horizon a moment later. A trip can start as soon as the full cells in sight are complete, while the distance still loads.
 
 From a server, the workers fetch the tiles and cells themselves. As scripts, the page would keep their text for long, which took up to 0.9 GB in a fast flight. From disk, only scripts can read the files.
+
+While a trip waits for its place, the page says **Loading** with the share of the files that are there. It starts once all that is near is there and has been drawn a few times, because the first picture can take seconds on a slow computer. A request that brings no byte for 15 seconds is stopped and asked again.
 
 Three things wait until the first view is complete: the large pictures of 1,024 pixels, the full hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
 
@@ -178,7 +239,7 @@ Beside the list of places is a card that asks people to help. In a narrow window
 
 At the top right is a card for updates by email. In a low window it is one line that opens, and in a narrow one it stands below the card that asks for help. **Tab** reaches it. While it has the focus, the keys belong to it, and **Esc** gives them back. From disk it has no form. `PLANNED` in `updates.js` is the list of what is planned, and has to agree with `ROADMAP.md`.
 
-`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
+`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. One with `tube` shows only on a map with trains. To add one, start there in every way and look where it puts you.
 
 While you travel, the page shows the speed in km/h, the height when flying, and the small map. On the ground it also shows the name of the road, path, square or park at the top. A new name has to last a second, and a crossing keeps the road that you follow. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 

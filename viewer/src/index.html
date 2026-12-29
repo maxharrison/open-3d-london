@@ -36,7 +36,8 @@
   body:has(.start) #status { left: auto; right: 26px; }
   @media (min-width: 921px) { body:has(.updates) #status { right: 412px; } }
   /* Until the first picture is there, say so in the middle. */
-  body:not([data-shown]) #status { top: 44vh; left: 0; right: 0; text-align: center; font-size: 19px; }
+  body:is(:not([data-shown]), [data-arriving]) #status { top: 44vh; left: 0; right: 0; text-align: center; font-size: 19px; line-height: 1.6; white-space: pre-line; animation: breathe 1.4s ease-in-out infinite alternate; }
+  @keyframes breathe { to { opacity: .45; } }
   body:not([data-shown]):has(.start) #status { left: 48vw; }
   /* The frames per second stand above all else, small and pale. */
   #rate { position: absolute; top: calc(5px + var(--top)); left: calc(10px + var(--left)); font-size: 11px; font-variant-numeric: tabular-nums; opacity: .6; pointer-events: none; text-shadow: 0 1px 2px #000b; }
@@ -290,6 +291,8 @@
     if (e.target && /tiles\/index\.js/.test(e.target.src || '')) problem('The map did not load', MISSING);
     else if (!running && e.message && (e.filename || '').split('#')[0] === location.href.split('#')[0]) problem('The map did not start', 'Try the newest version of Chrome, Edge, Firefox or Safari.');
   }, true);
+  // Its first file can also hang without an error.
+  setTimeout(function () { if (!document.getElementById('modes').firstChild) problem('The map did not load', MISSING); }, 60000);
   if (!document.createElement('canvas').getContext('webgl2')) {
     problem('This browser cannot draw the map', 'It needs WebGL 2. Turn on hardware acceleration in the settings of the browser, or try the newest version of Chrome, Edge, Firefox or Safari.');
   }

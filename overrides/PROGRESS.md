@@ -39,6 +39,7 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29: Added `check.py` with `check.js`, one test tool for all streams. It holds the clock of the published page, so a walk of 220 m takes three seconds, and needs no change in `viewer/`. Round 5 with 12 views and 10 walks took 519 seconds with the old scripts, 27 with the tool, and 40 with the comparison to the live map. It found a hole in a floor, a wall across a route and two missing files, each planted on purpose. The live map compared with itself has no pixel that differs. It walks only the routes that it gets, so the test of all places that a person reaches stays with the older scripts, for stations and cuts. The walk is on Low and does not cycle, drive or fly.
 - 2026-12-29. Opened the Euston railway frontage for the 11.6 m Tube piazza entrance in both files. Checked both bays from 18 m away to the stair top with the viewer collision code and live pavement. The pavement is 12 to 13 cm above the nominal sill. Compared the meshes outside the frontage.
 
 - 2026-12-29: Fitted brick paving and recessed seating at the Barbican, darkened the concrete and added trailing plants. Compared six views with Commons photos. The override check and 14,540 viewer collision samples passed. Deeper seating needs a cut in the bank.

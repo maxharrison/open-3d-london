@@ -34,6 +34,76 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Nobody falls through the street into the Tube
+
+Modeller saw people fall from Oxford Street into the tunnel at the start of a walk. For a moment the ground of the street was gone, and the tunnel was the only floor left. Three things took the ground away.
+
+- On a small map, the page moves to a view of all of it once everything is there. It did so even while a trip was starting. Now it waits.
+- Coming back from the free camera far away, and a change of **Detail**, load the square under the person again. On the full map, 54 of 123 people above a tunnel fell after the first, and 32 of 123 after the second.
+
+While the ground is missing, nothing lower than a step counts as a floor, so a person stays where they are. A trip starts only once its ground is there. Somebody just under the street is put back on it.
+
+Checked on the tiles from Clapham Common to Euston, at 489 spots every 50 m along both tracks and at 723 spots above halls and platforms. Nobody fell through the street in any of these:
+
+- 1,701 starts from the start screen, each with a short run, on High and Low.
+- 1,212 starts with **1**, **2** and **3** after looking around, with getting out of the car or off the bike, and 189 from an address.
+- 723 returns from the free camera, 558 of them while the ground was missing, and 723 changes of **Detail**.
+- 246 starts with four frames a second and a slow processor. 200 starts at 20 Mbit/s and 63 at 4 Mbit/s.
+- 175 starts below ground stay there. Modeller's own case holds in 30 of 30.
+
+In 25 of these tries nothing started. In 19 no road was near, which the page says, and at 4 Mbit/s 6 were not done after 30 to 40 seconds. With more time, the slow spots started in 8 to 22 seconds.
+
+The full ride both ways in Chrome, 13 stations each way, once with a held clock and once in real time, with a floor at every open door. Four doors at Old Street and Borough have a gap to the platform that the sill covers. Street to street in Firefox and WebKit. From the pavement to a platform and back at Bank, Moorgate, Angel, Euston and Clapham Common. On Low, a picture in the street takes up to 0.5 ms more than on the live map at Bank junction and at most 0.2 ms elsewhere, and 4.3 to 4.8 ms on the platforms.
+
+Open: beside the open stair at Euston, E529536 N182713, a person can run over the edge and drops 3.4 m onto the steps. A real controller and a real phone are not tested.
+
+### 2026-12-29: No standing still after choosing Walk
+
+A visitor wrote that the page froze when they chose Walk, and that loading it again helped. Which browser it was is not known. Four causes were found, by visiting the page as a new person with slow lines, slow graphics and requests without an answer.
+
+- One request without an answer held the page up for ever, if it was the list of models, the sky or one of the 29 first pictures. Those of the tiles took two minutes. Now each is asked again after 15 seconds, and the trip starts after 16 to 18 seconds.
+- On slow graphics (Chrome in software) the person appeared, and then the page stood still for 7 to 16 seconds for the first picture of the place. That time now passes before the trip starts. What is left after the start is 3 seconds at most.
+- During the wait the page said only "Loading…" in small letters over a still picture. Now it shows a share that grows, in the middle, and says after 15 seconds that this can take a minute.
+- After a wait of more than about five seconds, the browser refuses to lock the mouse, and moving it does nothing. The page now says "Click to look round with the mouse".
+
+A controller with a stuck button also stopped the page for ever, and after using a controller the first click on the start screen was lost. Going back to the start screen during the wait now cancels the trip.
+
+Checked in Chrome with 50, 10, 4 and 1.5 Mbit/s, with a processor six times slower, with software graphics, lost graphics and a tab that sleeps, and as a new visitor in Firefox and WebKit. All starts but Battersea on foot, which was so before, are as they were. Not checked: a real Windows computer.
+
+### 2026-12-29: Walk about in the train
+
+A person walks into the train from the platform and about in the car, stands or sits, and walks out at any of the nine stations from Clapham Common to Bank. The train has the shape of the real ones, from `northern-train`. It starts at **Tube at Clapham Common** on the start screen, which shows only on a map with `lines.js`. The maintainer has agreed to `lines.js` and to the mark 2.
+
+Checked: the whole way there and back, with a floor at every open door of every car at all stops, on both sides, and at least 9 m of platform beyond the train. The trip from street to street in Chrome, Firefox and WebKit. At 20 frames a second the person stays at the same place in the car to the millimetre. Against walls, seats, poles, doors and ends, and jumping, at 58 km/h. Holding the doors, staying on to the end, a line with doors on both sides, the free camera, the menu and leaving by every key. A picture takes 2.4 ms on High at Stockwell. In curves the tunnel lies a little farther out, and with passengers a car stays clear of the wall, if only by 6 mm in the tightest one of 95 m near Borough.
+
+The doors are lower than a person, and the tunnel leaves no room for a higher roof, so people duck in the door. The windows have glass, and the train has sounds, which are also silent where they have to be: in the menu, in the air, with the sound off, and without a sound device. At the last stop the page says that the train ends there, beside the doors and inside. A fake controller walks in, sits down and looks round.
+
+Open: a real controller and a real phone are not tested. In the loop at Kennington, a curve of 65 m, a car would touch the wall by 8 cm, so no train may run there before the tunnel is wider in curves. Trains cannot start at a platform yet, as a line that ends in a station needs.
+
+### 2026-12-29: A first train ride, as a trial
+
+On the test tiles of the generator, a person takes the Northern line from Clapham Common to Clapham North and back. README.md has the form under "Trains".
+
+Checked in the test area: the whole trip from street to street in Chrome, Firefox and WebKit, 64 seconds in the train, without errors. The way back, getting out before the doors close, the menu during a ride, a person on the track, and leaving by every key work too. A picture takes 2.9 ms on a platform with two trains and 2.7 ms in the tunnel on High. The starts on foot and by car on the full map are as before.
+
+Open: there is no sound, no glass in the windows and nobody else. A real controller is not tested. A train appears 230 m before its stop, in the dark of the tunnel. The tracks come from a test script. The generator has to write them, and `overrides/` has to leave out the black ends of the tunnels.
+
+### 2026-12-28: Walk into a Tube station, as a trial
+
+At Clapham Common a person walks from the street to the platform and back, on the test tiles of the generator. README.md has the form under "Below ground". Nothing of it is on the live map.
+
+Checked in a test area: down through all three doors, and up again. On both sides, a person who falls onto the track climbs back. The camera stays inside the rooms in seven narrow places. The platform looks alike by day, at golden hour and at dusk. A picture takes 2.1 ms on the platform and 2.8 ms in the street on High. It works in WebKit too. The starts on foot and by car on the full map are as before.
+
+Open: the model has a hole beside the last stairs and open ends of the tunnels. Every simple file loads at the start, which is too much for all stations. Bikes and cars stop at all three doors, and Firefox works too.
+
+### 2026-12-29: Count where people go
+
+The page counts in memory in which cells people are and for how long, by way of travel, and sends it to `/visits` when it is hidden. The database keeps only the totals of each day. README.md has the rules under "Visits", and the page about the map tells people. The email list is unchanged.
+
+Checked with `wrangler dev --local`: 24 kinds of bad messages are refused and leave nothing in the database, numbers are capped, and all of the email list works as before. In Chrome, Firefox and WebKit the totals are what was walked, driven and looked at. Nothing counts twice when the page is hidden again or closed. A driven browser and a page from disk send nothing, and without a server the page goes on.
+
+Open: the free camera counts as the way that it was opened from.
+
 ### 2026-12-28: Models with a wheel and with water
 
 `models.js` turns the parts of a model that its file marks, for the London Eye, and draws a material named `water` like the lakes. [README.md](README.md#levels-of-detail) has the form. Models without these names look as before, to the pixel.

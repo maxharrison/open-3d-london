@@ -25,12 +25,14 @@ import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
 import { setupTracks } from './tracks.js';
+import { setupTrains } from './trains.js';
+import { setupVisits } from './visits.js';
 
 const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
+export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -267,13 +269,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     const wide = innerWidth > 640;
     if (ui.open === 'start') camera.setViewOffset(innerWidth, innerHeight, wide ? -.17 * innerWidth : 0, wide ? 0 : .24 * innerHeight, innerWidth, innerHeight);
     else camera.clearViewOffset();
-    camera.far = low ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
+    // Far below the street there is only the station to draw.
+    camera.far = low && models.depth(camera.position) > 6 ? 500 : low ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       camera.coordinateSystem, camera.reversedDepth);
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp, frustum);
+    trains.update(camera.position, models.depth(camera.position));
     street.update(camera.position);
     if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
@@ -288,10 +292,11 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       approach();
     }
     // A trip can start before the distance has come.
-    able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
+    there = pictured && stream.ground().length > 0 && stream.settled(frustum, true);
+    able = travel.active || there;
     if (able && !began) began = performance.mark('able');
     ui.ready(able);
-    if (pictured && !timing) ui.status(stream.failed ? 'Some of the map did not load. Trying again…' : loading ? 'Loading…' : '');
+    if (pictured && !timing && !arriving) ui.status(stream.failed ? 'Some of the map did not load. Trying again…' : loading ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';
@@ -336,33 +341,55 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (![...stream.cells.values()].every(cell => cell.shown !== 'horizon')) return;
     const { min, max } = stream.ground().reduce((box, mesh) => box.expandByObject(mesh), new THREE.Box3());
     Object.assign(seen, { west: min.x, east: max.x, north: min.z, south: max.z });
-    if (!location.hash && !ui.open && !travel.active) view('city');
+    if (!location.hash && !ui.open && !arriving && !travel.active) view('city');
   }
-  let able = false, began;
+  let able = false, there = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
   const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool });
+  const trains = setupTrains({ ...place, camera, lines, muted: () => driving.muted });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool, tunnels: trains });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
-  const world = setupCollision(stream, models, rich ? [street, sites] : [street]), groundMeshes = stream.detailed;
+  const world = setupCollision(stream, models, rich ? [street, sites] : [street], trains), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
-  let arriving = false, arrivals = 0;
+  let arriving = false, arrivals = 0, trips = 0;
+  function settle() {
+    arrivals++;
+    arriving = false;
+    delete document.body.dataset.arriving;
+  }
   function arrive(x, z, then, y = controls.target.y, heading = 2.53) {
-    const id = ++arrivals;
+    const id = ++arrivals, asked = performance.now();
     arriving = true;
+    there = false;
+    document.body.dataset.arriving = '';
     controls.target.set(x, y, z);
     camera.position.copy(controls.target).add(new THREE.Vector3(-42 * Math.sin(heading), 32, -42 * Math.cos(heading)));
     controls.update();
     redraw();
-    let frames = 0;
+    let frames = 0, drawn = 0;
     (function wait() {
       if (id !== arrivals) return;
-      if (++frames < 3 || !document.body.dataset.ready || !models.ready(controls.target)) return requestAnimationFrame(wait);
-      arriving = false;
+      if (++frames < 3 || !there || !models.ready(controls.target) || stream.has(x, z) && !stream.there(x, z)) {
+        // Show that it goes on. Nothing else moves meanwhile.
+        if (stream.failed) ui.status('Some of the map did not load. Trying again…');
+        else {
+          const lists = [surfaces.loaded(), stream.needs(frustum, true)].flat();
+          ui.status(`Loading ${Math.floor(99 * lists.filter(Boolean).length / lists.length)}%` + (performance.now() - asked < 15000 ? '' : '\nThis can take a minute on a slow line or computer.'));
+        }
+        return requestAnimationFrame(wait);
+      }
+      // The first picture of a place can take seconds on a slow computer. Let that pass before the trip starts.
+      if (++drawn < 4) {
+        redraw();
+        return requestAnimationFrame(wait);
+      }
+      settle();
+      trips++;
       then();
       redraw();
     })();
@@ -374,8 +401,10 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff: () => roaming.getOut(cycling), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded
+    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded, depth: models.depth, trains
   });
+  // Build the shaders of the person now, or the page stands still for them at the first step.
+  prepare(roaming.person).catch(console.error);
   const travel = {
     get active() { return driving.active || cycling.active || roaming.active; },
     get flight() { return roaming.flying && roaming.flight; },
@@ -383,6 +412,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     get pos() { return roaming.active ? roaming.pos : controls.target; },
     get heading() { return driving.heading ?? cycling.heading ?? roaming.heading; },
     stop() {
+      // Whoever goes back while a place loads does not start there after all.
+      settle();
       driving.stop();
       cycling.stop();
       roaming.stop();
@@ -397,14 +428,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (!driving.active && !cycling.active && !roaming.walking || ui.open) return;
     // Whoever has other ground or water well below stands on a deck.
     const { x, y, z } = travel.pos;
-    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) };
+    if (models.depth(travel.pos) > 2) return;
+    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) && !models.depth({ x, y: y - 2.5, z }) };
   } });
   const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
   // The places of the start screen that this map holds.
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
-  }).filter(({ drive: { x, z } }) => stream.has(x, z));
+  }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
   ui.connect({
@@ -418,6 +450,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       stream.expect(spot.drive);
     },
     start(mode, spot) {
+      // A plane starts at once, and all else once the place is there.
+      if (mode === 'fly') trips++;
       stopFocus();
       travel.stop();
       stream.expect();
@@ -490,6 +524,18 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       redraw();
     },
     muted: () => driving.muted, mute: () => driving.mute()
+  });
+  setupVisits({
+    // roaming.aboard is true in a train.
+    way: () => roaming.aboard ? 'tube' : document.body.dataset.mode ?? 'look',
+    // Nobody is in one square who looks at half the city, or at the menu.
+    square() {
+      if (ui.open || arriving || !travel.active && controls.getDistance() > 1500) return;
+      const { x, z } = travel.pos, name = Math.floor((x + west) / CELL) + '_' + Math.floor((z + north) / CELL);
+      return stream.cells.has(name) && name;
+    },
+    trip: () => trips,
+    still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
   if (!location.hash && spots.length) ui.openStart();
   if (timing) testSpeed({
