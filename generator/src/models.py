@@ -164,7 +164,8 @@ def entries(names):
     if names is None:
         names = {entry["id"].removeprefix("local:model-") for entry in json.loads(ENTRIES.read_text())
                  if entry["shown"]}
-    return [patch["properties"] for path in sorted(Path("overrides/places").glob("*/models.geojson"))
+    return [patch["properties"] | {"folder": path.parent}
+            for path in sorted(Path("overrides/places").glob("*/models.geojson"))
             for patch in json.loads(path.read_text())["features"]
             if patch["id"].removeprefix("local:model-") in names]
 
@@ -270,7 +271,16 @@ def listed(out, name, entry, place, level, kind, rows=()):
         for line in [placed(barrier["line"])] for a, b in zip(line, line[1:])]
     radius = np.linalg.norm(triangles(Path(entry["file"])), axis=2).max()
     return [name, f"{out.name}/model_{name}", x, round(float(level), 2), z, place[2], round(float(radius), 2), kind,
-            int("far" in entry), list(rows), [[round(v, 2) for v in barrier] for barrier in barriers]]
+            int("far" in entry) + sunken(entry), list(rows), [[round(v, 2) for v in barrier] for barrier in barriers]]
+
+
+def sunken(entry):
+    """Whether a model goes below ground, as its simple file says. The page loads those only near by."""
+    if "far" not in entry:
+        return False
+    raw = Path(entry["far"]).read_bytes()
+    gltf = json.loads(raw[20:20 + int.from_bytes(raw[12:16], "little")])
+    return bool(gltf["asset"].get("extras", {}).get("underground"))
 
 
 def placed(xy):
