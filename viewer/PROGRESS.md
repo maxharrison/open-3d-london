@@ -34,6 +34,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Start at the Tube in sight of the trains
+
+A walk from **Tube at Clapham Common** began on the pavement, and straight on led down the steps and up again to the other side. It now begins below, in front of the last stairs. The tracks are in sight, and **W** alone leads down to the platform and along it, beside the benches.
+
+Checked: in Chrome from disk and at 20 Mbit/s, where it starts after 2 seconds and the full station comes 15 seconds later, and in Firefox and WebKit. A train comes. The helicopter still starts in the street above.
+
 ### 2026-12-29: Nobody falls through the street into the Tube
 
 Modeller saw people fall from Oxford Street into the tunnel at the start of a walk. For a moment the ground of the street was gone, and the tunnel was the only floor left. Three things took the ground away.
