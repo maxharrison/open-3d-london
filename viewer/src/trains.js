@@ -323,11 +323,17 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
         if (Math.abs(x) < 3.2 && Math.abs(y) < 1 && Math.abs(z) < PITCH / 2) return train.stop === stops.length - 1 ? 'This train ends here' : 'To ' + stops.at(-1).name;
       }
       // On a platform, say when the next one comes.
-      const { row, s: along } = rows.map(row => ({ ...nearest(row, person.x, person.z), row })).filter(({ beside, y }) => beside < 3.5 && Math.abs(person.y - y - FLOOR) < 1).sort((a, b) => a.beside - b.beside)[0] ?? {};
-      if (!row?.course) return row ? 'No trains here yet' : '';
+      const tracks = rows.map(row => ({ ...nearest(row, person.x, person.z), row })).filter(({ beside, y }) => beside < 7 && Math.abs(person.y - y - FLOOR) < 1).sort((a, b) => a.beside - b.beside);
+      if (!(tracks[0]?.beside < 3.5)) return '';
+      const [{ row, s: along }, ...others] = tracks;
+      if (!row.course) return 'No trains here yet';
       const { stops, course } = row, stop = stops.findIndex(({ at }) => Math.abs(at - along) < HALF + 10);
       if (stop < 0 || time === undefined) return '';
-      if (stop === stops.length - 1) return 'Trains end here';
+      if (stop === stops.length - 1) {
+        // Between two tracks, a train that goes on can stand behind the person.
+        const onward = others.find(({ row: { course, stops }, s }) => course && Math.abs(stops.at(-1).at - s) > HALF + 10);
+        return 'Trains end here' + (onward ? ` · ${onward.row.stops.at(-1).name}: other side` : '');
+      }
       let number = Math.floor((time - course.arrivals[stop]) / EVERY) + 1;
       // One that was too near to appear does not come.
       const at = trainAt(course, time - number * EVERY);

@@ -40,6 +40,10 @@ The page makes its tunnel up to 35 cm wider on each side where a track turns mor
 
 Checked by numbers along all 12 tracks with trains in version D: a car stays at least 22 mm clear of every wall that the page makes, but for four places right beside a station, where the curve begins at its mouth. There the station has to end its own tunnel sooner. A ride through the tightest curve shows no wall in the car.
 
+Between two tracks, the line on the platform says where a train goes on: "Trains end here · Euston: other side". The start at Clapham Common leads along the side where trains end.
+
+Checked with the shared trains on the tiles of version C: the whole line both ways with a held clock, all 13 stations each way with a floor at every open door. Four stops in WebKit and three in Firefox, and a ride on an emulated phone.
+
 One large picture that does not come no longer keeps the others small.
 
 ### 2026-12-29: Ride the same train together
