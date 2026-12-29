@@ -631,7 +631,7 @@ def lower_shops(m, detail):
         # Shops between the arcade and platform 1.
     w = Line((49, 6.86), (22.9, 6.86))      # the wall below the entrance in the south
     if detail:
-        for a, b in ((1, 7), (8, 15), (16, 23)):
+        for a, b in ((1, 7), (8, 15), (16, 22)):
             q = Line(w.spot(b, .02), w.spot(a, .02))
             q.box(m, RED, 0, q.long, 0, .5, HALL, HALL + 2.3, (0,))
             for k in range(6):              # machines for tickets
@@ -640,25 +640,26 @@ def lower_shops(m, detail):
 
 
 # The ways down to the Underground and the Elizabeth line, from OSM: the middle of the opening, the way in, and half the width.
-TUBE = {"west": ((7.55, 27.8), (0, 1), 1.6), "east": ((101.95, 29.6 - 1.2), (-.06, 1), 1.4), "south": ((24.9, 6.95), (0, -1), 1.5)}
+TUBE = {"west": ((7.55, 27.8), (0, 1), 1.75), "east": ((101.95, 29.6 - 1.2), (-.06, 1), 1.75), "south": ((23.6, 6.95), (0, -1), 2.55)}
+CLEAR_HEIGHT = 3.2
 
 
 def underground(m, detail):
-    """Plain closed gates, 2.6 m high."""
+    """Plain closed gates, as high as the openings of the Underground model."""
     for name, (p, d, half) in TUBE.items():
         w = Line(p, np.add(p, d))           # t runs down
         z, deep = HALL, {"west": 3.6, "east": 4.6, "south": .1}[name]
         if name != "south":                 # walls round the stair
             for h in (-1, 1):
-                w.box(m, WHITE, 0, deep, *sorted((h * half, h * (half + .18))), z, z + 2.6, (0,))
-            w.end(m, WHITE, deep, -half - .18, half + .18, z, z + 2.6, 1)
-            w.flat(m, WHITE, 0, deep, -half - .18, half + .18, z + 3)
-        w.box(m, BLUE, -.12, .1, -half - .2, half + .2, z + 2.6, z + 3)
-        w.end(m, DARK, .05, -half, half, z, z + 2.6, -1)
+                w.box(m, WHITE, 0, deep, *sorted((h * half, h * (half + .18))), z, z + CLEAR_HEIGHT, (0,))
+            w.end(m, WHITE, deep, -half - .18, half + .18, z, z + CLEAR_HEIGHT, 1)
+            w.flat(m, WHITE, 0, deep, -half - .18, half + .18, z + CLEAR_HEIGHT + .4)
+        w.box(m, BLUE, -.12, .1, -half - .2, half + .2, z + CLEAR_HEIGHT, z + CLEAR_HEIGHT + .4)
+        w.end(m, DARK, .05, -half, half, z, z + CLEAR_HEIGHT, -1)
         if detail:
             for o in np.linspace(-half + .1, half - .1, 6):
-                w.box(m, STEEL, -.06, .04, o - .05, o + .05, z, z + 2.6, (0, 1, 3))
-            w.end(m, WHITE, -.14, -.8, .8, z + 2.72, z + 2.88, -1)
+                w.box(m, STEEL, -.06, .04, o - .05, o + .05, z, z + CLEAR_HEIGHT, (0, 1, 3))
+            w.end(m, WHITE, -.14, -.8, .8, z + CLEAR_HEIGHT + .12, z + CLEAR_HEIGHT + .28, -1)
 
 
 # What stands and hangs in the hall.
