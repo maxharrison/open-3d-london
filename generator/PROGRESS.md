@@ -8,6 +8,12 @@ The next task is first. Counts are for the central London rectangle, from the De
 - [ ] Put `london-7b` live together with Engine's new page.
 - [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
 
+- [ ] Version C, once the user has approved it: the Barbican, `modeller-barbican` c02be9b, and the South Bank, `modeller-south-bank` 8ebe762 with 23 models. The Barbican also asks for a ground of dark brick pavers and deeper recesses in a bank. That changes the format, so give the cost first.
+- [ ] Version D, once the user has approved the stations: the Charing Cross branch from Kennington to Euston. `feat/northern-line-fit` has Embankment b44f96f, Charing Cross 56bad15, Goodge Street a912ca0, Warren Street 0c54357 and Mornington Crescent 032f0f0. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road.
+  - The southbound Bakerloo track must reach -11.43 m within 225 m of Embankment, for 4.45 m at the crossing before Waterloo.
+  - The District and Circle tracks come to 3.12 m apart near E530360 N180136, so they need one shared tunnel there.
+  - At E529174.83 N183414.44 the southbound Bank branch must stay at or below 3.32 m, under the northbound tunnel of Mornington Crescent.
+
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
 ## Faults to fix
