@@ -6,6 +6,7 @@ so tracks beside each other are pushed apart, and where two cross, one goes belo
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -35,7 +36,7 @@ NEXT = 4000
 # A corner of the track lies at most this far from the smooth course, in metres.
 CLOSE = .03
 # Lines with other trains and other tunnels than the deep Tube, which the page does not have yet.
-OTHER = {"DLR", "District", "Circle", "Hammersmith & City", "Metropolitan"}
+OTHER = {"DLR", "District", "Circle", "Hammersmith & City", "Metropolitan", "Elizabeth", "Thameslink", "Great Northern"}
 DOORS = {"right": 1, "left": -1, "both": 0}
 
 
@@ -103,6 +104,9 @@ class Network:
         point, way, branch = s.points(track["points"][end][:2]), direction(track, end), track.get("branch")
         near = self.lines.query(point, predicate="dwithin", distance=40)
         near = near[self.ways[near] @ way > .7]
+        if not len(near):
+            sys.exit(f"{track['station']}, platform {track['platform']}: no track of OSM runs on from E{point.x:.0f} "
+                     f"N{point.y:.0f} within 40 m")
         other = np.array([bool(branch and self.branches[i] and branch != self.branches[i]) for i in near])
         away = s.distance(self.lines.geometries[near], point) + 20 * self.turned[near] + 20 * other
         return self.edges[near[away.argmin()]]
@@ -294,13 +298,19 @@ def part(tracks):
                         track.guide[at] = track.plan[at] + way * (2 if one.fixed[a] or two.fixed[b] else 1)
                         track.pull[at] = max(track.pull[at], 30)
             if (cross & close).any():
-                # The one on the lower layer goes below, or else the one that is lower there. Both give way.
-                first = 1 if (one.layer, drop[cross].mean()) > (two.layer, 0) else -1
+                # The lower one goes below, or the one on the lower layer where the heights say nothing. Both give way.
+                places = s.get_coordinates(meet)
+                which = cKDTree(places).query(one.plan[near])[1]
+                usual = (np.bincount(which[cross], drop[cross], len(places))
+                         / np.maximum(np.bincount(which[cross], minlength=len(places)), 1))
+                order = one.layer - two.layer
+                first = np.where((abs(usual) < ABOVE / 2) & (order != 0), order, usual) > 0
+                first = np.where(first[which], 1, -1)
                 gap = 1.01 * ABOVE * np.sqrt(1 - (away / APART) ** 2, where=cross, out=np.zeros(len(away)))
                 lack = np.maximum(gap - first * drop, 0) / 2
                 for track, at, way in ((one, near, first), (two, k, -first)):
                     here = cross & ~track.fixed[at] & (lack > 0)
-                    track.wanted[at[here]] += way * lack[here]
+                    track.wanted[at[here]] += (way * lack)[here]
                     track.hold[at[here]] = 1000
     return clear
 
