@@ -242,6 +242,45 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bfi-southbank",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530904,
+          180323
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bfi-southbank.glb",
+        "sha256": "8e4d3dbeb60611e9da224b3c7721aaf2567384e499b2ee0fd8d5370f5ff701fd",
+        "far": "models/bfi-southbank-far.glb",
+        "far_sha256": "b0cf9782115791c1f807602fa2c28031234d085eda899d29b696ff6a8a71ab16",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/150702283": 17
+        },
+        "source": "OSM way/150702283 v17, Environment Agency LiDAR and the photos listed",
+        "reason": "The cinema beneath the deck of Waterloo Bridge and its projecting river canopy",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113439392",
+            "author": "399scout",
+            "date": "2021-12-10 15:22:05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=174033439",
+            "author": "Ewan Munro",
+            "date": "2025-08-21 16:02:35",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
