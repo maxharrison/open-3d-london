@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Checked the green balcony returns, survey levels and a 0.977 overlap. The link uses its mapped height.
+
 - 2026-12-29. Checked Two Southbank Place against the river photo, survey and 0.977 overlap. Roof plant is simplified.
 
 - 2026-12-29. Built the five surveyed roof levels of One Southbank Place. Checked the map and 0.976 overlap. Bay spacing is estimated.
