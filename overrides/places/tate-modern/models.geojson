@@ -1,0 +1,157 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-tate-modern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          180455
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/tate-modern.glb",
+        "sha256": "fbdcbe22531cd30aa6b68bbab2d1c65ba106ab371c0d262a781c0d501d173447",
+        "far": "models/tate-modern-far.glb",
+        "far_sha256": "2434043344b6e5d577d2ca2272b8e727c1f9b516313d330737839e69f2a8473d",
+        "alone": true,
+        "level": 0,
+        "replaces": {
+          "way/24642569": 99,
+          "way/123075369": 28,
+          "way/123075376": 7,
+          "way/123075366": 9,
+          "way/542253509": 3,
+          "way/1391642133": 1,
+          "way/1391642134": 1
+        },
+        "source": "OSM way/24642569 v99 and its parts for the plan. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022). Windows, bands and the chimney measured in the photos of 2017 and 2025.",
+        "reason": "The old power station with its tall windows, glass storeys and chimney. The generated building had rows of office windows, and its chimney was 6 m too high.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tate_Modern_2025-10-08.jpg",
+            "author": "James Petts",
+            "date": "2025-10-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Tate_Modern.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-30",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tate_Modern_West_Entrance_-_geograph.org.uk_-_5505216.jpg",
+            "author": "Paul Gillett",
+            "date": "2017-08-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tate_Modern_-_geograph.org.uk_-_7752202.jpg",
+            "author": "N Chadwick",
+            "date": "2023-02-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Exterior_of_Tate_Modern_(January_2024)_05.jpg",
+            "author": "DiscoA340",
+            "date": "2024-01-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_Exterior_of_Tate_Modern_(January_2024).jpg",
+            "author": "DiscoA340",
+            "date": "2024-01-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tate_Modern_exterior_2025-09-27.jpg",
+            "author": "kp-snaps",
+            "date": "2025-09-27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Millennium_Bridge_From_St.Paul%27s_Cathedral_-_geograph.org.uk_-_1400455.jpg",
+            "author": "Peter Trimming",
+            "date": "2009-07-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-blavatnik-building",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531940,
+          180400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/blavatnik-building.glb",
+        "sha256": "09e4f9cd1f482d1f9af55135c5a46aedf4d9f46053b2f577dc5cd3c5afc6c146",
+        "far": "models/blavatnik-building-far.glb",
+        "far_sha256": "1d696d575e431259272baad7c784286a74649dda889a2c748b78fad0970effa5",
+        "alone": true,
+        "level": 0,
+        "replaces": {
+          "way/542122679": 13,
+          "way/542122680": 16,
+          "way/542122681": 15,
+          "way/542122682": 14,
+          "way/542122683": 8,
+          "way/542122684": 13,
+          "way/542122685": 10,
+          "way/542122686": 13,
+          "way/542122687": 13
+        },
+        "source": "OSM parts of way/24642569 for the plan. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022), which show the eight folded planes. The slits measured in the photos listed.",
+        "reason": "The folded tower of latticed brick with its long slits and open terrace. The generated one was a smooth orange block.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Exterior_of_Tate_Modern_(January_2024)_01.jpg",
+            "author": "DiscoA340",
+            "date": "2024-01-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Switch_House,_Tate_Modern,_London,_February_2020.jpg",
+            "author": "Ardfern",
+            "date": "2020-02-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_Exterior_of_Tate_Modern_(January_2024).jpg",
+            "author": "DiscoA340",
+            "date": "2024-01-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tate_Modern_West_Entrance_-_geograph.org.uk_-_5505216.jpg",
+            "author": "Paul Gillett",
+            "date": "2017-08-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Blavatnik_Building,_Tate_Modern_-_geograph.org.uk_-_8008005.jpg",
+            "author": "Philip Halling",
+            "date": "2025-03-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
