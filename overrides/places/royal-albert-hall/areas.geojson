@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/27770555",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 3,
+        "expect": {
+          "landuse": "construction",
+          "surface": "asphalt"
+        },
+        "source": "Photos of 2023-08-04 and 2026-04-22 on Wikimedia Commons, listed in models.geojson: Royal_Albert_Hall_(August_2023)_01.jpg and The_Royal_Albert_Hall_-_geograph.org.uk_-_8307575.jpg. OSM way/27770555 v3.",
+        "reason": "This is the asphalt forecourt on the north east side of the Royal Albert Hall. OSM marks it as a building site, so the build puts a block of about seven storeys with scaffolding on it, which hides that side of the hall. In 2023 the place is open. In April 2026 a scaffold with dark sheets stands there round the brick house behind it, whose chimneys rise above the sheets. No photo shows a new building on the forecourt.",
+        "reviewed": false
+      }
+    }
+  ]
+}
