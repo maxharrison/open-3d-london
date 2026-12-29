@@ -92,6 +92,76 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-centre-point-base",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529905,
+          181345
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/centre-point-base.glb",
+        "sha256": "d9a3aad2e37b678b883eacb0c0707a5cca63ea14882c29b817c6de43fc8f9926",
+        "far": "models/centre-point-base-far.glb",
+        "far_sha256": "2bc065f0a13d1c754b323b0394f4864853b978af706d6d26a325a5310b34b17b",
+        "landmark": true,
+        "replaces": {
+          "way/41117906": 14,
+          "way/278962984": 7,
+          "way/278962994": 4
+        },
+        "source": "OSM way/41117906 v14 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the glass wing, the concrete frames, the flats and the square.",
+        "reason": "The wing on legs that people walk under, and the flats with their white frames, cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_from_Oxford_Street,_July_2025.jpg",
+            "author": "No Swan So Fine",
+            "date": "2025-07-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_159.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2025-04-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_-_2025-05-11.jpg",
+            "author": "Paul Hudson",
+            "date": "2025-05-11",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Outernet_Building,_London_-_geograph.org.uk_-_8232279.jpg",
+            "author": "christopher deane",
+            "date": "2023-09-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Outernet_2024-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2024-07-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Whenever_you_see_the_sun_reflected_in_the_window_of_a_building_it_is_an_angel,_St_Giles_Square_2026-04-22.jpg",
+            "author": "Matt Brown",
+            "date": "2026-04-22",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
     }
   ]
 }
