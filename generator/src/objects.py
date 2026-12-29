@@ -498,8 +498,8 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
         for i, (area, level, ceiling) in enumerate(free):
             if bottom < level + 1 and top > level and s.area(s.intersection(polygon, area)) > .5:
                 cleared.add(i)
-                # A door runs on into its hall.
-                yield area.difference(s.union_all([room[0] for room in free[:i]])), ceiling
+                # A door runs on into its hall. They overlap by 1 cm, or a wall as thin as a line would stay between.
+                yield area.difference(s.union_all([room[0] for room in free[:i]]).buffer(-.01)), ceiling
 
     downs, free, cleared = s.union_all([area for area, _ in ways_down()]), rooms(), set()
     spans = [s.transform(deck.area, lambda xy: xy * [1, -1] + origin) for deck in decks]
