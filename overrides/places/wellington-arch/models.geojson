@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-wellington-arch",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528443,
+          179798
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/wellington-arch.glb",
+        "sha256": "fd73e1857caef9bd6e4fc3fb82350c17492bf12ce0494e9bd5363056a4c3a50d",
+        "far": "models/wellington-arch-far.glb",
+        "far_sha256": "98a5462c19321d89d86312bacf188c88cd13043b60b3139a8b283cdc9f303805",
+        "replaces": {
+          "way/24923117": 22
+        },
+        "source": "OSM way/24923117 v22 for the plan, the Environment Agency LiDAR for the heights up to the foot of the chariot, and the photos listed",
+        "reason": "A triumphal arch with a bronze chariot on top, in the middle of Hyde Park Corner. The generated monument is a plain block.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Arch_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 13:34",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Arch_2025-09-11.jpg",
+            "author": "Matt Brown",
+            "date": "2025-09-11 14:21:55",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Arch,_January_2024.jpg",
+            "author": "kitmasterbloke",
+            "date": "2024-01-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_view_of_the_Wellington_Arch_-_August_2022.jpg",
+            "author": "Captain Galaxy",
+            "date": "2022-08-18 17:32:25",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Side_view_of_the_Wellington_Arch_-_August_2022.jpg",
+            "author": "Captain Galaxy",
+            "date": "2022-08-18 17:29:35",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wellington_Arch_Hyde_Park_Corner_City_of_Westminster_1278092_20230821_0063.jpg",
+            "author": "Tilman2007",
+            "date": "2023-08-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Quadriga,_Wellington_Arch_-_London,_England_2023-10-26.jpg",
+            "author": "Ryan Hodnett",
+            "date": "2023-10-26 13:59",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Quadriga_on_Wellington_Arch.JPG",
+            "author": "Mightyhansa",
+            "date": "2013-10-19 15:51:55",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1278092_I_WELLINGTON_ARCH,_Hyde_Park_Corner_SW1_London_20250616_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Duke_of_Wellington_Place_-_View_West_through_Wellington_Arch.jpg",
+            "author": "Txllxt TxllxT",
+            "date": "2009-09-08 18:20:29",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
