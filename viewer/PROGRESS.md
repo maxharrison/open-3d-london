@@ -45,6 +45,7 @@ Checked together: the phone, the link, the search with the file of the generator
 - An emulated phone at 360 by 640, 412 by 915 and 800 by 360 points: the way back at each step, the search on the start screen and in the menu, and in a room.
 - In Firefox and WebKit, the search, the start at the Tube and the link. One of each in the same room, each with a search and a walk.
 - The checks of the server for the email list, the visits and the sources.
+- With a held clock, walks to 239 other streets from the search. In 238 the person stands on the street, with no roof overhead, no wall in the way and nothing of the Tube. In Lombard Court a building stands over the alley. In 232 the person looks along the street to 15 degrees, and in all 239 they can run on.
 
 Open: no real phone was tested. If one of the large pictures fails six times, the rest of them stay small until the page loads again.
 
