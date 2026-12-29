@@ -1,0 +1,493 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "replaces": {
+          "way/80631765": 12
+        },
+        "opens": [
+          [
+            [
+              531962.97,
+              178989.829
+            ],
+            [
+              531962.97,
+              179008.459
+            ],
+            [
+              531963.176,
+              179010.572
+            ],
+            [
+              531963.722,
+              179012.121
+            ],
+            [
+              531964.511,
+              179013.592
+            ],
+            [
+              531967.959,
+              179017.416
+            ],
+            [
+              531969.477,
+              179018.543
+            ],
+            [
+              531971.235,
+              179019.446
+            ],
+            [
+              531972.919,
+              179019.998
+            ],
+            [
+              531974.756,
+              179020.423
+            ],
+            [
+              531976.948,
+              179020.649
+            ],
+            [
+              531978.269,
+              179020.486
+            ],
+            [
+              531978.191,
+              178991.487
+            ],
+            [
+              531968.242,
+              178990.867
+            ],
+            [
+              531968.192,
+              178990.042
+            ]
+          ]
+        ],
+        "reason": "Existing Northern line hall with both B entrances.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4502979",
+            "author": "Sunil060902",
+            "date": "2008-08-04",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=137859836",
+            "author": "BORNTHISWAYMEDIA",
+            "date": "2023-09-20",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/station.glb",
+        "sha256": "bc0b916361d4e56982ed2058173594cf67de1ef01ad01506098b0c511e8fb305",
+        "far": "models/station-far.glb",
+        "far_sha256": "1b69de210306226f403c2052a4859fd548ec218ecb2be4a999ff0de218ba9423",
+        "source": "OSM way 80631765 v12, entrances 5455869571 v7 and 5455869579 v6. Environment Agency 1 m DTM and DSM. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-spiral",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Walkable stair and transfer routes. Internal widths and landings estimated.",
+        "file": "models/spiral.glb",
+        "sha256": "df27804ebf6f9ba74f612f5c2d0f322b45752750494e52bed423b6a1810cf43e",
+        "far": "models/spiral-far.glb",
+        "far_sha256": "6a9eedd928e4e5d7d2f7a3dae5c6ab898487d2bb6b8acba2c05b33a18ad76862",
+        "source": "OSM station 3660623413 v53 and passages 566551287 v2, 566551290 v2 and 566551393 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-south-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Walkable stair and transfer routes. Internal widths and landings estimated.",
+        "file": "models/south-link.glb",
+        "sha256": "5ad2c3b7c2461a5a838f0190636010b362518878d1b98961199ba9735dc6ca92",
+        "far": "models/south-link-far.glb",
+        "far_sha256": "0ac03c94d969341e95ed272e7ae55cb0b57f45378e18352c43c3a1af6d760545",
+        "source": "OSM station 3660623413 v53 and passages 566551287 v2, 566551290 v2 and 566551393 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-north-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Walkable stair and transfer routes. Internal widths and landings estimated.",
+        "file": "models/north-link.glb",
+        "sha256": "5820aa6f570f08e601c85513209d5ac222e15ba6425fb2946cabe7bd0af65f41",
+        "far": "models/north-link-far.glb",
+        "far_sha256": "457caa834f8beb1697c42db9c16ed68e55cb51e9985eeceb704b561a5f6eae58",
+        "source": "OSM station 3660623413 v53 and passages 566551287 v2, 566551290 v2 and 566551393 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-northbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Northern line platform and capped approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4502935",
+            "author": "Sunil060902",
+            "date": "2008-08-04",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northbound.glb",
+        "sha256": "bdc9d4bbb1f783a3297b8366c264f936add95cb318a619bbb8078ac31b55abc2",
+        "far": "models/northbound-far.glb",
+        "far_sha256": "4206aa8d1b29ed13d8eddfe9c661a6b410a1f4ba848755eefb85c99be1b3d61d",
+        "source": "OSM tracks 110677409 v14 and 566551284 v8. Clearance adjusted. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-southbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Northern line platform and capped approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4502946",
+            "author": "Sunil060902",
+            "date": "2008-08-04",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/southbound.glb",
+        "sha256": "e323a1ee63b6a9ebae737bafbb19bd10af0495a5438cd0addafe26b7ddc15cbc",
+        "far": "models/southbound-far.glb",
+        "far_sha256": "99ee8ca81b7a0984979565eba323349490ec1cac034723b3ddffd4c646bcaf46",
+        "source": "OSM tracks 110677409 v14 and 566551284 v8. Clearance adjusted. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-bakerloo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "replaces": {
+          "way/89833584": 11
+        },
+        "opens": [
+          [
+            [
+              531924.66,
+              179149.999
+            ],
+            [
+              531925.177,
+              179152.948
+            ],
+            [
+              531926.092,
+              179153.37
+            ],
+            [
+              531930.877,
+              179155.582
+            ],
+            [
+              531930.804,
+              179157.111
+            ],
+            [
+              531936.872,
+              179155.523
+            ],
+            [
+              531937.281,
+              179156.939
+            ],
+            [
+              531944.664,
+              179154.876
+            ],
+            [
+              531944.273,
+              179153.343
+            ],
+            [
+              531948.515,
+              179152.215
+            ],
+            [
+              531946.515,
+              179145.426
+            ],
+            [
+              531947.603,
+              179145.134
+            ],
+            [
+              531945.898,
+              179138.419
+            ],
+            [
+              531944.215,
+              179137.358
+            ],
+            [
+              531941.498,
+              179138.105
+            ],
+            [
+              531934.187,
+              179131.131
+            ],
+            [
+              531926.046,
+              179139.631
+            ],
+            [
+              531927.526,
+              179144.898
+            ]
+          ]
+        ],
+        "reason": "Bakerloo hall with three A entrances.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=172963877",
+            "author": "N Chadwick",
+            "date": "2024-06-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=197975908",
+            "author": "Anthony Foster",
+            "date": "2026-07-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/bakerloo.glb",
+        "sha256": "5f59c9c83872f64c76af368b6507c0087e415fa635d1bc465e6fea01498cdb34",
+        "far": "models/bakerloo-far.glb",
+        "far_sha256": "00264b4556145744789d3ac82836c02c9644e9268f645ccd9c0d3ff838b45b23",
+        "source": "OSM building 89833584 v11 and entrances 5455870244, 5455870246, 5455870529 v4. Environment Agency DTM and DSM. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-bakerloo-spiral",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Walkable stair, lower lobby and interchange. Stair runs and bridge heights estimated.",
+        "file": "models/bakerloo-spiral.glb",
+        "sha256": "04fa8567128d1076fc2462d48d14158ef98b356f8a2c14547b6b3b1756f14221",
+        "far": "models/bakerloo-spiral-far.glb",
+        "far_sha256": "0c79f6bf6f8c68a74e02667570e0a0347d09b0905eda89a19a88b0c477bd5437",
+        "source": "OSM paths 566551390 v2, 566551406 v2 and 566551435 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-interchange",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Walkable stair, lower lobby and interchange. Stair runs and bridge heights estimated.",
+        "file": "models/interchange.glb",
+        "sha256": "066508772f0fa15b2aa4ff336fdbb0531053eb98a11060946d188184d0d3508d",
+        "far": "models/interchange-far.glb",
+        "far_sha256": "be880e5f9523067c41edac62608c2696b7be5f3ac88dbba436c088bb34d4db58",
+        "source": "OSM paths 566551390 v2, 566551406 v2 and 566551435 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-bakerloo-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Walkable stair, lower lobby and interchange. Stair runs and bridge heights estimated.",
+        "file": "models/bakerloo-link.glb",
+        "sha256": "8d11d30e1cf5e9f24f2f49154484a11afa4ec8b2adcb6b14663a084b00e8ead7",
+        "far": "models/bakerloo-link-far.glb",
+        "far_sha256": "8c9f2316cc0cfc0ced42f287653755e99e6640135f0895cfc55054fa8662d7e7",
+        "source": "OSM paths 566551390 v2, 566551406 v2 and 566551435 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-west",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Bakerloo terminal platform and capped approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4728126",
+            "author": "Sunil060902",
+            "date": "2008-09-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=172963969",
+            "author": "N Chadwick",
+            "date": "2024-06-09",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/west.glb",
+        "sha256": "33c2b0ecd491dd5bcbc29662e02adeebb875089dcaaaa3beba0ccbf4d138fc54",
+        "far": "models/west-far.glb",
+        "far_sha256": "0979780ea020f7c7b7ca5f4eb2c3a94e3b20add64e993b8b51fe1bcc7717fa12",
+        "source": "OSM stops 1691713663 v12 and 2356332643 v7. Tracks straightened. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-elephant-and-castle-east",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532000,
+          179100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.45,
+        "reason": "Bakerloo terminal platform and capped approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4728105",
+            "author": "Sunil060902",
+            "date": "2008-09-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=172963969",
+            "author": "N Chadwick",
+            "date": "2024-06-09",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/east.glb",
+        "sha256": "cf405251da95316a8dfef8eda9be23844aa0c297bf7573d7bdf2c4a30251b7c9",
+        "far": "models/east-far.glb",
+        "far_sha256": "dc72b3490a30259fd33113e18b3af13651c797c621c7fe0483403c9b41dd2f77",
+        "source": "OSM stops 1691713663 v12 and 2356332643 v7. Tracks straightened. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    }
+  ]
+}

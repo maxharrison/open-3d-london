@@ -1,0 +1,1481 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-stairs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=187764335",
+            "author": "Bex Walton",
+            "date": "2026-03-14",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=18526851",
+            "author": "Freepenguin",
+            "date": "2011-12-04",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=61842487",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=110837939",
+            "author": "Txllxt TxllxT",
+            "date": "2009-01-23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=201917933",
+            "author": "Oleg Yunakov",
+            "date": "2026-06-22",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532687.5,
+              181118.0
+            ],
+            [
+              532687.5,
+              181120.48
+            ],
+            [
+              532694.6,
+              181120.48
+            ],
+            [
+              532694.6,
+              181118.0
+            ]
+          ],
+          [
+            [
+              532692.043,
+              181127.736
+            ],
+            [
+              532694.197,
+              181128.964
+            ],
+            [
+              532697.713,
+              181122.796
+            ],
+            [
+              532695.559,
+              181121.568
+            ]
+          ],
+          [
+            [
+              532711.69,
+              181134.58
+            ],
+            [
+              532714.17,
+              181134.58
+            ],
+            [
+              532714.17,
+              181127.48
+            ],
+            [
+              532711.69,
+              181127.48
+            ]
+          ],
+          [
+            [
+              532705.48,
+              181136.76
+            ],
+            [
+              532707.96,
+              181136.76
+            ],
+            [
+              532707.96,
+              181129.66
+            ],
+            [
+              532705.48,
+              181129.66
+            ]
+          ],
+          [
+            [
+              532758.273,
+              181139.312
+            ],
+            [
+              532759.327,
+              181137.068
+            ],
+            [
+              532752.902,
+              181134.048
+            ],
+            [
+              532751.847,
+              181136.292
+            ]
+          ],
+          [
+            [
+              532762.3,
+              181123.2
+            ],
+            [
+              532762.3,
+              181120.72
+            ],
+            [
+              532755.2,
+              181120.72
+            ],
+            [
+              532755.2,
+              181123.2
+            ]
+          ],
+          [
+            [
+              532725.38,
+              181097.31
+            ],
+            [
+              532725.38,
+              181094.83
+            ],
+            [
+              532718.28,
+              181094.83
+            ],
+            [
+              532718.28,
+              181097.31
+            ]
+          ],
+          [
+            [
+              532726.0,
+              181108.19
+            ],
+            [
+              532726.0,
+              181105.71
+            ],
+            [
+              532718.9,
+              181105.71
+            ],
+            [
+              532718.9,
+              181108.19
+            ]
+          ],
+          [
+            [
+              532753.546,
+              181073.35
+            ],
+            [
+              532752.194,
+              181071.27
+            ],
+            [
+              532746.241,
+              181075.14
+            ],
+            [
+              532747.593,
+              181077.219
+            ]
+          ],
+          [
+            [
+              532760.749,
+              181048.935
+            ],
+            [
+              532758.531,
+              181047.825
+            ],
+            [
+              532755.356,
+              181054.176
+            ],
+            [
+              532757.574,
+              181055.285
+            ]
+          ],
+          [
+            [
+              532694.921,
+              181086.802
+            ],
+            [
+              532692.559,
+              181087.558
+            ],
+            [
+              532694.723,
+              181094.32
+            ],
+            [
+              532697.085,
+              181093.564
+            ]
+          ],
+          [
+            [
+              532646.231,
+              181087.231
+            ],
+            [
+              532644.049,
+              181088.409
+            ],
+            [
+              532647.422,
+              181094.657
+            ],
+            [
+              532649.605,
+              181093.478
+            ]
+          ],
+          [
+            [
+              532617.925,
+              181108.485,
+              13.55
+            ],
+            [
+              532614.045,
+              181108.485,
+              13.55
+            ],
+            [
+              532614.045,
+              181113.925,
+              13.55
+            ],
+            [
+              532623.895,
+              181113.925,
+              13.005
+            ],
+            [
+              532627.438,
+              181113.054,
+              12.7
+            ],
+            [
+              532627.569,
+              181110.337,
+              12.7
+            ],
+            [
+              532624.808,
+              181111.285,
+              12.921
+            ],
+            [
+              532617.925,
+              181111.285,
+              13.55
+            ],
+            [
+              532617.925,
+              181110.945,
+              13.55
+            ],
+            [
+              532625.025,
+              181110.945,
+              12.901
+            ],
+            [
+              532625.025,
+              181108.555,
+              12.901
+            ],
+            [
+              532617.925,
+              181108.555,
+              13.55
+            ]
+          ],
+          [
+            [
+              532613.356,
+              181119.98,
+              12.9
+            ],
+            [
+              532620.244,
+              181118.258,
+              12.9
+            ],
+            [
+              532619.665,
+              181115.94,
+              12.9
+            ],
+            [
+              532612.777,
+              181117.662,
+              12.9
+            ],
+            [
+              532612.755,
+              181117.574,
+              12.9
+            ],
+            [
+              532609.155,
+              181118.474,
+              12.9
+            ],
+            [
+              532609.779,
+              181120.967,
+              12.9
+            ],
+            [
+              532613.378,
+              181120.068,
+              12.9
+            ]
+          ]
+        ],
+        "file": "models/stairs.glb",
+        "sha256": "46b0bdccea4db61ca631f4d6f81f75a73bd6ecac2e8d979a0a1268d6e9559343",
+        "far": "models/stairs-far.glb",
+        "far_sha256": "6729bc497956438018999d569b7bf7f9e7aa5719ae24723c38ae646290955211",
+        "source": "OSM Bank 1637578440 v48. Northern ways 110364396 v20 and 467581521 v8. EA 1 m terrain. TfL station depths FOI-0493-2223. See models/NOTES.md.",
+        "rooms": [
+          {
+            "area": [
+              [
+                532625.34,
+                181108.29
+              ],
+              [
+                532625.34,
+                181114.09
+              ],
+              [
+                532613.86,
+                181114.09
+              ],
+              [
+                532613.86,
+                181108.29
+              ]
+            ],
+            "height": 3.15
+          },
+          {
+            "area": [
+              [
+                532627.623,
+                181110.153
+              ],
+              [
+                532627.476,
+                181113.21
+              ],
+              [
+                532623.86,
+                181114.06
+              ],
+              [
+                532623.86,
+                181111.03
+              ]
+            ],
+            "height": 3.15
+          },
+          {
+            "area": [
+              [
+                532620.614,
+                181118.439
+              ],
+              [
+                532619.906,
+                181115.606
+              ],
+              [
+                532608.924,
+                181118.352
+              ],
+              [
+                532609.632,
+                181121.184
+              ]
+            ],
+            "height": 3.15
+          },
+          {
+            "area": [
+              [
+                532609.256,
+                181119.103
+              ],
+              [
+                532612.787,
+                181118.221
+              ],
+              [
+                532613.348,
+                181120.462
+              ],
+              [
+                532609.816,
+                181121.344
+              ]
+            ],
+            "height": 3.15
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-junction",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160034",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160050",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/junction.glb",
+        "sha256": "b7fd80132551bb7ad5f1c57c3c0ab37a972aaa634e9cc43668c0d53e64cc1224",
+        "far": "models/junction-far.glb",
+        "far_sha256": "1da07288d16284dbc2f6ce2aaa6e554f4e7457fa70e5852544b691a1c522fb1e",
+        "source": "OSM Bank 1637578440 v48. Northern ways 110364396 v20 and 467581521 v8. EA 1 m terrain. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-lombard",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160034",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160050",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/lombard.glb",
+        "sha256": "2de280a26dd016f1bfdfcb9c0901d97f35f5ed169caf80439bc4beba9326dea7",
+        "far": "models/lombard-far.glb",
+        "far_sha256": "797cc352dc8536e63e5ace3dbbb96be59e365099012b5533a59f597333fe9aa6",
+        "source": "OSM Bank 1637578440 v48. Northern ways 110364396 v20 and 467581521 v8. EA 1 m terrain. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-cannon",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.5,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "replaces": {
+          "way/1017960348": 3
+        },
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=143836177",
+            "author": "Sunil060902",
+            "date": "2023-02-28",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532777.331,
+              180882.311
+            ],
+            [
+              532780.728,
+              180892.721
+            ],
+            [
+              532789.52,
+              180893.175
+            ],
+            [
+              532790.373,
+              180893.628
+            ],
+            [
+              532789.501,
+              180895.271
+            ],
+            [
+              532788.741,
+              180894.868
+            ],
+            [
+              532786.33,
+              180899.407
+            ],
+            [
+              532790.658,
+              180901.705
+            ],
+            [
+              532793.069,
+              180897.166
+            ],
+            [
+              532792.309,
+              180896.763
+            ],
+            [
+              532793.182,
+              180895.12
+            ],
+            [
+              532794.005,
+              180895.557
+            ],
+            [
+              532799.686,
+              180886.541
+            ],
+            [
+              532796.287,
+              180876.126
+            ]
+          ]
+        ],
+        "file": "models/cannon.glb",
+        "sha256": "8c3a86a5333394a0fcaf6d8bef10b04465e7064de382bd9ebff2fa8b2dd0f6a5",
+        "far": "models/cannon-far.glb",
+        "far_sha256": "a1fc71a7300d2d3e2e27048dd8175534229bdd0449437d956443c2e28c2ed8e3",
+        "source": "OSM Bank 1637578440 v48. Northern ways 110364396 v20 and 467581521 v8. EA 1 m terrain. TfL station depths FOI-0493-2223. See models/NOTES.md.",
+        "rooms": [
+          {
+            "area": [
+              [
+                532796.396,
+                180875.911
+              ],
+              [
+                532777.117,
+                180882.203
+              ],
+              [
+                532780.602,
+                180892.884
+              ],
+              [
+                532789.473,
+                180893.343
+              ],
+              [
+                532794.065,
+                180895.781
+              ],
+              [
+                532799.873,
+                180886.564
+              ]
+            ],
+            "height": 6.46
+          },
+          {
+            "area": [
+              [
+                532794.259,
+                180895.5
+              ],
+              [
+                532789.455,
+                180892.948
+              ],
+              [
+                532786.172,
+                180899.13
+              ],
+              [
+                532790.976,
+                180901.682
+              ]
+            ],
+            "height": 3.46
+          },
+          {
+            "area": [
+              [
+                532794.36,
+                180876.344
+              ],
+              [
+                532779.016,
+                180881.351
+              ],
+              [
+                532779.311,
+                180882.254
+              ],
+              [
+                532794.655,
+                180877.247
+              ]
+            ],
+            "height": 4.46
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-concourse",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160034",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160050",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/concourse.glb",
+        "sha256": "5399feb324442b2b4275170adeac4a7cde6c54c9d050a074b742c31a39e65c4b",
+        "far": "models/concourse-far.glb",
+        "far_sha256": "dbace0aac13d6239014fbc2e2adc67815686eaab4d106b3dc97b1ffb3e91b64d",
+        "source": "OSM Bank 1637578440 v48. Northern ways 110364396 v20 and 467581521 v8. EA 1 m terrain. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-central",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4309812",
+            "author": "Sunil060902",
+            "date": "2008-07-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582091",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143836190",
+            "author": "Sunil060902",
+            "date": "2023-02-28",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/central.glb",
+        "sha256": "23d363fa35a7c6c8ff30c090909d8229a76c53e7e60921ee219ed1dca7c4995d",
+        "far": "models/central-far.glb",
+        "far_sha256": "446c06e82be42adb715989e7b314281ca5fe9fee85fef1f8928005189bd2504a",
+        "source": "OSM Central ways 42366122 v29 and 150893513 v14. Curves adjusted for separation. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-walkway",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4309812",
+            "author": "Sunil060902",
+            "date": "2008-07-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582091",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143836190",
+            "author": "Sunil060902",
+            "date": "2023-02-28",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/walkway.glb",
+        "sha256": "081477bdb5101d04825fbe6f1ba7e146c530b22a030d488158f01ece17ccb12d",
+        "far": "models/walkway-far.glb",
+        "far_sha256": "206869933588f437da8e9f776b1f3dbc8443542540e64c9b5a5a0e8152892442",
+        "source": "OSM Central ways 42366122 v29 and 150893513 v14. Curves adjusted for separation. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-incline",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4428271",
+            "author": "Sunil060902",
+            "date": "2008-07-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=424124",
+            "author": "Chris McKenna",
+            "date": "2005-10-24",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/incline.glb",
+        "sha256": "44c93b5b7a640a856c630b9c411cedd16d8ca7b5a1c31cbda61f6153f4cd3447",
+        "far": "models/incline-far.glb",
+        "far_sha256": "2e9ec2eb626358178337b138232dcfa4f0890760e27cf780eadd1ad53a07ad1a",
+        "source": "OSM Waterloo & City ways 308698029 v7, 308698034 v7, 310456642 v4 and 569025030 v3. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-dock-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4728260",
+            "author": "Sunil060902",
+            "date": "2008-09-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129159381",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143515478",
+            "author": "Tom Page",
+            "date": "2024-01-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/dock-link.glb",
+        "sha256": "be44e86faa41595235dcd3571ea085722630dc32787a5a054313b36558fb0f0d",
+        "far": "models/dock-link-far.glb",
+        "far_sha256": "e0782c115c4c5ff4c67c36fb0893e3b46862e6dc1befcb58c3af2169356ee0f1",
+        "source": "OSM Bank DLR edges 308700672 v11 and 308700674 v11. Estimated level. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-monument",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Monument shared chamber and connection to Bank. Stair runs and subway levels estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906005",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906008",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=151236186",
+            "author": "Amanda Slater",
+            "date": "2024-08-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532879.761,
+              180821.031
+            ],
+            [
+              532878.839,
+              180818.729
+            ],
+            [
+              532872.851,
+              180821.124
+            ],
+            [
+              532873.772,
+              180823.427
+            ]
+          ],
+          [
+            [
+              532890.161,
+              180829.811
+            ],
+            [
+              532889.239,
+              180827.509
+            ],
+            [
+              532883.251,
+              180829.904
+            ],
+            [
+              532884.172,
+              180832.207
+            ]
+          ],
+          [
+            [
+              532849.889,
+              180843.039
+            ],
+            [
+              532850.811,
+              180845.341
+            ],
+            [
+              532856.799,
+              180842.946
+            ],
+            [
+              532855.878,
+              180840.643
+            ]
+          ],
+          [
+            [
+              532885.039,
+              180848.891
+            ],
+            [
+              532887.341,
+              180847.969
+            ],
+            [
+              532884.946,
+              180841.981
+            ],
+            [
+              532882.643,
+              180842.902
+            ]
+          ],
+          [
+            [
+              532871.019,
+              180852.461
+            ],
+            [
+              532873.321,
+              180851.539
+            ],
+            [
+              532870.926,
+              180845.551
+            ],
+            [
+              532868.623,
+              180846.472
+            ]
+          ]
+        ],
+        "file": "models/monument.glb",
+        "sha256": "8604c6d80d0c144f0c671afa8b314e960e2b31eea6ca026a8a687cf2a690c46f",
+        "far": "models/monument-far.glb",
+        "far_sha256": "994c1f72e6e5b3e5b64a74b9c0e79e79dcdc8f87aaf169f995c886e04b947048",
+        "source": "OSM Monument n3076574237 v38, w569024797 and w569024798 v7, link w310021135 v3. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-underpass",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Monument shared chamber and connection to Bank. Stair runs and subway levels estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906005",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906008",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=151236186",
+            "author": "Amanda Slater",
+            "date": "2024-08-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/underpass.glb",
+        "sha256": "9d9b2feae0a74256b23bd6e87d1b65afe03138823b668c4ae8a41289f698105b",
+        "far": "models/underpass-far.glb",
+        "far_sha256": "223ef16ece62827fa66f51329af27249bef9efcd8cebbe8eb95e57e7a8fd4888",
+        "source": "OSM Monument n3076574237 v38, w569024797 and w569024798 v7, link w310021135 v3. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-northbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160034",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160050",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/northbound.glb",
+        "sha256": "335c7b45e94b45ce70ca4b4b8ef92ae5a6144afc3844af3ac3ed139e5e74d1bb",
+        "far": "models/northbound-far.glb",
+        "far_sha256": "543b06281f11ddc1093e10399fdda931b6809f3632c87014ea0e17d8e6c50407",
+        "source": "OSM Bank 1637578440 v48. Northern ways 110364396 v20 and 467581521 v8. EA 1 m terrain. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-southbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160034",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129160050",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/southbound.glb",
+        "sha256": "36f81c0d0e52adfda70378c9117a7f39e3f41b5f3ef42e5ba1c2df6325a4a121",
+        "far": "models/southbound-far.glb",
+        "far_sha256": "462b56cfe886320b8489a09aa088284a7ed7d6e9335ce55653112ebc364c364a",
+        "source": "OSM Bank 1637578440 v48. Northern ways 110364396 v20 and 467581521 v8. EA 1 m terrain. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-westbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4309812",
+            "author": "Sunil060902",
+            "date": "2008-07-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582091",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143836190",
+            "author": "Sunil060902",
+            "date": "2023-02-28",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/westbound.glb",
+        "sha256": "df95ee4ed6804a0ef8dcb310c2edda30d387f73c70b08192391f65015a162f59",
+        "far": "models/westbound-far.glb",
+        "far_sha256": "3273fbe8ef0465caa7920444d318845064f37daae78bdfa05b2f4d913db5ac7c",
+        "source": "OSM Central ways 42366122 v29 and 150893513 v14. Curves adjusted for separation. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-eastbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4309812",
+            "author": "Sunil060902",
+            "date": "2008-07-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582091",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143836190",
+            "author": "Sunil060902",
+            "date": "2023-02-28",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/eastbound.glb",
+        "sha256": "7a0447a0054a5e51d867ed45f242bd3fd6e50b2a483b7cb8bbda5d3235e5281d",
+        "far": "models/eastbound-far.glb",
+        "far_sha256": "548a0d5700f19273aead07ca7756a2e9b9a815829e17807a0b9fd5b1cfdc5cc8",
+        "source": "OSM Central ways 42366122 v29 and 150893513 v14. Curves adjusted for separation. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-city-7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4428271",
+            "author": "Sunil060902",
+            "date": "2008-07-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=424124",
+            "author": "Chris McKenna",
+            "date": "2005-10-24",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/city-7.glb",
+        "sha256": "ccfda60745d1b8eaa76ce43a8520aa2963f366c4fea0d6854c052104e4fde951",
+        "far": "models/city-7-far.glb",
+        "far_sha256": "92c9792e3fb192b89f4928a91ca9529967ac344b56c96abad8cf137f9b62fb1c",
+        "source": "OSM Waterloo & City ways 308698029 v7, 308698034 v7, 310456642 v4 and 569025030 v3. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-city-8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4428271",
+            "author": "Sunil060902",
+            "date": "2008-07-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=424124",
+            "author": "Chris McKenna",
+            "date": "2005-10-24",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/city-8.glb",
+        "sha256": "64d9ad6e2a29213655aeaefe544a48ff1fef5e9c65dbcfbc3ea58979ea943218",
+        "far": "models/city-8-far.glb",
+        "far_sha256": "3feacd119431daf6f96365cc2128a83b8f0f66b49d9b2686915e08cf032a573c",
+        "source": "OSM Waterloo & City ways 308698029 v7, 308698034 v7, 310456642 v4 and 569025030 v3. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-dlr-9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4728260",
+            "author": "Sunil060902",
+            "date": "2008-09-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129159381",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143515478",
+            "author": "Tom Page",
+            "date": "2024-01-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/dlr-9.glb",
+        "sha256": "c54b8567c7f0f0e13fb997d8be63c88a2cf6788fe3cd19652007f331ddf39acf",
+        "far": "models/dlr-9-far.glb",
+        "far_sha256": "2a77abc37b79cceb8fb719144cf192cfca4def4faabce43f81974aba22f9951e",
+        "source": "OSM Bank DLR edges 308700672 v11 and 308700674 v11. Estimated level. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-dlr-10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Bank Underground. Estimated passage alignments and widths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4728260",
+            "author": "Sunil060902",
+            "date": "2008-09-05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=129159381",
+            "author": "TheFrog001",
+            "date": "2023-02-28",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143515478",
+            "author": "Tom Page",
+            "date": "2024-01-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/dlr-10.glb",
+        "sha256": "e0de925c61af49f79191f4fe0fa2d9f5f36ce20fb2e9fa4ee575059309fb0d01",
+        "far": "models/dlr-10-far.glb",
+        "far_sha256": "e7de1127f98556057918e92d140de7fc0209322acae92876548b53e4c638f69f",
+        "source": "OSM Bank DLR edges 308700672 v11 and 308700674 v11. Estimated level. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-monument-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Monument shared chamber and connection to Bank. Stair runs and subway levels estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906005",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906008",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=151236186",
+            "author": "Amanda Slater",
+            "date": "2024-08-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/monument-1.glb",
+        "sha256": "1944ddd68b691ac32d0e6c2865aa151868623d1ed093e7755bdd578b09077faf",
+        "far": "models/monument-1-far.glb",
+        "far_sha256": "cc1d6617ae39175053e47a84c2e9458199ac2d6f0dc403f3cc33456a3695639f",
+        "source": "OSM Monument n3076574237 v38, w569024797 and w569024798 v7, link w310021135 v3. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bank-tube-monument-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          181100
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 13.55,
+        "reason": "Monument shared chamber and connection to Bank. Stair runs and subway levels estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906005",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4906008",
+            "author": "Sunil060902",
+            "date": "2008-10-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=151236186",
+            "author": "Amanda Slater",
+            "date": "2024-08-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/monument-2.glb",
+        "sha256": "f977468dc47b3c39d5c39df3d7b9c86b6ccdd6d3f6a6825a67c15869b8604d62",
+        "far": "models/monument-2-far.glb",
+        "far_sha256": "c2e20838e1207c1046373e73d100c92ca30e80c6a4d87366035db69980179b43",
+        "source": "OSM Monument n3076574237 v38, w569024797 and w569024798 v7, link w310021135 v3. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-oval-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531200,
+          177500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.5,
+        "replaces": {
+          "way/185755086": 4,
+          "way/225127271": 1,
+          "way/225127272": 1,
+          "way/225127278": 4
+        },
+        "opens": [
+          [
+            [
+              531125.86,
+              177590.947
+            ],
+            [
+              531129.929,
+              177593.297
+            ],
+            [
+              531128.069,
+              177595.464
+            ],
+            [
+              531135.983,
+              177603.899
+            ],
+            [
+              531154.805,
+              177578.697
+            ],
+            [
+              531155.217,
+              177573.215
+            ],
+            [
+              531151.215,
+              177564.173
+            ],
+            [
+              531143.986,
+              177569.213
+            ],
+            [
+              531142.306,
+              177570.423
+            ],
+            [
+              531139.001,
+              177572.745
+            ],
+            [
+              531137.611,
+              177574.599
+            ],
+            [
+              531131.192,
+              177583.447
+            ]
+          ]
+        ],
+        "reason": "Walk from both doorways through the hall, escalators and two lower passages.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=92275830",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=159349787",
+            "author": "Mark Hillary",
+            "date": "2007-09-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=5343066",
+            "author": "Sunil060902",
+            "date": "2008-11-29",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/station.glb",
+        "sha256": "ff450ea643884a49e400d89114ba8311d0e93b4ef252d804120015b1b8470184",
+        "far": "models/station-far.glb",
+        "far_sha256": "6ee3e66ee52ea039c0776ca17842237d08346b7e88585bfc55fd2d9d3753859f",
+        "source": "OSM way 185755086 v4, entrance 1964240596 v7, roofs 225127271 and 225127272 v1, canopy 225127278 v4. Environment Agency 1 m DTM and first return DSM. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-oval-platform",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531200,
+          177500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.5,
+        "reason": "Separate staggered Northern line platforms at different heights with capped approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4768198",
+            "author": "Sunil060902",
+            "date": "2008-09-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4768211",
+            "author": "Sunil060902",
+            "date": "2008-09-11",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/platform.glb",
+        "sha256": "be9c1690e6de894db522cf6bafd8d13d4686b79321701df86f12f8189c0efa63",
+        "far": "models/platform-far.glb",
+        "far_sha256": "706cebd48857f5fd2a67cfea0fb22a2eb02810ea1f582dff58b12e34de0e3e35",
+        "source": "OSM platforms 689156474 v3 and 689156473 v7 and tracks 689129020 v34 and 689129018 v43. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    }
+  ]
+}

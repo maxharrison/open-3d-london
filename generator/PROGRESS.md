@@ -8,10 +8,20 @@ The next task is first. Counts are for the central London rectangle, from the De
 - [ ] Put `london-7b` live together with Engine's new page.
 - [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
 
+- [ ] Version C, once the user has approved it: the Barbican, `modeller-barbican` e5b5dfc, and the South Bank, `modeller-south-bank` 8ebe762 with 23 models. The Barbican also asks for a ground of dark brick pavers and deeper recesses in a bank. That changes the format, so give the cost first.
+- [ ] Version D, once the user has approved the stations: the Charing Cross branch from Kennington to Euston. `feat/northern-line-fit` has Embankment b44f96f, Charing Cross 56bad15, Goodge Street a912ca0, Warren Street 0c54357 and Mornington Crescent 032f0f0. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road.
+  - The southbound Bakerloo track must reach -11.43 m within 225 m of Embankment, for 4.45 m at the crossing before Waterloo.
+  - The District and Circle tracks come to 3.12 m apart near E530360 N180136, so they need one shared tunnel there.
+  - At E529174.83 N183414.44 the southbound Bank branch must stay at or below 3.32 m, under the northbound tunnel of Mornington Crescent.
+
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
 ## Faults to fix
 
+- [ ] Euston: the ramp to the parcels deck, way/110657038, ends at 26.1 m instead of 29.9 m. `observe` in `levels.py` takes the survey for the roof of the station, way/4960746, whose outline covers the ramp. OSM gives the building layer 1 and the ramp layer 2. A building with a lower layer than the road does not hide it. Test this on the whole map, because it can change other bridges. The model of Euston has the same ramp, from 25.3 m to 29.9 m. Tell Modeller before the build, so that they take it out and the two do not flicker.
+- [ ] Stratford: the three Jubilee tracks hump up to 6.1 m, from E538570 N184330 to E538655 N184175. The ground there is level at 3.65 m, and so are the DLR tracks beside them. The first return shows trains at the platforms, 2.8 m higher. `trains` in `levels.py` misses them, because trains stand on all three tracks. The roof at 8.25 m is right. Test a repair on the whole map, because low viaducts look the same.
+- [ ] Stratford: platform 15 of the Jubilee line, way/48017710, is not drawn, because OSM gives it layer -1 and its track, way/48017674, none.
+- [ ] London Bridge: the edge of the bus station deck, way/282348817, runs through the glass hall of the station near E532925 N180175. Two walls below it cross the way to the Underground, from E532881 N180175 to E532909 N180207 and from E532869 N180185 to E532896 N180217.
 - [ ] Allow `level` as a number for models with `replaces`, as for those with `alone`. Now such a model moves up or down with the ground at its point. In `london-7` Euston, Charing Cross and Paddington moved by 0.2 to 0.3 m, away from the heights in their `tracks`.
 - [ ] Streets near viaducts that are still steep: Dock Road at E539796 N180572 (31%), Marshgate Lane at E537924 N183622 (49%), Leamore Street at E523002 N178666 (35%), and the service roads at E528473 N185387 (66%) and E542665 N174881 (34%).
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
@@ -75,11 +85,26 @@ Not in the order yet:
 - [ ] A brown piece of deck wall sticks out of the Shard's glass at its cut corner, near E532898 N180161.
 - [ ] A slot half a metre wide and 1.9 m deep beside the deck at E529080 N177417, and a building pit drawn too deep at E528907 N177405, both by Circus Road South.
 - [ ] Real low ground away from bridges is still filled, such as the Tower moat, which is drawn up to 7 m too high at E533665 N180686. The bare ground also has false pits, so a fix has to test it against the first return.
+- [ ] The Royal Albert Hall has a pit in the south-west, round E526568 N179566 and E526584 N179538. The survey shows an excavation there, about 45 m by 25 m and down to 8.7 m, with level ground at 18 m on all sides. `smooth.py` fills only the part near the streets, and a dip of 1 to 1.5 m stays. A rule could fill a pit with steep sides that OSM has no water, railway or cutting for.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 
 ## Done
 
 Newest first.
+
+### 2026-12-29: Tube stations that people can walk into
+
+- An entry of a model with `alone` takes `opens`, a list of outlines in British National Grid where people walk down into it. Its `level` is a number then, the height of the street there. The 1 m tiles have no surface inside the outlines. The ground round them goes to 1 cm above `level` over 2 m, and blends into the land up to 6 m away, but not in the roads. The 8 m tiles and the far file stay whole.
+- A corner in `opens` can have a third number. It is the height of the street there, and between two corners the height runs in a straight line. With `null`, the ground stays as it is, for the side where tracks come in. An edge with `null` at one end has the height of its other corner. Long edges need a corner wherever the slope of the street changes. A building over the hole stands on the height of the street, and its walls end there.
+- Tested at Liverpool Street with a hole of 155 by 245 m, and tracks at 8.3 m. The ground meets the hole within 1 cm of the given height, but not in a road. The two Clapham stations come out the same as before, byte for byte.
+- Mapped stairs that cross an outline are left out, because the model brings its own. Trees and street furniture stay 3 m away. Where people walk in, an outline ends 20 cm behind the edge of the top step, because any gap stops a person.
+- An entry with `alone` also takes `rooms`, a list of `{"area": outline, "height": metres}`. An ordinary building over such an area has no walls and nothing solid in it, from the street up to that height above `level`. Above it are a ceiling and the building as before. A hall is one area, and a door is a narrow one that runs from the hall through the wall to 0.3 m outside. The build names each area that no building stands over. A building that is a model itself is not cut.
+- `models.js` has the mark 2 for a model below ground, and `lines.py` writes `lines.js` with the tracks between the stations. [PIECES.md](PIECES.md#linesjs) has both.
+- Each track follows its own way through OSM, also over a branch or a loop. Two tracks beside each other are pushed apart, and where two cross, one goes below the other. A track that passes a station keeps 9 m away from the one there.
+- Tested on 1 km round Clapham Common and Clapham North. Engine walked through both stations and rode the train there, on tracks from its own test script. The `bank` area comes out the same as before.
+- The tracks alone were tested on seven stations from Clapham Common to Borough, with the branches at Kennington, the Victoria line at Stockwell and the Bakerloo line at Elephant & Castle. Engine rode the Northern line there in both directions. With nine stations, to Bank, the tightest curve is 98 m, and 66 m on the loop at Kennington. No track is steeper than 4.5%. A train needs at least 95 m. No tunnel cuts another one, a station or the ground.
+- The tracks alone lead through all 14 stations from Clapham Common to Euston on the Bank branch, 12.6 km. Where two tracks cross, the one that is lower by the models goes below, at each crossing by itself. The layers of OSM count only where the heights are nearly the same. A tunnel that touches a model of another station gives way by up to 1 m in height. `lines.py` names the places where a model stands further in the way.
+- Left: where two stations have another one between them that has no model, the train passes without a stop.
 
 ### 2026-12-29: The heights of the survey for the whole map
 

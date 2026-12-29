@@ -54,6 +54,7 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/<piece>/tracks_<col>_<row>.js` | `document.currentScript.tracks(gzip)`, numbered by cell |
 | `out/tiles/<piece>/sites_<col>_<row>.js` | `document.currentScript.sites(gzip)`, numbered by cell |
 | `out/tiles/cranes.js` | `document.currentScript.cranes(rows)`, the tower cranes of the whole map |
+| `out/tiles/lines.js` | `document.currentScript.lines(rows)`, the tracks below ground that trains run on |
 | `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
 | `out/tiles/<piece>/model_<name>.js` and `model_<name>_far.js` | `document.currentScript.model(gzip)`, as today |
 | `out/tiles/<piece>/map.png` | Two pixels per metre, from the north-west corner of the first cell of the piece |
@@ -69,6 +70,7 @@ A piece is named by its column and row, such as `3-1`. A small area such as the 
 ```
 
 - Every cell in the list has a near and a far file, also when it has no buildings or trees.
+- `lines: true` says that the map has a `lines.js`. Without it, the page does not ask for the file.
 - `size` counts cells from the origin to the last one in use. `piece` is an index into `pieces`.
 - `tiles` is a number with one bit for each of the 16 tiles that exist, row by row from the north-west. Bit 0 is the first.
 - `west` to `south` are metres from the corner of the cell to the box round everything in it, with buildings that hang over its edge. `low` and `high` are heights above sea level.
@@ -200,6 +202,22 @@ The floors with walls are ordinary buildings in the near and far files. The bare
 
 One row for each tower crane, `[x, y, z, height, jib, angle, colour]`, with the same coordinates as `models.js`. `height` is 3.5 m and a number of sections of 3 m, and `jib` is 2.6 m and a number of sections of 4 m. `colour` is 0 to 3.
 
+### lines.js
+
+One row for each track, in the direction of travel. A line can have more than two, with its branches and loops:
+
+```js
+[line, direction, [x, y, z, ...], [[from, to], ...], [[station, stop, doors], ...]]
+```
+
+- The points are the top of the rails, with the same coordinates as `models.js`. Straight lines between them stay within 3 cm of the course.
+- `from`, `to` and `stop` are metres along these lines. The page builds the tunnel everywhere but between `from` and `to`, where the model of a station has its own. The middle of a train stands at `stop`.
+- At a mouth the track is straight for 3 m on both sides. It runs on for about 170 m beyond the first and the last station, but only for 3 m where the track of OSM ends in the station.
+- Outside the stations, two tracks at the same depth are at least 4.5 m apart, and 4.3 m where one passes over the other.
+- `doors` is 1 for the right side, -1 for the left and 0 for both.
+
+`lines.py` writes the file at the end of a build, from `models/tracks.json` of each station on the map and from the course in OSM. The DLR and the lines just below the street are not in it, because their trains and tunnels are different. For a map of many pieces, write it once at the end.
+
 ### Far file of a cell
 
 Bytes in this order:
@@ -230,7 +248,7 @@ One row for each place where a model stands, so that 14 cranes are 14 rows with 
 | `turn` | Degrees clockwise, seen from above |
 | `radius` | As today |
 | `kind` | 0 for a model on or in place of a building, 1 for a bridge, 2 for one that stands on its own |
-| `far` | 1 if there is a file with `_far` at the end of its name |
+| `far` | 1 if there is a file with `_far` at the end of its name. 2 if that model goes below ground, as `asset.extras.underground` in the file says. The page loads those only near by. |
 | `rows` | The rows that it replaces, as `{"col_row": [row, ...]}` by cell |
 | `barriers` | As today, from the origin of the map |
 

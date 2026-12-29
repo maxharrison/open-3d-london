@@ -1,0 +1,639 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-piazza",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=158967664",
+            "author": "Amanda Slater",
+            "date": "2025-01-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=20139922",
+            "author": "Sunil060902",
+            "date": "2012-07-04",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              529606.177,
+              182655.6
+            ],
+            [
+              529604.81,
+              182654.676
+            ],
+            [
+              529604.328,
+              182655.388
+            ],
+            [
+              529599.896,
+              182652.391
+            ],
+            [
+              529602.675,
+              182648.283
+            ],
+            [
+              529607.107,
+              182651.279
+            ],
+            [
+              529606.625,
+              182651.992
+            ],
+            [
+              529607.992,
+              182652.916
+            ]
+          ]
+        ],
+        "file": "models/piazza.glb",
+        "sha256": "db383db3fc85c6dabdb75bc01f2d8ea5dbf0f75a938918877a57fe53f64cdd95",
+        "far": "models/piazza-far.glb",
+        "far_sha256": "e4ac737f96dd3de41746efea1232908284a3de58e2ec1970a517397d61778e6d",
+        "source": "OSM steps 330197778 v4 and entrance 8018471586 v2. Host w4960746 retained. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-suburban",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113306174",
+            "author": "N Chadwick",
+            "date": "2011-12-18",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              529531.542,
+              182720.391
+            ],
+            [
+              529534.858,
+              182722.629
+            ],
+            [
+              529540.451,
+              182714.339
+            ],
+            [
+              529537.135,
+              182712.102
+            ]
+          ]
+        ],
+        "file": "models/suburban.glb",
+        "sha256": "947651c94da45fbb70744e772c8638fdd2d04702e69b7fee1a89ddc920604572",
+        "far": "models/suburban-far.glb",
+        "far_sha256": "82693d79cc90a41573b1e4e6f7eb6939e2967fd77097c912384f0981b5cb7f99",
+        "source": "OSM Euston n3663368461 v24, Charing Cross tracks w110643741 v9 and w230065330 v23. Environment Agency DTM. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-ticket",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113306174",
+            "author": "N Chadwick",
+            "date": "2011-12-18",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              529593.38,
+              182658.95
+            ],
+            [
+              529593.38,
+              182656.65
+            ],
+            [
+              529586.61,
+              182656.65
+            ],
+            [
+              529586.61,
+              182658.95
+            ]
+          ]
+        ],
+        "file": "models/ticket.glb",
+        "sha256": "f285bb9c0814658c89ebf8676204e8e3369b3b02d62abdd4d114e8fb20426de8",
+        "far": "models/ticket-far.glb",
+        "far_sha256": "bc87ec5fc3641b30added1fef4dadd98b2a18d6b51d1ba60d40a4089269bd8f8",
+        "source": "OSM Euston n3663368461 v24, entrance n3371499084 v1, steps w330197777 v3 and w330197785 v9, Charing Cross tracks w110643741 v9 and w230065330 v23. Environment Agency DTM. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-intermediate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113306174",
+            "author": "N Chadwick",
+            "date": "2011-12-18",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/intermediate.glb",
+        "sha256": "39646a19d62f29e8fe98a46733adc2ad6d34ef5b0e9fe513b699602fe892400f",
+        "far": "models/intermediate-far.glb",
+        "far_sha256": "6a7b81f9752a18fe18d02d4a7c4638254de883443d6565135ae38a64aec9b77c",
+        "source": "OSM Euston n3663368461 v24, Charing Cross tracks w110643741 v9 and w230065330 v23. Environment Agency DTM. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-charing-links",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358162",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/charing-links.glb",
+        "sha256": "80c167f3cb81d766f793a009fd10981b93463964ed90907c32c6b9c7c011c21b",
+        "far": "models/charing-links-far.glb",
+        "far_sha256": "146bb41f7167fa36592e7d65d56194d43d24aa833fccebc4ab5febfd97b2a86e",
+        "source": "OSM Euston n3663368461 v24, Charing Cross tracks w110643741 v9 and w230065330 v23. Environment Agency DTM. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-junction",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358170",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439862",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439887",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173703597",
+            "author": "N Chadwick",
+            "date": "2009-12-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/junction.glb",
+        "sha256": "d14823a4726da288787ae42fc9163280d7bf584a429e799e7f5001e3a476900e",
+        "far": "models/junction-far.glb",
+        "far_sha256": "9ec6b70a631e675a40bff15e609d9e155f52ef928dfd9372596236ee0043d92c",
+        "source": "OSM Bank w110643748 v10 and w110643749 v12. Victoria w110653544 v10 and w110653546 v18. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358170",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439862",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439887",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173703597",
+            "author": "N Chadwick",
+            "date": "2009-12-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/north.glb",
+        "sha256": "4ccd46ea423cfcc0c349bdae2f5906d36b769d5e01985080fd430d99e80d9f24",
+        "far": "models/north-far.glb",
+        "far_sha256": "7b7ade9ee91e9879b0925e709ac7391423d8d970f75b7bbcd80dec90b1e4a28b",
+        "source": "OSM Bank w110643748 v10 and w110643749 v12. Victoria w110653544 v10 and w110653546 v18. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358170",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439862",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439887",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173703597",
+            "author": "N Chadwick",
+            "date": "2009-12-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/south.glb",
+        "sha256": "179ed717f59daed938102d1c1854ca9849eae21710f39ce3760926b2b88f13e6",
+        "far": "models/south-far.glb",
+        "far_sha256": "4c189c7c34293c05729a67e92ff4558c808297dd1c61c572183ef9a7aecd8d8a",
+        "source": "OSM Bank w110643748 v10 and w110643749 v12. Victoria w110653544 v10 and w110653546 v18. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-charing-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358162",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/charing-north.glb",
+        "sha256": "4af24004ef408effbb96b922bb11ce2d764e21061be67b80b15c55e1381ffddf",
+        "far": "models/charing-north-far.glb",
+        "far_sha256": "4eeceb5b8058bc41c9e725e0987206e1cfd2ac1da40d364e5f5b75ea70363a69",
+        "source": "OSM Euston n3663368461 v24, Charing Cross tracks w110643741 v9 and w230065330 v23. Environment Agency DTM. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-charing-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358162",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/charing-south.glb",
+        "sha256": "9c88bc09e18b35ff879f4d4b93ee758be8f045b43e3c1a214712cb6a68b65685",
+        "far": "models/charing-south-far.glb",
+        "far_sha256": "8051c7f8425b33746931591713471d58bc3c8478ab343fe78668ee26e4a14fe5",
+        "source": "OSM Euston n3663368461 v24, Charing Cross tracks w110643741 v9 and w230065330 v23. Environment Agency DTM. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-bank-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358170",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439862",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439887",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173703597",
+            "author": "N Chadwick",
+            "date": "2009-12-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/bank-north.glb",
+        "sha256": "dac451402512d02378fa73853fc12a8b28470491b95ebf1e67935dd0ded2f218",
+        "far": "models/bank-north-far.glb",
+        "far_sha256": "668326955a44e7088be150e55716e45f765704f0320c5ecd926b5757442def9f",
+        "source": "OSM Bank w110643748 v10 and w110643749 v12. Victoria w110653544 v10 and w110653546 v18. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-victoria-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358170",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439862",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439887",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173703597",
+            "author": "N Chadwick",
+            "date": "2009-12-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/victoria-north.glb",
+        "sha256": "2d53c02674627ee803e5b687d76281300157c5699eb0127a23d59a672d859182",
+        "far": "models/victoria-north-far.glb",
+        "far_sha256": "4511a3a3ba37fabf2fa52bbb62ee200825c73b1a65203054cb9a6052e7653d54",
+        "source": "OSM Bank w110643748 v10 and w110643749 v12. Victoria w110653544 v10 and w110653546 v18. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-victoria-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358170",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439862",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439887",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173703597",
+            "author": "N Chadwick",
+            "date": "2009-12-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/victoria-south.glb",
+        "sha256": "6535c8616db3c7b627444ce6ed3bc6b3cca23f16a7aa0dbd5c3279a17cb213c2",
+        "far": "models/victoria-south-far.glb",
+        "far_sha256": "50e8f9e5eed688698df15ea0ba30389bfeb9704d258ed3820f68793717977879",
+        "source": "OSM Bank w110643748 v10 and w110643749 v12. Victoria w110653544 v10 and w110653546 v18. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-euston-tube-bank-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529500,
+          182700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 24.4,
+        "reason": "Euston Underground. Passage dimensions and alignments are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4358170",
+            "author": "Sunil060902",
+            "date": "2008-07-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439862",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439887",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173703597",
+            "author": "N Chadwick",
+            "date": "2009-12-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/bank-south.glb",
+        "sha256": "3f278c1550c55027ce62f1a64e3193a7ef3033f8f5f919ecb06ca30e528c02e1",
+        "far": "models/bank-south-far.glb",
+        "far_sha256": "6bb13478c18e127ab73c0b590e524fc4eccb9df5abaf3f67ee8afa94e1c0c02b",
+        "source": "OSM Bank w110643748 v10 and w110643749 v12. Victoria w110653544 v10 and w110653546 v18. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
+      }
+    }
+  ]
+}
