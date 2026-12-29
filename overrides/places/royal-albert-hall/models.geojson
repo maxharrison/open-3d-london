@@ -1,0 +1,139 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-royal-albert-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526602,
+          179583
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/royal-albert-hall.glb",
+        "sha256": "78b89b5b9f280f828cc9976f48ae062b7868e052677c06c852cf552245a12cef",
+        "far": "models/royal-albert-hall-far.glb",
+        "far_sha256": "b0e42edcdfca2180e4f851cb79b6063c8511e0c0176b3a16898c8e611cdc046a",
+        "alone": true,
+        "level": 0,
+        "replaces": {
+          "way/372860405": 26,
+          "way/372860406": 5,
+          "way/372860407": 4,
+          "way/372860408": 5,
+          "way/372860409": 3,
+          "way/952279000": 2,
+          "way/952279001": 3,
+          "way/952279002": 3,
+          "way/952279003": 2,
+          "way/952279004": 1,
+          "way/952279005": 1,
+          "way/952279006": 1
+        },
+        "source": "OSM way/372860405 v26 and its parts for the plan. Heights are metres above sea level, from the EA LiDAR first return DSM 1 m (2022). Windows, bands, the frieze and the ribs of the dome measured in the photos listed.",
+        "reason": "The round hall of red brick with its frieze of figures, balcony, four porches and ribbed dome. The generated building was of pale stone with office windows.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall,_Londres,_Inglaterra,_2022-11-25,_DD_02.jpg",
+            "author": "Diego Delso",
+            "date": "2022-11-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall_(August_2023)_01.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall_(August_2023)_03.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall_-_geograph.org.uk_-_7284795.jpg",
+            "author": "N Chadwick",
+            "date": "2021-09-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Kensington_(1)_-_geograph.org.uk_-_7421318.jpg",
+            "author": "Michael Dibb",
+            "date": "2023-02-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Royal_Albert_Hall_-_geograph.org.uk_-_8307575.jpg",
+            "author": "Mat Fascione",
+            "date": "2026-04-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall_2026-08-03.jpg",
+            "author": "Amanda Slater",
+            "date": "2026-08-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall_from_the_air_-_geograph.org.uk_-_2624007.jpg",
+            "author": "Thomas Nugent",
+            "date": "2011-09-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Royal_Albert_Hall_from_the_air_-_geograph.org.uk_-_4597500.jpg",
+            "author": "Thomas Nugent",
+            "date": "2015-07-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:View_from_Queen%27s_Tower_-_geograph.org.uk_-_7089092.jpg",
+            "author": "Lauren",
+            "date": "2015-02-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-exhibition-memorial",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526612,
+          179514
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/exhibition-memorial.glb",
+        "sha256": "0902c70a5ab2a8263a60430728c5eab5e89108732ff2a9e2323987a5cd6858cf",
+        "far": "models/exhibition-memorial-far.glb",
+        "far_sha256": "968b169919c2cd37dadcbfed5ff5ca83749b11d4183f3737c696b252d522b1f7",
+        "alone": true,
+        "level": 0,
+        "source": "OSM node/304938549 v9 for the place, and way/98605714 v7, way/98605717 v7 and way/98605709 v8 for the steps. Heights are metres above sea level, from the EA LiDAR first return DSM 1 m (2022). The memorial measured in the photo of August 2026.",
+        "reason": "The memorial of the Great Exhibition on the terrace south of the hall, and the two flights of steps down to Prince Consort Road. The map had stripes on a slope.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall_2026-08-03.jpg",
+            "author": "Amanda Slater",
+            "date": "2026-08-03",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
