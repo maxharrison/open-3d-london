@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-marble-arch",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          527852,
+          180968
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/marble-arch.glb",
+        "sha256": "9b75c45a144ed58af7b40e86b3b3ca2a81d41a58287d688bf23069ab21b324bf",
+        "far": "models/marble-arch-far.glb",
+        "far_sha256": "34ef9ab8117ec5aa225ca715a5d270c9ce569c635a007389abb5ef4388ea3201",
+        "replaces": {
+          "way/41772567": 11
+        },
+        "source": "OSM way/41772567 v11 for the plan, the Environment Agency LiDAR for the height, and the photos listed",
+        "reason": "A marble arch that everybody knows, at the end of Oxford Street. The generated monument is a plain block without its three openings.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch_-_17_May_2026.jpg",
+            "author": "Aethonatic",
+            "date": "2026-05-17 12:24",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch_2022_(1).jpg",
+            "author": "Joseolgon",
+            "date": "2022-08-24 13:33:35",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch_2022_(2).jpg",
+            "author": "Joseolgon",
+            "date": "2022-08-24 13:33:40",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch,_London_(25th_September_2014)_001.JPG",
+            "author": "Mtaylor848",
+            "date": "2014-09-25 12:51:27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch,_London_(25th_September_2014)_003.JPG",
+            "author": "Mtaylor848",
+            "date": "2014-09-25 12:54:26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1239534_The_Marble_Arch_01.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08 14:35:52",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:EH1239534_The_Marble_Arch_02.JPG",
+            "author": "Katie Chan",
+            "date": "2013-09-08 14:37:05",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch_Detail.jpg",
+            "author": "Numinosity by Gary J Wood",
+            "date": "2016-06-22 16:17:11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch_Gate.JPG",
+            "author": "PanydThe muffin is not subtle",
+            "date": "9 August 2010, 20:2",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Marble_Arch_-_geograph.org.uk_-_7906130.jpg",
+            "author": "N Chadwick",
+            "date": "2023-03-17",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
