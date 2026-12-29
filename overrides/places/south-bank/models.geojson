@@ -281,6 +281,43 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-oxo-tower-wharf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531376,
+          180523
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/oxo-tower-wharf.glb",
+        "sha256": "8fe6d75076b958c85456c61d305714b8b783026cdc0593f9b51347510baa6dc8",
+        "far": "models/oxo-tower-wharf-far.glb",
+        "far_sha256": "17bccfa21b715c671799f8dda169fba0dc17bb906decaaa88a4dc6fcef8c796a",
+        "replaces": {
+          "way/25298098": 24,
+          "way/310173230": 10,
+          "way/310173231": 5,
+          "way/310173232": 10,
+          "way/333226160": 5,
+          "way/1449888762": 1,
+          "way/1449888763": 2
+        },
+        "source": "OSM way/25298098 v24, way/310173230 v10, way/310173231 v5, way/310173232 v10, way/333226160 v5, way/1449888762 v1, way/1449888763 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "The stepped river warehouse, deep balconies and open lantern tower",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=27917594",
+            "author": "Gary Houston",
+            "date": "2004-09-18 12:13:41",
+            "licence": "CC0"
+          }
+        ]
+      }
     }
   ]
 }

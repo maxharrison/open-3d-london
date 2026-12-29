@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Added the wharf, open passages and riverside deck. Checked a 0.958 footprint overlap and the quay view in Chrome. The lantern omits lettering.
+
 - 2026-12-29. Checked both BFI Southbank fronts under the bridge in the map. The canopy has a plain red fascia.
 
 - 2026-12-29. Checked the IMAX drum against the survey and the roundabout view in Chrome. The external frame spacing is estimated.
