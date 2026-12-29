@@ -656,6 +656,30 @@
         "source": "OSM way/23484134 v5, Environment Agency LiDAR",
         "reason": "The curved return of the brick and stone county offices"
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-whitehouse-apartments",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530913,
+          180195
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/whitehouse-apartments.glb",
+        "sha256": "4e9798f80480e54c748c18fb1493d5f1b42410fb3ced2d6a04dbd46679ef8098",
+        "far": "models/whitehouse-apartments-far.glb",
+        "far_sha256": "f845d66a5bcb400b4fe402c22c106cf6af3cb3a0a3dadcf48c64d3caeee5d399",
+        "replaces": {
+          "way/46250964": 10,
+          "way/46250965": 8
+        },
+        "source": "OSM way/46250964 v10, way/46250965 v8, Environment Agency LiDAR",
+        "reason": "The curved apartment frontage and set back upper floors"
+      }
     }
   ]
 }

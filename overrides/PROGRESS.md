@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Built both mapped Whitehouse ranges and checked the courtyard view and 0.965 overlap. Bay widths are estimates.
+
 - 2026-12-29. Built the North Block with a pitched roof and checked 0.928 overlap and the approach in Chrome. Windows are estimates from the survey envelope.
 
 - 2026-12-29. Checked both towers together in Chrome and a 0.973 overlap. Kept the existing reviewed style for distant views.
