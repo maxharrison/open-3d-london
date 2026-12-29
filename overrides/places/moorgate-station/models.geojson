@@ -1,0 +1,703 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-entrances",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=152043039",
+            "author": "Till Westermayer",
+            "date": "2024-08-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=198055402",
+            "author": "k7hpn",
+            "date": "2026-08-19",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532720.54,
+              181686.581
+            ],
+            [
+              532721.56,
+              181689.719
+            ],
+            [
+              532728.217,
+              181687.556
+            ],
+            [
+              532727.198,
+              181684.418
+            ]
+          ],
+          [
+            [
+              532740.159,
+              181684.181
+            ],
+            [
+              532739.139,
+              181681.042
+            ],
+            [
+              532732.482,
+              181683.205
+            ],
+            [
+              532733.501,
+              181686.344
+            ]
+          ],
+          [
+            [
+              532759.163,
+              181673.548
+            ],
+            [
+              532760.183,
+              181676.686
+            ],
+            [
+              532766.84,
+              181674.523
+            ],
+            [
+              532765.82,
+              181671.385
+            ]
+          ]
+        ],
+        "file": "models/entrances.glb",
+        "sha256": "a9599bd07610a8249ef5d6c3a3069bd6c17bc844c61e9ca2ab2da93ac532ee41",
+        "far": "models/entrances-far.glb",
+        "far_sha256": "83ef14a10930fb8c39cf2f1f9d017ec1fc9b5a29ce38ee9d9f87ad327011b4e3",
+        "source": "Moorgate OSM n5702714876 v44, w15719008 v33, w711992759 v11 and w1327955688 v2. EA 1 m DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-ticket",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=134459148",
+            "author": "Tom Page",
+            "date": "2022-06-16",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/ticket.glb",
+        "sha256": "58ff1104f2f267ebee24cc3ff84e84b0c26f9e9177bc05ff5829c8dedffbd715",
+        "far": "models/ticket-far.glb",
+        "far_sha256": "bfe5fe172f0b74d79d8d824b3ce9c3383ac0f26909bdb67e07079dce1bce6f81",
+        "source": "Moorgate OSM n5702714876 v44, w15719008 v33, w711992759 v11 and w1327955688 v2. EA 1 m DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-escalator",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=134459148",
+            "author": "Tom Page",
+            "date": "2022-06-16",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/escalator.glb",
+        "sha256": "f58ea6ceb5afc4955c3ca62cd6ec549db3f4bc4f3efa1b86b36f5ff1fc5a643b",
+        "far": "models/escalator-far.glb",
+        "far_sha256": "7cddca52a8c8b17d0505f460387731baa5a2ccdcf2d30a012e370b1b959442f9",
+        "source": "Moorgate OSM n5702714876 v44, w15719008 v33, w711992759 v11 and w1327955688 v2. EA 1 m DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-links",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=134459148",
+            "author": "Tom Page",
+            "date": "2022-06-16",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/links.glb",
+        "sha256": "02d5b319d0cc01cf24e6b33ae20e36f692fc1180e47c803d6f1fcc68f4e04d3c",
+        "far": "models/links-far.glb",
+        "far_sha256": "6b49503a0d213d1844dd07ffde9bd137ead8b7e08e1b827cfe1a9b4186bebcd2",
+        "source": "Moorgate OSM n5702714876 v44, w15719008 v33, w711992759 v11 and w1327955688 v2. EA 1 m DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-moorfields",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724041",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4474306",
+            "author": "Sunil060902",
+            "date": "2008-07-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119485643",
+            "author": "The wub",
+            "date": "2022-06-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=157620883",
+            "author": "Chris Morgan",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532675.057,
+              181643.034
+            ],
+            [
+              532676.579,
+              181642.54
+            ],
+            [
+              532676.313,
+              181641.722
+            ],
+            [
+              532685.063,
+              181638.879
+            ],
+            [
+              532686.596,
+              181643.596
+            ],
+            [
+              532677.846,
+              181646.439
+            ],
+            [
+              532677.58,
+              181645.621
+            ],
+            [
+              532676.059,
+              181646.116
+            ]
+          ]
+        ],
+        "file": "models/moorfields.glb",
+        "sha256": "e17358374110c71ab53ad5b34fe5b72b003389cf9afde60f364180191a81b86c",
+        "far": "models/moorfields-far.glb",
+        "far_sha256": "680d4459b956f9b5ba90bb57eb44d24ae5a09d509d0ea8348357ff910d8edfef",
+        "source": "OSM w22780521 v29, w355004972 v10, w1327982761 v9, w1327982762 v6, 21 Moorfields w962005583 v9. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-subway",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724041",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4474306",
+            "author": "Sunil060902",
+            "date": "2008-07-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119485643",
+            "author": "The wub",
+            "date": "2022-06-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=157620883",
+            "author": "Chris Morgan",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/subway.glb",
+        "sha256": "98dc015d0cd4f46ce3e47bfce5c9b77538c1308dd3b0cae095393352fc1af8d4",
+        "far": "models/subway-far.glb",
+        "far_sha256": "4dc1b20d4e47c3de370e63c71fa961125c307f39bd3a5262179a5de16bf24f96",
+        "source": "OSM w22780521 v29, w355004972 v10, w1327982761 v9, w1327982762 v6, 21 Moorfields w962005583 v9. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-great-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724271",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4565047",
+            "author": "Sunil060902",
+            "date": "2008-08-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=126361209",
+            "author": "Tom Page",
+            "date": "2021-11-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/great-northern.glb",
+        "sha256": "d391b6b6c4c1a124cabe4ce358e5a85006e1737d2281ef3665d7b5c12e99022f",
+        "far": "models/great-northern-far.glb",
+        "far_sha256": "aee8e88ab9ab3f58f7c65bf47b24348ed3299145d7eb6864f3bb5d593a1aff5b",
+        "source": "OSM w1328237250 v5 and w1328237251 v4, platforms w1328222020 and w1328222021 v5. Estimated depth. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-northern-7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724059",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-7.glb",
+        "sha256": "ebb5fb53d4d1bfbcff1846b58bca4a66e7a22392bdafb73c26675c2e7ae78597",
+        "far": "models/northern-7-far.glb",
+        "far_sha256": "84cf37d824469a548c53caaef5479f4c4345feaf911190c7c4e51a8f41c1feb9",
+        "source": "Moorgate OSM n5702714876 v44, w15719008 v33, w711992759 v11 and w1327955688 v2. EA 1 m DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-northern-8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724059",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-8.glb",
+        "sha256": "8a358bbc55f65dfbf0448039bff0e4b6cdd20355659c84db26bf08767d23fe23",
+        "far": "models/northern-8-far.glb",
+        "far_sha256": "eb1337465f85970a7d981585680a9f43a0563e60d78667d995970f773037894b",
+        "source": "Moorgate OSM n5702714876 v44, w15719008 v33, w711992759 v11 and w1327955688 v2. EA 1 m DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-through-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724041",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4474306",
+            "author": "Sunil060902",
+            "date": "2008-07-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119485643",
+            "author": "The wub",
+            "date": "2022-06-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=157620883",
+            "author": "Chris Morgan",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/through-1.glb",
+        "sha256": "04e3680acbbe64fb6dfd90563fad9688e4a423dedddf2738411a92d0dec0104e",
+        "far": "models/through-1-far.glb",
+        "far_sha256": "9bfe7b99d43d9899afb16ef39fe849ef92641e433d7e592f30995398f3583aa9",
+        "source": "OSM w22780521 v29, w355004972 v10, w1327982761 v9, w1327982762 v6, 21 Moorfields w962005583 v9. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-through-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724041",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4474306",
+            "author": "Sunil060902",
+            "date": "2008-07-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119485643",
+            "author": "The wub",
+            "date": "2022-06-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=157620883",
+            "author": "Chris Morgan",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/through-2.glb",
+        "sha256": "672357ec6d34749e6b220a93704caea4e88408598eea7f00e6826976f7744c6d",
+        "far": "models/through-2-far.glb",
+        "far_sha256": "cd305d088ea7cfe687dc15c2fc8f93661d5d77f2aa7be863e12ab9ba564de659",
+        "source": "OSM w22780521 v29, w355004972 v10, w1327982761 v9, w1327982762 v6, 21 Moorfields w962005583 v9. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-bay-3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724041",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4474306",
+            "author": "Sunil060902",
+            "date": "2008-07-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119485643",
+            "author": "The wub",
+            "date": "2022-06-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=157620883",
+            "author": "Chris Morgan",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/bay-3.glb",
+        "sha256": "c802b9f4f4eb52ff47251ee201a5930fefd90b56722530c494511da2474a3980",
+        "far": "models/bay-3-far.glb",
+        "far_sha256": "fc5f303ddfddc86a34b0ee792abb1a1b048877594a0e009858ae8636a8f8d9ca",
+        "source": "OSM w22780521 v29, w355004972 v10, w1327982761 v9, w1327982762 v6, 21 Moorfields w962005583 v9. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-bay-4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724041",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4474306",
+            "author": "Sunil060902",
+            "date": "2008-07-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119485643",
+            "author": "The wub",
+            "date": "2022-06-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=157620883",
+            "author": "Chris Morgan",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/bay-4.glb",
+        "sha256": "1a52a404f2b1c456f8ed012b191d6983cab4a9df874d73ee98fe9d072260add2",
+        "far": "models/bay-4-far.glb",
+        "far_sha256": "106e8f0cfecd246aaaffecc39cc7b3c57d1d43a6fc4ef58cabf232cf69354703",
+        "source": "OSM w22780521 v29, w355004972 v10, w1327982761 v9, w1327982762 v6, 21 Moorfields w962005583 v9. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-great-northern-9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724271",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4565047",
+            "author": "Sunil060902",
+            "date": "2008-08-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=126361209",
+            "author": "Tom Page",
+            "date": "2021-11-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/great-northern-9.glb",
+        "sha256": "6ad2d4fac91c1bfeba4e5acca611e0ff6e67d85a53d82ba007f95761c1e40a8e",
+        "far": "models/great-northern-9-far.glb",
+        "far_sha256": "aeec52db9b2340ae1e83f27b6298ec369a5369ed6e69a442c579eb63cc40deb3",
+        "source": "OSM w1328237250 v5 and w1328237251 v4, platforms w1328222020 and w1328222021 v5. Estimated depth. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-moorgate-station-great-northern-10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532721.05,
+          181688.15
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.0,
+        "reason": "Moorgate station. Estimated hall and passage geometry.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4724271",
+            "author": "Sunil060902",
+            "date": "2008-09-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4565047",
+            "author": "Sunil060902",
+            "date": "2008-08-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=126361209",
+            "author": "Tom Page",
+            "date": "2021-11-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/great-northern-10.glb",
+        "sha256": "c2d9337f6736009cfac7b989af1fec1b87f74a6de09070d1c767a25a11990a42",
+        "far": "models/great-northern-10-far.glb",
+        "far_sha256": "d2374a9eb81192f1671300ed6913eef9dea59136503ee3ca45cee4b01d9e09b2",
+        "source": "OSM w1328237250 v5 and w1328237251 v4, platforms w1328222020 and w1328222021 v5. Estimated depth. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    }
+  ]
+}

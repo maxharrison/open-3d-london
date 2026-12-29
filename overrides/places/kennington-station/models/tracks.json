@@ -1,0 +1,170 @@
+[
+  {
+    "station": "Kennington",
+    "line": "Northern",
+    "platform": 1,
+    "branch": "Charing Cross",
+    "direction": "northbound",
+    "points": [
+      [
+        531525.451,
+        178204.477,
+        -14.08
+      ],
+      [
+        531537.951,
+        178226.128,
+        -14.08
+      ],
+      [
+        531604.951,
+        178342.175,
+        -14.08
+      ],
+      [
+        531620.951,
+        178369.888,
+        -14.08
+      ]
+    ],
+    "stop": [
+      531571.451,
+      178284.151,
+      -14.08
+    ],
+    "doors": "right",
+    "loop": "from platform 2",
+    "estimates": [
+      "straightened centre line",
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  },
+  {
+    "station": "Kennington",
+    "line": "Northern",
+    "platform": 2,
+    "branch": "Charing Cross",
+    "direction": "southbound",
+    "points": [
+      [
+        531646.289,
+        178347.176,
+        -16.38
+      ],
+      [
+        531633.789,
+        178325.525,
+        -16.38
+      ],
+      [
+        531566.789,
+        178209.478,
+        -16.38
+      ],
+      [
+        531550.789,
+        178181.765,
+        -16.38
+      ]
+    ],
+    "stop": [
+      531600.289,
+      178267.501,
+      -16.38
+    ],
+    "doors": "right",
+    "loop": "to platform 1",
+    "estimates": [
+      "straightened centre line",
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  },
+  {
+    "station": "Kennington",
+    "line": "Northern",
+    "platform": 3,
+    "branch": "Bank",
+    "direction": "northbound",
+    "points": [
+      [
+        531534.075,
+        178191.415,
+        -13.88
+      ],
+      [
+        531550.075,
+        178219.128,
+        -13.88
+      ],
+      [
+        531617.075,
+        178335.175,
+        -13.88
+      ],
+      [
+        531629.575,
+        178356.826,
+        -13.88
+      ]
+    ],
+    "stop": [
+      531583.575,
+      178277.151,
+      -13.88
+    ],
+    "doors": "left",
+    "loop": null,
+    "estimates": [
+      "straightened centre line",
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  },
+  {
+    "station": "Kennington",
+    "line": "Northern",
+    "platform": 4,
+    "branch": "Bank",
+    "direction": "southbound",
+    "points": [
+      [
+        531637.665,
+        178360.238,
+        -16.58
+      ],
+      [
+        531621.665,
+        178332.525,
+        -16.58
+      ],
+      [
+        531554.665,
+        178216.478,
+        -16.58
+      ],
+      [
+        531542.165,
+        178194.827,
+        -16.58
+      ]
+    ],
+    "stop": [
+      531588.165,
+      178274.501,
+      -16.58
+    ],
+    "doors": "left",
+    "loop": null,
+    "estimates": [
+      "straightened centre line",
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  }
+]

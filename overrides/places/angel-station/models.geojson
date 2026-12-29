@@ -1,0 +1,308 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-angel-station-entrance",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531557.53,
+          183088.41
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 34.53,
+        "reason": "Angel Underground station. Passage dimensions and interior layout estimated.",
+        "replaces": {
+          "way/1092651671": 3
+        },
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439703",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=13221620",
+            "author": "Oxyman",
+            "date": "2007-12-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/entrance.glb",
+        "sha256": "cb19013ef357abee2bd06c6342a079cc91f536b44ff6d302252ad7cdf401326c",
+        "far": "models/entrance-far.glb",
+        "far_sha256": "5e5480c8c16f04c4adf5d0bc4b0dcbf1fc21f51bf06a38f262841cbda419cfff",
+        "source": "OSM Angel n1670707904 v41, n1623696416 v9, w711992759 v11, w15719008 v33. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-angel-station-upper",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531557.53,
+          183088.41
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 34.53,
+        "reason": "Angel Underground station. Passage dimensions and interior layout estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=153248701",
+            "author": "Amanda Slater",
+            "date": "2024-09-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=423948",
+            "author": "Thryduulf",
+            "date": "2005-10-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=3363776",
+            "author": "Alexhowarth",
+            "date": "2007-12-20",
+            "licence": "Public domain"
+          }
+        ],
+        "opens": [
+          [
+            [
+              531469.899,
+              183234.022
+            ],
+            [
+              531469.457,
+              183232.433
+            ],
+            [
+              531468.561,
+              183232.682
+            ],
+            [
+              531466.913,
+              183226.757
+            ],
+            [
+              531473.425,
+              183224.945
+            ],
+            [
+              531475.074,
+              183230.87
+            ],
+            [
+              531474.178,
+              183231.119
+            ],
+            [
+              531474.62,
+              183232.709
+            ]
+          ]
+        ],
+        "file": "models/upper.glb",
+        "sha256": "6f04bb02951c2fa59a86ffbd91f4717a9941f05f23a4c02739924c87687bc662",
+        "far": "models/upper-far.glb",
+        "far_sha256": "e08f83fe31ce397aab4ae41cad9b24fc32766570d5d47cc3d96b69c24e119cbf",
+        "source": "OSM Angel n1670707904 v41, n1623696416 v9, w711992759 v11, w15719008 v33. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-angel-station-concourse",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531557.53,
+          183088.41
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 34.53,
+        "reason": "Angel Underground station. Passage dimensions and interior layout estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=153248701",
+            "author": "Amanda Slater",
+            "date": "2024-09-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=423948",
+            "author": "Thryduulf",
+            "date": "2005-10-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=3363776",
+            "author": "Alexhowarth",
+            "date": "2007-12-20",
+            "licence": "Public domain"
+          }
+        ],
+        "file": "models/concourse.glb",
+        "sha256": "ed025eba0740f4ee9382915c96d2295c5a71d46dbb910d6fb3e643e4410e1f68",
+        "far": "models/concourse-far.glb",
+        "far_sha256": "a90ece39d8d0ec7f009d2468cff46101590850ddb0558bc80b47dd5eaa7fabca",
+        "source": "OSM Angel n1670707904 v41, n1623696416 v9, w711992759 v11, w15719008 v33. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-angel-station-lower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531557.53,
+          183088.41
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 34.53,
+        "reason": "Angel Underground station. Passage dimensions and interior layout estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=153248701",
+            "author": "Amanda Slater",
+            "date": "2024-09-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=423948",
+            "author": "Thryduulf",
+            "date": "2005-10-24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=3363776",
+            "author": "Alexhowarth",
+            "date": "2007-12-20",
+            "licence": "Public domain"
+          }
+        ],
+        "file": "models/lower.glb",
+        "sha256": "8957b5b6c7230061507ac61125a5a2c413729666f97acab32ffec5b673af492a",
+        "far": "models/lower-far.glb",
+        "far_sha256": "fdde7c1d5f78d06ed7c8cddf5d38f933f360cba8dd77eb7cf93cd3bc6c91087b",
+        "source": "OSM Angel n1670707904 v41, n1623696416 v9, w711992759 v11, w15719008 v33. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-angel-station-links",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531557.53,
+          183088.41
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 34.53,
+        "reason": "Angel Underground station. Passage dimensions and interior layout estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439756",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/links.glb",
+        "sha256": "70bb09871a0f14af1bb4bd230c301ec3a815fa1ef7166e381fd62d0bc1289855",
+        "far": "models/links-far.glb",
+        "far_sha256": "92cb0c32e4c8f1495a5a3a0eb77c66e3f7433dbdccaec24f693d1bd71d7b7dab",
+        "source": "OSM Angel n1670707904 v41, n1623696416 v9, w711992759 v11, w15719008 v33. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-angel-station-southbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531557.53,
+          183088.41
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 34.53,
+        "reason": "Angel Underground station. Passage dimensions and interior layout estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439756",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=132667487",
+            "author": "Matt Brown",
+            "date": "2016-02-24",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/southbound.glb",
+        "sha256": "4326dadbd1bbcce42afa3c42880b9afd5d61d37d77bba81beabe11ad72831113",
+        "far": "models/southbound-far.glb",
+        "far_sha256": "22e11a26e109f77973377fb5a5fc4cb89f63fc3dcdfecf83d3dff2ea378d5391",
+        "source": "OSM Angel n1670707904 v41, n1623696416 v9, w711992759 v11, w15719008 v33. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-angel-station-northbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531557.53,
+          183088.41
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 34.53,
+        "reason": "Angel Underground station. Passage dimensions and interior layout estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4439733",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northbound.glb",
+        "sha256": "4ff61094f8f3be5799233d7deed92a8f5fcc81996257273059b9672dfef7b6a3",
+        "far": "models/northbound-far.glb",
+        "far_sha256": "00b1147940a65463c54bd204f560c060caae8ffd85cb5994e6bc93d2db96be41",
+        "source": "OSM Angel n1670707904 v41, n1623696416 v9, w711992759 v11, w15719008 v33. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    }
+  ]
+}

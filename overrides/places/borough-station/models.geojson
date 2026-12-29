@@ -1,0 +1,212 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-borough-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532500,
+          179700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.43,
+        "replaces": {
+          "way/99929048": 9
+        },
+        "opens": [
+          [
+            [
+              532419.941,
+              179744.398
+            ],
+            [
+              532406.401,
+              179753.314
+            ],
+            [
+              532410.936,
+              179763.644
+            ],
+            [
+              532420.534,
+              179759.877
+            ],
+            [
+              532422.366,
+              179758.248
+            ],
+            [
+              532423.376,
+              179756.071
+            ],
+            [
+              532424.338,
+              179753.677
+            ],
+            [
+              532424.164,
+              179750.935
+            ]
+          ]
+        ],
+        "reason": "Curved station frontage with walkable ticket hall.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4734227",
+            "author": "Sunil060902",
+            "date": "2008-09-06",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/station.glb",
+        "sha256": "d89c089eb73a532862752a1f39d2a1f95a1b71dad7010b4547e5441cfdfddce2",
+        "far": "models/station-far.glb",
+        "far_sha256": "d34c85efaf2252c710e18358497dbb7d3c2a5be3c4612c348f666f2dc8be25f5",
+        "source": "OSM way 99929048 v9 and entrance 1155201774 v2. Environment Agency 1 m DTM and first return DSM. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-borough-spiral",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532500,
+          179700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.43,
+        "reason": "Spiral, lift fronts and two flights to staggered platforms. Interior dimensions estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=500766",
+            "author": "Chris McKenna (Thryduulf)",
+            "date": "2006-01-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=144230483",
+            "author": "Rossographer",
+            "date": "2019-05-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/spiral.glb",
+        "sha256": "c6f38fd25b3b8382bceb0db9a40a537c321350075a2524366cff2460813ef580",
+        "far": "models/spiral-far.glb",
+        "far_sha256": "ff2537e7459077d146d343dd0ee1aaa1310f9b0b408fef6902d547510236f0be",
+        "source": "OSM station 6797794418 v37. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-borough-passage",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532500,
+          179700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.43,
+        "reason": "Spiral, lift fronts and two flights to staggered platforms. Interior dimensions estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=500766",
+            "author": "Chris McKenna (Thryduulf)",
+            "date": "2006-01-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=144230483",
+            "author": "Rossographer",
+            "date": "2019-05-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/passage.glb",
+        "sha256": "d26c0c41c9a665f3160704b46494d8cdd82a82a37917172cf40804b47e6c76cf",
+        "far": "models/passage-far.glb",
+        "far_sha256": "94ca8e3382775174003eb42b5e422d57f044dcb80fcb977b0032cc1c2192b776",
+        "source": "OSM station 6797794418 v37. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-borough-northbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532500,
+          179700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.43,
+        "reason": "Curved Northern line platform with train approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4728153",
+            "author": "Sunil060902",
+            "date": "2008-09-05",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northbound.glb",
+        "sha256": "a1944676a87b4e8186634a56f457cb9bfe598a5b066ff2e1e26bd7afc2a5a003",
+        "far": "models/northbound-far.glb",
+        "far_sha256": "4b5a6b04f145f75f98d82f1678f461e8e0540838b686e0ae1952884dc6a5af88",
+        "source": "OSM tracks 310021136 v12 and 139434393 v23. Separation adjusted for clearance. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-borough-southbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532500,
+          179700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.43,
+        "reason": "Curved Northern line platform with train approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4728196",
+            "author": "Sunil060902",
+            "date": "2008-09-06",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/southbound.glb",
+        "sha256": "8dda99ac07a3795df418b4e856e22cf0785fce4f1bf03bb7a144ce25817e4b91",
+        "far": "models/southbound-far.glb",
+        "far_sha256": "f54b0e825cbcab22407c940056f454629c8b723810b2e67165cca8cf88677231",
+        "source": "OSM tracks 310021136 v12 and 139434393 v23. Separation adjusted for clearance. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    }
+  ]
+}

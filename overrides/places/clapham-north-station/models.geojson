@@ -1,0 +1,154 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-clapham-north-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          175700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.35,
+        "replaces": {
+          "way/166971697": 4
+        },
+        "opens": [
+          [
+            [
+              530028.8,
+              175679.091
+            ],
+            [
+              530032.764,
+              175676.334
+            ],
+            [
+              530031.602,
+              175674.775
+            ],
+            [
+              530032.713,
+              175646.215
+            ],
+            [
+              530022.262,
+              175646.046
+            ],
+            [
+              530023.339,
+              175656.767
+            ],
+            [
+              530023.446,
+              175657.81
+            ],
+            [
+              530021.904,
+              175662.908
+            ],
+            [
+              530019.982,
+              175665.273
+            ],
+            [
+              530019.262,
+              175668.2
+            ],
+            [
+              530020.096,
+              175672.029
+            ],
+            [
+              530019.201,
+              175675.022
+            ],
+            [
+              530027.598,
+              175677.758
+            ]
+          ]
+        ],
+        "file": "models/station.glb",
+        "sha256": "ce984a037d7e3c1f23f14fda8adebd6511e5bad4e03c969be95100f095b58e9f",
+        "far": "models/station-far.glb",
+        "far_sha256": "cc2d96dc8b2fb1b63919bfef5977a291f6ab455316af3df16dd8fda7a5c42e07",
+        "source": "OSM way/166971697 v4, node/1783610445 v5, way/491894414 v1, way/1385533015 v1 and way/1385533018 v1. Environment Agency 1 m DTM and first return DSM. See models/NOTES.md. TfL station depths FOI-0493-2223 and TfL station layout via IanVisits (links in models/NOTES.md).",
+        "reason": "Street-level ticket hall with a walkable route down to the island. The escalator layout and depth are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=5605170",
+            "author": "Sunil060902",
+            "date": "2008-12-22",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-clapham-north-platform",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          175700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 14.35,
+        "file": "models/platform.glb",
+        "sha256": "9fc8a47f794a3227e533a616da865c4aae3450ce5e5a57a7df63b1cb82bb3a46",
+        "far": "models/platform-far.glb",
+        "far_sha256": "8de0599d30ba34afcc7b866700b1c76deb55ec1c36ae17d64760bbebeb165a37",
+        "source": "OSM ways 1385533017 v4, 1385533019 v3, 689129018 v43 and 689129020 v34. See models/NOTES.md. TfL station depths FOI-0493-2223 and TfL station layout via IanVisits (links in models/NOTES.md).",
+        "reason": "One narrow island inside a shared vault. The curve, length, depth and train clearance are estimated.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4768233",
+            "author": "Sunil060902",
+            "date": "2008-09-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4768248",
+            "author": "Sunil060902",
+            "date": "2008-09-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=128086694",
+            "author": "David Martin",
+            "date": "2015-01-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=158391173",
+            "author": "Tee Cee",
+            "date": "2018-05-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=45236967",
+            "author": "Wyco",
+            "date": "2012-10-27",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}
