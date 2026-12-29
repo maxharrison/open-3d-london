@@ -177,13 +177,19 @@ export function setupCollision(stream, models, copies, trains) {
     heights(nearby.map(tile => tile.surfaces), x, z, (h, kind) => { found ||= kind & 4 && Math.abs(h - y) < .85; });
     return found;
   }
-  // Find the highest ground, water or roof that is no higher than a limit.
+  // Find the highest ground, water or roof that is no higher than a limit. While the ground there is missing, a floor far below
+  // can be a tunnel under it, and does not count.
   function floor(x, z, limit) {
     let best;
     heights(floors, x, z, (h, kind) => {
       if (h <= limit && !(h <= best?.height)) best = { height: h, wet: kind === 2 };
     });
-    return best;
+    return best?.height < limit - 3 && !stream.there(x, z) ? undefined : best;
+  }
+  // Find the floor for feet at a height. Just below a street, that is the street and not a tunnel far below. buried says so.
+  function footing(x, z, y) {
+    const found = floor(x, z, y + .5), street = found?.height < y - 3 ? height(x, z, y, 1.5) : undefined;
+    return street > y ? { height: street, wet: false, buried: true } : found;
   }
   // Find the lowest deck or roof overhead that is higher than a limit.
   function ceiling(x, z, limit) {
@@ -210,5 +216,5 @@ export function setupCollision(stream, models, copies, trains) {
   function updateGround() {
     centre.x = Infinity;
   }
-  return { near, prepare, updateGround, height, stairs, floor, lowest, ceiling, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
+  return { near, prepare, updateGround, height, stairs, floor, footing, lowest, ceiling, park, pushOut, sweep, get stale() { return centre.x === Infinity; } };
 }

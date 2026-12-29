@@ -308,10 +308,12 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     squares.update(eye, [...cells.values()].filter(cell => cell.shown === 'near' && cell.box.distanceToPoint(eye) < 400));
   }
   const has = (x, z) => [...cells.values()].some(cell => x >= cell.x && x < cell.x + CELL && z >= cell.z && z < cell.z + CELL);
+  // Whether all of the ground at a place is there. A cell can go for a moment, such as when the setting changes.
+  const there = (x, z) => cells.get(Math.floor((x + west) / CELL) + '_' + Math.floor((z + north) / CELL))?.shown === 'near';
   const nearby = (point, reach) => [...cells.values()].filter(cell => cell.box.distanceToPoint(new THREE.Vector3(point.x, cell.box.min.y, point.z)) < reach);
 
   return {
-    cells, update, nearby, has, spent,
+    cells, update, nearby, has, there, spent,
     // Where a trip will probably start, so that it is there by then. It comes after what is in sight.
     expect(point) { soon = point && new THREE.Vector3(point.x, point.y, point.z); }, porches: squares.group,
     get pending() { return pending + queue.length; },

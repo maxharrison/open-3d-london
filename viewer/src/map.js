@@ -340,7 +340,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     if (![...stream.cells.values()].every(cell => cell.shown !== 'horizon')) return;
     const { min, max } = stream.ground().reduce((box, mesh) => box.expandByObject(mesh), new THREE.Box3());
     Object.assign(seen, { west: min.x, east: max.x, north: min.z, south: max.z });
-    if (!location.hash && !ui.open && !travel.active) view('city');
+    if (!location.hash && !ui.open && !arriving && !travel.active) view('city');
   }
   let able = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
@@ -366,7 +366,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     let frames = 0;
     (function wait() {
       if (id !== arrivals) return;
-      if (++frames < 3 || !document.body.dataset.ready || !models.ready(controls.target)) return requestAnimationFrame(wait);
+      if (++frames < 3 || !document.body.dataset.ready || !models.ready(controls.target) || stream.has(x, z) && !stream.there(x, z)) return requestAnimationFrame(wait);
       arriving = false;
       then();
       redraw();

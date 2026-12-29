@@ -92,9 +92,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const grip = 1 - Math.exp(-(grounded ? 12 : 2) * dt);
     velocity.x += (wish.x - velocity.x) * grip;
     velocity.z += (wish.z - velocity.z) * grip;
+    const dry = floor => floor?.wet === false && !floor.buried;
     advance(dt, .3, .5, EYE, (x, z) => falling ||
-      ((!parked || !parked.blocks(x, z)) && world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
-    const floor = world.floor(pos.x, pos.z, pos.y + .5), ground = floor?.height;
+      ((!parked || !parked.blocks(x, z)) && dry(world.footing(x, z, pos.y)) && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
+    const floor = world.footing(pos.x, pos.z, pos.y), ground = floor?.height;
     // From the track, a jump next to a platform is high enough to get back up.
     const below = depth(pos), edge = below > 3 && grounded && trains.onTrack(pos) && ledge();
     deep.value = THREE.MathUtils.smoothstep(below, .1, 1.5);
