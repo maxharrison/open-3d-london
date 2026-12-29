@@ -90,6 +90,99 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bedford-square-west",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529778,
+          181606
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bedford-square-west.glb",
+        "sha256": "d615b9cdd40ab2f05bbef3c2a9c0246ec556857412bddfc67df9e820d78a17e2",
+        "far": "models/bedford-square-west-far.glb",
+        "far_sha256": "7f99031da9aa1b42cbeb31d80b891d1b84690c6566a45dcd38777fb806c35ce8",
+        "alone": true,
+        "level": 27.2,
+        "replaces": {
+          "relation/6020410": 6,
+          "way/401191925": 12,
+          "way/401191926": 5,
+          "way/401191927": 4,
+          "way/401191928": 5,
+          "way/401191929": 5,
+          "way/401191930": 4,
+          "way/401191931": 4,
+          "way/401191932": 6,
+          "way/423493329": 1,
+          "way/423493352": 3,
+          "way/423493365": 3,
+          "way/40733988": 9
+        },
+        "source": "OSM relation/6020410 v6 and the ways of its neighbours for the plan and the sunk areas, the Environment Agency LiDAR for the roofs, the chimneys and the backs, and the photos listed for the fronts",
+        "reason": "The side of Bedford Square with the Architectural Association, and a white house with a pediment in the middle. It stands alone because the areas with their railings reach into the pavement, and because OSM counts open yards to some houses.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:35-37_Bedford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:46:57",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:39_Bedford_Square,_Bloomsbury,_January_2024.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-01-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Adeline_Place,_Bedford_Court_Mansions,_and_37-39_Bedford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:47:00",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Aaschool.JPG",
+            "author": "Ronaldccwong at English Wikipedia",
+            "date": "9 June 2007 (origin",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_geograph.org.uk_-_6747761.jpg",
+            "author": "N Chadwick",
+            "date": "2019-11-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_geograph.org.uk_-_6747764.jpg",
+            "author": "N Chadwick",
+            "date": "2019-11-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:T01-Architectural-Association.jpg",
+            "author": "Wikiarchitects",
+            "date": "2017-03-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_side_of_Bedford_Square_-_geograph.org.uk_-_578095.jpg",
+            "author": "RichTea",
+            "date": "2007-10-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:15-27_Bedford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:45:49",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
     }
   ]
 }
