@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Checked both towers together in Chrome and a 0.973 overlap. Kept the existing reviewed style for distant views.
+
 - 2026-12-29. Checked the shorter Casson tower from Waterloo Bridge and a 0.975 overlap. Balcony returns are estimates.
 
 - 2026-12-29. Checked the map and 0.913 overlap. Used the OSM height of 50 m because the scan predates the building.

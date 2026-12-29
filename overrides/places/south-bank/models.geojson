@@ -602,6 +602,37 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-one-casson-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530911,
+          180058
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-casson-square.glb",
+        "sha256": "c54e42ba168e2283750a0ec5ceb6d60702a1e16daa79e8eb67f62d5a408e3402",
+        "far": "models/one-casson-square-far.glb",
+        "far_sha256": "cde51aeabbe7656de5b8d172081ac4c4f77a195451d854da8b943d4c4eefe5fc",
+        "replaces": {
+          "way/535308531": 2
+        },
+        "source": "OSM way/535308531 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "Deep relief, balcony returns and the tall glazed crown on the taller Casson tower",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
