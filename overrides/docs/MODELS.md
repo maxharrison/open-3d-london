@@ -16,6 +16,7 @@ The format suits hundreds of models, not every building. Most buildings use deta
 | `overrides/tools/kit.py` | Helpers shared by all model scripts |
 | `overrides/tools/outline.py` | Prints the outline of a building, and its IDs and versions for `replaces` |
 | `overrides/tools/preview.py` | Shows a model without a build |
+| `overrides/tools/check.py` | Checks places of a finished map and compares them with the live map. [How to use it](#check-places-of-a-finished-map) |
 | `overrides/tools/review.py` | Checks a pull request. [REVIEWING.md](REVIEWING.md) explains it. |
 | `overrides/tools/model.sb` | What a script may do when `preview.py` runs it on macOS |
 | `overrides/places/<area>/models.geojson` | One entry per model |
@@ -173,6 +174,24 @@ The pictures match those of a real build. Only moving water and fine edges can d
 - for a road bridge, after every change to its deck, strips or parapets, because only the build fits the road to it
 - after a change to an override that is not a model, or to the generator
 - for the plain building that stands in for a model without a simple file from afar.
+
+## Check places of a finished map
+
+```sh
+uv run --locked overrides/tools/check.py <folder of map.html> places.json --live <folder of the live map.html>
+```
+
+It opens the published page as it is, takes the views and walks the routes of `places.json`, and ends with PASS, or with FAIL and the reasons. Twelve views on both maps and ten walks take about 40 seconds. An address such as `http://127.0.0.1:8000/map.html` works in place of a folder.
+
+```json
+[{"name": "Tate Modern", "view": "531990,180500,25,30,45,-230", "route": [[531868, 180450, 4.7], [531908, 180450, 3.2]]}]
+```
+
+- `view` is what stands behind the `#` in the address of the page. `route` has the easting, northing and height of the feet at each point. Only the first point needs its height, but with a height at the others the check also finds a wrong floor.
+- A person runs in straight lines from point to point and steps round what is narrower than about 2 m, such as a post. So put a point at each corner and in the middle of each door.
+- It finds errors, files that are missing, places where the person falls or gets stuck, and views that take 1.5 times as long to draw as in the live map.
+- `data/check/sheet.jpg` shows the views that differ from the live map, the live one on the left, and then the places where a walk went wrong. Look at this one picture. No picture means that all views are the same.
+- All views are on Low, 1000 by 700 pixels. It does not cycle, drive or fly, and it tests only the routes that you give, not every place that a person can reach.
 
 ## Finish a model
 
