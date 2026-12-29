@@ -18,14 +18,19 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
+import rasterio
+import shapely as s
 
 import far
-from cells import CELL, ORIGIN, cell_of, load, pack_mesh, read_mesh, save, unpack
+from cells import CELL, ORIGIN, TILE, cell_of, load, pack_mesh, read_mesh, save, unpack
 
 ROOT = Path.cwd()
 # What stands this near to a cell can belong to it, in metres.
 AROUND = 250
 LAYERS = ("models", "buildings")
+# A place changes the ground no further than this from its entries. Beyond it, two builds can cut the same ground in
+# another way.
+REACH = 100
 # The height of a storey on a building site.
 FLOOR = 3.5
 
@@ -45,7 +50,7 @@ def write(path, call, value):
     path.write_text(f"{call}({json.dumps(value, separators=(',', ':'), allow_nan=False)})\n")
 
 
-def spots(folder):
+def spots(folder, deep):
     """The points of the entries of a place."""
     found = []
     for path in folder.glob("*.geojson"):
@@ -55,7 +60,7 @@ def spots(folder):
         # The build leaves out what is not reviewed yet.
         entries = [entry for entry in json.loads(path.read_text())["features"]
                    if entry["properties"].get("reviewed", True)]
-        if entries and path.stem not in LAYERS:
+        if entries and path.stem not in LAYERS and not (deep and path.stem == "areas"):
             sys.exit(f"{path.relative_to(ROOT)} changes the streets or the ground. Build the piece.")
         for entry in entries:
             props, shape = entry["properties"], entry["geometry"]
@@ -121,39 +126,50 @@ def plain(value):
     return json.loads(json.dumps(value))
 
 
-def merge(live, old, new):
-    """The near file of the map with what new has more or less than old. Styles and facades have a number in each file,
-    and plant, doors and stacks name their row."""
-    def full(data, row):
-        front = data[3][row[7]] if row[7] >= 0 else None
-        return json.dumps([row[:5], data[0][row[5]], row[6], front and [data[0][front[0]], *front[1:]], row[8:]])
-
+def aligned(live, old):
+    """Whether two near files have the same buildings in the same order."""
     def spot(row):
         return np.append(np.reshape(row[0][0], (-1, 2)).mean(axis=0), row[3])
+    return len(live[1]) == len(old[1]) and all(a[6] == b[6] and np.abs(spot(a) - spot(b)).max() < .5
+                                               for a, b in zip(live[1], old[1]))
 
-    if len(live[1]) != len(old[1]) or any(a[6] != b[6] or np.abs(spot(a) - spot(b)).max() >= .5
-                                          for a, b in zip(live[1], old[1])):
-        return None
-    found = plain(live)
-    found[1], found[2], found[4], found[5] = [], {}, {}, {}
-    found[6] = differ(live[6], old[6], new[6], key=lambda tree: tuple(tree[:2]))
 
+def full(data, row):
+    """All of a row, with its style and its facade instead of their numbers."""
+    front = data[3][row[7]] if row[7] >= 0 else None
+    return json.dumps([row[:5], data[0][row[5]], row[6], front and [data[0][front[0]], *front[1:]], row[8:]])
+
+
+def steps(old, new):
+    """What to do with the rows of old to get those of new."""
+    return SequenceMatcher(None, [full(old, row) for row in old[1]], [full(new, row) for row in new[1]],
+                           autojunk=False).get_opcodes()
+
+
+def adopt(found, data, row):
+    """A row of data with the numbers that its style and its facade have in found."""
     def number(value, known):
         if value not in known:
             known.append(value)
         return known.index(value)
-    same = SequenceMatcher(None, [full(old, row) for row in old[1]], [full(new, row) for row in new[1]], autojunk=False)
-    for tag, i, j, m, n in same.get_opcodes():
+    row = list(row)
+    row[5] = number(data[0][row[5]], found[0])
+    if row[7] >= 0:
+        base, *front = data[3][row[7]]
+        row[7] = number([number(data[0][base], found[0]), *front], found[3])
+    return row
+
+
+def merge(live, old, new):
+    """The near file of the map with what new has more or less than old, where the map has the rows of old. Styles and
+    facades have a number in each file, and plant, doors and stacks name their row."""
+    found = plain(live)
+    found[1], found[2], found[4], found[5] = [], {}, {}, {}
+    found[6] = differ(live[6], old[6], new[6], key=lambda tree: tuple(tree[:2]))
+    for tag, i, j, m, n in steps(old, new):
         for step, k in enumerate(range(m, n)):
-            row, at = list(new[1][k]), str(len(found[1]))
-            if tag == "equal":
-                row = live[1][i + step]
-            else:
-                row[5] = number(new[0][row[5]], found[0])
-                if row[7] >= 0:
-                    base, *front = new[3][row[7]]
-                    row[7] = number([number(new[0][base], found[0]), *front], found[3])
-            found[1].append(row)
+            at = str(len(found[1]))
+            found[1].append(live[1][i + step] if tag == "equal" else adopt(found, new, new[1][k]))
             for part in (2, 4, 5):
                 value = new[part].get(str(k))
                 if tag == "equal" and old[part].get(str(i + step)) == value:
@@ -161,6 +177,45 @@ def merge(live, old, new):
                 if value is not None:
                     found[part][at] = value
     return found
+
+
+def fit(live, old, new):
+    """The same as merge where the map has other rows than old, because it splits a building in another way. Also the
+    number that each row of live gets, or None, and the numbers of the rows that stand for each row of new."""
+    outlines = [s.polygons(np.reshape(row[0][0], (-1, 2))).buffer(0) for row in old[1]]
+
+    def twin(row):
+        """The row of old with the same building at the same place and height."""
+        outline, best = s.polygons(np.reshape(row[0][0], (-1, 2))).buffer(0), (0, None)
+        for k, other in enumerate(old[1]):
+            if other[6] == row[6] and (common := outline.intersection(outlines[k]).area) > 0:
+                tall = min(row[2], other[2]) - max(row[1], other[1])
+                share = common / outline.union(outlines[k]).area * (max(tall, 0) / (row[2] - row[1]) + .01)
+                best = max(best, (share, k), key=lambda pair: pair[0])
+        return best[1]
+    stays = {i + step: m + step for tag, i, j, m, n in steps(old, new) if tag == "equal" for step in range(j - i)}
+    found = plain(live)
+    found[1], found[2], found[4], found[5] = [], {}, {}, {}
+    found[6] = differ(live[6], old[6], new[6], key=lambda tree: tuple(tree[:2]))
+    numbers, places = [], [[] for _ in new[1]]
+
+    def add(row, data, number):
+        for part in (2, 4, 5):
+            if str(number) in data[part]:
+                found[part][str(len(found[1]))] = data[part][str(number)]
+        found[1].append(row)
+        return len(found[1]) - 1
+    for number, row in enumerate(live[1]):
+        other = twin(row)
+        if other is not None and other not in stays:
+            numbers.append(None)
+            continue
+        numbers.append(add(row, live, number))
+        if other is not None:
+            places[stays[other]].append(numbers[-1])
+    for number in sorted({*range(len(new[1]))} - {*stays.values()}):
+        places[number].append(add(adopt(found, new, new[1][number]), new, number))
+    return found, numbers, places
 
 
 def frames(tiles, pieces, cell):
@@ -193,14 +248,22 @@ def cell_in(name):
 
 def carry(live, old, new, kinds):
     """Tile live of the map with the triangles that new has in place of those of old, or None where live has others. A
-    small block is cut on its own grid, so its other triangles can lie a centimetre off."""
-    before, after = (read_mesh(load(path), 2 * kinds) for path in (old, new))
-    sizes, vertices, index, rest = unpack(load(live), 2 * kinds)
+    small block is cut on its own grid, so its other triangles can lie a centimetre off. The rails along the water can
+    lie further off, so they change as a whole in every square of 2 m where something changes."""
+    def squares(shapes):
+        return {*map(tuple, (np.reshape(shapes, (-1, 3, 3))[..., :2].mean(axis=1) // 200).tolist())}
+    before, after = (read_mesh(load(path), 2 * len(kinds)) for path in (old, new))
+    sizes, vertices, index, rest = unpack(load(live), 2 * len(kinds))
     if before[1] != after[1]:
         return None
     corners, groups, first = [vertices], [], len(vertices)
-    for own, was, now in zip(np.split(index.reshape(-1, 3), np.cumsum(sizes)[:-1] // 3), before[0], after[0]):
-        was, now = (Counter(map(tuple, group.reshape(-1, 9).tolist())) for group in (was, now))
+    for number, own in enumerate(np.split(index.reshape(-1, 3), np.cumsum(sizes)[:-1] // 3)):
+        was, now = (Counter(map(tuple, tile[0][number].reshape(-1, 9).tolist())) for tile in (before, after))
+        here = Counter(map(tuple, vertices[own].reshape(-1, 9).tolist()))
+        if was - now - here and number == len(kinds) + kinds.index("structure"):
+            where = squares([*(was - now), *(now - was)])
+            was = Counter({shape: count for shape, count in here.items() if squares([shape]) & where})
+            now = Counter({shape: count for shape, count in now.items() if squares([shape]) & where})
         gone, kept = was - now, []
         for row, shape in zip(own, map(tuple, vertices[own].reshape(-1, 9).tolist())):
             if gone[shape] > 0:
@@ -236,6 +299,29 @@ def carry_street(live, old, new):
     return pack({kind: np.ravel(things).tolist() for kind, things in found.items() if things})
 
 
+def repaint(target, before, after, pieces, cells):
+    """Change the overhead picture of each piece where it differs between the two builds, and return the files."""
+    was, now = (rasterio.open(path / "map.png").read() for path in (before, after))
+    size, (left, top), written = 2 * CELL, np.min(cells, axis=0), []
+    for piece in sorted({pieces[cell] for cell in cells}):
+        path = target / piece / "map.png"
+        with rasterio.open(path) as src:
+            picture = src.read()
+        corner, dirty = np.min([cell for cell, name in pieces.items() if name == piece], axis=0), False
+        for col, row in (cell for cell in cells if pieces[cell] == piece):
+            part, own = (np.s_[:, (row - y) * size:(row - y + 1) * size, (col - x) * size:(col - x + 1) * size]
+                         for x, y in ((left, top), corner))
+            changed = (was[part] != now[part]).any(axis=0)
+            picture[own][:, changed] = now[part][:, changed]
+            dirty |= changed.any()
+        if dirty:
+            with rasterio.open(path, "w", driver="PNG", count=3, width=picture.shape[2], height=picture.shape[1],
+                               dtype="uint8") as dst:
+                dst.write(picture)
+            written.append(f"{piece}/map.png")
+    return written
+
+
 def pack(value):
     return json.dumps(value, separators=(",", ":"), allow_nan=False).encode()
 
@@ -251,7 +337,7 @@ def main(place, source, target, code, deep):
     call, index = read(source / "tiles/index.js")
     pieces = {(col, row): index["pieces"][piece] for col, row, piece, *_ in index["cells"]}
     (ROOT / "data/patch").mkdir(parents=True, exist_ok=True)
-    points = np.array(spots(folder))
+    points = np.array(spots(folder, deep))
     corners = np.array([cell_of(point) for point in np.concatenate([points - AROUND, points + AROUND])])
     first, last = corners.min(axis=0).tolist(), corners.max(axis=0).tolist()
     cells = [(col, row) for col in range(first[0], last[0] + 1) for row in range(first[1], last[1] + 1)
@@ -270,9 +356,19 @@ def main(place, source, target, code, deep):
         before, after = pool.map(lambda job: build(ROOT / "data/patch" / job[0], code, job[1], first, last),
                                  (("before", built["places"]), ("after", built["places"] | {place: head})))
 
-    names = {path.name for path in [*before.iterdir(), *after.iterdir()]} - {"piece.json"}
+    names = {path.name for path in [*before.iterdir(), *after.iterdir()]} - {"piece.json", "map.png"}
     changed = sorted(name for name in names if not (before / name).exists() or not (after / name).exists()
                      or (before / name).read_bytes() != (after / name).read_bytes())
+
+    def near_by(name):
+        """Whether a tile changes near an entry of the place."""
+        was, now = (Counter((number, *shape) for number, group in enumerate(read_mesh(
+            load(path / name), 2 * len(index["kinds"]))[0]) for shape in group.reshape(-1, 9).tolist())
+            for path in (before, after))
+        shapes = np.reshape([shape[1:] for shape in (was - now) + (now - was)], (-1, 3, 3))[..., :2] / 100
+        found = ORIGIN + (np.array(name.split("_")[:2], dtype=int) * TILE + shapes.mean(axis=1)) * [1, -1]
+        return len(found) > 0 and np.linalg.norm(found[:, None] - points, axis=2).min() < REACH
+    changed = [name for name in changed if not name[0].isdigit() or near_by(name)]
     ground = [name for name in changed if not name.startswith(("near_", "far_", "model_", "street_"))]
     if ground and not deep:
         sys.exit(f"The ground changes in {len(ground)} files, such as {ground[0]}. Build the piece.")
@@ -282,7 +378,7 @@ def main(place, source, target, code, deep):
         if (before / name).read_bytes() == home.read_bytes():
             continue
         if name[0].isdigit():
-            tiles[name] = "tile", carry(home, before / name, after / name, len(index["kinds"]))
+            tiles[name] = "tile", carry(home, before / name, after / name, index["kinds"])
         elif name.startswith("sites_"):
             tiles[name] = "sites", carry_sites(home, before / name, after / name)
         if not tiles.get(name, (0, None))[1]:
@@ -298,21 +394,23 @@ def main(place, source, target, code, deep):
     moved = [name for name in sorted({*models, *earlier}) if models.get(name) != earlier.get(name)
              or new["gone"].get(name) != old["gone"].get(name)
              or any(f"model_{name}{end}.js" in changed for end in ("", "_far"))]
-    near = {}
-    for name in changed:
-        if name.startswith("near_"):
-            # Other models name the buildings of a cell by their number.
-            near[cell_in(name)] = merge(*(json.loads(load(path / name)) for path in (
-                source / "tiles" / pieces[cell_in(name)], before, after)))
-            if near[cell_in(name)] is None:
-                sys.exit(f"The buildings in {name} have another order than in the map. Build the piece.")
     if not changed and not moved:
         sys.exit(f"{place} changes nothing")
+    near, other = {}, {}
+    for cell in cells:
+        name = f"near_{cell[0]}_{cell[1]}.js"
+        files = [json.loads(load(path / name)) for path in (source / "tiles" / pieces[cell], before, after)]
+        if not aligned(*files[:2]):
+            found, *other[f"{cell[0]}_{cell[1]}"] = fit(*files)
+        elif name in changed:
+            found = merge(*files)
+        if name in changed:
+            near[cell] = found
 
     # On macOS the copy takes no space until it changes.
     copy = ["/bin/cp", "-Rc"] if sys.platform == "darwin" else ["cp", "-R", "--reflink=auto"]
     subprocess.run([*copy, source, target], check=True)
-    written = []
+    written = repaint(target / "tiles", before, after, pieces, cells)
 
     def put(name, piece):
         shutil.copyfile(after / name, target / "tiles" / piece / name)
@@ -328,23 +426,31 @@ def main(place, source, target, code, deep):
                  carry_street(source / "tiles" / piece / name, before / name, after / name))
             written.append(f"{piece}/{name}")
     list_call, listed = read(target / "tiles/models.js")
-    for name in moved:
+    known = {row[0]: {cell for each in listed if each[0] == row[0] for cell in each[9]} for row in listed}
+    renumbered = [name for name, own in known.items() if name not in moved and own & {*other}]
+    mine = {entry["id"].removeprefix("local:model-") for path in folder.glob("models.geojson")
+            for entry in json.loads(path.read_text())["features"]}
+    for name in moved + renumbered:
         rows = models.get(name, [])
         # The block knows only its own cells.
         kept = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()
                 if tuple(map(int, cell.split("_"))) not in cells}
-        # Where the buildings stay as they are, so do their numbers. The block can count them in another way.
-        still = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()
-                 if f"near_{cell}.js" not in changed
-                 and old["gone"].get(name, {}).get(cell) == new["gone"].get(name, {}).get(cell)}
-        gone = kept | new["gone"].get(name, {}) | still
-        for cell in {*gone} - {*kept} - {*still}:
-            if f"near_{cell}.js" not in changed:
-                path = source / "tiles" / pieces[cell_in(f"near_{cell}")] / f"near_{cell}.js"
-                if merge(*(json.loads(load(file)) for file in (path, *[after / path.name] * 2))) is None:
-                    sys.exit(f"The buildings in {path.name} have another order than in the map. Build the piece.")
-        if not rows and name in new["gone"]:
-            # It stands outside the block.
+        was, now = (value["gone"].get(name, {}) for value in (old, new))
+        gone = kept | now
+        # Where the map has other rows than the block, only a model of this place takes the numbers of the block.
+        live = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()}
+        for cell, (numbers, places) in other.items():
+            if name in mine and was.get(cell) != now.get(cell):
+                rows_of = [places[number] for number in now.get(cell, [])]
+                if not all(rows_of):
+                    sys.exit(f"The map has no row for a building in near_{cell}.js that {name} hides.")
+                gone[cell] = sorted(at for found in rows_of for at in found)
+            else:
+                gone[cell] = [numbers[number] for number in live.get(cell, []) if numbers[number] is not None]
+            if not gone[cell]:
+                del gone[cell]
+        if name in renumbered or not rows and name in new["gone"]:
+            # It stands outside the block, or only its numbers change.
             for row in listed:
                 if row[0] == name:
                     row[9] = gone
@@ -370,7 +476,7 @@ def main(place, source, target, code, deep):
             note(target / "tiles" / piece / "piece.json", name, piece, rows if piece == home else [],
                  {cell: own for cell, own in gone.items()
                   if pieces.get(tuple(map(int, cell.split("_")))) == piece}, written)
-    if moved:
+    if moved or renumbered:
         write(target / "tiles/models.js", list_call, listed)
         written.append("models.js")
     # The far file has the blocks of the near file, and the ground of the finest tiles far away.
