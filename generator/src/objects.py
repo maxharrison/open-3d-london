@@ -427,7 +427,7 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
                 # A door runs on into its hall.
                 yield area.difference(s.union_all([room[0] for room in free[:i]])), ceiling
 
-    free, cleared = rooms(), set()
+    downs, free, cleared = s.union_all([area for area, _ in ways_down()]), rooms(), set()
     spans = [s.transform(deck.area, lambda xy: xy * [1, -1] + origin) for deck in decks]
     covered = s.union_all(spans)
 
@@ -438,7 +438,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
             return
         height = height or fallback
         rings = flat_rings(polygon)
-        bottom = base + clearance if clearance else float(ground_at(polygon).min()) - 1
+        # A wall in the ground would show below the ceiling of a station under it.
+        hall = not clearance and polygon.intersection(downs).area > 1
+        bottom = base + clearance if clearance else float(ground_at(polygon).min()) - (not hall)
         top = base + height
         # A thin raised part inside a bridge is its deck.
         if top <= bottom or clearance and top - bottom < 3 and polygon.intersection(covered).area > .7 * polygon.area:
@@ -484,6 +486,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
                            facades.setdefault(json.dumps(facade), len(facades)) if facade else -1, "", tall,
                            paint if bottom <= base else 0])
 
+        for part in s.get_parts(polygon.difference(downs)) if hall else ():
+            if part.area > 1:
+                add(flat_rings(part), bottom - 1, bottom, -1)
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
         # in one piece.
         holes = list(openings(polygon, layer(parent) > 0 or layer(tags) > 0, bottom, top))
