@@ -252,6 +252,10 @@
     .row output { min-width: 110px; }
     table { font-size: 13px; }
   }
+  /* A phone with its keyboard has room for the search field and what it finds. */
+  #menu.searching:nth-child(n) { inset: 0; max-height: none; background: #0c151bf2; }
+  #menu.searching:nth-child(n) > div { margin-top: 0; padding-top: calc(26px + var(--top)); }
+  .searching :is(.head > :not(.find), .card, .updates, .help) { display: none; }
 </style>
 <noscript><div id="problem"><h1>The map needs JavaScript</h1><p>Turn it on for this page to walk, cycle, drive and fly around London.</p></div></noscript>
 <p id="status" role="status">Loading…</p>

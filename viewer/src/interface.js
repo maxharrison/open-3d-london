@@ -141,7 +141,26 @@ export function setupInterface() {
     menu.hidden = !name || name === 'picker';
     menu.classList.toggle('wide', name === 'controls');
     menu.classList.toggle('start', name === 'start');
+    menu.classList.remove('searching');
   }
+  // On a phone, a swipe from the edge goes back. It must not leave the page in the middle of a walk, so there it opens the menu, and
+  // from the menu it goes to the start screen. The browser keeps such a step only after a touch.
+  let kept = false;
+  function keep() {
+    if (!touch || kept || !does.places.length) return;
+    history.pushState(null, '');
+    kept = true;
+  }
+  addEventListener('popstate', () => {
+    if (!kept) return;
+    kept = false;
+    const searching = menu.classList.contains('searching');
+    field.blur();
+    if (open && open !== 'start' && !searching) does.leave();
+    if (open === 'start' || open && !searching || !open && !body.dataset.mode && !('arriving' in body.dataset)) return openStart();
+    openMenu();
+    keep();
+  });
   // Hold the buttons back from the car, person or plane until they are let go, but not for long. A button can be stuck.
   function close() {
     if (!open) return;
@@ -151,6 +170,7 @@ export function setupInterface() {
     flash();
     does.resume();
     field.value = '';
+    keep();
   }
   function openPicker() {
     chosen = Math.max(0, MODES.findIndex(([mode]) => mode === body.dataset.mode));
@@ -209,6 +229,7 @@ export function setupInterface() {
     beside = -1;
     show('menu');
     drawMenu();
+    keep();
   }
   function choices() {
     const mode = body.dataset.mode;
@@ -270,6 +291,10 @@ export function setupInterface() {
   function ask(what) {
     step = what;
     beside = -1;
+    if (what !== 'where') {
+      menu.classList.remove('searching');
+      keep();
+    }
     asks[what]();
     if (what === 'where') rows[row]?.[4]?.();
     drawMenu();
@@ -293,8 +318,11 @@ export function setupInterface() {
   const updates = setupUpdates(drawText);
   field.onfocus = () => {
     loadNames();
-    // The keyboard of a phone covers the lower half.
-    if (touch) setTimeout(() => field.scrollIntoView({ block: 'start', behavior: 'smooth' }), 300);
+    // The keyboard of a phone covers the lower half, so the search gets the whole screen.
+    if (!touch) return;
+    menu.classList.add('searching');
+    menu.scrollTop = 0;
+    keep();
   };
   field.oninput = search;
   const listing = () => open === 'menu' || open === 'start';
