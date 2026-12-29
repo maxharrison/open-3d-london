@@ -6,8 +6,9 @@ The 1 m survey gives the roof: two naves with ridges at u 30 and 64.6, two trans
 and between them small gables every 9.14 m. It also gives a tower of the Bishopsgate entrance, 30 m high.
 Photos 01, 03 and 05 show the open north end with its white boards, 04 to 08 and 15 to 17 the inside, 09 to 14 the front in
 Liverpool Street and 02 the one in Bishopsgate. Photo 00 shows the roof from above.
-The real tracks and concourse lie about 5 m below the street. The map's ground does not go down there, so the floor is
-at the level of the street here, and the columns are shorter."""
+The tracks and the concourse lie about 5 m below the street, at their real depth. The survey gives 10.2 m above sea level for the
+floor of the hall and of the platforms, and 8.7 m for the ballast between them at the north end. OSM gives the platforms and tracks.
+liverpool-street-inside.py has the walkways at street level, the stairs, the shops, the gates and platforms 11 to 17."""
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +20,9 @@ from kit import Front, Model
 MATERIALS = {"glass": (0xBFCBD0, 0, .08), "old": (0x766C57, 0, .75), "brick": (0xB59E82, 0, .85), "pale": (0xDCD5C3, 0, .7),
              "iron": (0x262E3A, .3, .5), "lead": (0x8D949A, .2, .6), "floor": (0xC8C4BA, 0, .7), "ballast": (0x57504A, 0, .95)}
 DROP = 1.45                                    # The map puts the station at 14.44 m
-DEEP, FLOOR, BED = -4, 2.1, 1.1                # Rails are .1 m high, and platforms .9 m above them
+DEEP, FLOOR = -7, 2.1                          # The foot of all walls, and the floor at street level
+HALL = 10.2 - 12.99                            # The floor of the concourse
+CEILING = 1.5                                  # The ceilings below the street, and the foot of the walls above them
 WIDE, LONG, BAY = 96.7, 228.4, 9.14
 NAVES, TRANSEPTS = (30, 64.6), (27, 109.3)
 # Height of the roof at some distance from the ridge, from the survey.
@@ -32,11 +35,23 @@ EAST = 115.5                                   # The gable in Bishopsgate
 ROWS = 18, 42, 52.5, 76.6                      # Lines of columns
 FRAMES = [109.3 + BAY*(k+.5) for k in range(-8, 13) if k not in (-1, 0)]
 CAPITAL = 8.7
-# Track beds between the platforms, as (from u, to u, number of tracks). Photo 04 has platform 10 in the east nave.
-BEDS = [(8, 12, 1), (21.4, 28.4, 2), (31.8, 38.8, 2), (45.3, 49.3, 1), (55.9, 62.9, 2), (66.5, 73.5, 2), (80, 87, 2)]
-STOP, END = 50, 227.4
+# The platforms from OSM: the west and the east edge at the buffers and at the north end.
+PLATFORMS = [((.8, 6.3), (.8, 7)), ((15.7, 22.1), (16.8, 23.2)), ((29.3, 37.1), (30.2, 38.1)), ((46.1, 54.1), (46.1, 54.1)), ((63.1, 73.1), (63.7, 73.7)), ((81.7, 87.6), (83.4, 87.6))]
+# The middle of each track at the buffers and at the north end.
+TRACKS = [(8.7, 10), (13.3, 15), (24.4, 25.2), (27.4, 28), (39.5, 40), (43.7, 44), (56.1, 56), (61.4, 61.2), (74.9, 75.6), (79.5, 81)]
+STOP, LAST, END = 38, 221, 227.4               # The buffers, the end of the platforms, and the wall below Exchange Square
 TOWER_W, TOWER_E = (2.1, -2.75), (14.7, -2.9)
 TOWER_S, TOWER_N = (115.2, 14.2), (115.2, 39.4)
+
+
+def platform(v):
+    """The height of the platforms. They fall by .6 m to the north, about as the tracks do."""
+    return float(np.interp(v, [STOP, LAST], [HALL, HALL-.6]))
+
+
+def bed(v):
+    """The height of the ballast, 1.1 m below the platforms. It reaches 8.5 m above sea level at the north end."""
+    return float(np.interp(v, [STOP, LAST, END], [HALL-1.1, HALL-1.67, HALL-1.7]))
 
 
 # The roof: every plane lies where it is higher than all others.
@@ -217,14 +232,14 @@ def pane(f, shape, d, name="pale", step=1.15):
         flat(f, name, s.box(x0, y-.05, x1, y+.05), d+.05)
 
 
-def arched_wall(m, a, b, top, windows, arches=(), doors=(), far=False, thick=.8):
+def arched_wall(m, a, b, top, windows, arches=(), doors=(), far=False, thick=.8, foot=DEEP):
     """A brick wall with windows, seen from both sides. top is a list of (s, height)."""
     f, g = front(m, a, b), front(m, b, a)
     w = f.length
     turn = lambda shape: s.transform(shape, lambda c: np.stack([w-c[:, 0], c[:, 1]], 1))
     holes = [f.opening(x, h, y0, y1, True, 4) for x, h, y0, y1 in windows]
     gaps = [s.box(x-h, FLOOR if y0 is None else y0, x+h, y1) for x, h, y0, y1 in doors]
-    solid = s.Polygon([(0, DEEP), (w, DEEP), *reversed(top)])
+    solid = s.Polygon([(0, foot), (w, foot), *reversed(top)])
     if far:
         wall = solid.difference(s.union_all(gaps)) if gaps else solid
         f.relief("brick", wall, -thick, 0, "holes")
@@ -253,7 +268,10 @@ def arched_wall(m, a, b, top, windows, arches=(), doors=(), far=False, thick=.8)
 def west(m, planes, far):
     top = [(v, h + .35) for v, h in top_line(planes, .5, 5, LONG)]
     centres = [18.0, 27.0, 36.0, *[c for c in GABLES if c < 226], 100.2, 109.3, 118.4]
-    windows = [(c, 2.6, 2.9, 10) for c in centres] if far else [x for c in centres for x in lancets(c)]
+    windows = [(c, 2.6, 2.9 if c > 28 else 4.9, 10) for c in centres] if far else [x for c in centres for x in lancets(c)]
+    # Two doors lead to Broadgate, below shorter windows.
+    doors = [(18, 1, None, 4.6), (24.55, 1, None, 4.6)]
+    windows = [(c, h, 4.9 if any(abs(c-d[0]) < .1 for d in doors) else y0, y1) for c, h, y0, y1 in windows]
     arches = [(c, 3.9, DEEP, 12.5) for c in centres]
     for c in TRANSEPTS:                        # Five lights under the high gable
         windows += [(c+x, .5, 13.9, y) for x, y in ((0, 18), (-1.7, 17), (1.7, 17), (-3.4, 16), (3.4, 16))]
@@ -261,7 +279,7 @@ def west(m, planes, far):
     w = LONG
     back = lambda x: w - x
     f = arched_wall(m, (0, LONG), (0, 0), [(0, top[-1][1]), *[(back(v), h) for v, h in reversed(top)], (w, 12.8)],
-                    [(back(x), h, y0, y1) for x, h, y0, y1 in windows], [(back(x), h, y0, y1) for x, h, y0, y1 in arches], (), far)
+                    [(back(x), h, y0, y1) for x, h, y0, y1 in windows], [(back(x), h, y0, y1) for x, h, y0, y1 in arches], [(back(x), h, y0, y1) for x, h, y0, y1 in doors], far)
     if far:
         return
     line = s.LineString([(back(v), h) for v, h in reversed(top)])
@@ -275,15 +293,18 @@ def west(m, planes, far):
 def east(m, planes, far):
     """The offices stand against this wall, so it only shows from inside. OSM moves out by 4 m north of them."""
     skin = [(WIDE, 40.7), (100.3, 130.1), (101.2, LONG)]
-    for a, b in zip(skin, skin[1:]):
-        upright(m, "brick", a, b, DEEP, 13)
-    upright(m, "brick", skin[-1], (WIDE, LONG), DEEP, 13)
+    for a, b in zip(skin, skin[1:]):           # Platforms 11 to 17 lie below
+        upright(m, "brick", a, b, CEILING, 13)
+    upright(m, "brick", skin[-1], (WIDE, LONG), CEILING, 13)
     m.add("lead", [[(u, 13, -v) for u, v in t] for t in (((WIDE, 40.7), (100.3, 130.1), (WIDE, 130.1)),
                                                       ((WIDE, 130.1), (100.3, 130.1), (101.2, LONG)), ((WIDE, 130.1), (101.2, LONG), (WIDE, LONG)))])
     top = [(v-40.7, h) for v, h in top_line(planes, WIDE-.5, 40.7, LONG)]
     w = LONG - 40.7
     inner = front(m, (WIDE-2.7, LONG), (WIDE-2.7, 40.7))
-    flat(inner, "brick", s.Polygon([(0, DEEP), (w, DEEP), *[(w-x, h-.2) for x, h in top]]), 0)
+    flat(inner, "brick", s.Polygon([(0, CEILING), (w, CEILING), *[(w-x, h-.2) for x, h in top]]), 0)
+    # Below the street the wall stands further west, between platforms 10 and 11. OSM has it.
+    upright(m, "brick", (87.6, END), (87.6, 38.9), DEEP, CEILING)
+    slab(m, "pale", box(87.6, 38.9, WIDE-2.7, LONG), CEILING, FLOOR)
     outer = front(m, (WIDE, 40.7), (WIDE, LONG))
     flat(outer, "brick", s.Polygon([(0, 12), (w, 12), *reversed([(x, h+.05) for x, h in top])]), 0)
     if far:
@@ -337,13 +358,14 @@ def bishopsgate(m, planes, far):
         windows = []
     windows += [(mid+x+y, .75, 6.6, 10.8) for x in (-6.4, 0, 6.4) for y in (-1.1, 1.1)]
     f = arched_wall(m, (EAST, a), (EAST, b), top, windows, [(mid+x, 2.6, 6.2, 12.4) for x in (-6.4, 0, 6.4)],
-                    [(mid+x, 2.3, None, 5.4) for x in (-6.4, 0, 6.4)], far)
+                    [(mid+x, 2.3, None, 5.4) for x in (-6.4, 0, 6.4)], far, foot=CEILING)
     flat(f, "lead", s.LineString(top).buffer(.2, cap_style="flat", join_style="mitre"), .06)
     # The sides of the hall. The north half stands outside the outline of OSM, but the survey has it.
     g, inner = front(m, (113, 40.6), (96.7, 40.6)), front(m, (96.7, 40), (113, 40))
-    flat(g, "brick", s.box(0, DEEP, g.length, 12.6), 0)
-    flat(inner, "brick", s.box(0, DEEP, g.length, 12.4), 0)
-    upright(m, "brick", (113, 7.5), (113, 12), DEEP, 13.5)
+    flat(g, "brick", s.box(0, CEILING, g.length, 12.6), 0)
+    flat(inner, "brick", s.box(0, CEILING, g.length, 12.4), 0)
+    upright(m, "brick", (113, 7.5), (113, 12), CEILING, 13.5)
+    upright(m, "brick", (113, 12), (113, 7.5), CEILING, 13.5)
     if far:
         return
     for y in (5.9, 12.7):
@@ -494,7 +516,7 @@ def porch(m, far):
         x = lambda u: u-.2 if not turn else 26-u
         span = lambda a, b, y0, y1: s.box(min(x(a), x(b)), y0, max(x(a), x(b)), y1)
         flat(g, "glass", span(.2, 26, 5.4, 12.7), 0)
-        flat(g, "glass", span(17.4, 26, DEEP, 5.4), 0)
+        flat(g, "glass", span(17.4, 26, FLOOR-1, 5.4), 0)
         if not far:
             for u in np.arange(.4, 26, 1.7):
                 flat(g, "iron", span(u-.07, u+.07, 5.4 if u < 17 else FLOOR, 12.7), .06)
@@ -538,11 +560,12 @@ def north(m, far):
                 for part in s.get_parts(s.box(u-.05, 0, u+.05, 30).intersection(boards)):
                     flat(g, "lead", look(part), .03)
     # The square lies above the tracks, so they end at a dark wall below its railing.
-    for a, b in ((8, 93.5),):
+    for a, b in ((.8, 93.5),):
         m.prism("brick", box(a, END, b, LONG), DEEP, 3.5, "pale")
         inner = front(m, (a, END), (b, END))
-        for u0, u1, _ in BEDS if not far else ():
-            flat(inner, "iron", s.box(u0-a+.2, BED, u1-a-.2, 3.2), .05)
+        gaps = [(p[1][1], q[1][0]) for p, q in zip(PLATFORMS, PLATFORMS[1:])]
+        for u0, u1 in gaps if not far else ():
+            flat(inner, "iron", s.box(max(u0-a, 0)+.2, bed(END), u1-a-.2, 1.4), .05)
         n = round((b-a)/2.8)
         if far:
             m.prism("iron", box(a, LONG-.3, b, LONG-.2), 5.1, 5.3)
@@ -559,49 +582,65 @@ def north(m, far):
 
 
 def ground(m, far):
-    """A pale concourse with grey lines, platforms, track beds and rails."""
+    """The floors: the pale concourse with grey lines, the platforms, the track beds and rails, and the floor at street level."""
     face = "ballast"
-    slab(m, "floor", box(.8, 5, WIDE, STOP), DEEP, FLOOR, face)
+    slab(m, "floor", [(.8, 6.8), (49.1, 6.8), (49.1, 7.5), (115.5, 7.5), (115.5, STOP), (.8, STOP)], DEEP, HALL, "brick")
+    # At street level: the floor behind the two entrances in Liverpool Street, which ends above the hall.
+    slab(m, "floor", box(.8, 5, 49.1, 6.8), DEEP, FLOOR, "brick")
     slab(m, "floor", box(4.4, -8.7, 12, 5), DEEP, FLOOR, face)
-    slab(m, "floor", box(WIDE, 7.5, 113, 40.6), DEEP, FLOOR, face)
-    ramp(m, "floor", [(113, 11), (EAST+.2, 11), (EAST+.2, 40.6), (113, 40.6)], (FLOOR, 2.25, 2.25, FLOOR))
-    ramp(m, "floor", [(EAST+.2, 16.8), (119.2, 16.8), (119.2, 28.4), (EAST+.2, 28.4)], (2.25, 2.25, 2.25, 2.25))
     ramp(m, "floor", [(4.4, -10.6), (12, -10.6), (12, -8.7), (4.4, -8.7)], (1.8, 1.8, FLOOR, FLOOR))
-    ramp(m, "floor", [(119.2, 16.8), (119.4, 16.8), (119.4, 28.4), (119.2, 28.4)], (2.25, 2.1, 2.1, 2.25), (0, 5))
-    edges = [.8, *[x for a, b, _ in BEDS for x in (a, b)], WIDE-2.7]
-    for a, b in zip(edges[::2], edges[1::2]):
-        stop = 219 if a < 1 else END
-        slab(m, "floor", box(a, STOP, b, stop), DEEP, FLOOR, face)
-        if a < 1:                              # A way out to the north
-            ramp(m, "floor", [(a, 219), (b, 219), (b, LONG), (a, LONG)], (FLOOR, FLOOR, 1.05, 1.05))
-        if not far:
-            for u in (([] if a < 1 else [a+.5]) + ([] if b > WIDE-3 else [b-.5])):
-                strip(m, "pale", box(u-.15, STOP, u+.15, stop), FLOOR+.02)
-    for a, b, n in BEDS:
-        slab(m, "ballast", box(a, STOP, b, END), DEEP, BED)
-        for k in range(n):
-            c = (a+b)/2 + (k-(n-1)/2)*3.5
-            if far:
-                continue
-            for x in (-.72, .72):
-                m.prism("lead", box(c+x-.06, STOP+2.5, c+x+.06, END), BED, BED+.1)
-            for x in (-.9, .9):                # Buffer stop
-                m.prism("iron", box(c+x-.1, STOP+2, c+x+.1, STOP+2.3), BED, BED+1.2)
-            m.prism("pale", box(c-1.3, STOP+2.3, c+1.3, STOP+2.6), BED+.75, BED+1.15)
+    # The thresholds of the two doors to Broadgate reach .2 m beyond the wall.
+    for v in (18, 24.55):
+        ramp(m, "floor", [(-.2, v-1), (.85, v-1), (.85, v+1), (-.2, v+1)], (1.8, FLOOR, FLOOR, 1.8), ())
+    # The floor in the gable of Bishopsgate, above the concourse, and the way out.
+    ramp(m, "floor", [(113, 11), (EAST+.2, 11), (EAST+.2, 40.6), (113, 40.6)], (FLOOR, 2.25, 2.25, FLOOR), (), CEILING)
+    ramp(m, "floor", [(EAST+.2, 11), (119.2, 11), (119.2, 40.6), (EAST+.2, 40.6)], (2.25, 2.25, 2.25, 2.25), (), CEILING)
+    ramp(m, "floor", [(119.2, 11), (119.4, 11), (119.4, 40.6), (119.2, 40.6)], (2.25, 2.1, 2.1, 2.25), (0, 5), CEILING)
+    n = 2 if far else 8
+    vs = np.linspace(STOP, LAST, n)
+    edge = lambda k, side, v: np.interp(v, [STOP, LAST], [PLATFORMS[k][0][side], PLATFORMS[k][1][side]])
+    p = lambda u, v, y: (u, y, -v)
+    for k in range(len(PLATFORMS)):
+        for a, b in zip(vs, vs[1:]):
+            quad = [p(edge(k, 0, a), a, platform(a)), p(edge(k, 1, a), a, platform(a)), p(edge(k, 1, b), b, platform(b)), p(edge(k, 0, b), b, platform(b))]
+            m.add("floor", [[quad[i] for i in q] for q in ((0, 1, 2), (0, 2, 3))])
+            for side in (0, 1):
+                if (k, side) in ((0, 0), (len(PLATFORMS)-1, 1)):
+                    continue
+                q = [p(edge(k, side, a), a, DEEP), p(edge(k, side, b), b, DEEP), p(edge(k, side, b), b, platform(b)), p(edge(k, side, a), a, platform(a))]
+                m.add(face, [[q[i] for i in f] for f in (((0, 1, 2), (0, 2, 3)) if side else ((0, 2, 1), (0, 3, 2)))])
+                if not far:                    # A white line, and a yellow one behind it
+                    for d0, d1, name in ((0, .3, "pale"),):
+                        d0, d1 = (-d0, -d1) if side else (d0, d1)
+                        q = [p(edge(k, side, x)+d, x, platform(x)+.02) for x, d in ((a, d0), (b, d0), (b, d1), (a, d1))]
+                        up = np.cross(np.subtract(q[1], q[0]), np.subtract(q[2], q[0]))[1] > 0
+                        m.add(name, [[q[i] for i in (f if up else f[::-1])] for f in ((0, 1, 2), (0, 2, 3))])
+        # The slope at the north end, which the public does not use.
+        a, b = PLATFORMS[k][1]
+        ramp(m, "floor", [(a, LAST), (b, LAST), (b, END), (a, END)], (platform(LAST), platform(LAST), bed(END), bed(END)))
+    for k, (q, r) in enumerate(zip(PLATFORMS, PLATFORMS[1:])):
+        a, b = [q[0][1], q[1][1]], [r[0][0], r[1][0]]
+        ramp(m, "ballast", [(a[0], STOP), (b[0], STOP), (b[1], LAST), (a[1], LAST)], (bed(STOP), bed(STOP), bed(LAST), bed(LAST)))
+        ramp(m, "ballast", [(a[1], LAST), (b[1], LAST), (b[1], END), (a[1], END)], (bed(LAST), bed(LAST), bed(END), bed(END)))
     if far:
-        # The map draws a service road under the last platform, and the page starts people and cars on roads. These walls stand
-        # closer than a car is wide, so nobody starts below the floor.
-        for u in (90.2, 91.8, 93.3):
-            a, b, c, d = (u, DEEP, -76), (u, DEEP, -227), (u, FLOOR, -227), (u, FLOOR, -76)
-            m.add(face, [[a, b, c], [a, c, d]])
         return
-    for v in np.arange(12.5, 48, 7.6):
-        strip(m, "lead", box(7, v-.3, 93, v+.3), FLOOR+.02)
-    for u in (*ROWS, 30, 64.6, 88):
-        strip(m, "lead", box(u-.3, 8, u+.3, 48), FLOOR+.03)
-    # The line of ticket gates.
-    for u in np.arange(8.5, 92, 1.9):
-        m.prism("pale", box(u-.13, 47.2, u+.13, 48.8), FLOOR, FLOOR+1.05)
+    for a, b in TRACKS:
+        at = lambda v, a=a, b=b: a + (b-a)*(v-STOP)/(END-STOP)
+        for x in (-.72, .72):
+            m.hexa("lead", [(at(v)+x+d, bed(v)+y, -v) for y in (0, .15) for v, d in ((STOP+2.5, -.06), (STOP+2.5, .06), (END, .06), (END, -.06))], (0, 5))
+        for x in (-.9, .9):                    # Buffer stop
+            m.prism("iron", box(a+x-.1, STOP+2, a+x+.1, STOP+2.3), bed(STOP), bed(STOP)+1.3)
+        m.prism("pale", box(a-1.3, STOP+2.3, a+1.3, STOP+2.6), bed(STOP)+.8, bed(STOP)+1.2)
+        for v in np.arange(STOP+3.5, END, 4.2):        # Sleepers
+            strip(m, "lead", box(at(v)-1.25, v, at(v)+1.25, v+.4), bed(v)+.03)
+    # The grey pattern of the floor: broad lines, with dark and pale squares where they cross.
+    rows, lines = (10.5, 17.5, 24.5, 31.5), np.arange(6, 113, 7.6)
+    for v in rows:
+        strip(m, "lead", box(1.5, v-.45, 113, v+.45), HALL+.02)
+    for u in lines:
+        strip(m, "lead", box(u-.45, 7.6, u+.45, 37), HALL+.025)
+        for v in rows:
+            strip(m, "floor", box(u-.45, v-.45, u+.45, v+.45), HALL+.03)
 
 
 def strip(m, name, ring, y):
@@ -609,51 +648,9 @@ def strip(m, name, ring, y):
     m.add(name, [[a, b, c], [a, c, d]])
 
 
-def ramp(m, name, ring, tops, skip=(0,)):
+def ramp(m, name, ring, tops, skip=(0,), foot=DEEP):
     """A block with a sloping top. ring runs anticlockwise. Sides in skip stay open."""
-    m.hexa(name, [(u, DEEP, -v) for u, v in ring] + [(u, y, -v) for (u, v), y in zip(ring, tops)], skip)
-
-
-DECK = 6.3
-DECKS = [box(.8, 13, 6.5, 47), box(6.5, 41.7, 93, 46), box(88.5, 13, WIDE, 41.7), box(26, 7.5, 88.5, 12.2)]
-
-
-def balcony(m, far):
-    """The white walkway round the concourse, with stairs to it. It is at street level in the real station."""
-    for ring in DECKS:
-        m.prism("pale", ring, DECK-.5, DECK, "floor")
-        strip(m, "pale", ring[::-1], DECK-.5)
-    runs = [((6.5, 41.7), (6.5, 13)), ((6.5, 13), (.8, 13)), ((88.5, 12.2), (88.5, 41.7)), ((88.5, 41.7), (71.8, 41.7)), ((68.2, 41.7), (25.8, 41.7)),
-            ((22.2, 41.7), (6.5, 41.7)), ((6.5, 46), (93, 46)), ((26, 12.2), (88.5, 12.2)), ((26, 7.5), (26, 12.2))]
-    for a, b in runs:
-        a, b = np.array(a), np.array(b)
-        w = np.linalg.norm(b-a)
-        for turn in (False, True):
-            g = front(m, a, b) if not turn else front(m, b, a)
-            if not far:
-                flat(g, "glass", s.box(0, DECK+.1, w, DECK+1), .03)
-        g = front(m, a, b)
-        g.box("lead", 0, w, DECK+(1 if not far else 0), DECK+1.1, -.05, .05, (0, 1) if far else ())
-        if not far:
-            for k in range(int(w/2.6)+1):
-                x = min(w-.06, .06 + 2.6*k)
-                g.box("pale", x-.06, x+.06, DECK, DECK+1, -.09, .09, (0, 1))
-    for u in (24, 70):                         # Stairs from the concourse up to the bridge
-        low, n = 34.2, 14
-        if far:
-            m.hexa("lead", [(x, y, -v) for y, z in ((FLOOR-.2, 0), (0, 1)) for x, v, y in
-                            ([(u-1.8, low, FLOOR-.2), (u+1.8, low, FLOOR-.2), (u+1.8, 41.7, FLOOR-.2), (u-1.8, 41.7, FLOOR-.2)] if z == 0 else
-                             [(u-1.8, low, FLOOR), (u+1.8, low, FLOOR), (u+1.8, 41.7, DECK), (u-1.8, 41.7, DECK)])], (0,))
-            continue
-        for k in range(n):
-            v = low + (41.7-low)*k/n
-            m.prism("lead", box(u-1.8, v, u+1.8, 41.7), FLOOR + (DECK-FLOOR)*k/n, FLOOR + (DECK-FLOOR)*(k+1)/n)
-        for x in (u-1.8, u+1.8):
-            m.beam("pale", (x, FLOOR+1.05, -low), (x, DECK+1.05, -41.7), .1, .1, np.array([1, 0, 0]))
-    if not far:
-        for u in np.arange(12, 92, 8):         # Posts under the bridge
-            if min(abs(u-x) for x in (24, 70)) > 2.5:
-                m.prism("pale", box(u-.15, 43.7, u+.15, 44), FLOOR, DECK-.5)
+    m.hexa(name, [(u, foot, -v) for u, v in ring] + [(u, y, -v) for (u, v), y in zip(ring, tops)], skip)
 
 
 # Columns, brackets and frames.
@@ -689,13 +686,14 @@ def bracket(m, spot, way, reach, top):
 def columns(m, far):
     spots = [(u, v) for u in ROWS for v in ((13.4, 40.7) if far else (13.4, *FRAMES))]
     for u, v in spots:
+        foot = platform(v) if u != 42 and u != 76.6 or v < STOP else bed(v)
         twins = (u-.75, u+.75) if u == 52.5 and v > 50 else (u,)
         for x in twins:
             if far:
-                m.prism("pale", box(x-.3, v-.3, x+.3, v+.3), FLOOR, CAPITAL)
+                m.prism("pale", box(x-.3, v-.3, x+.3, v+.3), foot-.5, CAPITAL)
                 continue
-            turned(m, "iron", x, v, [(.55, FLOOR), (.5, FLOOR+1.3)])
-            turned(m, "pale", x, v, [(.36, FLOOR+1.3), (.31, CAPITAL-.8), (.62, CAPITAL-.15)])
+            turned(m, "iron", x, v, [(.55, foot), (.5, foot+1.9)])
+            turned(m, "pale", x, v, [(.38, foot+1.9), (.31, CAPITAL-.8), (.62, CAPITAL-.15)])
             m.prism("iron", box(x-.62, v-.62, x+.62, v+.62), CAPITAL-.15, CAPITAL+.02)
         if far:
             continue
@@ -751,21 +749,25 @@ def station(far):
     porch(m, far)
     north(m, far)
     ground(m, far)
-    balcony(m, far)
     columns(m, far)
     if not far:
         frames(m)
     for spot, size, clock in ((TOWER_W, 4.9, True), (TOWER_E, 5.2, False), (TOWER_S, 5.2, False), (TOWER_N, 5.2, True)):
         tower(m, spot, size, clock, far)
-    # Turn from the shed's axes to the grid.
+    turned_to_grid(m)
+    return m
+
+
+def turned_to_grid(m):
+    """Turn from the shed's axes to the grid."""
     turn, corner = np.radians(17.173), np.array([-81.44, -94.66])
     c, z = np.cos(turn), np.sin(turn)
     for parts in m.tris.values():
         for k, part in enumerate(parts):
             u, v = part[..., 0], -part[..., 2]
             parts[k] = np.stack([corner[0] + c*u + z*v, part[..., 1] - DROP, -(corner[1] - z*u + c*v)], -1)
-    m.save(Path(__file__).with_name("liverpool-street-far.glb" if far else "liverpool-street.glb"))
 
 
-station(False)
-station(True)
+if __name__ == "__main__":
+    station(False).save(Path(__file__).with_name("liverpool-street.glb"))
+    station(True).save(Path(__file__).with_name("liverpool-street-far.glb"))

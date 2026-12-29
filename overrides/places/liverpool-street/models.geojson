@@ -20,10 +20,11 @@
       "properties": {
         "action": "add",
         "file": "models/liverpool-street.glb",
-        "sha256": "6d1496f52cec05f6de6997e229ee00662c3ae687a6236b516f4d8848c124fa5c",
+        "sha256": "f5ee53c7eec29380c9231b4a9a4fb210ec0f96b1f70227e4ee63575657d33a6c",
         "far": "models/liverpool-street-far.glb",
-        "far_sha256": "444380ed6e15a2d5524c9062bf0d2ca823ccd23e019e4e860316a33e82942431",
-        "landmark": true,
+        "far_sha256": "b3c6c83b95dfb80fc198547506406d2325be775b13c6f1a499aec19daaa1acd9",
+        "alone": true,
+        "level": 14.44,
         "replaces": {
           "way/835331037": 2,
           "way/835331038": 1,
@@ -32,11 +33,32 @@
           "way/377488672": 5
         },
         "tracks": {
-          "area": [[[533127.6, 181603.9], [533132.2, 181618.8], [533128.8, 181619.9], [533194.7, 181833.3], [533201.6, 181831.2], [533201.3, 181830.3], [533230.7, 181821.1], [533231.4, 181821.1], [533240.8, 181818.0], [533241.5, 181818.0], [533241.4, 181817.8], [533254.4, 181813.8], [533254.5, 181814.0], [533254.4, 181813.8], [533276.9, 181807.0], [533283.5, 181804.8], [533231.1, 181635.4], [533233.7, 181634.6], [533230.9, 181625.6], [533246.5, 181620.8], [533236.8, 181589.1], [533221.2, 181594.0], [533220.4, 181591.6], [533139.5, 181616.6], [533134.9, 181601.7]]],
-          "ends": [[533225.7, 181822.6, 14.09], [533219.2, 181824.7, 14.09], [533215.8, 181825.8, 14.09], [533203.3, 181829.7, 14.09], [533252.1, 181814.4, 14.09], [533248.8, 181815.6, 14.09], [533238.9, 181818.6, 14.09], [533229.1, 181821.6, 14.09], [533275.1, 181807.4, 14.09], [533271.8, 181808.5, 14.09], [533262.2, 181811.3, 14.09], [533258.9, 181812.5, 14.09]],
+          "area": [
+            [[533127.6, 181603.9], [533132.2, 181618.8], [533128.8, 181619.9], [533194.7, 181833.3], [533201.6, 181831.2], [533201.3, 181830.3], [533230.7, 181821.1], [533231.4, 181821.1], [533240.8, 181818.0], [533241.5, 181818.0], [533241.4, 181817.8], [533254.4, 181813.8], [533254.5, 181814.0], [533254.4, 181813.8], [533276.9, 181807.0], [533283.5, 181804.8], [533231.1, 181635.4], [533233.7, 181634.6], [533230.9, 181625.6], [533246.5, 181620.8], [533236.8, 181589.1], [533221.2, 181594.0], [533220.4, 181591.6], [533139.5, 181616.6], [533134.9, 181601.7]],
+            [[533229.0, 181619.1], [533279.3, 181603.5], [533335.0, 181783.8], [533288.9, 181798.0], [533290.7, 181803.7], [533283.9, 181805.4]]
+          ],
+          "ends": [
+            [533203.3, 181829.6, 8.5],
+            [533208.0, 181828.2, 8.5],
+            [533217.8, 181825.2, 8.5],
+            [533220.5, 181824.3, 8.5],
+            [533231.9, 181820.8, 8.5],
+            [533235.7, 181819.6, 8.5],
+            [533247.2, 181816.1, 8.5],
+            [533252.2, 181814.5, 8.5],
+            [533265.9, 181810.3, 8.5],
+            [533271.1, 181808.7, 8.5],
+            [533283.5, 181804.8, 8.5],
+            [533288.3, 181803.4, 8.5],
+            [533297.3, 181795.3, 8.5],
+            [533301.3, 181794.0, 8.5],
+            [533312.6, 181790.5, 8.5],
+            [533316.4, 181789.3, 8.5],
+            [533330.2, 181785.1, 8.5]
+          ],
           "rails": true
         },
-        "source": "OSM way/4959629 v43 and its parts for the outline and the towers in Liverpool Street, EA 1 m LiDAR (first return DSM) for the roof and the towers in Bishopsgate, and the listed photos for the walls, the north end, the entrances and the inside. The floor is raised to street level.",
+        "source": "OSM way/4959629 v43 and its parts for the outline and the towers in Liverpool Street, EA 1 m LiDAR (first return DSM) for the roof and the towers in Bishopsgate, and the listed photos for the walls, the north end, the entrances and the inside. The survey also gives the depth of the floor, and OSM the platforms and tracks.",
         "reason": "The generated building is a plain block, and the station is one of the great train sheds of London that people walk through.",
         "photos": [
           {
@@ -140,6 +162,90 @@
             "author": "Øyvind Holmstad",
             "date": "2018-03-04",
             "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-liverpool-street-inside",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533208,
+          181710
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/liverpool-street-inside.glb",
+        "sha256": "d971f020e29e4b4bdc0a8a5079cc42a001dd53625c4762097c6c9aa8795b5519",
+        "far": "models/liverpool-street-inside-far.glb",
+        "far_sha256": "9cb775fc40c8fc95772df0bcdb5707f31d4d424b97c1216744bea5c4a0b557f3",
+        "alone": true,
+        "level": 14.44,
+        "source": "OSM for the walkways, the shops, the stairs, the gates and platforms 11 to 17, the survey for the depth of the floor, the listed photos for the looks and heights. The goods, benches, signs and the columns below the offices are estimates.",
+        "reason": "The hall stood at the level of the street and was empty: no walkways with shops, no stairs from the street, no gates, no departure board, no platforms 11 to 17.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_station_in_2025.01.jpg",
+            "author": "CAPTAIN RAJU",
+            "date": "2025-01-17",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_station,_ticket_machines_2026-02-05.jpg",
+            "author": "Tom Page",
+            "date": "2026-02-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_-_geograph.org.uk_-_7478914.jpg",
+            "author": "N Chadwick",
+            "date": "2022-03-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_station_concourse_-_geograph.org.uk_-_7747022.jpg",
+            "author": "Jonathan Wilkins",
+            "date": "2024-04-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:City_of_London_,_interior,_Liverpool_Street_Station_-_geograph.org.uk_-_7665828.jpg",
+            "author": "Jim Osley",
+            "date": "2023-12-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_in_September_2019.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2019-09-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_-_geograph.org.uk_-_6742878.jpg",
+            "author": "N Chadwick",
+            "date": "2019-11-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_%E2%80%93_20180308_152310_(26820810728).jpg",
+            "author": "Irid Escent",
+            "date": "2018-03-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_%E2%80%93_20180308_152506_(39982370994).jpg",
+            "author": "Irid Escent",
+            "date": "2018-03-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_-_roof_over_the_concourse_-_geograph.org.uk_-_3726575.jpg",
+            "author": "Mike Quinn",
+            "date": "2013-10-30",
+            "licence": "CC BY-SA 2.0"
           }
         ]
       }
