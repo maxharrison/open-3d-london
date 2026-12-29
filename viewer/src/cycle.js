@@ -436,7 +436,7 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   }
   function teleport(x, z, y, heading) {
     stop();
-    arrive(x, z, () => begin(heading !== undefined && { x, y, z, heading }), y, heading);
+    arrive(x, z, () => begin(heading !== undefined && { x, y: y ?? controls.target.y, z, heading }), y, heading);
   }
   const commands = { KeyF: 'out', KeyR: 'restart', KeyQ: 'last', KeyE: 'next', KeyV: 'camera' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyC']);
@@ -453,6 +453,7 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   renderer.domElement.addEventListener('pointermove', e => {
     if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
   });
-  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, get kind() { return spec.name; },
+  return { get shape() { return active && { object: bike, way: 'cycle', kind: bikes.indexOf(spec), turn: wheel }; },
+    get active() { return active; }, get heading() { return active ? yaw : undefined; }, get kind() { return spec.name; },
     look, stop, leave, resume: run, tidy, teleport, start: begins, step, restart: reset };
 }

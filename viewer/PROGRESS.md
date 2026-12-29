@@ -34,6 +34,81 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Phones with Android, and one test of all that is new
+
+- The way back of a phone, such as a swipe from the edge, left the page in the middle of a walk. It now opens the menu, goes on to the start screen, and only from there off the page.
+- The keyboard covers the lower half of the screen, so a tap on the search field gives the field and what it finds the whole screen. The panel of a room makes way.
+
+Checked together: the phone, the link, the search with the file of the generator, the sources and the rooms, on the live tiles of version C.
+
+- In Chrome, eight views as on the live site. 200 streets from the search, where each walk starts in the street and runs along it. 492 starts and returns above the tunnels without a fall. 15 links there and back.
+- An emulated phone at 360 by 640, 412 by 915 and 800 by 360 points: the way back at each step, the search on the start screen and in the menu, and in a room.
+- In Firefox and WebKit, the search, the start at the Tube and the link. One of each in the same room, each with a search and a walk.
+- The checks of the server for the email list, the visits and the sources.
+- With a held clock, walks to 239 other streets from the search. In 238 the person stands on the street, with no roof overhead, no wall in the way and nothing of the Tube. In Lombard Court a building stands over the alley. In 232 the person looks along the street to 15 degrees, and in all 239 they can run on.
+
+Open: no real phone was tested. If one of the large pictures fails six times, the rest of them stay small until the page loads again.
+
+### 2026-12-29: Count which sites visitors come from
+
+A link such as `/?from=hn` counts one visit from that site in the new table `sources`: day, source and visits, and nothing else. Only the names in `sources.js` count. README.md says how to read the totals, under "Visits". The page about the map tells people.
+
+Checked with `wrangler dev --local`: 16 messages, of which only the known names count, the limits, and all earlier checks of the visits and the email list. In Chrome, Firefox and WebKit a link counts once and the name leaves the address. A reload, an unknown name, a driven browser and a page from disk count nothing.
+
+### 2026-12-29: Play together with a secret link
+
+Whoever opens the page with the secret link can give a name and see up to 31 other people walk, cycle, drive and fly. See **Play together** in the README. Without the link nothing changes.
+
+Checked with `wrangler dev` and Chrome, with two windows and 30 pretended people in one room:
+
+- 60 frames a second on an M5, at 1100 × 700.
+- Others are 1.8 m behind on foot, 0.8 m on a bike, 5 m in a car and 10 m in a plane, which is the 0.18 seconds.
+- The room refuses a wrong secret, another site, the 33rd person, numbers off the map and a flood of messages.
+- A person of an unknown kind does not break the page of the others.
+- Going to somebody works from the start screen, while walking and while flying, and on a page the size of a phone.
+- Without the link the page opens no connection, and from disk it shows nothing. When the line breaks, the trip goes on alone, and the page connects again by itself.
+- In WebKit, with the security headers of the site, four others show. The email list and the visits work as before.
+
+Not checked: a real phone, a controller, Firefox, walking in Safari, a slow line, and the live server.
+
+Left over: trains are not shared, everybody looks the same, and a car disappears for the others when its driver gets out.
+
+### 2026-12-29: Search for a street or place
+
+A field on the start screen and in the menu finds 39,000 streets, squares, parks, stations, sights, pubs and areas by name, without any other service. README.md says how under "Interface". The generator writes the names to `tiles/search.js`, and a map without that file shows no field.
+
+Checked on the tiles from Clapham Common to Euston: 55 ways to type a name, 3 to 8 ms for each key. 31 trips from the search, on foot, by bike, by car and by plane. The keys, the mouse, the menu during a walk, postcodes, a file that does not come, and a map without the file. The start screen still fits in a window of 620 pixels. It works in Chrome, Firefox and WebKit.
+
+Also 28 names with a mistake, such as "tottenam court road" and "claphan comon", in at most 44 ms, and ten bridges. Then with the first file of the generator: the same names, and 40 streets drawn from those with the least certain bearing. In 39 the person starts in the street and runs along it. The other one is a short close.
+
+Open: no real phone was tested, only its size and touch in Chrome. A word that only sounds alike, such as Gloster for Gloucester, finds the wrong street. A walk to Hungerford Bridge, which carries only trains, starts on one of its piers.
+
+### 2026-12-29: A link to this place
+
+**Copy a link to this place** in the menu copies a link that opens the page at the same spot with the same view, and starts the same trip on foot, on a bike or in a car. README.md has the form under "Open at a fixed view".
+
+Checked: 21 links there and back, nine of them in streets above the Tube line and seven below ground, on foot, by bike, by car and from above. Spot, height and view are the same to 10 cm. Links with missing or wrong numbers show the whole map. A second link in the same tab opens too. On a phone a link to a car walks. Copying works in Chrome, Firefox and WebKit.
+
+Open: the link does not say which car or bike it was. From a plane it opens the view and no flight.
+
+### 2026-12-29: A better first minute on a phone
+
+- On a small phone, such as one of 375 by 667 points, **☰** opened the menu and closed it at once, because the click after the touch hit **Continue** below. It stays open now.
+- Upright, the start screen shows five places in place of three. The paragraph about the goal is left out there, as in low windows.
+- The first lines say that cycling, driving and flying need a computer.
+- The line about the two thumbs stays until somebody has touched the screen, and not only for seven seconds.
+- While the place of a trip loads, the buttons and hints of the map are gone. Sideways, "Loading 96%" lay on the button **Walk**. This is so on a computer too.
+
+Checked with an emulated phone in Chrome, at 360 by 640, 375 by 667, 390 by 844 and 667 by 375 points: the start, a walk with the thumbs, the menu and **Leave**, also with the other thumb down. On slow lines, a walk begins 17 seconds after the page opens at 4 Mbit/s, and 45 seconds at 1.5 Mbit/s.
+
+Open: no real phone was tested.
+
+### 2026-12-29: Start at the Tube in sight of the trains
+
+A walk from **Tube at Clapham Common** began on the pavement, and straight on led down the steps and up again to the other side. It now begins below, in front of the last stairs. The tracks are in sight, and **W** alone leads down to the platform and along it, beside the benches.
+
+Checked: in Chrome from disk and at 20 Mbit/s, where it starts after 2 seconds and the full station comes 15 seconds later, and in Firefox and WebKit. A train comes. The helicopter still starts in the street above.
+
 ### 2026-12-29: Nobody falls through the street into the Tube
 
 Modeller saw people fall from Oxford Street into the tunnel at the start of a walk. For a moment the ground of the street was gone, and the tunnel was the only floor left. Three things took the ground away.
