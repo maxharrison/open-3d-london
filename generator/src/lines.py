@@ -51,8 +51,8 @@ def lengths(points):
 
 
 def place(line, point):
-    """The place on a line nearest to a point, as the number of a corner and the share of the way to the next, and how far
-    it is away."""
+    """The place on a line nearest to a point, as the number of a corner and the share of the way to the next, and the
+    distance to it."""
     a, b = line[:-1, :2], line[1:, :2]
     share = (((point[:2] - a) * (b - a)).sum(axis=1) / ((b - a) ** 2).sum(axis=1)).clip(0, 1)
     away = np.linalg.norm(a + share[:, None] * (b - a) - point[:2], axis=1)
@@ -66,7 +66,7 @@ def mapped(extract, line, track):
             if line in (tags.get("line") or tags.get("name") or "")]
     ends = np.array(track["points"])[[0, -1], :2]
     found = []
-    for way in s.get_parts(s.line_merge(s.multilinestrings([s.multilinestrings(ways)])[0], directed=True)):
+    for way in s.get_parts(s.line_merge(s.multilinestrings(ways), directed=True)):
         points = s.get_coordinates(way)
         (start, first), (end, last) = (place(points, point) for point in ends)
         if start < end:

@@ -80,6 +80,14 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-29: Tube stations that people can walk into
+
+- An entry of a model with `alone` takes `opens`, a list of outlines in British National Grid where people walk down into it. Its `level` is a number then, the height of the street there. The 1 m tiles have no surface inside the outlines. The ground round them goes to 1 cm above `level` over 2 m, and blends into the land up to 6 m away, but not in the roads. The 8 m tiles and the far file stay whole.
+- Mapped stairs that cross an outline are left out, because the model brings its own. Trees and street furniture stay 3 m away. Where people walk in, an outline ends 20 cm behind the edge of the top step, because any gap stops a person.
+- `models.js` has the mark 2 for a model below ground, and `lines.py` writes `lines.js` with the tracks between the stations. [PIECES.md](PIECES.md#linesjs) has both.
+- Tested on 1 km round Clapham Common and Clapham North, with the models of `feat/model-clapham-north`. Engine walked through both stations and rode the train there, on tracks from its own test script. The tracks of `lines.py` are at most 15 cm away from those, and at most 3 cm from the tracks of the stations. No curve is tighter than 147 m. The `bank` area comes out the same as before.
+- Left: a line is one row for each direction. A line with branches, or two stations with another one between them that has no model, is not tried.
+
 ### 2026-12-28: The whole map again without the humps
 
 - `london-7b` has 18 pieces from 72c7b4f, and 3-0 and 4-0 from e555ecd. Its joins moved points by 15 cm at most, and no tile has more than 12 m² of open ground.
