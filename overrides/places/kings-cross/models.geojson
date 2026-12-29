@@ -194,14 +194,105 @@
       "properties": {
         "action": "add",
         "file": "models/kings-cross-inside.glb",
-        "sha256": "458b8709360bae3405e2dcc4659c6ee40a6011e7cd1a662524f8b4e5a6a3b6f5",
+        "sha256": "355166e3f0d37a1eef789dd1eef1ed052a00b803a3bc70d4cd7073c5349102d6",
         "far": "models/kings-cross-inside-far.glb",
-        "far_sha256": "91b907bf321d89dc55588b969c331d40803ac056704757b27d3a2955279f84f2",
+        "far_sha256": "3a5ddfb34f00065476352bbc25431b33d27d9f222eb9f345aadf41d9b851fa3d",
         "alone": true,
         "level": 16.73,
         "source": "OSM for the outlines of the shops, the escalators, the lifts, the gates and the footbridge, the listed photos for their looks and heights. The boards, signs, benches and the goods in the shops are estimates.",
         "reason": "The hall was empty: no gates, no way up to the balcony, no departure boards, no footbridge, and blocks in place of the shops.",
-        "photos": []
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_station_concourse_2024-01-25.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_King%27s_Cross_concourse_2024-01-25.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Crowds_at_King%27s_Cross_2023-11-25.jpg",
+            "author": "It's No Game",
+            "date": "2023-11-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%E2%80%99s_Cross_Concourse_-_geograph.org.uk_-_7525352.jpg",
+            "author": "Anthony Foster",
+            "date": "2023-06-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_concourse_from_the_upper_level_-_geograph.org.uk_-_6254419.jpg",
+            "author": "Martin Tester",
+            "date": "2019-08-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Interior_of_King%27s_Cross_Station,_London_N1_-_geograph.org.uk_-_4019238.jpg",
+            "author": "Christine Matthews",
+            "date": "2014-06-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barriers,_King%27s_Cross_Station_-_geograph.org.uk_-_4167018.jpg",
+            "author": "N Chadwick",
+            "date": "2014-05-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Suburban_platforms_-_King%27s_Cross_-_geograph.org.uk_-_7094828.jpg",
+            "author": "Mr Ignavy",
+            "date": "2022-01-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_stn_platforms_9-11_entrance_from_new_concourse_2012.JPG",
+            "author": "Sunil060902",
+            "date": "2012-03-20",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kings_Cross_Station_-_geograph.org.uk_-_6413115.jpg",
+            "author": "N Chadwick",
+            "date": "2018-10-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_stn_eastern_train_shed_2012.jpg",
+            "author": "Sunil060902",
+            "date": "2012-03-31",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Parcel_Yard,_King%27s_Cross_2025-01-08.jpg",
+            "author": "Matt Brown",
+            "date": "2025-01-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Escalator,_King%27s_Cross_Station,_London_N1_-_geograph.org.uk_-_4019233.jpg",
+            "author": "Christine Matthews",
+            "date": "2014-06-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:King%27s_Cross_Station_-_geograph.org.uk_-_8160539.jpg",
+            "author": "Oscar Taylor",
+            "date": "2025-09-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_King%27s_Cross_Station_-_Platforms_0_to_8_and_open_ticket_barriers.jpg",
+            "author": "ell brown",
+            "date": "2016-11-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
       }
     }
   ]

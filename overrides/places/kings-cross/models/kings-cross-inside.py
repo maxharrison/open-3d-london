@@ -172,6 +172,15 @@ def openings():
     return s.union_all([s.LineString([a, b]).buffer(1.55, cap_style="flat") for a, b in RISE.values()])
 
 
+def inside_glass(detail):
+    """The room inside the glass wall. In the simple file the wall has long straight pieces."""
+    if detail:
+        return disc(65.48)
+    a, b = station.edge(65.6, 1), station.edge(65.6, 0)
+    marks = sorted({a, b, *station.HOTEL, *(q for door in station.DOORS for q in door), *np.arange(np.ceil(a), b, 18)})
+    return s.Polygon([tuple(CENTRE + 65.6 * np.array([np.cos(np.radians(q)), np.sin(np.radians(q))])) for q in marks]).buffer(-.12, join_style="mitre")
+
+
 def balcony_shape():
     edge = s.LineString(EDGE)
     line = np.array([edge.interpolate(q, normalized=True).coords[0] for q in np.linspace(0, 1, 60)])
@@ -247,9 +256,12 @@ def walk_height(p):
 
 def balcony(m, detail):
     front = FRONT if detail else np.asarray(s.LineString(FRONT).simplify(.35).coords)
-    floor_ = s.Polygon([*front, *(tuple(CENTRE + 64 * np.array([np.cos(np.radians(a)), np.sin(np.radians(a))])) for a in np.arange(222, 122, -4 if detail else -16))]).buffer(0)
+    floor_ = s.Polygon([*front, *(tuple(CENTRE + 67 * np.array([np.cos(np.radians(a)), np.sin(np.radians(a))])) for a in np.arange(222, 122, -4 if detail else -16))]).buffer(0)
     path = s.LineString(WALK[:-1]).buffer(1.6, cap_style="flat", join_style="mitre")
-    whole = floor_.intersection(disc(61.4)).difference(openings())
+    joint = [(-27.87, 9.89), (-26.28, 10.75)], [(-28.75, 12.91), (-26.28, 13.45)]             # to the hole in the wall
+    path = path.union(s.Polygon([*joint[0], *joint[1][::-1]]).buffer(.01))
+    room = inside_glass(detail)
+    whole = floor_.intersection(room).difference(openings())
     whole = max(s.get_parts(whole), key=lambda q: q.area)
     link = path.difference(whole.buffer(-.02))
     link = max(s.get_parts(link), key=lambda q: q.area)
@@ -259,6 +271,10 @@ def balcony(m, detail):
     cover(m, WHITE if detail else STEEL, whole, low, False)
     cover(m, STEEL, link, lambda u, v: walk_height((u, v)) - .45, False)
     walls = s.LineString(front).buffer(.3).union(link.buffer(.05))
+    glass = room.exterior.buffer(.12)
+    for part in s.get_parts(whole.exterior.difference(walls).difference(glass)):       # the ends, which reach the glass wall
+        if part.length > .3:
+            rail(m, np.asarray(part.simplify(.05).coords), lambda p: UPPER, detail)
     for part in s.get_parts(whole.exterior.difference(walls)):          # the edges without the round front
         c = np.asarray(part.coords)
         for a, b in zip(c, c[1:]):
@@ -279,7 +295,7 @@ def balcony(m, detail):
         rails += [np.array([w.spot(0, h * 1.62), w.spot(w.long, h * 1.62)]) for h in (-1, 1)] + [np.array([w.spot(0, -1.62), w.spot(0, 1.62)])]
     side = [np.asarray(s.LineString(WALK[:-1]).offset_curve(h * 1.55, join_style="mitre").coords) for h in (1, -1)]
     side = [np.array([p for p in s.LineString(q).difference(whole.buffer(.05)).segmentize(4).coords]) if s.LineString(q).difference(whole.buffer(.05)).geom_type == "LineString" else q for q in side]
-    rails += side
+    rails += side + [np.array(q) for q in joint]
     for n, line in enumerate(rails):
         if not detail:
             line = np.asarray(s.LineString(line).simplify(.3).coords)
@@ -526,7 +542,7 @@ def barriers(m, detail):
 
 
 # The ways down to the Underground, from the notes of its model: the middle of the opening, the way in, and what is around it.
-TUBE = {"hall": ((-34.1, -19.8), (.0142, -.9999)), "shops": ((-66.4, -39.6), (.9999, .0142)), "road": ((-80.1, -11.1), (.8084, -.5886))}
+TUBE = {"hall": ((-34.123, -19.786), (.0142, -.9999)), "shops": ((-66.445, -39.646), (.9999, .0142)), "road": ((-80.050, -11.136), (.8084, -.5886))}
 TUBE_FLOOR = 17 - 15.81
 
 
@@ -560,7 +576,7 @@ def pub(m, detail):
     foot, top, half = (-31.2, 28.3), (-31, 32.6), 2.1
     z0, z1 = slope(foot) + .01, 4.45
     moving(m, foot, top, half, z0, z1, detail, True)
-    w = Line(top, (-30.95, 34.55))
+    w = Line(top, (-30.95, 35.02))
     w.flat(m, FLOOR, -.02, w.long, -4, 3.4, z1), w.flat(m, WHITE, 0, w.long, -4, 3.4, z1 - .35, DOWN)
     w.end(m, STEEL, 0, -4, -half, z1 - .35, z1, -1), w.end(m, STEEL, 0, half, 3.4, z1 - .35, z1, -1)
     for a, b in ((-4, -half), (half, 3.4)):
@@ -569,9 +585,9 @@ def pub(m, detail):
         rail(m, np.array([w.spot(0, o), w.spot(w.long, o)]), lambda p: z1, detail)
         w.wall(m, STEEL, 0, w.long, o, z1 - .35, z1, 0)
     if detail:
-        w.box(m, DARK, w.long - .3, w.long - .2, -1.3, 1.3, z1, z1 + 2.5)
+        w.box(m, DARK, 1.65, 1.75, -1.3, 1.3, z1, z1 + 2.5)
         for o in (-.65, .65):
-            w.end(m, CLEAR, w.long - .32, o - .45, o + .45, z1 + .9, z1 + 2.2, -1)
+            w.end(m, CLEAR, 1.63, o - .45, o + .45, z1 + .9, z1 + 2.2, -1)
 
 
 # What stands in the concourse.
@@ -731,7 +747,7 @@ def platforms(m):
             z = height(u, v)
             Line((u, v), (u, v + 2)).box(m, STEEL, 0, 2, -.45, .45, z, z + 1.9, (0,))
     # The suburban platforms.
-    for o, names in ((2.2, ("11",)), (10.1, ("10", "9")), (18.4, ("9",))):
+    for o, names in ((2.2, ("11",)), (10.1, ("10",)), (18.4, ("9",))):
         for a in (27, 60, 90):
             w = Line(sub(o - .9, a), sub(o + .9, a))
             z = PLATFORM
