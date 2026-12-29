@@ -452,7 +452,7 @@ def invent(outlines, modelled, paved, origin, terrain, ground):
 def along(area, levels):
     """The height of the ground beside an outline for dig, from the height at each corner. An edge with only one has it
     at both ends, and an edge without any leaves the ground alone. Buildings can stand over the outline, on the height
-    of the nearest edge that has one."""
+    of the nearest edge that has one. That begins 2 m inside, because the surface outside takes in the ground there."""
     if len(set(levels)) == 1 and levels[0] is not None:
         return levels[0]
     corners = s.get_coordinates(area.exterior)[:len(levels)]
@@ -466,7 +466,7 @@ def along(area, levels):
 
     def base(points):
         away = s.distance(points[..., None], lines).round(6)
-        away[s.contains(area, points)[..., None] & np.isnan(low)] = np.inf
+        away[s.contains(area, points)[..., None] & np.isnan(low) & (away > 2)] = np.inf
         nearest = away.argmin(axis=-1)
         share = s.line_locate_point(lines[nearest], points, normalized=True)
         return low[nearest] + share * (high - low)[nearest]
