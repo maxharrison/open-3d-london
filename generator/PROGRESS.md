@@ -96,8 +96,11 @@ Not in the order yet:
 
 ## Done
 
-- 2026-12-29: Wrote `search.py`, which makes `search.js` for Engine's search: 39,296 streets and places in 378 districts, 697 kB. Compared with Engine's sample, whose names are all in it but two schools and an office, and tried with Engine's own search code. The points of single streets agree. Oxford Street lies in Mayfair now. Known: places that OSM maps without a Wikidata number and without a model are missing, and 529 names occur twice in one district, mostly a station and a street. GDAL leaves out a building with a name that is the edge of a site with a name, so the file asks for buildings on their own.
 Newest first.
+
+### 2026-12-29: Names for a search
+
+Wrote `search.py`, which makes `search.js` for Engine's search: 39,296 streets and places in 378 districts, 697 kB. Compared with Engine's sample, whose names are all in it but two schools and an office, and tried with Engine's own search code. The points of single streets agree. Oxford Street lies in Mayfair now. Known: places that OSM maps without a Wikidata number and without a model are missing, and 529 names occur twice in one district, mostly a station and a street. GDAL leaves out a building with a name that is the edge of a site with a name, so the file asks for buildings on their own.
 
 ### 2026-12-29: Tube stations that people can walk into
 
