@@ -8,9 +8,11 @@ from pathlib import Path
 
 import numpy as np
 import shapely as s
+import shapely.ops
 
+import waterloo
 from kit import Model
-from waterloo import BRIDGE, DOWN, LEVEL, UP, at, bar, cover, h, lane, post, quad, ribbon
+from waterloo import BED, BRIDGE, CANOPIES, DOWN, FLOOR, LEVEL, LIP, PLATFORMS, SOUTH, UP, at, bar, cover, h, lane, post, quad, ribbon, wall
 
 SILVER, STEEL, GLASS, CLEAR, DARK, STONE, BRICK, RED = "silver", "steel", "glass", "clear", "dark", "stone", "brick", "red"
 MATERIALS = {SILVER: (0xA7ADB1, .5, .4), STEEL: (0x6B7174, .2, .6), GLASS: (0x8FA3AB, .1, .12), CLEAR: (0xDDE8E8, 0, .1), DARK: (0x2C2E31, .1, .7),
@@ -191,12 +193,35 @@ def annex(m, detail):
         post(m, STEEL, e, n, DEPTH, 17.5, .25, 8 if detail else 3)
 
 
+def base(m):
+    """Closes the simple file of the station itself, which has no room for it: walls from the tracks up to the floors beside
+    them, and floors just below the tracks and round the platforms outside, so that nobody gets below the station."""
+    t = np.concatenate([np.concatenate(parts) for parts in waterloo.build(False).tris.values() if parts])
+    up = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 1] > 0
+    def level(z):
+        found = t[up & (abs(t[..., 1] + LEVEL - z) < .05).all(axis=1)][..., [0, 2]] * [1, -1]
+        return s.union_all([p for p in s.polygons(found) if p.area > 1e-4]).buffer(.02, join_style="mitre").buffer(-.02, join_style="mitre")
+    floors, beds = level(FLOOR), level(BED)
+    edges = floors.boundary.intersection(beds.buffer(.4))
+    for line in s.get_parts(s.line_merge(edges) if edges.geom_type != "LineString" else edges):
+        if line.length > .2:
+            wall(m, STONE, list(line.simplify(.06).coords), BED - .05, FLOOR + LIP)
+    south = s.LineString(SOUTH)             # the tracks of the map begin there
+    for a, b in PLATFORMS:
+        wall(m, STONE, list(s.ops.substring(south, a, b).coords), BED - .3, FLOOR + LIP)
+    cover(m, STEEL, beds.buffer(.6, join_style="mitre").simplify(.12), BED - .04)
+    for ring in CANOPIES:
+        cover(m, STEEL, s.Polygon(ring).buffer(.7, join_style="mitre").simplify(.2), BED - .2)
+
+
 def build(detail):
     m = Model(MATERIALS if detail else FAR)
     roof(m, detail)
     street_wall(m, detail)
     bridge(m, detail)
     annex(m, detail)
+    if not detail:
+        base(m)
     return m
 
 

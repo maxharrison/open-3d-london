@@ -38,6 +38,10 @@ The first four stand in `TUBE_DOORS` in `waterloo-inside.py`. To open one, leave
 
 The entrance of the Underground in Waterloo Road needs a clear space 20 m wide, 16 m deep and 5.1 m high at E531156 N179962. No triangle of the three models is in it. People reach it through the second and the third brick arch, at E531171.8 N179961.5 and E531177.4 N179954.3.
 
+## The closed base
+
+Nobody can get onto the ground below the floors. `base()` in `waterloo-front.py` closes the simple file of the station, which has no room for it: walls stand along every track from the bed to .35 m above the platform, a floor lies just below the tracks, and another one lies round each of the four platforms in the south. A fill from the street and from the platforms, with the rules of the viewer, reached no place below the floors. `CUTS` in `waterloo.py` holds the places where the simple file bends the western platforms. Their floors, walls and panels have to share them, or slits open.
+
 ## Differences from the real station
 
 - The tracks end 15 to 20 m before the ticket gates. In OSM they end 4 m before them. The gates have their real place, and the tracks fit the map.

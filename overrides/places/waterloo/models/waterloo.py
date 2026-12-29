@@ -22,6 +22,8 @@ FAR = {name: look for name, look in MATERIALS.items() if name != CLEAR} | {MIXED
 
 DEPTH = -.8
 FLOOR, BED = 11.7, 10.7                     # the concourse and the platforms, and the tracks, from the survey
+# A rise of .5 to .6 m neither stops people nor lets them step up. So in the simple file the edges stand this much higher.
+LIP = .35
 # The map's pavement is 7.4 m high at the Victory Arch, its side road 10.4 m. The streets in the west and the ground in
 # the south lie at 3 to 5 m, so the station stands on a brick viaduct there.
 
@@ -392,6 +394,7 @@ def screens(m, detail):
             count = round(long / 6.2)
             for k in range(count):
                 arched(m, DARK, a, b, long * (k + .5) / count, 1.9, 10.3, 13.6, .06, True, 5)
+    wall(m, BRICK, EAST[2:], DEPTH, 14.6, True, True)               # the short piece up to the front
     a, b = np.array(rows[-1][-1]), np.array(EAST[2])
     for look in (side(a, b), -side(a, b)):
         quad(m, GLASS, at(*a, 14.6), at(*b, 14.6), at(*b, 26.4), at(*a, 25.4), look)
@@ -490,6 +493,8 @@ def section(t):
     return np.array(NARROW) + (np.array(BROAD) - NARROW) * share(t)
 
 
+# Where the simple file cuts the platforms, their walls and their panels, so that no slits open between them.
+CUTS = [0, 58, 114, 154, 208, 234, 266, 302, 332, TUBE_GATES]
 ARCHES = [1, *[(a + b) / 2 for a, b in zip(SEAMS, SEAMS[1:])], TUBE_END - 1]
 
 
@@ -520,7 +525,7 @@ def tube_roof(m, detail):
             quad(m, name, p[k], p[k + 1], q[k + 1], q[k], look)
             quad(m, name, *(x - .12 * UP for x in (p[k], p[k + 1], q[k + 1], q[k])), -look)
     # The low wall below the eastern edge of the roof.
-    ts = np.linspace(0, TUBE_END, 28 if detail else 9)
+    ts = np.linspace(0, TUBE_END, 28) if detail else np.array([*CUTS, TUBE_END])
     east = [tube(t, section(t)[-1][0], 0) for t in ts]
     top = [tube(t, *section(t)[-1]) for t in ts]
     for a, b, c, d in zip(east, east[1:], top[1:], top):
@@ -553,7 +558,7 @@ def lattice(m, line, z_out, bow, thick):
 def tube_frame(m, detail):
     """The blue arches: outside over the glass, inside under the metal. The glass has pale bars."""
     if not detail:
-        for t in np.linspace(1, TUBE_END - 1, 13):
+        for t in np.linspace(1, TUBE_END - 1, 9):
             points = section(t)[[0, 2, 4]]
             for (c0, z0), (c1, z1) in zip(points, points[1:]):
                 a, b = tube(t, c0 - .3, z0 + .25), tube(t, c1 - .3, z1 + .25)
@@ -580,7 +585,7 @@ def tube_frame(m, detail):
 
 def tube_floor(m, detail):
     # The simple file has its cuts where the platforms bend most, so that people stand on what they see.
-    ts = [*np.linspace(0, TUBE_GATES, 17)] if detail else [0, 58, 114, 154, 208, 234, 266, 302, 332, TUBE_GATES]
+    ts = [*np.linspace(0, TUBE_GATES, 17)] if detail else CUTS
     def edges(t):
         w = wide(t)
         room = (w - .4 - 3.8 - 14) / 3 * np.array([1.08, 1.08, .84])
@@ -610,7 +615,7 @@ def tube_floor(m, detail):
             for x, y in ((rows[:, k] + across * .1, 1), (rows[:, k + 1] - across * .1, -1)):
                 strip(m, WHITE, lift(x, FLOOR + .02), lift(x + across * .4 * y, FLOOR + .02), UP)
     # The panels along the street, and the columns that carry them.
-    ts = np.linspace(0, TUBE_END, 28 if detail else 9)
+    ts = np.linspace(0, TUBE_END, 28) if detail else np.array([*CUTS, TUBE_END])
     out = [tube(t, -.12) for t in ts]
     west = tube(100, -1) - tube(100, 0)
     strip(m, WHITE, [lift(p, 8.2) for p in out], [lift(p, 11.6) for p in out], west)
@@ -638,7 +643,7 @@ def tube_floor(m, detail):
     for k in (1, 3, 5):
         a, b = (tube(0, c) for c in (x[k], x[k + 1]))
         quad(m, STONE, *(lift(p, z) for p, z in ((a, BED), (b, BED), (b, FLOOR), (a, FLOOR))), tube(0, 0) - tube(9, 0))
-    ts = np.linspace(0, 245, 15 if detail else 7)
+    ts = np.linspace(0, 245, 15) if detail else CUTS[:7]
     points = [tube(t, wide(t) + .02)[[0, 2]] * [1, -1] for t in ts]
     viaduct(m, points, FLOOR - .75, True, detail)
 
@@ -741,7 +746,7 @@ def ground(m, detail):
             ring = [ring[0], ring[low // 2], ring[low], ring[low + 1], ring[(low + len(ring)) // 2], ring[-1]]
         shape = s.Polygon(ring)
         cover(m, PAVING, shape, FLOOR)
-        viaduct(m, ring, FLOOR, False, False)
+        viaduct(m, ring, FLOOR + (0 if detail else LIP), False, False)
         cover(m, WHITE, shape, 15.35)
         cover(m, ROOF, shape, 15, False)
         wall(m, WHITE, ring, 14.85, 15.35, False)
@@ -764,7 +769,7 @@ def ground(m, detail):
     outside = [p for p in WEST if p[1] < 78]
     tracks = s.Polygon([(-77.65, -29.54), *inner[:7], (-22.5, 46), *outside[:8][::-1], (-64.5, -34.8)]).buffer(0)
     cover(m, DARK, tracks, BED)
-    viaduct(m, [(-77.65, -29.54), (-64.5, -34.8)], BED, True, detail)
+    viaduct(m, [tuple(tube(245 if detail else 266, wide(245 if detail else 266) + .02)[[0, 2]] * [1, -1]), (-77.65, -29.54), (-64.5, -34.8)], BED, True, detail)
     platform = s.Polygon([tube(t, wide(t))[[0, 2]] * [1, -1] for t in np.linspace(270, 372, 8)]
                          + [tube(t, wide(t) + 7.3)[[0, 2]] * [1, -1] for t in np.linspace(270, 372, 8)[::-1]])
     cover(m, PAVING, platform, FLOOR + .01)
@@ -790,7 +795,7 @@ def concourse(m, detail):
     rows = lines(12)[2 * GATES]
     front = s.union_all([s.Polygon([*STONE_FRONT, (47.7, 125.5), (20, 133.3), (0, 137.5), (-13, 138.7), (-34.89, 138.44)]),
                          *[s.Polygon([*street, *back]) for _, street, back in BLOCKS]])
-    around = s.Polygon([*[tube(TUBE_GATES, c)[[0, 2]] * [1, -1] for c in (.4, wide(TUBE_GATES))], (-22.5, 46), (-34.5, 52), *rows, *EAST[1:],
+    around = s.Polygon([*[tube(TUBE_GATES, c)[[0, 2]] * [1, -1] for c in (.4, wide(TUBE_GATES))], (-32.3, 44), *rows, *EAST[1:],
                         *INNER[::-1], (-44.01, 127.06), (-45.86, 128.57), (-52.56, 119.23), (-57.5, 114), (-63.6, 107.1), (-78.1, 86.9)]).buffer(0)
     south = s.Polygon([*SOUTH, *rows[::-1]])
     plan = around.difference(south.buffer(.01)).difference(front)
