@@ -463,6 +463,43 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-two-southbank-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530861,
+          179992
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/two-southbank-place.glb",
+        "sha256": "e8f64d0ee466b48f5398171c2ea0d3308941adff6af838b5675eb72a0918788d",
+        "far": "models/two-southbank-place-far.glb",
+        "far_sha256": "86a299c43e5a60416d329fb693d9cc7ad19ae81e867047b26936f02e2881db98",
+        "replaces": {
+          "way/535308533": 6
+        },
+        "source": "OSM way/535308533 v6, Environment Agency LiDAR and the photos listed",
+        "reason": "The high dark glazed office and inset plant floor",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=141735244",
+            "author": "Bob Jenkin",
+            "date": "2023-12-02 09:03:51",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
     }
   ]
 }

@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Checked Two Southbank Place against the river photo, survey and 0.977 overlap. Roof plant is simplified.
+
 - 2026-12-29. Built the five surveyed roof levels of One Southbank Place. Checked the map and 0.976 overlap. Bay spacing is estimated.
 
 - 2026-12-29. Checked 0.940 footprint overlap and the river view in Chrome. The survey catches the IBM refurbishment in progress. Kept the generated works on the former ITV site.
