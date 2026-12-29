@@ -1,0 +1,98 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-gilbert-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532406.2,
+          181748
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/gilbert-house.glb",
+        "sha256": "77d3255a28cca6ef8dc1c94c6602b5878081ff64dbb7ee2391e097b1d8551337",
+        "far": "models/gilbert-house-far.glb",
+        "far_sha256": "09738f4c66227010295bde95a8427d79a4e0c9e8ac4fe0e22693f0c842014ec9",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34038673": 33
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-lakeside-terrace",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532339,
+          181797
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lakeside-terrace.glb",
+        "sha256": "7a7399884f174603bc25d35c26c46a676340ba1cd7502cd6c446f03e956c81b7",
+        "far": "models/lakeside-terrace-far.glb",
+        "far_sha256": "8685f29da58b706abb5984bee3913def4f93df88444d62bb00d9f57c77136b7a",
+        "alone": true,
+        "level": 14,
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
