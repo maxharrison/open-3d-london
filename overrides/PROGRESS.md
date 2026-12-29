@@ -35,6 +35,8 @@ Ask the maintainer before you start one of these.
 
 ## Done
 
+- 2026-12-29. Warmed the Barbican brick paving and roofs. Checked the Lakeside Terrace, Beech Gardens and Defoe Place views, 21,459 samples per model set and the overrides. Only the brick colour changed in the 49 GLBs.
+
 Newest first. Git has the details.
 
 - 2026-12-29: Fitted brick paving and recessed seating at the Barbican, darkened the concrete and added trailing plants. Compared six views with Commons photos. The override check and 14,540 viewer collision samples passed. Deeper seating needs a cut in the bank.

@@ -11,7 +11,7 @@ from kit import Model
 ROOT = Path(__file__).parent
 # The viewer gives stucco the fine-grained relief of its render scan.
 COLOURS = dict(stucco=0x726D64, glass=0x46535C, frame=0x483A31, white=0xE1DED0,
-               brick=0x55474A, leaves=0x496232, ivy=0x334829, rail=0x455965, light=0xA39887)
+               brick=0x684A40, leaves=0x496232, ivy=0x334829, rail=0x455965, light=0xA39887)
 
 
 class Block(Model):
