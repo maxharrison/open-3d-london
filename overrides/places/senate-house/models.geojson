@@ -1,0 +1,103 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-senate-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529922,
+          181897
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/senate-house.glb",
+        "sha256": "bdbf9a19615441a9cba5afc11f0520461c3babe59b4a38736635f079960411e5",
+        "far": "models/senate-house-far.glb",
+        "far_sha256": "af7e2e6bd0034c2070a2482cec84b95c017476b9058d55d80d9363e1723e24d0",
+        "landmark": true,
+        "replaces": {
+          "relation/11948662": 3,
+          "relation/1398551": 2,
+          "way/877703000": 2,
+          "way/877702990": 1,
+          "way/877702987": 1,
+          "way/557159475": 2,
+          "way/877702992": 1,
+          "way/557159477": 3,
+          "way/557159476": 2,
+          "way/877703001": 1,
+          "way/877702995": 1,
+          "way/877703002": 1,
+          "way/877702983": 1,
+          "way/877702985": 1,
+          "way/877702984": 1,
+          "way/877702996": 1,
+          "way/557159470": 3,
+          "way/557159473": 3,
+          "way/877702988": 1,
+          "way/877702999": 1,
+          "way/877702994": 1,
+          "way/877702989": 1,
+          "way/877702986": 2,
+          "way/877702991": 1,
+          "way/877702997": 1
+        },
+        "source": "OSM relation/11948662 v3 with its parts, and relation/1398551 v2, which covers the north part a second time, for the plan and the two passages, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the steps, the bands and the windows.",
+        "reason": "The stepped tower, its piers and rows of narrow windows and the passages under it cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Senate_House,_University_of_London_2024-01-19.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-19",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Senate_House,_University_of_London,_from_Malet_Street_-_geograph.org.uk_-_7235514.jpg",
+            "author": "Dylan Moore",
+            "date": "2022-07-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Senate_House,_University_of_London_24_April_2023.jpg",
+            "author": "Matt Brown",
+            "date": "2023-04-24",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Senate_House,_London_University.jpg",
+            "author": "amandabhslater",
+            "date": "2021-08-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Senate_House,_University_of_London_2.jpg",
+            "author": "Paul the Archivist",
+            "date": "2017-05-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Senate_House_University_of_London_Malet_Street_London_WC1E_7HU_-_front_elevation.jpg",
+            "author": "Spudgun67",
+            "date": "2023-02-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Senate_House_University_of_London_Malet_Street_London_WC1E_7HU_-_Russell_Square_elevation.jpg",
+            "author": "Spudgun67",
+            "date": "2023-02-12",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
