@@ -204,7 +204,7 @@ One row for each tower crane, `[x, y, z, height, jib, angle, colour]`, with the 
 
 ### lines.js
 
-One row for each track, in the direction of travel:
+One row for each track, in the direction of travel. A line can have more than two, with its branches and loops:
 
 ```js
 [line, direction, [x, y, z, ...], [[from, to], ...], [[station, stop, doors], ...]]

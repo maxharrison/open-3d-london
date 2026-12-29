@@ -85,8 +85,10 @@ Newest first.
 - An entry of a model with `alone` takes `opens`, a list of outlines in British National Grid where people walk down into it. Its `level` is a number then, the height of the street there. The 1 m tiles have no surface inside the outlines. The ground round them goes to 1 cm above `level` over 2 m, and blends into the land up to 6 m away, but not in the roads. The 8 m tiles and the far file stay whole.
 - Mapped stairs that cross an outline are left out, because the model brings its own. Trees and street furniture stay 3 m away. Where people walk in, an outline ends 20 cm behind the edge of the top step, because any gap stops a person.
 - `models.js` has the mark 2 for a model below ground, and `lines.py` writes `lines.js` with the tracks between the stations. [PIECES.md](PIECES.md#linesjs) has both.
-- Tested on 1 km round Clapham Common and Clapham North, with the models of `feat/model-clapham-north`. Engine walked through both stations and rode the train there, on tracks from its own test script. The tracks of `lines.py` are at most 15 cm away from those, and at most 3 cm from the tracks of the stations. No curve is tighter than 147 m. The `bank` area comes out the same as before.
-- Left: a line is one row for each direction. A line with branches, or two stations with another one between them that has no model, is not tried.
+- Each track follows its own way through OSM, also over a branch or a loop. Two tracks beside each other are pushed apart, and where two cross, one goes below the other. A track that passes a station keeps 9 m away from the one there.
+- Tested on 1 km round Clapham Common and Clapham North. Engine walked through both stations and rode the train there, on tracks from its own test script. The `bank` area comes out the same as before.
+- The tracks alone were tested on seven stations from Clapham Common to Borough, with the branches at Kennington, the Victoria line at Stockwell and the Bakerloo line at Elephant & Castle. The tightest curve is 97 m, and 67 m on the loop at Kennington. No track is steeper than 2.7%. No tunnel cuts another one, a station or the ground.
+- Left: where two stations have another one between them that has no model, the train passes without a stop.
 
 ### 2026-12-28: The whole map again without the humps
 
