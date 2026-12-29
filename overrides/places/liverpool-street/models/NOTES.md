@@ -9,7 +9,7 @@
 
 ## The cut in the ground
 
-`opens` in the entry of `local:model-liverpool-street` cuts the ground. The third number is the height of the street above sea level, from the ground of the map. At the north end the ground stays as it is. `OPENS` in `liverpool-street-inside.py` has the same corners along the station, and the street above the platforms follows them. Change both together. The build needs the code of `generator-tube`.
+`opens` in the entry of `local:model-liverpool-street` cuts the ground. The third number is the height of the street above sea level, from the ground of the map. At the north end the ground stays as it is. That needs a second area in `opens`, 8 m deep and without heights. Inside an area with a height the build lifts all of the ground, and it made spikes where the tracks come in. `OPENS` in `liverpool-street-inside.py` has the same corners along the station, and the street above the platforms follows them. Change both together. The build needs the code of `generator-tube`.
 
 | Part of the cut | Floor above sea level |
 | --- | --- |
