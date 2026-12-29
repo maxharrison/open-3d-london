@@ -21,6 +21,8 @@ STATION, SIGHT, PUB, AREA = range(4, 8)
 # How far away the page looks at what has no size of its own.
 SIZES = {STATION: 300, SIGHT: 150, PUB: 15}
 PLACES = {"town": 3000, "suburb": 3000, "village": 3000, "quarter": 2000, "neighbourhood": 1000}
+# Housing estates, which come after the streets that people mean.
+ESTATE = 200
 # A small district counts only where it is this much nearer than a large one.
 SMALL = 1.5
 # Pieces of a street this near to each other are one street, and two things of one name are the same thing.
@@ -75,6 +77,8 @@ def streets(extract, land):
 def things(extract, land, modelled):
     """The stations, pubs, sights and areas, like streets, and the districts as (name, point, size)."""
     found, districts = [], []
+    over = s.STRtree([line for tags, line in read(extract, "lines", "highway IS NOT NULL")
+                      if tags.get("bridge", "no") != "no"])
     asked = " OR ".join(f"other_tags LIKE '%\"{key}\"%'" for key in ("railway", "wikidata"))
     for layer, where in (("points", f"place IS NOT NULL OR other_tags LIKE '%\"pub\"%' OR {asked}"),
                          ("lines", "other_tags LIKE '%\"wikidata\"%'"),
@@ -103,10 +107,15 @@ def things(extract, land, modelled):
                 kind = SIGHT
             else:
                 continue
+            # Only trains use some bridges.
+            if kind == SIGHT and tags.get("man_made") == "bridge" and not len(over.query(shape, "intersects")):
+                continue
+            estate = place == "neighbourhood" and (layer == "multipolygons" or tags["name"].endswith("Estate"))
             point = shape.representative_point()
             others = tags.get("alt_name", "").split(";") if kind in (STATION, SIGHT) else []
             for name in {tags["name"], *(other.strip() for other in others)} - {""}:
-                found.append((name, kind, point, SIZES.get(kind) or PLACES[place], 0, 0, [point]))
+                found.append((name, kind, point, SIZES.get(kind) or (ESTATE if estate else PLACES[place]), 0, 0,
+                              [point]))
     return found, districts
 
 

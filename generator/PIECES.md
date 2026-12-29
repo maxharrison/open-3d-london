@@ -236,7 +236,7 @@ The first list has the name of each district once, and the empty name for an are
 | `kinds` | 0 road, 1 path or street for walking, 2 square, 3 park, 4 station, 5 sight or known building, 6 pub, 7 area such as Soho |
 | `inside` | The number of the district |
 | `x`, `z` | Whole metres, with the same coordinates as `models.js`. The point of a street lies on the street, near its middle. |
-| `sizes` | Metres: the length of a street, half the outline of a square or park, 300 for a station, 150 for a sight, 15 for a pub and 1000 to 3000 for an area |
+| `sizes` | Metres: the length of a street, half the outline of a square or park, 300 for a station, 150 for a sight, 15 for a pub, 1000 to 3000 for an area and 200 for a housing estate |
 | `turns` | The bearing of a street at its point, 0 to 179 degrees clockwise from north, and 0 for the rest |
 | `decks` | 1 where all of a street lies on a bridge |
 
