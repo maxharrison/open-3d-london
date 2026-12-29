@@ -95,8 +95,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     advance(dt, .3, .5, EYE, (x, z) => falling ||
       ((!parked || !parked.blocks(x, z)) && world.floor(x, z, pos.y + .5)?.wet === false && !(world.ceiling(x, z, pos.y + .5) < pos.y + EYE)));
     const floor = world.floor(pos.x, pos.z, pos.y + .5), ground = floor?.height;
-    // Below ground, a jump next to a platform is high enough to get back up from the track.
-    const below = depth(pos), edge = below > 3 && grounded && ledge();
+    // From the track, a jump next to a platform is high enough to get back up.
+    const below = depth(pos), edge = below > 3 && grounded && trains.onTrack(pos) && ledge();
     deep.value = THREE.MathUtils.smoothstep(below, .1, 1.5);
     if (grounded && input.jump) {
       velocity.y = edge ? Math.sqrt(24 * (edge + .3)) : 4.5;

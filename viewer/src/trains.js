@@ -355,6 +355,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       return to.y > roof && to.y > from.y ? Math.min(free, Math.max(0, (roof - from.y) / (to.y - from.y))) : free;
     },
     leave() { rider = undefined; },
+    onTrack: person => rows.some(row => onTrack(row, person) !== undefined),
     mouths,
     // Call this once the track file is there.
     opened(then) { opened = then; }
