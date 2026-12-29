@@ -421,6 +421,48 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-one-southbank-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530835,
+          179934
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-southbank-place.glb",
+        "sha256": "751b1c34b2bedcabb58ec153533db65d12253b2b290b1d4580d7708f5306a307",
+        "far": "models/one-southbank-place-far.glb",
+        "far_sha256": "e5592a2e846f3751ede648506fbad371753683b9c227eff63dcad3daba47545d",
+        "replaces": {
+          "way/535308537": 4,
+          "way/717129420": 2,
+          "way/717129421": 2,
+          "way/717129422": 2,
+          "way/717129423": 4,
+          "way/1455593628": 1
+        },
+        "source": "OSM way/535308537 v4, way/717129420 v2, way/717129421 v2, way/717129422 v2, way/717129423 v4, way/1455593628 v1, Environment Agency LiDAR and the photos listed",
+        "reason": "The five stepped office roofs above York Road",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=141735244",
+            "author": "Bob Jenkin",
+            "date": "2023-12-02 09:03:51",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=175397490",
+            "author": "Tom Page",
+            "date": "2025-08-09 15:53:53",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
