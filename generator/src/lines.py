@@ -26,7 +26,7 @@ STEP, BEYOND, FREE = 2, 170, 260
 # Metres that a track runs straight on from the mouths of a station.
 STRAIGHT = 3
 # How stiff a track is, in plan and in height.
-STIFF, LEVEL = 3e7, 1e10
+STIFF, LEVEL = 8e7, 1e10
 # The least way between the middles of two tunnels side by side and above each other, and how far a crossing reaches. A
 # tunnel is 4.3 m wide. One that passes a station keeps WIDE away from the track there, because of the platform.
 APART, ABOVE, CROSSING, WIDE = 6.2, 4.35, 80, 9

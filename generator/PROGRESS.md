@@ -91,7 +91,7 @@ Newest first.
 - `models.js` has the mark 2 for a model below ground, and `lines.py` writes `lines.js` with the tracks between the stations. [PIECES.md](PIECES.md#linesjs) has both.
 - Each track follows its own way through OSM, also over a branch or a loop. Two tracks beside each other are pushed apart, and where two cross, one goes below the other. A track that passes a station keeps 9 m away from the one there.
 - Tested on 1 km round Clapham Common and Clapham North. Engine walked through both stations and rode the train there, on tracks from its own test script. The `bank` area comes out the same as before.
-- The tracks alone were tested on seven stations from Clapham Common to Borough, with the branches at Kennington, the Victoria line at Stockwell and the Bakerloo line at Elephant & Castle. The tightest curve is 97 m, and 67 m on the loop at Kennington. No track is steeper than 2.7%. No tunnel cuts another one, a station or the ground.
+- The tracks alone were tested on seven stations from Clapham Common to Borough, with the branches at Kennington, the Victoria line at Stockwell and the Bakerloo line at Elephant & Castle. Engine rode the Northern line there in both directions. With nine stations, to Bank, the tightest curve is 98 m, and 66 m on the loop at Kennington. No track is steeper than 4.5%. A train needs at least 95 m. No tunnel cuts another one, a station or the ground.
 - Left: where two stations have another one between them that has no model, the train passes without a stop.
 
 ### 2026-12-28: The whole map again without the humps
