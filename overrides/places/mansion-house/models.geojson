@@ -1,0 +1,80 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-mansion-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532670,
+          181070
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/mansion-house.glb",
+        "sha256": "bfb24a7c3c3c69eaca94951753b333d0612af3c5afa370d47ec5cd43abf6d2d5",
+        "far": "models/mansion-house-far.glb",
+        "far_sha256": "58b6b85513aac52da7ed8deafdf6e85f49ebe7fb2aaee7f0d31f9f3a0bbb4f4c",
+        "alone": true,
+        "level": 13.0,
+        "replaces": {
+          "way/33695114": 22
+        },
+        "source": "OSM way/33695114 v22 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the walls",
+        "reason": "The home of the Lord Mayor of London, with six Corinthian columns, a carved pediment and stairs behind blue gates. It stands alone because its open portico, its wide cornice and its canopy on Walbrook reach beyond the outline.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mansion_House_2026-06-06.jpg",
+            "author": "Matt Brown",
+            "date": "2026-06-06",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mansion_House_(with_Lime_scooters)_2024-08-30.jpg",
+            "author": "Matt Brown",
+            "date": "2024-08-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mansion_House_-_geograph.org.uk_-_8109923.jpg",
+            "author": "N Chadwick",
+            "date": "2024-06-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mansion_House_-_geograph.org.uk_-_7049179.jpg",
+            "author": "N Chadwick",
+            "date": "2021-11-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mansion_House_-_geograph.org.uk_-_5646589.jpg",
+            "author": "N Chadwick",
+            "date": "2017-07-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Mansion_House,_London_EC4_-_geograph.org.uk_-_6381889.jpg",
+            "author": "David Hillas",
+            "date": "2020-01-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mansion_House,_Mansion_House_Street_-_geograph.org.uk_-_6558821.jpg",
+            "author": "Robin Sones",
+            "date": "2018-07-21",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
