@@ -20,16 +20,15 @@
       "properties": {
         "action": "add",
         "file": "models/one-soho-place.glb",
-        "sha256": "3c337595689721eca82ea464d841da98b6b45d5f0fd197465c22e539584cd950",
+        "sha256": "new-one-soho-place",
         "far": "models/one-soho-place-far.glb",
-        "far_sha256": "ffb81206aeffc5e2061eec2e2ca02144c022f2a6f3b14a32675071f163326f84",
+        "far_sha256": "new-one-soho-place-far",
         "landmark": true,
         "replaces": {
           "way/1147371744": 1,
           "way/1147371741": 2,
           "way/1147371742": 1,
-          "way/1147371743": 2,
-          "way/567293542": 1
+          "way/1147371743": 2
         },
         "source": "OSM way/1147371744 v1 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the floors, the bays, the entrance and the roof.",
         "reason": "The dark bands and ledges, the glass box over the entrance of the Tube and the storeys that stand back cannot be described with tags.",
@@ -80,9 +79,9 @@
       "properties": {
         "action": "add",
         "file": "models/two-soho-place.glb",
-        "sha256": "ddabdcad54e5f26cc21f9b813345faa41e7a3a8883a1d6a54966f0e3ae582874",
+        "sha256": "new-two-soho-place",
         "far": "models/two-soho-place-far.glb",
-        "far_sha256": "635e5fa726e32d41ab257b3502d7e8ddbb8069095a3953c065bdbc68d4056867",
+        "far_sha256": "new-two-soho-place-far",
         "landmark": true,
         "replaces": {
           "way/1136764100": 3,
