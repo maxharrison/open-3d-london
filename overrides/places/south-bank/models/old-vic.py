@@ -10,7 +10,7 @@ from waterloo import build
 
 def theatre(m):
     m.tint("stucco:cream", 0xEEE8DA)
-    m.tint("brick:dark", 0x8A7462)
+    m.tint("brick:dark", 0x5C5550)
     m.tint("stucco:blue", 0x47687C)
     ring = [(-26.4, 15.3), (-26.2, 16.6), (-13.6, 25.2), (-12.4, 25.1), (27.1, -8.4), (8.9, -29.9)]
     road = LineString([(-26.4, 15.3), (8.9, -29.9)])

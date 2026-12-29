@@ -5,7 +5,7 @@ from waterloo import build
 
 
 def apartments(m):
-    m.tint("stone:pale", 0xDDD6C7)
+    m.tint("stone:pale", 0xD6CDBB)
     m.tint("green", 0x4F7F68)
     court = [(-14.6, -18), (-8.9, -14.4), (-2.9, -12.5), (3.3, -11.6), (9.5, -11.8),
              (14.3, -13.6), (18.9, -17.5), (25.5, -26.2), (33.1, -21.3), (3.3, 25.7),

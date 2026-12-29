@@ -646,9 +646,9 @@
       "properties": {
         "action": "add",
         "file": "models/county-hall-north.glb",
-        "sha256": "3acbb69879d456702039daf5e6bdf5bfcb9cc151028ffecdcb84d8fe9f4ad37e",
+        "sha256": "c11be3726f78e834a06a240f1188923db8821a5793baecc74b2fc7725533aade",
         "far": "models/county-hall-north-far.glb",
-        "far_sha256": "eec8b015386a3ce3e6438ad9f8a4d8cfff4450cde51d9020d9707253cbd63fe8",
+        "far_sha256": "7602c91d623ce9678b15c2e35f54d5b2de203e5a41e578a0177c175241f0f235",
         "replaces": {
           "way/23484134": 5
         },
@@ -677,9 +677,9 @@
       "properties": {
         "action": "add",
         "file": "models/whitehouse-apartments.glb",
-        "sha256": "c6e1608656a624316b0addaaf33a574e2330847f1ee18c84840ab18168e44c16",
+        "sha256": "6121f0ac482c98d7a164e3b909ac6a844e12afb8884ee6f5de1d3d695b3da524",
         "far": "models/whitehouse-apartments-far.glb",
-        "far_sha256": "f254194a833a054d463933c8abe386e2c705ca7dd0380eef778df70f4a84fca6",
+        "far_sha256": "1f42f6936309171897a39c47795d2e5524d844f9bf0f344549982ebcb025baef",
         "replaces": {
           "way/46250964": 10,
           "way/46250965": 8
@@ -715,9 +715,9 @@
       "properties": {
         "action": "add",
         "file": "models/franklin-wilkins.glb",
-        "sha256": "5a238d834b0b6664a45e775569480e699f14919d0a6eb75bf96bb51bba0e63df",
+        "sha256": "8c825829144a547c0b97f4a957824d1da8a6c4561da29993faecac94f5c26cb0",
         "far": "models/franklin-wilkins-far.glb",
-        "far_sha256": "3e918b67976fad21cc53f4b863d69ca83cf2b9b867dd70409f7b320de0cdc3a7",
+        "far_sha256": "586ab2d887136fc9af5ca84e3581495f5a74b613445d953c90875ba0ddf9fa68",
         "replaces": {
           "way/26595530": 14
         },
@@ -752,9 +752,9 @@
       "properties": {
         "action": "add",
         "file": "models/james-clerk-maxwell.glb",
-        "sha256": "07f52d1c7df4715d483a943d296b6f2cb072a730eb39ef41acd8db93a32e98f5",
+        "sha256": "a81f70e9806aa29382de9c1116392d82eeaf535aac49e5b6dca5712d3ce42339",
         "far": "models/james-clerk-maxwell-far.glb",
-        "far_sha256": "f55673d07283531d21a43d67bb039c343c8edb54786f1643fc66040dedf97f6f",
+        "far_sha256": "ae1d6c9846795ac77e199893e091019ed5cc0ebc3e7bfe1a4030841a5ff0bc79",
         "replaces": {
           "way/26595518": 19
         },
@@ -861,9 +861,9 @@
       "properties": {
         "action": "add",
         "file": "models/old-vic.glb",
-        "sha256": "6a26960fea1e74679cf1cd381b3e89ac8b063472f145d55963efd886af2762e9",
+        "sha256": "0f36bf33c72d07c9128f00bb88ee6753685bb702ab249e8fe31d2807c95fbd67",
         "far": "models/old-vic-far.glb",
-        "far_sha256": "2882de1a01186b1c1bdca64474f30907a2b704eab48052b1a9d77c171e31c989",
+        "far_sha256": "b7b0f7f2c3af221cc099761dfadb8b731c48af82826fbcff517189b3885dbcc4",
         "replaces": {
           "way/23486376": 46,
           "way/1419141130": 3

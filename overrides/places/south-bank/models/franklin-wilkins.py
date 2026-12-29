@@ -9,7 +9,7 @@ from waterloo import build
 def college(m):
     ring = [(-20.7, -51.8), (62.5, .5), (35.8, 51.3), (-72.8, -5.4), (-67.4, -14.4),
             (-61.7, -11.1), (-52.7, -26.6), (-41.8, -19.6)]
-    m.tint("stucco:ochre", 0xD9B25A)
+    m.tint("stucco:ochre", 0xC89F55)
     m.tint("stucco:grey", 0x9A9C9C)
     for f in m.walls(ring, "stucco:ochre", 21.2):
         w = f.length

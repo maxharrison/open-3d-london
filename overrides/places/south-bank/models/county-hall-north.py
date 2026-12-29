@@ -13,8 +13,8 @@ def north(m):
             (9, -34.8), (1.3, -54.4), (-3, -56.3), (-33.4, -49.3),
             (-29.4, -33.5), (-12.4, -37.2), (-7.8, -35.3), (13.7, 10.8),
             (18.3, 9.7), (20.5, 17.2), (-39.1, 36.4)]
-    m.tint("stone:pale", 0xDDD6C7)
-    m.tint("tile", 0x9C5E48)
+    m.tint("stone:pale", 0xD0C6B2)
+    m.tint("tile", 0x7A5548)
     for f in m.walls(plan, "stone:pale", 26.3):
         w = f.length
         for z, d in ((4.9, .35), (18.2, .5), (25.7, .6)):
