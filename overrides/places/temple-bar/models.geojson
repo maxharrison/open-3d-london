@@ -1,0 +1,63 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-temple-bar",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531970,
+          181193
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/temple-bar.glb",
+        "sha256": "f8f55e27336de6a7a1307158d921a70dff16fbb5e50f7315dd6eb37a3ca4d055",
+        "far": "models/temple-bar-far.glb",
+        "far_sha256": "8ea2fa25948fd89045905185763a4bef06faec075bfb318f6a37571bfe59b908",
+        "replaces": {
+          "way/100684524": 7,
+          "way/1366529878": 1,
+          "way/1366529879": 1,
+          "way/1366529880": 1
+        },
+        "source": "OSM way/100684524 v7 with its three parts for the plan, the Environment Agency LiDAR for the height, and the photos listed",
+        "reason": "The stone gate of 1672 between St Paul's and Paternoster Square. The generated building has no arches, no round pediment and no statues.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Temple_Bar_Gate_Paternoster_Square_-_2024-08-13.jpg",
+            "author": "Till Westermayer",
+            "date": "2024-08-13 10:36:11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Temple_Bar_Gate_south_side_-_2022-09-10.jpg",
+            "author": "The wub",
+            "date": "2022-09-10 13:19:49",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Temple_Bar_City_of_London_1393844_20230822_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2023-08-22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_facade_of_the_Temple_Bar_Gate_IMG_9183.JPG",
+            "author": "deror_avi",
+            "date": "2010-01-29",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}

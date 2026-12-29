@@ -1,0 +1,175 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-power-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528936,
+          177502
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "landmark": true,
+        "file": "models/battersea-power-station.glb",
+        "sha256": "f0195190b4aa0b80e7b878759865e48679f01b78056183389b57bbae2e678d8c",
+        "far": "models/battersea-power-station-far.glb",
+        "far_sha256": "be42ab7821024d7fb043ac88e5b72f6323aeb01f09ace3c5f8a47d20c14478ea",
+        "replaces": {
+          "way/4965216": 61,
+          "way/452939926": 3,
+          "way/452939927": 5,
+          "way/452939928": 5,
+          "way/452939929": 6,
+          "way/452939930": 5,
+          "way/452939931": 4,
+          "way/452939932": 6,
+          "way/452939933": 5,
+          "way/223254725": 12,
+          "way/223255111": 11,
+          "way/223255300": 12,
+          "way/223255478": 11
+        },
+        "source": "OSM way/4965216 v61 and its parts for the plan, the EA LiDAR first return DSM (2017 to 2020) for the roofs, and the photos listed for the towers, the windows, the grooves and the roof gardens.",
+        "reason": "The generated blocks have rows of small windows and plain roofs. They hide the stepped brick towers, the fluted chimneys and the glass flats.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_Facade_2025-08-21.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2025-08-21 13:27:24",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_2025-05-22.jpg",
+            "author": "Danmacleod114",
+            "date": "2025-05-22 19:31:20",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_from_River_Thames_Wandsworth_London_England_01.jpg",
+            "author": "Acabashi",
+            "date": "2026-01-04 14:53:17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_front_2023.jpg",
+            "author": "Bartholomeus Thoth",
+            "date": "2023. február 26.",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_south_elevation_of_Battersea_Power_Station_-_geograph.org.uk_-_7720034.jpg",
+            "author": "Rod Allday",
+            "date": "2024-02-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Helicopter_Trip_views_24th_August_2022_-_11.jpg",
+            "author": "Brian Adamson",
+            "date": "2022-08-24 13:13:21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_-_Rooftop_View_-_geograph.org.uk_-_7763386.jpg",
+            "author": "Colin Smith",
+            "date": "2024-03-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_roof_of_Battersea_Power_Station_-_geograph.org.uk_-_7843178.jpg",
+            "author": "Graham Hogg",
+            "date": "2024-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_north_side_2026-05-17.jpg",
+            "author": "The wub",
+            "date": "2026-05-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_2026-03-09.jpg",
+            "author": "jacquemart",
+            "date": "2026-03-09 13:57:31",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_2023-11-29.jpg",
+            "author": "Matt Brown",
+            "date": "2023-11-29 11:42:59",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_2024-09-19.jpg",
+            "author": "Phil_Parker",
+            "date": "2024-09-19 13:41:53",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_chimneys_-_2026-03-09.jpg",
+            "author": "jacquemart",
+            "date": "2026-03-09 12:46:38",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_side_of_the_power_station_-_geograph.org.uk_-_7539273.jpg",
+            "author": "DS Pugh",
+            "date": "2023-07-05",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          528936,
+          177502
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 8,
+        "file": "models/battersea-square.glb",
+        "sha256": "c13728d396955d8299a5df40581a7665bd9120ab1c952f4588b4cd5d7c0f9bd9",
+        "far": "models/battersea-square-far.glb",
+        "far_sha256": "c13728d396955d8299a5df40581a7665bd9120ab1c952f4588b4cd5d7c0f9bd9",
+        "source": "OSM way/4965216 v61 for the edge along the building, the ground of the map for the outer edge, and the photos listed for the level at the doors.",
+        "reason": "The survey of the ground was flown during the works, so the map has a pit up to 7 m deep between the street and the north wall.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_Facade_2025-08-21.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2025-08-21 13:27:24",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_front_2023.jpg",
+            "author": "Bartholomeus Thoth",
+            "date": "2023. február 26.",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Helicopter_Trip_views_24th_August_2022_-_11.jpg",
+            "author": "Brian Adamson",
+            "date": "2022-08-24 13:13:21",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
