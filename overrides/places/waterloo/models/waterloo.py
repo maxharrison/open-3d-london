@@ -804,6 +804,8 @@ def concourse(m, detail):
     plan = plan.simplify(.05).difference(holes)
     cover(m, PAVING, plan.intersection(new), FLOOR)
     cover(m, WHITE, plan.difference(new), FLOOR)
+    # A strip below the joint with the platforms, whose ends do not follow its curve exactly.
+    cover(m, PAVING, s.LineString(rows).simplify(.1).buffer(.5, cap_style="flat", join_style="mitre"), FLOOR - .02)
 
 
 # The front
