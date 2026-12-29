@@ -62,6 +62,15 @@ def terrace(m, length, width, roof, floors=6):
     box('glass', -half, 2-w, half, w-2, base, roof-4.9)
     for d in (-1, 1):
         box('concrete', d*half, 1-w, d*(half-.45), w-1, base-.6, roof-4.9)
+        if length < 75 or (floors == 7 and length < 100):
+            box('brick', d*half, -2, d*(half+1), 2, 8, roof-4.9)
+            for j in range(floors):
+                z = base+j*2.78
+                box('concrete', d*half, 1-w, d*(half+1.1), w-1, z-.3, z+.27)
+                if not m.far:
+                    for side in (-1, 1):
+                        box('glass', d*half, side*2, d*(half+.1), side*(w-2), z+.27, z+2.48)
+                        box('rail', d*(half+1), side*2, d*(half+1.1), side*(w-1), z+1, z+1.1)
         for i in range(floors+1):
             h = base + i*2.78
             box('concrete', -half, d*(w-2.1), half, d*w, h-.32, h+.24)
@@ -132,8 +141,170 @@ def houses(m, length, depth, roof, count, floors, vault=False):
                     box('leaves', x+.5, d*(w-.6), x+2.2, d*w, h+.25, h+.76)
 
 
+def crescent(m):
+    # Radial bays about the Sculpture Court, with two straight returns.
+    box = m.box
+    def sector(mat, start, end, inner, outer, low, high):
+        m.hexa(mat, [m.point(r*np.cos(a), r*np.sin(a), z) for z in (low, high)
+                     for a, r in ((start, inner), (start, outer), (end, outer), (end, inner))])
+
+    angles = np.radians(np.linspace(-19, 161, 28))
+    for i, (a, b) in enumerate(zip(angles, angles[1:])):
+        sector('glass', a, b, 30.4, 43.4, 22, 47.2)
+        sector('concrete', a, b, 29, 44, 46.9, 47.8)
+        sector('concrete', a, a+.014, 29.3, 44.1, 18, 48)
+        if i%3 == 0:
+            sector('concrete', a, a+.05, 35, 39, 7, 51.5)
+        for z in ([31, 39] if m.far else np.arange(23, 46, 2.96)):
+            sector('concrete', a, b, 29.5, 43.9, z, z+.64)
+            if not m.far:
+                sector('rail', a, b, 29.6, 29.7, z+1.37, z+1.48)
+                sector('frame', a+.057, a+.061, 30.2, 43.6, z, z+3)
+    axes = m.axes
+    m.axes = np.array([[.946, -.325], [.325, .946]])
+    for d in (-1, 1):
+        box('glass', d*30.4, -20, d*43.4, .1, 21, 47.2)
+        for z in np.arange(22.8, 48, 2.96):
+            box('concrete', d*29.6, -20, d*44, 0, z, z+.6)
+        for y in ([-20] if m.far else [-20, -15, -10, -5]):
+            box('concrete', d*29.4, y, d*44, y+.55, 18, 48)
+    m.axes = axes
+
+
+def arts(m):
+    box = m.box
+    box('glass', -32, -11, 32, 14, 7, 32.4)
+    box('concrete', -33, -12, 33, 15, 31.5, 32.6)
+    for x in range(-30, 31, 10):
+        box('concrete', x-3.45, -17, x+3.45, 17, 25, 32.45)
+        box('glass', x-3, -17.1, x+3, -17, 26, 30.9)
+        box('concrete', x-.88, -15, x+.88, 14, 8, 32.6)
+        box('concrete', x-3, 3, x+3, 11, 32.6, 34)
+        for y in (-14, 15):
+            box('white', x-2.8, y-1, x+2.8, y+1, 22, 25)
+    for z in (20.95, 25, 31.5):
+        box('concrete', -34, -18, 34, -10, z-.85, z)
+        box('brick', -34, -18, 34, -17.6, z, z+.92)
+        box('concrete', -34, -18.1, 34, -17.5, z+.92, z+1.07)
+        if not m.far:
+            for x in range(-31, 32, 5):
+                box('leaves', x, -17.6, x+2.5, -16.5, z+.86, z+1.47)
+    for x in (-20, -10, 0, 10, 20):
+        box('concrete', x-3.7, -8, x+3.7, -.5, 32.6, 36.2)
+        box('rail', x-3.4, -7.7, x+3.4, -.8, 36.2, 36.6)
+    if not m.far:
+        for x in range(-32, 33, 2):
+            box('frame', x-.07, -11.2, x+.07, -11, 14.5, 25)
+            box('rail', x-.05, -17.2, x+.05, -17, 26, 31)
+
+
+def conservatory(m):
+    # Glass ridges around the solid theatre fly tower.
+    box = m.box
+    box('concrete', -9, -6, 10, 20, 7, 45.9)
+    for x in range(-8, 10, 3):
+        box('frame', x, -6.2, x+.4, -6, 35, 45.9)
+    for a, b, y, end, h in [(-24, -9, -28, 33, 37), (-9, 9, -28, -6, 35),
+                            (10, 26, -20, 13, 34.7), (-9, 6, 20, 31, 36)]:
+        box('concrete', a, y, b, end, 7, 25)
+        box('glass', a, y, b, end, 25, h)
+        for left, right in ((a, (a+b)/2), (b, (a+b)/2)):
+            m.hexa('glass',
+                   [m.point(x, t, z) for k in (h-.25, h) for x, t, z in
+                    ((left, y, k), (right, y, k+4), (right, end, k+4), (left, end, k))])
+            for t in (y, end):
+                tri = [m.point(left, t, h), m.point(right, t, h), m.point(right, t, h+4)]
+                m.add('glass', [tri if (left < right) == (t == y) else tri[::-1]])
+            if not m.far:
+                for t in np.linspace(y, end, round((end-y)/1.7)+1):
+                    m.beam('white', m.point(left, t, h), m.point(right, t, h+4), .15, .13, m.point(0, 1, 14))
+                    box('white', left-.08, t-.06, left+.08, t+.06, 25, h)
+                for f in (.25, .5, .75, 1):
+                    x = left + f*(right-left)
+                    box('rail', x-.07, y, x+.07, end, h+4*f, h+4*f+.12)
+
+
+def school(m, length, depth, top, levels, pitch, brick=False):
+    box = m.box
+    a, b = length/2, depth/2
+    mat = 'brick' if brick else 'concrete'
+    low = top-3.35*levels
+    box(mat, -a, 1-b, a, b-1, 7, low)
+    box('glass', -a, 1-b, a, b-1, low, top)
+    box(mat, -a, -b, a, b, top-.5, top)
+    for d in (-1, 1):
+        box(mat, d*a, -b, d*(a-.6), b, low, top+.6)
+        for h in np.linspace(low, top, levels+1):
+            box('concrete', -a, d*(b-1), a, d*(b-.27), h-.71, h)
+            if not m.far:
+                for x in np.arange(-a+.8, a-1, 1.55):
+                    box('frame', x, d*(b-1.1), x+.1, d*(b-.9), h-3.35, h-.65)
+    for x in np.linspace(-a, a-.66, round(length/pitch)+1):
+        box(mat, x, -b, x+.66, b, low-1, top+.88)
+        if not m.far:
+            m.barrel(x+.33, -b, b, top+.88, .35, .3)
+    box('rail', -a*.7, -b*.4, a*.45, b*.4, top, top+1.15)
+
+
+def church(m):
+    box = m.box
+    box('concrete', -18, -10, 19, 10, 8, 23.9)
+    box('light', -18, -5, 21, 5, 22, 28.8)
+    for d in (-1, 1):
+        m.hexa('rail', [m.point(x, y, z) for h in (28.6, 29) for x, y, z in
+                        [(-18, d*5, h), (21, d*5, h), (21, 0, h+1.45), (-18, 0, h+1.45)]])
+        for x in np.linspace(-18, 18, 8):
+            box('light', x-.43, d*9.9, x+.43, d*10.84, 14, 23.8)
+            if x > 17:
+                continue
+            for y, h, r in ((10, 17, 1.5), (5, 24.35, 1)):
+                a = x+2.55
+                box('glass', a-r, d*y, a+r, d*(y+.09), h, h+2.5)
+                if m.far:
+                    continue
+                for side in (-1, 1):
+                    t = a+side*r
+                    m.add('glass', [[m.point(i, d*(y+.09), z) for i, z in
+                                     ((a, h+2.5), (t, h+2.5), (a, h+2.5+r))][::side*d]])
+                    m.beam('light', m.point(t, d*(y+.13), h+2.5), m.point(a, d*(y+.13), h+2.5+r),
+                           .2, .2, m.point(0, 1, 14))
+                    box('light', a+side*.4-.06, d*(y+.08), a+side*.4+.06, d*(y+.19), h, h+2.9)
+        if not m.far:
+            for x in range(-18, 19):
+                for y, z in ((10, 23.9), (5, 28.8)):
+                    box('light', x, d*y, x+.56, d*(y-.5), z, z+.52)
+    box('glass', 21, -3, 21.1, 3, 17, 25)
+    for j in range(-3, 4):
+        box('light', 21.1, j-.09, 21.25, j+.09, 17, 25)
+    box('light', -25, -4.2, -16.4, 4.2, 7, 37)
+    box('brick', -25, -4.2, -16.4, 4.2, 37, 44.4)
+    for z in (36.9, 43.6, 44.4):
+        box('frame', -25.35, -4.55, -16.05, 4.55, z, z+.34)
+    for d in (-1, 1):
+        for side in (-1, 1):
+            x = -20.7+side*3.84
+            box('brick', x-.35, d*3.5, x+.35, d*4.2, 44.4, 46.2)
+            for z in (31, 38):
+                box('frame', -20.7+side*.12, d*4.2, -20.7+side*1.24, d*4.3, z, z+3.7)
+                box('frame', -20.7+d*4.3, side*.12, -20.7+d*4.4, side*1.24, z, z+3.7)
+    for z, r, h, mat in [(44.6, 2, 45.5, 'frame'), (45.5, 1.6, 48, 'glass'), (48, 2, 48.5, 'rail'),
+                         (48.5, 1.4, 49.2, 'rail'), (49.2, .24, 50.7, 'frame')]:
+        ring = [(-20.7+r*np.cos(t), r*np.sin(t)) for t in np.arange(8)*np.pi/4]
+        m.prism(mat, ring @ m.axes, z-14, h-14)
+
+
 # Name, OSM way, plan centre, direction of long side, function and dimensions.
 PLANS = [
+    ('st-giles', 34038668, 350.5, 698, -27.9, church),
+    ('frobisher-crescent', 177832589, 352, 864, 0, crescent),
+    ('arts-centre', [34038687, -19324713, *range(1412517584, 1412517594), *range(1412517597, 1412517603),
+                     *range(1412517604, 1412517620)], 346, 826, -19.1, arts),
+    ('conservatory', [-19322385, 270499396, *range(1412262599, 1412262602), *range(1412262613, 1412262622)],
+     408, 827, -18.7, conservatory),
+    ('girls-school', [1412161705, 1412161704, 1412161706, 34038669], 304, 752, -18.8, school, 80.1, 22.7, 32, 5, 6.7, True),
+    ('school-wing', [1467662622, 1181877806, 1412161709, 1467662621], 252, 744, 71.4, school, 56, 15, 21, 2, 7),
+    ('guildhall-school', 108898602, 454, 790, 71.3, school, 55, 39, 25, 3, 6.8),
+    ('milton-court', 260991202, 568, 836, 71.1, school, 45.3, 33, 41, 7, 5),
     ('andrewes-house', 34038671, 462, 695, -18.8, terrace, 120.5, 19, 48.2),
     ('willoughby-house', 34038672, 547, 728, 71.1, terrace, 137.1, 19, 48.2),
     ('speed-house', 34038670, 516, 801, -18.8, terrace, 86, 18.8, 48.2),
