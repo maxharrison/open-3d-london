@@ -160,6 +160,8 @@ export function setupInterface() {
     // Each row runs something, or has values to step through.
     rows = [
       mode && ['Continue', close],
+      // In a train there is no place to come back to.
+      !does.aboard() && ['Copy a link to this place', share],
       ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
@@ -347,6 +349,16 @@ export function setupInterface() {
       getSelection().selectAllChildren(box);
       button.textContent = /mac/i.test(navigator.platform) ? 'Press ⌘C' : 'Press Ctrl+C';
       later(10000);
+    }
+  }
+  async function share() {
+    const link = does.link();
+    try {
+      await navigator.clipboard.writeText(link);
+      rows.find(([, run]) => run === share)[0] = 'Link copied ✓';
+      drawMenu();
+    } catch {
+      report(link);
     }
   }
   // Text for the person to copy.

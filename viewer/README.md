@@ -223,6 +223,8 @@ Three things wait until the first view is complete: the large pictures of 1,024 
 
 Add a camera position to the address to open the page there, such as `map.html#532705,181116,14,-28,60,42`. The numbers are the target's easting, northing and height, then the camera's offset from it in metres to the east, up and to the south. The view settles onto the ground or bridge nearest that height. A location name also works, such as `map.html#bank`, or `map.html#city` for the whole map. All of these skip the start screen.
 
+**Copy a link to this place** in the menu copies such an address. On foot, on a bike and in a car it starts the same trip at the same spot, looking the same way: `map.html#walk,529515,175333,0.8,63,-3` has the easting, northing and height of the feet, the bearing, and how far a walker looks up or down. `#cycle` and `#drive` have no last number. On a phone they walk. From a plane and the free camera, the link opens only the view. In a train there is none. The address is always that of the website, also from a page on disk.
+
 ## Light
 
 The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Golden hour**, and the start screen has a button for each. `light.js` holds the sun, sky, haze and window lamps for each.

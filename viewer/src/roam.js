@@ -397,14 +397,16 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     });
   }
   // Start at a place that is known to be good.
-  function startAt(name, { x, y, z, heading }) {
+  function startAt(name, { x, y, z, heading, tilt }) {
     if (mode) stop();
     if (name === 'fly') launch(x, z, heading, y);
     else arrive(x, z, () => {
       world.prepare(new THREE.Vector3(x, y, z));
       const floor = world.floor(x, z, y + 3);
-      if (floor?.wet === false) stand(x, floor.height, z, heading);
-      else startWalk(x, z);
+      if (floor?.wet === false) {
+        stand(x, floor.height, z, heading);
+        if (tilt) pitch = tilt;
+      } else startWalk(x, z);
     }, y, heading);
   }
   function launch(x, z, heading, y) {
