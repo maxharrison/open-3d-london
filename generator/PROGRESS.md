@@ -78,6 +78,7 @@ Not in the order yet:
 - [ ] A brown piece of deck wall sticks out of the Shard's glass at its cut corner, near E532898 N180161.
 - [ ] A slot half a metre wide and 1.9 m deep beside the deck at E529080 N177417, and a building pit drawn too deep at E528907 N177405, both by Circus Road South.
 - [ ] Real low ground away from bridges is still filled, such as the Tower moat, which is drawn up to 7 m too high at E533665 N180686. The bare ground also has false pits, so a fix has to test it against the first return.
+- [ ] The Royal Albert Hall has a pit in the south-west, round E526568 N179566 and E526584 N179538. The survey shows an excavation there, about 45 m by 25 m and down to 8.7 m, with level ground at 18 m on all sides. `smooth.py` fills only the part near the streets, and a dip of 1 to 1.5 m stays. A rule could fill a pit with steep sides that OSM has no water, railway or cutting for.
 - [ ] Give crossings paved in coloured asphalt their own surface. They are drawn as paving. A new surface changes the tile format, so agree it first.
 
 ## Done
