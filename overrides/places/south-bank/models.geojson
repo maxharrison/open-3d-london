@@ -540,6 +540,37 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-seven",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530839,
+          180078
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/seven.glb",
+        "sha256": "19f3e7ca0830e998d87f7d202f5df2748cfe8296d176704c11f3948947766d35",
+        "far": "models/seven-far.glb",
+        "far_sha256": "3d0013d0c3d70c408350da31b3c6d0a43db8fc770c69e8b9c5047f21e61fbc75",
+        "replaces": {
+          "way/535308528": 5
+        },
+        "source": "OSM way/535308528 v5, Environment Agency LiDAR and the photos listed",
+        "reason": "The deep balconies around the angled block",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=141735244",
+            "author": "Bob Jenkin",
+            "date": "2023-12-02 09:03:51",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
     }
   ]
 }
