@@ -8,8 +8,8 @@ const POSTCODE = /^[a-z]{1,2}\d[a-z\d]? ?(\d[a-z]{0,2})?$/;
 // Small letters without accents, apostrophes and other signs.
 const plain = text => text.normalize('NFD').replace(/[̀-ͯ'’‘`.]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 
-// How many letters differ between a word and the start of another one. A letter can be wrong, missing, too many or swapped with
-// the next. Stop once there are more than most.
+// How many letters differ between a word and another one, or its start, which counts half a letter more. A letter can be wrong,
+// missing, too many or swapped with the next. Stop once there are more than most.
 function apart(word, other, most) {
   let before, last = Array.from({ length: other.length + 1 }, (_, i) => i);
   for (let i = 1; i <= word.length; i++) {
@@ -21,13 +21,13 @@ function apart(word, other, most) {
     if (Math.min(...now) > most) return Infinity;
     [before, last] = [last, now];
   }
-  return Math.min(...last);
+  return Math.min(last.at(-1), Math.min(...last) + .5);
 }
 
 export function searcher([districts, names, kinds, inside, x, z, sizes, turns, decks]) {
   const near = districts.map(name => ' ' + plain(name)), own = names.map(name => ' ' + plain(name));
-  // How well an entry fits, or nothing: 0 the whole name, 1/2 each of its words, as in park rd for Park Road, 1 its start, 2 words of it, 3 with words of the district or the kind, and
-  // 4 with a part inside a word.
+  // How well an entry fits, or nothing: 0 the whole name, 1/2 each of its words, as in park rd for Park Road, 1 its start, 2 words
+  // of it, 3 with words of the district or the kind, and 4 with a part inside a word.
   function fit(i, query, words) {
     const name = own[i];
     const kind = KINDS[kinds[i]] && ' ' + KINDS[kinds[i]].toLowerCase();
@@ -70,7 +70,7 @@ export function searcher([districts, names, kinds, inside, x, z, sizes, turns, d
       const most = word.length > 5 ? 2 : word.length > 3 ? 1 : 0, close = new Map();
       for (const other of all) if (other[0] === word[0] && other.length >= word.length - most) {
         const far = other.startsWith(word) || SHORT[word] === other ? 0 : most ? apart(word, other, most) : Infinity;
-        if (far <= most) close.set(other, far);
+        if (far < most + 1) close.set(other, far);
       }
       return close;
     }), found = [];

@@ -218,6 +218,33 @@ One row for each track, in the direction of travel. A line can have more than tw
 
 `lines.py` writes the file at the end of a build, from `models/tracks.json` of each station on the map and from the course in OSM. The DLR and the lines just below the street are not in it, because their trains and tunnels are different. For a map of many pieces, write it once at the end.
 
+### search.js
+
+The names that somebody can search for, once for the whole map. The page loads the file when somebody opens the search, and only where `index.js` has `"search": true`. It is gzipped JSON, like the names of a cell:
+
+```js
+[districts, names, kinds, inside, x, z, sizes, turns, decks]
+```
+
+The first list has the name of each district once, and the empty name for an area, which lies in none. The others have one value for each entry, sorted by name.
+
+| List | Contents |
+| --- | --- |
+| `names` | The name as in OSM. A road without a name has its number. |
+| `kinds` | 0 road, 1 path or street for walking, 2 square, 3 park, 4 station, 5 sight or known building, 6 pub, 7 area such as Soho |
+| `inside` | The number of the district |
+| `x`, `z` | Whole metres, with the same coordinates as `models.js`. The point of a street lies on the street, near its middle. |
+| `sizes` | Metres: the length of a street, half the outline of a square or park, 300 for a station, 150 for a sight, 15 for a pub and 1000 to 3000 for an area |
+| `turns` | The bearing of a street at its point, 0 to 179 degrees clockwise from north, and 0 for the rest |
+| `decks` | 1 where all of a street lies on a bridge |
+
+- Pieces of one name less than 250 m apart are one street. A piece under 50 m is left out near a piece of the same name over 200 m.
+- A district is the nearest mapped point of a suburb, quarter, neighbourhood, town or village, by most of the points of a long street. OSM has outlines only for estates.
+- A sight has a Wikidata number, or is a named building with a model.
+- Of a station, a park and a sight with the same name in one place, only the first stays.
+
+`search.py` writes the file at the end of a build. For finished tiles take the whole extract: `uv run --locked generator/src/search.py data/raw/london.osm.pbf --all`. It needs about a minute.
+
 ### Far file of a cell
 
 Bytes in this order:
