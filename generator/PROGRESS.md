@@ -83,6 +83,8 @@ Newest first.
 ### 2026-12-29: Tube stations that people can walk into
 
 - An entry of a model with `alone` takes `opens`, a list of outlines in British National Grid where people walk down into it. Its `level` is a number then, the height of the street there. The 1 m tiles have no surface inside the outlines. The ground round them goes to 1 cm above `level` over 2 m, and blends into the land up to 6 m away, but not in the roads. The 8 m tiles and the far file stay whole.
+- A corner in `opens` can have a third number. It is the height of the street there, and between two corners the height runs in a straight line. With `null`, the ground stays as it is, for the side where tracks come in. An edge with `null` at one end has the height of its other corner. Long edges need a corner wherever the slope of the street changes.
+- Tested at Liverpool Street with a hole of 155 by 245 m, and tracks at 8.3 m. The ground meets the hole within 1 cm of the given height, but not in a road. The two Clapham stations come out the same as before, byte for byte.
 - Mapped stairs that cross an outline are left out, because the model brings its own. Trees and street furniture stay 3 m away. Where people walk in, an outline ends 20 cm behind the edge of the top step, because any gap stops a person.
 - `models.js` has the mark 2 for a model below ground, and `lines.py` writes `lines.js` with the tracks between the stations. [PIECES.md](PIECES.md#linesjs) has both.
 - Each track follows its own way through OSM, also over a branch or a loop. Two tracks beside each other are pushed apart, and where two cross, one goes below the other. A track that passes a station keeps 9 m away from the one there.
