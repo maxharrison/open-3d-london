@@ -4,6 +4,7 @@ import numpy as np
 import rasterio
 from rasterio.features import rasterize
 from rasterio.windows import from_bounds
+from scipy.ndimage import binary_opening, label
 
 DSM = "data/build/dsm.tif"
 DTM = "data/build/dtm.tif"
@@ -19,6 +20,34 @@ class Lidar:
             window = from_bounds(*dsm.bounds, dtm.transform)
             ground = dtm.read(1, window=window, boundless=True, fill_value=np.nan)
             self.dtm = np.where(ground > -1000, ground, np.nan)
+
+    def rough(self, geom, step=1):
+        """The share of a footprint where the surface jumps by more than step metres to the next pixel. A roof is mostly
+        even, and a tree is not."""
+        x0, y0, x1, y1 = geom.bounds
+        c0, r0 = (max(int(v), 0) for v in ~self.transform * (x0, y1))
+        c1, r1 = (int(v) + 1 for v in ~self.transform * (x1, y0))
+        surface = self.dsm[r0:r1, c0:c1]
+        inner = geom.buffer(-1)
+        mask = rasterize([geom if inner.is_empty else inner], out_shape=surface.shape,
+                         transform=self.transform * self.transform.translation(c0, r0)).astype(bool)
+        jumps = np.concatenate([np.abs(surface[1:] - surface[:-1])[mask[1:] & mask[:-1]],
+                                np.abs(surface[:, 1:] - surface[:, :-1])[mask[:, 1:] & mask[:, :-1]]])
+        jumps = jumps[~np.isnan(jumps)]
+        return float((jumps > step).mean()) if len(jumps) else 1
+
+    def court(self, geom, level):
+        """The area of the largest place in a footprint where the survey shows less than level metres. A strip of two
+        metres does not count."""
+        ground = self.pixels(self.dtm, geom.buffer(3))
+        x0, y0, x1, y1 = geom.bounds
+        c0, r0 = (max(int(v), 0) for v in ~self.transform * (x0, y1))
+        c1, r1 = (int(v) + 1 for v in ~self.transform * (x1, y0))
+        surface = self.dsm[r0:r1, c0:c1]
+        mask = rasterize([geom], out_shape=surface.shape,
+                         transform=self.transform * self.transform.translation(c0, r0)).astype(bool)
+        places, count = label(binary_opening(mask & (surface < np.median(ground) + level), np.ones((3, 3))))
+        return int(np.bincount(places.ravel())[1:].max()) if count else 0
 
     def pixels(self, raster, geom):
         x0, y0, x1, y1 = geom.bounds

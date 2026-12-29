@@ -30,6 +30,9 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] The quay under the tower of Newfoundland, E537178 N180214, dips by up to 0.7 m. The tower hangs over it, so neither survey shows it.
 - [ ] Poplar station, way/170221172, is a brick block of five floors on the ground, E537674 N180621. The real one is a hall across the tracks, on a viaduct. The tracks stand at about 7.4 m, the platforms at 8.5 m and the roof at 16 to 19 m, over ground at about 3 m. The hall cannot be lifted before the viaduct and the platforms are drawn, which is stage 3 of [LEVELS.md](LEVELS.md). 20 stations in central and the East have tracks on a raised layer through them, such as Westferry, Pudding Mill Lane and Canary Wharf.
 - [ ] A building without a mapped material can take the wall of its mapped neighbours, as terraces already do. In central, 16,154 of 55,406 buildings without a mapped material or colour draw a red wall by chance.
+- [ ] A construction site loses its hoarding, cabins and lorries as soon as a building with a model touches it, and only the bare earth is left. Leave a site out only where the model covers most of it. Modeller found this beside the Victoria Palace Theatre, way/1243118520, which has a real site next to it. The line is in `invent` in `sites.py`.
+- [ ] A mapped tree takes the height of a building that stands close to it, when the tree itself is gone. Three stood on the terrace of County Hall with up to 29 m, and one beside the South Bank Lion with 21 m. The survey shows flat ground at the trunk in all four cases, so it could tell. The same happens at Battersea Power Station (node/12185825846 to 849, 29 to 33 m, node/12747891955 and four unmapped trees at the north corners, 24 to 35 m) and at the old City Hall (node/1735774225, 1735774358 and 3079338101, 23 to 35 m). These trees are probably real, but far too tall.
+- [ ] A build of a small area can stop in `without_hairlines` in `decks.py` with `'LineString' object has no attribute 'interiors'`. It happened with the cells 250 m around the old City Hall. The union there leaves a line beside the polygon. `polygonal` before the loop drops it.
 
 ## Next, in order
 
@@ -77,6 +80,14 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-29: The heights of the survey for the whole map
+
+- `surveyed` in `objects.py` takes the height of a building or part from the survey where OSM has none or far too few floors. It uses the median where a roof is stepped. A court that is open in the survey, a slot between tall blocks and a podium below other buildings keep their height.
+- 1,051 buildings and parts change on the whole map, 896 up and 155 down. The maintainer approved 1,057 with the first form of the rule.
+- `patch_heights.py` put them into the live map: 576 files. It builds each piece twice up to its buildings, without and with the heights, on the ground of the live map, and only what differs goes in. `build` takes the commit that built the pieces, 72c7b4f, and e555ecd for 3-0 and 4-0, and the commit of the corrections in the map, 3871fed. Then `put` makes the copy, in about two minutes.
+- Checked: all models hide the same ground, the towers keep their styles, and trees and ground are the same. Whitehall, Marylebone, One New Change and Canary Wharf were compared with the survey from above.
+- Left: two parts of the Foreign Office, way/1489424250 and way/1489424251, stay 10 m too low, because they miss the limit of the rule by centimetres. They need entries. 31 other roofs in the seven central pieces stay low beside a raised one.
 
 ### 2026-12-28: The whole map again without the humps
 

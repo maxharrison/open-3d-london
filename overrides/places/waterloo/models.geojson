@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/waterloo.glb",
-        "sha256": "0505cf5d50e4ebbf4c561260bf5c68fb93eea78074a9864310d89e4c1771361f",
+        "sha256": "28204ccf2884640f6d3258539043e9fe83f4f50d0c78e5ecb5382c6191b21f70",
         "far": "models/waterloo-far.glb",
-        "far_sha256": "a1b01c4f6b5d303619df3a41eb924b2421e87860e4695826d1705dfbadc27721",
+        "far_sha256": "6a1f9092915942d9fdacd61298e01b3a7f0c114f038a39f15d355611019413fc",
         "landmark": true,
         "replaces": {
           "way/4245075": 73,
@@ -53,7 +53,13 @@
           "way/428337482": 7,
           "way/428337487": 4,
           "way/428337494": 3,
-          "way/428337504": 5
+          "way/428337504": 5,
+          "way/428337489": 3,
+          "way/428337500": 9,
+          "way/428337507": 4,
+          "way/428337509": 5,
+          "way/428337518": 3,
+          "way/428337521": 7
         },
         "tracks": {
           "area": [[[530893.4, 179789.9], [530893.7, 179804.7], [530895.4, 179819.4], [530898.0, 179834.0], [530901.5, 179848.4], [530905.9, 179862.4], [530911.0, 179876.4], [530917.1, 179890.0], [530923.9, 179903.0], [530931.7, 179915.6], [530939.9, 179928.0], [530956.9, 179952.1], [530961.4, 179958.1], [530966.2, 179963.7], [530972.5, 179970.3], [530979.1, 179979.6], [530981.0, 179978.1], [530990.1, 179989.4], [531000.7, 179989.6], [531001.4, 179998.8], [531008.6, 179998.3], [531008.0, 179989.6], [531012.0, 179989.7], [531025.0, 179988.5], [531045.0, 179984.3], [531072.7, 179976.5], [531087.0, 179972.0], [531101.7, 179966.3], [531116.7, 179960.0], [531121.7, 179956.0], [531138.3, 179941.0], [531151.7, 179927.7], [531168.3, 179906.0], [531188.3, 179876.8], [531186.7, 179872.4], [531152.0, 179833.1], [531066.1, 179735.0], [531016.7, 179776.7], [531011.7, 179768.3], [531003.4, 179753.1], [530995.7, 179738.5], [530990.5, 179727.9], [530986.9, 179729.5], [530991.7, 179741.7], [530998.3, 179756.4], [531004.6, 179769.1], [531011.1, 179781.5], [531005.5, 179786.1], [530996.5, 179768.5], [530987.8, 179749.6], [530982.2, 179736.6], [530975.7, 179739.1], [530977.4, 179747.4], [530981.2, 179761.9], [530987.3, 179780.5], [530993.4, 179795.0], [530990.6, 179797.1], [530987.4, 179799.1], [530985.1, 179794.2], [530981.1, 179784.5], [530977.0, 179772.1], [530973.4, 179759.8], [530970.6, 179748.2], [530964.7, 179749.0], [530966.7, 179761.0], [530969.2, 179772.5], [530972.2, 179783.0], [530976.0, 179794.3], [530980.0, 179803.7], [530974.2, 179807.0], [530971.9, 179802.3], [530968.2, 179793.3], [530965.4, 179785.0], [530962.1, 179773.0], [530960.4, 179765.4], [530958.5, 179754.3], [530954.3, 179754.8], [530955.9, 179766.3], [530957.9, 179777.3], [530961.0, 179789.4], [530964.0, 179799.4], [530968.1, 179810.3], [530970.9, 179808.8], [530965.5, 179812.2], [530960.5, 179816.2], [530947.4, 179821.5], [530945.2, 179812.3], [530942.6, 179797.5], [530937.0, 179759.4], [530935.1, 179736.9], [530935.7, 179690.7], [530935.6, 179668.9], [530934.1, 179626.2], [530933.9, 179605.6], [530934.4, 179584.7], [530898.4, 179583.1], [530897.4, 179612.6], [530897.3, 179627.3], [530898.4, 179701.3], [530898.3, 179716.3], [530897.5, 179731.0], [530894.2, 179775.2]]],
@@ -169,6 +175,192 @@
             "page": "https://commons.wikimedia.org/wiki/File:London_,_Lambeth_-_Station_Approach_-_geograph.org.uk_-_1780178.jpg",
             "author": "Lewis Clarke",
             "date": "2010-03-11",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-inside",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531025,
+          179851
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/waterloo-inside.glb",
+        "sha256": "5d01861e77606676d1e15d195bcf1b20bf1e26466a64804796f9a6f5d3599ddd",
+        "far": "models/waterloo-inside-far.glb",
+        "far_sha256": "641a964e22ff55abc649554e8b5c911f1daf42d998c8fba8715f94da34d486b4",
+        "alone": true,
+        "level": 3.61,
+        "source": "OSM level tags for the gates, balcony, stairs, moving stairs, shops, kiosks, clock and lower hall, EA 1 m LiDAR for the ground below the lower hall, the listed photos for heights, shapes and colours. The model of the Underground gives the place of its three gates.",
+        "reason": "The hall of the station is a large empty floor. It has no ticket gates, shops, clock, lower hall or ways to Waterloo Road, York Road and the Underground.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Concourse_at_Waterloo_Station,_London_SE1_-_geograph.org.uk_-_5206598.jpg",
+            "author": "Christine Matthews",
+            "date": "2016-11-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Refurbished_international_platforms_at_London_Waterloo.jpg",
+            "author": "David Wheatley",
+            "date": "2023-08-13 19:40:37",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_station_concourse,_July_2024.jpg",
+            "author": "PEPSI697",
+            "date": "2024-07-07 17:42:08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_International_Railway_Station_Conversion-London-Architect_Erik_Behrens.jpg",
+            "author": "Erik Behrens",
+            "date": "2024-05-01",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_original_Eurostar_station_-_geograph.org.uk_-_6856327.jpg",
+            "author": "Mr Ignavy",
+            "date": "2021-06-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_Underground_in_Waterloo_Station_-_geograph.org.uk_-_4409503.jpg",
+            "author": "Mike Pennington",
+            "date": "2015-03-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Waterloo,_October_13th_2025.jpg",
+            "author": "Southsea_Matt",
+            "date": "2025-10-13 18:05:49",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Waterloo_Railway_Station_(August_2023)_01.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-07 18:32:05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20180219_103417_(49374046698).jpg",
+            "author": "Irid Escent",
+            "date": "2018-02-19 10:34",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20180504_161147_(49374639207).jpg",
+            "author": "Irid Escent",
+            "date": "2018-05-04 16:11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20180905_125514_(49374598577).jpg",
+            "author": "Irid Escent",
+            "date": "2018-09-05 12:55",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20181018_143713_(49374486582).jpg",
+            "author": "Irid Escent",
+            "date": "2018-10-18 14:37",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20181018_143843_(49374454267).jpg",
+            "author": "Irid Escent",
+            "date": "2018-10-18 14:38",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20181203_104042_(49374307987).jpg",
+            "author": "Irid Escent",
+            "date": "2018-12-03 10:40",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20181203_104146_(49374246527).jpg",
+            "author": "Irid Escent",
+            "date": "2018-12-03 10:41",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_20181203_104512_(49373985176).jpg",
+            "author": "Irid Escent",
+            "date": "2018-12-03 10:45",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_concourse,_mid-morning_2021-02-25,_part_1.jpg",
+            "author": "OwenBlacker",
+            "date": "2021-02-25 11:16:36",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_retail_balcony_1.JPG",
+            "author": "Winstonsmith99",
+            "date": "2013-06-16 18:12:12",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_retail_balcony_7.JPG",
+            "author": "Winstonsmith99",
+            "date": "2013-06-16 18:18:57",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_station,_The_Sidings_shopping_centre_(1).jpg",
+            "author": "AndyScott",
+            "date": "2022-10-28 12:13:18",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_station,_The_Sidings_shopping_centre_(2).jpg",
+            "author": "AndyScott",
+            "date": "2022-10-28 12:15:23",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-front",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531025,
+          179851
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/waterloo-front.glb",
+        "sha256": "456d2064cb48de43b803bf36e27f03a9413a3df8930ea4ecb5b6b9ea6f2ced38",
+        "far": "models/waterloo-front-far.glb",
+        "far_sha256": "e5d09833adbd14aa9b3776d8500863a9c5b3a02106d150141f3a12849b0a8418",
+        "alone": true,
+        "level": 3.61,
+        "source": "OSM relation/13907886 v2 for the glass roof and way/256368375 v7 for the footbridge, EA 1 m LiDAR (first return DSM) for the nine ridges, the heights and the old bridge, the listed photos for the shapes and colours.",
+        "reason": "The map has no glass roof over the side road and no bridges between the station and Waterloo Road.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Interconnecting_bridges_between_Waterloo_and_Waterloo_East_stations.JPG",
+            "author": "Rept0n1x",
+            "date": "2010-04-10",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_Station_-_rear_concourse_-_geograph.org.uk_-_642000.jpg",
+            "author": "Terry Johnson",
+            "date": "2006-06-21",
             "licence": "CC BY-SA 2.0"
           }
         ]

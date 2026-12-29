@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/paddington.glb",
-        "sha256": "257b3ae864862b5fa08f9f28001aa3b1f2c3e2243c533d7c85a3d59cac6f3d45",
+        "sha256": "0d0ad44702a027728672ab0c01af99736b6481299bb43e48f45fedbd02385b85",
         "far": "models/paddington-far.glb",
-        "far_sha256": "dd01f23960bc3eb095c1b14bf08fbd1ae88a91e2955d4253b162a7264bdaec75",
+        "far_sha256": "707ed57e759bc8c2a13323eec6c6431e6379cbeff138eb963ab7ab6db93d5a9e",
         "landmark": true,
         "replaces": {
           "way/1540847324": 1,
@@ -115,6 +115,268 @@
             "author": "David Hawgood",
             "date": "2013-07-07",
             "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-paddington-inside",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526563,
+          181378
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/paddington-inside.glb",
+        "sha256": "a22fd0ab0be76b4c9ade026340ab32ed324e72babdc7a5d26b29c0cda3ca780c",
+        "far": "models/paddington-inside-far.glb",
+        "far_sha256": "92b2c935bfde34610f1e9ccbbe5ca28a45c7b68073159e4a9778d7578a1689de",
+        "alone": true,
+        "level": 24.14,
+        "source": "OSM for the places of the shops, gates, stairs and escalators, the photos listed for their looks and heights, and the EA 1 m LiDAR for the roof they were measured against",
+        "reason": "The hall between the trains and the hotel was an empty floor: no gates, no shops, no boards, no galleries.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Above_the_Lawn_-_Paddington_Station_-_geograph.org.uk_-_7730533.jpg",
+            "author": "Stephen McKay",
+            "date": "2024-03-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Canopy_window_at_the_north-west_end_of_Paddington_Station_-_geograph.org.uk_-_2186408.jpg",
+            "author": "Steve Daniels",
+            "date": "2010-08-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_paddington_station_trainshed_interior_2025_dllu.jpg",
+            "author": "Daniel Lu (User:dllu)",
+            "date": "2025-09-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_roof_of_Paddington_station_-_geograph.org.uk_-_7396641.jpg",
+            "author": "Marathon",
+            "date": "2023-02-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_concourse,_London,_May_2022_(1).jpg",
+            "author": "Gazamp",
+            "date": "2022-05-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_concourse,_London,_May_2022_(3).jpg",
+            "author": "Gazamp",
+            "date": "2022-05-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-12-21_Paddington_station_-_01.jpg",
+            "author": "ChodHound",
+            "date": "2024-12-21 14:54:45",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-12-21_Paddington_station_-_03.jpg",
+            "author": "ChodHound",
+            "date": "2024-12-21 14:55:10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-12-21_Paddington_station_-_05.jpg",
+            "author": "ChodHound",
+            "date": "2024-12-21 14:55:31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2024-12-21_Paddington_station_-_07.jpg",
+            "author": "ChodHound",
+            "date": "2024-12-21 14:56:03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Paddington_Station_2024-11-22.jpg",
+            "author": "Rosmarie Voegtli",
+            "date": "2024-11-22 12:34:45",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_station,_Platforms_-_2024-08-13.jpg",
+            "author": "Till Westermayer",
+            "date": "2024-08-13 12:27:39",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_station_platforms_2026-05-20.jpg",
+            "author": "Matt Brown",
+            "date": "2026-05-20 15:32:36",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_-_geograph.org.uk_-_8030445.jpg",
+            "author": "N Chadwick",
+            "date": "2023-07-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_-_geograph.org.uk_-_7906176.jpg",
+            "author": "N Chadwick",
+            "date": "2023-03-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_food_court_-_geograph.org.uk_-_8075551.jpg",
+            "author": "N Chadwick",
+            "date": "2023-09-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Main_Concourse,_Paddington_Station_-_geograph.org.uk_-_7168720.jpg",
+            "author": "Roger Cornfoot",
+            "date": "2022-05-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_%E2%80%93_20180421_144749_(40714509725).jpg",
+            "author": "Irid Escent",
+            "date": "2018-04-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_%E2%80%93_20180421_144909_(41605835911).jpg",
+            "author": "Irid Escent",
+            "date": "2018-04-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_%E2%80%93_20180421_145036_(41605743811).jpg",
+            "author": "Irid Escent",
+            "date": "2018-04-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_The_Lawn_And_Central_Area.jpg",
+            "author": "Simeon87",
+            "date": "2017-01-13 21:49:54",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_The_Lawn.jpg",
+            "author": "Stephen McKay",
+            "date": "2009-06-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Stairs_at_The_Lawn_in_Paddington_Station,_London.jpg",
+            "author": "Simeon87",
+            "date": "2017-01-13 21:48:55",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof_Lawn_area_of_Paddington_Station_2008-01-25.jpg",
+            "author": "SNappa2006",
+            "date": "2008-01-25 18:13:59",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clock,_Paddington_Station_-_geograph.org.uk_-_8275043.jpg",
+            "author": "N Chadwick",
+            "date": "2024-01-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Buffers,_Paddington_Station_-_geograph.org.uk_-_5799458.jpg",
+            "author": "N Chadwick",
+            "date": "2018-04-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_Paddington_railway_station_from_Praed_Street_-_geograph.org.uk_-_2943154.jpg",
+            "author": "Jaggery",
+            "date": "2012-05-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-paddington-front",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526563,
+          181378
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/paddington-front.glb",
+        "sha256": "8685feb20fe6caf72b12904b229c24d4002e1b917453539ceb3edb13c965db80",
+        "far": "models/paddington-front-far.glb",
+        "far_sha256": "f52f7680ed2938315d465313000ac64dc00f832ee76ef6e390b8411d1e528d33",
+        "alone": true,
+        "level": 24.14,
+        "replaces": {
+          "relation/10134468": 2,
+          "way/971387735": 2
+        },
+        "source": "OSM relation/10134468 v2 and way/971387735 v2 for the outlines, EA 1 m LiDAR (first return DSM) for the height of each part and of the canopy, and the photos listed for the ways in, the canopy and the glass box",
+        "reason": "The generated building in Eastbourne Terrace had no way through to the trains, and the glass canopy in front of it was a solid block.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_covered_concourse_leading_to_Paddington_Station_taxi_rank_-_geograph.org.uk_-_3545482.jpg",
+            "author": "David Hawgood",
+            "date": "2013-07-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Bishop%27s_Street_station_entrance_front.jpg",
+            "author": "TheFrog001",
+            "date": "2020-08-08 12:21:52",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington,_station_entrance_-_geograph.org.uk_-_4919156.jpg",
+            "author": "Mike Faherty",
+            "date": "2016-04-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Clock,_Paddington_Station_-_geograph.org.uk_-_8275043.jpg",
+            "author": "N Chadwick",
+            "date": "2024-01-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eastbourne_Terrace_entrance_into_Paddington_Station_-_geograph.org.uk_-_1391302.jpg",
+            "author": "Rob Purvis",
+            "date": "2009-07-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_station_main_line_entrance_25th_May_2022_02.jpg",
+            "author": "Sunil060902",
+            "date": "2022-05-25 13:48:41",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Paddington_Station_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08 11:09:23",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_line_entrance_at_Paddington,_August_2021.jpg",
+            "author": "The wub",
+            "date": "2021-08-08 15:36:57",
+            "licence": "CC BY-SA 4.0"
           }
         ]
       }

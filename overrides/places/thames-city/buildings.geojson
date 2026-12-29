@@ -22,7 +22,7 @@
         },
         "source": "https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Wandsworth_Road,_London,_November_2025_(1).jpg (Gazamp, 2025-11, CC BY-SA 4.0)",
         "reason": "No. 8 Thames City, Nine Elms. A tower of about 177 m with a stepped roof and a pale grey grid, seen in this direction in the photo. OSM gives it no height, and the build takes that from LiDAR.",
-        "reviewed": false
+        "reviewed": true
       }
     },
     {
@@ -46,7 +46,7 @@
         },
         "source": "https://commons.wikimedia.org/wiki/File:Skyscrapers_from_Wandsworth_Road,_London,_November_2025_(1).jpg (Gazamp, 2025-11, CC BY-SA 4.0)",
         "reason": "No. 9 Thames City, Nine Elms. A tower of about 125 m with a stepped roof and a pale grey grid, seen in this direction in the photo. OSM gives it no height, and the build takes that from LiDAR.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

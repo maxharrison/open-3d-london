@@ -1,0 +1,204 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-hms-belfast",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533257,
+          180371
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.11,
+        "file": "models/hms-belfast.glb",
+        "sha256": "7ed8f0c910ff5e35997da5075547a0412ba660930e5fb6d713e8c9042a900e36",
+        "far": "models/hms-belfast-far.glb",
+        "far_sha256": "9a903a76258db640c4169b3659e38709686660d1eed209a9ff4b9d33230300e1",
+        "replaces": {
+          "way/5006061": 40,
+          "way/1367195722": 2,
+          "way/1367195723": 2,
+          "way/1420435867": 1,
+          "way/1420435868": 1,
+          "way/1420435869": 1,
+          "way/1420435870": 1,
+          "way/1420435871": 1,
+          "way/1420435872": 1,
+          "way/1420435873": 1,
+          "way/1420435874": 1,
+          "way/1420435875": 1,
+          "way/1420435876": 1,
+          "way/1420435877": 1,
+          "way/1420435878": 1,
+          "way/1420435879": 1,
+          "way/1420435880": 1,
+          "way/1420435881": 1,
+          "way/1420435882": 1,
+          "way/1420435883": 1,
+          "way/1420435884": 1,
+          "way/1420435885": 1,
+          "way/1420435886": 1,
+          "way/1420435887": 1,
+          "way/1420435888": 1,
+          "way/1420435889": 1,
+          "way/1420435890": 1,
+          "way/1420435891": 1,
+          "way/1420435892": 2,
+          "way/203708832": 4,
+          "way/203708834": 4,
+          "way/203708835": 6,
+          "way/203708840": 6,
+          "way/203708844": 4
+        },
+        "source": "OSM way/5006061 v40 and its parts for the plan, the EA LiDAR first return DSM (2017 to 2020) for the heights, and the photos listed for the masts, the funnels and the paint.",
+        "reason": "The generated blocks hide the warship: her hull and its camouflage, the turrets, the bridge, the funnels and the masts.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_2025-09-08.jpg",
+            "author": "martin_vmorris",
+            "date": "2025-09-08 16:37:12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2026-08-03_-_HMS_Belfast_-_01.jpg",
+            "author": "jeremySO",
+            "date": "2026-08-03 11:50:53",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2026-08-03_-_HMS_Belfast_-_04.jpg",
+            "author": "jeremySO",
+            "date": "2026-08-03 09:47:41",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2026-08-03_-_HMS_Belfast_-_08.jpg",
+            "author": "jeremySO",
+            "date": "2026-08-03 09:48:18",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2026-08-03_-_HMS_Belfast_-_16.jpg",
+            "author": "jeremySO",
+            "date": "2026-08-03 10:16:20",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2026-08-03_-_HMS_Belfast_-_25.jpg",
+            "author": "jeremySO",
+            "date": "2026-08-03 10:27:51",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:21_August_2023_IWM_HMS_Belfast_01.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2023-08-21 10:29:27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_-_2023-10-26.jpg",
+            "author": "Ben Salter",
+            "date": "2023-10-26 15:44:49",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_2025-01-24.jpg",
+            "author": "LimeSpiked",
+            "date": "2025-01-24 18:14:27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_2025-07-13.jpg",
+            "author": "Strange Luke",
+            "date": "2025-07-13 11:56:49",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bow_view_of_HMS_Belfast_-_geograph.org.uk_-_1673563.jpg",
+            "author": "Peter Langsdale",
+            "date": "2004-08-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-hms-belfast-brow",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          533290,
+          180330
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": "sea",
+        "file": "models/hms-belfast-brow.glb",
+        "sha256": "6261693917edc0751a6437db6fbb69e8b4880b2d4fdf2fd1bdca75759ea56e28",
+        "far": "models/hms-belfast-brow-far.glb",
+        "far_sha256": "1b398bd49fe78b3d7dec76192d96ecc2bbce7b95324eeaa3f316b6c41f9ce4eb",
+        "replaces": {
+          "way/203708831": 10,
+          "way/203708833": 2,
+          "way/203708837": 2,
+          "way/1184231799": 4,
+          "way/1184231798": 1
+        },
+        "source": "OSM way/203708831, 203708833 and 203708837 for the bridge and the dolphins, way/1184231799 and 1184231798 for the pavilion, the EA LiDAR first return DSM (2017 to 2020) for the heights, and the photos listed for the trusses, the piles and the posts.",
+        "reason": "The map draws the bridge as a flat pier below the deck of the ship, the dolphins as low platforms and the pavilion as an old shop.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:21_August_2023_IWM_HMS_Belfast_04.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2023-08-21 10:38:55",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:21_August_2023_IWM_HMS_Belfast_01.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2023-08-21 10:29:27",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2026-08-03_-_HMS_Belfast_-_01.jpg",
+            "author": "jeremySO",
+            "date": "2026-08-03 11:50:53",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_2025-09-08.jpg",
+            "author": "martin_vmorris",
+            "date": "2025-09-08 16:37:12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_2025-07-13.jpg",
+            "author": "Strange Luke",
+            "date": "2025-07-13 11:56:49",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_-_2023-10-26.jpg",
+            "author": "Ben Salter",
+            "date": "2023-10-26 15:44:49",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
