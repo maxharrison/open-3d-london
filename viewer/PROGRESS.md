@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Count where people go
+
+The page counts in memory in which cells people are and for how long, by way of travel, and sends it to `/visits` when it is hidden. The database keeps only the totals of each day. README.md has the rules under "Visits", and the page about the map tells people. The email list is unchanged.
+
+Checked with `wrangler dev --local`: 24 kinds of bad messages are refused and leave nothing in the database, numbers are capped, and all of the email list works as before. In Chrome, Firefox and WebKit the totals are what was walked, driven and looked at. Nothing counts twice when the page is hidden again or closed. A driven browser and a page from disk send nothing, and without a server the page goes on.
+
+Open: trains are on another branch. `tube` counts once `roam.js` there says `aboard`. The free camera counts as the way that it was opened from.
+
 ### 2026-12-28: Models with a wheel and with water
 
 `models.js` turns the parts of a model that its file marks, for the London Eye, and draws a material named `water` like the lakes. [README.md](README.md#levels-of-detail) has the form. Models without these names look as before, to the pixel.

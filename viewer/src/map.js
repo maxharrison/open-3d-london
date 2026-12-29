@@ -25,6 +25,7 @@ import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
 import { setupTracks } from './tracks.js';
+import { setupVisits } from './visits.js';
 
 const CELL = 768;
 
@@ -350,7 +351,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const world = setupCollision(stream, models, rich ? [street, sites] : [street]), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
-  let arriving = false, arrivals = 0;
+  let arriving = false, arrivals = 0, trips = 0;
   function arrive(x, z, then, y = controls.target.y, heading = 2.53) {
     const id = ++arrivals;
     arriving = true;
@@ -418,6 +419,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       stream.expect(spot.drive);
     },
     start(mode, spot) {
+      trips++;
       stopFocus();
       travel.stop();
       stream.expect();
@@ -490,6 +492,18 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       redraw();
     },
     muted: () => driving.muted, mute: () => driving.mute()
+  });
+  setupVisits({
+    // roaming.aboard is true in a train.
+    way: () => roaming.aboard ? 'tube' : document.body.dataset.mode ?? 'look',
+    // Nobody is in one square who looks at half the city, or at the menu.
+    square() {
+      if (ui.open || arriving || !travel.active && controls.getDistance() > 1500) return;
+      const { x, z } = travel.pos, name = Math.floor((x + west) / CELL) + '_' + Math.floor((z + north) / CELL);
+      return stream.cells.has(name) && name;
+    },
+    trip: () => arrivals + trips,
+    still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
   if (!location.hash && spots.length) ui.openStart();
   if (timing) testSpeed({

@@ -1,9 +1,9 @@
 {
-  // Static files, and a little code for the email list at /updates. See README.md, Put the map online.
+  // Static files, and a little code for the email list at /updates and the totals of visits at /visits. See README.md, Put the map online.
   "name": "open-3d-london",
   "main": "server/updates.js",
   "compatibility_date": "2026-12-26",
-  "assets": { "directory": "../out/site", "run_worker_first": ["/updates", "/updates/leave"] },
+  "assets": { "directory": "../out/site", "run_worker_first": ["/updates", "/updates/leave", "/visits"] },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "open-3d-london-updates",
@@ -11,7 +11,10 @@
     "database_id": "2772654f-7cba-46ee-970c-e66639e81553",
     "migrations_dir": "server/migrations"
   }],
-  // Five sign-ups a minute from one IP address.
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 5, "period": 60 } }],
+  // Five sign-ups a minute from one IP address, and ten messages about visits.
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 5, "period": 60 } },
+    { "name": "VISITS_LIMIT", "namespace_id": "2", "simple": { "limit": 10, "period": 60 } }
+  ],
   "routes": [{ "pattern": "open-3d-london.maxharrison.me", "custom_domain": true }]
 }
