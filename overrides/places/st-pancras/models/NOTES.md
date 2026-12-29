@@ -34,7 +34,7 @@ The direction is the way a person walks in, in degrees clockwise from north. All
 | E530014.8 N183110.7 and E530008.6 N183107.6 | 333 | 17.44 m | The escalators and the stair to the Thameslink trains. Their platforms lie deep below and are left out. |
 | E530125.8 N182904.7 | 153 | 17.44 m | The south end of the arcade, the way to the western ticket hall and Euston Road. |
 
-The floor lies .44 m above the floor of the first two gates. To join the Tube model, take out `underground` and let the floor slope down to them. Behind the second gate the floor of the model lies over the Tube's stair, so it needs a hole there.
+The floor lies .44 m above the floor of the first two gates. To join the Tube model, take out `underground` and let the floor slope down to them. Behind the second gate the floor of the model lies over the Tube's stair. `TUBE_OPEN = True` in `st-pancras-inside.py` cuts a hole of 3.3 by 7 m there and leaves out the gate. Its corners are E530076.27 N183154.19, E530079.13 N183155.81, E530082.59 N183149.73 and E530079.72 N183148.10.
 
 The numbers for the arch of node/4281073750 put it 1.8 m before the corner of the hotel in OSM. The model has a block of brick for it, the end of the forecourt, which the survey shows and OSM has only as walls. The second arch in those notes, node/3951413141 at E530166.70 N182868.30, lies in the front of the ramp on Euston Road, 26 m before the hotel. It is not in this model.
 

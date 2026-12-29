@@ -508,6 +508,10 @@ ROAD = s.box(-8.35, station.ROAD[0], 100.4, station.ROAD[1])
 # The open ends of the ways, where a wall of the station has a door or an arch.
 DOORS = s.union_all([s.box(-27.4, 97.9, -26.2, 102.2), s.box(-25.3, 115.1, -24.3, 119.3), s.box(83.25, 96.4, 84, 104.6), s.box(99.55, 268, 100, 273), s.box(24, 341.5, 29.4, 342)])
 HOLES = s.union_all([s.box(u0, v0, u1, v1) for u0, u1, v0, v1 in VOIDS])
+# True opens the floor over the Tube's stair between the eastern escalators and leaves out its gate. The Tube model has to be on
+# the map then, and the ground has to be cut there.
+TUBE_OPEN = False
+TUBE_STAIR = s.Polygon([(89.78, 246), (93.06, 246.13), (93.36, 239.14), (90.06, 239)] if TUBE_OPEN else [])
 
 
 def level(u, v):
@@ -562,7 +566,7 @@ def arches(m, w, z, top, n):
 
 def street(m, detail):
     """The floor, the ceiling, the walls and the fronts of the shops."""
-    cover(m, FLOOR, ROOM.difference(HALLS).difference(s.union_all(SLOPES)), STREET)
+    cover(m, FLOOR, ROOM.difference(HALLS).difference(s.union_all(SLOPES)).difference(TUBE_STAIR), STREET)
     for shape in SLOPES:
         cover(m, FLOOR, ROOM.intersection(shape), level)
     cover(m, STEEL if detail else WHITE, ROOM.difference(HALLS).difference(HOLES), UNDER, False)
@@ -796,6 +800,8 @@ def shut(m, w, t0, t1, z, high, detail):
 def underground(m, detail):
     """Plain closed gates before every way down: two of the Tube, those of the trains deep below, and the one in the south."""
     for name, (p, d) in TUBE.items():
+        if TUBE_OPEN and name == "escalators":
+            continue
         w = Line(p, np.add(p, d))           # t runs into the Tube
         z, deep = TUBE_FLOOR, {"hall": .4, "escalators": 3}[name]
         for h in (-1, 1):
