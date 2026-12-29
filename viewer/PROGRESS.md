@@ -34,6 +34,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Count which sites visitors come from
+
+A link such as `/?from=hn` counts one visit from that site in the new table `sources`: day, source and visits, and nothing else. Only the names in `sources.js` count. README.md says how to read the totals, under "Visits". The page about the map tells people.
+
+Checked with `wrangler dev --local`: 16 messages, of which only the known names count, the limits, and all earlier checks of the visits and the email list. In Chrome, Firefox and WebKit a link counts once and the name leaves the address. A reload, an unknown name, a driven browser and a page from disk count nothing.
+
 ### 2026-12-29: Nobody falls through the street into the Tube
 
 Modeller saw people fall from Oxford Street into the tunnel at the start of a walk. For a moment the ground of the street was gone, and the tunnel was the only floor left. Three things took the ground away.

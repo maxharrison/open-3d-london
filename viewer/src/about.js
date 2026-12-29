@@ -36,7 +36,8 @@ export const about = `
   <h2>What the page counts</h2>
   <p>I want to know which parts of London people visit, to improve those first. So the page counts in which squares of 768 metres
     you are, for how many seconds, and whether you walk, cycle, drive, fly, ride the Tube or look around. It also counts in which
-    square a trip starts. It sends these numbers to this website when you close the page or go to another tab.</p>
+    square a trip starts. It sends these numbers to this website when you close the page or go to another tab. If you came through a
+    link that names its site, such as Hacker News, it also counts one visit from there.</p>
   <p>The database keeps only the totals of all visitors for each day. It does not contain your IP address, your browser, your
     route or anything else about you. The page stores nothing on your device for this. The database is at Cloudflare, in the
     European Union. Cloudflare also runs this website. It uses your IP address for a moment to stop too many messages.</p>

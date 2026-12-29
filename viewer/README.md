@@ -14,6 +14,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `about.js` | The credits, the page that invites people to help, and the addresses of the source code and the article |
 | `places.js` | The places on the start screen |
 | `updates.js`, `consent.js` | The card for updates by email with the list of what is planned, the privacy text, and the words that people agree to |
+| `sources.js` | The names of the sites that links can come from |
 | `visits.js` | Counts in which squares people are, for the totals of each day |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
@@ -195,6 +196,12 @@ Run the migration before the deploy, as for the email list. To read the totals o
 
 ```sh
 npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "SELECT square, way, SUM(starts) AS starts, SUM(visits) AS visits, SUM(seconds) AS seconds FROM visits WHERE day >= date('now', '-30 days') GROUP BY square, way ORDER BY seconds DESC"
+```
+
+A link such as `https://open-3d-london.maxharrison.me/?from=hn` counts a visit from that site, in the table `sources`. Only the names in `sources.js` count, so add a new one there and deploy before the link goes out. The visit goes in a message of its own, and nothing ties it to the squares. A reload does not count again. To read the totals of the last 30 days:
+
+```sh
+npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "SELECT source, SUM(visits) AS visits FROM sources WHERE day >= date('now', '-30 days') GROUP BY source ORDER BY visits DESC"
 ```
 
 ## Test another computer
