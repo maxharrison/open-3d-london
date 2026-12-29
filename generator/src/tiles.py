@@ -18,7 +18,7 @@ from cells import CELL, ORIGIN, OUT, TILE, inside, pack_mesh, planes, read_area,
 from decks import ABUTMENT, DEPTH, PAVED, dig_streets, lay_out, polygonal, structure
 from far import HEIGHTS, write_far
 from models import ways_down
-from sites import dig, moved as from_cell
+from sites import along, dig, moved as from_cell
 from spans import join_models
 from tracks import lay_beds, platforms
 from terraces import climb, find_terraces, guards, sample, side_walls, without_modelled
@@ -398,8 +398,9 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
     dig_streets(dips, origin, heights, smoothed)
     # The pavement meets the top step of a stair that leads down into a model, or the floor of its hall. It lies a kerb
     # above these heights, and 1 cm above the model, or the two would flicker where they overlap.
-    opened = [(s.transform(area, lambda xy: (xy - origin) * [1, -1]), level) for area, level in opened]
-    dig([(area, area.buffer(20), level + .01 - KERB, False) for area, level in opened],
+    opened = [(s.transform(area, lambda xy: (xy - origin) * [1, -1]), levels) for area, levels in opened]
+    dig([(area, area.buffer(20), along(area, [None if level is None else level + .01 - KERB for level in levels]),
+          False) for area, levels in opened],
         [s.transform(p, lambda xy: (xy - origin) * [1, -1]) for kind in ROADS for p in layers[kind]], heights, smoothed)
     lay_out(decks, layers, origin, heights, smoothed)
     roads = [deck for deck in decks if not deck.rail]

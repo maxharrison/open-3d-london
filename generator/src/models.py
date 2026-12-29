@@ -127,7 +127,8 @@ def check_alone(patch, folder, current):
         deep(files)
     opens = props.get("opens", [])
     require(not opens or type(level) in (int, float), "a model that opens the ground needs a height as its level")
-    require(all(s.Polygon(ring).is_valid for ring in opens), "each ring in opens has to be a valid outline")
+    require(all(s.Polygon([corner[:2] for corner in ring]).is_valid for ring in opens),
+            "each ring in opens has to be a valid outline")
     return files | {"id": patch["id"], "point": places[0][:2], "role": "alone", "level": level,
                     "places": [[*place, name] for place, name in zip(places, names)],
                     "buildings": list(props.get("replaces", {})), "barriers": fences(props)}
@@ -171,8 +172,10 @@ def entries(names):
 
 
 def ways_down(names=None):
-    """Where people walk from the street down into a model, as (area, height of the street there)."""
-    return [(s.Polygon(ring), props["level"]) for props in entries(names) for ring in props.get("opens", ())]
+    """Where people walk from the street down into a model, as (area, height of the street at each corner). The height
+    is None where the ground stays as it is, such as where tracks come in."""
+    return [(s.Polygon([corner[:2] for corner in ring]), [(*corner, props["level"])[2] for corner in ring])
+            for props in entries(names) for ring in props.get("opens", ())]
 
 
 def halls(names=None):
