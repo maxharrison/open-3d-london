@@ -25,13 +25,21 @@ def entry(row, outline, part, fallback=None):
             "height": height, "how": how, "parts": [], "outline": outline}
 
 
+def correct(b, surveyed, row, *around):
+    """Take over what the survey knows better than OSM."""
+    found = surveyed(row, *around)
+    if found is not row:
+        b["height"], b["how"] = found[3], "LiDAR p90, because OSM has no height or too few floors"
+    return found
+
+
 def load():
     """Footprints the generator draws, with the height it uses for each. A
     multipolygon gives one entry per polygon, as the generator draws them."""
     outlines, children, detached = footprints(features("buildings"))
     areas = [(cover(tags), g) for tags, g in features("areas")]
     lidar = Lidar() if os.path.exists(DSM) else None
-    missing, counted = estimator(outlines, [g for kind, g in areas if kind == "garden"],
+    missing, counted, surveyed = estimator(outlines, [g for kind, g in areas if kind == "garden"],
                                  [g for kind, g in areas if kind == "construction"], lidar)
     buildings = []
     for row, rows in zip(outlines, children):
@@ -40,10 +48,15 @@ def load():
             b = entry((*row[:3], 0, row[4]), row[0], False, (height, how))
         else:
             b = entry(row, row[0], False, row[3] or missing(row[0], parts=rows))
-        b["parts"] = [entry(part, row[0], True, (b["height"], "height of the outline below")) for part in rows]
+        whole = correct(b, surveyed, (*row[:3], b["height"], row[4]), rows)
+        b["parts"] = [entry(part, row[0], True, (whole[3], "height of the outline below")) for part in rows]
+        for child, part in zip(b["parts"], rows):
+            correct(child, surveyed, part, rows, whole)
         buildings += [b, *b["parts"]]
     for row in detached:
-        buildings.append(entry(row, row[0], True, row[3] or missing(row[0], outline=False)))
+        b = entry(row, row[0], True, row[3] or missing(row[0], outline=False))
+        correct(b, surveyed, (*row[:3], b["height"], row[4]))
+        buildings.append(b)
 
     # LiDAR sees only the top surface, so measure each height where nothing taller is drawn above it.
     for b in buildings:
