@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import rasterio
 import shapely as s
+from scipy.sparse import coo_array
+from scipy.sparse.csgraph import connected_components
 
 import far
 from cells import CELL, ORIGIN, TILE, cell_of, load, pack_mesh, read_mesh, save, unpack
@@ -108,7 +110,9 @@ def build(folder, code, places, first, last):
     script.write_text(script.read_text().replace(
         "\nMARGIN = 1", f"\nPIECES['patch'] = {tuple(first)}, {tuple(last)}\nMARGIN = 1", 1))
     script = folder / "scripts/build.sh"
-    script.write_text(script.read_text().replace("\n./scripts/viewer.sh", ""))
+    # The page and the trains are for the whole map.
+    script.write_text(script.read_text().replace("\n./scripts/viewer.sh", "").replace(
+        "\nuv run --locked generator/src/lines.py", ""))
     with open(folder / "build.log", "w") as log:
         if subprocess.run(["bash", "./scripts/build.sh"], cwd=folder, stdout=log, stderr=log,
                           env=os.environ | {"AREA": "patch", "STRICT": "1"}).returncode:
@@ -267,6 +271,10 @@ def carry(live, old, new, kinds):
             was = Counter({shape: count for shape, count in here.items() if squares([shape]) & where})
             now = Counter({shape: count for shape, count in now.items() if squares([shape]) & where})
         gone, kept = was - now, []
+        if gone - here:
+            # Where the block cuts the same ground into other triangles, all of them change together.
+            own_way, block_way = alike(here - was, was - here, gone)
+            gone, now = gone - block_way + own_way, now + (block_way & now)
         for row, shape in zip(own, map(tuple, vertices[own].reshape(-1, 9).tolist())):
             if gone[shape] > 0:
                 gone[shape] -= 1
@@ -283,6 +291,34 @@ def carry(live, old, new, kinds):
     # Leave out the corners that nothing uses any more.
     used, index = np.unique(index, return_inverse=True)
     return pack_mesh([3 * len(group) for group in groups], np.concatenate(corners)[used], index.ravel()) + rest
+
+
+def alike(live, block, gone):
+    """The triangles that only the map has and those that only the block has, in the places where one of them goes. Both
+    cover the same ground there."""
+    shapes = [*live, *block]
+    if not live or not block:
+        return Counter(), Counter()
+    plans = s.polygons(np.reshape(shapes, (-1, 3, 3))[..., :2])
+    flat = s.area(plans) > 1
+    plans = np.where(flat, plans, s.linestrings(np.reshape(shapes, (-1, 3, 3))[..., :2]))
+    a, b = s.STRtree(plans[:len(live)]).query(plans[len(live):], predicate="intersects")
+    a = a + len(live)
+    common = s.intersection(plans[a], plans[b])
+    # Two triangles side by side have an edge in common, but a wall and its twin have no area at all.
+    same = np.where(flat[a] & flat[b], s.area(common) > 1, s.length(common) > 5)
+    a, b = a[same], b[same]
+    label = connected_components(coo_array((np.ones(len(a)), (a, b)), shape=(len(shapes),) * 2), directed=False)[1]
+    size = s.area(plans)
+    ours, theirs = (np.bincount(label[part], size[part], len(plans)) for part in (
+        slice(len(live)), slice(len(live), None)))
+    found = {label[len(live) + k] for k, shape in enumerate(block) if gone[shape] > 0}
+    # Both have to cover as much ground, or a hole would be left.
+    found = {k for k in found if (label[:len(live)] == k).any()
+             and abs(ours[k] - theirs[k]) < SLIVER + .02 * theirs[k]}
+    picked = [Counter({shape: part[shape] for k, shape in enumerate(part) if label[k + start] in found})
+              for part, start in ((live, 0), (block, len(live)))]
+    return picked[0], picked[1]
 
 
 def carry_sites(live, old, new):
