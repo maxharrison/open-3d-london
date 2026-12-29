@@ -21,9 +21,9 @@
         "action": "add",
         "landmark": true,
         "file": "models/battersea-power-station.glb",
-        "sha256": "c4800cf45c5b191a8b719038ed63821a32a8d9f9b6f6b73de2f90f450519aeb8",
+        "sha256": "f0195190b4aa0b80e7b878759865e48679f01b78056183389b57bbae2e678d8c",
         "far": "models/battersea-power-station-far.glb",
-        "far_sha256": "b296ab4a319d8b0fd42ad948294b6ad148173e883a49b147cd6ed7e6f0d92954",
+        "far_sha256": "be42ab7821024d7fb043ac88e5b72f6323aeb01f09ace3c5f8a47d20c14478ea",
         "replaces": {
           "way/4965216": 61,
           "way/452939926": 3,
@@ -144,9 +144,9 @@
         "alone": true,
         "level": 8,
         "file": "models/battersea-square.glb",
-        "sha256": "3b40fc9e0c12e0db96b8d556ff5859fc068b8aa38c54f6c16880e3dd7d230575",
+        "sha256": "c13728d396955d8299a5df40581a7665bd9120ab1c952f4588b4cd5d7c0f9bd9",
         "far": "models/battersea-square-far.glb",
-        "far_sha256": "3b40fc9e0c12e0db96b8d556ff5859fc068b8aa38c54f6c16880e3dd7d230575",
+        "far_sha256": "c13728d396955d8299a5df40581a7665bd9120ab1c952f4588b4cd5d7c0f9bd9",
         "source": "OSM way/4965216 v61 for the edge along the building, the ground of the map for the outer edge, and the photos listed for the level at the doors.",
         "reason": "The survey of the ground was flown during the works, so the map has a pit up to 7 m deep between the street and the north wall.",
         "photos": [
