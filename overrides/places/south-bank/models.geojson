@@ -715,9 +715,9 @@
       "properties": {
         "action": "add",
         "file": "models/franklin-wilkins.glb",
-        "sha256": "8c825829144a547c0b97f4a957824d1da8a6c4561da29993faecac94f5c26cb0",
+        "sha256": "9cc537596d3815a92376f2b6ee49790eb43e33d95170865f5fe0b4a5c5e7539a",
         "far": "models/franklin-wilkins-far.glb",
-        "far_sha256": "586ab2d887136fc9af5ca84e3581495f5a74b613445d953c90875ba0ddf9fa68",
+        "far_sha256": "1dad3d84bbe3524225c7863433d976b53dba0fed2d392704915ca19bbd4978e6",
         "replaces": {
           "way/26595530": 14
         },
