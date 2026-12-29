@@ -210,6 +210,9 @@ def base(m):
     for a, b in PLATFORMS:
         wall(m, STONE, list(s.ops.substring(south, a, b).coords), BED - .3, FLOOR + LIP)
     cover(m, STEEL, beds.buffer(.6, join_style="mitre").simplify(.12), BED - .04)
+    # The tracks of the map do not meet the edge everywhere, and two pieces of the floor leave a hairline.
+    cover(m, STEEL, south.buffer(2.5, cap_style="flat", join_style="mitre"), BED - .06)
+    cover(m, STEEL, s.LineString([(-34, 40), (-26, 59)]).buffer(.4, cap_style="flat"), FLOOR - .04)
     for ring in CANOPIES:
         cover(m, STEEL, s.Polygon(ring).buffer(.7, join_style="mitre").simplify(.2), BED - .2)
 

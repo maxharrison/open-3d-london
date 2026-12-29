@@ -345,7 +345,7 @@
         "file": "models/waterloo-front.glb",
         "sha256": "456d2064cb48de43b803bf36e27f03a9413a3df8930ea4ecb5b6b9ea6f2ced38",
         "far": "models/waterloo-front-far.glb",
-        "far_sha256": "581f91ea34348893b34d865aa3514700e4790571956393c248082065c3ed100b",
+        "far_sha256": "e5d09833adbd14aa9b3776d8500863a9c5b3a02106d150141f3a12849b0a8418",
         "alone": true,
         "level": 3.61,
         "source": "OSM relation/13907886 v2 for the glass roof and way/256368375 v7 for the footbridge, EA 1 m LiDAR (first return DSM) for the nine ridges, the heights and the old bridge, the listed photos for the shapes and colours.",
