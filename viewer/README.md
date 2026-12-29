@@ -48,7 +48,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
-| `trains.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, their tunnels, and the shapes and sounds of them |
+| `trains.js`, `timetable.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, where they are at any time, their tunnels, and the shapes and sounds of them |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
@@ -112,13 +112,15 @@ With `"lines": true` in `index.js`, the page loads `tiles/lines.js` when somebod
 - `from`, `to` and `stop` are metres along the track. The page makes the tunnel everywhere but in the gaps between `from` and `to`, where a station has its own. The middle of the train stands at `stop`.
 - `doors` is 1 for the right side, -1 for the left and 0 for both.
 
-A train comes while somebody stands on a platform. A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again.
+The place of each train follows from the time alone, as `timetable.js` says. One leaves every 90 seconds, and the doors stay open for 15. Only the trains within 400 m of a person exist. Alone, the page sets its clock so that a train stands at the platform about 25 seconds after somebody comes, and the clock stops in the menu. On a platform the page says where the next train goes and in how many seconds it comes. People who [play together](#play-together) use the time of the server, so they get the same trains, which go on in the menu.
+
+A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again.
 
 `train-sound.js` makes the sounds of the loudest train: wheels, motors, brakes, and the doors. They are silent in the menu, with the sound off and where there is no sound device. A material named `cap` closes the end of a tunnel in a station. The page takes it away where a track goes on, and leaves it elsewhere.
 
 The roof of the train is as high as the tunnel allows, so its doors are lower than a person. Whoever goes through one ducks a little.
 
-Whoever stands in a door holds all of them. At the end of the line the train says so, and after half a minute it puts out who is still in it. It stops for a person on the track. Trains run only while somebody is on foot below ground, and only the tunnel near the camera exists. A track with stops at only one station, such as a loop, has no trains.
+The doors do not wait. Whoever stands in one goes to the nearer side when it closes. At the end of the line the train says so, and after 27 seconds it puts out who is still in it. It does not stop for a person on the track, who goes back to the platform just before it comes. Trains run only while somebody is on foot below ground, and only the tunnel near the camera exists. A track with stops at only one station, such as a loop, has no trains.
 
 #### Measures of the train
 
@@ -193,7 +195,7 @@ The page asks for a name, says what the others will see, and connects to `/play`
 
 `together.js` draws the others 0.18 seconds in the past, between two places that it knows, so that they move smoothly. Their names stand above them and as dots on the small map. **Tab**, or a click on a name, goes to that person. In a room, the row of the menu that copies a link to this place also adds `play`, and says so. A friend then starts at the same spot. The report of a fault never contains it. Each page decides where its own person is. The room only checks that the numbers lie on the map and do not come too fast.
 
-Trains are not shared. Each page has its own, so somebody in a train seems to float through the tunnel for the others.
+A person in a train says where in which car that is, instead of a direction. The others put them there in their own copy of the train, so friends stand still beside each other at 58 km/h. The page asks the server for the time every ten seconds and trusts the quickest answer. Whoever joins during a trip changes to that clock after getting out. After an update that changes `lines.js`, pages that are still open have other trains until they load again.
 
 Put the secret in place once, after the first deploy with the room. Without it, nobody can play.
 

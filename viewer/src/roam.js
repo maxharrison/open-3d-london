@@ -86,6 +86,11 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       velocity.applyAxisAngle(camera.up, -aboard);
       return walkAboard(dt, input);
     }
+    const refuge = grounded && trains.escape(pos);
+    if (refuge) {
+      ui.say('Mind the train');
+      return stand(refuge.x, refuge.y, refuge.z, facing);
+    }
     const falling = Boolean(canopy.parent), speed = falling ? 9 : input.run ? 6 : 1.8, before = pos.clone();
     wish.set(input.right * Math.cos(yaw) - input.forward * Math.sin(yaw), 0, -input.right * Math.sin(yaw) - input.forward * Math.cos(yaw));
     wish.clampLength(0, 1).multiplyScalar(speed);
@@ -277,14 +282,16 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const dt = Math.min(.05, Math.max(0, now - last) / 1000);
     last = now;
     const pad = gamepad();
-    if (ui.paused) {
+    // The trains of a room go on in the menu, and carry the person along.
+    const paused = ui.paused, carried = mode === 'walk' && aboard !== undefined && trains.sharing;
+    if (paused && !carried) {
       thumb.drop();
       copter.hush();
       trains.hush();
       previous = pad?.buttons.map(button => button.pressed) ?? [];
       return;
     }
-    for (const [i, action] of [[3, change], [8, zoom], [17, zoom]]) {
+    if (!paused) for (const [i, action] of [[3, change], [8, zoom], [17, zoom]]) {
       if (press(pad, i) && !previous[i]) action();
       if (!mode) return;
     }
@@ -294,10 +301,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       }
     }
     previous = pad?.buttons.map(button => button.pressed) ?? [];
-    const input = read(pad);
-    if (mode !== 'fly') look(...stroll.step(dt, pad));
+    const input = paused ? { right: 0, forward: 0 } : read(pad);
+    if (mode !== 'fly' && !paused) look(...stroll.step(dt, pad));
     seen.copy(camera.matrixWorld);
-    const moved = mode === 'walk' && trains.step(dt, pos);
+    const moved = mode === 'walk' && trains.step(dt, pos, paused);
     ({ walk, fly, look: drift })[mode](dt, input, pad);
     if (!mode) return;
     camera.updateMatrixWorld();
@@ -362,8 +369,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (text) ui.say(text);
     else ui.flash();
   }
-  function stand(x, y, z, heading) {
-    leaveTrain();
+  function stand(x, y, z, heading, inside) {
+    if (!inside) leaveTrain();
     pos.set(x, y, z);
     level = y;
     facing = heading;
@@ -410,6 +417,21 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
         if (tilt) pitch = tilt;
       } else startWalk(x, z);
     }, y, heading);
+  }
+  // Get into a train beside somebody. who says where they are by the time that the place has loaded.
+  async function join(who, otherwise) {
+    if (mode) stop();
+    await trains.load();
+    const first = who(), point = first && trains.spot(first)?.point;
+    if (!point) return otherwise();
+    arrive(point.x, point.z, () => {
+      const spot = who();
+      if (!spot || !trains.enter(spot, trains.spot(spot)?.point ?? point)) return otherwise();
+      const { yaw: heading, at, x, y, z } = trains.car, there = at({ x, y, z });
+      stand(there.x, there.y, there.z, heading, true);
+      aboard = heading;
+      arm = 1;
+    }, point.y);
   }
   function launch(x, z, heading, y) {
     parked = false;
@@ -600,7 +622,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode && !ui.open && document.pointerLockElement !== canvas) ui.openMenu();
   });
   return {
-    stop, getOut, getIn, go, startAt, startWalk, lookAround, pos, person,
+    stop, getOut, getIn, go, startAt, startWalk, join, lookAround, pos, person,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },
@@ -616,6 +638,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     // What other people see of this one. together.js sends it.
     get shape() {
       const shown = mode === 'look' ? back : mode;
+      if (shown === 'walk' && aboard !== undefined && trains.sharing) {
+        const { row, number, car: kind, x, y, z, yaw: heading } = trains.car;
+        return { object: person, way: 'ride', kind, air: row, turn: number, spot: { x, y, z, facing: turnTo(facing - heading) } };
+      }
       return shown === 'walk' ? { object: person, way: 'walk', kind: 0, turn: 0, air: !grounded } :
         shown === 'fly' && { object: flight.plane, way: 'fly', kind: flight === copter ? aircraft.length : planes.index, turn: 0, air: !flight.landed };
     },

@@ -433,14 +433,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     if (models.depth(travel.pos) > 2) return;
     return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) && !models.depth({ x, y: y - 2.5, z }) };
   } });
-  const together = setupTogether({ scene, camera, redraw, prepare, origin, mine: () => driving.shape || cycling.shape || roaming.shape,
-    visit({ way, x, y, z, q }) {
+  const together = setupTogether({ scene, camera, redraw, prepare, origin, trains, mine: () => driving.shape || cycling.shape || roaming.shape,
+    visit({ way, x, y, z, q, spot }, now) {
       const heading = new THREE.Euler().setFromQuaternion(q, 'YXZ').y, mode = way === 'fly' && !ui.touch ? 'fly' : 'walk', held = document.pointerLockElement;
       stopFocus();
       travel.stop();
       ui.close();
       // Start beside the other one. A phone cannot fly, so it goes to the street below.
-      const start = () => roaming.startAt(mode, { x: x - 2 * Math.cos(heading), y: mode === way || way !== 'fly' ? y : 0, z: z + 2 * Math.sin(heading), heading });
+      const beside = () => roaming.startAt(mode, { x: x - 2 * Math.cos(heading), y: mode === way || way !== 'fly' ? y : 0, z: z + 2 * Math.sin(heading), heading });
+      const start = () => spot ? roaming.join(now, beside) : beside();
       // The menu opens when the mouse gets free while somebody walks, so wait until it is.
       if (held) document.addEventListener('pointerlockchange', start, { once: true });
       else start();

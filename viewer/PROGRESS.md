@@ -34,6 +34,34 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: A wider tunnel in tight curves
+
+The page makes its tunnel up to 35 cm wider on each side where a track turns more than about 90 m of radius allow, as in version D between Embankment and Charing Cross with 52 m. A collar round each end of it hides a slit where the tunnel of a station lies a little beside it.
+
+Checked by numbers along all 12 tracks with trains in version D: a car stays at least 22 mm clear of every wall that the page makes, but for four places right beside a station, where the curve begins at its mouth. There the station has to end its own tunnel sooner. A ride through the tightest curve shows no wall in the car.
+
+Between two tracks, the line on the platform says where a train goes on: "Trains end here · Euston: other side". The start at Clapham Common leads along the side where trains end.
+
+Checked with the shared trains on the tiles of version C: the whole line both ways with a held clock, all 13 stations each way with a floor at every open door. Four stops in WebKit and three in Firefox, and a ride on an emulated phone.
+
+One large picture that does not come no longer keeps the others small.
+
+### 2026-12-29: Ride the same train together
+
+The place of each train now follows from a timetable and the clock. In a room the clock is that of the server, so two people get into the same train, stand beside each other and get out together. **Tab** to somebody in a train goes into the same car. Doors no longer wait, and trains no longer stop for a person on the track. See **Trains** and **Play together** in the README.
+
+Checked in Chrome, with two pages on a local server:
+
+- Both clocks differ by 16 ms, and both pages show the same trains. At 58 km/h the other person stays at the same place in the car to the millimetre.
+- All 13 stations both ways: the car carries the person there, the doors open towards the platform, and there is a floor.
+- Doors that close on a person, a person on the track, the end of the line, the menu during a ride, a lost line, a clock that jumps, and somebody who was away for longer than the trip.
+- Ten others in one car, at 60 frames a second on an M5.
+- The timetable of all 12 tracks with trains in version D of the tiles. Trains are at least 289 m apart.
+
+Not checked: Firefox and Safari, a phone, a controller, the sounds by ear, a real network, and a ride on the tiles of version D.
+
+Left over: a person who sits is seen standing, and people do not bump into each other. Alone, a second train at the same station can take 90 seconds instead of 20, so on a platform the page counts down to the next one.
+
 ### 2026-12-29: Phones with Android, and one test of all that is new
 
 - The way back of a phone, such as a swipe from the edge, left the page in the middle of a walk. It now opens the menu, goes on to the start screen, and only from there off the page.
@@ -71,7 +99,7 @@ Checked with `wrangler dev` and Chrome, with two windows and 30 pretended people
 
 Not checked: a real phone, a controller, Firefox, walking in Safari, a slow line, and the live server.
 
-Left over: trains are not shared, everybody looks the same, and a car disappears for the others when its driver gets out.
+Left over: everybody looks the same, and a car disappears for the others when its driver gets out.
 
 ### 2026-12-29: Search for a street or place
 
