@@ -386,8 +386,6 @@ def main(place, source, target, code, deep):
     if other:
         sys.exit(f"The code does not give the ground of the map in {', '.join(other)}. Build the piece.")
     old, new = (json.loads((path / "piece.json").read_text()) for path in (before, after))
-    if old.get("cranes") != new.get("cranes"):
-        sys.exit("The cranes change, which only a build of the piece can put in.")
     # A model can stand at several places, and has a row for each.
     earlier, models = ({name: [row for row in value["models"] if row[0] == name] for name in value["gone"]}
                        for value in (old, new))
@@ -411,6 +409,19 @@ def main(place, source, target, code, deep):
     copy = ["/bin/cp", "-Rc"] if sys.platform == "darwin" else ["cp", "-R", "--reflink=auto"]
     subprocess.run([*copy, source, target], check=True)
     written = repaint(target / "tiles", before, after, pieces, cells)
+
+    if old["cranes"] != new["cranes"]:
+        crane_call, cranes = read(target / "tiles/cranes.js")
+        write(target / "tiles/cranes.js", crane_call, differ(cranes, old["cranes"], new["cranes"]))
+        written.append("cranes.js")
+        for piece in {pieces[cell] for cell in cells}:
+            path = target / "tiles" / piece / "piece.json"
+            value = json.loads(path.read_text())
+            found = [crane for crane in differ(value["cranes"], old["cranes"], new["cranes"])
+                     if pieces.get((int(crane[0] // CELL), int(crane[2] // CELL))) == piece]
+            if found != value["cranes"]:
+                path.write_text(json.dumps(value | {"cranes": found}))
+                written.append(f"{piece}/piece.json")
 
     def put(name, piece):
         shutil.copyfile(after / name, target / "tiles" / piece / name)
