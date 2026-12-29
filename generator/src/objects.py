@@ -104,6 +104,9 @@ def footprints(buildings):
         kind = tags.get("building:part") if is_part else tags.get("building")
         if kind in (None, "no") or tags.get("location") == "underground" or demolished(tags):
             continue
+        # Rooms and lift shafts inside a building.
+        if is_part and tags.get("indoor") not in (None, "no"):
+            continue
         # decks.py draws the bridges.
         if kind == "bridge" or kind == "roof" and not is_part:
             continue
