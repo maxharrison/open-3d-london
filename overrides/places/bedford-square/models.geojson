@@ -183,6 +183,88 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bedford-square-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529880,
+          181610
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bedford-square-south.glb",
+        "sha256": "be4d5053a3232260a4127f4b4716cfc21b89faf2b195ea7d615ec4fedb14b640",
+        "far": "models/bedford-square-south-far.glb",
+        "far_sha256": "d880d801d30551f27f441b6ef5172db6bd8a3318aef30cbdb188c3b82b1d91e4",
+        "alone": true,
+        "level": 27.1,
+        "replaces": {
+          "way/423506755": 5,
+          "way/393476510": 7,
+          "way/393476511": 4,
+          "way/393476512": 6,
+          "way/423506752": 9,
+          "way/423506756": 7,
+          "way/423506757": 7,
+          "way/423506758": 7,
+          "way/423506759": 7,
+          "way/423506760": 8,
+          "way/423506761": 5,
+          "way/423506762": 9,
+          "way/423506754": 8,
+          "way/423506753": 7
+        },
+        "source": "OSM way/423506756 v7 and the ways of its neighbours for the plan and the sunk areas, the Environment Agency LiDAR for the roofs, the chimneys and the backs, and the photos listed for the fronts",
+        "reason": "The south side of Bedford Square, with a pair of white houses below one pediment. It stands alone because the areas with their railings reach into the pavement, and because OSM counts open yards to some houses.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square,_Bloomsbury_-_geograph.org.uk_-_7360900.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-12-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_geograph.org.uk_-_4327282.jpg",
+            "author": "N Chadwick",
+            "date": "2014-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ecole_Jeannine_Manuel.jpg",
+            "author": "Frombowen",
+            "date": "17 July 2024 (accor",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Holborn_(Bloomsbury)_Bedford_Square_(S)_(27848253680).jpg",
+            "author": "Paul The Archivist",
+            "date": "2016-05-21 14:11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Holborn_(Bloomsbury)_Bedford_Square_(S)_(28129201515).jpg",
+            "author": "Paul The Archivist",
+            "date": "2016-05-21 14:10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Side_of_Bedford_Square_-_geograph.org.uk_-_562542.jpg",
+            "author": "RichTea",
+            "date": "2007-09-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_Face_of_40_Bedford_Square,_Bloomsbury.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-09-07 12:42:05",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
