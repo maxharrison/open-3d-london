@@ -25,8 +25,9 @@ from names import level, read
 STEP, BEYOND, FREE = 2, 170, 260
 # How stiff a track is, in plan and in height.
 STIFF, LEVEL = 3e7, 1e10
-# The least way between the middles of two tunnels side by side and above each other, and how far a crossing reaches.
-APART, ABOVE, CROSSING = 6.2, 4.8, 80
+# The least way between the middles of two tunnels side by side and above each other, and how far a crossing reaches. A
+# tunnel is 4.3 m wide. One that passes a station keeps WIDE away from the track there, because of the platform.
+APART, ABOVE, CROSSING, WIDE = 6.2, 4.35, 80, 9
 # Two stations with a longer way between them have others in the middle that have no model yet.
 NEXT = 4000
 # A corner of the track lies at most this far from the smooth course, in metres.
@@ -63,7 +64,7 @@ class Network:
     """The tracks of a line in OSM, in the direction of travel."""
 
     def __init__(self, extract, line):
-        ends, layers = [], []
+        ends, layers, self.branches, turned = [], [], [], []
         for tags, way in read(extract, "lines", "railway = 'subway'"):
             # Some short pieces do not say which line they are on.
             lines = tags.get("line") or tags.get("name") or ""
@@ -73,19 +74,25 @@ class Network:
             pairs = np.stack([points[:-1], points[1:]], axis=1)
             ends.append(pairs if tags.get("oneway") == "yes" else np.concatenate([pairs, pairs[:, ::-1]]))
             layers += [level(tags)] * len(ends[-1])
-        ends, self.layers = np.concatenate(ends), np.array(layers)
+            self.branches += [tags.get("branch")] * len(ends[-1])
+            # A way without a direction usually runs like the trains all the same.
+            turned.append(np.arange(len(ends[-1])) >= len(pairs))
+        ends, self.layers, self.turned = np.concatenate(ends), np.array(layers), np.concatenate(turned)
         self.points, numbers = np.unique(ends.reshape(-1, 2), axis=0, return_inverse=True)
         self.edges = numbers.reshape(-1, 2)
         self.lines, way = s.STRtree(s.linestrings(ends)), ends[:, 1] - ends[:, 0]
         size = np.linalg.norm(way, axis=1)
         self.ways = way / size[:, None]
-        self.graph = csr_matrix((size, self.edges.T), shape=(len(self.points),) * 2)
+        self.graph = csr_matrix((size * (1 + 2 * self.turned), self.edges.T), shape=(len(self.points),) * 2)
 
-    def edge(self, point, way):
-        """The nearest piece of track to a point that runs in a direction."""
-        near = self.lines.query(s.points(point[:2]), predicate="dwithin", distance=40)
+    def edge(self, track, end):
+        """The piece of track in OSM at the start or the end of a station track. A parallel one can lie nearer, so the
+        branch and the direction count too."""
+        point, way, branch = s.points(track["points"][end][:2]), direction(track, end), track.get("branch")
+        near = self.lines.query(point, predicate="dwithin", distance=40)
         near = near[self.ways[near] @ way > .7]
-        away = s.distance(self.lines.geometries[near], s.points(point[:2]))
+        other = np.array([bool(branch and self.branches[i] and branch != self.branches[i]) for i in near])
+        away = s.distance(self.lines.geometries[near], point) + 20 * self.turned[near] + 20 * other
         return self.edges[near[away.argmin()]]
 
     def layer(self, points):
@@ -94,10 +101,10 @@ class Network:
 
     def route(self, start, ends):
         """The points of the ways from the end of one station track to the start of others, or None."""
-        first = self.edge(start["points"][-1], direction(start, -1))[1]
+        first = self.edge(start, -1)[1]
         away, before = dijkstra(self.graph, indices=first, limit=NEXT, return_predecessors=True)
         for end in ends:
-            last = self.edge(end["points"][0], direction(end, 0))[0]
+            last = self.edge(end, 0)[0]
             path = [last]
             while path[-1] != first and before[path[-1]] >= 0:
                 path.append(before[path[-1]])
@@ -106,7 +113,7 @@ class Network:
     def on(self, track, forward):
         """The points of the way beyond a station, straight on at a junction."""
         end = -1 if forward else 0
-        here, way = self.edge(track["points"][end], direction(track, end))[int(forward)], direction(track, end)
+        here, way = self.edge(track, end)[int(forward)], direction(track, end)
         found, total = [], 0
         while total < BEYOND + FREE:
             ahead = self.edges[self.edges[:, int(not forward)] == here][:, int(forward)]
@@ -191,6 +198,7 @@ class Track:
         inside = np.flatnonzero(self.fixed)
         at = np.arange(len(self.fixed))
         self.drawn = (at > inside[0] - BEYOND / STEP) & (at < inside[-1] + BEYOND / STEP)
+        self.passing = abs(at[:, None] - inside).min(axis=1) > 20
         self.wanted, self.hold = self.height.copy(), np.where(self.fixed, 1e6, 1e-4)
         self.solve()
 
@@ -249,20 +257,22 @@ def part(tracks):
     clear = True
     for i, one in enumerate(tracks):
         for two in tracks[i + 1:]:
-            away, k = cKDTree(two.plan).query(one.plan, distance_upper_bound=APART)
+            away, k = cKDTree(two.plan).query(one.plan, distance_upper_bound=WIDE)
             near = np.flatnonzero(np.isfinite(away))
             near = near[one.drawn[near] & two.drawn[k[near]] & ~(one.fixed[near] & two.fixed[k[near]])]
             k, away = k[near], away[near]
             drop = one.height[near] - two.height[k]
-            close = (np.hypot(away / APART, drop / ABOVE) < 1) if len(near) else np.empty(0, dtype=bool)
+            station = one.fixed[near] & two.passing[k] | two.fixed[k] & one.passing[near]
+            apart = np.where(station, WIDE, APART)
+            close = np.hypot(away / apart, drop / ABOVE) < 1
             if not close.any():
                 continue
             clear = False
             meet = s.intersection(s.linestrings(one.plan[one.drawn]), s.linestrings(two.plan[two.drawn]))
             cross = s.dwithin(s.points(one.plan[near]), meet, CROSSING) & (away < APART)
             beside = close & ~cross
-            for a, b, gap in zip(near[beside], k[beside], away[beside]):
-                push = (one.plan[a] - two.plan[b]) / max(gap, .1) * (APART * 1.05 - gap) / 2
+            for a, b, gap, least in zip(near[beside], k[beside], away[beside], apart[beside]):
+                push = (one.plan[a] - two.plan[b]) / max(gap, .1) * (least * 1.05 - gap) / 2
                 for track, at, way in ((one, a, push), (two, b, -push)):
                     if not track.fixed[at]:
                         track.guide[at] = track.plan[at] + way * (2 if one.fixed[a] or two.fixed[b] else 1)
@@ -270,7 +280,7 @@ def part(tracks):
             if (cross & close).any():
                 # The one on the lower layer goes below, or else the one that is lower on the whole. Both give way.
                 first = 1 if (one.layer, one.height.mean()) > (two.layer, two.height.mean()) else -1
-                gap = 1.05 * ABOVE * np.sqrt(1 - (away / APART) ** 2, where=cross, out=np.zeros(len(away)))
+                gap = 1.01 * ABOVE * np.sqrt(1 - (away / APART) ** 2, where=cross, out=np.zeros(len(away)))
                 lack = np.maximum(gap - first * drop, 0) / 2
                 for track, at, way in ((one, near, first), (two, k, -first)):
                     here = cross & ~track.fixed[at] & (lack > 0)
