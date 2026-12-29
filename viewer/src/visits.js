@@ -1,3 +1,5 @@
+import { SOURCES } from './sources.js';
+
 // Count in which squares of the map people are, and for how long, to know which places matter. The server adds the numbers to
 // the totals of the day. Nothing says who sent them, and they are sorted, so that they do not tell the order of the squares.
 // about.js tells people about it.
@@ -9,6 +11,14 @@ const REST = 60, MANY = 300;
 export function setupVisits({ way, square, trip, still }) {
   // A page from disk has no server. Tests are not visitors.
   if (location.protocol === 'file:' || navigator.webdriver) return;
+  // Whoever comes through a link such as /?from=hn counts once for that site. This goes on its own, so that nothing ties it to the
+  // squares. Then the name leaves the address, because a reload or a copy of it is not another visit from there.
+  const query = new URLSearchParams(location.search), from = query.get('from');
+  if (from !== null) {
+    query.delete('from');
+    history.replaceState(null, '', location.pathname + (query.size ? '?' + query : '') + location.hash);
+  }
+  if (SOURCES.includes(from)) navigator.sendBeacon('/visits', JSON.stringify(from));
   let counts = new Map(), before = {}, last, lastTrip, rested = 0;
   setInterval(() => {
     const now = { way: way(), square: square(), view: still() };
