@@ -109,14 +109,14 @@ def vent_tower(m, far=False):
     x, y = -7.95, -35.25
     m.block("stone", (x - 3.3, x + 3.3, y - 3.05, y + 3.05), 0, 37.6)
     if far:
-        m.frustum("iron", (x - 2.9, x + 2.9, y - 2.8, y + 2.8), (x - 2.4, x + 2.4, y - 2.4, y + 2.4), 37.6, 46.4)
-        m.frustum("iron", (x - 2.4, x + 2.4, y - 2.4, y + 2.4), (x - .8, x + .8, y - .8, y + .8), 46.4, 49.0)
-        m.turned("iron", x, y, [(1.0, 49), (.9, 51.6), (0, 55.4)], 4)
+        m.frustum("roof", (x - 2.9, x + 2.9, y - 2.8, y + 2.8), (x - 2.4, x + 2.4, y - 2.4, y + 2.4), 37.6, 46.4)
+        m.frustum("roof", (x - 2.4, x + 2.4, y - 2.4, y + 2.4), (x - .8, x + .8, y - .8, y + .8), 46.4, 49.0)
+        m.turned("roof", x, y, [(1.0, 49), (.9, 51.6), (0, 55.4)], 4)
         return
     c = [(x - 3.3, y - 3.05), (x + 3.3, y - 3.05), (x + 3.3, y + 3.05), (x - 3.3, y + 3.05)]
     m.course("ashlar", c, 34.0, closed=True)
     m.course("ashlar", c, 37.6, .35, .6, True)
-    m.block("iron", (x - 2.9, x + 2.9, y - 2.7, y + 2.7), 37.6, 39.0)
+    m.block("roof", (x - 2.9, x + 2.9, y - 2.7, y + 2.7), 37.6, 39.0)
     m.post("recess", x, y, 39.0, 46.0, 3.0)
     for i in range(4):
         a, b = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)][i]), np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)][(i + 1) % 4])
@@ -124,20 +124,20 @@ def vent_tower(m, far=False):
         for k in range(5):
             f.panel(f.length / 2 + (k - 2) * 1.15, .8, 34.5, 37.0)
         p = np.array([x, y]) + a * 2.65
-        m.post("iron", *p, 37.6, 47.2, .5, tip=2.6)
-        m.course("iron", [np.array([x, y]) + a * 2.6, np.array([x, y]) + b * 2.6], 46.3, .3, 1.0)
-        m.band("iron", [np.array([x, y]) + b * 2.35, np.array([x, y]) + a * 2.35], [(0, 45.7), (0, 46.6)])
+        m.post("roof", *p, 37.6, 47.2, .5, tip=2.6)
+        m.course("roof", [np.array([x, y]) + a * 2.6, np.array([x, y]) + b * 2.6], 46.3, .3, 1.0)
+        m.band("roof", [np.array([x, y]) + b * 2.35, np.array([x, y]) + a * 2.35], [(0, 45.7), (0, 46.6)])
         for t in (.33, .67):
             q = np.array([x, y]) + (a + (b - a) * t) * 2.6
-            m.post("iron", *q, 39.0, 46.2, .26)
-        m.beam("iron", [p[0], 42.8, -p[1]], [x + b[0] * 2.65, 42.8, -(y + b[1] * 2.65)], .28, .2, [(a + b)[0] / 2, 0, -(a + b)[1] / 2])
+            m.post("roof", *q, 39.0, 46.2, .26)
+        m.beam("roof", [p[0], 42.8, -p[1]], [x + b[0] * 2.65, 42.8, -(y + b[1] * 2.65)], .28, .2, [(a + b)[0] / 2, 0, -(a + b)[1] / 2])
         g = Flat(m, np.array([x, y]) + a * 1.51, np.array([x, y]) + b * 1.51, 39, 46)
         for h in np.arange(39.6, 45.6, .8):
-            g.flat("iron", s.box(.2, h, 2.8, h + .4), .03)
-        m.post("iron", x + a[0] * .72, y + a[1] * .72, 48.6, 51.8, .3, tip=1.5)
-    m.frustum("iron", (x - 2.6, x + 2.6, y - 2.6, y + 2.6), (x - .8, x + .8, y - .8, y + .8), 46.5, 48.9)
-    m.post("glass", x, y, 48.8, 51.8, .8)
-    m.turned("iron", x, y, [(1.25, 51.6), (.85, 52.0), (.3, 53.6), (.4, 53.8), (0, 55.4)], 4)
+            g.flat("roof", s.box(.2, h, 2.8, h + .4), .03)
+        m.post("roof", x + a[0] * .72, y + a[1] * .72, 48.6, 51.8, .3, tip=1.5)
+    m.frustum("roof", (x - 2.6, x + 2.6, y - 2.6, y + 2.6), (x - .8, x + .8, y - .8, y + .8), 46.5, 48.9)
+    m.post("recess", x, y, 48.8, 51.8, .8)
+    m.turned("roof", x, y, [(1.25, 51.6), (.85, 52.0), (.3, 53.6), (.4, 53.8), (0, 55.4)], 4)
 
 
 def full():

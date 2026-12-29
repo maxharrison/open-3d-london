@@ -75,21 +75,26 @@ def westminster_hall(m, far=False):
             p, q = at(-HALF * w, t), at(HALF * w, t)
             f = Flat(m, p, q, 0, 1, "stone:pale")
             f.relief("stone:pale", s.Polygon([(0, 16), (f.length, 16), (f.length, 18.4), (f.length / 2, 32.8), (0, 18.4)]), 0, 0, "none")
+        m.turned("slate", -52.4, 30.3, [(2.0, 28.6), (1.7, 37.0), (.7, 39.0), (0, 43.4)], 6)
         return
     # Walls with a parapet, and rows of lead vents low on the slate.
     for q in (-1, 1):
         ends = (at(HALF * q, 0), at(HALF * q, LENGTH))[::q]
         m.band("stone:pale", ends, [(0, 17.2), (.25, 17.5), (.25, 18.5), (-.3, 18.5), (-.3, 17.6)])
         for t in np.arange(4, LENGTH - 3, 5.6):
-            for w, h in ((9.6, 20.2), (6.4, 24.0)):
+            for w, h in ((9.6, 20.1), (5.4, 25.0)):
                 p = at(w * q, t)
-                m.turned("roof", *p, [(.42, h - .2), (.38, h + .45), (0, h + .8)], 4, .5)
+                m.turned("roof", *p, [(.24, h - .2), (.22, h + .2), (0, h + .4)], 4, .5)
     m.pitched("stone:pale", a, b, .25, RIDGE - .05, RIDGE + .25)
-    # The small ventilator that sits on the ridge.
+    # The dark open spirelet on the ridge. The survey caught only its foot, so its tip is measured in two photos.
     p = (-52.4, 30.3)
-    m.turned("roof", *p, [(1.5, 29.6), (1.4, 33.0), (1.65, 33.2), (1.1, 34.0), (.35, 35.6), (0, 37.2)], 6)
-    for x, y in octagon(*p, 1.42, 6):
-        m.post("roof", x, y, 31, 34.0, .22, tip=.6)
+    m.turned("slate", *p, [(2.0, 28.6), (1.75, 32.6), (1.95, 32.8), (0, 33.0)], 8)
+    for r, h0, h1, tip in ((1.6, 32.8, 36.4, 1.5), (.95, 36.6, 38.9, 1.1)):
+        m.turned("slate", *p, [(r * .5, h0), (r * .5, h1)], 4)
+        for x, y in octagon(*p, r):
+            m.post("slate", x, y, h0, h1 + .3, .26, tip=tip)
+        m.turned("slate", *p, [(0, h1 - .3), (r * 1.1, h1 - .3), (r * 1.1, h1), (r * .6, h1 + .4), (0, h1 + .5)], 8)
+    m.turned("slate", *p, [(.75, 38.9), (.42, 40.6), (.5, 40.8), (0, 43.4)], 8)
 
 
 def tower(m, w0, w1, t0, t1, far, corner):
@@ -370,7 +375,7 @@ def yard_range(m, far=False):
     if far:
         plain_front(m, a, b, 22.7, 24.3, 0, [((2.4, 7.3, 12.4, 17.2), 1.9, h0, h1) for _c, _w, h0, h1, _l, _t in FLOORS], stand, 29.9)
         return
-    front(m, a, b, stand, 0, 22.7, 24.3, 29.9, FLOORS, FLOOR_BANDS, FLOOR_COURSES, half=.55, out=.62, pier=.42, ribs=(-1.6, -1.2, 1.2, 1.6))
+    front(m, a, b, stand, 0, 22.7, 24.3, 29.9, FLOORS, FLOOR_BANDS, [4.9, *FLOOR_COURSES], [((0,), 1.9, 5.5, 8.4, 3, 1)], half=.55, out=.62, pier=.42, ribs=(-1.6, -1.2, 1.2, 1.6))
     m.crest("roof", (-35.0, 84.05), (-14, 83.15), 27.6)
 
 

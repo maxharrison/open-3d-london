@@ -28,7 +28,7 @@ def tower(m, box, cornice, top, ridge, tip, river, faces):
     """A square tower with four octagonal turrets and a steep iron roof. faces says what each side shows from."""
     x0, x1, y0, y1 = box
     corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    r = 1.05
+    r = 1.0
     for i, (a, b) in enumerate(zip(corners, corners[1:] + corners[:1])):
         a, b = np.array(a), np.array(b)
         way = (b - a) / np.linalg.norm(b - a)
@@ -74,7 +74,7 @@ def tower(m, box, cornice, top, ridge, tip, river, faces):
     for i, (x, y) in enumerate(corners):
         low = min(faces[i], faces[i - 1])
         rings = [h for h in [*COURSES, 22.75, top + .2] if h > low]
-        turret(m, x, y, r, low, top + .5, tip, courses=rings, face=(5, 7, 1, 3)[i])
+        turret(m, x, y, r, low, top + .5, tip, ((.41, .93), (.67, .68)), courses=rings, face=(5, 7, 1, 3)[i])
         m.band("ashlar", octagon(x, y, r), [(0, cornice - .35), (.32, cornice), (0, cornice + .25)], True)
     inner, t = (x0 + .7, x1 - .7, y0 + .7, y1 - .7), .3
     m.frustum("roof", inner, (x0 + 2.1, x1 - 2.1, y0 + 2.6, y1 - 2.6), top - 1.2, ridge)
@@ -124,9 +124,9 @@ def full():
         side = (out if outer != north else inn), (out if outer == north else inn)
         if not outer:
             side = (out if north else inn), (inn if north else out)
-        tower(m, (x0, x1, y0, y1), 32.7, 34.3, 37.2, 40.6, True, (side[0], DEEP, side[1], 20.0))
+        tower(m, (x0, x1, y0, y1), 32.7, 34.3, 37.2, 41.8, True, (side[0], DEEP, side[1], 20.0))
     for box in MID_TOWERS:
-        tower(m, box, 34.4, 36.0, 40.0, 43.6, True, (22.0, DEEP, 22.0, 20.0))
+        tower(m, box, 34.4, 36.0, 40.0, 44.6, True, (22.0, DEEP, 22.0, 20.0))
     for a, b in ((112.9, 124.6), (-124.4, -112.9)):
         at = [117.0 - a, 120.8 - a] if a > 0 else [-120.6 - a, -117.2 - a]
         front(m, (57.35, a), (57.35, b), at, DEEP, 24.6, 26.2, 30.8, [((0,), 1.25, 10.1, 14.5, 2, 2), ((0,), 1.25, 16.95, 22.0, 2, 2)],
@@ -157,7 +157,7 @@ def full():
     # The low plinth of the end towers in the river.
     for a, b in ((103.9, 133.6), (-133.4, -103.9)):
         m.band("recess", [(58.3, a), (58.3, b)], [(1.0, DEEP), (.75, 4.2), (0, 5.4)])
-    for a, b, name in ((-100.5, -22.0, "pink"), (-22.0, 14.0, "green"), (14.0, 50.0, "green")):
+    for a, b, name in ((-101.0, -40.5, "pink"), (-40.5, 14.0, "green")):
         awning(m, a, b, name)
     return m
 
@@ -210,12 +210,12 @@ def far():
     plain_front(m, (FACE + .25, -31.6), (FACE + .25, 31.6), 26.8, 28.4, DEEP,
                 [(bays, 1.9, 10.1, 14.5), (bays, 1.9, 16.95, 22.0), (bays, 1.9, 24, 25.75)], [u + 31.6 for u in MIDDLE_BAYS], 33.9)
     m.pitched("roof", (42.35, -31.6), (42.35, 31.6), 5.1, 28.4, 32.1, wall="stone", foot=0)
-    for boxes, cornice, top, ridge, tip in ((END_TOWERS, 32.7, 34.0, 37.4, 41.4), (MID_TOWERS, 34.4, 35.7, 40.2, 44.4)):
+    for boxes, cornice, top, ridge, tip in ((END_TOWERS, 32.7, 34.0, 37.4, 42.4), (MID_TOWERS, 34.4, 35.7, 40.2, 45.2)):
         for x0, x1, y0, y1 in boxes:
             m.block("stone", (x0 - .1, x1 + .1, y0 - .1, y1 + .1), DEEP, top, "roof")
             m.frustum("roof", (x0 + .8, x1 - .8, y0 + .8, y1 - .8), (x0 + 2.1, x1 - 2.1, y0 + 2.6, y1 - 2.6), top, ridge)
             for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
-                plain_turret(m, x, y, 1.12, DEEP if x == x1 else 0, top, tip, 5)
+                plain_turret(m, x, y, 1.15, DEEP if x == x1 else 0, top, tip)
             f = Flat(m, (x1 + .1, y0), (x1 + .1, y1), 0, 1)
             for w, h0, h1 in ((3.3, 10.1, 14.5), (3.3, 16.95, 22.0), (1.7, cornice - 6.3, cornice - 2.6)):
                 f.flat("glass", s.box(f.length / 2 - w / 2, h0, f.length / 2 + w / 2, h1), .06)
@@ -242,7 +242,7 @@ def far():
     m.band("stone", [(QUAY, -ENDS), (QUAY, ENDS)], [(0, 4.6), (0, 6.4), (-.45, 6.4), (-.45, TERRACE)])
     for a, b in ((103.9, 133.6), (-133.4, -103.9)):
         m.band("recess", [(58.3, a), (58.3, b)], [(1.0, DEEP), (.7, 4.8), (0, 5.4)])
-    for a, b, name in ((-100.5, -22.0, "pink"), (-22.0, 50.0, "green")):
+    for a, b, name in ((-101.0, -40.5, "pink"), (-40.5, 14.0, "green")):
         m.prism(name, [(48.4, a), (52, a), (52, b), (48.4, b)], TERRACE, 8.9)
         m.add(name, [[[52, 8.9, -a], [54.1, 7.6, -a], [54.1, 7.6, -b]], [[52, 8.9, -a], [54.1, 7.6, -b], [52, 8.9, -b]]])
         m.band("glass", [(54.1, a), (54.1, b)], [(0, TERRACE), (0, 7.6)])

@@ -91,7 +91,7 @@ def arch(m, f, c, gate):
         door = pointed(c, 1.9, 2, 9.4)
         f.relief("recess", opening.difference(door), -8.5, -8.5, "none")
         f.relief("iron", door, -8.9, -8.9, "none")
-        f.box("stone", c - 3.8, c + 3.8, 2, 4.7, -8.5, -2.2, (0, 3, 4, 5))
+        f.box("stone", c - 3.8, c + 3.8, 2, 4.55, -8.5, -2.2, (0, 3, 4, 5))
         for k in range(12):
             f.box("iron", c - 3.75 + k * .68 - .05, c - 3.75 + k * .68 + .05, 4.6, 10.2, -2.5, -2.4, (0, 1))
         for h, tall in ((5.7, .3), (8.4, .35), (9.7, .3)):
@@ -121,8 +121,10 @@ def crown(m):
         ring = [(x + a * 5.9, y + b * 5.9), (x + c * 5.9, y + d * 5.9)]
         f = Flat(m, *ring, 85.2, 87.4)
         holes = [s.box(k * 11.8 / 12 + .2, 85.7, (k + 1) * 11.8 / 12 - .2, 86.7) for k in range(12)]
-        f.relief("gold", s.box(0, 85.2, 11.8, 87.2).difference(s.union_all(holes)), -.12, 0, "none")
-        m.crest("gold", *ring, 87.1, .9, 1.)
+        f.relief("iron", s.box(0, 85.2, 11.8, 86.9).difference(s.union_all(holes)), -.12, 0, "none")
+        f.box("gold", 0, 11.8, 86.85, 87.2, -.12, .1)
+        f.box("gold", 0, 11.8, 85.15, 85.4, -.12, .1)
+        m.crest("gold", *ring, 87.1, .7, 1.)
         g = Flat(m, (x + a * 2.9, y + b * 2.9), (x + c * 2.9, y + d * 2.9), 85.2, 91.4, "iron")
         for k in range(4):
             g.window(.9 + k * 1.33, .85, 86.4, 90.4, 1, 1, .25, bars="iron")
@@ -132,10 +134,10 @@ def crown(m):
         for p, q in ((a, b), ((a + c) / 2, (b + d) / 2)):
             low, high = np.array([x + p * 2.75, 91.3, -(y + q * 2.75)]), np.array([x + p * .3, 98.0, -(y + q * .3)])
             out = np.array([p, .45, -q]) / np.linalg.norm([p, .45, q])
-            m.beam("gold", low, high, .3, .32, out)
+            m.beam("gold", low, high, .2, .24, out)
             for t in (.2, .4, .6, .8):
                 e = low + (high - low) * t
-                m.spike("gold", e[0], -e[2], e[1], .2, .6)
+                m.spike("gold", e[0], -e[2], e[1], .16, .5)
         m.turned("iron", x + a * 5.7, y + b * 5.7, [(.4, 85.2), (.34, 88.4), (.5, 88.6), (0, 91.6)], 6)
         m.turned("iron", x + a * 2.9, y + b * 2.9, [(.32, 91.3), (.28, 93), (.4, 93.2), (0, 95.2)], 5)
     m.block("iron", (x - 2.9, x + 2.9, y - 2.9, y + 2.9), 91.2, 91.4)
@@ -228,9 +230,11 @@ def far():
     x, y = MIDDLE
     box = lambda r: (x - r, x + r, y - r, y + r)
     m.frustum("iron", box(9.2), box(6.0), TOP - .5, 85.2)
-    m.frustum("gold", box(5.95), box(5.95), 85.2, 87.4)
+    m.frustum("iron", box(5.95), box(5.95), 85.2, 86.7)
+    m.frustum("gold", box(5.95), box(5.95), 86.7, 87.4)
     m.block("iron", box(2.95), 87.4, 91.6)
-    m.frustum("gold", box(2.8), box(.4), 91.6, 98.2)
+    m.frustum("iron", box(2.5), box(.4), 91.6, 97.0)
+    m.turned("gold", x, y, [(.6, 96.6), (0, 99)], 4)
     m.turned("iron", x, y, [(.34, 98.2), (.2, 120.8), (0, 121.6)], 4)
     flag(m, x, y)
     return m

@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/palace-river.glb",
-        "sha256": "962d178f16630ea26737d6f06ae70550378452532713c19a808fb00478507e8b",
+        "sha256": "f40d9abfe5e962c386a8c244f4b412b178c079754f1eadb8ff28cb9ef5177105",
         "far": "models/palace-river-far.glb",
-        "far_sha256": "67c97c7429a8ee27a4382cfc6b0a3d10b34ab0fbbcd3c1c822308ef72a5f8645",
+        "far_sha256": "ecca5420cb368be4bd416e11b9a41e10d3918ec94c3a4caa653f82161796b6da",
         "alone": true,
         "level": 0,
         "replaces": {
@@ -161,8 +161,8 @@
           "way/1146073433": 1,
           "way/1146073434": 2
         },
-        "source": "",
-        "reason": "",
+        "source": "OSM relation/1567699 v51 and the parts in its east. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022), plan and turrets from OSM. Courses and windows measured in the photo of Lambeth Embankment of July 2024.",
+        "reason": "The river front with its bays, the towers at both ends and in the middle, the terrace and its awnings. The generated walls had four rows of plain windows and no terrace.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_from_Lambeth_Embankment,_July_2024_02.jpg",
@@ -216,9 +216,9 @@
       "properties": {
         "action": "add",
         "file": "models/palace-victoria-tower.glb",
-        "sha256": "e2f42a57db772f4bb7a981145de6805225a1070b3ab26aa98b7c010efc0fb139",
+        "sha256": "2edf6a74828a5eb40c9939245acf37fe8eadeb2654142c35cf768c97e37ae0e2",
         "far": "models/palace-victoria-tower-far.glb",
-        "far_sha256": "3d1a02d75cf812d31c4df21e739ac25db527e22d7232fc9d454804c7e1f2244f",
+        "far_sha256": "c24a9abda895e2c923f163ba526b927f545b246c2d70d9484c6833f9f0392ab3",
         "alone": true,
         "level": 0,
         "replaces": {
@@ -249,8 +249,8 @@
           "way/1146073378": 3,
           "way/1146073379": 3
         },
-        "source": "",
-        "reason": "",
+        "source": "OSM way/367642689 v17 and its parts. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022), plan and turrets from OSM. Stages measured in the photos listed.",
+        "reason": "A landmark of the skyline. The generated tower had no windows and no arch at its foot.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_from_Lambeth_Embankment,_July_2024_02.jpg",
@@ -304,9 +304,9 @@
       "properties": {
         "action": "add",
         "file": "models/palace-central-tower.glb",
-        "sha256": "73700bdd97a9e8af54677518ab1bd674b62819224c3f5ed215adab78b5e9641d",
+        "sha256": "05bf24f1313dfb7a5b5ddec13658d1f46db0bca2d234737aeb04719950f18dc2",
         "far": "models/palace-central-tower-far.glb",
-        "far_sha256": "6b35f22b372e7167877340ecfd2c50f7f2e12ad8b6ed6dd695e80309a367e299",
+        "far_sha256": "2867d3d30a54b6b9cd188ed624aeef9df7c933f73e903c5a8ba19f3cdcf098cc",
         "alone": true,
         "level": 0,
         "replaces": {
@@ -329,8 +329,8 @@
           "way/1141764476": 4,
           "way/1144193784": 1
         },
-        "source": "",
-        "reason": "",
+        "source": "OSM way/123557145 v14 and its parts. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022), plan and turrets from OSM. Stages and the tip measured in the photo of Lambeth Embankment.",
+        "reason": "The slim tower with its lantern and spire was a plain pyramid on a box.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:2024--15_September--London_Central_Tower,_Palace_of_Westminster.jpg",
@@ -366,9 +366,9 @@
       "properties": {
         "action": "add",
         "file": "models/palace-lords.glb",
-        "sha256": "b37e872ecbc912c7cc45ef7bed24b1a70db9e4de069bc114629b7753a641e3f4",
+        "sha256": "d976f6e2a02a4ce926ec43f9a169bc913276d4e1b0c622b0341ba56fcbef8203",
         "far": "models/palace-lords-far.glb",
-        "far_sha256": "359021bb7373ded001c7d085ba531036d9f5575dff7be8dd0466cd09a6b6af10",
+        "far_sha256": "385bbe4b8a47b9dae203a28599c4efe7c15a632dde9b45848c6c7ae03e7da00f",
         "alone": true,
         "level": 0,
         "replaces": {
@@ -499,8 +499,8 @@
           "way/1146073445": 1,
           "way/1146073446": 2
         },
-        "source": "",
-        "reason": "",
+        "source": "OSM parts of relation/1567699 south of the Central Tower. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022), plan and turrets from OSM. The west front was under a scaffold in the survey and takes the heights of OSM.",
+        "reason": "The west front on Old Palace Yard with its bay windows, the south front, and the roofs over the House of Lords.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:2017_Exterior_of_Victoria_Tower_03.jpg",
@@ -548,9 +548,9 @@
       "properties": {
         "action": "add",
         "file": "models/palace-commons.glb",
-        "sha256": "59b3ea210bddcaa91f51be89501412ce4dfb66bf892b555eca960b66a1549e78",
+        "sha256": "aec72c380a0f44e2cfa9f2305221c9baad433584449a57db6aba5cda22940bfd",
         "far": "models/palace-commons-far.glb",
-        "far_sha256": "2b7c4155a2b57abb2510e3e9b3f76e321d84e9f3c5cbe45f2b49913a4e7f8ddc",
+        "far_sha256": "3ef399727f0805c3c2cb322e1ce217387e54dbe2be33fe14e6be359ea467f1e1",
         "alone": true,
         "level": 0,
         "replaces": {
@@ -665,8 +665,8 @@
           "way/1146073444": 1,
           "way/1146101759": 1
         },
-        "source": "",
-        "reason": "",
+        "source": "OSM parts of relation/1567699 north of the Central Tower, and way/367642706 v16. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022), plan and turrets from OSM.",
+        "reason": "The fronts on New Palace Yard and towards the bridge, the open arcade, the roofs over the House of Commons and the ventilators.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_-_17_May_2026.jpg",
@@ -720,9 +720,9 @@
       "properties": {
         "action": "add",
         "file": "models/palace-hall.glb",
-        "sha256": "543f590e5a07583bd93813f2ad75c1a8e5332ed31b6577f2149dd30bf67f823e",
+        "sha256": "e60fbe51ef1b2dfdfcb2881146693b9f364b820d8c930309180df6afeb6e7991",
         "far": "models/palace-hall-far.glb",
-        "far_sha256": "359a2297328c806b187974331a27809792179c9d252fa9d434ce129d3eba460a",
+        "far_sha256": "89388efdee526f6bbf04c7e72d5cf3e2909e002c72868d3558930e8afe2d6562",
         "alone": true,
         "level": 0,
         "replaces": {
@@ -829,8 +829,8 @@
           "way/1146073441": 1,
           "way/1146073442": 1
         },
-        "source": "",
-        "reason": "",
+        "source": "OSM way/367642704 v12, way/367642699 v13, way/367642700 v12, way/367642724 v7, relation/5465171 v6 and their parts. Heights are metres above sea level. Roofs from the EA LiDAR first return DSM 1 m (2022), plan and turrets from OSM. St Stephen's Hall and Porch were under a scaffold in the survey and take the heights of OSM.",
+        "reason": "Westminster Hall with its slate roof and north front, and St Stephen's Porch with its great window. People walk past both.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_-_west_facade_-_17_May_2026.jpg",

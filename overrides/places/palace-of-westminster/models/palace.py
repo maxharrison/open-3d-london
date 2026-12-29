@@ -14,11 +14,11 @@ TURN = np.radians(5.6)
 ALONG = np.array([[np.cos(TURN), -np.sin(TURN)], [np.sin(TURN), np.cos(TURN)]])
 
 # The stone, the iron and the gold are those of elizabeth-tower.py, so that both look like one building.
-COLOURS = {"stone": (0xbda888, 0, .8), "ashlar": (0xd4c5aa, 0, .8), "recess": (0x927f64, 0, .85),
+COLOURS = {"stone": (0xbda888, 0, .8), "ashlar": (0xd4c5aa, 0, .8), "recess": (0xa08c6d, 0, .85),
            "stone:pale": (0xc3b598, 0, .8),
            "iron": (0x62656c, .14, .58), "glass": (0x3a4650, 0, .25), "gold": (0xffcc62, .32, .36),
-           "slate": (0x55524e, 0, .85), "shadow": (0x283442, 0, .8), "roof": (0x83827e, 0, .75),
-           "door": (0x4a3326, 0, .7), "pink": (0xcfabaa, 0, .8), "green": (0x9aa7a0, 0, .8),
+           "slate": (0x4b4d50, 0, .85), "shadow": (0x283442, 0, .8), "roof": (0x8b8a86, 0, .75),
+           "door": (0x4a3326, 0, .7), "pink": (0xcdaaa0, 0, .8), "green": (0xa6aa98, 0, .8),
            "red": (0xa8202c, 0, .7), "navy": (0x1c2a5c, 0, .7), "water": (0x4a5148, 0, .9)}
 DEEP = -6.5  # the feet of the walls on the river
 
@@ -266,11 +266,11 @@ def turret(m, x, y, r, foot, solid, tip, stages=((.42, 1.), (.68, .82)), n=8, co
         m.turned("stone", x, y, [(.0, high - .28), (q * .99, high - .3), (q * 1.1, high), (q * .98, high + .12)], n)
         low, last = high, q
     q, k = last, tip - low
-    m.turned("stone", x, y, [(q * .98, low + .1), (q * 1.02, low + k * .1), (q * .74, low + k * .3), (q * .36, low + k * .52),
+    m.turned("stone", x, y, [(q * .98, low + .1), (q * 1.16, low + k * .1), (q * .86, low + k * .27), (q * .36, low + k * .48),
                              (q * .15, low + k * .76), (q * .28, low + k * .82), (0, tip)], n)
     if tuft:
-        for a, b in octagon(x, y, q * .98, n):
-            m.spike("ashlar", a, b, low, .13, k * .3)
+        for a, b in octagon(x, y, q * 1.12, n):
+            m.spike("ashlar", a, b, low, .16 * max(1, r / 1.6), k * .36)
     if vane:
         m.post("gold", x, y, tip - .25, tip + vane, .1)
         m.post("gold", x, y, tip + vane * .5, tip + vane * .85, .5, .09)
@@ -279,7 +279,7 @@ def turret(m, x, y, r, foot, solid, tip, stages=((.42, 1.), (.68, .82)), n=8, co
 def plain_turret(m, x, y, r, foot, solid, tip, n=4, top=None):
     """The same for the simple file."""
     k = tip - solid
-    m.turned("stone", x, y, [(r, foot), (r, solid + k * .52), (r * .62, solid + k * .66), (0, tip)], n)
+    m.turned("stone", x, y, [(r, foot), (r, solid + k * .42), (r * .68, solid + k * .48), (r * .66, solid + k * .72), (0, tip)], n)
 
 
 def front(m, a, b, at, foot, cornice, top, tip, storeys, bands=(), courses=(), low=(), half=.6, out=.62, pier=.32,
@@ -361,7 +361,8 @@ def plain_front(m, a, b, cornice, top, foot, rows, at=(), tip=0, out=.3):
     f.close()
     for xs, w, h0, h1 in rows:
         for x in xs:
-            f.flat("glass", s.box(x - w / 2, h0, x + w / 2, h1), .06)
+            # Narrower than they are, because the stone bars are left out.
+            f.flat("glass", s.box(x - w * .36, h0, x + w * .36, h1), .06)
     for t in at:
         x, y = a + f.along * t + f.out * out * .3
         m.turned("stone", x, y, [(.42, top - 2), (.36, top + (tip - top) * .45), (0, tip)], 4)
