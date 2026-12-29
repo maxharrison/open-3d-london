@@ -15,7 +15,7 @@ MATERIALS = {"brick": (0x8B6456, 0, .9), "white": (0xD9D7D0, 0, .7), "stone": (0
 E0, N0 = 529918, 181465
 p = lambda e, n: (529000 + e - E0, 181000 + n - N0)
 NW, NE = np.array(p(896.54, 483.23)), np.array(p(921.28, 492.69))
-FOOT, EAVES, ROOF, TOP, SHED = -3, 21.8, 25.5, 27.95, 4.8
+FOOT, EAVES, ROOF, TOP, SHED = -3.5, 21.8, 25.5, 27.95, 4.8
 BAY = 3.7
 # Bottom and top of the rows of windows, and their width with the frame
 ROWS = [(1.95, 6.05, 1.42), (9.2, 13.0, 1.36), (16.1, 18.1, 1.34), (19.0, 20.5, 1.34)]

@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/bloomsbury-hotel.glb",
-        "sha256": "1aadc41cafac3cb2b9bf9ff0cbe345e929bf4933b6b5a03322d52c93a308e812",
+        "sha256": "22559cf78705e8d89a4e43dc7e8f21b5b5fca1c5746e8684d8dddc286deebdf7",
         "far": "models/bloomsbury-hotel-far.glb",
-        "far_sha256": "5e9b9811545c16a43a4e22f0564ab477b4ef1b9f706fd814fe37defbed60a683",
+        "far_sha256": "f46139086e5436dcfcfc51b5de49890aef1245b06de59e5f14a87242d60ac618",
         "landmark": true,
         "replaces": {
           "way/83393820": 10,
