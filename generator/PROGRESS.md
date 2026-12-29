@@ -8,12 +8,11 @@ The next task is first. Counts are for the central London rectangle, from the De
 - [ ] Put `london-7b` live together with Engine's new page.
 - [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
 
-- [ ] Version C, once the user has approved it: the Barbican, `modeller-barbican` e5b5dfc, and the South Bank, `modeller-south-bank` 8ebe762 with 23 models. The Barbican also asks for a ground of dark brick pavers and deeper recesses in a bank. That changes the format, so give the cost first.
-- [ ] Version D, once the user has approved the stations: the Charing Cross branch from Kennington to Euston. `feat/northern-line-fit` has Embankment b44f96f, Charing Cross 56bad15, Goodge Street a912ca0, Warren Street 0c54357 and Mornington Crescent 032f0f0. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road.
+- [ ] Version D, approved: the Charing Cross branch from Kennington to Euston and the Battersea branch. `feat/northern-line-fit` c824212 with `modeller-battersea` 5eb3354 has Embankment, Charing Cross, Goodge Street, Warren Street, Mornington Crescent, Nine Elms and Battersea Power Station. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road. With them come Four Casson Square and `dean-street-tcr`, which `generator-version-c` leaves out: take its folder from `modeller-bloomsbury` 855f0ec. Tell the coordinator first if the other western stations can come along.
   - The southbound Bakerloo track must reach -11.43 m within 225 m of Embankment, for 4.45 m at the crossing before Waterloo.
   - The District and Circle tracks come to 3.12 m apart near E530360 N180136, so they need one shared tunnel there.
   - At E529174.83 N183414.44 the southbound Bank branch must stay at or below 3.32 m, under the northbound tunnel of Mornington Crescent.
-  - The Battersea branch, `modeller-battersea` 65a05ae with Nine Elms and Battersea Power Station, needs two changes in `lines.py`. The user has not approved it yet, so do not build it into a live map.
+  - The Battersea branch, `modeller-battersea` 65a05ae with Nine Elms and Battersea Power Station, needs two changes in `lines.py`.
     - Through routes at Kennington besides the loop, which stays. Northbound: Battersea 1, Nine Elms 1, Kennington 1. Southbound: Kennington 2, Nine Elms 2, Battersea 2. Now each end has one successor, and the loop takes both ends at Kennington.
     - More distance where tunnels cross. With `ABOVE` 4.35 one crossing near Oval has only 4.354 m between the rails. With 4.60 the least is 4.532 m, near E530593 on the Victoria line. Decide whether 4.60 goes for all lines.
     - `approaches` in `overrides/tools/tube_extension.py` tests both, without the loop. The last part of `models/NOTES.md` in `battersea-power-station-tube` says how. Tell Modeller the commit, who then tests the branch to its end.
