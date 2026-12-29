@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Built Capital Tower and both stair cores beside the Union Jack Club. Checked the paired towers against the Waterloo Road photo and a 0.947 footprint overlap. The framing rhythm is estimated.
+
 - 2026-12-29. Checked the Old Vic entrance and 0.949 overlap. The frontage ornament is estimated from the outline and survey because Commons search was busy.
 
 - 2026-12-29. Checked the Sandell Street group and 0.944 overlap, including the 25-storey neighbour. The window spacing is estimated.

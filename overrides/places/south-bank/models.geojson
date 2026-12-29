@@ -822,6 +822,39 @@
         "source": "OSM way/23486376 v46, way/1419141130 v3, Environment Agency LiDAR",
         "reason": "The rounded entrance, cornices and street canopy at the junction"
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-capital-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531211,
+          179964
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/capital-tower.glb",
+        "sha256": "e2c7c45575293027ad18f0f1aed6f001eb062a91865bf3ff56f2d2d78364ab9b",
+        "far": "models/capital-tower-far.glb",
+        "far_sha256": "bf73f9d5c5c7617b0cdc623da55eea9e50481d661e926a1f83edcf71a43bc14e",
+        "replaces": {
+          "way/939967787": 6,
+          "way/1487939494": 1,
+          "way/1487939495": 1
+        },
+        "source": "OSM way/939967787 v6, way/1487939494 v1, way/1487939495 v1, Environment Agency LiDAR and the photos listed",
+        "reason": "The brick office tower beside the station with two higher projecting service cores",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113593174",
+            "author": "Stephen Richards",
+            "date": "2011-08-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
     }
   ]
 }
