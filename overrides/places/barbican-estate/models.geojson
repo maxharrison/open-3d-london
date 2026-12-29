@@ -9,6 +9,324 @@
   "features": [
     {
       "type": "Feature",
+      "id": "local:model-barbican-john-wesley-highwalk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532168,
+          181701
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/john-wesley-highwalk.glb",
+        "sha256": "625643cd47877a985cdde1b169ca650829f8e1b8675042f7a4acc72908f49993",
+        "far": "models/john-wesley-highwalk-far.glb",
+        "far_sha256": "625643cd47877a985cdde1b169ca650829f8e1b8675042f7a4acc72908f49993",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1467918014": 2,
+          "way/1467918016": 1
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-ben-jonson-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532350,
+          181882
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ben-jonson-place.glb",
+        "sha256": "740e6e6e7151e67a41e918ed0d8df24844c7c39493120419361574ccb39fae02",
+        "far": "models/ben-jonson-place-far.glb",
+        "far_sha256": "7b2fec7af4e895657244387e559e0835616d22313343bb250150feb1896bcb71",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1412262630": 8
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-sculpture-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532352,
+          181864
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/sculpture-court.glb",
+        "sha256": "5304b3e67b56542b88e949c3772490e4b876bdf2051c4e2f22fe6dbf38330d40",
+        "far": "models/sculpture-court-far.glb",
+        "far_sha256": "c5ba3bf737991179c709d1ea0396b93829ae0556f6e0a9821d7a9eba1bd8eaa3",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/834826783": 8
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-andrewes-highwalk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532487,
+          181737
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/andrewes-highwalk.glb",
+        "sha256": "6e17b3d6acd6ab4c7ad6015ae18404819dc764198dd1d1c97d4d142142456bd1",
+        "far": "models/andrewes-highwalk-far.glb",
+        "far_sha256": "54184d12b10bdc509165da8461c2b78743a4e5e07be1b08b9c72e3e6d312c2b9",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1526205272": 2
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-defoe-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532231,
+          181842
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/defoe-place.glb",
+        "sha256": "79c0de70fee8373a4cec037987f0dff1edd2c7b5629197d141450c6c117ab5b4",
+        "far": "models/defoe-place-far.glb",
+        "far_sha256": "b3a5d3594b4ee396d3b9b4def652665f21c6dfbbcc0bdce7df1b6b58eeda5311",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1412262629": 10,
+          "way/270499385": 11
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-beech-gardens",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532249,
+          181904
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/beech-gardens.glb",
+        "sha256": "79f631e432f17aafbaca16cea9c81cb93088c3e79740cae53e150eebc4875a02",
+        "far": "models/beech-gardens-far.glb",
+        "far_sha256": "63abc40aced54b819aa1085d56377149955710822c8af601bb77b1ef69028df0",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1181461156": 10,
+          "way/1412262634": 12
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-guildhall-highwalk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532407,
+          181799
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/guildhall-highwalk.glb",
+        "sha256": "a6ac203a420cfb51dea6ae0cbcf3aed1b91167fca7e922a88c4f82b4bb816ee6",
+        "far": "models/guildhall-highwalk-far.glb",
+        "far_sha256": "a6d65a15f6a03ae8d0a6856c2f218ac1cf2ba205f6b1b8a84939d51ba939df86",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1412262603": 4
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
       "id": "local:model-barbican-st-giles",
       "geometry": {
         "type": "Point",
@@ -92,9 +410,9 @@
       "properties": {
         "action": "add",
         "file": "models/arts-centre.glb",
-        "sha256": "792e716f3d91a0e0ab9b181c0e4cdcf7ec6eace9f4a2912f1d303b6be5d6fce2",
+        "sha256": "6c82db417710d424ecc3ac24bd0c3aa6f45641ed9995ebfac26238cf2c6e14db",
         "far": "models/arts-centre-far.glb",
-        "far_sha256": "eb802396a33f1b6e4265d56c89db9a716eeb2628d2f501a8c88096c6d5b75146",
+        "far_sha256": "397da18d4ad22f891ebe48eeef1a3726d75da2862a5e3693bffa8f046b61236f",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -170,14 +488,18 @@
       "properties": {
         "action": "add",
         "file": "models/conservatory.glb",
-        "sha256": "d663348bcd4a2941c3cf71f4a59c6498c0b5a11d883f3eb7c3db6cdf3a846d90",
+        "sha256": "bc4d90218da70949552b8168ae627dc036ff93a17ac51deded11b6b847321eda",
         "far": "models/conservatory-far.glb",
-        "far_sha256": "73dcef176979b3cd087f6a07e18572f60242e5f5fc7a388dff4ac358b5ea2836",
+        "far_sha256": "a7ddcabbd25aecc35316b6c1608563330cadf391c3c7d2b9078418aa1967f83c",
         "alone": true,
         "level": 14,
         "replaces": {
           "relation/19322385": 4,
           "way/270499396": 8,
+          "way/1412517583": 3,
+          "way/1412262596": 5,
+          "way/1412262597": 4,
+          "way/1412262598": 4,
           "way/1412262599": 3,
           "way/1412262600": 3,
           "way/1412262601": 4,
@@ -312,9 +634,9 @@
       "properties": {
         "action": "add",
         "file": "models/guildhall-school.glb",
-        "sha256": "e4f2fbecd8ad20d36c1393f5dbf5fa1bd4decf9538f801934e29e61cc8d8ae74",
+        "sha256": "e1911c7559bc8182598bee17b643775651cacd05beae7c613447a35a3b192f2b",
         "far": "models/guildhall-school-far.glb",
-        "far_sha256": "e3126a9c28221620cab77833b818d8ef7f80ad3393c0f36ba7682766bec84878",
+        "far_sha256": "c6e128f7a8971c690666ce305204e3bbad182cced93a9a857fe1f88ee096e6db",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1081,7 +1403,7 @@
       "properties": {
         "action": "add",
         "file": "models/lakeside-terrace.glb",
-        "sha256": "d6ab85aa538b22fd746a0164ec392f8b103ab8aa2f899a900a1f4a8dc4f8d544",
+        "sha256": "9a59eebdcaf4e2b6d70f478837f61a52246b3572f10107ba2d0ba8c17c7fbb1d",
         "far": "models/lakeside-terrace-far.glb",
         "far_sha256": "7db8f227c848cfa03bd05621b3c04128705907a3e7e5081a355cef276d7a2bd4",
         "alone": true,
