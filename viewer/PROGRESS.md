@@ -40,7 +40,9 @@ A field on the start screen and in the menu finds 39,000 streets, squares, parks
 
 Checked with the sample on the tiles from Clapham Common to Euston: 55 ways to type a name, 3 to 8 ms for each key. 31 trips from the search, on foot, by bike, by car and by plane. The keys, the mouse, the menu during a walk, postcodes, a file that does not come, and a map without the file. The start screen still fits in a window of 620 pixels. It works in Chrome, Firefox and WebKit.
 
-Open: no real phone was tested, only its size and touch in Chrome. A name with a spelling mistake finds nothing. A walk to the Millennium Bridge starts on the bank below it.
+Also 28 names with a mistake, such as "tottenam court road" and "claphan comon", in at most 44 ms, and ten bridges.
+
+Open: no real phone was tested, only its size and touch in Chrome. A word that only sounds alike, such as Gloster for Gloucester, finds the wrong street. A walk to Hungerford Bridge, which carries only trains, starts on one of its piers.
 
 ### 2026-12-29: Nobody falls through the street into the Tube
 

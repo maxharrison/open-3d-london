@@ -387,9 +387,11 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   }
   // Walk from the road nearest to a point, or else from the nearest ground, which can be a floor above it. Move there first,
   // so that its detailed tiles load.
-  function startWalk(x, z, along) {
+  function startWalk(x, z, along, deck) {
     const heading = along ?? Math.atan2(x - camera.position.x, z - camera.position.z);
     arrive(x, z, () => {
+      // On a bridge, look from above it, or the ground below would be as good.
+      if (deck) controls.target.y = 25;
       const start = driving.findStart(true, along !== undefined), { x: u, y, z: v } = controls.target;
       const spot = start?.position ?? findGround(controls.target) ?? findGround({ x: u, y: y + 10, z: v });
       if (spot) stand(spot.x, spot.y, spot.z, start?.angle ?? heading);

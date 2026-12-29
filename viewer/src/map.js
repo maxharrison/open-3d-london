@@ -460,7 +460,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
       // What the search has found has no starts of its own. On a street, begin right there and look along it.
       if (!spot.view) {
         const at = [controls.target.x, controls.target.z], along = spot.way ? spot.heading : undefined;
-        if (mode === 'walk') return roaming.startWalk(...at, along);
+        if (mode === 'walk') return roaming.startWalk(...at, along, spot.deck);
         return along === undefined || mode === 'fly' ? this.go(mode) : (mode === 'drive' ? driving : cycling).teleport(...at, undefined, along);
       }
       const { x, y, z, heading } = spot[mode];
