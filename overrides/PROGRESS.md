@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Checked 0.940 footprint overlap and the river view in Chrome. The survey catches the IBM refurbishment in progress. Kept the generated works on the former ITV site.
+
 - 2026-12-29. Checked the yard and shutters against Commons views and 0.979 footprint overlap. Colour order and shutter spacing are estimates.
 
 - 2026-12-29. Added the wharf, open passages and riverside deck. Checked a 0.958 footprint overlap and the quay view in Chrome. The lantern omits lettering.

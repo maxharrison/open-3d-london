@@ -384,6 +384,43 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-76-southbank",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531081,
+          180407
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/76-southbank.glb",
+        "sha256": "683ef3425b18ef64b2c6328ca2a2ecd0bbc716409fced1eea770ee3f60660462",
+        "far": "models/76-southbank-far.glb",
+        "far_sha256": "d9500baeced72565383bb87f4d026975afa4206ca9516b2cb7a5f122391b3f1e",
+        "replaces": {
+          "relation/3603492": 9
+        },
+        "source": "OSM relation/3603492 v9, Environment Agency LiDAR and the photos listed",
+        "reason": "Deep window reveals and terraces on the former IBM building",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=97913894",
+            "author": "Jonathan Schilling",
+            "date": "2020-03-02 10:02:50",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
