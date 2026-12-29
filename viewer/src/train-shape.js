@@ -274,34 +274,38 @@ export function noseShape(front) {
   return geometry();
 }
 
-// A stretch of tunnel. frames holds, for each step along the line, a point on the top of the rails and the directions to the left
-// and ahead. From inside, the lining, its ribs, the rails, the sleepers and the cables show.
+// A stretch of tunnel. frames holds, for each step along the line, a point on the top of the rails, the directions to the left
+// and ahead, and how far the bore lies to the left of the track. From inside, the lining, its ribs, the rails, the sleepers and the cables show.
 const BORE = [[1.91, -.37], ...Array.from({ length: 13 }, (_, i) => [1.91 * Math.cos(i * Math.PI / 12), 1.46 + 1.91 * Math.sin(i * Math.PI / 12)]), [-1.91, -.37]];
-const RIB = BORE.slice(1, -1).map(([x, y]) => [.98 * x, 1.46 + .98 * (y - 1.46)]);
-export function tunnelShape(frames, side) {
+const RIB = BORE.slice(1, -1).map(([x, y]) => [.985 * x, 1.46 + .985 * (y - 1.46)]);
+// closed says whether a wall closes the first and the last frame, where a line ends.
+export function tunnelShape(frames, side, closed) {
   const { face, geometry } = collect(), at = ({ point, left, ahead }, x, y, z = 0) =>
     [point.x + x * left.x + z * ahead.x, point.y + y, point.z + x * left.z + z * ahead.z];
   // A strip of the wall, seen from inside. It can also end a little farther on in the same frame.
-  const strip = (a, b, outline, look, z0 = 0, z1 = 0) => outline.slice(1).forEach(([x, y], i) => {
+  const strip = (a, b, outline, look, z0 = 0, z1 = 0, c = 0, d = 0) => outline.slice(1).forEach(([x, y], i) => {
     const [u, v] = outline[i];
-    face([at(a, x, y, z0), at(a, u, v, z0), at(b, u, v, z1), at(b, x, y, z1)], look);
+    face([at(a, x + c, y, z0), at(a, u + c, v, z0), at(b, u + d, v, z1), at(b, x + d, y, z1)], look);
   });
-  const bar = (a, b, x0, x1, y0, y1, look) => strip(a, b, [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], look);
+  const wall = (a, b, outline, look, z0, z1) => strip(a, b, outline, look, z0, z1, a.shift, b.shift);
+  const bar = (a, b, x0, x1, y0, y1, look, how = strip) => how(a, b, [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], look);
   frames.forEach((a, i) => {
     const b = frames[i + 1];
     if (!b) return;
-    strip(a, b, [...BORE, BORE[0]], LINING);
+    wall(a, b, [...BORE, BORE[0]], LINING);
     for (const x of [-.75, .75]) bar(a, b, x - .0325, x + .0325, -.18, 0, STEEL);
     for (const x of [0, -1.18 * side]) bar(a, b, x - .06, x + .06, -.06, .08, STEEL);
     // Cables on both walls, where the windows of a train pass them.
-    for (const s of [-1, 1]) for (const [x, y, look] of [[1.83, 1.85, STEEL], [1.8, 1.99, WOOD], [1.76, 2.13, STEEL]]) bar(a, b, s * x - .03, s * x + .03, y - .03, y + .03, look);
-    strip(a, a, RIB, STEEL, 0, .075);
+    for (const s of [-1, 1]) for (const [x, y, look] of [[1.83, 1.85, STEEL], [1.8, 1.99, WOOD], [1.76, 2.13, STEEL]]) bar(a, b, s * x - .03, s * x + .03, y - .03, y + .03, look, wall);
+    wall(a, a, RIB, STEEL, 0, .075);
     for (let z = .3; z < 1.9; z += .76) strip(a, a, [[-1.32, -.17], [1.32, -.17]], WOOD, z, z + .18);
     // A lamp on the wall, every so often.
     if (a.lamp) for (const s of [-1, 1]) {
-      const lamp = [[1.75, 2.28], [1.6, 2.28], [1.6, 2.42], [1.7, 2.42]].map(([x, y]) => [s * x, y]);
-      strip(a, a, s > 0 ? lamp : lamp.reverse(), LAMP, .4, 1.3);
+      const lamp = [[1.76, 2.2], [1.64, 2.2], [1.64, 2.32], [1.69, 2.32]].map(([x, y]) => [s * x, y]);
+      wall(a, a, s > 0 ? lamp : lamp.reverse(), LAMP, .4, 1.3);
     }
   });
+  if (closed[0]) face(BORE.map(([x, y]) => at(frames[0], x + frames[0].shift, y)), DARK);
+  if (closed[1]) face(BORE.map(([x, y]) => at(frames.at(-1), x + frames.at(-1).shift, y)).reverse(), DARK);
   return geometry();
 }

@@ -80,12 +80,14 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
 
   async function dig(row, chunk) {
     building = true;
-    const count = Math.round((chunk.to - chunk.from) / STEP), frames = [];
+    const count = Math.max(1, Math.round((chunk.to - chunk.from) / STEP)), frames = [];
     for (let i = 0; i <= count; i++) {
       const s = chunk.from + (chunk.to - chunk.from) * i / count, { yaw } = lay(row, clamp(s, .5, row.length - .5), .5), x = Math.sin(yaw), z = Math.cos(yaw);
-      frames.push({ point: place(row, s).sub(chunk.middle), left: { x: z, z: -x }, ahead: { x, z }, lamp: i % 8 === 4 });
+      // The ends of a car swing out in a curve more than its middle swings in, so the tunnel is a little wider outside.
+      const [before, after] = [-6, 6].map(way => lay(row, clamp(s + way, 1, row.length - 1), 1).yaw), shift = -5.7 / 12 * Math.atan2(Math.sin(after - before), Math.cos(after - before));
+      frames.push({ shift, point: place(row, s).sub(chunk.middle), left: { x: z, z: -x }, ahead: { x, z }, lamp: i % 8 === 4 });
     }
-    const mesh = new THREE.Mesh(tunnelShape(frames, row.stops[0].doors || 1), material);
+    const mesh = new THREE.Mesh(tunnelShape(frames, row.stops[0].doors || 1, [!chunk.from, chunk.to === row.length]), material);
     mesh.position.copy(chunk.middle);
     mesh.updateMatrixWorld();
     await prepare(mesh);
@@ -319,7 +321,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
     seat() {
       const { x, z } = rider, near = SEATS.filter(([x0, x1]) => x1 - x0 > .2).map(([x0, x1, , , z0, z1]) => ({ x: (x0 + x1) / 2, z: clamp(z, z0 + .25, z1 - .25) }))
         .map(seat => ({ ...seat, away: Math.hypot(seat.x - x, seat.z - z) })).sort((a, b) => a.away - b.away)[0];
-      return near.away < .95 ? { x: near.x, y: 1.2, z: near.z } : undefined;
+      return near.away < 1.1 ? { x: near.x, y: 1.2, z: near.z } : undefined;
     },
     // How much of the way from the head to the camera is free. Whoever stands outside in the door has the platform behind.
     room(from, to) {
