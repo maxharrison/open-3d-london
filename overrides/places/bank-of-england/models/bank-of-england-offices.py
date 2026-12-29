@@ -10,7 +10,7 @@ import numpy as np
 import shapely as s
 
 from bank import (ATTIC, AXIS, BAND, DEPTH, LEDGE, RIDGE, TOP_RAIL, WALL_TOP, Face, arch, at, balustrade, band, block, column, courses, figure,
-                  flat, frame, glazed, model, offset, path, post, quad, solid, strips, turned, turned_by, urn)
+                  flat, frame, glazed, model, offset, path, post, quad, solid, turned, turned_by, urn)
 
 HERE = Path(__file__).resolve().parent
 NAMES = "stone", "stone:dark", "leaded", "lead", "tiles", "metal"

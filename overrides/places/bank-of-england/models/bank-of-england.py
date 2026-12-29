@@ -3,14 +3,13 @@ the two green domes, and the low roofs behind the wall. bank-of-england-offices.
 
 OSM relation/553472 v43 with its parts, EA 1 m LiDAR and the photos in models.geojson."""
 
-import sys
 from pathlib import Path
 
 import numpy as np
 import shapely as s
 
-from bank import (AXIS, CAPS, CORNICE, DEPTH, FRIEZE, LOW, PLINTH, RAIL, Face, arch, at, balustrade, band, block, column, count, courses,
-                  figure, flat, frame, glazed, model, offset, pilaster, quad, rounded, solid, strips, turned, turned_by, urn)
+from bank import (AXIS, CAPS, CORNICE, DEPTH, FRIEZE, LOW, PLINTH, RAIL, Face, arch, at, balustrade, band, block, column, courses,
+                  flat, frame, glazed, model, offset, pilaster, quad, rounded, solid, strips, turned, turned_by, urn)
 
 HERE = Path(__file__).resolve().parent
 NAMES = "stone", "stone:worn", "stone:dark", "leaded", "lead", "copper", "metal", "gold"
@@ -291,7 +290,6 @@ def path_in(shape):
 
 
 def tivoli(m):
-    gallery = 2.3
     band(m, WALL, TIVOLI, [(.1, DEPTH), (.1, PLINTH - .2), (0, PLINTH)])
     inner = np.array([(-69.5, 54.0), (-73.6, 53.9), (-75.6, 52.2), (-75.9, 49.4), (-74.3, 45.6)])
     zone = s.Polygon([*TIVOLI, *inner[::-1]]).buffer(0)
