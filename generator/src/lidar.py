@@ -4,6 +4,7 @@ import numpy as np
 import rasterio
 from rasterio.features import rasterize
 from rasterio.windows import from_bounds
+from scipy.ndimage import binary_opening, label
 
 DSM = "data/build/dsm.tif"
 DTM = "data/build/dtm.tif"
@@ -34,6 +35,19 @@ class Lidar:
                                 np.abs(surface[:, 1:] - surface[:, :-1])[mask[:, 1:] & mask[:, :-1]]])
         jumps = jumps[~np.isnan(jumps)]
         return float((jumps > step).mean()) if len(jumps) else 1
+
+    def court(self, geom, level=3):
+        """The area of the largest place in a footprint where the survey shows open ground, less than level metres high.
+        A strip of two metres at the edge does not count."""
+        ground = self.pixels(self.dtm, geom.buffer(3))
+        x0, y0, x1, y1 = geom.bounds
+        c0, r0 = (max(int(v), 0) for v in ~self.transform * (x0, y1))
+        c1, r1 = (int(v) + 1 for v in ~self.transform * (x1, y0))
+        surface = self.dsm[r0:r1, c0:c1]
+        mask = rasterize([geom], out_shape=surface.shape,
+                         transform=self.transform * self.transform.translation(c0, r0)).astype(bool)
+        places, count = label(binary_opening(mask & (surface < np.median(ground) + level), np.ones((3, 3))))
+        return int(np.bincount(places.ravel())[1:].max()) if count else 0
 
     def pixels(self, raster, geom):
         x0, y0, x1, y1 = geom.bounds

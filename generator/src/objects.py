@@ -42,8 +42,10 @@ EAVES = 5.4
 OVERHANG, TOWER = 3, 20
 # The survey is worth more than a floor count when half of a roof is higher than STRETCH for each floor, or ABOVE all of
 # them. Differences up to NEAR say nothing, nor do footprints under SPOT square metres or narrower than 4 m, where the
-# survey reads the neighbour. No tree is as tall as TREE.
-STRETCH, ABOVE, NEAR, SPOT, TREE = 6, 10, 3, 30, 30
+# survey reads the neighbour. No tree is as tall as TREE. A court of COURT square metres that is open in the survey stays.
+STRETCH, ABOVE, NEAR, SPOT, TREE, COURT = 6, 10, 3, 30, 30, 40
+# From this height on, a tower that stands alone steps back towards its top.
+ALONE = 60
 # How far a track bed reaches from the middle of its track, in metres.
 TRACK = 4
 # Columns, monuments and towers that OSM maps as areas without building=*.
@@ -216,6 +218,12 @@ def estimator(outlines, gardens, sites, lidar):
             return height, "LiDAR p90, which fits the floor count"
         return floors * FLOOR, f"{FLOOR} m for each floor"
 
+    def beside(polygon, rows, building):
+        """The height of the tallest building or part that touches a footprint."""
+        near = everyone.query(polygon, predicate="dwithin", distance=.5)
+        return max([*heights[near], *((part[3] or building[3]) for part in rows if building and part[0] is not polygon
+                                      and part[0].dwithin(polygon, .5))], default=0)
+
     def surveyed(row, rows=(), building=None):
         """The row with the height of the survey over its own ground, or the same row where that says nothing better.
         A part without a height would else be as tall as its building, and a ground floor shop mapped as a part would
@@ -231,13 +239,18 @@ def estimator(outlines, gardens, sites, lidar):
         over += [other for other in everyone.geometries[everyone.query(polygon, predicate="intersects")]
                  if 1 < other.intersection(polygon).area < .9 * polygon.area]
         free = polygon.difference(s.union_all(over)) if over else polygon
-        found = lidar.measure(free) if free.area >= SPOT and not free.buffer(-2).is_empty else None
+        inner = free.buffer(-2)
+        # The walls of taller neighbours reach over the edge.
+        found = lidar.measure(free, 2 if inner.area > 12 else 1) if free.area >= SPOT and not inner.is_empty else None
         if not found:
             return row
-        low, top = found["median"], min(found["p90"], 1.5 * found["median"])
+        low, top = found["median"], found["p90"]
+        # What stands far above most of a roof is a plant room or a neighbour, except on a tower without any beside it.
+        if top - low > NEAR and (low < ALONE or beside(polygon, rows, building) > low / 2):
+            top = low
         if floors:
             # On a building site OSM is newer than the survey, which can show what stood there before.
-            better = (not site and low > min(STRETCH / FLOOR * usual, usual + ABOVE) and top == found["p90"]
+            better = (not site and low > min(STRETCH / FLOOR * usual, usual + ABOVE)
                       and (tags.get("building:part") if building else tags.get("building")) not in SMALL)
         elif not building:
             better = top > usual
@@ -245,6 +258,9 @@ def estimator(outlines, gardens, sites, lidar):
             # A building newer than the survey is far taller than all that the survey shows there.
             better = low >= 3 and (top > usual or lidar.measure(building[0])["p98"] > .8 * usual)
         if not better or abs(top - usual) <= NEAR or top <= clearance or low < TREE and lidar.rough(free) > .3:
+            return row
+        # A court under a building of TREE metres is closed already.
+        if usual < min(top, TREE) and lidar.court(free) >= COURT:
             return row
         # The survey shows the tracks or the road above the arches of a bridge.
         above = bridges.geometries[bridges.query(free, predicate="intersects")]
