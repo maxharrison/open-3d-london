@@ -1,0 +1,676 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Tube entrances in the forecourt, square and hotel frontage.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=151136460",
+            "author": "No Swan So Fine",
+            "date": "2024-08-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=93737935",
+            "author": "TheFrog001",
+            "date": "2020-08-08",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256008",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=5496165",
+            "author": "Sunil060902",
+            "date": "2008-12-09",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "replaces": {
+          "way/303377742": 14
+        },
+        "opens": [
+          [
+            [
+              530242.916,
+              182948.781
+            ],
+            [
+              530234.551,
+              182942.945
+            ],
+            [
+              530238.59,
+              182937.155
+            ],
+            [
+              530246.956,
+              182942.99
+            ]
+          ],
+          [
+            [
+              530238.1,
+              183000.33
+            ],
+            [
+              530217.3,
+              183000.33
+            ],
+            [
+              530217.3,
+              182993.87
+            ],
+            [
+              530238.1,
+              182993.87
+            ]
+          ],
+          [
+            [
+              530198.522,
+              182913.031,
+              17.26
+            ],
+            [
+              530186.466,
+              182906.524,
+              17.26
+            ],
+            [
+              530188.87,
+              182902.071,
+              17.26
+            ],
+            [
+              530200.926,
+              182908.579,
+              17.26
+            ]
+          ],
+          [
+            [
+              530168.789,
+              182869.652,
+              17.62
+            ],
+            [
+              530163.706,
+              182879.068,
+              17.62
+            ],
+            [
+              530159.342,
+              182876.712,
+              17.62
+            ],
+            [
+              530164.424,
+              182867.296,
+              17.62
+            ]
+          ]
+        ],
+        "file": "models/street.glb",
+        "sha256": "f4316354d255329615af4f1aa36da1da9c47940eb54a7ca34d4c4ccd18aa612f",
+        "far": "models/street-far.glb",
+        "far_sha256": "d8f49f007eb05e9f13a256468e097ff4c0158cfd6ba6b1fd1e8d10743b97d982"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-railway",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Gated approaches from the railway concourse.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256008",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=8643292",
+            "author": "Sunil060902",
+            "date": "2009-11-30",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "opens": [
+          [
+            [
+              530214.11,
+              183104.6
+            ],
+            [
+              530214.11,
+              183094.1
+            ],
+            [
+              530217.09,
+              183094.1
+            ],
+            [
+              530217.09,
+              183104.6
+            ]
+          ],
+          [
+            [
+              530183.1,
+              183083.81
+            ],
+            [
+              530188.9,
+              183083.81
+            ],
+            [
+              530188.9,
+              183086.79
+            ],
+            [
+              530183.1,
+              183086.79
+            ]
+          ],
+          [
+            [
+              530168.986,
+              183112.748
+            ],
+            [
+              530182.426,
+              183102.668
+            ],
+            [
+              530184.214,
+              183105.052
+            ],
+            [
+              530170.774,
+              183115.132
+            ]
+          ],
+          [
+            [
+              530098.017,
+              183129.025
+            ],
+            [
+              530112.116,
+              183121.894
+            ],
+            [
+              530113.461,
+              183124.553
+            ],
+            [
+              530099.362,
+              183131.684
+            ]
+          ],
+          [
+            [
+              530076.454,
+              183154.177
+            ],
+            [
+              530081.539,
+              183145.22
+            ],
+            [
+              530084.131,
+              183146.692
+            ],
+            [
+              530079.045,
+              183155.649
+            ]
+          ]
+        ],
+        "file": "models/railway.glb",
+        "sha256": "e55883d17b5317d8d0021cea60095977187e2dfcf835bdaed1c5bcbb5493d594",
+        "far": "models/railway-far.glb",
+        "far_sha256": "c7e21fec2708efffe51e49e6d6abd6921bef8964a26b540b6253d13ac82ab2d5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-halls",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Three ticket halls and their connecting passages.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=8643292",
+            "author": "Sunil060902",
+            "date": "2009-11-30",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=151136460",
+            "author": "No Swan So Fine",
+            "date": "2024-08-03",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/halls.glb",
+        "sha256": "9ad7e54fd0ce3a64c313d4f75ba39f71e499a843a74f28fd333144fecdc137fa",
+        "far": "models/halls-far.glb",
+        "far_sha256": "afebbd229c714ad898eb09baaceaeba7757d2bf6b014a8ac2452c8bfb76e6484"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-tunnel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Curved light tunnel and pedestrian links to St Pancras.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=132127500",
+            "author": "Robert Lamb",
+            "date": "2016-01-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=163203075",
+            "author": "Eden, Janine and Jim",
+            "date": "2025-03-17",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/tunnel.glb",
+        "sha256": "72ac3e46b96aceb94cf2f2e82a07491aaaf60343bb043ea474fd52b80cd2a10e",
+        "far": "models/tunnel-far.glb",
+        "far_sha256": "a8e2ae8a101ed70bb8bb47da3fb1321c346d371b2317de33d2fefad2bfe9a34e",
+        "opens": [
+          [
+            [
+              530151.399,
+              183248.98,
+              19.87
+            ],
+            [
+              530150.809,
+              183234.913,
+              19.87
+            ],
+            [
+              530155.445,
+              183234.718,
+              19.87
+            ],
+            [
+              530156.035,
+              183248.786,
+              19.87
+            ]
+          ]
+        ],
+        "rooms": [
+          {
+            "area": [
+              [
+                530151.165,
+                183248.88
+              ],
+              [
+                530150.571,
+                183234.733
+              ],
+              [
+                530155.667,
+                183234.519
+              ],
+              [
+                530156.26,
+                183248.666
+              ]
+            ],
+            "height": 6.2
+          },
+          {
+            "area": [
+              [
+                530151.191,
+                183249.5
+              ],
+              [
+                530151.155,
+                183248.65
+              ],
+              [
+                530156.251,
+                183248.437
+              ],
+              [
+                530156.286,
+                183249.286
+              ]
+            ],
+            "height": 6.2
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-interchange",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Northern line interchange and escalators.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=8643292",
+            "author": "Sunil060902",
+            "date": "2009-11-30",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=27860524",
+            "author": "mattbuck",
+            "date": "2013-06-02",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/interchange.glb",
+        "sha256": "c569a60d94392055318733f5762ddd4c5d57ead6649f1e011792fef982919c88",
+        "far": "models/interchange-far.glb",
+        "far_sha256": "d8a02fd8245e9db858cbdc1ffa0a8f489eaee0c2de7c5c4f051ff5d39ad2af10"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Northern platforms and capped tunnel mouths.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256007",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/northern.glb",
+        "sha256": "4f6bae10b6df1b64676731c489d302ba48c329a21cca9b32ce502b5d6476bd3c",
+        "far": "models/northern-far.glb",
+        "far_sha256": "edde642acc408a1ccb553b359b14a6593bb20f4a163959b7eb839c966378cedc"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-victoria",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Victoria platforms 3 and 4.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256000",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/victoria.glb",
+        "sha256": "83552d7c478c34eee1069796029ea6836e2d44f320adf6196272a894e1530819",
+        "far": "models/victoria-far.glb",
+        "far_sha256": "f874169fcd12f7581eee8aef186d2138e687a8e99ba5db6db1776fc5908da2ae"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-piccadilly",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Piccadilly platforms 5 and 6.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256004",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/piccadilly.glb",
+        "sha256": "22e5852e36da04d5d9b31b65f529c880b9799bfef8e56694b8954fc796c506ee",
+        "far": "models/piccadilly-far.glb",
+        "far_sha256": "b2b2e69e16fcca897dd1c5152be6b1f42de9abcc108673d6e96a7c8e1925ae3d"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-transfer",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Deep line escalators and galleries.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=27860524",
+            "author": "mattbuck",
+            "date": "2013-06-02",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256000",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256004",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/transfer.glb",
+        "sha256": "436573c402c6be8dc216e96443d1b7c9c8b0f7643a0539968a2b1ac47d3b732a",
+        "far": "models/transfer-far.glb",
+        "far_sha256": "a3cbf794ef7d734355ca0b235075fc00a147e7c36f1d8fbab1a2ac24255b8fae"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-old-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Older Northern line interchange stairs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256007",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=27860524",
+            "author": "mattbuck",
+            "date": "2013-06-02",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/old-link.glb",
+        "sha256": "f16d046bf0f3c887718d53dff5771807d4c8fddb8b1b02ad025f9a5c486cd17d",
+        "far": "models/old-link-far.glb",
+        "far_sha256": "fd485697f4a7f83422250096c24c70a5d0aecc5efaa3c2752553448162d67274"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-subway",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Footbridges and stairs to the shallow lines.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256340",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/subway.glb",
+        "sha256": "73d60c58ad71e0236359686dc535a2f80c8f76f1c8e238ce6e351fdf0d1db43b",
+        "far": "models/subway-far.glb",
+        "far_sha256": "f24252cde03be4e4963c627b143f7ed62a6d0ab0dfbe516916ff7905618ccd05"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-tube-shallow",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          182950
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17,
+        "reason": "Circle, Hammersmith and City and Metropolitan platforms 1 and 2.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=20256340",
+            "author": "Sunil060902",
+            "date": "2012-07-13",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/shallow.glb",
+        "sha256": "e12d35f90afe2d3798159bb4d9418d4be6d37be23f3bbe8e5be5574837c1be3a",
+        "far": "models/shallow-far.glb",
+        "far_sha256": "27e8e75d3ce7ea4882fc9a54a1442e550accb2f35d9add89084a52a6566b5e82"
+      }
+    }
+  ]
+}
