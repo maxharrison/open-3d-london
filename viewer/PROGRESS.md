@@ -45,8 +45,10 @@ Checked with `wrangler dev` and Chrome, with two windows and 30 pretended people
 - The room refuses a wrong secret, another site, the 33rd person, numbers off the map and a flood of messages.
 - A person of an unknown kind does not break the page of the others.
 - Going to somebody works from the start screen, while walking and while flying, and on a page the size of a phone.
+- Without the link the page opens no connection, and from disk it shows nothing. When the line breaks, the trip goes on alone, and the page connects again by itself.
+- In WebKit, with the security headers of the site, four others show. The email list and the visits work as before.
 
-Not checked: a real phone, a controller, Firefox and Safari, a slow line, and the live server.
+Not checked: a real phone, a controller, Firefox, walking in Safari, a slow line, and the live server.
 
 Left over: trains are not shared, everybody looks the same, and a car disappears for the others when its driver gets out.
 

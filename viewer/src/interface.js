@@ -434,7 +434,8 @@ export function setupInterface() {
   // Drawing the list anew between the press and the release would lose the click.
   addEventListener('click', () => using());
   addEventListener('keydown', e => {
-    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates, #together')) return;
+    if (e.target.closest?.('#together')) return;
+    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates')) return;
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.

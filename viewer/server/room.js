@@ -2,6 +2,7 @@
 // passes that on to the others. It keeps nothing when they have gone.
 import { RATE, SIZE, readState } from '../src/state.js';
 
+// The most people, and the most messages of one page at once.
 const MOST = 32, BURST = 40;
 const answer = status => new Response(null, { status });
 
@@ -28,6 +29,8 @@ export class Room {
     const [page, socket] = Object.values(new WebSocketPair());
     socket.binaryType = 'arraybuffer';
     socket.accept();
+    // Whoever says no name does not stay.
+    setTimeout(() => person || socket.close(1008), 5000);
     let person, budget = BURST, since = Date.now();
     const leave = () => {
       if (!person || !this.people.delete(person.id)) return;

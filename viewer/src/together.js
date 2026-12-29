@@ -62,11 +62,11 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
   if (!key) return { people: [], update() {} };
   const people = new Map(), names = document.createElement('div'), panel = document.createElement('form'), buffer = new ArrayBuffer(SIZE), view = new DataView(buffer);
   const spot = new THREE.Vector3(), before = new THREE.Vector3(), way = new THREE.Vector3(), back = new THREE.Quaternion();
-  let socket, joined = false, turn = 0, last = 0, sent, old, spoken = 0;
+  let socket, joined = false, opened = false, turn = 0, last = 0, sent, old, spoken = 0;
   names.id = 'names';
   panel.id = 'together';
-  panel.innerHTML = '<input maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off"><button title="Others on this link see your name and where you are">Play together</button><span role="status"></span><small><kbd>Tab</kbd>Go to the next</small><div></div>';
-  const [input, button, status, , list] = panel.children;
+  panel.innerHTML = '<input maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off"><button>Play together</button><span role="status"></span><small><kbd>Tab</kbd>Go to the next</small><div></div><p>The others see this name and where you are. The server passes that on, and keeps nothing.</p>';
+  const [input, button, status, , list, note] = panel.children;
   document.querySelector('canvas:not(#minimap canvas)').after(names);
   document.body.append(panel);
   for (const kind of ['keydown', 'keyup']) panel.addEventListener(kind, e => e.stopPropagation());
@@ -75,7 +75,7 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     button.blur();
     if (joined) return navigator.clipboard.writeText(location.href.split('#')[0]).then(() => { button.textContent = 'Copied'; });
     joined = true;
-    input.hidden = true;
+    input.hidden = note.hidden = true;
     button.textContent = 'Copy link';
     connect();
     setInterval(speak, 1000 / RATE);
@@ -96,7 +96,6 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     status.textContent = 'Connecting…';
     socket = new WebSocket(`${location.origin.replace('http', 'ws')}/play?key=${encodeURIComponent(key)}`);
     socket.binaryType = 'arraybuffer';
-    let opened = false;
     socket.onopen = () => {
       opened = true;
       sent = undefined;

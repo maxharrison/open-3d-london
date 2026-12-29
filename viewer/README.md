@@ -187,7 +187,7 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 
 This is a test for whoever has the secret link, `https://open-3d-london.maxharrison.me/?play=<secret>`. Without `play` in the address, the page shows nothing of it and opens no connection. From disk it does not work.
 
-The page asks for a name and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. It keeps nothing.
+The page asks for a name, says what the others will see, and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. It keeps nothing.
 
 `together.js` draws the others 0.18 seconds in the past, between two places that it knows, so that they move smoothly. Their names stand above them and as dots on the small map. **Tab**, or a click on a name, goes to that person. Each page decides where its own person is. The room only checks that the numbers lie on the map and do not come too fast.
 
@@ -199,7 +199,7 @@ Put the secret in place once, after the first deploy with the room. Without it, 
 openssl rand -hex 16 | tee /dev/tty | npx wrangler@4.177.0 secret put PLAY_KEY --config viewer/wrangler.jsonc
 ```
 
-Run it again to end the old link. Whoever is in the room stays until they leave. To try it on this computer, follow [Email list](#email-list), with `PLAY_KEY=test` in the file `.dev.vars` beside the settings.
+Run it again to end the old link. To switch it all off, run `npx wrangler@4.177.0 secret delete PLAY_KEY --config viewer/wrangler.jsonc`. New people cannot come in from then on, and Cloudflare restarts the room within [about five minutes](https://developers.cloudflare.com/changelog/post/2026-10-30-durable-objects-deferred-code-updates/), which ends it for everybody else. Do not roll back to a version from before the room, because Cloudflare refuses that. To try it on this computer, follow [Email list](#email-list), with `PLAY_KEY=test` in the file `.dev.vars` beside the settings.
 
 ## Visits
 
