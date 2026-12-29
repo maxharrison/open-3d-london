@@ -34,6 +34,29 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Nobody falls through the street into the Tube
+
+Modeller saw people fall from Oxford Street into the tunnel at the start of a walk. For a moment the ground of the street was gone, and the tunnel was the only floor left. Three things took the ground away.
+
+- On a small map, the page moves to a view of all of it once everything is there. It did so even while a trip was starting. Now it waits.
+- Coming back from the free camera far away, and a change of **Detail**, load the square under the person again. On the full map, 54 of 123 people above a tunnel fell after the first, and 32 of 123 after the second.
+
+While the ground is missing, nothing lower than a step counts as a floor, so a person stays where they are. A trip starts only once its ground is there. Somebody just under the street is put back on it.
+
+Checked on the tiles from Clapham Common to Euston, at 489 spots every 50 m along both tracks and at 723 spots above halls and platforms. Nobody fell through the street in any of these:
+
+- 1,701 starts from the start screen, each with a short run, on High and Low.
+- 1,212 starts with **1**, **2** and **3** after looking around, with getting out of the car or off the bike, and 189 from an address.
+- 723 returns from the free camera, 558 of them while the ground was missing, and 723 changes of **Detail**.
+- 246 starts with four frames a second and a slow processor. 200 starts at 20 Mbit/s and 63 at 4 Mbit/s.
+- 175 starts below ground stay there. Modeller's own case holds in 30 of 30.
+
+In 25 of these tries nothing started. In 19 no road was near, which the page says, and at 4 Mbit/s 6 were not done after 30 to 40 seconds. With more time, the slow spots started in 8 to 22 seconds.
+
+The full ride both ways in Chrome, 13 stations each way, once with a held clock and once in real time, with a floor at every open door. Four doors at Old Street and Borough have a gap to the platform that the sill covers. Street to street in Firefox and WebKit. From the pavement to a platform and back at Bank, Moorgate, Angel, Euston and Clapham Common. On Low, a picture in the street takes up to 0.5 ms more than on the live map at Bank junction and at most 0.2 ms elsewhere, and 4.3 to 4.8 ms on the platforms.
+
+Open: beside the open stair at Euston, E529536 N182713, a person can run over the edge and drops 3.4 m onto the steps. A real controller and a real phone are not tested.
+
 ### 2026-12-29: No standing still after choosing Walk
 
 A visitor wrote that the page froze when they chose Walk, and that loading it again helped. Which browser it was is not known. Four causes were found, by visiting the page as a new person with slow lines, slow graphics and requests without an answer.
