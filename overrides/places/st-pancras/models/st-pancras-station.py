@@ -3,7 +3,8 @@
 All plans are in a frame that lies along the shed. u runs across it to the east and v along it to the north, both in metres
 from the inner corner of the hotel in OSM. Heights are above the street. The survey gives the curve and the ridge of the
 shed, the teeth of the long roof (one every 3.748 m), all other roofs, and, beyond the end of the roof, the place and level
-of every track and platform. The photos give the glass, the ribs, the screens and the walls."""
+of every track and platform. The photos give the glass, the ribs, the screens and the walls. st-pancras-inside.py has what
+stands on the platforms and the whole level of the street below them."""
 
 from pathlib import Path
 
@@ -31,12 +32,23 @@ LOWER = [(3.4, DECK), (3.9, 10.6), (5, 14.2), (6.8, 17.2), (9.8, 20.0), (13.8, 2
 # The outer line of the station on the east side, and the sides of the long roof.
 STREET_WALL = [(82.35, -2.4), (82.45, 30.6), (83.6, 100.5), (82.45, 136.5), (81.4, 178.1), (81.4, 190.1), (82.2, 213.2)]
 LEFT, RIGHT = -7.8, 99.2
-# The beds of the tracks: from, to, where they begin, and the middle of each track.
-BEDS = [(-4.7, -1.9, 252, [-3.3]), (5.9, 9.5, 252, [7.7]), (19.4, 26, 26, [21.1, 24.4]), (35.4, 42, 26, [37.1, 40.4]),
+# The beds of the tracks: from, to, where they begin, and the middle of each track. The first four tracks are those of the
+# Midland trains, which end north of the shed in OSM and in the photos.
+BEDS = [(-4.7, -1.9, 252, [-3.3]), (5.9, 9.5, 252, [7.7]), (19.4, 26, 252, [21.1, 24.4]), (35.4, 42, 26, [37.1, 40.4]),
         (51.1, 57.7, 26, [52.7, 56]), (67.1, 70.8, 252, [69]), (83, 89, 252, [84.5, 87.6])]
 # The two halls that are open from the street to the roof, and the passage below the tracks.
 HALLS = [(-7.6, 4, 211.5, 232), (76, 98.9, 213.6, 232)]
-PASSAGE = (215, 228)
+PASSAGE = (214.5, 231)
+UNDER = 5.4                                 # the ceiling of the street level
+# The openings in the platforms above the arcade, from OSM: four long ones, and the one of the southeastern escalators.
+VOIDS = [(15.8, 27.9, 14.1, 43.2), (16, 28.2, 54.6, 97.1), (16.5, 28.5, 108.5, 151.1), (16.8, 28.9, 162.5, 201), (84.8, 95.7, 235.8, 246.7)]
+LANDING = (20.9, 23.3, 54.6, 56)            # the top of the stair in the second one
+EXITS = (51.7, 57.9, 14.4, 23.5)            # the escalators down from the trains to the continent
+# Ways through the outer walls at the level of the street: the middle of an arch or a door, and half its width.
+EAST_ARCHES = ((1, 15), (2, 0))             # the part of the wall to Pancras Road and the number of the arch in it
+WEST_ARCHES = (0, 4)                        # the arches of the low block on Midland Road
+ROAD = (341.6, 350.8, 5.2)                  # the coach road below the platforms
+NORTH_DOOR = (268.7, 272.1, 3.2)            # the door to Pancras Road in the north
 TOOTH, TEETH = 3.748, (234.2, 443.6)
 
 
@@ -102,18 +114,20 @@ def pointed(c, half, h0, h1, steps=3, sharp=1.7):
     return s.Polygon([(c - half, h0), (c + half, h0), *right, *left])
 
 
-def facade(m, a, b, inside, h0, h1, openings, name=BRICK, deep=.35, trim=.32, glass=GLASS):
-    """A wall between two points of the plan, with openings that have a pale band round their heads."""
+def facade(m, a, b, inside, h0, h1, openings, name=BRICK, deep=.35, trim=.32, glass=GLASS, free=()):
+    """A wall between two points of the plan, with openings that have a pale band round their heads. The free ones have no glass."""
     f = Front(m, plan(*a), plan(*b), plan(*inside))
     f.relief(name, s.box(0, h0, f.length, h1).difference(s.union_all(openings)) if openings else s.box(0, h0, f.length, h1), 0, 0, "none")
-    for o in openings:
-        f.relief(glass, o, -deep, -deep, "none")
+    for k, o in enumerate(openings):
+        if k not in free:
+            f.relief(glass, o, -deep, -deep, "none")
         f.reveal(name, o, -deep)
         x0, y0, x1, y1 = o.bounds
         head = o.buffer(trim, join_style="mitre").difference(o).intersection(s.box(x0 - 9, y1 - (x1 - x0) * .85, x1 + 9, y1 + 9))
         f.relief(STONE, head, .05, .05, "none")
         c = (x0 + x1) / 2
-        f.relief(STONE, s.box(c - .09, y0, c + .09, y1 - .2), -deep + .08, -deep + .08, "none")
+        if k not in free:
+            f.relief(STONE, s.box(c - .09, y0, c + .09, y1 - .2), -deep + .08, -deep + .08, "none")
     return f
 
 
@@ -219,13 +233,15 @@ def shed_walls(m):
         f = facade(m, (u, 0), (u, end), (u - side * 5, 50), DECK - 1.3, 18.8, openings, glass=DARK, deep=.25)
         for h in (DECK + 1, 14.9):
             f.relief(STONE, s.box(0, h, f.length, h + .25), .06, .06, "none")
+        quad(m, BRICK, P(u, -3.05, DECK - 1.3), P(u, 0, DECK - 1.3), P(u, 0, 18.8), P(u, -3.05, 18.8), (side, 0))     # up to the hotel
     # The wall to Pancras Road, with its two rows of arches, and the slates behind it.
     corners = STREET_WALL
-    for (a, b) in zip(corners, corners[1:]):
+    for i, (a, b) in enumerate(zip(corners, corners[1:])):
         L = np.hypot(b[0] - a[0], b[1] - a[1])
         n = max(1, round(L / (RIB / 2)))
-        openings = [pointed((k + .5) * L / n, 1.4, .5, 5.3, 3, 1.35) for k in range(n)] + [pointed((k + .5) * L / n, 1.15, 7.4, 11, 3) for k in range(n)]
-        f = facade(m, a, b, (40, 100), -3.2, 12.4, openings)
+        doors = [k for j, k in EAST_ARCHES if j == i]
+        openings = [pointed((k + .5) * L / n, 1.4, -.62 if k in doors else .5, 5.3, 3, 1.35) for k in range(n)] + [pointed((k + .5) * L / n, 1.15, 7.4, 11, 3) for k in range(n)]
+        f = facade(m, a, b, (40, 100), -3.2, 12.4, openings, free=doors)
         for h, t, d in ((6.1, .3, .12), (11.6, .25, .1), (12.2, .45, .3)):
             f.box(STONE, 0, f.length, h, h + t, 0, d, (4,))
         for k in range(0, n + 1, 2):
@@ -302,8 +318,15 @@ def long_roof(m, detail=True):
 
 
 def tracks(m, detail=True):
-    deck = s.union_all([s.box(WEST, -3, EAST, SHED), s.box(LEFT + .3, SHED, RIGHT - .3, NORTH)])
-    wells = s.union_all([s.box(u0 - 1, v0 - 6, u1 + 1, v1) if u0 < 0 else s.box(u0, v0 - 6, u1 + 1, v1) for u0, u1, v0, v1 in HALLS])
+    # In the north the platforms reach the long walls, which are not quite parallel.
+    west, east = -8.35, 101.15
+    deck = s.union_all([s.box(WEST, -3, EAST, SHED), s.box(LEFT + .3, SHED, RIGHT - .3, NORTH),
+                        s.Polygon([(LEFT + .05, 232), (RIGHT, 232), (east, NORTH), (west, NORTH)])])
+    wells = s.union_all([s.box(u0 - 1, v0 - 3, u1, v1) if u0 < 0 else s.box(u0, v0 - 6, u1 + 1, v1) for u0, u1, v0, v1 in HALLS])
+    hole = lambda u0, u1, v0, v1: s.box(u0, v0, u1, v1)
+    wells = wells.union(s.union_all([hole(*q) for q in VOIDS]).difference(hole(*LANDING)))
+    if detail:
+        wells = wells.union(hole(*EXITS))
     beds = [s.box(u0, v0, u1, NORTH) for u0, u1, v0, _ in BEDS]
     flat(m, STONE, deck.difference(wells).difference(s.union_all(beds)), DECK)
     for (u0, u1, v0, middles), bed in zip(BEDS, beds):
@@ -322,10 +345,10 @@ def tracks(m, detail=True):
             for r in (-.8, .8):
                 box(m, DARK, c + r - .15, c + r + .15, v0 + .9, v0 + 2.2, BED, BED + 1, (0,))
     # The end of the deck, where the trains leave.
-    front = [(LEFT + .3, DECK)]
+    front = [(west, DECK)]
     for u0, u1, _, _ in BEDS:
         front += [(u0, DECK), (u0, BED), (u1, BED), (u1, DECK)]
-    front += [(RIGHT - .3, DECK)]
+    front += [(east, DECK)]
     for (u0, h0), (u1, h1) in zip(front, front[1:]):
         if u1 > u0:
             quad(m, DARK, P(u0, NORTH, -3.2), P(u1, NORTH, -3.2), P(u1, NORTH, h1), P(u0, NORTH, h0), (0, 1))
@@ -351,20 +374,32 @@ def stairs(m, u0, u1, v0, v1, detail=True):
             bar(m, STEEL, P(u, v0, STREET + 1.1), P(u, v1, DECK + 1.1), .1)
 
 
-def glazed(m, a, b, out, doors, h1=16.4):
-    """A tall glass wall in a steel grid. Between the two shares in doors it is open up to 3.2 m."""
+# The glass of the east hall, and the shares between which it is open. At their corner stands the gate of the Underground, for
+# which the last metres are open too.
+EAST_GLASS = [((82.4, 213.5), (99, 213.5), (0, -1), (.2, .8), .87), ((99.1, 213.5), (99.3, 232), (1, 0), (.24, .74), .115)]
+
+
+def panes(doors, free, h1):
+    """The parts of a glass wall: from, to, foot and top."""
+    first = free if free and free < .5 else 0
+    last = free if free and free > .5 else 1
+    return [(0, 1, 3.2, h1), (first, doors[0], -1, 3.2), (doors[1], last, -1, 3.2)]
+
+
+def glazed(m, a, b, out, doors, free=None, h1=16.4):
+    """A tall glass wall in a steel grid. Between the two shares in doors it is open up to 3.2 m, and also from free to its near end."""
     a, b = np.array(a, float), np.array(b, float)
     L = np.hypot(*(b - a))
     at = lambda q, h: P(*(a + (b - a) * q), h)
-    parts = [(0, 1, 3.2, h1), (0, doors[0], -1, 3.2), (doors[1], 1, -1, 3.2)]
+    parts = panes(doors, free, h1)
     for q0, q1, y0, y1 in parts:
         for sign in (1, -1):
             quad(m, CLEAR, at(q0, y0), at(q1, y0), at(q1, y1), at(q0, y1), (out[0] * sign, out[1] * sign))
     n = max(2, round(L / 3.7))
     for k in range(n + 1):
         q = k / n
-        bar(m, STEEL, at(q, 3.2 if doors[0] < q < doors[1] else -1), at(q, h1), .22)
-    for q in doors:
+        bar(m, STEEL, at(q, 3.2 if not any(q0 <= q <= q1 for q0, q1, *_ in parts[1:]) else -1), at(q, h1), .22)
+    for q in (*doors, *([free] if free else [])):
         bar(m, STEEL, at(q, -1), at(q, 3.2), .22)
     for h in (3.2, 5.6, 7.1, 9.4, 11.7):
         bar(m, STEEL, at(0, h), at(1, h), .5 if h == 3.2 else .2)
@@ -372,6 +407,9 @@ def glazed(m, a, b, out, doors, h1=16.4):
 
 def hall_floor(m, u0, u1, v0, v1):
     """The floor of a hall. It drops a little at the doors, to meet the pavement."""
+    if u0 > 0:                              # the wall between the east hall and the pier of the shed
+        for o in (-1, 1):
+            quad(m, STONE, P(u0, v0 - .05, -3.2), P(82.4, v0 - .1, -3.2), P(82.4, v0 - .1, DECK), P(u0, v0 - .05, DECK), (0, o))
     low, w = .27, 2.5
     if u0 < 0:
         a, b, c = P(u0 - .4, v0, low), P(u0 - .4, v1, low), [P(u0 + w, v, STREET) for v in (v1, v0)]
@@ -390,44 +428,47 @@ def halls(m):
         west = u0 < 0
         v0 = v0 - 3 if west else v0
         hall_floor(m, u0, u1, v0, v1)
-        # The edge of the platforms above, with a glass rail.
-        quad(m, STEEL, P(u0, v1, 5.4), P(u1, v1, 5.4), P(u1, v1, DECK), P(u0, v1, DECK), (0, -1))
-        quad(m, STONE, P(u0, v1, STREET), P(u1, v1, STREET), P(u1, v1, 5.4), P(u0, v1, 5.4), (0, -1))
+        # The edge of the platforms above, with a glass rail. Below it the east hall runs on to the escalators.
+        quad(m, STEEL, P(u0, v1, UNDER), P(u1, v1, UNDER), P(u1, v1, DECK), P(u0, v1, DECK), (0, -1))
         u, side = (u1, -1) if west else (u0, 1)
-        quad(m, STEEL, P(u, v0, 5.4), P(u, v1, 5.4), P(u, v1, DECK), P(u, v0, DECK), (side, 0))
+        quad(m, STEEL, P(u, v0, UNDER), P(u, v1, UNDER), P(u, v1, DECK), P(u, v0, DECK), (side, 0))
         for x, y in ((v0, PASSAGE[0]), (PASSAGE[1], v1)):
-            quad(m, STONE, P(u, x, STREET), P(u, y, STREET), P(u, y, 5.4), P(u, x, 5.4), (side, 0))
+            quad(m, STONE, P(u, x, STREET), P(u, y, STREET), P(u, y, UNDER), P(u, x, UNDER), (side, 0))
         for o in (-1, 1):
             quad(m, CLEAR, P(u, v0, DECK), P(u, v1, DECK), P(u, v1, DECK + 1.1), P(u, v0, DECK + 1.1), (o, 0))
         bar(m, STEEL, P(u, v0, DECK + 1.1), P(u, v1, DECK + 1.1), .1)
-        w = (u0 + 1.2, u0 + 5.4) if west else (u1 - 8, u1 - 3)
-        stairs(m, *w, v1 - 13.5, v1)
+        w = (u0 + 1.2, u0 + 5.4) if west else (u1, u1)
+        if west:
+            quad(m, STONE, P(u0, v1, STREET), P(u1, v1, STREET), P(u1, v1, UNDER), P(u0, v1, UNDER), (0, -1))
+            stairs(m, *w, v1 - 13.5, v1)
         for x0, x1 in ((u0, w[0]), (w[1], u1)):
+            if x1 - x0 < .1:
+                continue
             for o in (-1, 1):
                 quad(m, CLEAR, P(x0, v1, DECK), P(x1, v1, DECK), P(x1, v1, DECK + 1.1), P(x0, v1, DECK + 1.1), (0, o))
             bar(m, STEEL, P(x0, v1, DECK + 1.1), P(x1, v1, DECK + 1.1), .1)
-    # The passage below the tracks, with shops on both sides.
-    a, b = HALLS[0][1], HALLS[1][0]
-    v0, v1 = PASSAGE
-    quad(m, STONE, P(a, v0, STREET), P(b, v0, STREET), P(b, v1, STREET), P(a, v1, STREET), (0, 0, 1))
-    quad(m, STEEL, P(a, v0, 5.4), P(b, v0, 5.4), P(b, v1, 5.4), P(a, v1, 5.4), (0, 0, -1))
-    for v, side in ((v0, 1), (v1, -1)):
-        quad(m, GLASS, P(a, v, STREET), P(b, v, STREET), P(b, v, 5.4), P(a, v, 5.4), (0, side))
-        quad(m, STEEL, P(a, v + side * .1, 4), P(b, v + side * .1, 4), P(b, v + side * .1, 5.4), P(a, v + side * .1, 5.4), (0, side))
-        for k in range(13):
-            u = a + (b - a) * k / 12
-            box(m, STONE, u - .4, u + .4, v - .3, v + .3, STREET, 5.4, (0, 1))
     # The glass walls to the two streets.
     glazed(m, (-7.9, SHED + 2.4), (-7.9, 232), (-1, 0), (.25, .78))
-    glazed(m, (82.4, 213.5), (99, 213.5), (0, -1), (.2, .8))
-    glazed(m, (99.1, 213.5), (99.3, 232), (1, 0), (.2, .7))
+    for wall in EAST_GLASS:
+        glazed(m, *wall)
 
 
 def long_walls(m, detail=True):
     """The sides of the long station: closed at the street, glass at the platforms, panels above, then open."""
     for a, b, out in (((LEFT, 232), (-8.4, NORTH), -1), ((99.3, 232), (101.2, NORTH), 1)):
         at = lambda q, h, d=0: P(a[0] + (b[0] - a[0]) * q + out * d, a[1] + (b[1] - a[1]) * q, h)
-        for name, h0, h1 in ((BRICK, -3.2, 3.9), (STEEL, 3.9, DECK), (GLASS, DECK, 9.4), (STEEL, 9.4, 13.2)):
+        # The holes for the coach road and, in the east, for the door in the north.
+        holes = [(*((v - a[1]) / (b[1] - a[1]) for v in hole[:2]), hole[2]) for hole in ([NORTH_DOOR] if out > 0 else []) + [ROAD]]
+        free = [0, *[q for hole in holes for q in hole[:2]], 1]
+        for q0, q1 in zip(free[::2], free[1::2]):
+            quad(m, BRICK, at(q0, -3.2), at(q1, -3.2), at(q1, 3.9), at(q0, 3.9), (out, 0))
+        for q0, q1, top in holes:
+            if top < 3.9:
+                quad(m, BRICK, at(q0, top), at(q1, top), at(q1, 3.9), at(q0, 3.9), (out, 0))
+        q0, q1, top = holes[-1]
+        for x0, x1, h0 in ((0, q0, 3.9), (q1, 1, 3.9), (q0, q1, top)):
+            quad(m, STEEL, at(x0, h0), at(x1, h0), at(x1, DECK), at(x0, DECK), (out, 0))
+        for name, h0, h1 in ((GLASS, DECK, 9.4), (STEEL, 9.4, 13.2)):
             quad(m, name, at(0, h0), at(1, h0), at(1, h1), at(0, h1), (out, 0))
             if h0 >= DECK:
                 quad(m, CLEAR if name == GLASS else STEEL, at(0, h0, -.15), at(1, h0, -.15), at(1, h1, -.15), at(0, h1, -.15), (-out, 0))
@@ -437,10 +478,12 @@ def long_walls(m, detail=True):
         if detail:
             n = 57
             for k in range(n + 1):
-                bar(m, STEEL, at(k / n, 3.9, .05), at(k / n, 13.2, .05), .16)
+                bar(m, STEEL, at(k / n, top if q0 < k / n < q1 else 3.9, .05), at(k / n, 13.2, .05), .16)
             for h in (DECK, 9.4, 11.3, 13.2):
                 bar(m, STEEL, at(0, h, .05), at(1, h, .05), .22)
             for k in range(0, n, 2):        # doors and shutters at the street
+                if any(x0 < (k + 1) / n and k / n < x1 for x0, x1, _ in holes):
+                    continue
                 quad(m, DARK, at((k + .15) / n, 0, .05), at((k + .85) / n, 0, .05), at((k + .85) / n, 3, .05), at((k + .15) / n, 3, .05), (out, 0))
 
 
@@ -451,7 +494,8 @@ def lodge(m, detail=True):
     west = lambda v: np.interp(v, (63.6, 65.7, 97.5, 152.6), (-16.9, -17.1, -17.6, -17.9))
     rows = [((lambda v: west(v)), -3.2), ((lambda v: west(v)), 23.3), ((lambda v: west(v) + 2.6), 29), ((lambda v: -9.5), 30.6), ((lambda v: -3.2), 29.6), ((lambda v: -.9), 24), ((lambda v: -.9), 17)]
     for i, ((f, h0), (g, h1)) in enumerate(zip(rows, rows[1:])):
-        quad(m, SLATE, P(f(a), a, h0), P(f(b), b, h0), P(g(b), b, h1), P(g(a), a, h1), (-(h1 - h0), 0, g(a) - f(a)))
+        for c, d, low in ((a, 97.9, h0), (97.9, b, 13.9)) if i == 0 else ((a, b, h0),):     # the ways from the street run below its north half
+            quad(m, SLATE, P(f(c), c, low), P(f(d), d, low), P(g(d), d, h1), P(g(c), c, h1), (-(h1 - h0), 0, g(c) - f(c)))
     for v, side in ((a, -1), (b, 1)):
         ends = s.Polygon([(f(v), h) for f, h in rows] + [(-.9, -3.2)])
         for t in s.get_parts(s.constrained_delaunay_triangles(ends)):
@@ -462,8 +506,10 @@ def lodge(m, detail=True):
     for p, q in zip(low, low[1:]):
         L = np.hypot(q[0] - p[0], q[1] - p[1])
         n = max(1, round(L / 4.6))
-        o = [pointed((k + .5) * L / n, 1, y0, y1) for k in range(n) for y0, y1 in ((1, 4.6), (7, 10.8))] if detail else []
-        f = facade(m, p, q, (-10, 120), -3.2, 14, o)
+        doors = WEST_ARCHES if p == low[0] else ()
+        o = [pointed((k + .5) * L / n, 1.25, -.1, 4.6) if k in doors and y0 == 1 else pointed((k + .5) * L / n, 1, y0, y1)
+             for k in range(n) for y0, y1 in ((1, 4.6), (7, 10.8)) if detail or (k in doors and y0 == 1)]
+        f = facade(m, p, q, (-10, 120), -3.2, 14, o, free=[2 * k for k in doors] if detail else [0, 1])
         if detail:
             f.box(STONE, 0, L, 5.6, 5.9, 0, .1, (4,))
             f.box(STONE, 0, L, 13.4, 14.2, 0, .3, (4,))
@@ -489,7 +535,10 @@ def lodge(m, detail=True):
             f = [P(u, v, 12), P(u, v + 4.6, 12), r]
             m.add(GLASS, [f if np.dot(np.cross(f[1] - f[0], f[2] - f[0]), way(o, 0)) > 0 else f[::-1]])
     # The wall that closes the shed above these roofs.
-    quad(m, BRICK, P(-.4, 0, -3.2), P(-.4, SHED - 5, -3.2), P(-.4, SHED - 5, 17.3), P(-.4, 0, 17.3), (-1, 0))
+    stops = [-3.3, 95.2, 99.8, 114.2, 119.2, SHED - 5]     # it leaves two ways free up to 5.4 m
+    for k, (y0, y1) in enumerate(zip(stops, stops[1:])):
+        h = 5.3 if k % 2 else -3.2
+        quad(m, BRICK, P(-.4, y0, h), P(-.4, y1, h), P(-.4, y1, 17.3), P(-.4, y0, 17.3), (-1, 0))
     if not detail:
         return
     n = 18
@@ -542,8 +591,14 @@ def simple():
                 m.add(GLASS, [c if np.dot(np.cross(c[1] - c[0], c[2] - c[0]), way(0, side)) > 0 else c[::-1]])
     for u, side in ((WEST, 1), (EAST, -1)):
         quad(m, BRICK, P(u, -3, 5), P(u, SHED - 5, 5), P(u, SHED - 5, 18.8), P(u, -3, 18.8), (side, 0))
-    for a, b in zip(STREET_WALL, STREET_WALL[1:]):
-        quad(m, BRICK, P(*a, -3.2), P(*b, -3.2), P(*b, 12.6), P(*a, 12.6), (1, 0))
+    for i, (a, b) in enumerate(zip(STREET_WALL, STREET_WALL[1:])):
+        n = max(1, round(np.hypot(b[0] - a[0], b[1] - a[1]) / (RIB / 2)))
+        at = lambda q, h: P(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, h)
+        half = 1.4 / np.hypot(b[0] - a[0], b[1] - a[1])
+        ends = [0, *[(k + .5) / n + x for j, k in EAST_ARCHES if j == i for x in (-half, half)], 1]
+        for k, (q0, q1) in enumerate(zip(ends, ends[1:])):      # two of the arches are open
+            h = 3.6 if k % 2 else -3.2
+            quad(m, BRICK, at(q0, h), at(q1, h), at(q1, 12.6), at(q0, 12.6), (1, 0))
         quad(m, SLATE, P(74, a[1], 18.9), P(*a, 12.6), P(*b, 12.6), P(74, b[1], 18.9), (.3, 0, 1))
     for k in range(23):
         v = 10 + k * 8.95
@@ -563,27 +618,27 @@ def simple():
         west = u0 < 0
         v0 = v0 - 3 if west else v0
         hall_floor(m, u0, u1, v0, v1)
-        quad(m, STONE, P(u0, v1, STREET), P(u1, v1, STREET), P(u1, v1, DECK), P(u0, v1, DECK), (0, -1))
+        quad(m, STONE, P(u0, v1, STREET if west else UNDER), P(u1, v1, STREET if west else UNDER), P(u1, v1, DECK), P(u0, v1, DECK), (0, -1))
         u, side = (u1, -1) if west else (u0, 1)
         for x, y in ((v0, PASSAGE[0]), (PASSAGE[1], v1)):
             quad(m, STONE, P(u, x, STREET), P(u, y, STREET), P(u, y, DECK), P(u, x, DECK), (side, 0))
-        quad(m, STEEL, P(u, PASSAGE[0], 5.4), P(u, PASSAGE[1], 5.4), P(u, PASSAGE[1], DECK), P(u, PASSAGE[0], DECK), (side, 0))
-        stairs(m, *((u0 + 1.2, u0 + 5.4) if west else (u1 - 8, u1 - 3)), v1 - 13.5, v1, False)
-    a, b = HALLS[0][1], HALLS[1][0]
-    quad(m, STONE, P(a, PASSAGE[0], STREET), P(b, PASSAGE[0], STREET), P(b, PASSAGE[1], STREET), P(a, PASSAGE[1], STREET), (0, 0, 1))
-    quad(m, STEEL, P(a, PASSAGE[0], 5.4), P(b, PASSAGE[0], 5.4), P(b, PASSAGE[1], 5.4), P(a, PASSAGE[1], 5.4), (0, 0, -1))
-    for v, side in ((PASSAGE[0], 1), (PASSAGE[1], -1)):
-        quad(m, GLASS, P(a, v, STREET), P(b, v, STREET), P(b, v, 5.4), P(a, v, 5.4), (0, side))
-    for a, b, out, doors in (((-7.9, SHED + 2.4), (-7.9, 232), (-1, 0), (.25, .78)), ((82.4, 213.5), (99, 213.5), (0, -1), (.2, .8)),
-                             ((99.1, 213.5), (99.3, 232), (1, 0), (.2, .7))):
+        quad(m, STEEL, P(u, PASSAGE[0], UNDER), P(u, PASSAGE[1], UNDER), P(u, PASSAGE[1], DECK), P(u, PASSAGE[0], DECK), (side, 0))
+        for o in (-1, 1):                   # the rails above
+            quad(m, CLEAR, P(u, v0, DECK), P(u, v1, DECK), P(u, v1, DECK + 1.1), P(u, v0, DECK + 1.1), (o, 0))
+            x = u0 + 5.4 if west else u0
+            quad(m, CLEAR, P(x, v1, DECK), P(u1, v1, DECK), P(u1, v1, DECK + 1.1), P(x, v1, DECK + 1.1), (0, o))
+        if west:
+            stairs(m, u0 + 1.2, u0 + 5.4, v1 - 13.5, v1, False)
+    for a, b, out, doors, free in (((-7.9, SHED + 2.4), (-7.9, 232), (-1, 0), (.25, .78), None), *EAST_GLASS):
         a, b = np.array(a), np.array(b)
-        for q0, q1, y0, y1 in ((0, 1, 3.2, 16.4), (0, doors[0], -1, 3.2), (doors[1], 1, -1, 3.2)):
+        for q0, q1, y0, y1 in panes(doors, free, 16.4):
             p, q = a + (b - a) * q0, a + (b - a) * q1
             for sign in (1, -1):
                 quad(m, CLEAR, P(*p, y0), P(*q, y0), P(*q, y1), P(*p, y1), (out[0] * sign, out[1] * sign))
     return m
 
 
-here = Path(__file__)
-full().save(here.with_suffix(".glb"))
-simple().save(here.with_name(here.stem + "-far.glb"))
+if __name__ == "__main__":
+    here = Path(__file__)
+    full().save(here.with_suffix(".glb"))
+    simple().save(here.with_name(here.stem + "-far.glb"))
