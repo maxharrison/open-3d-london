@@ -453,6 +453,7 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   renderer.domElement.addEventListener('pointermove', e => {
     if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
   });
-  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, get kind() { return spec.name; },
+  return { get shape() { return active && { object: bike, way: 'cycle', kind: bikes.indexOf(spec), turn: wheel }; },
+    get active() { return active; }, get heading() { return active ? yaw : undefined; }, get kind() { return spec.name; },
     look, stop, leave, resume: run, tidy, teleport, start: begins, step, restart: reset };
 }

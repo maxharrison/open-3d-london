@@ -597,6 +597,12 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   });
   return {
     stop, getOut, getIn, go, startAt, lookAround, pos, person,
+    // What other people see of this one. together.js sends it.
+    get shape() {
+      const shown = mode === 'look' ? back : mode;
+      return shown === 'walk' ? { object: person, way: 'walk', kind: 0, turn: 0, air: !grounded } :
+        shown === 'fly' && { object: flight.plane, way: 'fly', kind: flight === copter ? aircraft.length : planes.index, turn: 0, air: !flight.landed };
+    },
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },

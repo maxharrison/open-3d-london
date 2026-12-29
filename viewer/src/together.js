@@ -1,0 +1,253 @@
+import * as THREE from 'three';
+import { aircraft, buildAircraft } from './aircraft.js';
+import { bikes } from './cycle.js';
+import { buildHelicopter } from './helicopter-shape.js';
+import { createPerson } from './person.js';
+import { RATE, SIZE, readState, writeState } from './state.js';
+import { buildVehicle, vehicles } from './vehicles.js';
+
+// Other people in the same room, for whoever has the secret link. Each page says where its own person is. It draws the others
+// a moment in the past, between two places that it knows. BEHIND and KEEP are in milliseconds.
+const BEHIND = 180, KEEP = 2000, SIT = .1;
+const COLOURS = ['#c2410c', '#1d6fb8', '#15803d', '#a21caf', '#b91c1c', '#0f766e', '#6d28d9', '#a16207'];
+// The helicopter comes after the planes.
+const KINDS = { none: 1, walk: 1, cycle: bikes.length, drive: vehicles.length, fly: aircraft.length + 1 };
+const { clamp } = THREE.MathUtils;
+
+const makers = {
+  walk() {
+    const { person, animate } = createPerson();
+    return { object: person, animate: (dt, moved, { air }) => animate(dt, air ? 0 : moved / (dt || 1), air ? 0 : moved, air, () => 0) };
+  },
+  cycle(kind) {
+    const group = new THREE.Group(), model = bikes[kind].make(), part = name => model.getObjectByName(name), { person, ride } = createPerson();
+    const { saddle, gripRight, gripLeft, wheelRadius } = model.userData, steer = part('steer'), crank = part('crank'), pedals = [part('pedalRight'), part('pedalLeft')], stand = part('stand');
+    const wheels = [part('frontWheel'), part('rearWheel')], hips = new THREE.Vector3(), palms = [new THREE.Vector3(), new THREE.Vector3()], feet = [0, 1].map(() => ({ ball: new THREE.Vector3(), tilt: 0 }));
+    let angle = 0;
+    group.add(model, person);
+    if (stand) stand.rotation.x = 0;
+    return { object: group, animate(dt, moved, { turn }) {
+      angle += moved / wheelRadius / 2.4;
+      steer.rotation.y = turn;
+      crank.rotation.x = angle;
+      for (const pedal of pedals) pedal.rotation.x = -angle;
+      for (const wheel of wheels) wheel.rotation.x += moved / wheelRadius;
+      group.updateMatrixWorld(true);
+      pedals.forEach((pedal, i) => {
+        group.worldToLocal(pedal.getWorldPosition(feet[i].ball));
+        feet[i].tilt = .16 - .14 * (i ? -1 : 1) * Math.cos(angle);
+      });
+      [gripRight, gripLeft].forEach((grip, i) => group.worldToLocal(steer.localToWorld(palms[i].copy(grip))));
+      hips.copy(saddle).y += SIT;
+      ride(hips, palms, feet, turn);
+    } };
+  },
+  drive(kind) {
+    const { car, spin } = buildVehicle(vehicles[kind]);
+    return { object: car, animate: (dt, moved, { turn }) => spin(turn, moved) };
+  },
+  fly(kind) {
+    if (kind === aircraft.length) {
+      const { craft, animate } = buildHelicopter();
+      return { object: craft, animate: dt => animate(dt, 1, 0, 0) };
+    }
+    const { plane, animate } = buildAircraft(aircraft[kind]);
+    return { object: plane, animate: (dt, moved, { air }) => animate(dt, { roll: 0, pitch: 0, rudder: 0, flaps: 0, steer: 0 }, air ? 0 : 1, air ? 0 : moved, .7) };
+  }
+};
+
+// mine is what this person looks like now, and visit goes to the place of another one.
+export function setupTogether({ scene, camera, redraw, prepare, origin, mine, visit }) {
+  const key = location.protocol !== 'file:' && new URLSearchParams(location.search).get('play');
+  if (!key) return { people: [], update() {} };
+  const people = new Map(), names = document.createElement('div'), panel = document.createElement('form'), buffer = new ArrayBuffer(SIZE), view = new DataView(buffer);
+  const spot = new THREE.Vector3(), before = new THREE.Vector3(), way = new THREE.Vector3(), back = new THREE.Quaternion();
+  let socket, joined = false, turn = 0, last = 0, sent, old, spoken = 0;
+  names.id = 'names';
+  panel.id = 'together';
+  panel.innerHTML = '<input maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off"><button title="Others on this link see your name and where you are">Play together</button><span role="status"></span><small><kbd>Tab</kbd>Go to the next</small><div></div>';
+  const [input, button, status, , list] = panel.children;
+  document.querySelector('canvas:not(#minimap canvas)').after(names);
+  document.body.append(panel);
+  for (const kind of ['keydown', 'keyup']) panel.addEventListener(kind, e => e.stopPropagation());
+  panel.addEventListener('submit', e => {
+    e.preventDefault();
+    button.blur();
+    if (joined) return navigator.clipboard.writeText(location.href.split('#')[0]).then(() => { button.textContent = 'Copied'; });
+    joined = true;
+    input.hidden = true;
+    button.textContent = 'Copy link';
+    connect();
+    setInterval(speak, 1000 / RATE);
+  });
+  // While the mouse looks around, it cannot click. Tab goes to one person after the other.
+  addEventListener('keydown', e => {
+    if (e.code !== 'Tab' || !people.size) return;
+    e.preventDefault();
+    go([...people.values()][turn++ % people.size]);
+  });
+  function go({ states }) {
+    const state = states.at(-1);
+    if (state && state.way !== 'none') visit(state);
+  }
+
+  function connect() {
+    let wait = 1000 + 2000 * Math.random(), text = 'Connecting again…';
+    status.textContent = 'Connecting…';
+    socket = new WebSocket(`${location.origin.replace('http', 'ws')}/play?key=${encodeURIComponent(key)}`);
+    socket.binaryType = 'arraybuffer';
+    let opened = false;
+    socket.onopen = () => {
+      opened = true;
+      sent = undefined;
+      socket.send(input.value);
+    };
+    socket.onmessage = ({ data }) => {
+      if (typeof data !== 'string') return hear(data);
+      const { full, meet = [], gone } = JSON.parse(data);
+      if (full) [wait, text] = [10000, `Full, with ${full} people. Trying again…`];
+      meet.forEach(add);
+      remove(gone);
+      show();
+    };
+    socket.onclose = () => {
+      for (const id of people.keys()) remove(id);
+      show();
+      status.textContent = opened ? text : 'No connection. Is the link complete?';
+      setTimeout(connect, wait);
+    };
+  }
+  function add({ id, name }) {
+    const label = document.createElement('p'), colour = COLOURS[id % COLOURS.length];
+    label.style.background = colour;
+    label.hidden = true;
+    names.append(label);
+    people.set(id, { name, label, colour, states: [], models: new Map(), offset: Infinity });
+  }
+  function remove(id) {
+    const person = people.get(id);
+    if (!person) return;
+    people.delete(id);
+    person.label.remove();
+    for (const { object } of person.models.values()) {
+      object.removeFromParent();
+      object.traverse(({ geometry, material }) => {
+        geometry?.dispose();
+        for (const one of [material ?? []].flat()) one.dispose();
+      });
+    }
+    redraw();
+  }
+  function show() {
+    status.textContent = people.size ? `${people.size + 1} here` : 'Nobody else is here yet';
+    list.replaceChildren(...[...people.values()].map(person => {
+      const to = document.createElement('button');
+      to.type = 'button';
+      // The name comes from somebody else, so it is only ever text.
+      to.textContent = person.name;
+      to.title = 'Go to ' + person.name;
+      to.style.background = person.colour;
+      to.onclick = () => {
+        to.blur();
+        go(person);
+      };
+      return to;
+    }));
+  }
+
+  // One message has the news of everybody who moved: the number of a person, and a state.
+  function hear(data) {
+    const now = performance.now(), read = new DataView(data);
+    for (let at = 0; at < data.byteLength; at += 2 + SIZE) {
+      const person = people.get(read.getUint16(at)), state = readState(read, at + 2);
+      if (!person || !(state.kind < KINDS[state.way])) continue;
+      state.q = new THREE.Quaternion(...state.q).normalize();
+      state.x -= origin[0];
+      state.z = origin[1] - state.z;
+      // The fastest message shows how far the clocks are apart.
+      person.offset = Math.min(person.offset + .05, now - state.time);
+      if (state.time <= person.states.at(-1)?.time) continue;
+      person.states.push(state);
+      while (person.states.length > 2 && person.states[1].time < now - person.offset - KEEP) person.states.shift();
+    }
+    redraw();
+  }
+  function speak() {
+    if (socket.readyState !== WebSocket.OPEN) return;
+    const now = performance.now(), shape = mine(), { position: { x, y, z }, quaternion: q } = shape ? shape.object : scene;
+    const state = { way: 'none', kind: 0, air: false, turn: 0, ...shape, x: origin[0] + x, y, z: origin[1] - z, q };
+    writeState(view, { ...state, time: 0 });
+    const text = new Uint8Array(buffer).join();
+    // Say it now and then without a change too, for whoever is new.
+    if (text === sent && now - spoken < 2000) return;
+    // After a rest, say first that it lasted until now. Otherwise the others would see a slow slide.
+    if (sent && text !== sent && now - spoken > 1500 / RATE) {
+      new Uint8Array(buffer).set(old);
+      view.setFloat64(24, now - 1000 / RATE);
+      socket.send(buffer);
+    }
+    writeState(view, { ...state, time: now });
+    socket.send(buffer);
+    old = new Uint8Array(buffer.slice());
+    sent = text;
+    spoken = now;
+  }
+
+  // Put one person where they were a moment ago. Return whether they move.
+  function pose(person, now, dt) {
+    const { states, models } = person, at = now - person.offset - BEHIND;
+    if (!states.length) return;
+    let i = states.length - 1;
+    while (i && states[i].time > at) i--;
+    const a = person.now = states[i], b = states[i + 1] ?? a, t = a === b ? 0 : clamp((at - a.time) / (b.time - a.time), 0, 1), name = a.way + a.kind;
+    if (person.shown !== name) {
+      models.get(person.shown)?.object.removeFromParent();
+      person.shown = name;
+      person.fresh = true;
+      if (a.way !== 'none' && !models.has(name)) {
+        const model = makers[a.way](a.kind);
+        models.set(name, model);
+        prepare(model.object).then(() => {
+          model.ready = true;
+          redraw();
+        });
+      }
+    }
+    const model = models.get(name), object = person.object = model?.ready ? model.object : undefined;
+    if (!object) return;
+    if (!object.parent) scene.add(object);
+    before.copy(object.position);
+    object.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+    object.quaternion.copy(a.q).slerp(b.q, t);
+    // A jump to another place is no movement.
+    way.subVectors(object.position, before);
+    let moved = person.fresh || way.length() > 20 ? 0 : way.length();
+    person.fresh = false;
+    if (a.way !== 'walk' && way.applyQuaternion(back.copy(object.quaternion).invert()).z < 0) moved = -moved;
+    if (object.position.distanceTo(camera.position) < 600) model.animate(dt, moved, a);
+    return a !== b || a.way === 'fly';
+  }
+  function name({ name, label, object, now }) {
+    label.hidden = true;
+    if (!object) return;
+    spot.copy(object.position).y += now.way === 'fly' ? 3.4 : 2.15;
+    const far = spot.distanceTo(camera.position), ahead = way.subVectors(spot, camera.position).dot(camera.getWorldDirection(before)) > 0;
+    spot.project(camera);
+    if (!ahead || Math.abs(spot.x) > 1.1 || Math.abs(spot.y) > 1.1) return;
+    label.hidden = false;
+    label.textContent = name + (far > 950 ? ` · ${(far / 1000).toFixed(1)} km` : far > 150 ? ` · ${Math.round(far / 10) * 10} m` : '');
+    label.style.transform = `translate(${(spot.x + 1) / 2 * innerWidth}px, ${(1 - spot.y) / 2 * innerHeight}px) translate(-50%, -100%)`;
+  }
+  return {
+    get people() { return [...people.values()].filter(({ object }) => object); },
+    // Move the others for one picture.
+    update(now) {
+      const dt = Math.min(.1, (now - last) / 1000);
+      last = now;
+      for (const person of people.values()) {
+        if (pose(person, now, dt)) redraw();
+        name(person);
+      }
+    }
+  };
+}

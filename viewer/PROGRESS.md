@@ -34,6 +34,22 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Play together with a secret link
+
+Whoever opens the page with the secret link can give a name and see up to 31 other people walk, cycle, drive and fly. See **Play together** in the README. Without the link nothing changes.
+
+Checked with `wrangler dev` and Chrome, with two windows and 30 pretended people in one room:
+
+- 60 frames a second on an M5, at 1100 × 700.
+- Others are 1.8 m behind on foot, 0.8 m on a bike, 5 m in a car and 10 m in a plane, which is the 0.18 seconds.
+- The room refuses a wrong secret, another site, the 33rd person, numbers off the map and a flood of messages.
+- A person of an unknown kind does not break the page of the others.
+- Going to somebody works from the start screen, while walking and while flying, and on a page the size of a phone.
+
+Not checked: a real phone, a controller, Firefox and Safari, a slow line, and the live server.
+
+Left over: trains are not shared, everybody looks the same, and a car disappears for the others when its driver gets out.
+
 ### 2026-12-29: Start at the Tube in sight of the trains
 
 A walk from **Tube at Clapham Common** began on the pavement, and straight on led down the steps and up again to the other side. It now begins below, in front of the last stairs. The tracks are in sight, and **W** alone leads down to the platform and along it, beside the benches.

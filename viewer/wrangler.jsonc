@@ -1,9 +1,9 @@
 {
-  // Static files, and a little code for the email list at /updates and the totals of visits at /visits. See README.md, Put the map online.
+  // Static files, and a little code for the email list at /updates, the totals of visits at /visits, and people who play together at /play. See README.md, Put the map online.
   "name": "open-3d-london",
   "main": "server/updates.js",
   "compatibility_date": "2026-12-26",
-  "assets": { "directory": "../out/site", "run_worker_first": ["/updates", "/updates/leave", "/visits"] },
+  "assets": { "directory": "../out/site", "run_worker_first": ["/updates", "/updates/leave", "/visits", "/play"] },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "open-3d-london-updates",
@@ -16,5 +16,8 @@
     { "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 5, "period": 60 } },
     { "name": "VISITS_LIMIT", "namespace_id": "2", "simple": { "limit": 10, "period": 60 } }
   ],
+  // The room for people who play together. It also needs the secret PLAY_KEY. See README.md, Play together.
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "routes": [{ "pattern": "open-3d-london.maxharrison.me", "custom_domain": true }]
 }

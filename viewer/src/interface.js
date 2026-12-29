@@ -434,7 +434,7 @@ export function setupInterface() {
   // Drawing the list anew between the press and the release would lose the click.
   addEventListener('click', () => using());
   addEventListener('keydown', e => {
-    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates')) return;
+    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates, #together')) return;
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.
@@ -490,7 +490,7 @@ export function setupInterface() {
       helped = true;
       say('Left thumb to walk, farther to run. Right thumb to look.', 7000);
     },
-    openMenu, openStart, say, flash, report,
+    openMenu, openStart, close, say, flash, report,
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },

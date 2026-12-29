@@ -15,6 +15,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `places.js` | The places on the start screen |
 | `updates.js`, `consent.js` | The card for updates by email with the list of what is planned, the privacy text, and the words that people agree to |
 | `visits.js` | Counts in which squares people are, for the totals of each day |
+| `together.js`, `state.js` | Other people in the same room, and the 32 bytes that say where one is |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
@@ -156,7 +157,7 @@ All files but the page and the preview lie in a folder named after their content
 
 ## Email list
 
-`server/updates.js` is the code on the server, with `server/visits.js` for the [visits](#visits). Cloudflare runs it for `/updates`, `/updates/leave` and `/visits`, and also for addresses without a file, which get a 404. It serves the files without it.
+`server/updates.js` is the code on the server, with `server/visits.js` for the [visits](#visits) and `server/room.js` for people who [play together](#play-together). Cloudflare runs it for `/updates`, `/updates/leave`, `/visits` and `/play`, and also for addresses without a file, which get a 404. It serves the files without it.
 
 The list is in a D1 database. Do this once before the next deploy. The jurisdiction cannot change later, and the privacy text names it.
 
@@ -181,6 +182,24 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 2. Add a page `/updates/confirm?token=…` with a button that sets `confirmed` to 1 by POST, like the page to leave.
 3. Send each address one email with that link. Delete the rows that nobody confirms.
 4. Send updates only to confirmed addresses. Put `/updates/leave?token=…` in each one, and also in the headers `List-Unsubscribe` and `List-Unsubscribe-Post`, which that page already understands.
+
+## Play together
+
+This is a test for whoever has the secret link, `https://open-3d-london.maxharrison.me/?play=<secret>`. Without `play` in the address, the page shows nothing of it and opens no connection. From disk it does not work.
+
+The page asks for a name and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. It keeps nothing.
+
+`together.js` draws the others 0.18 seconds in the past, between two places that it knows, so that they move smoothly. Their names stand above them and as dots on the small map. **Tab**, or a click on a name, goes to that person. Each page decides where its own person is. The room only checks that the numbers lie on the map and do not come too fast.
+
+Trains are not shared. Each page has its own, so somebody in a train seems to float through the tunnel for the others.
+
+Put the secret in place once, after the first deploy with the room. Without it, nobody can play.
+
+```sh
+openssl rand -hex 16 | tee /dev/tty | npx wrangler@4.177.0 secret put PLAY_KEY --config viewer/wrangler.jsonc
+```
+
+Run it again to end the old link. Whoever is in the room stays until they leave. To try it on this computer, follow [Email list](#email-list), with `PLAY_KEY=test` in the file `.dev.vars` beside the settings.
 
 ## Visits
 

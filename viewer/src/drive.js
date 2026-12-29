@@ -569,7 +569,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   renderer.domElement.addEventListener('pointermove', e => {
     if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
   });
-  return { get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart, start: begins, step, restart: reset,
+  return { get shape() { return active && { object: model.car, way: 'drive', kind: vehicles.indexOf(spec), turn: steer * .5 }; },
+    get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart, start: begins, step, restart: reset,
     look, get kind() { return spec.name; }, get muted() { return muted; }, mute() {
       muted = !muted;
       if (active && !ui.paused) startSound();
