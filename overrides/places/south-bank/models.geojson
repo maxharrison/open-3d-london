@@ -798,6 +798,30 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-vic",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531327,
+          179815
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/old-vic.glb",
+        "sha256": "1ff2c3121d2307a7d0eb441b2a6abdb04fc27b237872cda8d11e3a9dadc12385",
+        "far": "models/old-vic-far.glb",
+        "far_sha256": "362e12c73d75b91c3942b2a49883fc0bc2abdf3934f08041b81e554919659ace",
+        "replaces": {
+          "way/23486376": 46,
+          "way/1419141130": 3
+        },
+        "source": "OSM way/23486376 v46, way/1419141130 v3, Environment Agency LiDAR",
+        "reason": "The rounded entrance, cornices and street canopy at the junction"
+      }
     }
   ]
 }
