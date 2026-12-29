@@ -13,7 +13,7 @@ import shapely as s
 
 from kit import Front, Model
 
-MATERIALS = {"brick": (0xAE9467, 0, .9), "stone": (0xCDBE9C, 0, .85), "glass": (0x7E98A4, 0, .08), "steel": (0x565F68, .2, .55),
+MATERIALS = {"brick": (0xA6926F, 0, .9), "stone": (0xCDBE9C, 0, .85), "glass": (0x7E98A4, 0, .08), "steel": (0x565F68, .2, .55),
              "white": (0xE4E5E3, 0, .55), "metal": (0x9AA0A0, .3, .5), "dark": (0x2C2F33, 0, .8), "floor": (0x8B857B, 0, .85)}
 TURN = .01418
 EAST, NORTH = np.array([np.cos(TURN), -np.sin(TURN)]), np.array([np.sin(TURN), np.cos(TURN)])
