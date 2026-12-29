@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/mansion-house.glb",
-        "sha256": "8e223b8bc86c2c28c21b884350e0ddb649b595181b13ae9785f5eaae0949259a",
+        "sha256": "bfb24a7c3c3c69eaca94951753b333d0612af3c5afa370d47ec5cd43abf6d2d5",
         "far": "models/mansion-house-far.glb",
-        "far_sha256": "db3c31e1e9d7a7bfee60a94f45df5e4a732a6279c1bd1ea3ebe676eabfbf7a2a",
+        "far_sha256": "58b6b85513aac52da7ed8deafdf6e85f49ebe7fb2aaee7f0d31f9f3a0bbb4f4c",
         "alone": true,
         "level": 13.0,
         "replaces": {

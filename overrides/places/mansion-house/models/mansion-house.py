@@ -31,9 +31,9 @@ HALF, NORTH, SOUTH = 15.0, -4.2, -65.45     # the walls
 AXES = [3.13 * k for k in range(-4, 5)]     # the nine windows of the front
 
 MATERIALS = {
-    "stone": (0xA59C8C, 0, .95),
-    "stone:pale": (0xBAB3A5, 0, .9),        # the cleaner stone of the attic, and the white windows
-    "stone:dark": (0x605950, 0, .95),
+    "stone": (0xC8BEAB, 0, .95),
+    "stone:pale": (0xDAD2C3, 0, .9),        # the cleaner stone of the attic, and the white windows
+    "stone:dark": (0x80776A, 0, .95),
     "leaded": (0x30363C, .1, .4),           # windows. The glass of the map would show rooms behind them.
     "lead": (0x74777A, .1, .75),
     "blue": (0x3A62A8, .1, .6),             # gates and window bars
