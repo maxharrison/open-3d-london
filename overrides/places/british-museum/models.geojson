@@ -406,6 +406,81 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-british-museum-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530051, 181722]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/british-museum-court.glb",
+        "sha256": "e11ae5bec8bae0e493014b8d7e2b802804cb0ebdc7bf5caf4229d86d639fea8b",
+        "far": "models/british-museum-court-far.glb",
+        "far_sha256": "f582a35b4ef676bfd1fe038cb6067da5f330b59f68e73eac3d3359db60d807e3",
+        "alone": true,
+        "level": 26,
+        "source": "OSM relation/1155267 v9 for the court, way/37909796 v26 for the Reading Room and the 244 triangles of the glass roof in the outline, the Environment Agency LiDAR for the dome and the level of the roof, and the photos listed for the windows and the four fronts",
+        "reason": "The glass roof of the Great Court and the dome of the Reading Room. The glass can be looked through, so the court below it is there too, but nobody can get in. It stands alone because the entry of the south front replaces the outline.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_-_Great_Court_1.jpg",
+            "author": "MrsEllacott",
+            "date": "2018-06-05 15:02:44",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_-_Great_Court_3.jpg",
+            "author": "MrsEllacott",
+            "date": "2018-06-05 15:04:16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_-_Great_Court_edit.jpg",
+            "author": "unknown",
+            "date": "unknown",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_-_Great_Court_roof_and_Reading_Room_-_geograph.org.uk_-_475758.jpg",
+            "author": "Cole Smith",
+            "date": "2004-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_Reading_Room_Steps.jpg",
+            "author": "Sudzie",
+            "date": "2002-12-30 09:11:38",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Queen_Elizabeth_II_Great_Court_-_The_British_Museum.jpg",
+            "author": "Kieran26UK",
+            "date": "2014-09-29 02:57:44",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Atrium_British_Museum_-_geograph.org.uk_-_4750171.jpg",
+            "author": "Bill Nicholls",
+            "date": "2015-10-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_(aerial).jpg",
+            "author": "Luke Massey & the Greater London National Park City Initiative",
+            "date": "2015-06-30 13:35:56",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_roof_of_the_British_Museum_from_tower_of_Senate_House,_University_of_London_(46742488414).jpg",
+            "author": "Orangeaurochs from Sandy, Bedfordshire, United Kingdom",
+            "date": "2019-03-25 11:03",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
     }
   ]
 }
