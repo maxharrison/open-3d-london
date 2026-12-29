@@ -40,8 +40,9 @@ Newest first.
 - Upright, the start screen shows five places in place of three. The paragraph about the goal is left out there, as in low windows.
 - The first lines say that cycling, driving and flying need a computer.
 - The line about the two thumbs stays until somebody has touched the screen, and not only for seven seconds.
+- While the place of a trip loads, the buttons and hints of the map are gone. Sideways, "Loading 96%" lay on the button **Walk**. This is so on a computer too.
 
-Checked with an emulated phone in Chrome, at 360 by 640, 375 by 667, 390 by 844 and 667 by 375 points: the start, a walk with the thumbs, the menu and **Leave**, also with the other thumb down.
+Checked with an emulated phone in Chrome, at 360 by 640, 375 by 667, 390 by 844 and 667 by 375 points: the start, a walk with the thumbs, the menu and **Leave**, also with the other thumb down. On slow lines, a walk begins 17 seconds after the page opens at 4 Mbit/s, and 45 seconds at 1.5 Mbit/s.
 
 Open: no real phone was tested.
 
