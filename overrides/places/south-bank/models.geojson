@@ -129,6 +129,45 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-hayward-gallery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530885,
+          180266
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/hayward-gallery.glb",
+        "sha256": "7e214b3503d3e27ff83d8c4b1a45d73a53da4d8c7c99f4356969103e104a1bcd",
+        "far": "models/hayward-gallery-far.glb",
+        "far_sha256": "6af11b6fe8746a78001b2dac430de803335bcf07412829772c7507191e2b948f",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/25913653": 19
+        },
+        "source": "OSM way/25913653 v19, Environment Agency LiDAR and the photos listed",
+        "reason": "Interlocking concrete galleries with roof lights above the public walkways",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=14926621",
+            "author": "Sheila Thomson",
+            "date": "2008-06-27 17:34:28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173837169",
+            "author": "Matt Brown",
+            "date": "2025-08-27 12:25:03",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
     }
   ]
 }
