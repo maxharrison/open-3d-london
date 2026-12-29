@@ -67,6 +67,7 @@ def shift(ring, d):
         out.append(tuple(b if abs(c) < 1e-3 else a + t*((b-a)[0]*u[1] - (b-a)[1]*u[0])/c))
     return out
 
+
 at = lambda x, y: tuple(SOUTH + EAST*(x+37.5) + NORTH*y)
 
 

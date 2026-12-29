@@ -1,0 +1,67 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-heals",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529520,
+          181890
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/heals.glb",
+        "sha256": "b12820317d7c85e9d660e185713e0f9ddecaeb0078adfb43cdbb013bd573a7e3",
+        "far": "models/heals-far.glb",
+        "far_sha256": "ca35055dd78af63ea16e759596c3248ed92747ec52375c9b91d7e53118e2c5e8",
+        "landmark": true,
+        "replaces": {
+          "way/40770458": 21
+        },
+        "source": "OSM way/40770458 v21 for the plan with its round corner, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the front, the arcade and the side in Alfred Mews.",
+        "reason": "The arcade that people walk through, the ceramic panels, the round corner and the tiled roofs cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heals,_Tottenham_Court_Rd_-_geograph.org.uk_-_6003051.jpg",
+            "author": "N Chadwick",
+            "date": "2018-08-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heal%27s,_Bloomsbury,_W1.jpg",
+            "author": "Ewan-M",
+            "date": "2009-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_,_The_Heal%27s_Building_-_geograph.org.uk_-_8050439.jpg",
+            "author": "Jim Osley",
+            "date": "2025-05-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heals_%5E_Son_-_geograph.org.uk_-_8007410.jpg",
+            "author": "N Chadwick",
+            "date": "2024-02-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Heal%27s_furniture_store,_Tottenham_Court_Road_-_geograph.org.uk_-_2875930.jpg",
+            "author": "Jim Osley",
+            "date": "2012-03-31",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
