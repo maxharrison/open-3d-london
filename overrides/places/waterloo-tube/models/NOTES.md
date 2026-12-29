@@ -70,7 +70,7 @@ Chrome walked continuously from 2 m outside to 10 m inside the hall at 4 m ODN w
 
 ## Waterloo & City
 
-OSM ways 437268570 v12 and 434684280 v16 locate platforms 25 and 26. Ways 1568837671 v1 and 1568837670 v1 give the track direction. Both rows in the TfL table are 98.2, giving −1.8 m ODN for the platforms and an estimated −2.78 m ODN for rail tops. The two 70 m faces are straightened. The 5.5 m track spacing leaves room for the central masonry wall. The model assigns departures to 25 and arrivals to 26 as a simplification. The straight 62 m depot stubs and 59 m Bank approaches use the common caps. The track projections cross the Northern line with 15.4 m between rail levels. The depot fan and crossovers are omitted.
+OSM ways 437268570 v12 and 434684280 v16 locate platforms 25 and 26. Ways 1568837671 v1 and 1568837670 v1 give the track direction. Both rows in the TfL table are 98.2, giving −1.8 m ODN for the platforms and an estimated −2.78 m ODN for rail tops. The two 70 m faces are straightened. The 5.5 m track spacing leaves room for the central masonry wall. The model assigns departures to 25 and arrivals to 26 as a simplification. The straight 62 m depot stubs use the common caps. In the north-west the tracks bend 12.5 degrees to the north behind the platforms, with a radius of about 60 m, and end after 13 m. The line turns north there in OSM. The bend is an estimate that leaves room for the rest of the curve. The track projections cross the Northern line with 15.4 m between rail levels. The depot fan and crossovers are omitted.
 
 Stairs 437268574 v1 and 434684278 v2 and way 437266058 v3 guide the paths up to the lower railway concourse. The shared hall, side link to the existing main gate, landing positions and 18 m flights are estimates. The closed gate facing along the platform axis (−0.854, 0.520) is at E531006.73 N179923.00 with 4.58 m between posts and 2.55 m clear above 4 m ODN.
 
@@ -80,13 +80,13 @@ The shallow platform model has a deep roof beam above the tracks. A thinner roof
 
 ## Approach clearance
 
-At 1 m intervals out to 50 m beyond each cap, blend the cap tangent back to the corresponding OSM course, keeping the rail height constant. Continue the Waterloo & City buffers straight for this test. This estimates the page extension. At the Bakerloo convergence the adjusted rail levels leave 4.45 m vertically. Other crossings leave at least 8.8 m. The closest level pair is 5.50 m apart. After raising platform 4 the walk test covered 221,109 samples with 108 mm maximum rise and 2.82 m clearance. Both ray checks passed from 2,181 points with 1,024 directions each.
+At 1 m intervals out to 50 m beyond each cap, blend the cap tangent back to the corresponding OSM course, keeping the rail height constant. Continue the Waterloo & City depot stubs straight for this test. This estimates the page extension. At the Bakerloo convergence the adjusted rail levels leave 4.45 m vertically. Other crossings leave at least 8.8 m. The closest level pair is 5.50 m apart. After raising platform 4 the walk test covered 221,109 samples with 108 mm maximum rise and 2.82 m clearance. Both ray checks passed from 2,181 points with 1,024 directions each.
 
 ## Ground openings
 
 The colonnade carries its own sloping base for the first 8 m of the flight
 inside its cut. The adjoining stairs supply the finished surface. The York
 Road stair base overlaps the landing edges to avoid gaps after GLB rounding.
-For the 150 m projection keep the Waterloo & City buffer ends straight.
+For the 150 m projection keep the Waterloo & City depot ends straight.
 The running end follows the mean route with 2.75 m offsets. Minimum pair
 spacing is 5.50 m. The Bakerloo lines retain 4.45 m height separation.
