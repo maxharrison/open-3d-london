@@ -1,0 +1,109 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-outernet",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529862,
+          181292
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/outernet.glb",
+        "sha256": "09a31c1513facae8c057a08924b94f1723e20ee3bdfc224c49e1e5a750d59a39",
+        "far": "models/outernet-far.glb",
+        "far_sha256": "c0eb5a5250440eb411e0ae1d846ea82af622ab095f0f6fcfccabb157f93254a1",
+        "landmark": true,
+        "replaces": {
+          "way/1083568906": 2
+        },
+        "source": "OSM way/1083568906 v2 for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the fronts, the hall, the arcade and the roofs.",
+        "reason": "The golden shutters, the screens and the open hall that people walk through cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_and_around,_August_2023_24.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-08-17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Outernet_Building,_London_-_geograph.org.uk_-_8232279.jpg",
+            "author": "christopher deane",
+            "date": "2023-09-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Outernet_2024-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2024-07-08",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Outernet_facade.jpg",
+            "author": "Matt Brown",
+            "date": "2022-12-09",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London_2024-01-31.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-31",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London_FotoThalerTamas.jpg",
+            "author": "Thaler Tamas",
+            "date": "2026-02-06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London,_Tottenham_Court_Road,_July_2023_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London,_Tottenham_Court_Road,_July_2023_04.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London,_Tottenham_Court_Road,_July_2023_08.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London,_Tottenham_Court_Road,_July_2023_12.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London,_Tottenham_Court_Road,_July_2023_15.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
