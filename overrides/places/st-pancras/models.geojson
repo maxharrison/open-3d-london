@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-pancras-station.glb",
-        "sha256": "f290bad8a40edca7deefefed5d3eceb309135a8e9b8d9b98d8d49356f6816144",
+        "sha256": "8e62b7b98fa9f68ac382f38866e8d35825ba8b6cd3d4f573d33772d250f45694",
         "far": "models/st-pancras-station-far.glb",
-        "far_sha256": "4f624921a78f4d683021463ace7a0df0627765c83f368f20538777ff0c382361",
+        "far_sha256": "21861878695d67ef70b08cf4f7adca0cb1993f87483f5d401a06aa757c9ef321",
         "landmark": true,
         "replaces": {
           "way/483759587": 1,
@@ -144,9 +144,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-pancras-hotel.glb",
-        "sha256": "764bff46bf1acdc6bf50c2053dced7172281a0029fbac79ab7dc94c943e3f796",
+        "sha256": "9c2a7254e5e40ae906d777b3fae68b87b05a2192293fab0b7c66e93f1d8a9f7b",
         "far": "models/st-pancras-hotel-far.glb",
-        "far_sha256": "5ac6cec6e862607d97751e6299b091a993cf6a9248d0260cfb61becb1f996368",
+        "far_sha256": "4772724ed52d93fe53ed98b4201915febfe4fe0bd4f0a18f512eeafadb38fbe8",
         "landmark": true,
         "replaces": {
           "way/15694166": 29
@@ -219,6 +219,138 @@
             "author": "Christoph Braun",
             "date": "2012-09-15",
             "licence": "CC0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-st-pancras-inside",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530040,
+          183118
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-pancras-inside.glb",
+        "sha256": "b046ad119dbc26026f5da017255b790eb09fe90f4ea5b21015629c70c31276ce",
+        "far": "models/st-pancras-inside-far.glb",
+        "far_sha256": "656e3c053ec587baf63442dbdf92b3a14b16fd63e7097614dc2b980b133185ba",
+        "alone": true,
+        "level": 16.99,
+        "source": "OSM way/46829489 (the arcade), way/136023975, way/324276310 and way/438323183 (the ways to the streets), relation/7122052 (the upper level), way/483759580, 483759583, 483759584 and 483759588 (its openings) and the escalators, stairs, lifts, gates and statues in them, and the listed photos for the looks and the heights.",
+        "reason": "The generated map has nothing inside the station: no arcade, no stairs, no gates and no statues.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Inside_St_Pancras_International_-_geograph.org.uk_-_8160535.jpg",
+            "author": "Oscar Taylor",
+            "date": "2025-09-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cafes_in_St._Pancras_Station_-_geograph.org.uk_-_5833843.jpg",
+            "author": "DS Pugh",
+            "date": "2018-07-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Interior,_St_Pancras_Railway_Station_-_geograph.org.uk_-_6066842.jpg",
+            "author": "Rossographer",
+            "date": "2019-02-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Main_concourse_of_St_Pancras_Station,_London_-_geograph.org.uk_-_2279372.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2011-02-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:New_main_entrance_to_St_Pancras_station_-_geograph.org.uk_-_2279603.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2011-02-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:On_the_concourse_below_St_Pancras_railway_station_-_geograph.org.uk_-_4142162.jpg",
+            "author": "Jeremy Bolwell",
+            "date": "2014-08-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Platforms_1_%5E_2_at_St._Pancras_Station_-_geograph.org.uk_-_7688587.jpg",
+            "author": "DS Pugh",
+            "date": "2024-01-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roof,_train_and_balcony_at_St_Pancras_-_geograph.org.uk_-_6199335.jpg",
+            "author": "David Martin",
+            "date": "2019-07-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Internationa_Midland_Main_Line_barriers_geograph-3991093-by-Ben-Brooksbank.jpg",
+            "author": "Ben Brooksbank",
+            "date": "Taken on 9",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ends_of_Southeastern_platforms,_London_St_Pancras_-_geograph.org.uk_-_5483321.jpg",
+            "author": "Richard Vince",
+            "date": "2017-07-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St._Pancras_domestic_platforms_-_geograph.org.uk_-_8235704.jpg",
+            "author": "DS Pugh",
+            "date": "2026-01-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:International_platforms_at_St._Pancras_-_geograph.org.uk_-_8188981.jpg",
+            "author": "DS Pugh",
+            "date": "2025-11-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eurostar_Platform_at_St_Pancras_Station_2026-06-05.jpg",
+            "author": "Haydn Blackey",
+            "date": "2026-06-05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_railway_station_-_2025-06-06.jpg",
+            "author": "Steve Bowbrick",
+            "date": "2025-06-06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_railway_station_2024-07-25.jpg",
+            "author": "Tom Page",
+            "date": "2024-07-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Christmas_tree_2025-11-16.jpg",
+            "author": "Matt Brown",
+            "date": "2025-11-16",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ladur%C3%A9e_London_St_Pancras_International_Station_2026-07-31.jpg",
+            "author": "kp-snaps",
+            "date": "2026-07-31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pancras_Station_building_-_geograph.org.uk_-_7589930.jpg",
+            "author": "Pebble",
+            "date": "2023-07-29",
+            "licence": "CC BY-SA 2.0"
           }
         ]
       }

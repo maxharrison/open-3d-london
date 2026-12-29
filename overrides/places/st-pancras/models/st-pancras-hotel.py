@@ -168,14 +168,14 @@ def facade(m, a, b, inside, storeys, bays, base=-3.2, top=EAVES, banded=False, e
     return f
 
 
-def eaves(f, x0, x1, top):
+def eaves(f, x0, x1, top, brackets=True):
     """Small brackets under a pale cornice, with an open parapet on it."""
     f.box(STONE, x0, x1, top - 1.35, top - .9, -.2, .55, (4,))
     f.box(BRICK, x0, x1, top - .9, top - .2, -.2, .35, (0, 4))
     f.box(STONE, x0, x1, top - .2, top + .05, -.25, .5, (4,))
     f.box(BRICK, x0, x1, top - 2.15, top - 1.35, 0, .16, (1, 4))
     n = max(1, round((x1 - x0) / 1.9))
-    for k in range(n):
+    for k in range(n if brackets else 0):
         c = x0 + (k + .5) * (x1 - x0) / n
         f.box(STONE, c - .16, c + .16, top - 1.95, top - 1.35, .16, .5, (1, 4))
         f.relief(DARK, s.box(c - .5, top - .8, c + .5, top - .3), .37, .37, "none")
@@ -257,7 +257,7 @@ PORCH = s.Polygon([(-20.91, -72.29), (-18.07, -76.85), (-6.95, -69.68), (-9.95, 
 OFFICE = s.Polygon([(-38.9, -13), (-43.05, 3.32), (-34.6, 4.29), (-36.96, 8.56), (-28.6, 11.2), (-20.2, -4), (-20.2, -13)])
 CLOCK, HALF = en(81.6, -13.6), 4.75
 ORIELS = [1.3, 31.5]                        # the two bays that run up the front below a gable
-CAB = 56.2                                  # the second entrance, for cabs, below the third gable
+CAB = 56.2                                  # the second entrance, for cabs, below the third gable: people walk through it to the trains
 
 
 def front(m):
@@ -277,7 +277,8 @@ def front(m):
             f.box(STONE, x0, x1, h, h + .3, 0, .8, (4,))
             for y in (.55, 1.1):
                 f.box(DARK, x0, x1, h + y, h + y + .1, .65, .75, (4,))
-    deep_arch(m, f, arch, 5)
+    portal(m, f, arch)
+    f.reveal(STONE, arch, FRONT - BACK)     # the way through the hotel to the trains. Its steps are in st-pancras-inside.py.
     # The oriels: three sides of brick with stone round the windows, on a stone foot.
     for u in ORIELS:
         plan = [en(u - 2.9, FRONT), en(u - 1.6, FRONT - 1.7), en(u + 1.6, FRONT - 1.7), en(u + 2.9, FRONT)]
@@ -291,7 +292,15 @@ def front(m):
         for p, q, x, y in ((plan[0], plan[1], foot[0], foot[0]), (plan[1], plan[2], foot[0], foot[1]), (plan[2], plan[3], foot[1], foot[1])):
             quad(m, STONE, P(x, 7.2), P(y, 7.2), P(q, 10), P(p, 10), (*-V, -.6))
     # The back, which looks into the shed.
-    facade(m, en(EAST - 3, BACK), en(WEST, BACK), inside, BACKS, spots(EAST - 3 - WEST, 4.8), base=-3.2)
+    cab = EAST - 3 - CAB
+    arch = pointed(cab, 2.7, TERRACE - .3, 15.2, 5)
+    bays = spots(EAST - 3 - WEST, 4.8)
+    facade(m, en(EAST - 3, BACK), en(WEST, BACK), inside, BACKS[2:], bays, base=18.5, plain=True)
+    f = facade(m, en(EAST - 3, BACK), en(WEST, BACK), inside, BACKS[:2], [c for c in bays if abs(c - cab) > 4.6], base=-3.2, top=19.5, extra=[arch], plain=True)
+    eaves(f, 0, f.length, EAVES, False)     # nobody sees brackets here, behind the roof of the shed
+    portal(m, f, arch)
+    for h in (16.3, 22.3):
+        f.box(STONE, 0, f.length, h, h + .22, 0, .12, (4,))
     hip(m, MAIN.buffer(.01), EAVES, RIDGE, 5)
     for u in (*ORIELS, CAB):
         gable(m, en(u - 2.9, FRONT + .3), en(u + 2.9, FRONT + .3), inside, EAVES - .2, 38.6, 6)
@@ -315,6 +324,12 @@ def deep_arch(m, f, arch, deep):
     x0, y0, x1, y1 = arch.bounds
     f.relief(DARK, arch, -deep, -deep, "none")
     f.relief(GLASS, s.box(x0 + .6, y0, x1 - .6, y0 + 4.2), -deep + .1, -deep + .1, "none")
+    portal(m, f, arch)
+
+
+def portal(m, f, arch):
+    """The pale bands round a wide arch."""
+    y0 = arch.bounds[1]
     f.relief(STONE, arch.buffer(1.1, join_style="mitre").difference(arch).intersection(s.box(0, y0 + 2, 999, 99)), 0, .3)
     f.relief(BRICK, arch.buffer(.65, join_style="mitre").difference(arch.buffer(.4, join_style="mitre")).intersection(s.box(0, y0 + 3, 999, 99)), .32, .32, "none")
 
@@ -578,6 +593,38 @@ def terrace(m, detail=True):
                 f.relief(STONE, o.buffer(.35, join_style="mitre").difference(o).intersection(s.box(-9, 1.3, 99, 9)), .06, .06, "none")
 
 
+# The brick arch of the Underground at the corner of Pancras Road, OSM node/4281073750. The notes of the Tube model give the middle of
+# the opening, its width and the ellipse of its head. It looks to the east. Its floor lies at 17 m above the sea, .97 m below this model.
+TUBE, TUBE_HALF, TUBE_FLOOR = (88.5, -26.9), 2.6, -.97
+TUBE_SPRING, TUBE_TOP = TUBE_FLOOR + 2.82, TUBE_FLOOR + 3.938
+
+
+def tube_arch(m, detail=True):
+    """The end of the forecourt with this arch and a plain closed gate. The survey has the top of the block at 22 m above the sea."""
+    u, v = TUBE
+    block = s.Polygon([en(74, -30.3), en(u, -30.3), en(u, -23.65), en(74, -23.65)])
+    c = ring(block)
+    for a, b in zip(c, c[1:]):
+        if np.dot((b[1] - a[1], a[0] - b[0]), U) < .9 * np.hypot(*(b - a)):
+            quad(m, BRICK if detail else "brick:far", P(a, -3.2), P(b, -3.2), P(b, 4.9), P(a, 4.9), (b[1] - a[1], a[0] - b[0], 0))
+    flat(m, STONE, block, 4.9)
+    f = Front(m, en(u, -30.3), en(u, -23.65), en(80, -27))
+    x = v + 30.3
+    turn = np.linspace(0, np.pi, 9)
+    arch = s.Polygon([(x + TUBE_HALF, -1.8), *[(x + TUBE_HALF * np.cos(q), TUBE_SPRING + (TUBE_TOP - TUBE_SPRING) * np.sin(q)) for q in turn], (x - TUBE_HALF, -1.8)])
+    if not detail:
+        f.relief("brick:far", s.box(0, -3.2, f.length, 4.9), 0, 0, "none")
+        f.relief(DARK, arch.simplify(.2), .05, .05, "none")
+        return
+    f.relief(BRICK, s.box(0, -3.2, f.length, 4.9).difference(arch), 0, 0, "none")
+    f.reveal(BRICK, arch, -.7)
+    f.relief(DARK, arch, -.7, -.7, "none")
+    for k in range(-3, 4):                  # the bars of the gate
+        f.box(LEAD, x + .72 * k - .05, x + .72 * k + .05, TUBE_FLOOR, 2.5 if abs(k) < 3 else 2, -.7, -.6, (0, 1))
+    f.relief(STONE, arch.buffer(.4, join_style="mitre").difference(arch).intersection(s.box(-9, 1.2, 99, 99)), 0, .15)
+    f.box(STONE, 0, f.length, 3.9, 4.2, 0, .15, (4,))
+
+
 def full():
     m = Model(MATERIALS)
     front(m)
@@ -587,23 +634,30 @@ def full():
     wing(m)
     yards(m)
     terrace(m)
+    tube_arch(m)
     return m
 
 
-def far_wall(m, a, b, rows, pitch, top=EAVES, base=-3.2, gaps=()):
-    """A plain wall with a pale cornice and flat windows."""
+def far_wall(m, a, b, rows, pitch, top=EAVES, base=-3.2, gaps=(), hole=None):
+    """A plain wall with a pale cornice and flat windows. The hole goes from the sill of the arch to 13 m, from one x to another."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     L = np.hypot(*(b - a))
     way = (b - a) / L
     out = np.array([way[1], -way[0]])
     at = lambda x, h, d=0: P(a + way * x + out * d, h)
     o = (*out, 0)
-    quad(m, "brick:far", at(0, base), at(L, base), at(L, top), at(0, top), o)
+    for x0, x1, h in ((0, hole[0], base), (hole[1], L, base), (*hole, 13)) if hole else ((0, L, base),):
+        quad(m, "brick:far", at(x0, h), at(x1, h), at(x1, top), at(x0, top), o)
+    if hole:
+        quad(m, "brick:far", at(hole[0], base), at(hole[1], base), at(hole[1], TERRACE - .3), at(hole[0], TERRACE - .3), o)
     quad(m, STONE, at(0, top - 1.3, .2), at(L, top - 1.3, .2), at(L, top - .7, .2), at(0, top - .7, .2), o)
     for h in (10, 16.4) if len(rows) > 2 else ():
-        quad(m, STONE, at(0, h, .2), at(L, h, .2), at(L, h + .5, .2), at(0, h + .5, .2), o)
+        for x0, x1 in ((0, hole[0]), (hole[1], L)) if hole and h < 13 else ((0, L),):
+            quad(m, STONE, at(x0, h, .2), at(x1, h, .2), at(x1, h + .5, .2), at(x0, h + .5, .2), o)
     for h0, h1 in rows:
         for x in spots(L, pitch, gaps):
+            if hole and h0 < 13 and hole[0] - .8 < x < hole[1] + .8:
+                continue
             quad(m, GLASS, at(x - .8, h0, .15), at(x + .8, h0, .15), at(x + .8, h1, .15), at(x - .8, h1, .15), o)
 
 
@@ -621,8 +675,12 @@ def simple():
     """The same outline from afar, with flat windows."""
     m = Model(MATERIALS)
     three = [(5.4, 8.8), (11, 15.4), (17.6, 21.4)]
-    far_wall(m, en(WEST, FRONT), en(EAST, FRONT), three, 3.7)
-    far_wall(m, en(82.4, BACK), en(WEST, BACK), [(20.5, 23)], 6)
+    far_wall(m, en(WEST, FRONT), en(EAST, FRONT), three, 3.7, hole=(CAB - 2.7 - WEST, CAB + 2.7 - WEST))
+    far_wall(m, en(82.4, BACK), en(WEST, BACK), [(20.5, 23)], 6, hole=(82.4 - CAB - 2.7, 82.4 - CAB + 2.7))
+    for u, q in ((CAB - 2.7, 1), (CAB + 2.7, -1)):          # the way through
+        quad(m, "brick:far", P(en(u, FRONT), 4), P(en(u, BACK), 4), P(en(u, BACK), 13), P(en(u, FRONT), 13), (*(U * q), 0))
+    for h, q in ((4, 1), (13, -1)):
+        quad(m, STONE, P(en(CAB - 2.7, FRONT), h), P(en(CAB + 2.7, FRONT), h), P(en(CAB + 2.7, BACK), h), P(en(CAB - 2.7, BACK), h), (0, 0, q))
     hip(m, MAIN, EAVES, RIDGE, 5)
     for u in ORIELS:
         plan = [en(u - 2.9, FRONT), en(u - 1.6, FRONT - 1.7), en(u + 1.6, FRONT - 1.7), en(u + 2.9, FRONT)]
@@ -692,9 +750,11 @@ def simple():
     prism(m, "brick:far", s.Polygon([en(-19, 1), en(-2, 1), en(-2.4, 62.3), en(-19, 62.3)]), -3.2, 17.6, SLATE)
     turned(m, "brick:far", np.array([-41, 21]), [(4, 13), (4, 20), (0, 25.5)], 6)
     terrace(m, False)
+    tube_arch(m, False)
     return m
 
 
-here = Path(__file__)
-full().save(here.with_suffix(".glb"))
-simple().save(here.with_name(here.stem + "-far.glb"))
+if __name__ == "__main__":
+    here = Path(__file__)
+    full().save(here.with_suffix(".glb"))
+    simple().save(here.with_name(here.stem + "-far.glb"))
