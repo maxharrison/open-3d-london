@@ -9,23 +9,7 @@
 
 ## The cut in the ground
 
-This belongs into `properties` of `local:model-liverpool-street`, as soon as the build knows `opens`. The third number is the height of the street above sea level, from `map_ground` of the survey file. At the north end the ground stays as it is.
-
-```json
-"opens": [[
-  [533128.6, 181621.8, 14.8], [533152.0, 181614.6, 14.85], [533175.5, 181607.3, 14.8],
-  [533175.7, 181608.0, 14.8], [533236.7, 181589.1, 14.95], [533263.4, 181580.9, 15.05],
-  [533268.0, 181595.6, 15.01], [533272.5, 181610.4, 14.95], [533280.6, 181607.9, 14.65],
-  [533285.7, 181624.3, 14.55], [533290.8, 181640.8, 14.39], [533295.9, 181657.2, 15.05],
-  [533301.8, 181676.3, 14.46], [533307.7, 181695.4, 14.9], [533313.6, 181714.5, 15.7],
-  [533319.5, 181733.6, 15.8], [533324.7, 181750.3, 15.27], [533329.8, 181767.1, 14.92],
-  [533335.0, 181783.8, 15.3], [533288.9, 181798.0, 15.3], [533290.4, 181802.7, null],
-  [533193.7, 181832.6, null], [533185.6, 181806.4, 13.9], [533181.2, 181792.1, 13.65],
-  [533176.8, 181777.8, 13.4], [533170.8, 181758.7, 13.3], [533166.4, 181744.3, 13.5],
-  [533161.4, 181728.1, 14.4], [533157.3, 181714.7, 14.65], [533152.0, 181697.5, 14.73],
-  [533146.6, 181680.3, 14.73], [533141.3, 181663.1, 14.8], [533135.0, 181642.4, 14.62]
-]]
-```
+`opens` in the entry of `local:model-liverpool-street` cuts the ground. The third number is the height of the street above sea level, from the ground of the map. At the north end the ground stays as it is. `OPENS` in `liverpool-street-inside.py` has the same corners along the station, and the street above the platforms follows them. Change both together. The build needs the code of `generator-tube`.
 
 | Part of the cut | Floor above sea level |
 | --- | --- |

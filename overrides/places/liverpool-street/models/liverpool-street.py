@@ -18,7 +18,7 @@ from shapely.affinity import translate
 from kit import Front, Model
 
 MATERIALS = {"glass": (0xBFCBD0, 0, .08), "old": (0x766C57, 0, .75), "brick": (0xB59E82, 0, .85), "pale": (0xDCD5C3, 0, .7),
-             "iron": (0x262E3A, .3, .5), "lead": (0x8D949A, .2, .6), "floor": (0xC8C4BA, 0, .7), "ballast": (0x57504A, 0, .95)}
+             "iron": (0x262E3A, .3, .5), "lead": (0x8D949A, .2, .6), "floor": (0xAFABA2, 0, .4), "ballast": (0x57504A, 0, .95)}
 DROP = 1.45                                    # The map puts the station at 14.44 m
 DEEP, FLOOR = -7, 2.1                          # The foot of all walls, and the floor at street level
 HALL = 10.2 - 12.99                            # The floor of the concourse

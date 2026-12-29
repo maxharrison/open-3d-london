@@ -19,7 +19,7 @@ station = importlib.import_module("liverpool-street")
 HALL, STREET, CEILING, DEEP = station.HALL, station.FLOOR, station.CEILING, station.DEEP
 
 FLOOR, STEEL, DARK, CLEAR, AMBER, BLUE, WHITE, RED = "floor", "steel", "dark", "clear", "amber", "blue", "white", "red"
-MATERIALS = {FLOOR: (0xC8C4BA, 0, .7), STEEL: (0x8F9294, .1, .55), DARK: (0x303337, 0, .75), CLEAR: (0xA9BABC, 0, .1), AMBER: (0xD59A2E, 0, .6),
+MATERIALS = {FLOOR: (0xAFABA2, 0, .4), STEEL: (0x8F9294, .1, .55), DARK: (0x303337, 0, .75), CLEAR: (0xA9BABC, 0, .1), AMBER: (0xD59A2E, 0, .6),
              BLUE: (0x2A3054, 0, .7), WHITE: (0xDDDCD6, 0, .6), RED: (0x8E2B2B, 0, .7)}
 TIMBER = STEEL                              # benches and goods
 UP, DOWN = np.array([0, 1., 0]), np.array([0, -1., 0])
