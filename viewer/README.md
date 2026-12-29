@@ -14,6 +14,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `about.js` | The credits, the page that invites people to help, and the addresses of the source code and the article |
 | `places.js` | The places on the start screen |
 | `updates.js`, `consent.js` | The card for updates by email with the list of what is planned, the privacy text, and the words that people agree to |
+| `visits.js` | Counts in which squares people are, for the totals of each day |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
@@ -155,7 +156,7 @@ All files but the page and the preview lie in a folder named after their content
 
 ## Email list
 
-`server/updates.js` is the only code on the server. Cloudflare runs it for `/updates` and `/updates/leave`, and also for addresses without a file, which get a 404. It serves the files without it.
+`server/updates.js` is the code on the server, with `server/visits.js` for the [visits](#visits). Cloudflare runs it for `/updates`, `/updates/leave` and `/visits`, and also for addresses without a file, which get a 404. It serves the files without it.
 
 The list is in a D1 database. Do this once before the next deploy. The jurisdiction cannot change later, and the privacy text names it.
 
@@ -180,6 +181,21 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 2. Add a page `/updates/confirm?token=…` with a button that sets `confirmed` to 1 by POST, like the page to leave.
 3. Send each address one email with that link. Delete the rows that nobody confirms.
 4. Send updates only to confirmed addresses. Put `/updates/leave?token=…` in each one, and also in the headers `List-Unsubscribe` and `List-Unsubscribe-Post`, which that page already understands.
+
+## Visits
+
+The page counts in which cells of 768 m people are, for how many seconds, and how they travel. `visits.js` keeps the numbers in memory and sends them to `/visits` when the page is hidden. The server adds them to the totals of the day in the table `visits`. No row says anything about one person or one trip.
+
+- `starts` are trips that began in a square, such as at a place of the start screen. They are apart from `visits`, which count only who came in from another square.
+- A square counts after a second in it. Nothing counts in the menu, from more than 1.5 km above the map, or after a minute without any change of the view.
+- A page from disk and a browser that a program drives (`navigator.webdriver`) send nothing. If a message fails, its numbers are lost and nobody notices.
+- The server takes only squares of the map and known ways to travel, and caps every number. Change `COLUMNS` and `ROWS` in `server/visits.js` when the map grows.
+
+Run the migration before the deploy, as for the email list. To read the totals of the last 30 days:
+
+```sh
+npx wrangler@4.177.0 d1 execute open-3d-london-updates --remote --config viewer/wrangler.jsonc --command "SELECT square, way, SUM(starts) AS starts, SUM(visits) AS visits, SUM(seconds) AS seconds FROM visits WHERE day >= date('now', '-30 days') GROUP BY square, way ORDER BY seconds DESC"
+```
 
 ## Test another computer
 

@@ -595,6 +595,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },
+    get aboard() { return aboard !== undefined; },
     get heading() { return mode === 'fly' ? flight.yaw : mode === 'walk' ? facing : mode ? yaw + Math.PI : undefined; },
     // The way the camera looks, which a turning person does not disturb.
     get outlook() { return mode === 'fly' ? flight.yaw : yaw + Math.PI; },
