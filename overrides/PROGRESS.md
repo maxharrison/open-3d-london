@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29: Fitted brick paving and recessed seating at the Barbican, darkened the concrete and added trailing plants. Compared six views with Commons photos. The override check and 14,540 viewer collision samples passed. Deeper seating needs a cut in the bank.
+
 - 2026-12-29: Added 32 [Barbican Estate](places/barbican-estate/NOTES.md) exterior models around the existing towers. Checked the overrides, a local map, the Commons comparisons and the raised routes in both sets of GLBs. Engine still needs to test walking. The podium levels and school wings are simplified.
 
 - 2026-12-29: Modelled round 3: St Paul's Cathedral, Temple Bar, Marble Arch, Wellington Arch, HMS Belfast with her footbridge, Battersea Power Station with its square, and the old City Hall as the building site that it is in 2026. Checked on a copy of the live tiles, with the collisions of the page: people walk up the steps of St Paul's, through all three arches, from the quay over the bridge onto the deck of HMS Belfast, across the square at Battersea and along the river past the site. Nobody gets into a building or below the steps. The interiors are closed. The ground around the old City Hall and at the pier of HMS Belfast changed, and `check.py` finds nothing new there. No full build was run. Some trees beside Battersea and the old City Hall are far too tall, which is noted for Generator.

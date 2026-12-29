@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/john-wesley-highwalk.glb",
-        "sha256": "625643cd47877a985cdde1b169ca650829f8e1b8675042f7a4acc72908f49993",
+        "sha256": "260faf1ca8815ed7888658458919a0a7bd2eb304f20f59157cb240969b349301",
         "far": "models/john-wesley-highwalk-far.glb",
-        "far_sha256": "625643cd47877a985cdde1b169ca650829f8e1b8675042f7a4acc72908f49993",
+        "far_sha256": "260faf1ca8815ed7888658458919a0a7bd2eb304f20f59157cb240969b349301",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -66,9 +66,9 @@
       "properties": {
         "action": "add",
         "file": "models/ben-jonson-place.glb",
-        "sha256": "740e6e6e7151e67a41e918ed0d8df24844c7c39493120419361574ccb39fae02",
+        "sha256": "f378f415200c0a8e6141aa23dcd792a1a8ac4b6ad98051e51088b231c30f4b70",
         "far": "models/ben-jonson-place-far.glb",
-        "far_sha256": "7b2fec7af4e895657244387e559e0835616d22313343bb250150feb1896bcb71",
+        "far_sha256": "35163ae3865b0e71a80ada7fef08dd5f4d6b80c8ae4b06d75c7345249e67369a",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -111,9 +111,9 @@
       "properties": {
         "action": "add",
         "file": "models/sculpture-court.glb",
-        "sha256": "5304b3e67b56542b88e949c3772490e4b876bdf2051c4e2f22fe6dbf38330d40",
+        "sha256": "ec55e610adb957b433578da6a1167640dd8565fb9520cafe1939d707451b2881",
         "far": "models/sculpture-court-far.glb",
-        "far_sha256": "c5ba3bf737991179c709d1ea0396b93829ae0556f6e0a9821d7a9eba1bd8eaa3",
+        "far_sha256": "650735902438422476f52b2e9829cc9e8b74bcf66cc3888fe86c4c0ef702429f",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -156,9 +156,9 @@
       "properties": {
         "action": "add",
         "file": "models/andrewes-highwalk.glb",
-        "sha256": "6e17b3d6acd6ab4c7ad6015ae18404819dc764198dd1d1c97d4d142142456bd1",
+        "sha256": "3042af16f6c2ef8679ec066db83781e60e318bd79086ee555bf9702939d90eba",
         "far": "models/andrewes-highwalk-far.glb",
-        "far_sha256": "54184d12b10bdc509165da8461c2b78743a4e5e07be1b08b9c72e3e6d312c2b9",
+        "far_sha256": "6be83df8689a6c438109ab7350595b7336f01ee38a1e96fbfa91f840b6f03c9c",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -201,9 +201,9 @@
       "properties": {
         "action": "add",
         "file": "models/defoe-place.glb",
-        "sha256": "79c0de70fee8373a4cec037987f0dff1edd2c7b5629197d141450c6c117ab5b4",
+        "sha256": "9a66689e5c7b94cbb47716daba1e73c206148d805a7e17cf75343e35f29a7165",
         "far": "models/defoe-place-far.glb",
-        "far_sha256": "b3a5d3594b4ee396d3b9b4def652665f21c6dfbbcc0bdce7df1b6b58eeda5311",
+        "far_sha256": "8c47ab24b2cbc509d54a94ead67475759c753df77012ea4d88059e7933ee98b9",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -247,9 +247,9 @@
       "properties": {
         "action": "add",
         "file": "models/beech-gardens.glb",
-        "sha256": "79f631e432f17aafbaca16cea9c81cb93088c3e79740cae53e150eebc4875a02",
+        "sha256": "39f60318decfd32a9bb52b37eb8038c240614f0673f28b368e231b1a0aa7b8f8",
         "far": "models/beech-gardens-far.glb",
-        "far_sha256": "63abc40aced54b819aa1085d56377149955710822c8af601bb77b1ef69028df0",
+        "far_sha256": "8851cfae63c46433f91f87c00679030a9497475b77b10065cbaa463008a9f60b",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -260,19 +260,13 @@
         "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
         "photos": [
           {
-            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Cromwell_Highwalk_City_of_London_London_20250613_0001.jpg",
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_John_Trundle_Court,_Bunyan_Court_City_of_London_London_20250613_0001.jpg",
             "author": "Tilman2007",
             "date": "2025-06-13",
             "licence": "CC BY-SA 4.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
-            "author": "Tilman2007",
-            "date": "2025-06-13",
-            "licence": "CC BY-SA 4.0"
-          },
-          {
-            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Frobisher_Crecsent_City_of_London_London_20250613_0002.jpg",
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House,_Frobisher_Crescent_City_of_London_London_20250613_0005.jpg",
             "author": "Tilman2007",
             "date": "2025-06-13",
             "licence": "CC BY-SA 4.0"
@@ -293,9 +287,9 @@
       "properties": {
         "action": "add",
         "file": "models/guildhall-highwalk.glb",
-        "sha256": "a6ac203a420cfb51dea6ae0cbcf3aed1b91167fca7e922a88c4f82b4bb816ee6",
+        "sha256": "ddcc87691152b1667dbaebd15667e68724e7e1b7c6d01731ccf435216fcfd52e",
         "far": "models/guildhall-highwalk-far.glb",
-        "far_sha256": "a6d65a15f6a03ae8d0a6856c2f218ac1cf2ba205f6b1b8a84939d51ba939df86",
+        "far_sha256": "e938d41d2061466f2ad2859e1011809fd6ea0ce7dec109f75a07c188ceee964a",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -338,9 +332,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-giles.glb",
-        "sha256": "3c295d638c66691e61c6b45624f874aab94a10c16666ac48090bc32778f1724a",
+        "sha256": "a62b9369d45702e4faa6c5ce82aa958534dc57b06263ffc876e9969d641f0209",
         "far": "models/st-giles-far.glb",
-        "far_sha256": "6ddaa215d4b20ab9b54a42cd5c551af82f4e71338ad02ac6813f3bf4c07ae949",
+        "far_sha256": "511453fbc888b9e50edd684010ac21a704b0241fe8c9d945e7fe9582000e3611",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -371,9 +365,9 @@
       "properties": {
         "action": "add",
         "file": "models/frobisher-crescent.glb",
-        "sha256": "fddb56fc5044d7b1d75ca5e2b916b6b1620dc2d21b26c4ebfac1dec08013a0e7",
+        "sha256": "a499104be9c4cf8695605c92b6b84b1a7eca9a6c0294f86cd1993a80c07755b5",
         "far": "models/frobisher-crescent-far.glb",
-        "far_sha256": "1cd0f4572b874d32b157f003fa8c75c68c43d754b2a9aa4dc42fa2e42f204481",
+        "far_sha256": "f22912c690c99e0014abfb43f69b79e5911aa087d999767e2e8bc4cc30ff8e61",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -410,9 +404,9 @@
       "properties": {
         "action": "add",
         "file": "models/arts-centre.glb",
-        "sha256": "6c82db417710d424ecc3ac24bd0c3aa6f45641ed9995ebfac26238cf2c6e14db",
+        "sha256": "52b263de7109c59632e8063a71ecb8b25a65e3ceaeb14732492cfe5c8f1bac93",
         "far": "models/arts-centre-far.glb",
-        "far_sha256": "397da18d4ad22f891ebe48eeef1a3726d75da2862a5e3693bffa8f046b61236f",
+        "far_sha256": "16c39e4cbc218f8648290640b6371c6206f9f4be466e390675e0cfe081afd43e",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -488,9 +482,9 @@
       "properties": {
         "action": "add",
         "file": "models/conservatory.glb",
-        "sha256": "bc4d90218da70949552b8168ae627dc036ff93a17ac51deded11b6b847321eda",
+        "sha256": "ccd954b02bd61c63620bb34bb79b10f77a4be0fd0f468927e27cd77ffe999b3d",
         "far": "models/conservatory-far.glb",
-        "far_sha256": "a7ddcabbd25aecc35316b6c1608563330cadf391c3c7d2b9078418aa1967f83c",
+        "far_sha256": "bca9841f249de3968308056add1694f4029d5542d4ebf4fe4572dd5497f17ca2",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -550,9 +544,9 @@
       "properties": {
         "action": "add",
         "file": "models/girls-school.glb",
-        "sha256": "0b117362763029314f01f94c7c545448cc67eed96aad7180a62c60e21b2a3e05",
+        "sha256": "177321003db2786fca6d539f7b5a2c4d4773d5d67815627950dca3d62cbb1318",
         "far": "models/girls-school-far.glb",
-        "far_sha256": "90c8f9806f0814851f92a8d490cc3c39fbd4c7e47aa68b38b3eda1c045fe44e0",
+        "far_sha256": "157a3528f05acf7fe8817adfbde8f5bd30508c5f7c484a4240c0e06a55df5557",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -592,9 +586,9 @@
       "properties": {
         "action": "add",
         "file": "models/school-wing.glb",
-        "sha256": "163d3e3350750c555cdb75077e5514abcd9bd3b492f03a9767c954da0d240eb9",
+        "sha256": "b08b61b81ffa10652d120d9d17285b845e9735cdc4eedc526cd8103fad34e69e",
         "far": "models/school-wing-far.glb",
-        "far_sha256": "bb1a5b119aa52641a33818c60f4ba8883d266c320745009c25f145f20bac0b9a",
+        "far_sha256": "0ec18bcc80311740a6093db1654eb056a8306daa89b0f9b446a48465dca48b66",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -634,9 +628,9 @@
       "properties": {
         "action": "add",
         "file": "models/guildhall-school.glb",
-        "sha256": "e1911c7559bc8182598bee17b643775651cacd05beae7c613447a35a3b192f2b",
+        "sha256": "804995555a1aff30b7ca0974bae882f46897e548909c16afdfcca61129941cc3",
         "far": "models/guildhall-school-far.glb",
-        "far_sha256": "c6e128f7a8971c690666ce305204e3bbad182cced93a9a857fe1f88ee096e6db",
+        "far_sha256": "8af6a135938b4879f5a9552eadc9bfb7770ab9f6074989188430cdf9af905b96",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -673,9 +667,9 @@
       "properties": {
         "action": "add",
         "file": "models/milton-court.glb",
-        "sha256": "eb3b7188ea5a460e8acd539d1c76d66e8675d609559dd387ddc6087cef18ed0e",
+        "sha256": "a5f024cc3568adee2270a83e27f8ef3f1b073c9b25113f502bf2ee1e308c6aef",
         "far": "models/milton-court-far.glb",
-        "far_sha256": "383468e8126f16c7a6ba3dc227dbddf0081457ec459b5c0c34a4fdc2160ad8cf",
+        "far_sha256": "c3053cc231f77d7180bfdb3d4cb221323f0e422277d54a3ca11bfa8cd72a02e3",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -712,9 +706,9 @@
       "properties": {
         "action": "add",
         "file": "models/andrewes-house.glb",
-        "sha256": "870564434e3f3ea413ca5b186d7f6e33e6c4227d74ebbf24c0e277e6009185e6",
+        "sha256": "5b1968c64b6102522887f163ea2f45339672638bfcd4516d04f31f917aee2618",
         "far": "models/andrewes-house-far.glb",
-        "far_sha256": "7135fb099af58cb5c26657a64d466ba1a25fd456a9b341414c711dcbc4a1fc4f",
+        "far_sha256": "f643f4e68877c6dc74890457a8ef9a01225863df850e4e0da0b29b4f401eebd8",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -730,10 +724,10 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
@@ -757,9 +751,9 @@
       "properties": {
         "action": "add",
         "file": "models/willoughby-house.glb",
-        "sha256": "a00b88166cc5e90b7786d6eab3aada9e0d6cdda2d9830313743e2f5c86f72032",
+        "sha256": "58513d305b1370c8f6c7e830f3442d48a6177013017d1ba073d6de6a3b5c2167",
         "far": "models/willoughby-house-far.glb",
-        "far_sha256": "927e814530f12295f6534ae9b615f235f8fade3b361197fb181e77d7dade49e7",
+        "far_sha256": "ff49d38c5352741d213346cb147b4ec26c8bfbf35897f95980d29e2067f958cd",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -775,10 +769,10 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
@@ -802,9 +796,9 @@
       "properties": {
         "action": "add",
         "file": "models/speed-house.glb",
-        "sha256": "af994c241b2b065e72bdbb5a8aada264ab53f56e7f6282e101136966bc27354e",
+        "sha256": "d69ab0a9af0911ccca6764901dd4b3ef7ed1d896d7903abc47c6b85745307cb0",
         "far": "models/speed-house-far.glb",
-        "far_sha256": "a0db1ad5f8a1480be7a431c50c8131b65cb9affd83bd9b72721894cf834ab535",
+        "far_sha256": "3e82d9d6eb0a6c73aa5a6f70ab08d62ed9671d4f57d0c1c8b45d307b1e54a02f",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -820,10 +814,10 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
@@ -847,9 +841,9 @@
       "properties": {
         "action": "add",
         "file": "models/defoe-house.glb",
-        "sha256": "908042c9b9b88bbeab5ca661985f49a3a2e46c0431d156411d391ec0362cae29",
+        "sha256": "9ef2b661146fe10972e5dcd4bd3ecfa4f2bd264cd94bab44085d7ef742bb7ea4",
         "far": "models/defoe-house-far.glb",
-        "far_sha256": "b8123e4f3051d8c859874c3275aae8c44a6683dc8a74a8570f676b64b36e4331",
+        "far_sha256": "681db6d416d1b9a0247401404f5902fe6ddfe3dab07882693f8f34ddb97abe78",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -865,10 +859,10 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
@@ -892,9 +886,9 @@
       "properties": {
         "action": "add",
         "file": "models/thomas-more-house.glb",
-        "sha256": "edef51ccb3b0fd9bf67e9729fdfb117d59ba0a0c06e19e6752ad353a20666d91",
+        "sha256": "049418856c84ad6870c3801a2c9c8c37110e4fffbb1a24fe1ed34f9dc68a2c17",
         "far": "models/thomas-more-house-far.glb",
-        "far_sha256": "b2ecf721d5a11a92358b380320cd68aa84999649f2919b22213d0344e4bebcab",
+        "far_sha256": "ca7ee83a3123f2c29741937cab06a308588c5219b692d3b17157203c1fcaa1ec",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -910,10 +904,10 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
@@ -937,9 +931,9 @@
       "properties": {
         "action": "add",
         "file": "models/mountjoy-house.glb",
-        "sha256": "6adb9d76c73a17aa5ed297078dda460d0e0957d034fe49ecb9de87dda99a01dc",
+        "sha256": "f8da7571374c3324efae405b24e419d7b1d6e8c7e12deb981d4e343a8d490504",
         "far": "models/mountjoy-house-far.glb",
-        "far_sha256": "a159383db3caaec2ee9ff004f478c9c8107dee391226762b594db75f2512e991",
+        "far_sha256": "5aaeaeab4c80bcce7f117872ef725f839a04566ed5e5412bc00f6d0f97119b16",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -955,10 +949,10 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
@@ -982,9 +976,9 @@
       "properties": {
         "action": "add",
         "file": "models/seddon-house.glb",
-        "sha256": "c67e15a44bf86a204d97599f20e785b92c919772dff58b84c9ef672f8d8e2f31",
+        "sha256": "5775d400aa49492d139e4e8dac018fbd16f6d1fc00115c14f64173a47d5b3fb0",
         "far": "models/seddon-house-far.glb",
-        "far_sha256": "920103ed12be0b13b6d94910f2289fd10e81b72bc085170ff0ffd10c573dc4f5",
+        "far_sha256": "be5fc06a2ee144b6b49101e7f83a3c76c4cb0fafe40e72df18e125fac2a32041",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1016,9 +1010,9 @@
       "properties": {
         "action": "add",
         "file": "models/ben-jonson-house.glb",
-        "sha256": "5bf29bb151fd0686cb9dce03fd7445c547b19dc994a1611dc5e1aabf7c19d6c8",
+        "sha256": "a20ee4923394718f42c313e890493489997e86fc7e94d6e5cc8fde605f49b222",
         "far": "models/ben-jonson-house-far.glb",
-        "far_sha256": "5747eb1ae53f39e0b12fc1085c4cf932d0ad1075e30acf0df9da7a4155863d91",
+        "far_sha256": "3f658177c66e15a82a80995a9672920e3989f70f0184e04c7c62b81aff5c19a7",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1049,9 +1043,9 @@
       "properties": {
         "action": "add",
         "file": "models/bunyan-court.glb",
-        "sha256": "04495f38fbb89ba916bb59d1eb31dd37a3c0bacce8db79ea623408c4136dbdc7",
+        "sha256": "f65bdfcf68afc6356b772eb8419c008618655b736112613c0076bdac06e51ff5",
         "far": "models/bunyan-court-far.glb",
-        "far_sha256": "a79a4f01b54de64d2736f88037dab3ae8f30458caa18b5f0e4c160b3d75d6ec4",
+        "far_sha256": "13675ea592c0ddea67a4218e73717ab5fccc20d09ff375efaffcef751ceddf31",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1082,9 +1076,9 @@
       "properties": {
         "action": "add",
         "file": "models/bryer-court.glb",
-        "sha256": "faaba3de4d613e655c0030196168d61ebd7b94615e76f2e0956b6086dcd4e696",
+        "sha256": "b05b99ce3c50d8def10c3caf2d542faf14d6b4649c393972f4318cb47cea6478",
         "far": "models/bryer-court-far.glb",
-        "far_sha256": "435c9bf3171f826abba63f42a20b61540564bb4c04f6d61174affb6486a0f851",
+        "far_sha256": "62e9740adcd77beed7f611d333f4eec5d523928b4e7485fb581b345cdfd77775",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1115,9 +1109,9 @@
       "properties": {
         "action": "add",
         "file": "models/john-trundle-court.glb",
-        "sha256": "310d113f0551d02c756abd3963754cd11d9c50611cdd266355d54ccbed79d440",
+        "sha256": "d29f88c2f61703acf6aacf1cac3fd675a604a1fbe052c3fe84c64788e3c49d09",
         "far": "models/john-trundle-court-far.glb",
-        "far_sha256": "9bec8e7c7c69a921db37290754bdac844fed051f8fe6490c84950ae97d8c807f",
+        "far_sha256": "172cc871884ed376d770c3fe95c248d8c40d5b3292bf42d9692252c66b75648c",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1148,9 +1142,9 @@
       "properties": {
         "action": "add",
         "file": "models/wallside.glb",
-        "sha256": "83a79acee4cce9da1e02130959156e384183262eb424062c963b5fe14b77d8b3",
+        "sha256": "510cd80ea214c65bbc73913a95565dfe9ddf83250011ffe35e75f78842f67c25",
         "far": "models/wallside-far.glb",
-        "far_sha256": "09d0d7cfcc8dc61b22495761ea06711994031fc54e08d1d1c7bf186e5239f345",
+        "far_sha256": "a0474dea9730bb99135c257b855b401545f795b6265ac3da6e47fc5a077d67d4",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1203,9 +1197,9 @@
       "properties": {
         "action": "add",
         "file": "models/postern.glb",
-        "sha256": "c3ae07a6bbf50b6352e59b2f4e02594daca4cb19bcec6e43a2fac4c86fbf4e97",
+        "sha256": "80ac9131e0106d915c76302a802fa3f76ca98eea937b522ebf750a0024f4dc11",
         "far": "models/postern-far.glb",
-        "far_sha256": "1a1efa87627f66540a8b2f0fa2c7ce1f84bcd8ea4310e012b53206cc7f663ded",
+        "far_sha256": "d6119aec384328fe4925074f49d09c3563cf26e5f693355416d937204c8a19ce",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1250,9 +1244,9 @@
       "properties": {
         "action": "add",
         "file": "models/brandon-mews.glb",
-        "sha256": "addc2cfa31dfd0728b387de1d537408668b4524968fc7cf3c0151b4a4fc9d275",
+        "sha256": "756978d08d1fe8387eed467a181a52e06514dc0d0ea17f5a4a87273ea2cd0bf9",
         "far": "models/brandon-mews-far.glb",
-        "far_sha256": "2e2e98f0b4c95c179ce309fae6222c48e3b7e298a0fe16903530c47814c02f72",
+        "far_sha256": "89da8d51d1857540df90a56925b27a43cfd5fe46ca68842fc1e3e37c5bf401d0",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1289,9 +1283,9 @@
       "properties": {
         "action": "add",
         "file": "models/lambert-jones-mews.glb",
-        "sha256": "cd773db53d6bdf84941358aaae5b1525543df263febc8d482609269733c5e5f3",
+        "sha256": "c7320a3d76e5d3a269341945a6ce340214066dc1945a5e07471e6d8755fbcea7",
         "far": "models/lambert-jones-mews-far.glb",
-        "far_sha256": "42615901720c80bd9ab75df8f4c2c5a5c9fe247c3c43d57930d100ceb18f90b9",
+        "far_sha256": "55e3016cefd8a0999084bde5ac1fbdc7ccda2a297326d79b8578c6bd0a500ff0",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1358,9 +1352,9 @@
       "properties": {
         "action": "add",
         "file": "models/gilbert-house.glb",
-        "sha256": "270a4ac86af0d53dc798245ee2ee4c3a854e4f41244973504984a6ec07af6896",
+        "sha256": "57b1bfcbfd75d79f634d998e6a07a2e05908b3386bfb7ec177fd634a089478c0",
         "far": "models/gilbert-house-far.glb",
-        "far_sha256": "d407b82875dcfba7be440b04e95af3d0117a65c5658f80093f0b5f3670423f66",
+        "far_sha256": "8c737297d2c5d098827c4aa332c08e448aa184ed59d0cfad17155af3758139c0",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1376,13 +1370,49 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           },
           {
             "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-st-giles-terrace",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532350,
+          181700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-giles-terrace.glb",
+        "sha256": "eab70dd5b51ab962994782b0c369e5cb5f1c699889ded0f9f50d0d1f412bb07b",
+        "far": "models/st-giles-terrace-far.glb",
+        "far_sha256": "eab70dd5b51ab962994782b0c369e5cb5f1c699889ded0f9f50d0d1f412bb07b",
+        "alone": true,
+        "level": 14,
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_church_8053676.JPG",
+            "author": "Slowking4",
+            "date": "2014-08-05",
+            "licence": "GFDL 1.2"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House,_Frobisher_Crescent_City_of_London_London_20250613_0005.jpg",
             "author": "Tilman2007",
             "date": "2025-06-13",
             "licence": "CC BY-SA 4.0"
@@ -1403,9 +1433,9 @@
       "properties": {
         "action": "add",
         "file": "models/lakeside-terrace.glb",
-        "sha256": "9a59eebdcaf4e2b6d70f478837f61a52246b3572f10107ba2d0ba8c17c7fbb1d",
+        "sha256": "4790ca728837506333070a7d5819eafbc2a6d0486a043de5f7a8a427f2968464",
         "far": "models/lakeside-terrace-far.glb",
-        "far_sha256": "7db8f227c848cfa03bd05621b3c04128705907a3e7e5081a355cef276d7a2bd4",
+        "far_sha256": "6818ea406573b1ebc3d5a7f7f6d9b2c0bd17fc9d63e87d33b9f61ab4f66e31ba",
         "alone": true,
         "level": 14,
         "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
@@ -1418,16 +1448,16 @@
             "licence": "CC BY-SA 3.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
-            "author": "Sdkb",
-            "date": "2025-08-11",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Lakeside_Terrace_(14565485575).jpg",
+            "author": "Alexander Svensson",
+            "date": "2014-07-03",
+            "licence": "CC BY 2.0"
           },
           {
-            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
-            "author": "Tilman2007",
-            "date": "2025-06-13",
-            "licence": "CC BY-SA 4.0"
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Fountains_2008-11-07.jpg",
+            "author": "Ewan-M",
+            "date": "2008-11-07",
+            "licence": "CC BY-SA 2.0"
           }
         ]
       }

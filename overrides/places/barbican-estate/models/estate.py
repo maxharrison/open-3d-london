@@ -5,11 +5,13 @@ Run with PYTHONPATH=overrides/tools uv run --locked from the repository root.
 from pathlib import Path
 
 import numpy as np
+import shapely as s
 from kit import Model
 
 ROOT = Path(__file__).parent
-COLOURS = dict(concrete=0x90877A, glass=0x46535C, frame=0x483A31, white=0xE1DED0,
-               brick=0x925D4E, leaves=0x587039, rail=0x455965, light=0xB9ACA0)
+# The viewer gives stucco the fine-grained relief of its render scan.
+COLOURS = dict(stucco=0x726D64, glass=0x46535C, frame=0x483A31, white=0xE1DED0,
+               brick=0x814D40, leaves=0x496232, ivy=0x334829, rail=0x455965, light=0xA39887)
 
 
 class Block(Model):
@@ -53,27 +55,27 @@ def terrace(m, length, width, roof, floors=6):
     for x in np.linspace(-half+1, half-1, bays+1):
         for d in (-1, 1):
             y = d*(w-3)
-            box('concrete', x-.76, y-.92, x+.76, y+.92, 7, base)
+            box('stucco', x-.76, y-.92, x+.76, y+.92, 7, base)
             if not m.far:
-                box('concrete', x-1.3, y-1.45, x+1.3, y+1.45, base-1.4, base)
+                box('stucco', x-1.3, y-1.45, x+1.3, y+1.45, base-1.4, base)
         if m.far and bays > 14:
             continue
-        box('concrete', x-.76, -w+1, x+.76, w-1, base-1, base)
+        box('stucco', x-.76, -w+1, x+.76, w-1, base-1, base)
     box('glass', -half, 2-w, half, w-2, base, roof-4.9)
     for d in (-1, 1):
-        box('concrete', d*half, 1-w, d*(half-.45), w-1, base-.6, roof-4.9)
+        box('stucco', d*half, 1-w, d*(half-.45), w-1, base-.6, roof-4.9)
         if length < 75 or (floors == 7 and length < 100):
             box('brick', d*half, -2, d*(half+1), 2, 8, roof-4.9)
             for j in range(floors):
                 z = base+j*2.78
-                box('concrete', d*half, 1-w, d*(half+1.1), w-1, z-.3, z+.27)
+                box('stucco', d*half, 1-w, d*(half+1.1), w-1, z-.3, z+.27)
                 if not m.far:
                     for side in (-1, 1):
                         box('glass', d*half, side*2, d*(half+.1), side*(w-2), z+.27, z+2.48)
                         box('rail', d*(half+1), side*2, d*(half+1.1), side*(w-1), z+1, z+1.1)
         for i in range(floors+1):
             h = base + i*2.78
-            box('concrete', -half, d*(w-2.1), half, d*w, h-.32, h+.24)
+            box('stucco', -half, d*(w-2.1), half, d*w, h-.32, h+.24)
             if i == floors or m.far:
                 continue
             box('rail', -half, d*(w-.23), half, d*(w-.15), h+1, h+1.08)
@@ -82,32 +84,92 @@ def terrace(m, length, width, roof, floors=6):
                 x = j*pitch/2-half
                 box('frame', x, d*(w-2.04), x+.14, d*(w-1.9), h+.24, h+2.47)
                 box('rail', x, d*(w-.24), x+.08, d*(w-.15), h+.24, h+1)
-                if (j*7+i*3+d) % 5 < 3:
+                seed = (j*37 + i*59 + d*11 + j*i*7) % 101
+                if seed < 77:
                     box('brick', x+.3, d*(w-.55), x+2.4, d*(w-.08), h+.25, h+.55)
-                    box('leaves', x+.2, d*(w-.65), x+2.53, d*(w+.03), h+.55, h+.72+.1*((i+j)%4))
+                    right = x+2.6+seed%13*.13
+                    green = 'ivy' if seed%4 == 0 else 'leaves'
+                    box(green, x+.14, d*(w-.63), right, d*(w+.15), h+.52, h+.77+.065*(seed%6))
+                    # Clumps of trailing foliage over the concrete edge.
+                    for k in range(1+seed%3):
+                        a = x+.23+k*.85
+                        b = min(a+.63+.07*(seed%5), right)
+                        drop = .21 + ((seed*11+k*17)%29)*.04
+                        centre = (a+b)/2
+                        tip = m.point(centre, d*(w+.48), h+.62-drop*.4)
+                        edge = [m.point(t, d*(w+.12), z) for t, z in
+                                [(a, h+.83), (b, h+.73), (b-.13, h+.37-drop*.76),
+                                 (centre+.08, h+.36-drop), (a+.07, h+.42-drop*.65)]]
+                        shade = 'ivy' if (seed+k)%3 else 'leaves'
+                        for u, v in zip(edge, edge[1:]+edge[:1]):
+                            m.add(shade, [[u, v, tip][::d]])
         if not m.far:
             for x in np.linspace(-half, half, bays*6+1):
                 box('frame', x-.034, d*(w-2.1), x+.034, d*(w-1.96), base, roof-5.1)
-    box('concrete', -half, 1-w, half, w-1, roof-5.1, roof-4.5)
+    box('stucco', -half, 1-w, half, w-1, roof-5.1, roof-4.5)
     box('glass', -half, 3-w, half, w-3, roof-4.5, roof-2)
     for i in range(bays):
         x = i*pitch-half
         for j in (.27, .73):
             m.barrel(x+j*pitch, 2.8-w, w-2.8, roof-2, .214*pitch, 2)
-        box('concrete', x, 2-w, x+.35, w-2, roof-4.5, roof-1.6)
+        box('stucco', x, 2-w, x+.35, w-2, roof-4.5, roof-1.6)
+
+
+def paving(m, ring, height):
+    m.prism('brick', np.array(ring) @ m.axes, -6, height-14)
+
+
+def churchyard(m):
+    # OSM way 1467662608, inset on the water side to keep the bank edge.
+    outline = [(-71, 12.9), (-73.9, 4.3), (-25.4, -12.3), (-26.1, -14.5), (30.7, -34),
+               (35.4, -20), (25, -16.6), (28.4, -6.5), (38.8, -10), (40.6, -4.7),
+               (47.5, -7), (51.7, 5.4), (33.6, 11.5), (40.4, 31.3), (-5.2, 46.8),
+               (-11.6, 28.2), (-24.4, 32.5), (-26.3, 26.8), (-49.8, 34.7), (-50.3, 33.4),
+               (-53.1, 34.3), (-52.6, 35.7), (-54.9, 36.4), (-63.7, 10.4)]
+    paving(m, s.Polygon(outline).buffer(-.65, join_style='mitre').exterior.coords[:-1], 15.63)
 
 
 def lakeside(m):
     box = m.box
-    # The map supplies the circular decks and their railings.
-    box('brick', -32, -2, 34, 10, 8, 14.55)
+    # Way 34040002. The survey places the level apron just above the water.
+    # Its projection removes the automatic dock railings at the seating bays.
+    edge = [(-37.6, 14.3), (-37.1, -8.5), (-35.5, -16.6), (-28, -16.6),
+            (-28, -12.5)]
+    for x in (-21.5, -10.8, -.2, 10.5):
+        edge.extend([(x-1.65, -12.5), (x-1.65, -18.2), (x+1.65, -18.2), (x+1.65, -12.5)])
+        box('brick', x-1.65, -18.2, x+1.65, -17.85, 14.77, 15.21)
+    for x in (37.1, 47.8, 58.2):
+        edge.extend((x+3.87*np.cos(t), -12.5+4.6*np.sin(t)) for t in np.linspace(np.pi, 0, 13))
+    edge.extend([(69.9, -7.9), (68, 4.8), (32.6, 4.8), (32.5, 14.3)])
+    # Leave the centres one step below the apron. The generated ground limits
+    # the depth. Only the top face of the paving needs the five cutouts.
+    seats = (-26.9, -16.2, -5.5, 5.1, 15.9)
+    wells = [s.Point(x, -7.25).buffer(2.55, quad_segs=3 if m.far else 7) for x in seats]
+    paving(m, edge, 14.77)
+    m.tris['brick'].pop()
+    top = s.Polygon(edge).difference(s.union_all(wells))
+    for face in s.get_parts(s.constrained_delaunay_triangles(top)):
+        m.add('brick', [m.point(x, y, 14.77) for x, y in s.orient_polygons(face).exterior.coords[:-1]])
+    for x, well in zip(seats, wells):
+        paving(m, well.exterior.coords[:-1], 14.60)
+        rim = list(well.exterior.coords)
+        for a, b in zip(rim, rim[1:]):
+            u, v, q, r = [m.point(*p, z) for z in (14.60, 14.77) for p in (a, b)]
+            m.add('brick', [[u, v, q], [v, r, q]])
+        arc = np.linspace(1.98, 2*np.pi+1.16, 13 if m.far else 29)
+        for a, b in zip(arc, arc[1:]):
+            for inner, outer, low, high in [(2.47, 3.47, 14.60, 15.02), (3.11, 3.47, 15.02, 15.25)]:
+                if m.far and low > 15:
+                    continue
+                m.hexa('brick', [m.point(x+r*np.cos(t), -7.25+r*np.sin(t), z)
+                                 for z in (low, high) for t, r in ((a, inner), (a, outer), (b, outer), (b, inner))])
     for x in range(-29, 31, 6):
-        box('concrete', x-1, -1.9, x+1, -.3, 14.55, 15.16)
-        box('leaves', x-.95, -1.85, x+.95, -.35, 15.16, 15.55)
+        box('stucco', x-1, -1.9, x+1, -.3, 14.77, 15.32)
+        box('leaves', x-.95, -1.85, x+.95, -.35, 15.32, 15.68)
         if not m.far:
             for y in (1, 5):
-                box('frame', x-.12, y-.12, x+.12, y+.12, 14.55, 15.3)
-                box('light', x-.65, y-.65, x+.65, y+.65, 15.3, 15.4)
+                box('frame', x-.12, y-.12, x+.12, y+.12, 14.77, 15.48)
+                box('light', x-.65, y-.65, x+.65, y+.65, 15.48, 15.58)
     for x in range(-28, 32, 9):
         box('brick', x-.85, -25, x+.85, -23.3, 7, 13.1)
         box('light', x-.25, -24.4, x+.25, -23.9, 13.1, 13.3)
@@ -133,7 +195,7 @@ def houses(m, length, depth, roof, count, floors, vault=False):
         if vault:
             m.barrel(x+bay/2, -w, w, top, bay*.48, 2.3, 'rail')
         else:
-            box('concrete', x, -w, x+bay, w, top, top+.26)
+            box('stucco', x, -w, x+bay, w, top, top+.26)
             box('brick', x+.6, -w+1, x+bay-.6, w-1, top+.26, roof)
         for d in (-1, 1):
             if m.far:
@@ -142,7 +204,7 @@ def houses(m, length, depth, roof, count, floors, vault=False):
             for j in range(floors):
                 h = base+j*3
                 box('glass', x+.45, d*(w-1.1), x+bay-.1, d*(w-.8), h+.1, h+2.7)
-                box('concrete', x+.4, d*(w-1), x+bay, d*w, h, h+.25)
+                box('stucco', x+.4, d*(w-1), x+bay, d*w, h, h+.25)
                 box('frame', x+bay/2, d*(w-.8), x+bay/2+.1, d*(w-.7), h, h+2.7)
                 box('rail', x+.4, d*(w-.1), x+bay, d*w, h+.94, h+1)
                 if (i+j)%3 == 1:
@@ -159,12 +221,12 @@ def crescent(m):
     angles = np.radians(np.linspace(-19, 161, 28))
     for i, (a, b) in enumerate(zip(angles, angles[1:])):
         sector('glass', a, b, 30.4, 43.4, 22, 47.2)
-        sector('concrete', a, b, 29, 44, 46.9, 47.8)
-        sector('concrete', a, a+.014, 29.3, 44.1, 18, 48)
+        sector('stucco', a, b, 29, 44, 46.9, 47.8)
+        sector('stucco', a, a+.014, 29.3, 44.1, 18, 48)
         if i%3 == 0:
-            sector('concrete', a, a+.05, 35, 39, 7, 51.5)
+            sector('stucco', a, a+.05, 35, 39, 7, 51.5)
         for z in ([31, 39] if m.far else np.arange(23, 46, 2.96)):
-            sector('concrete', a, b, 29.5, 43.9, z, z+.64)
+            sector('stucco', a, b, 29.5, 43.9, z, z+.64)
             if not m.far:
                 sector('rail', a, b, 29.6, 29.7, z+1.37, z+1.48)
                 sector('frame', a+.057, a+.061, 30.2, 43.6, z, z+3)
@@ -173,33 +235,33 @@ def crescent(m):
     for d in (-1, 1):
         box('glass', d*30.4, -20, d*43.4, .1, 21, 47.2)
         for z in np.arange(22.8, 48, 2.96):
-            box('concrete', d*29.6, -20, d*44, 0, z, z+.6)
+            box('stucco', d*29.6, -20, d*44, 0, z, z+.6)
         for y in ([-20] if m.far else [-20, -15, -10, -5]):
-            box('concrete', d*29.4, y, d*44, y+.55, 18, 48)
+            box('stucco', d*29.4, y, d*44, y+.55, 18, 48)
     m.axes = axes
 
 
 def arts(m):
     box = m.box
     box('glass', -32, -10, 32, 14, 7, 32.4)
-    box('concrete', -33, -12, 33, 15, 31.5, 32.6)
+    box('stucco', -33, -12, 33, 15, 31.5, 32.6)
     for x in range(-20, 31, 10):
-        box('concrete', x-3.45, -17, x+3.45, 17, 25, 32.45)
+        box('stucco', x-3.45, -17, x+3.45, 17, 25, 32.45)
         box('glass', x-3, -17.1, x+3, -17, 26, 30.9)
-        box('concrete', x-.88, -11.45, x+.88, 14, 8, 32.6)
-        box('concrete', x-3, 3, x+3, 11, 32.6, 34)
+        box('stucco', x-.88, -11.45, x+.88, 14, 8, 32.6)
+        box('stucco', x-3, 3, x+3, 11, 32.6, 34)
         for y in (-14, 15):
             box('white', x-2.8, y-1, x+2.8, y+1, 23.65, 25)
     for z in (20.95, 25, 31.5):
         left = -20 if z < 22 else -34
-        box('concrete', left, -18, 34, -10, z-.85, z)
+        box('stucco', left, -18, 34, -10, z-.85, z)
         box('brick', left, -18, 34, -17.6, z, z+.92)
-        box('concrete', left, -18.1, 34, -17.5, z+.92, z+1.07)
+        box('stucco', left, -18.1, 34, -17.5, z+.92, z+1.07)
         if not m.far:
             for x in range(left+2, 32, 5):
                 box('leaves', x, -17.6, x+2.5, -16.5, z+.86, z+1.47)
     for x in (-20, -10, 0, 10, 20):
-        box('concrete', x-3.7, -8, x+3.7, -.5, 32.6, 36.2)
+        box('stucco', x-3.7, -8, x+3.7, -.5, 32.6, 36.2)
         box('rail', x-3.4, -7.7, x+3.4, -.8, 36.2, 36.6)
     if not m.far:
         for x in range(-32, 33, 2):
@@ -210,22 +272,22 @@ def arts(m):
 def conservatory(m):
     # Glass ridges around the solid theatre fly tower.
     box = m.box
-    box('concrete', -9, -6, 10, 20, 7, 45.9)
+    box('stucco', -9, -6, 10, 20, 7, 45.9)
     # The three ribs of the lake elevation rise into the greenhouse.
     for x in (-17, -6, 5):
-        box('concrete', x-1.5, -33, x+1.5, -27, 24.4, 36.6)
+        box('stucco', x-1.5, -33, x+1.5, -27, 24.4, 36.6)
         box('glass', x-1.1, -33.15, x+1.1, -33, 25, 36)
     box('glass', -24, -46, 13, -41.5, 7, 18.3)
-    box('concrete', -24.5, -46.5, 13, -41.2, 18.3, 18.8)
+    box('stucco', -24.5, -46.5, 13, -41.2, 18.3, 18.8)
     for x in np.arange(-24, 13, 3):
         box('frame', x, -46.2, x+.22, -46, 14.4, 18.3)
     for x in range(-8, 10, 3):
         box('frame', x, -6.2, x+.4, -6, 35, 45.9)
     for a, b, y, end, h in [(-24, -9, -28, 33, 37), (-9, 9, -28, -6, 35),
                             (10, 26, -20, 13, 34.7), (-9, 6, 20, 31, 36)]:
-        box('concrete', a, y, b, end, 24.1, 25)
+        box('stucco', a, y, b, end, 24.1, 25)
         if a < 0:
-            box('concrete', a+1, y+1, b-1, end-1, 7, 24.1)
+            box('stucco', a+1, y+1, b-1, end-1, 7, 24.1)
         box('glass', a, y, b, end, 25, h)
         for left, right in ((a, (a+b)/2), (b, (a+b)/2)):
             m.hexa('glass',
@@ -246,7 +308,7 @@ def conservatory(m):
 def school(m, length, depth, top, levels, pitch, brick=False, arcade=0):
     box = m.box
     a, b = length/2, depth/2
-    mat = 'brick' if brick else 'concrete'
+    mat = 'brick' if brick else 'stucco'
     low = top-3.35*levels
     box(mat, -a, 1-b, a, b-1-arcade, 7, low)
     box('glass', -a, 1-b, a, b-1-arcade, low, top)
@@ -255,7 +317,7 @@ def school(m, length, depth, top, levels, pitch, brick=False, arcade=0):
         box(mat, d*a, -b, d*(a-.6), b-arcade, low, top+.6)
         edge = b-arcade if d == 1 else b
         for h in np.linspace(low, top, levels+1):
-            box('concrete', -a, d*(edge-1), a, d*(edge-.27), h-.71, h)
+            box('stucco', -a, d*(edge-1), a, d*(edge-.27), h-.71, h)
             if not m.far:
                 for x in np.arange(-a+.8, a-1, 1.55):
                     box('frame', x, d*(edge-1.1), x+.1, d*(edge-.9), h-3.35, h-.65)
@@ -268,7 +330,7 @@ def school(m, length, depth, top, levels, pitch, brick=False, arcade=0):
 
 def church(m):
     box = m.box
-    box('concrete', -18, -10, 19, 10, 8, 23.9)
+    box('stucco', -18, -10, 19, 10, 8, 23.9)
     box('light', -18, -5, 21, 5, 22, 28.8)
     for d in (-1, 1):
         m.hexa('rail', [m.point(x, y, z) for h in (28.6, 29) for x, y, z in
@@ -365,10 +427,10 @@ DECKS = {
 
 def podium(m, origin, osm, paths, stairs, garden=()):
     def slab(ring, z, colour='brick'):
-        m.prism('concrete', np.asarray(ring)-origin, z-14.52, z-14, colour)
+        m.prism('stucco', np.asarray(ring)-origin, z-14.52, z-14, colour)
         underside = m.tris[colour][-1][:, ::-1].copy()
         underside[:, :, 1] -= .52
-        m.add('concrete', underside)
+        m.add('stucco', underside)
 
     def span(a, b, width, z, end, sides):
         start, stop = np.array(a)-origin, np.array(b)-origin
@@ -386,39 +448,39 @@ def podium(m, origin, osm, paths, stairs, garden=()):
         if z == end:
             beam('brick', -.18, -width/2, dist+.36, width, z-.46, z)
             for x in np.arange(5, dist-1, 17):
-                beam('concrete', x-.55, -.58, 1.1, 1.16, 7, z-.46)
-                beam('concrete', x-1, -width*.4, 2, width*.8, z-1, z-.46)
+                beam('stucco', x-.55, -.58, 1.1, 1.16, 7, z-.46)
+                beam('stucco', x-1, -width*.4, 2, width*.8, z-1, z-.46)
         else:
             count = int(np.ceil((end-z)/.17))
             if m.far:
-                m.hexa('concrete', [point(t, y, h+k) for k in (-.48, 0) for t, y, h in
+                m.hexa('stucco', [point(t, y, h+k) for k in (-.48, 0) for t, y, h in
                                     [(0, -width/2, z), (dist, -width/2, end), (dist, width/2, end), (0, width/2, z)]])
             for i in range(0 if m.far else count):
                 h = z+(end-z)*(i+1)/count
-                beam('concrete', i*dist/count, -width/2, dist/count, width, h-.48, h)
-            beam('concrete', 0, -.55, .6, 1.1, 7, z-.4)
+                beam('stucco', i*dist/count, -width/2, dist/count, width, h-.48, h)
+            beam('stucco', 0, -.55, .6, 1.1, 7, z-.4)
         for d in sides:
             # Leave the ends of each parapet open at the junctions.
             margin = min(7, dist*.25) if z == end else .32
             offset = d*(width/2-.12)
-            edging = [(.52, 1.04, 'concrete')] if m.far else [(.5, .94, 'concrete'), (1.03, .14, 'light')]
+            edging = [(.52, 1.04, 'stucco')] if m.far else [(.5, .94, 'stucco'), (1.03, .14, 'light')]
             for h, size, colour in edging:
                 m.beam(colour, point(margin, offset, z+h), point(dist-margin, offset, end+h), size, .24, m.point(*v, 14))
             if not m.far and z == end:
                 for x in np.arange(margin+.3, dist-margin, 4):
-                    beam('concrete', x, offset-.2, .25, .4, z, z+1.12)
+                    beam('stucco', x, offset-.2, .25, .4, z, z+1.12)
 
     for way in osm:
         slab(DECKS[way], 21)
         for x, y in DECKS[way][::5]:
             a, b = np.array([x, y])-origin
-            m.box('concrete', a-.52, b-.52, a+.52, b+.52, 7, 20.48)
+            m.box('stucco', a-.52, b-.52, a+.52, b+.52, 7, 20.48)
     for a, b, width, sides in paths:
         span(a, b, width, 21.03, 21.03, sides)
     for a, b, width, floor in stairs:
         span(a, b, width, floor, 21.03, (-1, 1))
     for x, y, radius, h in garden:
-        for r, bottom, top, mat in [(radius, h, h+.65, 'concrete'), (radius-.25, h+.65, h+.78, 'leaves')]:
+        for r, bottom, top, mat in [(radius, h, h+.65, 'stucco'), (radius-.25, h+.65, h+.78, 'leaves')]:
             ring = [(x+r*np.cos(t), y+r*np.sin(t)) for t in np.arange(12)*np.pi/6]
             m.prism(mat, np.array(ring)-origin, bottom-14, top-14)
         if not m.far:
@@ -431,16 +493,16 @@ def court(m):
     ring = [(r*np.cos(t), r*np.sin(t)) for r, a, b in [(29, -19, 161), (22, 161, -19)]
             for t in np.radians(np.linspace(a, b, 29))]
     m.prism('brick', ring, 6.4, 7)
-    m.prism('concrete', ring, 10, 10.4)
-    m.add('light', m.tris['concrete'][-1][:, ::-1].copy()-[0, .4, 0])
+    m.prism('stucco', ring, 10, 10.4)
+    m.add('light', m.tris['stucco'][-1][:, ::-1].copy()-[0, .4, 0])
     m.box('brick', -25, -20, 25, 1, 8, 20.95)
     for t in np.radians(np.linspace(-16, 158, 18)):
         x, y = 23*np.cos(t), 23*np.sin(t)
         foot = [(x+.62*np.cos(a), y+.62*np.sin(a)) for a in np.arange(10)*np.pi/5]
-        m.prism('concrete', foot, -7, 10)
+        m.prism('stucco', foot, -7, 10)
         if not m.far:
             m.prism('white', np.array(foot)*1.12, 9.88, 10)
-    for r, z, mat in [(22, 20.97, 'brick'), (17, 21.12, 'concrete'), (15, 21.16, 'brick')]:
+    for r, z, mat in [(22, 20.97, 'brick'), (17, 21.12, 'stucco'), (15, 21.16, 'brick')]:
         m.prism(mat, [(r*np.cos(t), r*np.sin(t)) for t in np.arange(32)*np.pi/16], -6, z-14)
 
 
@@ -510,6 +572,7 @@ PLANS = [
     ('lambert-jones-mews', [*range(1465133613, 1465133621), *range(834826741, 834826750),
                             *range(1472762027, 1472762041)], 187, 808.5, 71.2, houses, 57, 10.7, 21, 8, 2),
     ('gilbert-house', 34038673, 406.2, 748, 71.1, terrace, 83.6, 19.1, 48.2),
+    ('st-giles-terrace', None, 350, 700, 0, churchyard),
     ('lakeside-terrace', None, 339, 797, -18.8, lakeside),
 ]
 
