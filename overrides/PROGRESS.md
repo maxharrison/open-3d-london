@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Built the North Block with a pitched roof and checked 0.928 overlap and the approach in Chrome. Windows are estimates from the survey envelope.
+
 - 2026-12-29. Checked both towers together in Chrome and a 0.973 overlap. Kept the existing reviewed style for distant views.
 
 - 2026-12-29. Checked the shorter Casson tower from Waterloo Bridge and a 0.975 overlap. Balcony returns are estimates.

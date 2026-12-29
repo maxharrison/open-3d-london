@@ -633,6 +633,29 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-county-hall-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530790,
+          179839
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/county-hall-north.glb",
+        "sha256": "fea8dff15b34f2ad7902a989c9e27f978a5979514ed32d7eb257815f34e22675",
+        "far": "models/county-hall-north-far.glb",
+        "far_sha256": "540471ececa9b3984d9717c9f76581cde2d45141a2ad1550d2f5d15ea5bbc8fc",
+        "replaces": {
+          "way/23484134": 5
+        },
+        "source": "OSM way/23484134 v5, Environment Agency LiDAR",
+        "reason": "The curved return of the brick and stone county offices"
+      }
     }
   ]
 }
