@@ -1,0 +1,153 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-clapham-common-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529400,
+          175300
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 22.0,
+        "replaces": {
+          "way/453592544": 8,
+          "way/453592545": 14
+        },
+        "opens": [
+          [
+            [
+              529428.148,
+              175287.551
+            ],
+            [
+              529429.965,
+              175288.961
+            ],
+            [
+              529428.464,
+              175290.896
+            ],
+            [
+              529430.794,
+              175292.705
+            ],
+            [
+              529429.384,
+              175294.522
+            ],
+            [
+              529427.054,
+              175292.714
+            ],
+            [
+              529425.552,
+              175294.649
+            ],
+            [
+              529423.735,
+              175293.239
+            ]
+          ],
+          [
+            [
+              529447.78,
+              175271.014
+            ],
+            [
+              529451.45,
+              175276.134
+            ],
+            [
+              529448.525,
+              175278.231
+            ],
+            [
+              529444.854,
+              175273.112
+            ]
+          ]
+        ],
+        "file": "models/station.glb",
+        "sha256": "ead226ccd2e5f4b84ca7519f889b7d1456ff7ef5a40ac77a760dda9a41993b98",
+        "far": "models/station-far.glb",
+        "far_sha256": "f49a042d9406cf3e5c0e20d6de58eaefc6bbd01230e05dcf80c8e97c9d762022",
+        "source": "OSM way/453592544 v8, way/453592545 v14 and the entrances, stairs and passages that models/NOTES.md lists, the Environment Agency 1 m LiDAR for the level of the street, and the photos listed. TfL station depths FOI-0493-2223 and TfL station layout via IanVisits (links in models/NOTES.md).",
+        "reason": "An Underground station that people can walk into, from the street down to the platform. The depths and the layout below the ground are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=5680764",
+            "author": "Sunil060902",
+            "date": "2009-01-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=5680773",
+            "author": "Sunil060902",
+            "date": "2009-01-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=92084808",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=151324024",
+            "author": "Robin Sones",
+            "date": "2019-09-18",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-clapham-common-platform",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529400,
+          175300
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 22.0,
+        "file": "models/platform.glb",
+        "sha256": "33a5a4d80c51d93ef02a89827376eb5382bdda6835bb7228cf2bad2f259165f8",
+        "far": "models/platform-far.glb",
+        "far_sha256": "ce14ed80a06dddc68e9a231c88652801a7c0a96c617cb84a731b3c5f689f457a",
+        "source": "OSM way/453592539 v7 and way/1385981775 v1 for the place and the direction of the platform, and the photos listed. TfL station depths FOI-0493-2223 and TfL station layout via IanVisits (links in models/NOTES.md).",
+        "reason": "The island platform between the two tracks, below the station. Its depth, its length and the tunnels are estimates.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=117713133",
+            "author": "Simon from London",
+            "date": "2021-10-26",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4768313",
+            "author": "Sunil060902",
+            "date": "2008-09-11",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}

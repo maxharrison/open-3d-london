@@ -145,11 +145,30 @@ Bridges have [their own rules](#bridges).
 | `alone` | `true`. An entry has exactly one of `alone`, `on`, `bridge`, and `replaces` by itself. |
 | `replaces` | Optional with `alone`. What the model takes the place of: buildings, their parts, and piers (`man_made=pier`, or the feet of a bridge). They are not drawn at all, so `far` is needed. There is no overlap check. |
 | `level` | Where `y = 0` of the GLB lies. `"ground"` is the ground at the point, and the default. `"sea"` is 0 m above Ordnance Datum. A number is a height above it. |
+| `opens` | Optional. Outlines where people walk down from the street into the model. See [the way down](#the-way-down). |
 | `places` | Optional. A list of `[easting, northing, turn]`, to draw one file many times. `turn` is in degrees clockwise seen from above. The entry's point is then not used. |
 
 The limits are those of a landmark. A model with many places stays under 15,000 triangles and 300 KB, because many can be in view at once. The lowest point reaches at least 1 m below the ground, or 6 m below sea level where a part stands in water.
 
 Use `alone` with `replaces` for a full model that cannot reach an overlap of 0.90 for a good reason, such as a ship with masts, or a building with open colonnades.
+
+### The way down
+
+The street is closed above a model that lies below it, such as an Underground station. `opens` cuts it open where the stairs are. `clapham-common-station` is the example.
+
+```json
+"alone": true,
+"level": 22.0,
+"opens": [[[529447.78, 175271.014], [529451.45, 175276.134], [529448.525, 175278.231], [529444.854, 175273.112]]]
+```
+
+- Each outline is a list of corners in British National Grid. It is closed by itself and cannot cross itself. Join two stairs that meet in one outline.
+- `level` has to be a number, the height of the street at the top step. The ground round an outline goes to that height over 2 m, and blends into the land up to 6 m away. The roads stay as they are.
+- Where people walk in, end the outline 0.2 m behind the edge of the top step, so that the pavement overlaps the stair. Any gap stops a person.
+- On the other sides, end it inside the walls of the model. The model needs a floor or a stair below the whole outline.
+- The model brings its own stairs. The build leaves out mapped stairs that cross an outline, and keeps trees and street furniture 3 m away.
+- From afar the street stays closed.
+- Cut only what is open to the sky or lies under the model's own roof. A hall or a platform below the street needs no outline.
 
 ## Look at a model while you work on it
 

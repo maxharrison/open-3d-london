@@ -1,0 +1,358 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "replaces": {
+          "way/971973854": 2
+        },
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=161412780",
+            "author": "Matt Brown",
+            "date": "2025-02-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=163291966",
+            "author": "Tom Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532754.187,
+              182490.205
+            ],
+            [
+              532752.193,
+              182496.915
+            ],
+            [
+              532760.033,
+              182499.245
+            ],
+            [
+              532762.027,
+              182492.535
+            ]
+          ],
+          [
+            [
+              532813.294,
+              182450.927
+            ],
+            [
+              532813.526,
+              182446.493
+            ],
+            [
+              532804.506,
+              182446.023
+            ],
+            [
+              532804.274,
+              182450.457
+            ]
+          ],
+          [
+            [
+              532738.161,
+              182520.906
+            ],
+            [
+              532741.159,
+              182518.914
+            ],
+            [
+              532734.829,
+              182509.384
+            ],
+            [
+              532731.831,
+              182511.376
+            ]
+          ]
+        ],
+        "file": "models/street.glb",
+        "sha256": "41a0683c2f68573f70fb037c6b5dc514cccfa1b15a7b19c26f6da8219f55bd6d",
+        "far": "models/street-far.glb",
+        "far_sha256": "3e6d14884946fab298ecfed7a196413aa5a6f0fd75d92021a9e190db3ed0f276",
+        "source": "OSM n9980862189 v3, n295818161 v13 and n6155015831 v11, w657140110 v14, w971980202 v6. EA DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=34475491",
+            "author": "Chris McKenna",
+            "date": "2014-07-01",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "ba469c471eb905f051d534d05a80721083728328508df3cb431c929f7241bf4c",
+        "far": "models/hall-far.glb",
+        "far_sha256": "a1b6e7f640acda3073578a5b34ccca119c562b949a92226610313f3e701340c0",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-spiral",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=195735445",
+            "author": "gruntzooki",
+            "date": "2026-07-14",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/spiral.glb",
+        "sha256": "29b248b5239ba2fb7be7021f6e5c248ff7b883edb5e8918cfd5c145015580743",
+        "far": "models/spiral-far.glb",
+        "far_sha256": "bc04996fb675f9d3178fd546c656d93df781cd1a030973975d1cfbe20625772d",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-escalators",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=170364968",
+            "author": "Keith Page",
+            "date": "2025-07-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=146284567",
+            "author": "Tom Page",
+            "date": "2024-03-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/escalators.glb",
+        "sha256": "e5f9e885eb55a4424b87a91266ee018755bac8e7bb12614867ed55875302b90a",
+        "far": "models/escalators-far.glb",
+        "far_sha256": "d63cd72e1fb4c848feabbf2ed44553b9b9d9a541cec97ae580f7a88e148d72f7",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-links",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=170364968",
+            "author": "Keith Page",
+            "date": "2025-07-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=146284567",
+            "author": "Tom Page",
+            "date": "2024-03-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/links.glb",
+        "sha256": "7ae1528576e07db9663e81bfba408cd3be9f741b675cf99ca789bb6c5dcbce95",
+        "far": "models/links-far.glb",
+        "far_sha256": "b38903967a334e5b49438d77c34599fd845a3a7704384ccf86788df8b0a4fe3e",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-northern-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4804048",
+            "author": "Sunil060902",
+            "date": "2008-09-16",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-1.glb",
+        "sha256": "02fc9b8e54b30f0760144950f0eae84d6941f2a1b270796224113763060cf1d6",
+        "far": "models/northern-1-far.glb",
+        "far_sha256": "b867f5e46e33ed057ecd6e47d616c18222fdc8401e20e9f60a14b731bba925cb",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-northern-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4804048",
+            "author": "Sunil060902",
+            "date": "2008-09-16",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-2.glb",
+        "sha256": "b76225c0aebe76c855eea84fdc7a1cb3129155651190da202752261ace9174d9",
+        "far": "models/northern-2-far.glb",
+        "far_sha256": "e3a1c750ab524bb988502368c219ce283901e392b8b26ce59ad295a805a55f5e",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-great-northern-3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4804064",
+            "author": "Sunil060902",
+            "date": "2008-09-16",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/great-northern-3.glb",
+        "sha256": "999580054b20887a76b6c2acc297735160ae0b332d29032b1f6423896c54370f",
+        "far": "models/great-northern-3-far.glb",
+        "far_sha256": "275d31b5c22fabc977526dcf96b5153d47e1d5421e8b2dc70cf7cf8834cb91cd",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-station-great-northern-4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          182500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 17.3,
+        "reason": "Old Street station. Estimated passage dimensions and Great Northern depth.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4804064",
+            "author": "Sunil060902",
+            "date": "2008-09-16",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/great-northern-4.glb",
+        "sha256": "c4566f80d79d22ef05017f185c607ed07a0defd54d799990403608c8a6f8faf8",
+        "far": "models/great-northern-4-far.glb",
+        "far_sha256": "3986a6fecbea4a8b89484d1801122d52cfd9f6a2d0f415075e2ac9dc2e4ef582",
+        "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
+      }
+    }
+  ]
+}

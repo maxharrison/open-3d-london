@@ -1,0 +1,805 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-ticket",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4581999",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=139112183",
+            "author": "Ben Brooksbank",
+            "date": "2009-10-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532875.42,
+              180207.532
+            ],
+            [
+              532875.42,
+              180203.68
+            ],
+            [
+              532871.7,
+              180203.68
+            ],
+            [
+              532871.7,
+              180208.468
+            ],
+            [
+              532878.14,
+              180220.468
+            ],
+            [
+              532878.14,
+              180230.22
+            ],
+            [
+              532876.14,
+              180230.22
+            ],
+            [
+              532876.14,
+              180235.97
+            ],
+            [
+              532873.06,
+              180235.97
+            ],
+            [
+              532873.06,
+              180227.12
+            ],
+            [
+              532864.14,
+              180227.12
+            ],
+            [
+              532864.14,
+              180235.97
+            ],
+            [
+              532843.14,
+              180235.97
+            ],
+            [
+              532843.14,
+              180253.86
+            ],
+            [
+              532855.14,
+              180253.86
+            ],
+            [
+              532855.14,
+              180268.86
+            ],
+            [
+              532867.86,
+              180268.86
+            ],
+            [
+              532867.86,
+              180253.86
+            ],
+            [
+              532885.86,
+              180253.86
+            ],
+            [
+              532885.86,
+              180252.86
+            ],
+            [
+              532888.7,
+              180252.86
+            ],
+            [
+              532888.7,
+              180240.14
+            ],
+            [
+              532888.59,
+              180240.14
+            ],
+            [
+              532888.59,
+              180230.22
+            ],
+            [
+              532881.86,
+              180230.22
+            ],
+            [
+              532881.86,
+              180219.532
+            ]
+          ],
+          [
+            [
+              532842.8,
+              180242.35
+            ],
+            [
+              532840.7,
+              180242.35
+            ],
+            [
+              532840.7,
+              180242.48
+            ],
+            [
+              532835.0,
+              180242.48
+            ],
+            [
+              532835.0,
+              180237.52
+            ],
+            [
+              532840.7,
+              180237.52
+            ],
+            [
+              532840.7,
+              180237.65
+            ],
+            [
+              532842.8,
+              180237.65
+            ]
+          ],
+          [
+            [
+              532842.8,
+              180249.62
+            ],
+            [
+              532840.7,
+              180249.62
+            ],
+            [
+              532840.7,
+              180250.48
+            ],
+            [
+              532835.0,
+              180250.48
+            ],
+            [
+              532835.0,
+              180245.52
+            ],
+            [
+              532840.7,
+              180245.52
+            ],
+            [
+              532840.7,
+              180246.38
+            ],
+            [
+              532842.8,
+              180246.38
+            ]
+          ]
+        ],
+        "file": "models/ticket.glb",
+        "sha256": "774bdef06449bad8f2bd52fd70e4e10f4e9f96ca58afd16cc1746f58a67a441e",
+        "far": "models/ticket-far.glb",
+        "far_sha256": "7040d402d8f0aa4cd93ba821d5acb1511f349ed0555605eeb9ebd7573b43145b",
+        "source": "OSM hall paths 1321475440 v3 and 1321475439 v3. Railway structure retained. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-borough",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4734243",
+            "author": "Sunil060902",
+            "date": "2008-09-06",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532690.637,
+              180182.054,
+              5.294
+            ],
+            [
+              532698.902,
+              180174.861,
+              4.45
+            ],
+            [
+              532701.061,
+              180169.504,
+              4.45
+            ],
+            [
+              532699.463,
+              180167.028,
+              4.45
+            ],
+            [
+              532696.506,
+              180162.917,
+              4.45
+            ],
+            [
+              532693.64,
+              180164.978,
+              4.45
+            ],
+            [
+              532694.183,
+              180165.733,
+              4.45
+            ],
+            [
+              532690.635,
+              180168.284,
+              4.45
+            ],
+            [
+              532690.133,
+              180167.586,
+              4.45
+            ],
+            [
+              532685.562,
+              180170.873,
+              4.709
+            ],
+            [
+              532688.417,
+              180174.843,
+              4.784
+            ],
+            [
+              532692.988,
+              180171.556,
+              4.45
+            ],
+            [
+              532692.486,
+              180170.858,
+              4.45
+            ],
+            [
+              532696.034,
+              180168.306,
+              4.45
+            ],
+            [
+              532696.611,
+              180169.109,
+              4.45
+            ],
+            [
+              532692.639,
+              180175.261,
+              4.45
+            ],
+            [
+              532688.136,
+              180179.18,
+              5.294
+            ]
+          ]
+        ],
+        "file": "models/borough.glb",
+        "sha256": "2256d0a796fe5263c87e89474c82ce20870743c03aa26dcec3776c709e8598d6",
+        "far": "models/borough-far.glb",
+        "far_sha256": "a850e6ed02a4f5817840545a0416d1c1728940e62b0e787f53d2b7dab7c13b85",
+        "source": "OSM entrance 3134220947 v11 and escalator 1321481670 v7. Host building retained. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md.",
+        "rooms": [
+          {
+            "area": [
+              [
+                532687.875,
+                180179.162
+              ],
+              [
+                532690.619,
+                180182.315
+              ],
+              [
+                532699.057,
+                180174.971
+              ],
+              [
+                532701.268,
+                180169.484
+              ],
+              [
+                532699.615,
+                180166.924
+              ],
+              [
+                532696.548,
+                180162.659
+              ],
+              [
+                532693.382,
+                180164.936
+              ],
+              [
+                532696.387,
+                180169.115
+              ],
+              [
+                532692.498,
+                180175.138
+              ]
+            ],
+            "height": 4.28
+          },
+          {
+            "area": [
+              [
+                532696.844,
+                180169.134
+              ],
+              [
+                532693.657,
+                180164.701
+              ],
+              [
+                532684.799,
+                180171.071
+              ],
+              [
+                532687.987,
+                180175.504
+              ]
+            ],
+            "height": 4.28
+          },
+          {
+            "area": [
+              [
+                532687.805,
+                180179.356
+              ],
+              [
+                532690.418,
+                180182.358
+              ],
+              [
+                532691.051,
+                180181.806
+              ],
+              [
+                532688.438,
+                180178.804
+              ]
+            ],
+            "height": 4.28
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-west",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.25,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "opens": [
+          [
+            [
+              532650.609,
+              180172.548
+            ],
+            [
+              532648.911,
+              180175.632
+            ],
+            [
+              532654.956,
+              180178.959
+            ],
+            [
+              532656.654,
+              180175.875
+            ]
+          ]
+        ],
+        "file": "models/west.glb",
+        "sha256": "74ba515b2e912fd16f0efa7b2150c8ee7a21bff9fb8125c0bd53526b15b8ec58",
+        "far": "models/west-far.glb",
+        "far_sha256": "eee66ec3e1d0de4bb185962fdae893c4cab899cded9a81f02711b2b5a7e87b27",
+        "source": "OSM station 5182456569 v10 and corridors 1321481667 v6, 1321481681 v2. Environment Agency 1 m terrain model. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-inbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=122412070",
+            "author": "N Chadwick",
+            "date": "2013-07-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/inbound.glb",
+        "sha256": "3fd771780bd921f50da16b76862f5e23c3bc6c674708059de154db85cbdc62fa",
+        "far": "models/inbound-far.glb",
+        "far_sha256": "18377bbfa59b3faaad4d238591785437de7ba28e1a32423b17100993f0f55347",
+        "source": "OSM escalators 1321481672 v5 and 1321481674 v7. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-outbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=122412070",
+            "author": "N Chadwick",
+            "date": "2013-07-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/outbound.glb",
+        "sha256": "571ff3a1ee434d8e7bbbd78ef0748122ea16bda7ca4f1fc2929d2f42a7c503c0",
+        "far": "models/outbound-far.glb",
+        "far_sha256": "0e1a6b4d8f0a39d3961bbf63d7a13bb9a95f9e486e15b69df591cf3279432dcf",
+        "source": "OSM escalators 1321481672 v5 and 1321481674 v7. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-concourse",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582065",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582058",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/concourse.glb",
+        "sha256": "d5145901a5589df62c1678f3318f10636a6c1953d8fcf432a688ef3c9f1da367",
+        "far": "models/concourse-far.glb",
+        "far_sha256": "ee8c8b7ae65bfa8f756d9118159cce452fb83f67c121db07ab614c9aa2250a14",
+        "source": "OSM platforms 1321481686 v7 and 1321481663 v7. Straightened tracks. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-northbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582065",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582058",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northbound.glb",
+        "sha256": "04499d968e91f62bb8d5800f8c887083febe202aeb85f72b30e21abbbcb07706",
+        "far": "models/northbound-far.glb",
+        "far_sha256": "c36fd797196d9cf3bbd79e45ac0ecce85ab9852bc87664ce793e2d69a9653b35",
+        "source": "OSM platforms 1321481686 v7 and 1321481663 v7. Straightened tracks. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-southbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "London Bridge Tube passages with estimated widths, heights and stair runs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582065",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4582058",
+            "author": "Sunil060902",
+            "date": "2008-08-17",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/southbound.glb",
+        "sha256": "66eaeafbf1334029727c25c220f37baa0a9fba37dbab462fc868ce79a5378828",
+        "far": "models/southbound-far.glb",
+        "far_sha256": "81ef3ad79558d1c526a534777503f15abb954897cf81774ecc6595db35cb2d70",
+        "source": "OSM platforms 1321481686 v7 and 1321481663 v7. Straightened tracks. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-jubilee-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "Jubilee escalator landings, passages and interchange.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=139111264",
+            "author": "Ben Brooksbank",
+            "date": "2009-10-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "opens": [
+          [
+            [
+              532866.27,
+              180226.78
+            ],
+            [
+              532866.27,
+              180224.68
+            ],
+            [
+              532866.14,
+              180224.68
+            ],
+            [
+              532866.14,
+              180218.98
+            ],
+            [
+              532871.1,
+              180218.98
+            ],
+            [
+              532871.1,
+              180224.68
+            ],
+            [
+              532870.97,
+              180224.68
+            ],
+            [
+              532870.97,
+              180226.78
+            ]
+          ]
+        ],
+        "file": "models/jubilee-hall.glb",
+        "sha256": "d9b24a232c7446dfc898c9325573f9e8cf3faa77ce9d33d0921de55e12dc3b03",
+        "far": "models/jubilee-hall-far.glb",
+        "far_sha256": "b48c9ecdb2ccda3669a7ece4842a42279c554524522f4d715c3462fe1dc0b18c",
+        "source": "OSM escalators 1321483926 v3, 1321483935 v3 and 1321483937 v6. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-interchange",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "Jubilee escalator landings, passages and interchange.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=139111264",
+            "author": "Ben Brooksbank",
+            "date": "2009-10-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/interchange.glb",
+        "sha256": "a61261615dc7a2265a08db500bf3142cde19ba362548c9e1d228f4aa5c7cbc94",
+        "far": "models/interchange-far.glb",
+        "far_sha256": "841c291cd1ca2111968c0dce6546c1d717d8eb84ae8a7e2dc4c833b91a97b987",
+        "source": "OSM escalators 1321483926 v3, 1321483935 v3 and 1321483937 v6. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-westbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "Screened Jubilee platform and capped running tunnels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4852418",
+            "author": "Sunil060902",
+            "date": "2008-09-23",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=133594544",
+            "author": "Tom Page",
+            "date": "2011-03-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/westbound.glb",
+        "sha256": "7164ed7b1ab760af678ccc643fa25decef618624cdd97636d7c51f5d9c13a42e",
+        "far": "models/westbound-far.glb",
+        "far_sha256": "b02b2b7872b91313db6602f1f33bd6fda4ee743f614afc7366cb7d3fe3f52739",
+        "source": "OSM Jubilee tracks 1321492346 v6 and 1321492347 v5. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-london-bridge-tube-eastbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532700,
+          180200
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.45,
+        "reason": "Screened Jubilee platform and capped running tunnels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4852412",
+            "author": "Sunil060902",
+            "date": "2008-09-23",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=133594544",
+            "author": "Tom Page",
+            "date": "2011-03-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/eastbound.glb",
+        "sha256": "52a39f83f5421b704e2ff782206d81672c7005bb561cbea600e54ce91a22750f",
+        "far": "models/eastbound-far.glb",
+        "far_sha256": "a87f0dc42b4b8193a2d63e1127b6058138bb12b52c7554fc33cf551f201bec37",
+        "source": "OSM Jubilee tracks 1321492346 v6 and 1321492347 v5. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    }
+  ]
+}

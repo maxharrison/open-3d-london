@@ -52,7 +52,7 @@ class Model:
         self.hexa(name, [a - side - d, a + side - d, a + side + d, a - side + d,
                          b - side - d, b + side - d, b + side + d, b - side + d])
 
-    def save(self, path):
+    def save(self, path, *, asset_extras=None):
         blob, views, accessors, prims, mats = b"", [], [], [], []
         def view(data, target):
             nonlocal blob
@@ -78,6 +78,8 @@ class Model:
         doc = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
                "meshes": [{"primitives": prims}], "materials": mats, "accessors": accessors, "bufferViews": views,
                "buffers": [{"byteLength": len(blob)}]}
+        if asset_extras is not None:
+            doc["asset"]["extras"] = asset_extras
         text = json.dumps(doc, separators=(",", ":")).encode(); text += b" " * (-len(text) % 4)
         data = struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + blob
         open(path, "wb").write(data)

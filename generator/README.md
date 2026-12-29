@@ -41,6 +41,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `names.py` | The names of streets, squares and parks in each cell, for the page |
 | `furniture.py` | Lamps, signals, benches and other street furniture in each cell, for the page to draw as models |
 | `tracks.py` | Railway platforms, and the line of each track in each cell, for the page to draw the rails |
+| `lines.py` | The tracks of the trains below ground, for stations that people can walk into |
 | `sites.py` | Construction sites: what stands on each one, and how far it is built |
 
 | Tool in `src/` | Purpose |

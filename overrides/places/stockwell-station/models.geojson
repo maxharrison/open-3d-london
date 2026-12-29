@@ -1,0 +1,192 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-stockwell-station",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530500,
+          176500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 6.93,
+        "replaces": {
+          "way/171296972": 5
+        },
+        "opens": [
+          [
+            [
+              530445.956,
+              176516.485
+            ],
+            [
+              530482.159,
+              176498.056
+            ],
+            [
+              530470.763,
+              176477.021
+            ],
+            [
+              530468.437,
+              176478.322
+            ],
+            [
+              530466.197,
+              176479.562
+            ],
+            [
+              530458.788,
+              176483.663
+            ],
+            [
+              530456.425,
+              176484.436
+            ],
+            [
+              530454.578,
+              176481.073
+            ],
+            [
+              530452.224,
+              176481.64
+            ],
+            [
+              530452.733,
+              176478.251
+            ],
+            [
+              530447.23,
+              176476.759
+            ],
+            [
+              530444.732,
+              176485.197
+            ],
+            [
+              530442.545,
+              176479.773
+            ],
+            [
+              530429.23,
+              176486.406
+            ],
+            [
+              530433.986,
+              176498.268
+            ]
+          ]
+        ],
+        "reason": "Street hall and two routes to four platforms, with intermediate stairs and cross passages.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=92202233",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=5376322",
+            "author": "Sunil060902",
+            "date": "2008-12-01",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=110725118",
+            "author": "Robin Sones",
+            "date": "2011-11-29",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/station.glb",
+        "sha256": "c1a627cb44f13dff1a8905da9ca715caee299c4a0f6e75c78950dfdd77a34679",
+        "far": "models/station-far.glb",
+        "far_sha256": "4ccd584359fae63d7ad30cf6e363eea604cf1bde59c78af52f47120fa60d0ddf",
+        "source": "OSM way 171296972 v5, entrance 3279462723 v3 and mapped passages. Environment Agency 1 m composite DTM. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-stockwell-northbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530500,
+          176500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 6.93,
+        "reason": "Separate Northern and Victoria platform tunnels with connecting passages and train approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4605671",
+            "author": "Sunil060902",
+            "date": "2008-08-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4605666",
+            "author": "Sunil060902",
+            "date": "2008-08-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northbound.glb",
+        "sha256": "5c41e57ba8e62f1ce44ba3d2098a2fafb982d743fc191c62c740de94eef201f5",
+        "far": "models/northbound-far.glb",
+        "far_sha256": "36cf9ab765acb5b9e03398492bc8d40deac4a9a25e71222dda82f4bd080bae64",
+        "source": "OSM platforms 1331108734 v3, 1331108758 v2, 1331108738 v3 and 1331108754 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-stockwell-southbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530500,
+          176500
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 6.93,
+        "reason": "Separate Northern and Victoria platform tunnels with connecting passages and train approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4605643",
+            "author": "Sunil060902",
+            "date": "2008-08-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4605666",
+            "author": "Sunil060902",
+            "date": "2008-08-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/southbound.glb",
+        "sha256": "45bba8aa9e9c106f8fef04310950f4ec279a6880867b53c550c576ea3cb7e6ba",
+        "far": "models/southbound-far.glb",
+        "far_sha256": "9b28ae6e9f4570b745830c77f408fe280c37345b9ff65a4324219f23ec1cb882",
+        "source": "OSM platforms 1331108734 v3, 1331108758 v2, 1331108738 v3 and 1331108754 v2. TfL station depths FOI-0493-2223 and station layout via IanVisits. See models/NOTES.md."
+      }
+    }
+  ]
+}

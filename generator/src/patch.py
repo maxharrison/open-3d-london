@@ -333,7 +333,16 @@ def main(place, source, target, code, deep):
         # The block knows only its own cells.
         kept = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()
                 if tuple(map(int, cell.split("_"))) not in cells}
-        gone = kept | new["gone"].get(name, {})
+        # Where the buildings stay as they are, so do their numbers. The block can count them in another way.
+        still = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()
+                 if f"near_{cell}.js" not in changed
+                 and old["gone"].get(name, {}).get(cell) == new["gone"].get(name, {}).get(cell)}
+        gone = kept | new["gone"].get(name, {}) | still
+        for cell in {*gone} - {*kept} - {*still}:
+            if f"near_{cell}.js" not in changed:
+                path = source / "tiles" / pieces[cell_in(f"near_{cell}")] / f"near_{cell}.js"
+                if merge(*(json.loads(load(file)) for file in (path, *[after / path.name] * 2))) is None:
+                    sys.exit(f"The buildings in {path.name} have another order than in the map. Build the piece.")
         if not rows and name in new["gone"]:
             # It stands outside the block.
             for row in listed:
