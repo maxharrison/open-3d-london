@@ -387,6 +387,11 @@ def statues(m):
             stand(m, STATUE, seat, p * 17, q * 36.6, 50.5, 90 * q, 1.7)
 
 
+def core(m):
+    """A thin post in the middle of the church below, out of sight. The build wants a model that stands alone to reach the ground."""
+    box(m, STONE, -.3, .3, -.3, .3, 14, 48, ())
+
+
 def full():
     m, half = Model(MATERIALS), Model(MATERIALS)
     parapet(half)
@@ -397,6 +402,7 @@ def full():
     drum(m), attic(m), leads(m), lantern(m), apse_wall(m), statues(m)
     tower(m, TOWERS[0], TOWERS[1], (True, False, True, True))
     tower(m, TOWERS[0], -TOWERS[1], (False, False, False, False))
+    core(m)
     return m
 
 
@@ -464,6 +470,7 @@ def simple():
     for r, a, b in ((9.1, -50, 50), (8, 50, -50)):
         band(m, STONE, arc(61.1, 0, r, a, b, 6), [(0, TOP), (0, 52.2)])
     flat(m, STONE, s.Polygon(arc(61.1, 0, 9.1, -50, 50, 6) + arc(61.1, 0, 8, 50, -50, 6)), 52.2)
+    core(m)
     return m
 
 

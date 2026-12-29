@@ -301,9 +301,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-pauls-dome.glb",
-        "sha256": "edc85184da8582431c44b0958e944c32a7cf86d5900d06fe2b144143686c3c20",
+        "sha256": "641d827883f196b981617516d66448ad558b20195aabf4df01585d62d72d7d10",
         "far": "models/st-pauls-dome-far.glb",
-        "far_sha256": "73da9064627a9ccb55879829d963bce7f003868690eb5e4a709d15709b7ef033",
+        "far_sha256": "d4424fa115858b723ffb6e1f0df78c3a4749ca43f61fdd896563f77f234d88e8",
         "alone": true,
         "level": 16.92,
         "source": "OSM way/369161987 v52 with its parts for the plan, the Environment Agency LiDAR for the heights, and the photos listed",
