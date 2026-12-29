@@ -168,6 +168,46 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-queen-elizabeth-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530835,
+          180313
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/queen-elizabeth-hall.glb",
+        "sha256": "d370f558e849c8ca397e08a8a87af9e04ad007e2bc92df733524f70288121a92",
+        "far": "models/queen-elizabeth-hall-far.glb",
+        "far_sha256": "7373edb83f2cb6f515ed14013a129bc856277cf894c6e4b1401dc31e5b495be6",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/25913652": 16,
+          "way/1267913729": 2
+        },
+        "source": "OSM way/25913652 v16, way/1267913729 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "The paired auditoriums and open skate undercroft under the river terrace",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=67679714",
+            "author": "Acabashi",
+            "date": "2018-03-22 17:14:31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=186633948",
+            "author": "Matt Brown",
+            "date": "2026-03-11 13:11:59",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
     }
   ]
 }

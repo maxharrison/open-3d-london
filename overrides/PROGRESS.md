@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Built the two halls, their public decks and skate banks. Tested the stairs in both files and checked the map. Some tree crowns reach into the soffit.
+
 - 2026-12-29. Built the Hayward Gallery and roof lights. Compared the entrance with Commons views and traced the public stair in both files. The roof light spacing is approximate.
 
 - 2026-12-29. Modelled the National Theatre from its OSM parts and survey roof levels. Checked the South Bank build and two views in Chrome. The terrace stairs and recesses are estimates.
