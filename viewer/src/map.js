@@ -288,10 +288,11 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       approach();
     }
     // A trip can start before the distance has come.
-    able = travel.active || pictured && stream.ground().length > 0 && stream.settled(frustum, true);
+    there = pictured && stream.ground().length > 0 && stream.settled(frustum, true);
+    able = travel.active || there;
     if (able && !began) began = performance.mark('able');
     ui.ready(able);
-    if (pictured && !timing) ui.status(stream.failed ? 'Some of the map did not load. Trying again…' : loading ? 'Loading…' : '');
+    if (pictured && !timing && !arriving) ui.status(stream.failed ? 'Some of the map did not load. Trying again…' : loading ? 'Loading…' : '');
     // Tests wait for this sign that the page shows all it has for this view.
     if (waiting) delete document.body.dataset.ready;
     else document.body.dataset.ready = 'true';
@@ -338,7 +339,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     Object.assign(seen, { west: min.x, east: max.x, north: min.z, south: max.z });
     if (!location.hash && !ui.open && !travel.active) view('city');
   }
-  let able = false, began;
+  let able = false, there = false, began;
   const place = { renderer, scene, prepare, west, north, redraw };
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
@@ -351,18 +352,38 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;
+  function settle() {
+    arrivals++;
+    arriving = false;
+    delete document.body.dataset.arriving;
+  }
   function arrive(x, z, then, y = controls.target.y, heading = 2.53) {
-    const id = ++arrivals;
+    const id = ++arrivals, asked = performance.now();
     arriving = true;
+    there = false;
+    document.body.dataset.arriving = '';
     controls.target.set(x, y, z);
     camera.position.copy(controls.target).add(new THREE.Vector3(-42 * Math.sin(heading), 32, -42 * Math.cos(heading)));
     controls.update();
     redraw();
-    let frames = 0;
+    let frames = 0, drawn = 0;
     (function wait() {
       if (id !== arrivals) return;
-      if (++frames < 3 || !document.body.dataset.ready || !models.ready(controls.target)) return requestAnimationFrame(wait);
-      arriving = false;
+      if (++frames < 3 || !there || !models.ready(controls.target)) {
+        // Show that it goes on. Nothing else moves meanwhile.
+        if (stream.failed) ui.status('Some of the map did not load. Trying again…');
+        else {
+          const lists = [surfaces.loaded(), stream.needs(frustum, true)].flat();
+          ui.status(`Loading ${Math.floor(99 * lists.filter(Boolean).length / lists.length)}%` + (performance.now() - asked < 15000 ? '' : '\nThis can take a minute on a slow line or computer.'));
+        }
+        return requestAnimationFrame(wait);
+      }
+      // The first picture of a place can take seconds on a slow computer. Let that pass before the trip starts.
+      if (++drawn < 4) {
+        redraw();
+        return requestAnimationFrame(wait);
+      }
+      settle();
       then();
       redraw();
     })();
@@ -376,6 +397,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   const roaming = setupRoaming({
     renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded
   });
+  // Build the shaders of the person now, or the page stands still for them at the first step.
+  prepare(roaming.person).catch(console.error);
   const travel = {
     get active() { return driving.active || cycling.active || roaming.active; },
     get flight() { return roaming.flying && roaming.flight; },
@@ -383,6 +406,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     get pos() { return roaming.active ? roaming.pos : controls.target; },
     get heading() { return driving.heading ?? cycling.heading ?? roaming.heading; },
     stop() {
+      // Whoever goes back while a place loads does not start there after all.
+      settle();
       driving.stop();
       cycling.stop();
       roaming.stop();

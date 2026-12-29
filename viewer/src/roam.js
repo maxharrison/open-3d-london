@@ -483,12 +483,16 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   canvas.addEventListener('click', () => {
     if (mode && !ui.open) grab();
   });
+  // It also refuses it, such as when the click was too long ago.
+  document.addEventListener('pointerlockerror', () => {
+    if (mode && !ui.open) ui.say('Click to look round with the mouse', 6000);
+  });
   // The browser takes the first Escape to release the pointer, so open the menu then too.
   document.addEventListener('pointerlockchange', () => {
     if (mode && !ui.open && document.pointerLockElement !== canvas) ui.openMenu();
   });
   return {
-    stop, getOut, getIn, go, startAt, lookAround, pos,
+    stop, getOut, getIn, go, startAt, lookAround, pos, person,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },

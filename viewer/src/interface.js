@@ -41,7 +41,7 @@ const LATER = 'Cycling, driving and flying are available on a computer.';
 export function setupInterface() {
   const $ = id => document.getElementById(id), body = document.body;
   const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
-  let does, pad = false, open = '', waiting = false, chosen = 0, rows = [], row = 0, beside = -1, grown = false, spot, step = '', before = '', shown = '', chipList = [], fresh = true, flashing, saying, alarm = '';
+  let does, pad = false, open = '', waiting = 0, chosen = 0, rows = [], row = 0, beside = -1, grown = false, spot, step = '', before = '', shown = '', chipList = [], fresh = true, flashing, saying, alarm = '';
 
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
   const element = (tag, name, text = '', click) => {
@@ -141,12 +141,12 @@ export function setupInterface() {
     menu.classList.toggle('wide', name === 'controls');
     menu.classList.toggle('start', name === 'start');
   }
-  // Hold the buttons back from the car, person or plane until they are let go.
+  // Hold the buttons back from the car, person or plane until they are let go, but not for long. A button can be stuck.
   function close() {
     if (!open) return;
     clearTimeout(resting);
     show('');
-    waiting = Boolean(pad);
+    waiting = pad ? performance.now() : 0;
     flash();
     does.resume();
   }
@@ -401,12 +401,12 @@ export function setupInterface() {
     polling = now && requestAnimationFrame(poll);
     if (!now) {
       held = [];
-      waiting = false;
+      waiting = 0;
       return using();
     }
     const [x = 0, y = 0] = now.axes, down = now.buttons.map(button => button.pressed), tap = i => down[i] && !held[i];
-    if (down.some(Boolean) || now.axes.some(value => Math.abs(value) > .35)) using(now);
-    if (waiting && !down.some(Boolean)) waiting = false;
+    if (down.some((on, i) => on && !held[i]) || now.axes.some(value => Math.abs(value) > .35)) using(now);
+    if (waiting && (!down.some(Boolean) || performance.now() - waiting > 1000)) waiting = 0;
     const tilt = Math.max(Math.abs(x), Math.abs(y)) > (tilted ? .35 : .65), flick = tilt && !tilted;
     tilted = tilt;
     const free = open || !body.dataset.mode;
@@ -418,7 +418,7 @@ export function setupInterface() {
       else if (tap(13) || (flick && !wide && y > 0)) move(0, 1);
       else if (tap(0)) {
         enter();
-        waiting = true;
+        waiting = performance.now();
       } else if (open && (tap(1) || tap(9))) back();
       else if (tap(9)) openMenu();
     } else if (does && !waiting) {
@@ -431,7 +431,8 @@ export function setupInterface() {
     if (!polling) poll();
   }
   addEventListener('gamepadconnected', listen);
-  addEventListener('pointerdown', () => using());
+  // Drawing the list anew between the press and the release would lose the click.
+  addEventListener('click', () => using());
   addEventListener('keydown', e => {
     if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates')) return;
     using();
@@ -480,7 +481,7 @@ export function setupInterface() {
     },
     get names() { return pad && names(pad); },
     // Nothing moves behind the picker or the menu.
-    get paused() { return Boolean(open || waiting); },
+    get paused() { return Boolean(open || waiting && performance.now() - waiting < 1000); },
     get open() { return open; },
     get touch() { return touch; },
     // Say once how two thumbs walk.

@@ -51,7 +51,7 @@ export const masonry = `
 
 export function createSurfaces(renderer, [easting, northing], redraw) {
   // The pictures come in two sizes, the small ones first. pictures holds a way to fill each texture with those of a size.
-  const pictures = [];
+  const pictures = [], filled = new Set();
   let across = 512;
   // Walls need more samples than the ground does to stay sharp at a slant.
   function repeat(keys, samples = 16, combine = ([picture]) => picture) {
@@ -401,7 +401,11 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
   };
   const surfaces = {
     guideLayers, setGuide, distant,
-    load: size => Promise.all(pictures.map(fill => fill(size))),
+    load: size => Promise.all(pictures.map(async fill => {
+      await fill(size);
+      filled.add(fill);
+    })),
+    loaded: () => pictures.map(fill => filled.has(fill)),
     // One at a time, so that no frame has to take them all.
     async sharpen(size) {
       if (size <= across) return;

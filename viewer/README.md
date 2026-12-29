@@ -156,6 +156,8 @@ The page shows nothing but **Loading…** until the small pictures of 512 pixels
 
 From a server, the workers fetch the tiles and cells themselves. As scripts, the page would keep their text for long, which took up to 0.9 GB in a fast flight. From disk, only scripts can read the files.
 
+While a trip waits for its place, the page says **Loading** with the share of the files that are there. It starts once all that is near is there and has been drawn a few times, because the first picture can take seconds on a slow computer. A request that brings no byte for 15 seconds is stopped and asked again.
+
 Three things wait until the first view is complete: the large pictures of 1,024 pixels, the full hand-made models farther away than 400 m plus their radius, and the small map, which waits for a trip.
 
 ## Open at a fixed view
