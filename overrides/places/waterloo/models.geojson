@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/waterloo.glb",
-        "sha256": "5a75f8efc6e5b88b62e8d8e724083a9626ece007b5a3014f208b38bc91ecf01f",
+        "sha256": "bb0b72acb3c19ca34dc2ac0304a8e6cc96f4125de1cac8573212b90ac6989961",
         "far": "models/waterloo-far.glb",
-        "far_sha256": "c86a2e55a29576840ed3fe5f5a92baa75e56e50f5072c564afa8569bf5c77722",
+        "far_sha256": "4eadb1b4c2ad0d2160a4e3e0eb700f9dcf318a71c9e5845a3f6bfca15360c7a4",
         "landmark": true,
         "replaces": {
           "way/4245075": 73,
