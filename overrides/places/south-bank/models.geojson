@@ -680,6 +680,29 @@
         "source": "OSM way/46250964 v10, way/46250965 v8, Environment Agency LiDAR",
         "reason": "The curved apartment frontage and set back upper floors"
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-franklin-wilkins",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531101,
+          180229
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/franklin-wilkins.glb",
+        "sha256": "f7899dc4ac98ff2d628830b0f271294ad0273ce52961a1fe2da76d5ed6b0f581",
+        "far": "models/franklin-wilkins-far.glb",
+        "far_sha256": "eabc33be5948a4bbe8130e6bce93e794357c45843fd8b538ef21fa34ced8053c",
+        "replaces": {
+          "way/26595530": 14
+        },
+        "source": "OSM way/26595530 v14, Environment Agency LiDAR",
+        "reason": "The long university block with projecting end bays"
+      }
     }
   ]
 }
