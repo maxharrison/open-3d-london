@@ -260,8 +260,18 @@ def estimator(outlines, gardens, sites, lidar):
         if not better or abs(top - usual) <= NEAR or top <= clearance or low < TREE and lidar.rough(free) > .3:
             return row
         # A court under a building of TREE metres is closed already.
-        if usual < min(top, TREE) and lidar.court(free) >= COURT:
-            return row
+        if usual < min(top, TREE):
+            # The street can reach into an outline that lies some metres off.
+            within = free.intersection((building[0] if building else polygon).buffer(-5))
+            if not within.is_empty and lidar.court(within, NEAR) >= COURT:
+                return row
+            # The survey can show the slot between two tall blocks beside the low part that is mapped for it.
+            blocks = [part[0] for part in rows if building and (part[3] or building[3]) > 2 * usual]
+            blocks += [everyone.geometries[i] for i in everyone.query(polygon, predicate="dwithin", distance=.5)
+                       if heights[i] > 2 * usual]
+            slot = s.union_all([polygon, *blocks]).buffer(-5).intersection(polygon.buffer(20)).difference(polygon)
+            if blocks and not slot.is_empty and lidar.court(slot, usual + NEAR) >= .5 * free.area:
+                return row
         # The survey shows the tracks or the road above the arches of a bridge.
         above = bridges.geometries[bridges.query(free, predicate="intersects")]
         if len(above) and free.intersection(s.union_all(above)).area > .2 * free.area:

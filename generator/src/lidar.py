@@ -36,9 +36,9 @@ class Lidar:
         jumps = jumps[~np.isnan(jumps)]
         return float((jumps > step).mean()) if len(jumps) else 1
 
-    def court(self, geom, level=3):
-        """The area of the largest place in a footprint where the survey shows open ground, less than level metres high.
-        A strip of two metres at the edge does not count."""
+    def court(self, geom, level):
+        """The area of the largest place in a footprint where the survey shows less than level metres. A strip of two
+        metres does not count."""
         ground = self.pixels(self.dtm, geom.buffer(3))
         x0, y0, x1, y1 = geom.bounds
         c0, r0 = (max(int(v), 0) for v in ~self.transform * (x0, y1))
