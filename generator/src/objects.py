@@ -800,7 +800,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
             put_on(row, tower, styles, facades)
     models = write_models(out, drawn, inside, lambda point: float(sample(local(np.array([point], dtype=float)))[0]))
 
-    solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered]
+    # The survey shows the roof of a building that a model stands in for, so no tree grows there either.
+    stands = [geom for tags, geom in features("buildings") if element(tags) in gone]
+    solid = s.STRtree([p for p, *_ in outlines + detached] + stands + layers["river"] + layers["lake"] + [covered]
                       + works["outlines"])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     paths = s.STRtree(layers["asphalt_path"] + layers["cycleway"] + layers["paved_cycleway"] + layers["steps"])
