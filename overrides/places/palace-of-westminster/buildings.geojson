@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/1549981014",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 5,
+        "expect": {
+          "building": "public",
+          "height": "7",
+          "layer": "-1"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0. Photos of 2026-05-17 on Wikimedia Commons in models.geojson.",
+        "reason": "The security hall of the visitor entrance on Cromwell Green lies below the street (layer -1). Its height of 7 m counts from its own floor. The survey reads its flat roof at 5.8 m above sea level, about 1 m above the pavement at 4.7 m. The map draws a white house of two storeys, 7 m high, right before Westminster Hall. Two photos from the street show only railings and a lawn there.",
+        "reviewed": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1425352825",
+      "geometry": null,
+      "properties": {
+        "action": "remove",
+        "version": 1,
+        "expect": {
+          "building": "yes",
+          "building:type": "plinth"
+        },
+        "source": "OSM way/1425352825 v1, which says building:type=plinth, and node/381157978, the statue of Oliver Cromwell that stands on it.",
+        "reason": "This is the stone plinth of a statue. The map draws a small house with a door and a roof there. The statue is not in the map.",
+        "reviewed": false
+      }
+    }
+  ]
+}
