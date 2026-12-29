@@ -8,16 +8,23 @@ The next task is first. Counts are for the central London rectangle, from the De
 - [ ] Put `london-7b` live together with Engine's new page.
 - [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
 
-- [ ] Version C, once the user has approved it: the Barbican, `modeller-barbican` e5b5dfc, and the South Bank, `modeller-south-bank` 8ebe762 with 23 models. The Barbican also asks for a ground of dark brick pavers and deeper recesses in a bank. That changes the format, so give the cost first.
-- [ ] Version D, once the user has approved the stations: the Charing Cross branch from Kennington to Euston. `feat/northern-line-fit` has Embankment b44f96f, Charing Cross 56bad15, Goodge Street a912ca0, Warren Street 0c54357 and Mornington Crescent 032f0f0. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road.
+- [ ] Version D, approved: the Charing Cross branch from Kennington to Euston and the Battersea branch. `feat/northern-line-fit` c824212 with `modeller-battersea` 5eb3354 and `modeller-euston-stair` 22a0c0d, which closes an open stair at Euston, has Embankment, Charing Cross, Goodge Street, Warren Street, Mornington Crescent, Nine Elms and Battersea Power Station. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road. With them come Four Casson Square and `dean-street-tcr`, which `generator-version-c` leaves out: take its folder from `modeller-bloomsbury` 855f0ec. Tell the coordinator first if the other western stations can come along.
   - The southbound Bakerloo track must reach -11.43 m within 225 m of Embankment, for 4.45 m at the crossing before Waterloo.
   - The District and Circle tracks come to 3.12 m apart near E530360 N180136, so they need one shared tunnel there.
   - At E529174.83 N183414.44 the southbound Bank branch must stay at or below 3.32 m, under the northbound tunnel of Mornington Crescent.
+  - The Battersea branch, `modeller-battersea` 65a05ae with Nine Elms and Battersea Power Station, needs two changes in `lines.py`.
+    - Through routes at Kennington besides the loop, which stays. Northbound: Battersea 1, Nine Elms 1, Kennington 1. Southbound: Kennington 2, Nine Elms 2, Battersea 2. Now each end has one successor, and the loop takes both ends at Kennington.
+    - More distance where tunnels cross. With `ABOVE` 4.35 one crossing near Oval has only 4.354 m between the rails. With 4.60 the least is 4.532 m, near E530593 on the Victoria line. Decide whether 4.60 goes for all lines.
+    - `approaches` in `overrides/tools/tube_extension.py` tests both, without the loop. The last part of `models/NOTES.md` in `battersea-power-station-tube` says how. Tell Modeller the commit, who then tests the branch to its end.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
 ## Faults to fix
 
+- [ ] A part that lies 50 to 90% in one outline is drawn beside the outline and not instead of it, so two buildings stand in one place. `footprints` in `objects.py` gives a part to an outline only from 90%. There are 112 such parts, 76 of them with more than 40 m² in the outline, first way/755945975 at the Broadcast Centre, way/1490078695 at The Peninsula and way/1487969807 beside Liverpool Street station. Cut such a part out of the outline. Modeller found it.
+- [ ] Outlines that stand in one another. In the tiles of version C there are 1,371 pairs of building rows that share more than 60 m² over more than 3 m of height, 641 of them with roofs within 3 m of each other. Their walls show through each other. Some come from the parts above, others are mapped twice in OSM, such as way/40770466 and way/294894099 beside Heal's.
+- [ ] Parts with `indoor` are left out now. That takes 12 free shafts away, such as two in Oxford Street at E529829 N181334, and 43 lifts and 13 other parts inside a building. Nine of those have no `level`. Most are the mass of the building: 55 Broadway, way/409816768, and six at Lambeth Palace, relation/1403938. Keep parts without a `level` that are not a lift. After the next full build, look at both, and at the station roofs that had a lift above them.
+- [ ] Buildings with `level` below 0 and no `indoor`: 27 are drawn, most of them the shops of One New Change, way/320420938 and others. A `layer` below 0 says nothing, because most of the 94 buildings with it are real, such as ExCeL.
 - [ ] Euston: the ramp to the parcels deck, way/110657038, ends at 26.1 m instead of 29.9 m. `observe` in `levels.py` takes the survey for the roof of the station, way/4960746, whose outline covers the ramp. OSM gives the building layer 1 and the ramp layer 2. A building with a lower layer than the road does not hide it. Test this on the whole map, because it can change other bridges. The model of Euston has the same ramp, from 25.3 m to 29.9 m. Tell Modeller before the build, so that they take it out and the two do not flicker.
 - [ ] Stratford: the three Jubilee tracks hump up to 6.1 m, from E538570 N184330 to E538655 N184175. The ground there is level at 3.65 m, and so are the DLR tracks beside them. The first return shows trains at the platforms, 2.8 m higher. `trains` in `levels.py` misses them, because trains stand on all three tracks. The roof at 8.25 m is right. Test a repair on the whole map, because low viaducts look the same.
 - [ ] Stratford: platform 15 of the Jubilee line, way/48017710, is not drawn, because OSM gives it layer -1 and its track, way/48017674, none.
@@ -91,6 +98,10 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2026-12-29: Names for a search
+
+Wrote `search.py`, which makes `search.js` for Engine's search: 39,296 streets and places in 378 districts, 697 kB. Compared with Engine's sample, whose names are all in it but two schools and an office, and tried with Engine's own search code. The points of single streets agree. Oxford Street lies in Mayfair now. Known: places that OSM maps without a Wikidata number and without a model are missing, and 529 names occur twice in one district, mostly a station and a street. GDAL leaves out a building with a name that is the edge of a site with a name, so the file asks for buildings on their own.
 
 ### 2026-12-29: Tube stations that people can walk into
 
