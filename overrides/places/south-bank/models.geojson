@@ -703,6 +703,29 @@
         "source": "OSM way/26595530 v14, Environment Agency LiDAR",
         "reason": "The long university block with projecting end bays"
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-james-clerk-maxwell",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531091,
+          180132
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/james-clerk-maxwell.glb",
+        "sha256": "44e812f10d8a89d05f270f17889b7bdc05d08d7c3dea40aea73452b02135eac4",
+        "far": "models/james-clerk-maxwell-far.glb",
+        "far_sha256": "a377eeb5225b4d11eb3a6f944be322f79eba0da67977b7c5a68823d9f672c44f",
+        "replaces": {
+          "way/26595518": 19
+        },
+        "source": "OSM way/26595518 v19, Environment Agency LiDAR",
+        "reason": "The university tower with its set back roof plant"
+      }
     }
   ]
 }

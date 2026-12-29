@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Checked the set back roofs and street frontage in the map and 0.937 overlap. The window rhythm is estimated.
+
 - 2026-12-29. Checked the university frontage and raised roofs in the map and 0.973 overlap. The light wells are simplified.
 
 - 2026-12-29. Built both mapped Whitehouse ranges and checked the courtyard view and 0.965 overlap. Bay widths are estimates.
