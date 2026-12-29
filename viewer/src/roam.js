@@ -387,24 +387,28 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   }
   // Walk from the road nearest to a point, or else from the nearest ground, which can be a floor above it. Move there first,
   // so that its detailed tiles load.
-  function startWalk(x, z) {
-    const heading = Math.atan2(x - camera.position.x, z - camera.position.z);
+  function startWalk(x, z, along, deck) {
+    const heading = along ?? Math.atan2(x - camera.position.x, z - camera.position.z);
     arrive(x, z, () => {
-      const start = driving.findStart(true), { x: u, y, z: v } = controls.target;
+      // On a bridge, look from above it, or the ground below would be as good.
+      if (deck) controls.target.y = 25;
+      const start = driving.findStart(true, along !== undefined), { x: u, y, z: v } = controls.target;
       const spot = start?.position ?? findGround(controls.target) ?? findGround({ x: u, y: y + 10, z: v });
       if (spot) stand(spot.x, spot.y, spot.z, start?.angle ?? heading);
       else ui.say('No ground nearby');
-    });
+    }, undefined, along);
   }
   // Start at a place that is known to be good.
-  function startAt(name, { x, y, z, heading }) {
+  function startAt(name, { x, y, z, heading, tilt }) {
     if (mode) stop();
     if (name === 'fly') launch(x, z, heading, y);
     else arrive(x, z, () => {
       world.prepare(new THREE.Vector3(x, y, z));
       const floor = world.floor(x, z, y + 3);
-      if (floor?.wet === false) stand(x, floor.height, z, heading);
-      else startWalk(x, z);
+      if (floor?.wet === false) {
+        stand(x, floor.height, z, heading);
+        if (tilt) pitch = tilt;
+      } else startWalk(x, z);
     }, y, heading);
   }
   function launch(x, z, heading, y) {
@@ -596,7 +600,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode && !ui.open && document.pointerLockElement !== canvas) ui.openMenu();
   });
   return {
-    stop, getOut, getIn, go, startAt, lookAround, pos, person,
+    stop, getOut, getIn, go, startAt, startWalk, lookAround, pos, person,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },

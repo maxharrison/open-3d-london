@@ -69,6 +69,8 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
   const [input, button, status, , list, note] = panel.children;
   document.querySelector('canvas:not(#minimap canvas)').after(names);
   document.body.append(panel);
+  // A link to a place starts the walk at once, and then the mouse cannot click on the field.
+  input.focus();
   for (const kind of ['keydown', 'keyup']) panel.addEventListener(kind, e => e.stopPropagation());
   panel.addEventListener('submit', e => {
     e.preventDefault();
@@ -238,6 +240,9 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     label.style.transform = `translate(${(spot.x + 1) / 2 * innerWidth}px, ${(1 - spot.y) / 2 * innerHeight}px) translate(-50%, -100%)`;
   }
   return {
+    // What the address needs to let somebody in.
+    query: '?play=' + encodeURIComponent(key),
+    get joined() { return joined; },
     get people() { return [...people.values()].filter(({ object }) => object); },
     // Move the others for one picture.
     update(now) {

@@ -52,6 +52,36 @@ Not checked: a real phone, a controller, Firefox, walking in Safari, a slow line
 
 Left over: trains are not shared, everybody looks the same, and a car disappears for the others when its driver gets out.
 
+### 2026-12-29: Search for a street or place
+
+A field on the start screen and in the menu finds 39,000 streets, squares, parks, stations, sights, pubs and areas by name, without any other service. README.md says how under "Interface". The generator writes the names to `tiles/search.js`, and a map without that file shows no field.
+
+Checked on the tiles from Clapham Common to Euston: 55 ways to type a name, 3 to 8 ms for each key. 31 trips from the search, on foot, by bike, by car and by plane. The keys, the mouse, the menu during a walk, postcodes, a file that does not come, and a map without the file. The start screen still fits in a window of 620 pixels. It works in Chrome, Firefox and WebKit.
+
+Also 28 names with a mistake, such as "tottenam court road" and "claphan comon", in at most 44 ms, and ten bridges. Then with the first file of the generator: the same names, and 40 streets drawn from those with the least certain bearing. In 39 the person starts in the street and runs along it. The other one is a short close.
+
+Open: no real phone was tested, only its size and touch in Chrome. A word that only sounds alike, such as Gloster for Gloucester, finds the wrong street. A walk to Hungerford Bridge, which carries only trains, starts on one of its piers.
+
+### 2026-12-29: A link to this place
+
+**Copy a link to this place** in the menu copies a link that opens the page at the same spot with the same view, and starts the same trip on foot, on a bike or in a car. README.md has the form under "Open at a fixed view".
+
+Checked: 21 links there and back, nine of them in streets above the Tube line and seven below ground, on foot, by bike, by car and from above. Spot, height and view are the same to 10 cm. Links with missing or wrong numbers show the whole map. A second link in the same tab opens too. On a phone a link to a car walks. Copying works in Chrome, Firefox and WebKit.
+
+Open: the link does not say which car or bike it was. From a plane it opens the view and no flight.
+
+### 2026-12-29: A better first minute on a phone
+
+- On a small phone, such as one of 375 by 667 points, **☰** opened the menu and closed it at once, because the click after the touch hit **Continue** below. It stays open now.
+- Upright, the start screen shows five places in place of three. The paragraph about the goal is left out there, as in low windows.
+- The first lines say that cycling, driving and flying need a computer.
+- The line about the two thumbs stays until somebody has touched the screen, and not only for seven seconds.
+- While the place of a trip loads, the buttons and hints of the map are gone. Sideways, "Loading 96%" lay on the button **Walk**. This is so on a computer too.
+
+Checked with an emulated phone in Chrome, at 360 by 640, 375 by 667, 390 by 844 and 667 by 375 points: the start, a walk with the thumbs, the menu and **Leave**, also with the other thumb down. On slow lines, a walk begins 17 seconds after the page opens at 4 Mbit/s, and 45 seconds at 1.5 Mbit/s.
+
+Open: no real phone was tested.
+
 ### 2026-12-29: Start at the Tube in sight of the trains
 
 A walk from **Tube at Clapham Common** began on the pavement, and straight on led down the steps and up again to the other side. It now begins below, in front of the last stairs. The tracks are in sight, and **W** alone leads down to the platform and along it, beside the benches.

@@ -17,7 +17,7 @@ import { setupNames } from './names.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupPace } from './pace.js';
 import { places } from './places.js';
-import { read } from './read.js';
+import { read, readJson } from './read.js';
 import { setupRoaming } from './roam.js';
 import { chipClock, testSpeed } from './speed.js';
 import { vehicles } from './vehicles.js';
@@ -33,7 +33,7 @@ const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines }) {
+export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines, search }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -451,17 +451,20 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
   }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
+  const LINK = document.querySelector('link[rel=canonical]').href + '#';
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
   ui.connect({
-    able: () => able, places: spots,
+    able: () => able, places: spots, names: search && (() => readJson('tiles/search.js', 'search')),
     look: spot => {
-      shown = spot;
       stopFocus();
-      look(...spot.view);
+      // The search knows a point, a size, and which way a street runs. The height follows from the ground.
+      const far = THREE.MathUtils.clamp(.6 * spot.size, 150, 900);
+      shown = spot.view && spot;
+      look(...spot.view ?? [easting + spot.x, northing - spot.z, 10, -far * Math.sin(spot.heading), .6 * far, -far * Math.cos(spot.heading)]);
       // The picture moves beside the list, even if the view was the same before.
       redraw();
-      stream.expect(spot.drive);
+      stream.expect(spot.drive ?? controls.target);
     },
     start(mode, spot) {
       // A plane starts at once, and all else once the place is there.
@@ -469,6 +472,12 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
       stopFocus();
       travel.stop();
       stream.expect();
+      // What the search has found has no starts of its own. On a street, begin right there and look along it.
+      if (!spot.view) {
+        const at = [controls.target.x, controls.target.z], along = spot.way ? spot.heading : undefined;
+        if (mode === 'walk') return roaming.startWalk(...at, along, spot.deck);
+        return along === undefined || mode === 'fly' ? this.go(mode) : (mode === 'drive' ? driving : cycling).teleport(...at, undefined, along);
+      }
       const { x, y, z, heading } = spot[mode];
       if (mode === 'drive') driving.teleport(x, z, y, heading);
       else if (mode === 'cycle') cycling.teleport(x, z, y, heading);
@@ -512,9 +521,20 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
         aim.set(camera.position.x + way.x / flat * reach, at.y, camera.position.z + way.z / flat * reach);
       }
       const bearing = (THREE.MathUtils.radToDeg(Math.atan2(way.x, -way.z)) + 360) % 360, tilt = THREE.MathUtils.radToDeg(Math.asin(way.y));
-      const link = document.querySelector('link[rel=canonical]').href + '#' + [...grid(aim), ...camera.position.clone().sub(aim)].map(v => +v.toFixed(1)).join();
+      const link = LINK + [...grid(aim), ...camera.position.clone().sub(aim)].map(v => +v.toFixed(1)).join();
       return `BNG E${east.toFixed(1)} N${north.toFixed(1)} · height ${up.toFixed(1)} m · ${doing}, looking to ${Math.round(bearing) % 360}°, ${Math.abs(Math.round(tilt))}° ${tilt < 0 ? 'down' : 'up'} · ${link}`;
     },
+    // Whoever plays together brings a friend into the room too.
+    link() { return together.joined ? this.place().replace('#', together.query + '#') : this.place(); },
+    joined: () => together.joined,
+    // A link that starts the same trip at this place and looks the same way. In the air it opens only the view.
+    place() {
+      const mode = roaming.walking ? 'walk' : cycling.active ? 'cycle' : driving.active && 'drive';
+      if (!mode) return this.where().split(' · ').at(-1);
+      const { x, y, z } = travel.pos, bearing = (Math.PI - (mode === 'walk' ? travel.outlook : travel.heading)) * 180 / Math.PI;
+      return LINK + [mode, ...[origin[0] + x, origin[1] - z, y, (bearing % 360 + 360) % 360, ...mode === 'walk' ? [Math.asin(camera.getWorldDirection(new THREE.Vector3()).y) * 180 / Math.PI] : []].map(v => +v.toFixed(1))].join();
+    },
+    aboard: () => roaming.aboard,
     whole: () => view('city'),
     leave: () => travel.stop(),
     resume() {
@@ -552,6 +572,17 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
   if (!location.hash && spots.length) ui.openStart();
+  // A link of somebody else starts their trip.
+  const [mode, ...at] = location.hash.slice(1).split(','), [e, n, y, bearing, tilt] = at.map(Number), x = e - origin[0], z = origin[1] - n;
+  if (['walk', 'cycle', 'drive'].includes(mode) && stream.has(x, z) && Number.isFinite(y + bearing)) {
+    const heading = Math.PI - THREE.MathUtils.degToRad(bearing);
+    if (mode === 'drive' && !ui.touch) driving.teleport(x, z, y, heading);
+    else if (mode === 'cycle' && !ui.touch) cycling.teleport(x, z, y, heading);
+    // A start looks for a floor up to 3 m higher, but this height is exact.
+    else roaming.startAt('walk', { x, y: y - 2.5, z, heading, tilt: THREE.MathUtils.degToRad(tilt) });
+  }
+  // Another link in the same tab changes only the end of the address.
+  addEventListener('hashchange', () => location.reload());
   if (timing) testSpeed({
     gl, ui, setting, look, clock, spent: stream.spent,
     // Draw a share of the pixels each way. Return how many that is.

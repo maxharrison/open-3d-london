@@ -14,6 +14,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `about.js` | The credits, the page that invites people to help, and the addresses of the source code and the article |
 | `places.js` | The places on the start screen |
 | `updates.js`, `consent.js` | The card for updates by email with the list of what is planned, the privacy text, and the words that people agree to |
+| `search.js` | Finds streets and places by what people type |
 | `visits.js` | Counts in which squares people are, for the totals of each day |
 | `together.js`, `state.js` | Other people in the same room, and the 32 bytes that say where one is |
 | `preview.jpg` | The picture that other sites show with a link to the page |
@@ -189,7 +190,7 @@ This is a test for whoever has the secret link, `https://open-3d-london.maxharri
 
 The page asks for a name, says what the others will see, and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. It keeps nothing.
 
-`together.js` draws the others 0.18 seconds in the past, between two places that it knows, so that they move smoothly. Their names stand above them and as dots on the small map. **Tab**, or a click on a name, goes to that person. Each page decides where its own person is. The room only checks that the numbers lie on the map and do not come too fast.
+`together.js` draws the others 0.18 seconds in the past, between two places that it knows, so that they move smoothly. Their names stand above them and as dots on the small map. **Tab**, or a click on a name, goes to that person. In a room, the row of the menu that copies a link to this place also adds `play`, and says so. A friend then starts at the same spot. The report of a fault never contains it. Each page decides where its own person is. The room only checks that the numbers lie on the map and do not come too fast.
 
 Trains are not shared. Each page has its own, so somebody in a train seems to float through the tunnel for the others.
 
@@ -242,6 +243,8 @@ Three things wait until the first view is complete: the large pictures of 1,024 
 
 Add a camera position to the address to open the page there, such as `map.html#532705,181116,14,-28,60,42`. The numbers are the target's easting, northing and height, then the camera's offset from it in metres to the east, up and to the south. The view settles onto the ground or bridge nearest that height. A location name also works, such as `map.html#bank`, or `map.html#city` for the whole map. All of these skip the start screen.
 
+**Copy a link to this place** in the menu copies such an address. On foot, on a bike and in a car it starts the same trip at the same spot, looking the same way: `map.html#walk,529515,175333,0.8,63,-3` has the easting, northing and height of the feet, the bearing, and how far a walker looks up or down. `#cycle` and `#drive` have no last number. On a phone they walk. From a plane and the free camera, the link opens only the view. In a train there is none. The address is always that of the website, also from a page on disk.
+
 ## Light
 
 The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Golden hour**, and the start screen has a button for each. `light.js` holds the sun, sky, haze and window lamps for each.
@@ -259,6 +262,8 @@ Beside the list of places is a card that asks people to help. In a narrow window
 At the top right is a card for updates by email. In a low window it is one line that opens, and in a narrow one it stands below the card that asks for help. **Tab** reaches it. While it has the focus, the keys belong to it, and **Esc** gives them back. From disk it has no form. `PLANNED` in `updates.js` is the list of what is planned, and has to agree with `ROADMAP.md`.
 
 `places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. One with `tube` shows only on a map with trains. To add one, start there in every way and look where it puts you.
+
+Above the list of places, and in the menu, is a field to search for a street or a place. What it finds takes the place of the rows below. It works offline. With `"search": true` in `index.js`, the page loads `tiles/search.js` the first time that somebody uses the field, and without it there is no field. `search.js` in `src/` knows short forms such as Rd and Gdns, and does not mind apostrophes, accents or a house number. Words of the district and the kind count too, as in "park road wembley" or "clapham common station". If nothing fits, it allows one wrong letter in a word of four or five letters and two in a longer one, and asks "Did you mean one of these?". The first letter has to be right. The file has no postcodes, and the page says so. On a street, a trip starts at its middle and looks along it, and a walk on a bridge starts on its deck. Elsewhere it starts on the nearest road, or for a walk on the nearest open ground. A search from the menu ends the trip once a place is chosen.
 
 While you travel, the page shows the speed in km/h, the height when flying, and the small map. On the ground it also shows the name of the road, path, square or park at the top. A new name has to last a second, and a crossing keeps the road that you follow. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 
