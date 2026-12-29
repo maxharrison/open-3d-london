@@ -1,0 +1,388 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "replaces": {
+          "way/205407099": 18
+        },
+        "opens": [
+          [
+            [
+              530408.266,
+              180355.165
+            ],
+            [
+              530411.218,
+              180361.124
+            ],
+            [
+              530392.07,
+              180370.612
+            ],
+            [
+              530400.906,
+              180388.443
+            ],
+            [
+              530401.023,
+              180388.385
+            ],
+            [
+              530403.886,
+              180394.165
+            ],
+            [
+              530406.073,
+              180393.081
+            ],
+            [
+              530403.209,
+              180387.302
+            ],
+            [
+              530419.66,
+              180379.15
+            ],
+            [
+              530422.524,
+              180384.929
+            ],
+            [
+              530424.71,
+              180383.846
+            ],
+            [
+              530421.846,
+              180378.066
+            ],
+            [
+              530424.83,
+              180376.588
+            ],
+            [
+              530415.994,
+              180358.757
+            ],
+            [
+              530415.573,
+              180358.966
+            ],
+            [
+              530412.62,
+              180353.007
+            ]
+          ]
+        ],
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_tube_stn_north_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2012-07-03",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_south_entrance_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "c33582c1d7c2852dfe100c5341d0088d125b08b5fcc48f2c230eb4ddddc30af6",
+        "far": "models/hall-far.glb",
+        "far_sha256": "41e9ee099115575fecdfea81ccb303ce400bb866647db4deb535d25b0d43d9d5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_tube_station,_Northern_Line_platform_8_June_2013.jpg",
+            "author": "Chris Sampson",
+            "date": "2013-06-08",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/northern.glb",
+        "sha256": "6e881954550de8d6ca37d66b1b6f7ca2097ecc4ff049b0c89d32eae1b51f0d8b",
+        "far": "models/northern-far.glb",
+        "far_sha256": "91591acc982af10e1b67e33c9818ea0c1f6d5053fd549a6795e72f9d4dda65b8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-bakerloo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_Southbound_Bakerloo_platform.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-20",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/bakerloo.glb",
+        "sha256": "bb9dd7b05d2ed6a64baa8f92f009b4a545a2439bc000cb165917f8cc6e9ab595",
+        "far": "models/bakerloo-far.glb",
+        "far_sha256": "84936bbf505ef50960217f8a9fdd6db24c960916551d71b00b03207a711e1a03"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-change",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_tube_station_connecting_passage,_8_June_2013.jpg",
+            "author": "Chris Sampson",
+            "date": "2013-06-08",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/change.glb",
+        "sha256": "82ea79a6adbbe9b03c88a7b0044553507b63803de84b33f1b372e3c08791f855",
+        "far": "models/change-far.glb",
+        "far_sha256": "5e75f2cd3408eddaf683c774c46762cb8ee5ced487a3297515c776d3496ac13c"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-district-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_station_District_Circle_line_look_east.JPG",
+            "author": "Sunil060902",
+            "date": "2008-08-22",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/district-1.glb",
+        "sha256": "f80efcefeef2d8a68a7f005ddbaf992a90bd149370cd80b174653cf44006dd10",
+        "far": "models/district-1-far.glb",
+        "far_sha256": "238019b0d330d5a1cc486a255435991a0acaa52b21092f8eb00abb16f15d752d"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-district-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_station_District_Circle_line_look_east.JPG",
+            "author": "Sunil060902",
+            "date": "2008-08-22",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/district-2.glb",
+        "sha256": "f97a942e9f72bece62c9c3a37e62b23614cfd8dcbf1842f7bd2043bd9c75ae98",
+        "far": "models/district-2-far.glb",
+        "far_sha256": "516f4568550b46d64a9a512a19d05dd4925ba0e7a1ba1751090d2c4c508087f6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-northern-3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_tube_station,_Northern_Line_platform_8_June_2013.jpg",
+            "author": "Chris Sampson",
+            "date": "2013-06-08",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/northern-3.glb",
+        "sha256": "e27c8249fe78af2552127476a472799ad0b07b3570bb9fc65201c0556c784be8",
+        "far": "models/northern-3-far.glb",
+        "far_sha256": "3abb321d9b25f750e67774aab91c83ca1b18b758aec626ea5b44f2aa34686597"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-northern-4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_tube_station,_Northern_Line_platform_8_June_2013.jpg",
+            "author": "Chris Sampson",
+            "date": "2013-06-08",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/northern-4.glb",
+        "sha256": "bab8a4e38137bd44f243f1d0657e8b5c5ceda5f98e534784d9979ce3be4426e1",
+        "far": "models/northern-4-far.glb",
+        "far_sha256": "199838af856bd0fd432ee59399fd28364109d44abecd1bbcaaa78346ec706993"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-bakerloo-5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_Southbound_Bakerloo_platform.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-20",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/bakerloo-5.glb",
+        "sha256": "d1fd9e4f57dfd813c64a4774bcfc42ac7222138f6e73299265795900cce2b660",
+        "far": "models/bakerloo-5-far.glb",
+        "far_sha256": "33287622d452fa7330770a4a0083ec226f08edc980a5cbea3db6f80d8c08dc19"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-embankment-tube-bakerloo-6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530408.45,
+          180373.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 5.0,
+        "reason": "Embankment Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Embankment_Southbound_Bakerloo_platform.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-20",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/bakerloo-6.glb",
+        "sha256": "f53773daf121ed24afb432c7ff8a2758adfa15a3ccea272a0aa8e4f47e070b58",
+        "far": "models/bakerloo-6-far.glb",
+        "far_sha256": "cd36bfb1adc9fdd7814ff997251520fb1f33352ee5d2bba71c9474f7ea2cb311"
+      }
+    }
+  ]
+}

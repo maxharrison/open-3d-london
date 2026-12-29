@@ -1,0 +1,200 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-nine-elms-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529986,
+          177346
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.1,
+        "reason": "Nine Elms Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "replaces": {
+          "way/972608250": 8
+        },
+        "opens": [
+          [
+            [
+              530043.116,
+              177345.342
+            ],
+            [
+              530063.297,
+              177339.498
+            ],
+            [
+              530054.949,
+              177310.672
+            ],
+            [
+              530034.769,
+              177316.516
+            ],
+            [
+              530037.962,
+              177327.543
+            ],
+            [
+              530003.382,
+              177337.557
+            ],
+            [
+              530005.204,
+              177343.848
+            ],
+            [
+              530039.784,
+              177333.835
+            ]
+          ]
+        ],
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_building.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_concourse_look_in.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_concourse_look_down.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "48a4fac3c0d714bbf534438898a9b6d8d7059cb35abb7255760e0f9680cf2995",
+        "far": "models/hall-far.glb",
+        "far_sha256": "1873e9cdca7ce6de945b5075ac2c1840280dfaf3458dea43817e696e2fb8a17b"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-nine-elms-tube-escalators",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529986,
+          177346
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.1,
+        "reason": "Nine Elms Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_concourse_look_in.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_concourse_look_down.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/escalators.glb",
+        "sha256": "40d38f3144de3938801cef3b3c3a358457bd4e1cb4f6a5581fcc9fddd36f2c84",
+        "far": "models/escalators-far.glb",
+        "far_sha256": "f833b790a95e4d10148d8bb193992c6f3575d75e50f00e69f9fed9d5027d770d"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-nine-elms-tube-island",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529986,
+          177346
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.1,
+        "reason": "Nine Elms Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_northbound_look_east.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_platform_concourse_look_east.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/island.glb",
+        "sha256": "f45ae6865889511afffbdae391aeac3a0e97a78c80f06ff0bcdf7fb15ebe903c",
+        "far": "models/island-far.glb",
+        "far_sha256": "374c6ef33eefd17d265bf2c0834f7d1f7521643ab5b67ca439ab80721b9f6f02"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-nine-elms-tube-tracks",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529986,
+          177346
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 3.1,
+        "reason": "Nine Elms Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_northbound_look_east.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Nine_Elms_stn_platform_concourse_look_east.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/tracks.glb",
+        "sha256": "f13fd13bebf4d9310287003e680f4958ed3542090d854331efc0a641bea8ee6d",
+        "far": "models/tracks-far.glb",
+        "far_sha256": "8cc44639514a03a01079ba840773705c28df7fbe2d53c6c5e3fc59a9ec88f857"
+      }
+    }
+  ]
+}

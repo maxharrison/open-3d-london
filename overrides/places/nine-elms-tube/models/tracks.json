@@ -1,0 +1,82 @@
+[
+  {
+    "station": "Nine Elms",
+    "line": "Northern",
+    "branch": "Charing Cross",
+    "platform": 1,
+    "direction": "northbound",
+    "doors": "right",
+    "stop": [
+      529988.782,
+      177355.605,
+      -17.18
+    ],
+    "points": [
+      [
+        529897.05,
+        177382.169,
+        -17.18
+      ],
+      [
+        529921.064,
+        177375.215,
+        -17.18
+      ],
+      [
+        530056.499,
+        177335.995,
+        -17.18
+      ],
+      [
+        530080.513,
+        177329.042,
+        -17.18
+      ]
+    ],
+    "estimates": [
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  },
+  {
+    "station": "Nine Elms",
+    "line": "Northern",
+    "branch": "Charing Cross",
+    "platform": 2,
+    "direction": "southbound",
+    "doors": "right",
+    "stop": [
+      529983.218,
+      177336.395,
+      -17.18
+    ],
+    "points": [
+      [
+        530074.95,
+        177309.831,
+        -17.18
+      ],
+      [
+        530050.936,
+        177316.785,
+        -17.18
+      ],
+      [
+        529915.501,
+        177356.005,
+        -17.18
+      ],
+      [
+        529891.487,
+        177362.958,
+        -17.18
+      ]
+    ],
+    "estimates": [
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  }
+]

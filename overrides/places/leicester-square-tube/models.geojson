@@ -1,0 +1,264 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-leicester-square-tube-fronts",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180800
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 20,
+        "reason": "Leicester Square station, fronts.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=6306370",
+            "author": "Sunil060902",
+            "date": "2009-01-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=6306449",
+            "author": "Sunil060902",
+            "date": "2009-01-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=6306498",
+            "author": "Sunil060902",
+            "date": "2009-01-22",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency terrain and surface models. See models/NOTES.md.",
+        "replaces": {
+          "way/139810507": 12,
+          "way/349340734": 4,
+          "way/139810508": 6
+        },
+        "opens": [
+          [
+            [
+              530008.963,
+              180848.969,
+              20.18
+            ],
+            [
+              530003.374,
+              180857.233,
+              20.18
+            ],
+            [
+              529999.915,
+              180854.894,
+              20.18
+            ],
+            [
+              530005.503,
+              180846.631,
+              20.18
+            ]
+          ],
+          [
+            [
+              529966.304,
+              180835.336
+            ],
+            [
+              529954.336,
+              180835.793
+            ],
+            [
+              529954.165,
+              180831.32
+            ],
+            [
+              529966.132,
+              180830.864
+            ]
+          ],
+          [
+            [
+              529987.104,
+              180809.425,
+              19.75
+            ],
+            [
+              529999.068,
+              180809.951,
+              19.75
+            ],
+            [
+              529998.925,
+              180813.223,
+              19.75
+            ],
+            [
+              529986.96,
+              180812.697,
+              19.75
+            ]
+          ],
+          [
+            [
+              529984.796,
+              180857.462,
+              20.43
+            ],
+            [
+              529994.77,
+              180857.662,
+              20.43
+            ],
+            [
+              529994.722,
+              180860.078,
+              20.43
+            ],
+            [
+              529984.748,
+              180859.878,
+              20.43
+            ]
+          ]
+        ],
+        "file": "models/fronts.glb",
+        "sha256": "a93c0a674324cfa8e32eed16177b3354c939e11a793e2ce701f50d9bf2a49732",
+        "far": "models/fronts-far.glb",
+        "far_sha256": "ea602d76dd870a9188ebca330f927bc1d328daf867382d406e950882d3c9b539"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-leicester-square-tube-ticket",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180800
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 20,
+        "reason": "Leicester Square station, ticket.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=143532399",
+            "author": "Rossographer ",
+            "date": "2019-02-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency terrain and surface models. See models/NOTES.md.",
+        "file": "models/ticket.glb",
+        "sha256": "343d2fb0bb0d0ec8ff4cdfc9741584e3322890462a3981d5fdc8008174d028c1",
+        "far": "models/ticket-far.glb",
+        "far_sha256": "572f0d118b77631c00ec1e124d5bbfad8f206521d2db455fc5a3200a4db2e5e3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-leicester-square-tube-escalators",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180800
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 20,
+        "reason": "Leicester Square station, escalators.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=143532399",
+            "author": "Rossographer ",
+            "date": "2019-02-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency terrain and surface models. See models/NOTES.md.",
+        "file": "models/escalators.glb",
+        "sha256": "d6c48576c80bcdd819c16ed65cc230e67a8d544e826e40179fb5d206eb73334b",
+        "far": "models/escalators-far.glb",
+        "far_sha256": "9954e8627f58c8d74588b5cdaf572a62a5d9e396cf6c980f2780a2a7d48c4fcd"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-leicester-square-tube-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180800
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 20,
+        "reason": "Leicester Square station, northern.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4588091",
+            "author": "Sunil060902",
+            "date": "2008-08-18",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency terrain and surface models. See models/NOTES.md.",
+        "file": "models/northern.glb",
+        "sha256": "0336ff71eb155be722a4513c362761d23640fce872d57c710e7108d3f205a2f3",
+        "far": "models/northern-far.glb",
+        "far_sha256": "ac9499d44dc27f992b693aae9a2e8a06222e79a14bc257e322bdba78faaa113f"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-leicester-square-tube-piccadilly",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180800
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 20,
+        "reason": "Leicester Square station, piccadilly.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4588112",
+            "author": "Sunil060902",
+            "date": "2008-08-18",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency terrain and surface models. See models/NOTES.md.",
+        "file": "models/piccadilly.glb",
+        "sha256": "ed5d514eead3f5cd56c2041c3bf4feb80c1a490b57bd36fa2605583c61aacdc9",
+        "far": "models/piccadilly-far.glb",
+        "far_sha256": "e7f8851d90353764ee78b50a586970c689581df0b784ecf2107c59b4a17ad2dc"
+      }
+    }
+  ]
+}

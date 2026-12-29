@@ -1,0 +1,538 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-halls",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Gated escalator banks below the railway concourse.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=119558017",
+            "author": "Robin Sones",
+            "date": "2013-07-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/halls.glb",
+        "sha256": "d054492e56e6c387ba5496b55368e1e60f1f72c8f6f67b859e3ff09341891b34",
+        "far": "models/halls-far.glb",
+        "far_sha256": "ffd6f6807d9a941ebbded5f2ec260d64e123d551dd847729d76a066af12234d3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-interchange",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Intermediate passages and four stairways to the Northern line.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=119558017",
+            "author": "Robin Sones",
+            "date": "2013-07-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/interchange.glb",
+        "sha256": "0ff59e5a766f4701f65ba1cf0cdea950669a34c20d6dc9d63f7b01898d4512cc",
+        "far": "models/interchange-far.glb",
+        "far_sha256": "dc266dbba1ebfe7a2fae45a9a3189c2c200bbee63c30befaae308fd866797c3b"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Northern line platforms 1 and 2, with cross passages and capped approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=150112015",
+            "author": "PEPSI697",
+            "date": "2024-07-07",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/northern.glb",
+        "sha256": "9d93a612befcc3e2719487fe0e64ba98250ecc3eced6bf1949c6277f168e8540",
+        "far": "models/northern-far.glb",
+        "far_sha256": "7a527393c962c1d1bc84af556d97cd31b6ae51c374895e1a5218f7ea9f53d179"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-bakerloo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Bakerloo platform 3 and running tunnels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=173834083",
+            "author": "Matt Brown",
+            "date": "2025-08-27",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/bakerloo.glb",
+        "sha256": "95632666d66c5b89f45bc9d37fe24ac59e3454aeee5999ecd1f41c10cd49d442",
+        "far": "models/bakerloo-far.glb",
+        "far_sha256": "4458d8179441836de90d4fc81820fbcc5c9e534783f9f8e6769bba8b995c0eac"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-baker-passages",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Bakerloo interchange passages and stairs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=119558017",
+            "author": "Robin Sones",
+            "date": "2013-07-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173834083",
+            "author": "Matt Brown",
+            "date": "2025-08-27",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/baker-passages.glb",
+        "sha256": "02162225b5e527bdbb7fb8254e307204b269758c5333e513acef9f14553f8da8",
+        "far": "models/baker-passages-far.glb",
+        "far_sha256": "530651ffe95f3daf2110a070115ef10d2608a584cf1d44ac730992b5da98fa4d"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-york-road",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "York Road entrance and three escalators.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=175997362",
+            "author": "N Chadwick",
+            "date": "2024-06-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119558017",
+            "author": "Robin Sones",
+            "date": "2013-07-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "opens": [
+          [
+            [
+              530914.717,
+              180026.303
+            ],
+            [
+              530900.079,
+              180034.5
+            ],
+            [
+              530890.416,
+              180017.245
+            ],
+            [
+              530905.054,
+              180009.048
+            ]
+          ]
+        ],
+        "file": "models/york-road.glb",
+        "sha256": "eba8e3917f279c4c216af2144dadf0c8ecb3b981a09d23c923d0a19efe94f3e7",
+        "far": "models/york-road-far.glb",
+        "far_sha256": "f6f7acdc89cac6de1b1500a2920a0d897d4d51fafe928d34d295e782dd8b0e5d"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-bakerloo-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Bakerloo platform 4 and running tunnels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=173834083",
+            "author": "Matt Brown",
+            "date": "2025-08-27",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/bakerloo-south.glb",
+        "sha256": "a7a83677c5931741557e8f7b33f2f5f8b2297c99ce6867ff77dfa8d6018bab9e",
+        "far": "models/bakerloo-south-far.glb",
+        "far_sha256": "87e86ae27c6742905115841d186480d2df1c772101d23d1d4c29a0089a6035bf"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-colonnade",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Waterloo Road entrance and ticket hall under the railway.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4487387",
+            "author": "Sunil060902",
+            "date": "2008-01-19",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=150112013",
+            "author": "PEPSI697",
+            "date": "2024-07-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119558056",
+            "author": "Robin Sones",
+            "date": "2013-07-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "opens": [
+          [
+            [
+              531165.312,
+              179965.361,
+              3.78
+            ],
+            [
+              531160.082,
+              179980.323
+            ],
+            [
+              531153.049,
+              179977.865
+            ],
+            [
+              531150.393,
+              179985.464
+            ],
+            [
+              531145.767,
+              179983.847
+            ],
+            [
+              531148.424,
+              179976.248
+            ],
+            [
+              531141.391,
+              179973.79
+            ],
+            [
+              531146.622,
+              179958.827,
+              3.78
+            ]
+          ]
+        ],
+        "file": "models/colonnade.glb",
+        "sha256": "b4f65a1a9d719369fb1c01a443a9f5b6218711c4bd14f5d0540fb43cb76fa1fe",
+        "far": "models/colonnade-far.glb",
+        "far_sha256": "2af269a0cafc67edfc11da5a14eaa2082b5d936572da165e0594de2d4818dd92"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-jubilee",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Jubilee platforms 5 and 6 with screen doors.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=3624407",
+            "author": "Badudoy",
+            "date": "2008-02-15",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=4838109",
+            "author": "Sunil060902",
+            "date": "2008-09-19",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/jubilee.glb",
+        "sha256": "d55b0cfefaeb1d7b0fba2f33bcc5d66f0871be5bc8e4c7bbee513f65b573f4b4",
+        "far": "models/jubilee-far.glb",
+        "far_sha256": "f8229ff844d4f2a717a71c1bd78825270d2d6d10ec6894fb4b16f423fecf8730"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-gallery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Jubilee escalators and cross passages.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=150112013",
+            "author": "PEPSI697",
+            "date": "2024-07-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=119558056",
+            "author": "Robin Sones",
+            "date": "2013-07-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/gallery.glb",
+        "sha256": "d19e46afdc5cbc86f56ffdfa913e5859d00c71e3c23f128ceb0f4f35f8a94485",
+        "far": "models/gallery-far.glb",
+        "far_sha256": "d0b5a8e3ce448794ed64ff1e01fa1816a1e32a5f0375fe79ee4519fcc9d458c7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-transfer",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Moving walkway to the Northern and Bakerloo lines.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=107542066",
+            "author": "Rod Allday",
+            "date": "2011-03-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/transfer.glb",
+        "sha256": "74902e2bfe0db8ffbc0d2d47eb19df7ebbf2a74229678d7068d4c1e547321fb0",
+        "far": "models/transfer-far.glb",
+        "far_sha256": "3c1f191af1036b94295adf07ad41025dfc4ebea7687f8637c8e73911d531d18e"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-city-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Waterloo and City concourse and stairs.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4428208",
+            "author": "Sunil060902",
+            "date": "2008-07-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=141581078",
+            "author": "Matt Brown",
+            "date": "2023-11-23",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/city-hall.glb",
+        "sha256": "2c8f857e196ebcf1eb08e2722c0d0f7a5a5afd25f129794f2e079495c3c92b0f",
+        "far": "models/city-hall-far.glb",
+        "far_sha256": "55f900fcd0ccac9ade77ae8fd7419bcc0f66dbec65bc73ed0a7d141d4cca2f36"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-city-platforms",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4,
+        "reason": "Waterloo and City platforms 25 and 26.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4428208",
+            "author": "Sunil060902",
+            "date": "2008-07-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=141581078",
+            "author": "Matt Brown",
+            "date": "2023-11-23",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
+        "file": "models/city-platforms.glb",
+        "sha256": "c0a9889b409cb39efcf4ac54aa46c32c4591cd0ee712aa09cb938b9908e194c2",
+        "far": "models/city-platforms-far.glb",
+        "far_sha256": "f4d5e8e989c5a6599c097cbd7d260bd87413cdba74f5b0bf1b5a8db334c6bf9c"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-waterloo-tube-casson",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531000,
+          180000
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "reason": "Four Casson Square with the York Road ticket hall open at street level.",
+        "replaces": {
+          "way/535308535": 5
+        },
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=175997362",
+            "author": "N Chadwick",
+            "date": "2024-06-09",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, way 535308535 v5, footprint and height. See models/NOTES.md.",
+        "file": "models/casson.glb",
+        "sha256": "af47db595dd4f90dfc6b6b060275eba2bbc7635b92580d9749854ef46bea87b2",
+        "far": "models/casson-far.glb",
+        "far_sha256": "743ccfa1d78f205ec08c3393e96399dac863f5c51acb3bcbfdc04b7d0d65a5f0"
+      }
+    }
+  ]
+}

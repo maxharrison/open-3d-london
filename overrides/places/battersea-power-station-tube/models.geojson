@@ -1,0 +1,343 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-power-station-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529043,
+          177255
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.6,
+        "reason": "Battersea Power Station Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "replaces": {
+          "way/925859532": 9
+        },
+        "opens": [
+          [
+            [
+              529093.411,
+              177288.352
+            ],
+            [
+              529096.109,
+              177290.63
+            ],
+            [
+              529103.805,
+              177281.514
+            ],
+            [
+              529101.107,
+              177279.237
+            ],
+            [
+              529100.333,
+              177280.154
+            ],
+            [
+              529085.051,
+              177267.252
+            ],
+            [
+              529080.194,
+              177273.006
+            ],
+            [
+              529095.476,
+              177285.907
+            ]
+          ],
+          [
+            [
+              529007.093,
+              177201.436
+            ],
+            [
+              528995.61,
+              177199.575
+            ],
+            [
+              528992.549,
+              177203.201
+            ],
+            [
+              529002.429,
+              177211.542
+            ],
+            [
+              529004.493,
+              177209.096
+            ],
+            [
+              529019.776,
+              177221.998
+            ],
+            [
+              529024.633,
+              177216.245
+            ]
+          ]
+        ],
+        "rooms": [
+          {
+            "area": [
+              [
+                529007.203,
+                177201.196
+              ],
+              [
+                528995.509,
+                177199.3
+              ],
+              [
+                528992.19,
+                177203.231
+              ],
+              [
+                529002.46,
+                177211.901
+              ],
+              [
+                529004.524,
+                177209.456
+              ],
+              [
+                529012.165,
+                177215.907
+              ],
+              [
+                529017.351,
+                177209.763
+              ]
+            ],
+            "height": 5.1
+          },
+          {
+            "area": [
+              [
+                528996.109,
+                177200.127
+              ],
+              [
+                528996.349,
+                177198.646
+              ],
+              [
+                529001.186,
+                177199.43
+              ],
+              [
+                529000.945,
+                177200.911
+              ]
+            ],
+            "height": 5.1
+          },
+          {
+            "area": [
+              [
+                529001.439,
+                177200.991
+              ],
+              [
+                529001.679,
+                177199.51
+              ],
+              [
+                529006.516,
+                177200.294
+              ],
+              [
+                529006.276,
+                177201.775
+              ]
+            ],
+            "height": 5.1
+          }
+        ],
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_stn_building_and_namesake.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_concourse_look_east_2025.jpg",
+            "author": "Sunil060902",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_west_entrance_2025_01.jpg",
+            "author": "Sunil060902",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "949b502d0144a87c312404374ecb62ffaf8f744fe0b1f9a6bdc36cd541b97f44",
+        "far": "models/hall-far.glb",
+        "far_sha256": "4d28d3febdaace36e532eeadc29ad538839d5efb30c1e4f74b3a688f717be68c"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-power-station-tube-escalators",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529043,
+          177255
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.6,
+        "reason": "Battersea Power Station Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_concourse_look_east_2025.jpg",
+            "author": "Sunil060902",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_west_entrance_2025_01.jpg",
+            "author": "Sunil060902",
+            "date": "2025-10-07",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/escalators.glb",
+        "sha256": "0a6f1dbd33048201f54ab3909cfeced5ea8250b9294737c8d7c5cd7bd7e7c311",
+        "far": "models/escalators-far.glb",
+        "far_sha256": "e4ceb275ce955e3daa5bc96bc92c34c499d1adc1aee31953346f9fea9cb34ad2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-power-station-tube-concourse",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529043,
+          177255
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.6,
+        "reason": "Battersea Power Station Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_platform1_look_east.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_escalators_west.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/concourse.glb",
+        "sha256": "f42fd0fef7c2005679ae6017c388d3c06effbedc51998f84f60271777046320d",
+        "far": "models/concourse-far.glb",
+        "far_sha256": "08a757b9c08d105a292fa43a0a117448e3433301a009083eecf12d073238228f"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-power-station-tube-island",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529043,
+          177255
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.6,
+        "reason": "Battersea Power Station Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_platform1_look_east.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_escalators_west.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/island.glb",
+        "sha256": "62bbf1982cd907982fc6e3a5c148df912dd2d248de03dd237c3f72d12f82879b",
+        "far": "models/island-far.glb",
+        "far_sha256": "4fb9dcfa72764302f0d0aea5c33580a639979a46b720452bf57cbf0d2c7211a6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-battersea-power-station-tube-tracks",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529043,
+          177255
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 4.6,
+        "reason": "Battersea Power Station Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_platform1_look_east.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_escalators_west.jpg",
+            "author": "Sunil060902",
+            "date": "2021-09-21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "file": "models/tracks.glb",
+        "sha256": "77f33ae2db5535e0a797f09b75adb127f7c17df1246bb2c917172ad0a92d682a",
+        "far": "models/tracks-far.glb",
+        "far_sha256": "dddc8a0137d4fc3d93e16282008811ea7c8cb37d9b3d17e2b8d367cdaa6d0eec"
+      }
+    }
+  ]
+}

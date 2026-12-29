@@ -1,0 +1,226 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-mornington-crescent-tube-shaft",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529211,
+          183363
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 23.72,
+        "reason": "Mornington Crescent Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_booking_hall_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/shaft.glb",
+        "sha256": "a7dd8a850bd90ce7cc082b7fe8490ef56f21a107c7b9c6542d3e9e88349a2781",
+        "far": "models/shaft-far.glb",
+        "far_sha256": "ef5ce9eb68fc240abe4c8e3aa1f2d55bd7830897f82973a78f85076df8209e19"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-mornington-crescent-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529211,
+          183363
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 23.72,
+        "reason": "Mornington Crescent Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "replaces": {
+          "way/211958882": 11
+        },
+        "opens": [
+          [
+            [
+              529184.152,
+              183344.769
+            ],
+            [
+              529178.234,
+              183344.942
+            ],
+            [
+              529178.861,
+              183366.433
+            ],
+            [
+              529184.778,
+              183366.26
+            ]
+          ]
+        ],
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_station_bldg_2020_1.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_booking_hall_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_Entrance_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "5a941f4d6ebbf12f486d52f4ef5f76cf2d29c44f6fe3fd735035010e210e3536",
+        "far": "models/hall-far.glb",
+        "far_sha256": "ea516c8e13bff0069afe148641842ec965b1a8edd02d023ee03bf313dad4babb"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-mornington-crescent-tube-landing",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529211,
+          183363
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 23.72,
+        "reason": "Mornington Crescent Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_booking_hall_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/landing.glb",
+        "sha256": "a4c3bf588ef9286478e09d4ed5bfe197c7d24d60a9f57056e3caf6a859949433",
+        "far": "models/landing-far.glb",
+        "far_sha256": "c5768edb438e4fd0867faf0c7b8ea318725d82d56df76db5389f4436cbf4caff"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-mornington-crescent-tube-stairs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529211,
+          183363
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 23.72,
+        "reason": "Mornington Crescent Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_tube_station_2024-02-08.jpg",
+            "author": "Tom Page",
+            "date": "2024-02-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/stairs.glb",
+        "sha256": "3326647a9eeb2099694a0711473e02c58a2418c384370789b745b19f17857f38",
+        "far": "models/stairs-far.glb",
+        "far_sha256": "8b796028d0f46f4401cf49645cd7d907133b3cc6f9f462d0a22d4d32b3974acf"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-mornington-crescent-tube-northern-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529211,
+          183363
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 23.72,
+        "reason": "Mornington Crescent Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_stn_northbound_look_north.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-24",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-1.glb",
+        "sha256": "6e5d9e860c82ae9153ec1d7ba389e2cd5ff8f45d8c262ab526997f37fc7c8ca4",
+        "far": "models/northern-1-far.glb",
+        "far_sha256": "9d782263a8f526b210e942fa971c876194aeff4cf935dfbdd208ceff651d1319"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-mornington-crescent-tube-northern-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529211,
+          183363
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 23.72,
+        "reason": "Mornington Crescent Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mornington_Crescent_Station_Southbound_Platform.jpg",
+            "author": "London Less Travelled",
+            "date": "2020-09-29",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/northern-2.glb",
+        "sha256": "458b58fe73b06638d66be24f9b7972d4b09fb3a70b8220a8f3a61b27ee00127b",
+        "far": "models/northern-2-far.glb",
+        "far_sha256": "c755f45cd0bed7700a369c1a1572149d7040ef26b6e41fc53d10dd442932d0d8"
+      }
+    }
+  ]
+}

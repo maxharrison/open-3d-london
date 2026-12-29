@@ -484,22 +484,25 @@ def lift_front(m, face, floor):
         box('green',.99,1.05,-.24,-.22,floor+1.05,floor+1.11)
 
 
-def spiral_stair(m, frame, bottom):
-    """Clockwise descent of 3½ turns. Both landings meet the positive y wall."""
+def spiral_stair(m, frame, bottom, steps=70):
+    """Clockwise descent of whole turns plus a half turn. Both landings meet the positive y wall."""
     def polar(i,r):
         t = -i*np.pi/10
         return frame.at(r*np.cos(t),r*np.sin(t))
 
     # Each annular wedge becomes a sloping slab in the solid.
-    for i in range(70):
-        lo,hi = bottom*(i+1)/70,bottom*i/70
+    for i in range(steps):
+        lo,hi = bottom*(i+1)/steps,bottom*i/steps
         for mat,r,R,d,h in [('iron',.95,2.95,-.19,0),('steel',2.89,2.98,0,.92)]:
             def corner(j,r,z):
                 level = lo if j==i+1 or (m.detail and mat=='iron') else hi
                 return point(polar(j,r),level+z)
+            skip = (2,4)
+            if steps>70:
+                skip = (2,3,4,5) if mat=='iron' else (0,2,4,5)
             m.hexa(mat,[corner(j,radius,z) for z in (d,h)
                         for j,radius in [(i,r),(i,R),(i+1,R),(i+1,r)]],
-                   skip=() if m.detail else (2,4))
+                   skip=() if m.detail else skip)
         if m.detail:
             m.hexa('tile',[point(polar(j,r),lo+z) for z in (0,.012)
                            for j,r in [(i+.93,.96),(i+.93,2.88),(i+1,2.88),(i+1,.96)]])
@@ -511,14 +514,14 @@ def spiral_stair(m, frame, bottom):
         for x in (.98,2.92):
             frame.box(m,'iron',side*x-.04,side*x+.04,0,3.4,h,h+.92)
     if m.detail:
-        for i in range(0,70,5):
-            m.beam('lamp',point(polar(i,1.12),bottom*i/70+2.35),
-                   point(polar(i+1,1.12),bottom*(i+1)/70+2.35),.075,.12,point(polar(i+.5,1)-frame.o,0))
+        for i in range(0,steps,5):
+            m.beam('lamp',point(polar(i,1.12),bottom*i/steps+2.35),
+                   point(polar(i+1,1.12),bottom*(i+1)/steps+2.35),.075,.12,point(polar(i+.5,1)-frame.o,0))
 
 
-def spiral_shaft(m, shaft, H):
+def spiral_shaft(m, shaft, H, steps=70):
     # The box around the flights has one top doorway and one bottom doorway.
-    spiral_stair(m,shaft,H)
+    spiral_stair(m,shaft,H,steps)
     box = lambda *args: shaft.box(m,*args)
     box('iron',-3.45,3.45,-3.45,3.45,H-.42,H-.2)
     for x in (-3.4,3.4):

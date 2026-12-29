@@ -258,6 +258,13 @@ def steps(m,e,length,w,top,bottom):
 def railway(m):
     steps(m,suburban,10,2,-3,H)
     suburban.box(m,'tile',-.14,0,-2,2,-3,.2)
+    # A housing over the stair, too high to step on, so that nobody falls into
+    # the cut from the floor of the railway station.
+    for y in (-2.17,2.17):
+        suburban.box(m,'tile',-.14,10,y-.07,y+.07,-4.6,1.1)
+    for x in (-.09,9.85):
+        suburban.box(m,'tile',x-.05,x+.05,-2.1,2.1,.19 if x<0 else -4.2,1.1)
+    suburban.box(m,'steel',-.2,10.06,-2.3,2.3,1.1,1.26)
     gate(m,suburban,-3,1.86)
 
 

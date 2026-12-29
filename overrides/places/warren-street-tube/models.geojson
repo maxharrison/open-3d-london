@@ -1,0 +1,350 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "replaces": {
+          "way/227879539": 18
+        },
+        "opens": [
+          [
+            [
+              529264.476,
+              182264.544
+            ],
+            [
+              529253.01,
+              182259.683
+            ],
+            [
+              529244.148,
+              182280.589
+            ],
+            [
+              529255.991,
+              182284.528
+            ],
+            [
+              529262.192,
+              182283.657
+            ],
+            [
+              529267.317,
+              182271.566
+            ],
+            [
+              529267.606,
+              182270.677
+            ],
+            [
+              529267.735,
+              182269.752
+            ],
+            [
+              529267.702,
+              182268.819
+            ],
+            [
+              529267.508,
+              182267.907
+            ],
+            [
+              529267.158,
+              182267.041
+            ],
+            [
+              529266.663,
+              182266.25
+            ],
+            [
+              529266.038,
+              182265.557
+            ],
+            [
+              529265.302,
+              182264.982
+            ]
+          ]
+        ],
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Warren_Street_Entrance_building_2020.jpg",
+            "author": "TheFrog001",
+            "date": "2020-07-05",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ticket_Hall,_Warren_Street_Station_-_geograph.org.uk_-_7176193.jpg",
+            "author": "N Chadwick",
+            "date": "2022-03-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "bd3f6ca0ca2e200a8b543dde123c3030bde8eb12bf3deab4be9e6054f0e21feb",
+        "far": "models/hall-far.glb",
+        "far_sha256": "9ddc6843a850c7b4aa46333ec939589ecfb31f367b1f8c00b85e6f764a6175b4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ticket_Hall,_Warren_Street_Station_-_geograph.org.uk_-_7176193.jpg",
+            "author": "N Chadwick",
+            "date": "2022-03-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/northern.glb",
+        "sha256": "2a966a5185f44a8e0454e48fed0e7c733c01b9d44bdb9ec96763ae3d5e5b6a11",
+        "far": "models/northern-far.glb",
+        "far_sha256": "79dbf23c6409f2ca63550be69bf58975d92612544c5b27b35be1651b3bdeeb65"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-victoria",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ticket_Hall,_Warren_Street_Station_-_geograph.org.uk_-_7176193.jpg",
+            "author": "N Chadwick",
+            "date": "2022-03-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/victoria.glb",
+        "sha256": "a80ac9a4d9f59a55a340422582af6299e0d13637f1bab14619dfc697b2a02671",
+        "far": "models/victoria-far.glb",
+        "far_sha256": "c6b47a8d71336f0ee54eb9519e7703008587cc9375c90aabf6ee3a5852933f5a"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-interchange",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ticket_Hall,_Warren_Street_Station_-_geograph.org.uk_-_7176193.jpg",
+            "author": "N Chadwick",
+            "date": "2022-03-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/interchange.glb",
+        "sha256": "d82ba9adbd63a42577c38958ed382673f1105995c7ba93a68e66e89ef4db12f0",
+        "far": "models/interchange-far.glb",
+        "far_sha256": "4183220e03f449276396a8a0e3ca64964a93ddebedccca3a4a743c245e3ba3a6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-upper",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ticket_Hall,_Warren_Street_Station_-_geograph.org.uk_-_7176193.jpg",
+            "author": "N Chadwick",
+            "date": "2022-03-27",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/upper.glb",
+        "sha256": "55587d450ee49b74440a51e5a491b50fc95457e251a6cfd3dc390b74305b7fb6",
+        "far": "models/upper-far.glb",
+        "far_sha256": "9ddcbf6d64335e6ece1c7b0c107a31b489a32187ed8573f21e665b2fdefd579b"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-northern-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Warren_Street_stn_Northern_northbound_look_north.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-1.glb",
+        "sha256": "d05b0ed22b533657caeee0cb07faef4cd4a45a4dc220d5cb005ce2592b984f6f",
+        "far": "models/northern-1-far.glb",
+        "far_sha256": "f9a93efad4eb1bc9f337e49493f08767e31a27eafb2b1cf4af7161b179e2317e"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-northern-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Warren_Street_stn_Northern_northbound_look_north.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-2.glb",
+        "sha256": "098639ee29a628508e0d7d09ec529e354f9d6ee5068c71d11dae7ddf997380d7",
+        "far": "models/northern-2-far.glb",
+        "far_sha256": "01a5d31db38ccb264a48840260d21358b54dea74d15ded185c2b70be2e06cb0a"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-victoria-3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Warren_Street_stn_Victoria_northbound_looking_north.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/victoria-3.glb",
+        "sha256": "5dbea5daec3c2de688f26ecea03c04b970a58788b627dddbb47e91c50e9b2727",
+        "far": "models/victoria-3-far.glb",
+        "far_sha256": "540f3cd8f4afb98989b40b48bea2f1ad66197ec3fa448751d40cad3fb404d228"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-warren-street-tube-victoria-4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529279,
+          182270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.55,
+        "reason": "Warren Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Warren_Street_stn_Victoria_northbound_looking_north.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/victoria-4.glb",
+        "sha256": "405743b6ecb823023badeb521efa90dc50fa06a1a1c90d334c3db0c4afb09332",
+        "far": "models/victoria-4-far.glb",
+        "far_sha256": "402b253a33f4882b32169ede8c56da312d8b0711d2af4bd5c6af96e51f3a5bcd"
+      }
+    }
+  ]
+}

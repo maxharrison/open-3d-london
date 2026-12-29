@@ -123,9 +123,9 @@
           ]
         ],
         "file": "models/suburban.glb",
-        "sha256": "947651c94da45fbb70744e772c8638fdd2d04702e69b7fee1a89ddc920604572",
+        "sha256": "a7cf1c47a65b934e70fc51f119ad85aa221251998cd52eceb91b125470645ef5",
         "far": "models/suburban-far.glb",
-        "far_sha256": "82693d79cc90a41573b1e4e6f7eb6939e2967fd77097c912384f0981b5cb7f99",
+        "far_sha256": "ef141ae844368d0ef561ca151af36c612d148d834ab20efbb7881b9621d9eb3b",
         "source": "OSM Euston n3663368461 v24, Charing Cross tracks w110643741 v9 and w230065330 v23. Environment Agency DTM. TfL station depths FOI-0493-2223 and TfL layout via IanVisits. See models/NOTES.md."
       }
     },

@@ -1,0 +1,561 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-bakerloo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_station_Bakerloo_line_Platform_1_Northbound_-_August_2024.jpg",
+            "author": "Captain Galaxy",
+            "date": "2024-08-30",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "file": "models/bakerloo.glb",
+        "sha256": "853833c30c23ce1d7b36fc6b5d922588442f797262387ffd618d7c2d5ff6637c",
+        "far": "models/bakerloo-far.glb",
+        "far_sha256": "28001340eb2d3f77a26470420bca470121ec62a4b2b7613a007513ac75861b74"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Northern_line_platform_-_geograph.org.uk_-_7424080.jpg",
+            "author": "Bryn Holmes",
+            "date": "2018-08-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/northern.glb",
+        "sha256": "44f50f349ce2a35de17f0604cdec434d0734d5a9b84792766f24867b8b5f187c",
+        "far": "models/northern-far.glb",
+        "far_sha256": "c80ebb658c19f1d036b6eb51371d0a667298dd1a2779c61d7344fbcde5c6bf05"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "opens": [
+          [
+            [
+              530061.54,
+              180427.545,
+              9.3
+            ],
+            [
+              530058.7,
+              180427.545,
+              9.3
+            ],
+            [
+              530058.7,
+              180436.975,
+              9.3
+            ],
+            [
+              530061.54,
+              180436.975,
+              9.3
+            ]
+          ],
+          [
+            [
+              530081.16,
+              180448.355,
+              10.1
+            ],
+            [
+              530083.68,
+              180448.355,
+              10.1
+            ],
+            [
+              530083.68,
+              180440.025,
+              10.1
+            ],
+            [
+              530081.16,
+              180440.025,
+              10.1
+            ]
+          ],
+          [
+            [
+              530087.19,
+              180444.945,
+              9.9
+            ],
+            [
+              530089.75,
+              180444.945,
+              9.9
+            ],
+            [
+              530089.75,
+              180437.025,
+              9.9
+            ],
+            [
+              530087.19,
+              180437.025,
+              9.9
+            ]
+          ],
+          [
+            [
+              530226.772,
+              180532.421,
+              12.4
+            ],
+            [
+              530228.476,
+              180534.693,
+              12.4
+            ],
+            [
+              530237.284,
+              180528.087,
+              12.4
+            ],
+            [
+              530235.58,
+              180525.815,
+              12.4
+            ]
+          ],
+          [
+            [
+              530245.532,
+              180519.901,
+              11.9
+            ],
+            [
+              530243.828,
+              180517.629,
+              11.9
+            ],
+            [
+              530237.06,
+              180522.705,
+              11.9
+            ],
+            [
+              530238.764,
+              180524.977,
+              11.9
+            ]
+          ],
+          [
+            [
+              530173.039,
+              180479.102,
+              12.4
+            ],
+            [
+              530170.767,
+              180480.806,
+              12.4
+            ],
+            [
+              530177.889,
+              180490.302,
+              12.4
+            ],
+            [
+              530180.161,
+              180488.598,
+              12.4
+            ]
+          ],
+          [
+            [
+              530151.578,
+              180510.329,
+              12.5
+            ],
+            [
+              530153.282,
+              180512.601,
+              12.5
+            ],
+            [
+              530162.01,
+              180506.055,
+              12.5
+            ],
+            [
+              530160.306,
+              180503.783,
+              12.5
+            ]
+          ],
+          [
+            [
+              530220.436,
+              180496.123,
+              11.8
+            ],
+            [
+              530218.732,
+              180493.851,
+              11.8
+            ],
+            [
+              530211.012,
+              180499.641,
+              11.8
+            ],
+            [
+              530212.716,
+              180501.913,
+              11.8
+            ]
+          ],
+          [
+            [
+              530217.696,
+              180456.703,
+              11.8
+            ],
+            [
+              530215.044,
+              180453.167,
+              11.8
+            ],
+            [
+              530200.556,
+              180464.033,
+              11.8
+            ],
+            [
+              530203.208,
+              180467.569,
+              11.8
+            ]
+          ]
+        ],
+        "rooms": [
+          {
+            "area": [
+              [
+                530221.0,
+                180496.0
+              ],
+              [
+                530212.68,
+                180502.24
+              ],
+              [
+                530210.688,
+                180499.584
+              ],
+              [
+                530219.008,
+                180493.344
+              ]
+            ],
+            "height": 5.6
+          },
+          {
+            "area": [
+              [
+                530218.26,
+                180456.58
+              ],
+              [
+                530203.172,
+                180467.896
+              ],
+              [
+                530200.232,
+                180463.976
+              ],
+              [
+                530215.32,
+                180452.66
+              ]
+            ],
+            "height": 5.6
+          }
+        ],
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_main_line_stn_tube_station_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-06-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_tube_stn_subway_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-06-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Subway_Entrance_(52149745990).jpg",
+            "author": "Chad Davis from Minneapolis, United States",
+            "date": "2019-04-30",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "5a62f69288158b3d66d9f49df3bab47143045a4033222f8f000a32b31d07a869",
+        "far": "models/hall-far.glb",
+        "far_sha256": "565b03b7fe692d7b832cf9315afb92fffd5cb519b3b777c33465babe4b2cdfc3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-strand",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_main_line_stn_tube_station_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-06-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_tube_stn_subway_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-06-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Subway_Entrance_(52149745990).jpg",
+            "author": "Chad Davis from Minneapolis, United States",
+            "date": "2019-04-30",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/strand.glb",
+        "sha256": "4e5ef0ce48b70654da31963b2c0e15c68072f699ccd28e9f9d79e12574da4c10",
+        "far": "models/strand-far.glb",
+        "far_sha256": "d228d22abbc57d0cf8e65facecc9d35c0062669d47cb67552b31c608e5540cb9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_main_line_stn_tube_station_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-06-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_tube_stn_subway_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2009-06-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Subway_Entrance_(52149745990).jpg",
+            "author": "Chad Davis from Minneapolis, United States",
+            "date": "2019-04-30",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "file": "models/link.glb",
+        "sha256": "6990ae64bb58b034ee9b99432939725eaf150ac6e0b578c23114cac617934ba4",
+        "far": "models/link-far.glb",
+        "far_sha256": "fe7c28af4248ffbf162b987cf810497ae827839293076f5ae2e7eec2025b74e2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-bakerloo-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_station_Bakerloo_line_Platform_1_Northbound_-_August_2024.jpg",
+            "author": "Captain Galaxy",
+            "date": "2024-08-30",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "file": "models/bakerloo-1.glb",
+        "sha256": "2e15c4f5ae20544b23b4aa6f80d3e6cafaac1f8743f6f0226296cb4408103fb1",
+        "far": "models/bakerloo-1-far.glb",
+        "far_sha256": "4d643cc3eef248f91aa6a7f00085dd31480e15e2c8cb43b91b89b4ce516f554a"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-bakerloo-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_station_Bakerloo_line_Platform_1_Northbound_-_August_2024.jpg",
+            "author": "Captain Galaxy",
+            "date": "2024-08-30",
+            "licence": "CC BY 4.0"
+          }
+        ],
+        "file": "models/bakerloo-2.glb",
+        "sha256": "6e26e7f03d8d9d0954bbd9e6556bbefcdf1f154efacc0f0c99eefd96180b02ac",
+        "far": "models/bakerloo-2-far.glb",
+        "far_sha256": "f3a21f8909f7af7a6ca39a6fc565ba235a2eca9cc3e1d012cfac192eb01e48f8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-northern-5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Northern_line_platform_-_geograph.org.uk_-_7424080.jpg",
+            "author": "Bryn Holmes",
+            "date": "2018-08-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/northern-5.glb",
+        "sha256": "f3b30c38d7a1acfe92b5d92c62a0a52c6cd157684fbf494c03c85d8ad67c2301",
+        "far": "models/northern-5-far.glb",
+        "far_sha256": "54f4dc761073825458a16686f159dc37485449cd6eea32da585494c21218ae02"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-charing-cross-tube-northern-6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530000,
+          180600
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 11.8,
+        "reason": "Charing Cross Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Northern_line_platform_-_geograph.org.uk_-_7424080.jpg",
+            "author": "Bryn Holmes",
+            "date": "2018-08-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "file": "models/northern-6.glb",
+        "sha256": "690a1f4403fe6233c4953672d024ed5c74d2ed6b8c3c8dfe3ba4c37a7a841cfe",
+        "far": "models/northern-6-far.glb",
+        "far_sha256": "44d780a83c0c776e87d75bfc2858e0cdc0140b7271878d26870808bd4b43c878"
+      }
+    }
+  ]
+}

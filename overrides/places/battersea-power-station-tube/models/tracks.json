@@ -1,0 +1,82 @@
+[
+  {
+    "station": "Battersea Power Station",
+    "line": "Northern",
+    "branch": "Charing Cross",
+    "platform": 1,
+    "direction": "northbound",
+    "doors": "right",
+    "stop": [
+      529039.355,
+      177259.317,
+      -14.48
+    ],
+    "points": [
+      [
+        528959.124,
+        177191.583,
+        -14.48
+      ],
+      [
+        528978.227,
+        177207.71,
+        -14.48
+      ],
+      [
+        529100.484,
+        177310.924,
+        -14.48
+      ],
+      [
+        529119.586,
+        177327.052,
+        -14.48
+      ]
+    ],
+    "estimates": [
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  },
+  {
+    "station": "Battersea Power Station",
+    "line": "Northern",
+    "branch": "Charing Cross",
+    "platform": 2,
+    "direction": "southbound",
+    "doors": "right",
+    "stop": [
+      529046.645,
+      177250.683,
+      -14.48
+    ],
+    "points": [
+      [
+        529126.876,
+        177318.417,
+        -14.48
+      ],
+      [
+        529107.773,
+        177302.29,
+        -14.48
+      ],
+      [
+        528985.516,
+        177199.076,
+        -14.48
+      ],
+      [
+        528966.414,
+        177182.948,
+        -14.48
+      ]
+    ],
+    "estimates": [
+      "rail offset",
+      "train midpoint",
+      "tunnel ends"
+    ]
+  }
+]

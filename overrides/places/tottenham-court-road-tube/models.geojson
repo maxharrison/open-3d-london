@@ -1,0 +1,430 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-pavilions",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Glass entrances 3 and 4 at Centre Point.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=153088921",
+            "author": "N Chadwick",
+            "date": "2019-11-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=135724076",
+            "author": "Christopher Hilton",
+            "date": "2016-12-22",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "replaces": {
+          "way/628699078": 7,
+          "way/1149508484": 1,
+          "way/1149508485": 1,
+          "way/1149508486": 2
+        },
+        "opens": [
+          [
+            [
+              529844.668,
+              181364.305,
+              25.9
+            ],
+            [
+              529848.339,
+              181349.859,
+              25.9
+            ],
+            [
+              529854.673,
+              181351.468,
+              25.9
+            ],
+            [
+              529851.001,
+              181365.914,
+              25.9
+            ]
+          ],
+          [
+            [
+              529861.848,
+              181323.236
+            ],
+            [
+              529858.176,
+              181337.682
+            ],
+            [
+              529851.842,
+              181336.072
+            ],
+            [
+              529855.514,
+              181321.626
+            ]
+          ]
+        ],
+        "file": "models/pavilions.glb",
+        "sha256": "8d538eff7004a19b244c560ec67c9e7d60cec9750f669c8cb36464bbb3766018",
+        "far": "models/pavilions-far.glb",
+        "far_sha256": "e3281b69801e4c22cffbdd58ff371e27faadb0caa8abd69bce736637145d91ae"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Ticket hall below the plaza.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=128558374",
+            "author": "Matt Harrop",
+            "date": "2015-03-22",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/hall.glb",
+        "sha256": "b6f57f78678786fba0e12b410a2a0986fc20d1288b917bc609e63002390e89eb",
+        "far": "models/hall-far.glb",
+        "far_sha256": "ea4fc5dd9fca4ec0a1744db176e06bdd1a81995660083f2493ad1b2be938fa75"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-approach",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Northern line approach and cross passages.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=128558374",
+            "author": "Matt Harrop",
+            "date": "2015-03-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=143939670",
+            "author": "Sunil060902",
+            "date": "2024-01-12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=138153325",
+            "author": "Matt Brown",
+            "date": "2023-09-20",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=160699757",
+            "author": "Bryn Holmes",
+            "date": "2020-10-12",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/approach.glb",
+        "sha256": "228439b2142c6b044a03339e34834f1f2d55afbf4e04a5c2b964eb7f4e7dd1be",
+        "far": "models/approach-far.glb",
+        "far_sha256": "92faaa23554fd34f136c508fd7bd75b96318ac6dc64dbd7785b11462191a5b31"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-northern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Northern platforms 3 and 4.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=143939670",
+            "author": "Sunil060902",
+            "date": "2024-01-12",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/northern.glb",
+        "sha256": "6e41befe2328df2a4075592cbd8be55207c48e859d4437bd06e11c5d97808a82",
+        "far": "models/northern-far.glb",
+        "far_sha256": "42908fd337efffdd4c4464e21ff5de3f0035b7fa09d3595787dd0c7d78da1107"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-central-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Central line bank and tiled connections.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=128558374",
+            "author": "Matt Harrop",
+            "date": "2015-03-22",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=138153325",
+            "author": "Matt Brown",
+            "date": "2023-09-20",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/central-link.glb",
+        "sha256": "b43bb52d8a57d4706c64139164080a071c691c666f42225f6e675a6a38b96097",
+        "far": "models/central-link-far.glb",
+        "far_sha256": "392a743ce1534ed029ba76b4230d2a02ff141f9fd3a7e1a86655c67ff77ecdb5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-central",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Central platforms 1 and 2.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=4428106",
+            "author": "Sunil060902",
+            "date": "2008-07-22",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/central.glb",
+        "sha256": "6154896fea6feaf2d9af6abf21a13d0f134745e5ea90903ed42d205b7f9c2817",
+        "far": "models/central-far.glb",
+        "far_sha256": "5b17f5fb28c0815e83d49116d0596ad80b36b33d220c4f9980fd474b46fd465e"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-dean",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Dean Street entrance hall.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=151749640",
+            "author": "Matt Brown",
+            "date": "2024-08-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=146026529",
+            "author": "Matt Brown",
+            "date": "2024-02-28",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "replaces": {
+          "way/1208105511": 2
+        },
+        "opens": [
+          [
+            [
+              529553.576,
+              181292.862
+            ],
+            [
+              529558.704,
+              181278.769
+            ],
+            [
+              529563.343,
+              181280.457
+            ],
+            [
+              529558.216,
+              181294.55
+            ]
+          ]
+        ],
+        "file": "models/dean.glb",
+        "sha256": "3706440f49f1fbe70a3e681ecab5689aeed0121e5bfb5fc03fb1fe333153c9c5",
+        "far": "models/dean-far.glb",
+        "far_sha256": "66074789a1edec6285e259e6dffa44b6391978e7392e966e15b820e5fcd6cacc"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-elizabeth-link",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Elizabeth line interchange and approaches.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=151749640",
+            "author": "Matt Brown",
+            "date": "2024-08-21",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=168239929",
+            "author": "Jeremy Bolwell",
+            "date": "2024-06-17",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=158124653",
+            "author": "Roy Katzenberg",
+            "date": "2023-04-21",
+            "licence": "CC BY 2.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/elizabeth-link.glb",
+        "sha256": "74951b697b8c76d5e75943c4c328327721290c44c5e14686282cb362e52b5193",
+        "far": "models/elizabeth-link-far.glb",
+        "far_sha256": "7bfdd69c6c28918674400bd3a6815f1c49aa952198b26bdfefa506991d4f1b17"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-eastbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Elizabeth eastbound platform A.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=133412901",
+            "author": "ShoreditchHighStreet",
+            "date": "2022-05-24",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/eastbound.glb",
+        "sha256": "92406d21a4d75c194605502d07b90000bad1a20bc1a240439549d9f7d51e1e44",
+        "far": "models/eastbound-far.glb",
+        "far_sha256": "e19b151355642ff2676ba0b1806e15b5e4f89c7b10435feaa3003cca332d6c40"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-tottenham-court-road-tube-westbound",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529800,
+          181400
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 25.5,
+        "reason": "Elizabeth westbound platform B.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=133412901",
+            "author": "ShoreditchHighStreet",
+            "date": "2022-05-24",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md.",
+        "file": "models/westbound.glb",
+        "sha256": "b4a6e26842817b8288a392da5f4d87dc6ba21d2886007b1b8e1483cc5ba59aea",
+        "far": "models/westbound-far.glb",
+        "far_sha256": "07ced3c84bc8843369122be95795b4c7b121cf3ff7ddf1d13b5a4a5a4abb7abc"
+      }
+    }
+  ]
+}

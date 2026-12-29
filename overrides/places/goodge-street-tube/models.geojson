@@ -1,0 +1,220 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-goodge-street-tube-shaft",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529539,
+          181829
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.5,
+        "reason": "Goodge Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Goodge_Street_ticket_area.jpg",
+            "author": "Wikigabriel11",
+            "date": "2013-04-04",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/shaft.glb",
+        "sha256": "c82943e3452be7095bf8b2e278798b6ce78147ca84627e4fcb59367968b78b68",
+        "far": "models/shaft-far.glb",
+        "far_sha256": "e4c04f4a6ff45ee0ef6f0efc53d72acb1204f6b12974060695c0d014fe627acb"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-goodge-street-tube-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529539,
+          181829
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.5,
+        "reason": "Goodge Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "replaces": {
+          "way/230341556": 36
+        },
+        "opens": [
+          [
+            [
+              529524.142,
+              181837.905
+            ],
+            [
+              529512.408,
+              181830.177
+            ],
+            [
+              529521.523,
+              181816.339
+            ],
+            [
+              529533.256,
+              181824.067
+            ]
+          ]
+        ],
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Goodge_Street_stn_entrance.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-21",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Goodge_Street_ticket_area.jpg",
+            "author": "Wikigabriel11",
+            "date": "2013-04-04",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/hall.glb",
+        "sha256": "b5cbbec000bbf74821947b1190c9fafeffb98a0e990ab052196f8b93121535fc",
+        "far": "models/hall-far.glb",
+        "far_sha256": "3743081069394b82426694c617b6c5a2e669229160668facea076f341217205b"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-goodge-street-tube-stairs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529539,
+          181829
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.5,
+        "reason": "Goodge Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Goodge_Street_Stairs_to_Platform_level_2021.jpg",
+            "author": "TheFrog001",
+            "date": "2021-05-08",
+            "licence": "CC0"
+          }
+        ],
+        "file": "models/stairs.glb",
+        "sha256": "e011ae64989d4c4f4330233c6cedc47e8c23a59b02b7e1cde08ecf9b929dac5b",
+        "far": "models/stairs-far.glb",
+        "far_sha256": "af167afb80403575b1be2ca41338eef406f9ef804cacd5df8a30431c8a0e6236"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-goodge-street-tube-landing",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529539,
+          181829
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.5,
+        "reason": "Goodge Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Goodge_Street_ticket_area.jpg",
+            "author": "Wikigabriel11",
+            "date": "2013-04-04",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/landing.glb",
+        "sha256": "959de861c09465b403b0f8375192259044c73775a09e9ef30102265c0334eca9",
+        "far": "models/landing-far.glb",
+        "far_sha256": "6d745b0c1028c7b37b6c66613178b1a5334b35f1d21f6a14c7954e987e1f35fd"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-goodge-street-tube-northern-1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529539,
+          181829
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.5,
+        "reason": "Goodge Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Goodge_Street_stn_northbound.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-1.glb",
+        "sha256": "ab5574ecef5cf59f1c77288d9e9921d80f24d1f3bd13c56fd94a11138ab9c882",
+        "far": "models/northern-1-far.glb",
+        "far_sha256": "5448c0628eb9cb186e88853eef97d6ff48b4ea866fc623f9315c709511083179"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-goodge-street-tube-northern-2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529539,
+          181829
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "alone": true,
+        "level": 27.5,
+        "reason": "Goodge Street Underground. Internal widths and passage alignments estimated.",
+        "source": "OSM objects in models/NOTES.md. EA DTM 1 m. TfL station depths FOI-0493-2223 and indicative layout via IanVisits.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Goodge_Street_stn_northbound.JPG",
+            "author": "Sunil060902",
+            "date": "2008-07-21",
+            "licence": "CC BY-SA 3.0"
+          }
+        ],
+        "file": "models/northern-2.glb",
+        "sha256": "2c4b0713995cecbb71aac5c1a9b45263e9f74be3b4d51015f571921ff3e88054",
+        "far": "models/northern-2-far.glb",
+        "far_sha256": "0aa80c9c3a71c9f67b85940b4259463fdf8eb29724bd5a8d08cfa9645bc0d7ea"
+      }
+    }
+  ]
+}
