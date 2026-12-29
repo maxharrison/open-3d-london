@@ -34,6 +34,8 @@ APART, ABOVE, CROSSING, WIDE = 6.2, 4.35, 80, 9
 NEXT = 4000
 # A corner of the track lies at most this far from the smooth course, in metres.
 CLOSE = .03
+# Lines with other trains and other tunnels than the deep Tube, which the page does not have yet.
+OTHER = {"DLR", "District", "Circle", "Hammersmith & City", "Metropolitan"}
 DOORS = {"right": 1, "left": -1, "both": 0}
 
 
@@ -42,7 +44,8 @@ def stations(names):
     found = defaultdict(list)
     for path in sorted({props["folder"] / "models/tracks.json" for props in entries(names)}):
         for track in json.loads(path.read_text()) if path.exists() else ():
-            found[track["line"]].append(track | {"points": np.array(track["points"], dtype=float)})
+            if track["line"] not in OTHER:
+                found[track["line"]].append(track | {"points": np.array(track["points"], dtype=float)})
     return found
 
 
@@ -132,6 +135,8 @@ class Network:
             ways = (self.points[ahead] - self.points[here]) * (1 if forward else -1)
             size = np.linalg.norm(ways, axis=1)
             best = (ways @ way / size).argmax()
+            if ways[best] @ way <= 0:
+                break
             here, way, total = ahead[best], ways[best] / size[best], total + size[best]
         return np.array(found if forward else found[::-1])
 
@@ -179,24 +184,25 @@ class Track:
             way = dense(way) if len(way) > 1 else np.empty((0, 2))
             ends = [paths[number - 1][-1]] if number else []
             ends += [paths[number][0]] if number < len(order) else []
-            free = min(FREE, len(way) * STEP / 2.2) if len(ends) == 2 else FREE
-            along = np.arange(len(way)) * STEP
-            kept = np.ones(len(way), dtype=bool)
-            if number:
-                kept &= along > free
-            if number < len(order):
-                kept &= along < along[-1] - free if len(way) else False
-            course = [end[None, :2] for end in ends]
-            course.insert(1 if number else 0, way[kept])
-            whole = dense(np.concatenate(course))
-            near = cKDTree(way[kept]).query(whole)[0] < STEP if kept.any() else np.zeros(len(whole), dtype=bool)
-            cut = slice(1 if number else 0, -1 if number < len(order) else None)
-            guide.append(whole[cut])
-            pull.append(near[cut].astype(float))
-            low, high = (end[2] for end in (ends * 2)[:2])
-            share = np.linspace(0, 1, len(whole))[cut]
-            self.height.append(low + (high - low) * share ** 2 * (3 - 2 * share))
-            self.fixed.append(np.zeros(len(guide[-1]), dtype=bool))
+            if len(way) or len(ends) == 2:  # A track ends at the station if it ends there in OSM.
+                free = min(FREE, len(way) * STEP / 2.2) if len(ends) == 2 else FREE
+                along = np.arange(len(way)) * STEP
+                kept = np.ones(len(way), dtype=bool)
+                if number:
+                    kept &= along > free
+                if number < len(order):
+                    kept &= along < along[-1] - free if len(way) else False
+                course = [end[None, :2] for end in ends]
+                course.insert(1 if number else 0, way[kept])
+                whole = dense(np.concatenate(course))
+                near = cKDTree(way[kept]).query(whole)[0] < STEP if kept.any() else np.zeros(len(whole), dtype=bool)
+                cut = slice(1 if number else 0, -1 if number < len(order) else None)
+                guide.append(whole[cut])
+                pull.append(near[cut].astype(float))
+                low, high = (end[2] for end in (ends * 2)[:2])
+                share = np.linspace(0, 1, len(whole))[cut]
+                self.height.append(low + (high - low) * share ** 2 * (3 - 2 * share))
+                self.fixed.append(np.zeros(len(guide[-1]), dtype=bool))
             if number < len(order):
                 points = dense(paths[number], 1)
                 guide.append(points[:, :2])
@@ -288,8 +294,8 @@ def part(tracks):
                         track.guide[at] = track.plan[at] + way * (2 if one.fixed[a] or two.fixed[b] else 1)
                         track.pull[at] = max(track.pull[at], 30)
             if (cross & close).any():
-                # The one on the lower layer goes below, or else the one that is lower on the whole. Both give way.
-                first = 1 if (one.layer, one.height.mean()) > (two.layer, two.height.mean()) else -1
+                # The one on the lower layer goes below, or else the one that is lower there. Both give way.
+                first = 1 if (one.layer, drop[cross].mean()) > (two.layer, 0) else -1
                 gap = 1.01 * ABOVE * np.sqrt(1 - (away / APART) ** 2, where=cross, out=np.zeros(len(away)))
                 lack = np.maximum(gap - first * drop, 0) / 2
                 for track, at, way in ((one, near, first), (two, k, -first)):

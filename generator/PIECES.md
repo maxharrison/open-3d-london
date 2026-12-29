@@ -212,11 +212,11 @@ One row for each track, in the direction of travel. A line can have more than tw
 
 - The points are the top of the rails, with the same coordinates as `models.js`. Straight lines between them stay within 3 cm of the course.
 - `from`, `to` and `stop` are metres along these lines. The page builds the tunnel everywhere but between `from` and `to`, where the model of a station has its own. The middle of a train stands at `stop`.
-- At a mouth the track is straight for 3 m on both sides. It runs on for about 170 m beyond the first and the last station.
+- At a mouth the track is straight for 3 m on both sides. It runs on for about 170 m beyond the first and the last station, but only for 3 m where the track of OSM ends in the station.
 - Outside the stations, two tracks at the same depth are at least 4.5 m apart, and 4.3 m where one passes over the other.
 - `doors` is 1 for the right side, -1 for the left and 0 for both.
 
-`lines.py` writes the file at the end of a build, from `models/tracks.json` of each station on the map and from the course in OSM. For a map of many pieces, write it once at the end.
+`lines.py` writes the file at the end of a build, from `models/tracks.json` of each station on the map and from the course in OSM. The DLR and the lines just below the street are not in it, because their trains and tunnels are different. For a map of many pieces, write it once at the end.
 
 ### Far file of a cell
 
