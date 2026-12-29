@@ -227,6 +227,9 @@ def estimator(outlines, gardens, sites, lidar):
             return row
         usual = height or building[3]
         over = [part[0] for part in rows if not building or (part[3] or building[3]) > usual + 1]
+        # Other buildings can stand on a podium. One that covers all of this one is a podium itself.
+        over += [other for other in everyone.geometries[everyone.query(polygon, predicate="intersects")]
+                 if 1 < other.intersection(polygon).area < .9 * polygon.area]
         free = polygon.difference(s.union_all(over)) if over else polygon
         found = lidar.measure(free) if free.area >= SPOT and not free.buffer(-2).is_empty else None
         if not found:
