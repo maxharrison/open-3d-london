@@ -204,13 +204,22 @@ def front(m, detail):
         upper_floor(w, FRONT, BACK, FRONT, detail)
     # The terrace over the shops, with its ceiling.
     c0, c1, l0 = CANOPY
-    box(m, BLACK, c0, c1, l0, FRONT, 27.5, 28.75, (NORTH,), DECK)
-    side(m, BLACK, FRONT, H0, H1, 27.45, 28.8)
+    # E529611.361 N182649.183 projected onto ACROSS. The Tube supplies the two bays and their centre pier.
+    left, right = 64.224 - 5.8, 64.224 + 5.8
+    for a, b, base in ((c0, left, 27.5), (left, right, 27.6), (right, c1, 27.5)):
+        box(m, BLACK, a, b, l0, FRONT, base, 28.75, (NORTH, E_SIDE, W_SIDE), DECK)
+    for c, look in ((c0, LEFT), (c1, RIGHT)):
+        long(m, BLACK, c, l0, FRONT, 27.5, 28.75, look)
+    for a, b in ((H0, left), (right, H1)):
+        side(m, BLACK, FRONT, a, b, 27.45, 28.8)
+    side(m, BLACK, FRONT, left, right, 27.6, 28.8)
     lines = [H0 + BAY * k for k in range(13)]
     shops = lines[3], lines[9]
     if detail:
         for c in lines:
             c = np.clip(c, c0 + .45, c1 - .45)
+            if left < c < right:
+                continue
             box(m, BLACK, c - .45, c + .45, l0 + .1, l0 + 1.4, DEPTH, 27.5, (BOTTOM, LID))
         for a, b in zip(lines, lines[1:]):
             # Lamps in the ceiling.
@@ -221,16 +230,26 @@ def front(m, detail):
                         flat(m, PALE, c - .2, c + .2, l - .2, l + .2, 27.46, DOWN)
         for k in range(1, 23):
             c = c0 + (c1 - c0) * k / 23
-            box(m, DECK, c - .03, c + .03, l0 - .04, l0, 27.55, 28.7, (NORTH,))
+            box(m, DECK, c - .03, c + .03, l0 - .04, l0, 27.65 if left < c < right else 27.55, 28.7, (NORTH,))
     # The shops stand forward, almost to the edge.
     front_l = l0 + 1.1
-    side(m, BLACK, front_l, *shops, DEPTH, 24.75)
-    side(m, GLASS, front_l, *shops, 24.75, 27.5)
+    for a, b in ((shops[0], left), (right, shops[1])):
+        side(m, BLACK, front_l, a, b, DEPTH, 24.75)
+        side(m, GLASS, front_l, a, b, 24.75, 27.5)
+    for c, look in ((left, RIGHT), (right, LEFT)):
+        long(m, BLACK, c, l0, FRONT, 27.5, 27.6, look)
+        long(m, BLACK, c, front_l, FRONT, DEPTH, 27.5, look)
+    for a, b in ((left - .24, left), (right, right + .24)):
+        box(m, BLACK, a, b, l0, front_l, DEPTH, 27.5, (BOTTOM, LID, NORTH))
+    side(m, PALE, l0 - .01, left, right, 27.6, 27.71)
     for c, look in zip(shops, (LEFT, RIGHT)):
         long(m, BLACK, c, front_l, -5.8, DEPTH, 27.5, look)
     if detail:
         w = Wall(m, lambda q, d: (q, front_l - d), OUT)
         for n, (a, b) in enumerate(zip(lines[3:9], lines[4:10])):
+            if a >= left:
+                continue
+            b = min(b, left)
             w.box((BALLAST, PALE, PALE, BALLAST, BLACK, BALLAST)[n], a + .55, b - .55, 26.75, 27.5, 0, .2, (1, 4))
             for x in (.33, .5, .67):
                 q = a + (b - a) * x
