@@ -18,7 +18,7 @@ from building_types import Look, dress, grand, load, looks_at, pick_types, rises
 from cells import cell_of, edges, inside as writes, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
-from models import AHEAD, replaced, ways_down, write_models
+from models import AHEAD, replaced, rooms, ways_down, write_models
 from planting import grow
 from profiles import ROADS
 from roofs import Roofs, inset, place_stacks
@@ -421,7 +421,13 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
                         ceilings.append(level + passages[i][2])
             if ceilings:
                 yield area, max(ceilings)
+        for i, (area, level, ceiling) in enumerate(free):
+            if bottom < level + 1 and top > level and s.area(s.intersection(polygon, area)) > .5:
+                cleared.add(i)
+                # A door runs on into its hall.
+                yield area.difference(s.union_all([room[0] for room in free[:i]])), ceiling
 
+    free, cleared = rooms(), set()
     spans = [s.transform(deck.area, lambda xy: xy * [1, -1] + origin) for deck in decks]
     covered = s.union_all(spans)
 
@@ -730,7 +736,7 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
 
     # No tree stands in the way down into a model.
     solid = s.STRtree([p for p, *_ in outlines + detached] + layers["river"] + layers["lake"] + [covered]
-                      + [area.buffer(AHEAD) for area, _ in ways_down()]
+                      + [area.buffer(AHEAD) for area, *_ in ways_down() + free]
                       + works["outlines"])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     paths = s.STRtree(layers["asphalt_path"] + layers["cycleway"] + layers["paved_cycleway"] + layers["steps"])
@@ -757,6 +763,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
         trees.append(row + [round(v, 1) for v in size] if size else row)
     if lidar:
         trees = grow(trees, lidar, np.array(origin), solid, roads, paths, sample)
+    for i in set(range(len(free))) - cleared:
+        x, y = s.get_coordinates(free[i][0].centroid)[0]
+        print(f"No building stands over the room at E{x:.0f} N{y:.0f}", file=sys.stderr)
     print(f"{len(blocks)} buildings, {len(models)} models, {len(trees)} trees", file=sys.stderr)
     return ([styles, blocks, plant, facades, doors, stacks], [homes[owner] for owner in owners], trees, models, shared,
             works)

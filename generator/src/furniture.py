@@ -19,7 +19,7 @@ import shapely as s
 from cells import CELL, ORIGIN, OUT, TILE, cell_of, index, listed, load, save
 from check import PAINT, ROADS, heights, merge_triangles, read as read_tile
 from decks import polygonal
-from models import AHEAD, triangles, ways_down
+from models import AHEAD, rooms, triangles, ways_down
 from names import level, read
 from profiles import ROADS as STREETS, way_width
 
@@ -451,7 +451,8 @@ def main(extract, every):
                 "kinds": everything["kinds"]}
     text = (OUT / "models.js").read_text()
     finished["models"] = json.loads(text[text.index("(") + 1:text.rindex(")")])
-    finished["downs"] = [flat(area).buffer(AHEAD) for area, _ in ways_down({row[0] for row in finished["models"]})]
+    shown = {row[0] for row in finished["models"]}
+    finished["downs"] = [flat(area).buffer(AHEAD) for area, *_ in ways_down(shown) + rooms(shown)]
     things, roads, shelters = mapped(extract)
     lines, areas = s.STRtree([line for line, _ in roads]), s.STRtree(shelters)
     own = defaultdict(list)

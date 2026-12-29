@@ -129,6 +129,10 @@ def check_alone(patch, folder, current):
     require(not opens or type(level) in (int, float), "a model that opens the ground needs a height as its level")
     require(all(s.Polygon([corner[:2] for corner in ring]).is_valid for ring in opens),
             "each ring in opens has to be a valid outline")
+    rooms = props.get("rooms", [])
+    require(not rooms or type(level) in (int, float), "a model with rooms needs a height as its level")
+    require(all(s.Polygon(room["area"]).is_valid and room["height"] >= 2 for room in rooms),
+            "each of the rooms needs a valid outline and a height of 2 m or more")
     return files | {"id": patch["id"], "point": places[0][:2], "role": "alone", "level": level,
                     "places": [[*place, name] for place, name in zip(places, names)],
                     "buildings": list(props.get("replaces", {})), "barriers": fences(props)}
@@ -176,6 +180,13 @@ def ways_down(names=None):
     is None where the ground stays as it is, such as where tracks come in."""
     return [(s.Polygon([corner[:2] for corner in ring]), [(*corner, props["level"])[2] for corner in ring])
             for props in entries(names) for ring in props.get("opens", ())]
+
+
+def rooms(names=None):
+    """The free space of models inside ordinary buildings, as (area, height of the floor, height of the ceiling), the
+    highest first."""
+    return sorted(((s.Polygon(room["area"]), props["level"], props["level"] + room["height"])
+                   for props in entries(names) for room in props.get("rooms", ())), key=lambda room: -room[2])
 
 
 def halls(names=None):
