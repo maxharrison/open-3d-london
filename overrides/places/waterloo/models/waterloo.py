@@ -12,15 +12,18 @@ import shapely as s
 from kit import Front, Model
 
 LEVEL = 3.61                                # the level of the entry
-STONE, BRICK, ROOF, GLASS, BLUE, PAVING, DARK, WHITE = "stone", "brick", "roof", "glass", "blue", "paving", "dark", "white"
+STONE, BRICK, ROOF, GLASS, BLUE, CLEAR, DARK, WHITE = "stone", "brick", "roof", "glass", "blue", "clear", "dark", "white"
+PAVING = ROOF                               # the platforms are grey
 MATERIALS = {STONE: (0xDDD6C6, 0, .85), BRICK: (0x74503F, 0, .9), ROOF: (0x6E6F6C, .1, .75), GLASS: (0x9FB0B6, .1, .12),
-             BLUE: (0x3D8FC8, .1, .5), PAVING: (0xB5AD9F, 0, .8), DARK: (0x413E3B, 0, .9), WHITE: (0xDAD8CF, 0, .6)}
+             BLUE: (0x3D8FC8, .1, .5), CLEAR: (0xE4ECEC, 0, .1), DARK: (0x413E3B, 0, .9), WHITE: (0xA3A19A, 0, .35)}
 # From afar, one colour stands for the brick, the stone bands and the windows of the front, and the floors are grey.
 MIXED = "brick:front"
-FAR = {name: look for name, look in MATERIALS.items() if name != PAVING} | {MIXED: (0x8E7B70, 0, .9)}
+FAR = {name: look for name, look in MATERIALS.items() if name != CLEAR} | {MIXED: (0x8E7B70, 0, .9)}
 
 DEPTH = -.8
 FLOOR, BED = 11.7, 10.7                     # the concourse and the platforms, and the tracks, from the survey
+# A rise of .5 to .6 m neither stops people nor lets them step up. So in the simple file the edges stand this much higher.
+LIP = .35
 # The map's pavement is 7.4 m high at the Victory Arch, its side road 10.4 m. The streets in the west and the ground in
 # the south lie at 3 to 5 m, so the station stands on a brick viaduct there.
 
@@ -39,7 +42,7 @@ WEST = [(-64.5, -34.8), (-60, -25), (-52.5, -7.5), (-47.5, 5.5), (-41, 17), (-34
 EAST = [(41.1, -116), (143.3, .6), (161.7, 21.4), (163.3, 25.8)]
 # The bands of a slope from the valley to the ridge
 BANDS = [0, .24, .4, .6, .76, 1]
-SKINS = [ROOF, GLASS, ROOF, GLASS, ROOF]
+SKINS = [ROOF, CLEAR, ROOF, CLEAR, ROOF]
 GATES = 7                                   # The platforms end below this valley
 SCREEN = 17.4                               # The lower edge of the glass screens round the roof
 
@@ -56,6 +59,30 @@ INNER = [(-34.89, 138.44), (-13, 138.7), (0, 137.5), (20, 133.3), (47.7, 125.5),
 # The flat glass hall between the two stations
 HALL = [(-57.5, 114), (-52.56, 119.23), (-45.86, 128.57), (-9, 98), (-16, 84)]
 HALL_TOP = 32.2
+HALL_POSTS = [(-51, 112.5), (-31, 98.2), (-25.3, 93), (-41.5, 122.2), (-25.2, 108.7)]
+
+# The ways through the front, as strips of floor in the plan, with the height of the opening on the street and in the
+# concourse: the door on the side road, the footbridge to the next station, and the moving stairs to the road below.
+def lane(p, q, half, start=0, stop=0):
+    """The four corners of a strip along the line from p to q, longer by start and stop."""
+    p, q = np.array(p, float), np.array(q, float)
+    d = (q - p) / np.hypot(*(q - p))
+    p, q, r = p - d * start, q + d * stop, np.array([d[1], -d[0]]) * half
+    return [tuple(x) for x in (p + r, q + r, q - r, p - r)]
+
+
+# The side road reaches the front only on a path 1.8 m wide, and its deck runs 9 m into the front of the map above the
+# moving stairs. So the door is narrow, and the stairs begin in the hall.
+DOOR, BRIDGE, STAIRS = ((89.82, 109.52), (97.82, 124.12)), ((103.8, 98.6), (116.1, 108.7)), ((142.7, 50.83), (155.8, 62.9))
+WAYS = [(lane(*DOOR, 1, 6, 6), (10.9, 14.4), (FLOOR - .5, 15.2)), (lane(*BRIDGE, 2.2, 6, 6), (17.3, 19.9), (17.3, 19.9)),
+        (lane(*STAIRS, 5.4, 6, 6), (2.6, 9.2), (FLOOR - .5, 15.2))]
+# The holes in the floor: the way down to the Underground, the stairs to the lower hall, and the hall below the glass roof
+# on both sides of a wide bridge.
+WELL = ((7.1, 103.8), (-.7, 93.9))
+DOWN_STAIRS = ((3, 110.8), (-6.2, 114.8))
+CROSSING = ((-41.2, 102.2), (-31.8, 116.9))
+VOID = [*HALL[:3], (-10.5, 99.24), (-25, 90.5)]           # the glass hall without its corner above the moving stairs of the Underground
+SUBWAY = ((105.2, 54.4), (99.1, 60))
 
 # The international platforms: t runs along the west edge from the south, c across from there to the east.
 EDGE = [(-126.5, -267.9), (-127.4, -247.7), (-127.6, -227.4), (-127.4, -207), (-126.95, -181.6), (-126.5, -156.3), (-126.4, -136.4),
@@ -71,6 +98,7 @@ SEAMS = [8, 19.5, 31, 41, 51, 61, 71, 81, 91.5, 102, 112, 122, 131.5, 141, 151.5
          261, 274.5, 288.5, 302.5, 316, 330, 344, 357.5, 370, 382, 393]
 TUBE_END = 399.5
 TUBE_GATES = 346                            # The tracks end here
+STREET_DOOR = 385.5, 393.5                  # The door of the lower hall on the street in the west
 
 # The platforms at the south edge, in metres along it. The canopies in the survey give the first four. With
 # the two in the yard they make 19 tracks.
@@ -205,6 +233,17 @@ def viaduct(m, points, top, right, detail):
             arched(m, DARK, a, b, long * (k + .5) / count, min(2.6, long / count / 2 - .7), DEPTH, 9.5, .06, right)
 
 
+def gaps(a, b, street):
+    """The openings in a wall from a to b, as (from, to, bottom, top) along it."""
+    found, line, long = [], s.LineString([a, b]), np.hypot(*np.subtract(b, a))
+    for strip_, outer, inner in WAYS:
+        cut = line.intersection(s.Polygon(strip_))
+        if cut.length > .05:
+            x = sorted(line.project(s.Point(p)) for p in cut.coords)
+            found.append((max(x[0], 0), min(x[-1], long), *(outer if street else inner)))
+    return found
+
+
 # The main roof
 
 def lines(count):
@@ -236,8 +275,8 @@ def main_roof(m, detail):
         low, high = (np.array([at(*p, height(j)) for p in rows[j]]) for j in ((k, k + 1) if k % 2 == 0 else (k + 1, k)))
         for a, b, name in zip(bands, bands[1:], skins):
             strip(m, name, low + (high - low) * a, low + (high - low) * b, UP)
-        for a, b, name in ((0, .24, ROOF), (.24, .76, GLASS), (.76, 1, ROOF)) if detail else ():
-            strip(m, name, low + (high - low) * a - .15 * UP, low + (high - low) * b - .15 * UP, DOWN)
+        for a, b, name in zip(BANDS, BANDS[1:], SKINS) if detail else ():
+            strip(m, CLEAR if name == CLEAR else WHITE, low + (high - low) * a - .15 * UP, low + (high - low) * b - .15 * UP, DOWN)
     if not detail:
         cover(m, ROOF, s.Polygon([*rows[0], *rows[-1][::-1]]), VALLEY - .3, False)
         return
@@ -273,7 +312,7 @@ def main_roof(m, detail):
 def columns(m, detail):
     """The columns stand on every second platform."""
     rows, long = lines(20), length(SOUTH)
-    for k in range(0, 19, 2) if detail else (0,):
+    for k in range(0, 15, 2) if detail else (0,):       # none stands in the hall
         spots = []
         for a, b in PLATFORMS[1::2]:
             u = (a + b) / 2 / long
@@ -355,6 +394,7 @@ def screens(m, detail):
             count = round(long / 6.2)
             for k in range(count):
                 arched(m, DARK, a, b, long * (k + .5) / count, 1.9, 10.3, 13.6, .06, True, 5)
+    wall(m, BRICK, EAST[2:], DEPTH, 14.6, True, True)               # the short piece up to the front
     a, b = np.array(rows[-1][-1]), np.array(EAST[2])
     for look in (side(a, b), -side(a, b)):
         quad(m, GLASS, at(*a, 14.6), at(*b, 14.6), at(*b, 26.4), at(*a, 25.4), look)
@@ -397,11 +437,11 @@ def concourse_roof(m, detail):
         for (p, q), hand in ((middle[i], -1), (middle[i + 1], 1)):
             look = UP
             low, high = (at(*p, SHORT_VALLEY), at(*q, SHORT_VALLEY)), (at(*start, SHORT_RIDGE), at(*b, SHORT_RIDGE))
-            for x, y, name in ((0, .3, ROOF), (.3, .75, GLASS), (.75, 1, ROOF)) if detail else ((0, 1, GLASS if hand < 0 else ROOF),):
+            for x, y, name in ((0, .3, ROOF), (.3, .75, CLEAR), (.75, 1, ROOF)) if detail else ((0, 1, GLASS if hand < 0 else ROOF),):
                 f = [low[k] + (high[k] - low[k]) * t for k, t in ((0, x), (1, x), (1, y), (0, y))]
                 quad(m, name, *f, look)
                 if detail:
-                    quad(m, name, *[r - .15 * UP for r in f], DOWN)
+                    quad(m, CLEAR if name == CLEAR else WHITE, *[r - .15 * UP for r in f], DOWN)
         if detail:
             p, q = middle[i]
             for x in (.25, .75):
@@ -453,6 +493,8 @@ def section(t):
     return np.array(NARROW) + (np.array(BROAD) - NARROW) * share(t)
 
 
+# Where the simple file cuts the platforms, their walls and their panels, so that no slits open between them.
+CUTS = [0, 58, 114, 154, 208, 234, 266, 302, 332, TUBE_GATES]
 ARCHES = [1, *[(a + b) / 2 for a, b in zip(SEAMS, SEAMS[1:])], TUBE_END - 1]
 
 
@@ -471,11 +513,11 @@ def tube_roof(m, detail):
                 rows.append(([tube(y, c, z + r) for y, (c, z), r in zip(x, section(t), rise)], hand < 0))
         order = range(9)
     else:
-        rows = [([tube(t, c, z) for c, z in section(t)[[0, 2, 4, 6, 9]]], False) for t in np.linspace(0, TUBE_END, 12)]
+        rows = [([tube(t, c, z) for c, z in section(t)[[0, 2, 4, 6, 9]]], False) for t in np.linspace(0, TUBE_END, 10)]
         order = range(4)
     for (p, strip_), (q, _) in zip(rows, rows[1:]):
         for k in order:
-            name = GLASS if strip_ or k < (CROWN if detail else 2) else ROOF
+            name = (CLEAR if detail else GLASS) if strip_ or k < (CROWN if detail else 2) else ROOF
             if np.linalg.norm(p[k] - q[k]) + np.linalg.norm(p[k + 1] - q[k + 1]) < .05:
                 continue
             look = np.cross(q[k] - p[k], p[k + 1] - p[k])
@@ -483,7 +525,7 @@ def tube_roof(m, detail):
             quad(m, name, p[k], p[k + 1], q[k + 1], q[k], look)
             quad(m, name, *(x - .12 * UP for x in (p[k], p[k + 1], q[k + 1], q[k])), -look)
     # The low wall below the eastern edge of the roof.
-    ts = np.linspace(0, TUBE_END, 28 if detail else 12)
+    ts = np.linspace(0, TUBE_END, 28) if detail else np.array([*CUTS, TUBE_END])
     east = [tube(t, section(t)[-1][0], 0) for t in ts]
     top = [tube(t, *section(t)[-1]) for t in ts]
     for a, b, c, d in zip(east, east[1:], top[1:], top):
@@ -516,7 +558,7 @@ def lattice(m, line, z_out, bow, thick):
 def tube_frame(m, detail):
     """The blue arches: outside over the glass, inside under the metal. The glass has pale bars."""
     if not detail:
-        for t in np.linspace(1, TUBE_END - 1, 20):
+        for t in np.linspace(1, TUBE_END - 1, 9):
             points = section(t)[[0, 2, 4]]
             for (c0, z0), (c1, z1) in zip(points, points[1:]):
                 a, b = tube(t, c0 - .3, z0 + .25), tube(t, c1 - .3, z1 + .25)
@@ -543,7 +585,7 @@ def tube_frame(m, detail):
 
 def tube_floor(m, detail):
     # The simple file has its cuts where the platforms bend most, so that people stand on what they see.
-    ts = [*np.linspace(0, TUBE_GATES, 17)] if detail else [0, 58, 114, 154, 208, 234, 266, 302, 332, TUBE_GATES]
+    ts = [*np.linspace(0, TUBE_GATES, 17)] if detail else CUTS
     def edges(t):
         w = wide(t)
         room = (w - .4 - 3.8 - 14) / 3 * np.array([1.08, 1.08, .84])
@@ -573,7 +615,7 @@ def tube_floor(m, detail):
             for x, y in ((rows[:, k] + across * .1, 1), (rows[:, k + 1] - across * .1, -1)):
                 strip(m, WHITE, lift(x, FLOOR + .02), lift(x + across * .4 * y, FLOOR + .02), UP)
     # The panels along the street, and the columns that carry them.
-    ts = np.linspace(0, TUBE_END, 28 if detail else 12)
+    ts = np.linspace(0, TUBE_END, 28) if detail else np.array([*CUTS, TUBE_END])
     out = [tube(t, -.12) for t in ts]
     west = tube(100, -1) - tube(100, 0)
     strip(m, WHITE, [lift(p, 8.2) for p in out], [lift(p, 11.6) for p in out], west)
@@ -582,7 +624,10 @@ def tube_floor(m, detail):
         strip(m, WHITE, [lift(p, BED) for p in inner], [lift(p, 11.6) for p in inner], -west)
         strip(m, WHITE, [lift(p, 11.6) for p in out], [lift(p, 11.6) for p in inner], UP)
     back = [tube(t, 3.2) for t in ts]
-    strip(m, DARK, [lift(p, DEPTH) for p in back], [lift(p, 8.2) for p in back], west)
+    # The wall behind them, with the door of the lower hall.
+    for a, b, low in ((0, STREET_DOOR[0], DEPTH), (*STREET_DOOR, 8), (STREET_DOOR[1], TUBE_END, DEPTH)):
+        cuts = [tube(t, 3.2) for t in (a, *ts[(ts > a) & (ts < b)], b)]
+        strip(m, DARK, [lift(p, low) for p in cuts], [lift(p, 8.2) for p in cuts], west)
     strip(m, DARK, [lift(p, 8.2) for p in out], [lift(p, 8.2) for p in back], DOWN)
     for t in ARCHES[::2] if detail else ():
         e, _, n = tube(t, 1.1)
@@ -598,22 +643,9 @@ def tube_floor(m, detail):
     for k in (1, 3, 5):
         a, b = (tube(0, c) for c in (x[k], x[k + 1]))
         quad(m, STONE, *(lift(p, z) for p, z in ((a, BED), (b, BED), (b, FLOOR), (a, FLOOR))), tube(0, 0) - tube(9, 0))
-    ts = np.linspace(0, 245, 15 if detail else 7)
+    ts = np.linspace(0, 245, 15) if detail else CUTS[:7]
     points = [tube(t, wide(t) + .02)[[0, 2]] * [1, -1] for t in ts]
     viaduct(m, points, FLOOR - .75, True, detail)
-    if detail:
-        # The gates at the ends of the tracks.
-        a, b = tube(TUBE_GATES + 3, 5, FLOOR + 3), tube(TUBE_GATES + 3, 46, FLOOR + 3)
-        way = tube(TUBE_GATES, 0) - tube(TUBE_GATES + 3, 0)
-        for d in (-.3, .3):
-            quad(m, DARK, *(p + d * way / 3 for p in (a, b, b + .8 * UP, a + .8 * UP)), d * way)
-        quad(m, DARK, a - .1 * way, b - .1 * way, b + .1 * way, a + .1 * way, DOWN)
-        for c in np.linspace(5, 46, 8):
-            e, _, n = tube(TUBE_GATES + 3, c)
-            post(m, DARK, e, -n, FLOOR, FLOOR + 3.1, .35, 4)
-        for c in np.arange(6.5, 45, 1.4):
-            e, _, n = tube(TUBE_GATES + 3, c)
-            post(m, WHITE, e, -n, FLOOR, FLOOR + 1.05, .2, 4)
 
 
 def hall(m, detail):
@@ -656,7 +688,7 @@ def hall(m, detail):
             ribbon(m, WHITE, p, p + (high - FLOOR) * UP, .16, look)
         for z in np.arange(FLOOR + .2, high, 3.1):
             ribbon(m, WHITE, at(*a, z) + .09 * look, at(*b, z) + .09 * look, .2, look)
-    for e, n in ((-47, 116), (-33, 104.5), (-20.5, 94), (-40, 121.5), (-27, 111)):
+    for e, n in HALL_POSTS:
         post(m, WHITE, e, n, FLOOR, HALL_TOP - 1.4, .4, 8)
 
 
@@ -714,7 +746,7 @@ def ground(m, detail):
             ring = [ring[0], ring[low // 2], ring[low], ring[low + 1], ring[(low + len(ring)) // 2], ring[-1]]
         shape = s.Polygon(ring)
         cover(m, PAVING, shape, FLOOR)
-        viaduct(m, ring, FLOOR, False, False)
+        viaduct(m, ring, FLOOR + (0 if detail else LIP), False, False)
         cover(m, WHITE, shape, 15.35)
         cover(m, ROOF, shape, 15, False)
         wall(m, WHITE, ring, 14.85, 15.35, False)
@@ -737,7 +769,7 @@ def ground(m, detail):
     outside = [p for p in WEST if p[1] < 78]
     tracks = s.Polygon([(-77.65, -29.54), *inner[:7], (-22.5, 46), *outside[:8][::-1], (-64.5, -34.8)]).buffer(0)
     cover(m, DARK, tracks, BED)
-    viaduct(m, [(-77.65, -29.54), (-64.5, -34.8)], BED, True, detail)
+    viaduct(m, [tuple(tube(245 if detail else 266, wide(245 if detail else 266) + .02)[[0, 2]] * [1, -1]), (-77.65, -29.54), (-64.5, -34.8)], BED, True, detail)
     platform = s.Polygon([tube(t, wide(t))[[0, 2]] * [1, -1] for t in np.linspace(270, 372, 8)]
                          + [tube(t, wide(t) + 7.3)[[0, 2]] * [1, -1] for t in np.linspace(270, 372, 8)[::-1]])
     cover(m, PAVING, platform, FLOOR + .01)
@@ -759,73 +791,26 @@ def ground(m, detail):
 
 
 def concourse(m, detail):
-    """The floor of the concourse, its balcony and the gates."""
+    """The floor of the concourse. waterloo-inside.py has everything that stands on it, and the hall below."""
     rows = lines(12)[2 * GATES]
     front = s.union_all([s.Polygon([*STONE_FRONT, (47.7, 125.5), (20, 133.3), (0, 137.5), (-13, 138.7), (-34.89, 138.44)]),
                          *[s.Polygon([*street, *back]) for _, street, back in BLOCKS]])
-    around = s.Polygon([*[tube(TUBE_GATES, c)[[0, 2]] * [1, -1] for c in (.4, wide(TUBE_GATES))], (-22.5, 46), (-34.5, 52), *rows, *EAST[1:],
+    around = s.Polygon([*[tube(TUBE_GATES, c)[[0, 2]] * [1, -1] for c in (.4, wide(TUBE_GATES))], (-32.3, 44), *rows, *EAST[1:],
                         *INNER[::-1], (-44.01, 127.06), (-45.86, 128.57), (-52.56, 119.23), (-57.5, 114), (-63.6, 107.1), (-78.1, 86.9)]).buffer(0)
     south = s.Polygon([*SOUTH, *rows[::-1]])
     plan = around.difference(south.buffer(.01)).difference(front)
-    cover(m, PAVING, plan.simplify(.05), FLOOR)
-    # The balcony along the front.
-    inner = [p for p in INNER if 47 < p[0] < 150]
-    line = s.LineString(inner)
-    edge = [p for p in line.offset_curve(-6.2).coords]
-    count = 12 if detail else 3
-    strips = resample(inner, np.linspace(0, 1, count + 1)), resample(edge, np.linspace(0, 1, count + 1))
-    top = 17.4
-    strip(m, PAVING, *([at(*p, top) for p in row] for row in strips), UP)
-    strip(m, WHITE, *([at(*p, top - .7) for p in row] for row in strips), DOWN)
-    outer = strips[1]
-    wall(m, WHITE, outer, top - .7, top, True)
-    if detail:
-        wall(m, GLASS, outer, top, top + 1.15, True, True)
-    for k, right in ((0, False), (-1, True)):
-        wall(m, WHITE, [strips[0][k], outer[k]], top - .7, top, right)
-        if detail:
-            wall(m, GLASS, [strips[0][k], outer[k]], top, top + 1.15, right, True)
-    # Two moving stairs lead up to it.
-    for x in (.3, .72):
-        a, b = resample(edge, [x, x + 14 / length(edge)])
-        out = np.array([(b - a)[1], -(b - a)[0]]) / np.hypot(*(b - a))
-        foot, head = (a, a + out * 2.6), (b, b + out * 2.6)
-        quad(m, DARK, at(*foot[0], FLOOR), at(*foot[1], FLOOR), at(*head[1], top), at(*head[0], top), UP)
-        quad(m, WHITE, at(*foot[0], FLOOR - .1), at(*foot[1], FLOOR - .1), at(*head[1], top - .8), at(*head[0], top - .8), DOWN)
-        for side_, hand in ((0, False), (1, True)) if detail else ():
-            for f in (hand, not hand):
-                w = side(foot[side_], head[side_], f)
-                quad(m, WHITE, at(*foot[side_], FLOOR - .3), at(*head[side_], top - .8), at(*head[side_], top + 1), at(*foot[side_], FLOOR + 1), w)
-    # The board over the gates.
-    u = np.linspace(.12, .995, 9 if detail else 3)
-    points = resample(rows, u) + [1.2, 1.5]
-    low, high = 15.4, 18.6
-    wall(m, DARK, points, low, high, True)
-    wall(m, DARK, points, low, high, False)
-    strip(m, WHITE, [at(*p, high) for p in points], [at(*(p + [.5, .6]), high) for p in points], UP)
-    boots = [(43.73, 43.85), (51.84, 37.57), (67.13, 57.24), (59.02, 63.5)]
-    m.prism(WHITE, boots, FLOOR - .1 - LEVEL, 18.8 - LEVEL, ROOF)
-    if not detail:
-        return
-    for p in resample(rows, np.linspace(.12, .995, 26)) + [1.2, 1.5]:
-        post(m, WHITE, *p, FLOOR, low, .35, 4)
-    for p in resample(rows, np.linspace(.13, .985, 40)) + [1.2, 1.5]:
-        post(m, DARK, *p, FLOOR, FLOOR + 1.05, .24, 4)
-    for p in resample(edge, np.linspace(.02, .98, 14)):
-        post(m, WHITE, *(p + [.3, .4]), FLOOR, top - .6, .25, 6)
-    # The clock with four faces.
-    e, n, z = 88, 74, 19.6
-    bar(m, DARK, at(e, n, z + 1), at(e, n, 25), .15)
-    for k in range(4):
-        d = np.array([np.cos(k * np.pi / 2 + .7), np.sin(k * np.pi / 2 + .7)])
-        r = np.array([-d[1], d[0]])
-        p = np.array([e, n]) + d * .8
-        f = Front(m, p - r, p + r, (e, n))
-        f.relief(DARK, s.Point(1, z - LEVEL).buffer(1.05, 4), -.3, 0)
-        f.relief(WHITE, s.Point(1, z - LEVEL).buffer(.88, 4), 0, .04, "none")
-        for angle, long in ((.4, .75), (2.3, .5)):
-            tip = (1 + long * np.cos(angle), z - LEVEL + long * np.sin(angle))
-            f.relief(DARK, s.LineString([(1, z - LEVEL), tip]).buffer(.05, cap_style="flat"), .04, .07, "none")
+    # The new hall in the west has tiles, the old one a white floor.
+    glass_hall = s.Polygon(HALL)
+    crossing = s.Polygon(lane(*CROSSING, 5, 9, 9))
+    holes = s.union_all([s.Polygon(lane(*WELL, 2.7)), s.Polygon(lane(*DOWN_STAIRS, 2.2)), s.Polygon(lane(*SUBWAY, 1.8)), s.Polygon(lane(*STAIRS, 5.4, 1, -12)),
+                          s.Polygon(VOID).difference(crossing)])
+    new = s.union_all([glass_hall, s.Polygon([*(tube(t, c)[[0, 2]] * [1, -1] for t, c in ((TUBE_GATES, .4), (TUBE_GATES, wide(TUBE_GATES)))),
+                                              *HALL[::-1][:1], HALL[0], (-63.6, 107.1), (-78.1, 86.9)]).buffer(0)])
+    plan = plan.simplify(.05).difference(holes)
+    cover(m, PAVING, plan.intersection(new), FLOOR)
+    cover(m, WHITE, plan.difference(new), FLOOR)
+    # A strip below the joint with the platforms, whose ends do not follow its curve exactly.
+    cover(m, PAVING, s.LineString(rows).simplify(.1).buffer(.5, cap_style="flat", join_style="mitre"), FLOOR - .02)
 
 
 # The front
@@ -1167,13 +1152,18 @@ def brick_front(m, detail):
             outside = a in street and b in street
             long = np.hypot(*np.subtract(b, a))
             foot = 17 if outside else DEPTH if a in street or b in street else 24
-            wall(m, MIXED if outside and not detail else BRICK, [a, b], foot, wall_top, False)
+            cuts = gaps(a, b, True) if outside else []
+            doors = s.union_all([zbox(*cut) for cut in cuts])
+            if any(top_ > foot for *_, top_ in cuts):
+                Front(m, a, b, middle).relief(MIXED if not detail else BRICK, zbox(0, long, foot, wall_top).difference(doors), 0, 0, "none")
+            else:
+                wall(m, MIXED if outside and not detail else BRICK, [a, b], foot, wall_top, False)
             if number != 1 and detail:
                 wall(m, BRICK, [a, b], wall_top - .8, wall_top, True)
             if not outside:
                 continue
             f = Front(m, a, b, middle)
-            f.relief(STONE, zbox(0, long, DEPTH, 17.1), 0, .15, "none")
+            f.relief(STONE, zbox(0, long, DEPTH, 17.1).difference(doors), 0, .15, "none")
             if not detail:
                 f.relief(STONE, zbox(0, long, wall_top - 1, wall_top - .2), 0, .5, "none")
                 continue
@@ -1184,14 +1174,18 @@ def brick_front(m, detail):
             count = max(1, round(long / 3.4))
             floors = [z for z in (18.4, 22.1, 25.6, 29.2) if z + 2.6 < wall_top - 1]
             for z in floors:
-                f.relief(STONE, zbox(0, long, z - .5, z - .2), 0, .12, "none")
+                f.relief(STONE, zbox(0, long, z - .5, z - .2).difference(doors), 0, .12, "none")
                 for i in range(count):
                     x = long * (i + .5) / count
+                    if doors.intersects(zbox(x - .95, x + .95, z - .2, z + 2.55)):
+                        continue
                     f.relief(STONE, zbox(x - .95, x + .95, z - .2, z + 2.55), 0, .07, "none")
                     f.relief(GLASS, zbox(x - .65, x + .65, z, z + 2.25), 0, .11, "none")
                     f.relief(WHITE, zbox(x - .65, x + .65, z + 1.1, z + 1.22), 0, .14, "none")
             for i in range(count):
                 x = long * (i + .5) / count
+                if doors.intersects(zbox(x - 1.15, x + 1.15, 10.3, 14.8)):
+                    continue
                 f.relief(DARK, zbox(x - 1.15, x + 1.15, 10.3, 14.8), 0, .19, "none")
                 f.relief(GLASS, zbox(x - 1, x + 1, 10.4, 14.6), 0, .22, "none")
 
@@ -1207,6 +1201,8 @@ def inner_front(m, detail):
             c = long - 15.2
             gate = zbox(c - 3.6, c + 3.6, FLOOR - .5, 16.5)
             shape = shape.difference(gate)
+        doors = s.union_all([zbox(long - x1, long - x0, z0, z1) for x0, x1, z0, z1 in gaps(a, b, False)])
+        shape = shape.difference(doors)
         f.relief(STONE, shape, 0, 0, "none")
         f.relief(BRICK, zbox(0, long, 20.6, 29.8), 0, -.1, "none")
         if not detail:
@@ -1215,10 +1211,6 @@ def inner_front(m, detail):
         count = max(1, round(long / 5.6))
         for i in range(count):
             x = long * (i + .5) / count
-            door = f.opening(x, 1.6, h(FLOOR), h(16.6), long > 12, 6)
-            if gate is None or not door.intersects(gate.buffer(1.6)):
-                f.relief(DARK, door.buffer(.2, join_style="mitre"), 0, .05, "none")
-                f.relief(GLASS, door, 0, .1, "none")
             for w in (-1.3, 1.3):
                 f.relief(WHITE, zbox(x + w - .8, x + w + .8, 21.5, 24.4), 0, .02, "none")
                 f.relief(GLASS, zbox(x + w - .65, x + w + .65, 21.65, 24.25), 0, .06, "none")
@@ -1235,7 +1227,7 @@ def inner_front(m, detail):
 
 
 def build(detail):
-    m = Model(MATERIALS if detail else FAR | {PAVING: MATERIALS[PAVING]})
+    m = Model(MATERIALS if detail else FAR)
     main_roof(m, detail)
     columns(m, detail)
     screens(m, detail)
@@ -1249,8 +1241,6 @@ def build(detail):
     stone_front(m, detail)
     brick_front(m, detail)
     inner_front(m, detail)
-    if not detail:
-        m.tris[ROOF] += m.tris.pop(PAVING)
     return m
 
 
