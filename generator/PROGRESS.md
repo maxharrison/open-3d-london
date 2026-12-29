@@ -80,6 +80,14 @@ Not in the order yet:
 
 Newest first.
 
+### 2026-12-29: The heights of the survey for the whole map
+
+- `surveyed` in `objects.py` takes the height of a building or part from the survey where OSM has none or far too few floors. It uses the median where a roof is stepped. A court that is open in the survey, a slot between tall blocks and a podium below other buildings keep their height.
+- 1,051 buildings and parts change on the whole map, 896 up and 155 down. The maintainer approved 1,057 with the first form of the rule.
+- `patch_heights.py` put them into the live map: 576 files. It builds each piece twice up to its buildings, without and with the heights, on the ground of the live map, and only what differs goes in. `build` takes the commit that built the pieces, 72c7b4f, and e555ecd for 3-0 and 4-0, and the commit of the corrections in the map, 3871fed. Then `put` makes the copy, in about two minutes.
+- Checked: all models hide the same ground, the towers keep their styles, and trees and ground are the same. Whitehall, Marylebone, One New Change and Canary Wharf were compared with the survey from above.
+- Left: two parts of the Foreign Office, way/1489424250 and way/1489424251, stay 10 m too low, because they miss the limit of the rule by centimetres. They need entries. 31 other roofs in the seven central pieces stay low beside a raised one.
+
 ### 2026-12-28: The whole map again without the humps
 
 - `london-7b` has 18 pieces from 72c7b4f, and 3-0 and 4-0 from e555ecd. Its joins moved points by 15 cm at most, and no tile has more than 12 m² of open ground.
