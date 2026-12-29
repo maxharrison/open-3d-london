@@ -29,7 +29,7 @@ class Block(Model):
 
     def barrel(self, x, y, end, z, r, rise, mat='white'):
         # A semicircular fanlight at each end of a shallow vault.
-        arc = np.linspace(0, np.pi, 5 if self.far else 13)
+        arc = np.linspace(0, np.pi, 5 if self.far else 10)
         for d in (y, end):
             edge = [self.point(x + r*np.cos(a), d, z + rise*np.sin(a)) for a in arc]
             if d == end:
@@ -54,7 +54,10 @@ def terrace(m, length, width, roof, floors=6):
         for d in (-1, 1):
             y = d*(w-3)
             box('concrete', x-.76, y-.92, x+.76, y+.92, 7, base)
-            box('concrete', x-1.3, y-1.45, x+1.3, y+1.45, base-1.4, base)
+            if not m.far:
+                box('concrete', x-1.3, y-1.45, x+1.3, y+1.45, base-1.4, base)
+        if m.far and bays > 14:
+            continue
         box('concrete', x-.76, -w+1, x+.76, w-1, base-1, base)
     box('glass', -half, 2-w, half, w-2, base, roof-4.9)
     for d in (-1, 1):
@@ -86,20 +89,12 @@ def terrace(m, length, width, roof, floors=6):
 
 
 def lakeside(m):
-    # The OSM terrace has projecting fingers between round waterside booths.
     box = m.box
-    box('brick', -35, -4, 35, 11, 8, 14.55)
-    for x in range(-30, 31, 10):
-        box('brick', x-1.55, -10, x+1.55, -3.99, 8, 14.55)
-        ring = [(x+3.2*np.cos(t), -10+3.2*np.sin(t)) for t in np.arange(16)*np.pi/8]
-        m.prism('brick', ring @ m.axes, -6, .55)
-        if not m.far:
-            for t in np.arange(2, 15)*np.pi/8:
-                a, b = x+2.9*np.cos(t), -10+2.9*np.sin(t)
-                box('concrete', a-.36, b-.32, a+.36, b+.32, 14.55, 14.97)
+    # The map supplies the circular decks and their railings.
+    box('brick', -32, -2, 34, 10, 8, 14.55)
     for x in range(-29, 31, 6):
-        box('concrete', x-1, -3.9, x+1, -2.3, 14.55, 15.16)
-        box('leaves', x-.95, -3.85, x+.95, -2.35, 15.16, 15.55)
+        box('concrete', x-1, -1.9, x+1, -.3, 14.55, 15.16)
+        box('leaves', x-.95, -1.85, x+.95, -.35, 15.16, 15.55)
         if not m.far:
             for y in (1, 5):
                 box('frame', x-.12, y-.12, x+.12, y+.12, 14.55, 15.3)
@@ -109,8 +104,52 @@ def lakeside(m):
         box('light', x-.25, -24.4, x+.25, -23.9, 13.1, 13.3)
 
 
+def houses(m, length, depth, roof, count, floors, vault=False):
+    box = m.box
+    w, bay = depth/2, length/count
+    top = roof - (2.3 if vault else 1)
+    base = top - 3*floors
+    box('brick', -length/2, 1-w, length/2, w-1, 7, top)
+    for i in range(count):
+        x = i*bay-length/2
+        box('brick', x, -w, x+.4, w, base-.2, top+.48)
+        if vault:
+            m.barrel(x+bay/2, -w, w, top, bay*.48, 2.3, 'rail')
+        else:
+            box('concrete', x, -w, x+bay, w, top, top+.26)
+            box('brick', x+.6, -w+1, x+bay-.6, w-1, top+.26, roof)
+        for d in (-1, 1):
+            if m.far:
+                box('glass', x+.4, d*(w-.9), x+bay-.1, d*(w-1), base, top)
+                continue
+            for j in range(floors):
+                h = base+j*3
+                box('glass', x+.45, d*(w-1.1), x+bay-.1, d*(w-.8), h+.1, h+2.7)
+                box('concrete', x+.4, d*(w-1), x+bay, d*w, h, h+.25)
+                box('frame', x+bay/2, d*(w-.8), x+bay/2+.1, d*(w-.7), h, h+2.7)
+                box('rail', x+.4, d*(w-.1), x+bay, d*w, h+.94, h+1)
+                if (i+j)%3 == 1:
+                    box('leaves', x+.5, d*(w-.6), x+2.2, d*w, h+.25, h+.76)
+
+
 # Name, OSM way, plan centre, direction of long side, function and dimensions.
 PLANS = [
+    ('andrewes-house', 34038671, 462, 695, -18.8, terrace, 120.5, 19, 48.2),
+    ('willoughby-house', 34038672, 547, 728, 71.1, terrace, 137.1, 19, 48.2),
+    ('speed-house', 34038670, 516, 801, -18.8, terrace, 86, 18.8, 48.2),
+    ('defoe-house', 34038676, 238, 833, -19.1, terrace, 136.8, 19.2, 48.2),
+    ('thomas-more-house', 34038677, 201, 727, -18.8, terrace, 99.2, 18.9, 48.2),
+    ('mountjoy-house', 34038678, 250, 687, 71.1, terrace, 61.8, 18.8, 48.2),
+    ('seddon-house', [-19322384, 270499392], 154.6, 771, 71.1, terrace, 72.6, 18.9, 48.1),
+    ('ben-jonson-house', 34039995, 340, 948, 18.1, terrace, 187, 15.4, 49.1, 7),
+    ('bunyan-court', 257777649, 160, 945, 18, terrace, 63.7, 15.5, 49.1, 7),
+    ('bryer-court', 34040001, 199, 917, 108.1, terrace, 44.8, 11, 50.2, 7),
+    ('john-trundle-court', 91973940, 129, 909, 108.1, terrace, 66.1, 18.4, 50.2, 7),
+    ('wallside', [156193761, *range(1465327569, 1465327585)], 341, 652, -18.7, houses, 89.7, 11.8, 27.8, 16, 4),
+    ('postern', list(range(1296455204, 1296455213)), 389, 670.5, 71.5, houses, 48.5, 12, 27.8, 9, 4),
+    ('brandon-mews', 156268363, 520, 737, 71.3, houses, 89.7, 14.5, 25.1, 14, 3, True),
+    ('lambert-jones-mews', [*range(1465133613, 1465133621), *range(834826741, 834826750),
+                            *range(1472762027, 1472762041)], 187, 808.5, 71.2, houses, 57, 10.7, 21, 8, 2),
     ('gilbert-house', 34038673, 406.2, 748, 71.1, terrace, 83.6, 19.1, 48.2),
     ('lakeside-terrace', None, 339, 797, -18.8, lakeside),
 ]

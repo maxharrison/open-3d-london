@@ -9,6 +9,712 @@
   "features": [
     {
       "type": "Feature",
+      "id": "local:model-barbican-andrewes-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532462,
+          181695
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/andrewes-house.glb",
+        "sha256": "870564434e3f3ea413ca5b186d7f6e33e6c4227d74ebbf24c0e277e6009185e6",
+        "far": "models/andrewes-house-far.glb",
+        "far_sha256": "7135fb099af58cb5c26657a64d466ba1a25fd456a9b341414c711dcbc4a1fc4f",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34038671": 21
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-willoughby-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532547,
+          181728
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/willoughby-house.glb",
+        "sha256": "a00b88166cc5e90b7786d6eab3aada9e0d6cdda2d9830313743e2f5c86f72032",
+        "far": "models/willoughby-house-far.glb",
+        "far_sha256": "927e814530f12295f6534ae9b615f235f8fade3b361197fb181e77d7dade49e7",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34038672": 24
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-speed-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532516,
+          181801
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/speed-house.glb",
+        "sha256": "af994c241b2b065e72bdbb5a8aada264ab53f56e7f6282e101136966bc27354e",
+        "far": "models/speed-house-far.glb",
+        "far_sha256": "a0db1ad5f8a1480be7a431c50c8131b65cb9affd83bd9b72721894cf834ab535",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34038670": 29
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-defoe-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532238,
+          181833
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/defoe-house.glb",
+        "sha256": "908042c9b9b88bbeab5ca661985f49a3a2e46c0431d156411d391ec0362cae29",
+        "far": "models/defoe-house-far.glb",
+        "far_sha256": "b8123e4f3051d8c859874c3275aae8c44a6683dc8a74a8570f676b64b36e4331",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34038676": 23
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-thomas-more-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532201,
+          181727
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/thomas-more-house.glb",
+        "sha256": "edef51ccb3b0fd9bf67e9729fdfb117d59ba0a0c06e19e6752ad353a20666d91",
+        "far": "models/thomas-more-house-far.glb",
+        "far_sha256": "b2ecf721d5a11a92358b380320cd68aa84999649f2919b22213d0344e4bebcab",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34038677": 20
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-mountjoy-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532250,
+          181687
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/mountjoy-house.glb",
+        "sha256": "11c61a66772c29c966ce9dd41c2456b0ec102fa3fb178e28eae52008d85f96a8",
+        "far": "models/mountjoy-house-far.glb",
+        "far_sha256": "ee4371b2fa372077341eaa9d09241439cf9a4d568eecc47e1096b62249cb4dab",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34038678": 19
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-seddon-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532154.6,
+          181771
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/seddon-house.glb",
+        "sha256": "3c0f80b22fea6a861ed6bbccdd6866391787f3ba5aa7d0574eddebf53d7c8924",
+        "far": "models/seddon-house-far.glb",
+        "far_sha256": "d4cb79c577efe3f2623055c5957ff8399069ca67ac1efa6b6c876515e603bf0a",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "relation/19322384": 3,
+          "way/270499392": 6
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-ben-jonson-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532340,
+          181948
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ben-jonson-house.glb",
+        "sha256": "5bf29bb151fd0686cb9dce03fd7445c547b19dc994a1611dc5e1aabf7c19d6c8",
+        "far": "models/ben-jonson-house-far.glb",
+        "far_sha256": "5747eb1ae53f39e0b12fc1085c4cf932d0ad1075e30acf0df9da7a4155863d91",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34039995": 22
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-bunyan-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532160,
+          181945
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bunyan-court.glb",
+        "sha256": "072dae1eb695470c0344e2b7f4b5cea4f85aa3ea8077c01c19c2e35c34b4e82e",
+        "far": "models/bunyan-court-far.glb",
+        "far_sha256": "76f98c710ece78d8e48284f68aaab5d63a8a6cc40d06d020d6f94336754a3e5f",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/257777649": 13
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-bryer-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532199,
+          181917
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bryer-court.glb",
+        "sha256": "8f07b172d2b3a5241355ef8ee1a17e3a5c62fbc99ae3d011be3a0bcce4dfe8b3",
+        "far": "models/bryer-court-far.glb",
+        "far_sha256": "2e608a6f441b70f6e2cd410b2720a942b3bbb7d67fe311fe0476ceb8a1cbcb31",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/34040001": 15
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-john-trundle-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532129,
+          181909
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/john-trundle-court.glb",
+        "sha256": "a20431ec6742bf366c58c7a217bdf6084148cb721b053132623a49db2086b1d6",
+        "far": "models/john-trundle-court-far.glb",
+        "far_sha256": "94ee208a01da1230be37a98bfd17639e78b5c95b7f354bdd065862f103c6f178",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/91973940": 13
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Centre_Lakeside_Promenade.jpg",
+            "author": "Salimfadhley",
+            "date": "2018-05-09",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Barbican_Estate_Water_Garden_viewed_from_highwalk.jpg",
+            "author": "Sdkb",
+            "date": "2025-08-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Defoe_House_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-wallside",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532341,
+          181652
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/wallside.glb",
+        "sha256": "83a79acee4cce9da1e02130959156e384183262eb424062c963b5fe14b77d8b3",
+        "far": "models/wallside-far.glb",
+        "far_sha256": "09d0d7cfcc8dc61b22495761ea06711994031fc54e08d1d1c7bf186e5239f345",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/156193761": 15,
+          "way/1465327569": 3,
+          "way/1465327570": 3,
+          "way/1465327571": 3,
+          "way/1465327572": 3,
+          "way/1465327573": 3,
+          "way/1465327574": 3,
+          "way/1465327575": 3,
+          "way/1465327576": 3,
+          "way/1465327577": 3,
+          "way/1465327578": 3,
+          "way/1465327579": 3,
+          "way/1465327580": 3,
+          "way/1465327581": 3,
+          "way/1465327582": 3,
+          "way/1465327583": 3,
+          "way/1465327584": 3
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Willoughby_House,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-postern",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532389,
+          181670.5
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/postern.glb",
+        "sha256": "c3ae07a6bbf50b6352e59b2f4e02594daca4cb19bcec6e43a2fac4c86fbf4e97",
+        "far": "models/postern-far.glb",
+        "far_sha256": "1a1efa87627f66540a8b2f0fa2c7ce1f84bcd8ea4310e012b53206cc7f663ded",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1296455204": 8,
+          "way/1296455205": 4,
+          "way/1296455206": 4,
+          "way/1296455207": 4,
+          "way/1296455208": 4,
+          "way/1296455209": 4,
+          "way/1296455210": 4,
+          "way/1296455211": 4,
+          "way/1296455212": 9
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Willoughby_House,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-brandon-mews",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532520,
+          181737
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/brandon-mews.glb",
+        "sha256": "addc2cfa31dfd0728b387de1d537408668b4524968fc7cf3c0151b4a4fc9d275",
+        "far": "models/brandon-mews-far.glb",
+        "far_sha256": "2e2e98f0b4c95c179ce309fae6222c48e3b7e298a0fe16903530c47814c02f72",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/156268363": 15
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Willoughby_House,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-barbican-lambert-jones-mews",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532187,
+          181808.5
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lambert-jones-mews.glb",
+        "sha256": "cd773db53d6bdf84941358aaae5b1525543df263febc8d482609269733c5e5f3",
+        "far": "models/lambert-jones-mews-far.glb",
+        "far_sha256": "42615901720c80bd9ab75df8f4c2c5a5c9fe247c3c43d57930d100ceb18f90b9",
+        "alone": true,
+        "level": 14,
+        "replaces": {
+          "way/1465133613": 4,
+          "way/1465133614": 4,
+          "way/1465133615": 4,
+          "way/1465133616": 4,
+          "way/1465133617": 4,
+          "way/1465133618": 4,
+          "way/1465133619": 4,
+          "way/1465133620": 6,
+          "way/834826741": 5,
+          "way/834826742": 5,
+          "way/834826743": 4,
+          "way/834826744": 5,
+          "way/834826745": 4,
+          "way/834826746": 5,
+          "way/834826747": 3,
+          "way/834826748": 5,
+          "way/834826749": 10,
+          "way/1472762027": 1,
+          "way/1472762028": 1,
+          "way/1472762029": 1,
+          "way/1472762030": 1,
+          "way/1472762031": 1,
+          "way/1472762032": 1,
+          "way/1472762033": 1,
+          "way/1472762034": 1,
+          "way/1472762035": 1,
+          "way/1472762036": 1,
+          "way/1472762037": 1,
+          "way/1472762038": 1,
+          "way/1472762039": 1,
+          "way/1472762040": 1
+        },
+        "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
+        "reason": "The colonnades, raised walks and vaulted roofs form a connected estate on several levels.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1352667_II_BARBICAN,_Willoughby_House,_Andrewes_House,_Brandon_Mews_City_of_London_London_20250613_0001.jpg",
+            "author": "Tilman2007",
+            "date": "2025-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
       "id": "local:model-barbican-gilbert-house",
       "geometry": {
         "type": "Point",
@@ -20,9 +726,9 @@
       "properties": {
         "action": "add",
         "file": "models/gilbert-house.glb",
-        "sha256": "77d3255a28cca6ef8dc1c94c6602b5878081ff64dbb7ee2391e097b1d8551337",
+        "sha256": "270a4ac86af0d53dc798245ee2ee4c3a854e4f41244973504984a6ec07af6896",
         "far": "models/gilbert-house-far.glb",
-        "far_sha256": "09738f4c66227010295bde95a8427d79a4e0c9e8ac4fe0e22693f0c842014ec9",
+        "far_sha256": "d407b82875dcfba7be440b04e95af3d0117a65c5658f80093f0b5f3670423f66",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -65,9 +771,9 @@
       "properties": {
         "action": "add",
         "file": "models/lakeside-terrace.glb",
-        "sha256": "7a7399884f174603bc25d35c26c46a676340ba1cd7502cd6c446f03e956c81b7",
+        "sha256": "d6ab85aa538b22fd746a0164ec392f8b103ab8aa2f899a900a1f4a8dc4f8d544",
         "far": "models/lakeside-terrace-far.glb",
-        "far_sha256": "8685f29da58b706abb5984bee3913def4f93df88444d62bb00d9f57c77136b7a",
+        "far_sha256": "7db8f227c848cfa03bd05621b3c04128705907a3e7e5081a355cef276d7a2bd4",
         "alone": true,
         "level": 14,
         "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
