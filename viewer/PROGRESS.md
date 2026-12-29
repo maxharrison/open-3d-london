@@ -34,6 +34,18 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: A better first minute on a phone
+
+- On a small phone, such as one of 375 by 667 points, **☰** opened the menu and closed it at once, because the click after the touch hit **Continue** below. It stays open now.
+- Upright, the start screen shows five places in place of three. The paragraph about the goal is left out there, as in low windows.
+- The first lines say that cycling, driving and flying need a computer.
+- The line about the two thumbs stays until somebody has touched the screen, and not only for seven seconds.
+- While the place of a trip loads, the buttons and hints of the map are gone. Sideways, "Loading 96%" lay on the button **Walk**. This is so on a computer too.
+
+Checked with an emulated phone in Chrome, at 360 by 640, 375 by 667, 390 by 844 and 667 by 375 points: the start, a walk with the thumbs, the menu and **Leave**, also with the other thumb down. On slow lines, a walk begins 17 seconds after the page opens at 4 Mbit/s, and 45 seconds at 1.5 Mbit/s.
+
+Open: no real phone was tested.
+
 ### 2026-12-29: Start at the Tube in sight of the trains
 
 A walk from **Tube at Clapham Common** began on the pavement, and straight on led down the steps and up again to the other side. It now begins below, in front of the last stairs. The tracks are in sight, and **W** alone leads down to the platform and along it, beside the benches.

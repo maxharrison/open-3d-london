@@ -210,7 +210,8 @@
   td { padding: 5px 0; border-top: 1px solid #ffffff1f; width: 34%; vertical-align: top; }
   td:first-child { width: 32%; padding-right: 12px; }
 
-  [hidden], body:not([data-mode]) :is(#hud, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
+  /* The buttons and hints of the map wait while the place of a trip loads. */
+  [hidden], body[data-arriving] :is(#modes, #pickHelp, #chips, #touch, #compass), body:not([data-mode]) :is(#hud, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
   body:is([data-mode], [data-open]) #compass, body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),
   body[data-open="menu"]:not(:has(.start)) footer, body[data-open="picker"] :is(#chips, #note), body:not([data-mode="fly"]) #strip { display: none !important; }
   /* Where there are neither keys nor a pad, the button for the menu stays. */
@@ -237,6 +238,9 @@
     #menu.start > div { margin: 0; padding: 60px 12px 0; }
     body:not([data-shown]):has(.start) #status { top: 18vh; left: 16px; right: 16px; }
     .start .row { font-size: 19px; }
+    /* The places are what a phone has to show first. */
+    .goal { display: none; }
+    .head .intro { margin-bottom: 14px; }
     .start .help { display: none; }
     .card { margin-bottom: 14px; }
     body:has(.start) footer { bottom: 0; padding: 6px 0 calc(8px + var(--bottom)); background: #0c151be6; }
