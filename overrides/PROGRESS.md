@@ -22,7 +22,10 @@ Ask the maintainer before you start one of these.
 - [ ] Draw the Aldersgate layout from the 700 m of mapped OSM kerbs. Part of the mapped kerb looks newer than the LiDAR, so trust the kerb there.
 - [ ] Correct Camomile Street, Minories and the south of Gresham Street once Generator finds kerbs in LiDAR.
 - [ ] Draw the new layout of Bank when there is an open source for it. Until then it stays as generated.
-- [ ] Decide on the two pending heights at Temple Bar, in `places/st-pauls/`.
+- [ ] Delete the two pending heights at Temple Bar, in `places/st-pauls/`. They are wrong: they give the side bays 13 m, because the survey reads the taller buildings beside them. The photos show about 6.7 m, and OSM has 7 m.
+- [ ] Replace the building site in `places/old-city-hall/` when the new building stands. It shows the state of 2026, and the file says which parts are guessed.
+- [ ] Open the side gates of Marble Arch or keep them open. OSM has them locked (node/12786716435 and 436). The model leaves them open, so that people can walk through.
+- [ ] Look at the block of "The Arts at Marble Arch", way/1516152878. The map draws five floors of brick, and no source gives its height.
 - [ ] Find out what way/1423007806 is, E529921 N183358, north of St Pancras. OSM has it as `building=yes` since August 2025. The survey is older and shows only the tracks there, at about 23.5 m above sea level. The map draws a block of a guessed height in the way of the tracks. If it is the deck under the tracks, give it their height.
 - [ ] Correct the podium of Millbank Tower, way/111633682. The map draws brick walls and about 2 m too little height. The real one has a band of glass between stone edges.
 - [ ] The ribs of Euston Tower and the fins of 8 and 100 Bishopsgate shimmer a little at 60 to 330 m. A trial on Euston Tower moved the camera by 30 cm and compared the pictures. Ribs of 0.24 m instead of 0.15 m change nothing. Every second rib, 0.3 m wide, takes away 32% of the shimmer along a side and 6 to 9% from two other places, but looks too coarse from close by. A simpler version for the middle distance would be better, and Engine has offered to look at that.
