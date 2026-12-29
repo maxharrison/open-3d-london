@@ -481,6 +481,8 @@ def dig(plots, streets, *grids):
     for plot, site, base, pit in plots:
         x0, y0, x1, y1 = np.r_[np.floor(plot.bounds[:2]) - AROUND, np.ceil(plot.bounds[2:]) + AROUND].astype(int)
         x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, grids[0].shape[1]), min(y1, grids[0].shape[0])
+        if x0 >= x1 or y0 >= y1:
+            continue
         points = s.points(*np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5))
         away, inner = s.distance(points, plot), s.distance(points, site.boundary)
         share = np.minimum((AROUND - away) / (AROUND - LEVEL), inner / EASE).clip(0, 1) * s.contains(site, points)
