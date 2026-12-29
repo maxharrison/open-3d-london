@@ -45,7 +45,7 @@ DOWN, UP, SIDE, MOUTH = .7, 3.6, 2.2, 12
 # Crossings of two lines this near to each other belong together.
 TOGETHER = 600
 # A tunnel gives way to a model by this many metres at most. What is further in the way has to move itself.
-GIVE = 1
+GIVE = 2
 # Two stations with a longer way between them have too many others in the middle that have no model yet.
 NEXT = 2200
 # A corner of the track lies at most this far from the smooth course, in metres.
