@@ -16,7 +16,7 @@ def apartments(m):
     for f in m.walls(court, "stone:pale", 17):
         f.box("stone:pale", 0, f.length, 16.4, 17.2, 0, .4, (4,))
         if f.length > 3:
-            m.grid(f, 0, f.length, 0, 16.4, 4, 3.3, 1.9, 1.1, 1.9, "stone:pale")
+            m.grid(f, 0, f.length, 0, 16.4, 4, 3.3, 1.9, 1.1, 1.9, "stone:pale", panes=1)
     for f in m.walls(wings, "stone:pale", 45):
         w = f.length
         f.box("stone:pale", 0, w, 40.6, 41.2, 0, .4, (4,))

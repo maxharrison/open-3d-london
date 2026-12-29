@@ -21,9 +21,9 @@ def north(m):
             f.box("stone:pale", 0, w, z, z + .5, 0, d, (4,))
         if w < 3:
             continue
-        m.grid(f, 0, w, 0, 4.9, 1, 3.1, 1.6, 1, 2.7, "stone:pale", cols=3, panes=4, depth=.3)
-        m.grid(f, 0, w, 5.4, 18.2, 4, 3.1, 1.45, .7, 1.95, "stone:pale", cols=3, panes=4)
-        m.grid(f, 0, w, 18.7, 25.7, 2, 3.1, 1.45, .75, 1.95, "stone:pale", cols=3, panes=4)
+        m.grid(f, 0, w, 0, 4.9, 1, 3.6, 1.6, 1, 2.7, "stone:pale", cols=2, panes=2, depth=.3)
+        m.grid(f, 0, w, 5.4, 18.2, 4, 3.6, 1.45, .7, 1.95, "stone:pale", cols=2, panes=2)
+        m.grid(f, 0, w, 18.7, 25.7, 2, 3.6, 1.45, .75, 1.95, "stone:pale", cols=2, panes=2)
         if w > 12 and not m.far:
             for i in range(1, round(w / 6.2)):
                 x = i * w / round(w / 6.2)
