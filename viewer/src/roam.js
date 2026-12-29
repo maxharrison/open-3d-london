@@ -485,7 +485,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     for (const angle of sides) {
       const a = heading + angle * Math.PI / 2, far = body[angle % 2 ? 0 : 1] + .65;
       const x = position.x + Math.sin(a) * far, z = position.z + Math.cos(a) * far;
-      const floor = world.floor(x, z, position.y + .6);
+      const floor = world.footing(x, z, position.y + .1);
       if (floor?.wet === false && !world.pushOut(x, z, 0, .3, .3, position.y + .5, position.y + EYE).hits.length) {
         return stand(x, floor.height, z, heading);
       }

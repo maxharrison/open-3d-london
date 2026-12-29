@@ -186,9 +186,13 @@ export function setupCollision(stream, models, copies, trains) {
     });
     return best?.height < limit - 3 && !stream.there(x, z) ? undefined : best;
   }
-  // Find the floor for feet at a height. Just below a street, that is the street and not a tunnel far below. buried says so.
+  // Find the floor for feet at a height. While the ground is missing, nothing lower than a step counts, because it can be a hall
+  // under the street. Just below a street, the floor is the street and not that hall. buried says so.
   function footing(x, z, y) {
-    const found = floor(x, z, y + .5), street = found?.height < y - 3 ? height(x, z, y, 1.5) : undefined;
+    const found = floor(x, z, y + .5);
+    if (!(found?.height < y - .6)) return found;
+    if (!stream.there(x, z)) return;
+    const street = height(x, z, y, 1.5);
     return street > y ? { height: street, wet: false, buried: true } : found;
   }
   // Find the lowest deck or roof overhead that is higher than a limit.
