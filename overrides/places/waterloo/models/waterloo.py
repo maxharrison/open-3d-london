@@ -15,7 +15,7 @@ LEVEL = 3.61                                # the level of the entry
 STONE, BRICK, ROOF, GLASS, BLUE, CLEAR, DARK, WHITE = "stone", "brick", "roof", "glass", "blue", "clear", "dark", "white"
 PAVING = ROOF                               # the platforms are grey
 MATERIALS = {STONE: (0xDDD6C6, 0, .85), BRICK: (0x74503F, 0, .9), ROOF: (0x6E6F6C, .1, .75), GLASS: (0x9FB0B6, .1, .12),
-             BLUE: (0x3D8FC8, .1, .5), CLEAR: (0xE4ECEC, 0, .1), DARK: (0x413E3B, 0, .9), WHITE: (0xBAB8B1, 0, .35)}
+             BLUE: (0x3D8FC8, .1, .5), CLEAR: (0xE4ECEC, 0, .1), DARK: (0x413E3B, 0, .9), WHITE: (0xA3A19A, 0, .35)}
 # From afar, one colour stands for the brick, the stone bands and the windows of the front, and the floors are grey.
 MIXED = "brick:front"
 FAR = {name: look for name, look in MATERIALS.items() if name != CLEAR} | {MIXED: (0x8E7B70, 0, .9)}
