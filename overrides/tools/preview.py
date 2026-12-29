@@ -245,6 +245,8 @@ def cameras(row, path, front):
 
 class Browser:
     """One headless Chrome for all views. It takes commands through a pipe."""
+    flags = ("--mute-audio",)
+
     def __enter__(self):
         self.profile = tempfile.TemporaryDirectory()
         read, self.write = os.pipe()
@@ -252,7 +254,7 @@ class Browser:
         # Chrome reads commands from file 3 and answers on file 4.
         self.chrome = subprocess.Popen(["bash", "-c", f'exec "$@" 3<&{read} 4>&{write}', "bash", CHROME, "--headless=new",
                                         f"--user-data-dir={self.profile.name}", "--no-first-run", "--hide-scrollbars",
-                                        "--allow-file-access-from-files", "--remote-debugging-pipe"],
+                                        "--allow-file-access-from-files", "--remote-debugging-pipe", *self.flags],
                                        pass_fds=(read, write), stderr=subprocess.DEVNULL)
         os.close(read), os.close(write)
         self.count, self.rest = 0, b""
