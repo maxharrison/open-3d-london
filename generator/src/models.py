@@ -16,6 +16,8 @@ LIMITS = {"on": (5000, 100_000), "replaces": (15000, 300_000), "landmark": (4000
           "bridge": (40000, 800_000), "far": (2000, 100_000), "alone": (40000, 800_000), "places": (15000, 300_000)}
 # The piers of a bridge reach at least this far down, in metres above sea level.
 RIVERBED = -6
+# This many metres round a way down into a model stay free of trees and street furniture.
+AHEAD = 3
 # A strip where a bridge model stands on the deck is at most this wide.
 STRIP = 3
 
@@ -123,6 +125,14 @@ def check_alone(patch, folder, current):
     require("far" not in files or "barriers" not in props, "a model with a far file takes no barriers")
     if level == "sea":
         deep(files)
+    opens = props.get("opens", [])
+    require(not opens or type(level) in (int, float), "a model that opens the ground needs a height as its level")
+    require(all(s.Polygon([corner[:2] for corner in ring]).is_valid for ring in opens),
+            "each ring in opens has to be a valid outline")
+    rooms = props.get("rooms", [])
+    require(not rooms or type(level) in (int, float), "a model with rooms needs a height as its level")
+    require(all(s.Polygon(room["area"]).is_valid and room["height"] >= 2 for room in rooms),
+            "each of the rooms needs a valid outline and a height of 2 m or more")
     return files | {"id": patch["id"], "point": places[0][:2], "role": "alone", "level": level,
                     "places": [[*place, name] for place, name in zip(places, names)],
                     "buildings": list(props.get("replaces", {})), "barriers": fences(props)}
@@ -154,22 +164,41 @@ def replaced(roles=("bridge", "alone")):
             for key in entry["buildings"]}
 
 
-def halls(names=None):
-    """The stations whose models bring their own platforms and tracks, as (area, middle of each track at the open edge
-    with its height, whether the tracks are in the model). names has the models on the map, or else those of this build
-    count."""
+def entries(names):
+    """What the entries of the shown models say. names has the models on the map, or None for those of this build."""
     if names is None:
         names = {entry["id"].removeprefix("local:model-") for entry in json.loads(ENTRIES.read_text())
                  if entry["shown"]}
+    return [patch["properties"] | {"folder": path.parent, "point": patch["geometry"]["coordinates"]}
+            for path in sorted(Path("overrides/places").glob("*/models.geojson"))
+            for patch in json.loads(path.read_text())["features"]
+            if patch["id"].removeprefix("local:model-") in names]
+
+
+def ways_down(names=None):
+    """Where people walk from the street down into a model, as (area, height of the street at each corner). The height
+    is None where the ground stays as it is, such as where tracks come in."""
+    return [(s.Polygon([corner[:2] for corner in ring]), [(*corner, props["level"])[2] for corner in ring])
+            for props in entries(names) for ring in props.get("opens", ())]
+
+
+def rooms(names=None):
+    """The free space of models inside ordinary buildings, as (area, height of the floor, height of the ceiling), the
+    highest first."""
+    return sorted(((s.Polygon(room["area"]), props["level"], props["level"] + room["height"])
+                   for props in entries(names) for room in props.get("rooms", ())), key=lambda room: -room[2])
+
+
+def halls(names=None):
+    """The stations whose models bring their own platforms and tracks, as (area, middle of each track at the open edge
+    with its height, whether the tracks are in the model)."""
     found = []
-    for path in sorted(Path("overrides/places").glob("*/models.geojson")):
-        for patch in json.loads(path.read_text())["features"]:
-            tracks = patch["properties"].get("tracks")
-            if tracks and patch["id"].removeprefix("local:model-") in names:
-                # Without the slits of an outline.
-                area = s.union_all([s.Polygon(ring).buffer(0) for ring in tracks["area"]])
-                area = area.buffer(1, join_style="mitre").buffer(-1, join_style="mitre")
-                found.append((area, np.reshape(tracks["ends"], (-1, 3)), tracks["rails"]))
+    for props in entries(names):
+        if tracks := props.get("tracks"):
+            # Without the slits of an outline.
+            area = s.union_all([s.Polygon(ring).buffer(0) for ring in tracks["area"]])
+            area = area.buffer(1, join_style="mitre").buffer(-1, join_style="mitre")
+            found.append((area, np.reshape(tracks["ends"], (-1, 3)), tracks["rails"]))
     return found
 
 
@@ -256,7 +285,16 @@ def listed(out, name, entry, place, level, kind, rows=()):
         for line in [placed(barrier["line"])] for a, b in zip(line, line[1:])]
     radius = np.linalg.norm(triangles(Path(entry["file"])), axis=2).max()
     return [name, f"{out.name}/model_{name}", x, round(float(level), 2), z, place[2], round(float(radius), 2), kind,
-            int("far" in entry), list(rows), [[round(v, 2) for v in barrier] for barrier in barriers]]
+            int("far" in entry) + sunken(entry), list(rows), [[round(v, 2) for v in barrier] for barrier in barriers]]
+
+
+def sunken(entry):
+    """Whether a model goes below ground, as its simple file says. The page loads those only near by."""
+    if "far" not in entry:
+        return False
+    raw = Path(entry["far"]).read_bytes()
+    gltf = json.loads(raw[20:20 + int.from_bytes(raw[12:16], "little")])
+    return bool(gltf["asset"].get("extras", {}).get("underground"))
 
 
 def placed(xy):
@@ -288,7 +326,8 @@ def write_alone(out, entry, ground):
     for place in entry["places"]:
         here = ground(place[:2])
         level = {"ground": here, "sea": 0}.get(entry["level"], entry["level"])
-        require(level + lowest <= here - 1, f"{entry['id']}: stops {here - level - lowest:.2f} m below the ground at "
+        # The street is open above one that goes below ground.
+        require(sunken(entry) or level + lowest <= here - 1, f"{entry['id']}: stops {here - level - lowest:.2f} m below the ground at "
                                             f"{place[:2]}, and has to reach 1 m")
         row = listed(out, name, entry, place, level, 2)
         rows.append([name + place[3], *row[1:]])

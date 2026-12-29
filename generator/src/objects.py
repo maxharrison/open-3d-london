@@ -18,7 +18,7 @@ from building_types import SMALL, Look, dress, grand, load, looks_at, pick_types
 from cells import cell_of, edges, inside as writes, read_area
 from decks import DEPTH
 from lidar import DSM, Lidar
-from models import replaced, write_models
+from models import AHEAD, replaced, rooms, ways_down, write_models
 from planting import grow
 from profiles import ROADS
 from roofs import Roofs, inset, place_stacks
@@ -109,6 +109,9 @@ def footprints(buildings):
         is_part = tags.get("building:part") not in (None, "no")
         kind = tags.get("building:part") if is_part else tags.get("building")
         if kind in (None, "no") or tags.get("location") == "underground" or demolished(tags):
+            continue
+        # Rooms and lift shafts inside a building.
+        if is_part and tags.get("indoor") not in (None, "no"):
             continue
         # decks.py draws the bridges.
         if kind == "bridge" or kind == "roof" and not is_part:
@@ -492,7 +495,13 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
                         ceilings.append(level + passages[i][2])
             if ceilings:
                 yield area, max(ceilings)
+        for i, (area, level, ceiling) in enumerate(free):
+            if bottom < level + 1 and top > level and s.area(s.intersection(polygon, area)) > .5:
+                cleared.add(i)
+                # A door runs on into its hall.
+                yield area.difference(s.union_all([room[0] for room in free[:i]])), ceiling
 
+    downs, free, cleared = s.union_all([area for area, _ in ways_down()]), rooms(), set()
     spans = [s.transform(deck.area, lambda xy: xy * [1, -1] + origin) for deck in decks]
     covered = s.union_all(spans)
 
@@ -503,7 +512,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
             return
         height = height or fallback
         rings = flat_rings(polygon)
-        bottom = base + clearance if clearance else float(ground_at(polygon).min()) - 1
+        # A wall in the ground would show below the ceiling of a station under it.
+        hall = not clearance and polygon.intersection(downs).area > 1
+        bottom = base + clearance if clearance else float(ground_at(polygon).min()) - (not hall)
         top = base + height
         # A thin raised part inside a bridge is its deck.
         if top <= bottom or clearance and top - bottom < 3 and polygon.intersection(covered).area > .7 * polygon.area:
@@ -549,6 +560,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
                            facades.setdefault(json.dumps(facade), len(facades)) if facade else -1, "", tall,
                            paint if bottom <= base else 0])
 
+        for part in s.get_parts(polygon.difference(s.union_all([downs, *(room[0] for room in free)]))) if hall else ():
+            if part.area > 1:
+                add(flat_rings(part), bottom - 1, bottom, -1)
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays
         # in one piece.
         holes = list(openings(polygon, layer(parent) > 0 or layer(tags) > 0, bottom, top))
@@ -802,7 +816,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
 
     # The survey shows the roof of a building that a model stands in for, so no tree grows there either.
     stands = [geom for tags, geom in features("buildings") if element(tags) in gone]
+    # No tree stands in the way down into a model.
     solid = s.STRtree([p for p, *_ in outlines + detached] + stands + layers["river"] + layers["lake"] + [covered]
+                      + [area.buffer(AHEAD) for area, *_ in ways_down() + free]
                       + works["outlines"])
     roads = s.STRtree(layers["road"] + layers["paved_road"] + layers["sett_road"])
     paths = s.STRtree(layers["asphalt_path"] + layers["cycleway"] + layers["paved_cycleway"] + layers["steps"])
@@ -829,6 +845,9 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
         trees.append(row + [round(v, 1) for v in size] if size else row)
     if lidar:
         trees = grow(trees, lidar, np.array(origin), solid, roads, paths, sample)
+    for i in set(range(len(free))) - cleared:
+        x, y = s.get_coordinates(free[i][0].centroid)[0]
+        print(f"No building stands over the room at E{x:.0f} N{y:.0f}", file=sys.stderr)
     print(f"{len(blocks)} buildings, {len(models)} models, {len(trees)} trees", file=sys.stderr)
     return ([styles, blocks, plant, facades, doors, stacks], [homes[owner] for owner in owners], trees, models, shared,
             works)

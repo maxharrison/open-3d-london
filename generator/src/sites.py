@@ -449,9 +449,34 @@ def invent(outlines, modelled, paved, origin, terrain, ground):
     return result
 
 
+def along(area, levels):
+    """The height of the ground beside an outline for dig, from the height at each corner. An edge with only one has it
+    at both ends, and an edge without any leaves the ground alone. Buildings can stand over the outline, on the height
+    of the nearest edge that has one. That begins 2 m inside, because the surface outside takes in the ground there."""
+    if len(set(levels)) == 1 and levels[0] is not None:
+        return levels[0]
+    corners = s.get_coordinates(area.exterior)[:len(levels)]
+    edges = [(a, b, p if p is not None else q, q if q is not None else p)
+             for a, b, p, q in zip(corners, np.roll(corners, -1, 0), levels, levels[1:] + levels[:1])
+             if (a != b).any()]
+    # At a corner the edge with a height counts.
+    edges.sort(key=lambda edge: edge[2] is None)
+    lines = s.linestrings([edge[:2] for edge in edges])
+    low, high = np.array([edge[2:] for edge in edges], dtype=float).T
+
+    def base(points):
+        away = s.distance(points[..., None], lines).round(6)
+        away[s.contains(area, points)[..., None] & np.isnan(low) & (away > 2)] = np.inf
+        nearest = away.argmin(axis=-1)
+        share = s.line_locate_point(lines[nearest], points, normalized=True)
+        return low[nearest] + share * (high - low)[nearest]
+    return base
+
+
 def dig(plots, streets, *grids):
     """Level the ground round each building but not in the streets, and lower it in the pits. plots has the outline of
-    each building and of its site, the height of the ground, and whether it is a pit."""
+    each building and of its site, the height of the ground, and whether it is a pit. The height can also be a function
+    of the place, which gives nan where the ground stays as it is."""
     streets = s.STRtree(streets)
     for plot, site, base, pit in plots:
         x0, y0, x1, y1 = np.r_[np.floor(plot.bounds[:2]) - AROUND, np.ceil(plot.bounds[2:]) + AROUND].astype(int)
@@ -459,6 +484,10 @@ def dig(plots, streets, *grids):
         points = s.points(*np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5))
         away, inner = s.distance(points, plot), s.distance(points, site.boundary)
         share = np.minimum((AROUND - away) / (AROUND - LEVEL), inner / EASE).clip(0, 1) * s.contains(site, points)
+        if callable(base):
+            base = base(points)
+            share[np.isnan(base)] = 0
+            base = np.nan_to_num(base)
         kept = np.zeros(points.shape, dtype=bool)
         kept.flat[streets.query(points.ravel(), predicate="dwithin", distance=1.2)[0]] = True
         share[kept] = 0

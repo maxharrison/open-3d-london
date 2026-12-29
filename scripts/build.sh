@@ -124,6 +124,7 @@ uv run --locked generator/src/join.py
 uv run --locked generator/src/names.py
 uv run --locked generator/src/furniture.py
 uv run --locked generator/src/tracks.py
+uv run --locked generator/src/lines.py
 # A tiny area can have no streets at all, and then there is no layer to write.
 rm -f out/streets.gpkg
 if [[ -s data/build/streets.geojsonl ]]; then
