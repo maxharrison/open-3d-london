@@ -15,10 +15,10 @@ GROUND = .86  # Where the build puts y = 0 of the power station: the middle leve
 SQUARE = 8  # The level in the entry of the square.
 NORTH = np.array([.1927, .98126]) / np.hypot(.1927, .98126)
 EAST = np.array([NORTH[1], -NORTH[0]])
-MATERIALS = {"brick": (0x745A4A, 0, .9), "dark": (0x2A211C, 0, .95), "cream": (0xC4B9A3, 0, .75), "glass": (0x5E7680, .1, .12),
+MATERIALS = {"brick": (0x8A6E5C, 0, .9), "dark": (0x2A211C, 0, .95), "cream": (0xC4B9A3, 0, .75), "glass": (0x5E7680, .1, .12),
              "frame": (0x2B2E30, .2, .5), "stone": (0x8A847A, 0, .85), "green": (0x4A5636, 0, .95), "sedum": (0x625142, 0, .95)}
 # From afar the grooves and the brick between them melt into one colour.
-SIMPLE = MATERIALS | {"dark": (0x46362E, 0, .95)}
+SIMPLE = MATERIALS | {"dark": (0x54443A, 0, .95)}
 DEEP = -5.2  # The map has a pit round the building, down to -3 m.
 box = s.box
 
