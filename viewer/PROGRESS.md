@@ -34,6 +34,22 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Ride the same train together
+
+The place of each train now follows from a timetable and the clock. In a room the clock is that of the server, so two people get into the same train, stand beside each other and get out together. **Tab** to somebody in a train goes into the same car. Doors no longer wait, and trains no longer stop for a person on the track. See **Trains** and **Play together** in the README.
+
+Checked in Chrome, with two pages on a local server:
+
+- Both clocks differ by 16 ms, and both pages show the same trains. At 58 km/h the other person stays at the same place in the car to the millimetre.
+- All 13 stations both ways: the car carries the person there, the doors open towards the platform, and there is a floor.
+- Doors that close on a person, a person on the track, the end of the line, the menu during a ride, a lost line, a clock that jumps, and somebody who was away for longer than the trip.
+- Ten others in one car, at 60 frames a second on an M5.
+- The timetable of all 12 tracks with trains in version D of the tiles. Trains are at least 289 m apart.
+
+Not checked: Firefox and Safari, a phone, a controller, the sounds by ear, a real network, and a ride on the tiles of version D.
+
+Left over: a person who sits is seen standing, and people do not bump into each other. Alone, a second train at the same station can take 90 seconds instead of 20.
+
 ### 2026-12-29: Count which sites visitors come from
 
 A link such as `/?from=hn` counts one visit from that site in the new table `sources`: day, source and visits, and nothing else. Only the names in `sources.js` count. README.md says how to read the totals, under "Visits". The page about the map tells people.
@@ -56,7 +72,7 @@ Checked with `wrangler dev` and Chrome, with two windows and 30 pretended people
 
 Not checked: a real phone, a controller, Firefox, walking in Safari, a slow line, and the live server.
 
-Left over: trains are not shared, everybody looks the same, and a car disappears for the others when its driver gets out.
+Left over: everybody looks the same, and a car disappears for the others when its driver gets out.
 
 ### 2026-12-29: Search for a street or place
 

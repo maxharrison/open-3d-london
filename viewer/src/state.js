@@ -18,6 +18,6 @@ export function writeState(view, { way, kind, air, turn, x, y, z, q, spot, time 
 export function readState(view, at = 0) {
   const way = WAYS[view.getUint8(at)], kind = view.getUint8(at + 1), air = view.getUint8(at + 2), [x, y, z] = [4, 8, 12].map(i => view.getInt32(at + i) / 1000);
   const [a, b, c, d] = [16, 18, 20, 22].map(i => view.getInt16(at + i)), place = { way, kind, x, y, z, time: view.getFloat64(at + 24) };
-  return way === 'ride' ? { ...place, q: [0, 0, 0, 1], spot: { row: air, number: view.getUint8(at + 3), car: kind, x: a / 1000, y: b / 1000, z: c / 1000, facing: d / ANGLE } } :
+  return way === 'ride' ? { ...place, air: false, turn: 0, q: [0, 0, 0, 1], spot: { row: air, number: view.getUint8(at + 3), car: kind, x: a / 1000, y: b / 1000, z: c / 1000, facing: d / ANGLE } } :
     { ...place, air: Boolean(air), turn: view.getInt8(at + 3) / 100, q: [a, b, c, d].map(v => v / TURN) };
 }
