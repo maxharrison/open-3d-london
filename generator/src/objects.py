@@ -486,7 +486,7 @@ def write_objects(out, origin, terrain, layers, streets, passages, decks):
                            facades.setdefault(json.dumps(facade), len(facades)) if facade else -1, "", tall,
                            paint if bottom <= base else 0])
 
-        for part in s.get_parts(polygon.difference(downs)) if hall else ():
+        for part in s.get_parts(polygon.difference(s.union_all([downs, *(room[0] for room in free)]))) if hall else ():
             if part.area > 1:
                 add(flat_rings(part), bottom - 1, bottom, -1)
         # Cut passages out of the lowest storeys. The storeys above keep the whole footprint, so the roof stays

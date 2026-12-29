@@ -206,7 +206,7 @@ class Track:
             if number < len(order):
                 points = dense(paths[number], 1)
                 guide.append(points[:, :2])
-                pull.append(np.full(len(points), 1e6))
+                pull.append(np.full(len(points), 1e7))
                 self.height.append(points[:, 2])
                 self.fixed.append(np.ones(len(points), dtype=bool))
         self.guide, self.pull, self.height, self.fixed = map(np.concatenate, (guide, pull, self.height, self.fixed))
