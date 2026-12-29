@@ -25,7 +25,6 @@ SIMPLE = {k: v for k, v in COLOURS.items() if k not in (TRIM, DARK)} | {MIX: (0x
 
 HALF_X, HALF_Y = 36.78, 42.08                   # the oval of the drum in OSM
 FOOT = 14                                       # the foot of all walls. The map's ground falls to 16.7 m in the south-west
-STREET = 18.25                                  # the pavement in the survey
 WALL = -.35                                     # the face of the brick, from the oval of OSM
 # Heights on the drum.
 STRING, SILL, FLOOR, ARCADE, HEAD, DECK, RAIL = 21.5, 22.6, 27.35, 28.9, 33.3, 34.7, 35.65
