@@ -58,6 +58,77 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-national-theatre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530987,
+          180362
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/national-theatre.glb",
+        "sha256": "b306e5ee602efb46dd7c4576ae1006a8d2eee4db1db1196bf61560398952d515",
+        "far": "models/national-theatre-far.glb",
+        "far_sha256": "1ed7ca9b668ee742506dde6641176b8717a20bedf3922c828c2ddf25f2aab0fa",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/150143253": 9,
+          "way/150143254": 9,
+          "way/150143256": 8,
+          "way/150143258": 8,
+          "way/150143259": 9,
+          "way/150143262": 8,
+          "way/319342616": 4,
+          "way/319342617": 3,
+          "way/319342619": 5,
+          "way/319342620": 2,
+          "way/319342621": 6,
+          "way/319342622": 4,
+          "way/319342623": 4,
+          "way/319342624": 4,
+          "way/319342625": 2,
+          "way/319343598": 2,
+          "way/319343599": 2,
+          "way/319343600": 2,
+          "way/319343601": 2,
+          "way/319343644": 2,
+          "relation/2023676": 14
+        },
+        "source": "OSM way/150143253 v9, way/150143254 v9, way/150143256 v8, way/150143258 v8, way/150143259 v9, way/150143262 v8, way/319342616 v4, way/319342617 v3, way/319342619 v5, way/319342620 v2, way/319342621 v6, way/319342622 v4, way/319342623 v4, way/319342624 v4, way/319342625 v2, way/319343598 v2, way/319343599 v2, way/319343600 v2, way/319343601 v2, way/319343644 v2, relation/2023676 v14, Environment Agency LiDAR and the photos listed",
+        "reason": "The two fly towers, stacked concrete balconies and public high walk over the open river frontage",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=25481297",
+            "author": "Mark Ahsmann",
+            "date": "2011-05-30",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=73209946",
+            "author": "Tom Parnell",
+            "date": "2015-06-27 14:21:11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=138211100",
+            "author": "Robert Lamb",
+            "date": "2017-08-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=164943931",
+            "author": "p_a_h",
+            "date": "2025-05-04 15:26:40",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
     }
   ]
 }
