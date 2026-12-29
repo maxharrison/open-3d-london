@@ -8,7 +8,6 @@ The next task is first. Counts are for the central London rectangle, from the De
 - [ ] Put `london-7b` live together with Engine's new page.
 - [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
 
-- [ ] Write `tiles/search.js` for Engine's search, and `"search": true` in `index.js`, after version C. The form is agreed: one file, packed like the names files, with `document.currentScript.search("...")` in double quotes and [districts, names, kinds, inside, x, z, sizes, turns], sorted by name. `turns` is the bearing of a street at its point, 0 to 179 degrees clockwise from north, and 0 for the rest. A piece of a street under 50 m is left out where the same name has a piece over 200 m within 1 km. Engine's message of 2026-12-29 has the rules, and `make.py` in Engine's worktree, `data/bench/tmp/search/`, shows them in code. It takes the streets from the names files. A district is a mapped point and never the outline of an estate. A long street takes the district that is nearest to most of it. A named building with a model is a sight without a wikidata tag too.
 - [ ] Version D, approved: the Charing Cross branch from Kennington to Euston and the Battersea branch. `feat/northern-line-fit` c824212 with `modeller-battersea` 5eb3354 and `modeller-euston-stair` 22a0c0d, which closes an open stair at Euston, has Embankment, Charing Cross, Goodge Street, Warren Street, Mornington Crescent, Nine Elms and Battersea Power Station. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road. With them come Four Casson Square and `dean-street-tcr`, which `generator-version-c` leaves out: take its folder from `modeller-bloomsbury` 855f0ec. Tell the coordinator first if the other western stations can come along.
   - The southbound Bakerloo track must reach -11.43 m within 225 m of Embankment, for 4.45 m at the crossing before Waterloo.
   - The District and Circle tracks come to 3.12 m apart near E530360 N180136, so they need one shared tunnel there.
@@ -97,6 +96,7 @@ Not in the order yet:
 
 ## Done
 
+- 2026-12-29: Wrote `search.py`, which makes `search.js` for Engine's search: 39,296 streets and places in 378 districts, 697 kB. Compared with Engine's sample, whose names are all in it but two schools and an office, and tried with Engine's own search code. The points of single streets agree. Oxford Street lies in Mayfair now. Known: places that OSM maps without a Wikidata number and without a model are missing, and 529 names occur twice in one district, mostly a station and a street. GDAL leaves out a building with a name that is the edge of a site with a name, so the file asks for buildings on their own.
 Newest first.
 
 ### 2026-12-29: Tube stations that people can walk into
