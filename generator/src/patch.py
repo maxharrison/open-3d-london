@@ -1,20 +1,23 @@
 """Put the models and building corrections of one place into a finished map, without building a piece.
 
 It builds the cells around the place twice with the code that made the map, once without the place and once with it.
-Only the files that differ between the two go into a new copy of the map. It stops where the ground would change."""
+Only the files that differ between the two go into a new copy of the map. It stops where the ground would change,
+unless --ground says that this is right, such as for a station that people walk down into."""
 
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
-from cells import CELL, ORIGIN, cell_of, load
+from cells import CELL, ORIGIN, cell_of, load, pack_mesh, read_mesh, save, unpack
 
 ROOT = Path.cwd()
 # What stands this near to a cell can belong to it, in metres.
@@ -56,6 +59,8 @@ def spots(folder):
             if shape:
                 found.append(np.reshape(shape["coordinates"], (-1, 2)).mean(axis=0))
                 found += [place[:2] for place in props.get("places", [])]
+                found += [corner[:2] for ring in props.get("opens", []) for corner in ring]
+                found += [corner for room in props.get("rooms", []) for corner in room["area"]]
             else:
                 found.append(middle(entry["id"]))
     return found
@@ -104,7 +109,50 @@ def rings(path):
     return [np.concatenate(row[0]).round(1).tolist() for row in json.loads(load(path))[1]]
 
 
-def main(place, source, target, code):
+def cell_in(name):
+    """The cell of a file, from its name. A tile of the ground is a quarter of a cell wide."""
+    numbers = tuple(map(int, re.findall(r"\d+", name)[:2]))
+    return tuple(number // 4 for number in numbers) if name[0].isdigit() else numbers
+
+
+def carry(live, old, new, kinds):
+    """Tile live of the map with the triangles that new has in place of those of old, or None where live has others. A
+    small block is cut on its own grid, so its other triangles can lie a centimetre off."""
+    before, after = (read_mesh(load(path), 2 * kinds) for path in (old, new))
+    sizes, vertices, index, rest = unpack(load(live), 2 * kinds)
+    if before[1] != after[1]:
+        return None
+    corners, groups, first = [vertices], [], len(vertices)
+    for own, was, now in zip(np.split(index.reshape(-1, 3), np.cumsum(sizes)[:-1] // 3), before[0], after[0]):
+        was, now = (Counter(map(tuple, group.reshape(-1, 9).tolist())) for group in (was, now))
+        gone, kept = was - now, []
+        for row, shape in zip(own, map(tuple, vertices[own].reshape(-1, 9).tolist())):
+            if gone[shape] > 0:
+                gone[shape] -= 1
+            else:
+                kept.append(row)
+        if +gone:
+            return None
+        added = np.reshape(list((now - was).elements()), (-1, 3)).astype(int)
+        corners.append(added)
+        groups.append(np.concatenate([np.reshape(kept, (-1, 3)), np.arange(first, first + len(added)).reshape(-1, 3)]))
+        first += len(added)
+    index = np.concatenate(groups).astype(int).ravel()
+    # Leave out the corners that nothing uses any more.
+    used, index = np.unique(index, return_inverse=True)
+    return pack_mesh([3 * len(group) for group in groups], np.concatenate(corners)[used], index.ravel()) + rest
+
+
+def carry_sites(live, old, new):
+    """The building sites of a cell with what new has more or less than old, or None where live has others."""
+    live, old, new = (json.loads(load(path)) for path in (live, old, new))
+    if any(site not in live for site in old if site not in new):
+        return None
+    found = [site for site in live if site in new or site not in old] + [site for site in new if site not in old]
+    return json.dumps(found, separators=(",", ":")).encode()
+
+
+def main(place, source, target, code, deep):
     folder = ROOT / "overrides/places" / place
     if not folder.is_dir():
         sys.exit(f"There is no {folder.relative_to(ROOT)}")
@@ -138,9 +186,24 @@ def main(place, source, target, code):
     changed = sorted(name for name in names if not (before / name).exists() or not (after / name).exists()
                      or (before / name).read_bytes() != (after / name).read_bytes())
     ground = [name for name in changed if not name.startswith(("near_", "far_", "model_", "street_"))]
-    if ground:
+    if ground and not deep:
         sys.exit(f"The ground changes in {len(ground)} files, such as {ground[0]}. Build the piece.")
+    tiles, other = {}, []
+    for name in ground:
+        home = source / "tiles" / pieces[cell_in(name)] / name
+        if (before / name).read_bytes() == home.read_bytes():
+            continue
+        if name[0].isdigit():
+            tiles[name] = "tile", carry(home, before / name, after / name, len(index["kinds"]))
+        elif name.startswith("sites_"):
+            tiles[name] = "sites", carry_sites(home, before / name, after / name)
+        if not tiles.get(name, (0, None))[1]:
+            other.append(name)
+    if other:
+        sys.exit(f"The code does not give the ground of the map in {', '.join(other)}. Build the piece.")
     old, new = (json.loads((path / "piece.json").read_text()) for path in (before, after))
+    if old.get("cranes") != new.get("cranes"):
+        sys.exit("The cranes change, which only a build of the piece can put in.")
     # A model can stand at several places, and has a row for each.
     earlier, models = ({name: [row for row in value["models"] if row[0] == name] for name in value["gone"]}
                        for value in (old, new))
@@ -165,8 +228,10 @@ def main(place, source, target, code):
         shutil.copyfile(after / name, target / "tiles" / piece / name)
         written.append(f"{piece}/{name}")
     for name in changed:
-        if name.startswith(("near_", "far_")):
-            put(name, pieces[tuple(map(int, name.split("_", 1)[1][:-3].split("_")))])
+        if name.startswith(("near_", "far_")) or name in ground:
+            put(name, pieces[cell_in(name)])
+        if name in tiles:
+            save(target / "tiles" / pieces[cell_in(name)] / name, *tiles[name])
     list_call, listed = read(target / "tiles/models.js")
     for name in moved:
         rows = models.get(name, [])
@@ -232,5 +297,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path, help="the finished map, a folder that holds tiles/")
     parser.add_argument("target", type=Path, help="the new copy")
     parser.add_argument("--code", help="the commit that built the map, where the map does not say it")
+    parser.add_argument("--ground", action="store_true", help="let the place change the ground")
     options = parser.parse_args()
-    main(options.place, options.source, options.target, options.code)
+    main(options.place, options.source, options.target, options.code, options.ground)
