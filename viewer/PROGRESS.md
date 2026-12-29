@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Search for a street or place
+
+A field on the start screen and in the menu finds 39,000 streets, squares, parks, stations, sights, pubs and areas by name, without any other service. README.md says how under "Interface". The names come from a sample so far. The generator writes `tiles/search.js` after version C, and until then no map shows the field.
+
+Checked with the sample on the tiles from Clapham Common to Euston: 55 ways to type a name, 3 to 8 ms for each key. 31 trips from the search, on foot, by bike, by car and by plane. The keys, the mouse, the menu during a walk, postcodes, a file that does not come, and a map without the file. The start screen still fits in a window of 620 pixels. It works in Chrome, Firefox and WebKit.
+
+Open: no real phone was tested, only its size and touch in Chrome. A name with a spelling mistake finds nothing. A walk to the Millennium Bridge starts on the bank below it.
+
 ### 2026-12-29: Nobody falls through the street into the Tube
 
 Modeller saw people fall from Oxford Street into the tunnel at the start of a walk. For a moment the ground of the street was gone, and the tunnel was the only floor left. Three things took the ground away.

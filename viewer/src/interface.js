@@ -1,5 +1,6 @@
 import { about, ARTICLE, card, github, SOURCE } from './about.js';
 import { gamepad, names } from './pad.js';
+import { searcher } from './search.js';
 import { setupUpdates } from './updates.js';
 
 const MODES = [['walk', 'Walk'], ['cycle', 'Cycle'], ['drive', 'Drive'], ['fly', 'Fly']];
@@ -149,16 +150,71 @@ export function setupInterface() {
     waiting = pad ? performance.now() : 0;
     flash();
     does.resume();
+    field.value = '';
   }
   function openPicker() {
     chosen = Math.max(0, MODES.findIndex(([mode]) => mode === body.dataset.mode));
     show('picker');
     drawModes();
   }
+  // The search field stands above the list of places and the menu. What it finds takes the place of the rows below.
+  const field = element('input', 'find'), list = element('div');
+  Object.assign(field, { type: 'search', placeholder: 'Search for a street or place', ariaLabel: 'Search for a street or place', autocomplete: 'off', spellcheck: false, enterKeyHint: 'go' });
+  let names, find, told = '';
+  async function loadNames() {
+    if (find) return;
+    try {
+      find = searcher(await (names ??= does.names()));
+    } catch (error) {
+      console.error(error);
+      names = undefined;
+      told = 'The search did not load. Type again to try once more.';
+      return drawRows();
+    }
+    if (field.value) search();
+  }
+  function search() {
+    const searching = field.value.trim();
+    if (searching && !find) {
+      rows = [];
+      told = 'Loading…';
+      loadNames();
+    } else if (open === 'start') asks.where();
+    else rows = searching ? results() : choices();
+    row = searching ? 0 : row;
+    beside = -1;
+    drawRows();
+  }
+  function results() {
+    const { found, note } = find(field.value);
+    told = note;
+    return found.map(place => {
+      const go = () => {
+        spot = place;
+        does.look(place);
+      };
+      return [place.title, () => {
+        // From the menu, this ends the trip.
+        if (open === 'menu') does.leave();
+        go();
+        show('start');
+        ask('how');
+      }, , , open === 'start' && go, place.where];
+    });
+  }
   function openMenu() {
+    field.value = '';
+    rows = choices();
+    row = 0;
+    beside = -1;
+    show('menu');
+    drawMenu();
+  }
+  function choices() {
     const mode = body.dataset.mode;
+    told = '';
     // Each row runs something, or has values to step through.
-    rows = [
+    return [
       mode && ['Continue', close],
       ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
@@ -173,14 +229,16 @@ export function setupInterface() {
       // A small map may hold no place, and then has no start screen.
       does.places.length ? ['Back to home', () => { does.leave(); openStart(); }] : mode && ['Back to the map', () => { close(); does.leave(); }]
     ].filter(Boolean);
-    row = 0;
-    beside = -1;
-    show('menu');
-    drawMenu();
   }
   // The start screen asks where to go, then how, then with which vehicle. Enter alone walks at Tower Bridge.
   const asks = {
     where() {
+      if (find && field.value.trim()) {
+        rows = results();
+        row = Math.max(0, rows.findIndex(([title, , , , , where]) => title === spot?.title && where === spot.where));
+        return;
+      }
+      told = '';
       const go = place => () => {
         spot = place;
         does.look(place);
@@ -211,7 +269,7 @@ export function setupInterface() {
     step = what;
     beside = -1;
     asks[what]();
-    if (what === 'where') rows[row][4]?.();
+    if (what === 'where') rows[row]?.[4]?.();
     drawMenu();
   }
   function begin(mode) {
@@ -219,6 +277,7 @@ export function setupInterface() {
     does.start(mode, spot);
   }
   function openStart() {
+    field.value = '';
     show('start');
     ask('where');
   }
@@ -226,10 +285,16 @@ export function setupInterface() {
   let resting;
   function rest() {
     clearTimeout(resting);
-    const look = open === 'start' && rows[row][4];
+    const look = open === 'start' && rows[row]?.[4];
     if (look) resting = setTimeout(look, 250);
   }
   const updates = setupUpdates(drawText);
+  field.onfocus = () => {
+    loadNames();
+    // The keyboard of a phone covers the lower half.
+    if (touch) setTimeout(() => field.scrollIntoView({ block: 'start', behavior: 'smooth' }), 300);
+  };
+  field.oninput = search;
   const listing = () => open === 'menu' || open === 'start';
   // The buttons of the card beside the list or the menu. beside is the one that the keys or the pad have chosen, or -1 for the list.
   const buttons = () => ['.card > .copy, .card > a, .card > p a', '.card.grown .more a'].flatMap(which => [...page.querySelectorAll(which)]);
@@ -250,8 +315,36 @@ export function setupInterface() {
     }));
     return box;
   }
+  function drawRows() {
+    list.replaceChildren(...rows.map(([title, run, value, step, , where], i) => {
+      const line = element('div', 'row');
+      const act = by => () => {
+        row = i;
+        step(by);
+        drawMenu();
+      };
+      const button = element('button', '', title, run || act(1));
+      if (where) button.append(element('small', '', where));
+      line.append(button);
+      if (value) {
+        const values = element('span');
+        values.append(element('button', '', '‹', act(-1)), element('output', '', value()), element('button', '', '›', act(1)));
+        line.append(values);
+      }
+      // New rows can come up under a pointer that rests, and must not take the choice.
+      line.onpointermove = e => {
+        if (row === i && beside < 0 || !e.movementX && !e.movementY) return;
+        row = i;
+        beside = -1;
+        mark();
+        rest();
+      };
+      return line;
+    }), told ? element('p', 'told', told) : '');
+    mark();
+  }
   function drawMenu() {
-    const head = element('div', 'head');
+    const typing = document.activeElement === field, head = element('div', 'head');
     if (open === 'start') {
       const title = { where: 'Open 3D London', how: spot?.title, vehicle: `${MODES[chosen][1]} · ${spot?.title}` }[step];
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
@@ -265,28 +358,9 @@ export function setupInterface() {
       if (step === 'where') ask.append(lights());
       head.append(ask);
     }
-    page.replaceChildren(head, ...rows.map(([title, run, value, step], i) => {
-      const line = element('div', 'row');
-      const act = by => () => {
-        row = i;
-        step(by);
-        drawMenu();
-      };
-      line.append(element('button', '', title, run || act(1)));
-      if (value) {
-        const values = element('span');
-        values.append(element('button', '', '‹', act(-1)), element('output', '', value()), element('button', '', '›', act(1)));
-        line.append(values);
-      }
-      line.onpointerenter = () => {
-        if (row === i && beside < 0) return;
-        row = i;
-        beside = -1;
-        mark();
-        rest();
-      };
-      return line;
-    }), touch && step === 'how' && open === 'start' ? element('p', 'later', LATER) : '', element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    if (does.names && (open === 'menu' || step === 'where')) head.append(field);
+    drawRows();
+    page.replaceChildren(head, list, touch && step === 'how' && open === 'start' ? element('p', 'later', LATER) : '', element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
     if (card && (open === 'menu' || step === 'where')) {
       const box = element('div', 'card' + (grown ? ' grown' : ''));
       box.innerHTML = card;
@@ -310,7 +384,9 @@ export function setupInterface() {
     }
     if (open === 'start' && step === 'where') page.append(updates);
     mark();
-    page.querySelector('.chosen').scrollIntoView({ block: 'nearest' });
+    // Whoever types goes on typing.
+    if (typing) field.focus();
+    page.querySelector('.chosen')?.scrollIntoView({ block: 'nearest' });
   }
   function drawControls() {
     const known = pad || { id: 'playstation' };
@@ -361,13 +437,17 @@ export function setupInterface() {
       show('start');
       drawMenu();
     } else if (open === 'controls') openMenu();
-    else if (open === 'start' && step !== 'where') ask(step === 'how' ? 'where' : 'how');
+    else if (listing() && field.isConnected && field.value) {
+      field.value = '';
+      if (open === 'menu') openMenu();
+      else ask('where');
+    } else if (open === 'start' && step !== 'where') ask(step === 'how' ? 'where' : 'how');
     else close();
   }
   // Move through what is open, or through the start page.
   function move(across, down) {
     if (open === 'controls') menu.scrollBy(0, down * 160);
-    else if (listing()) {
+    else if (listing() && rows.length) {
       // To the right is the card, but in a row with values, right and left change those.
       const last = buttons().length - 1;
       if (last >= 0 && (beside >= 0 || across > 0 && !rows[row][3])) {
@@ -381,7 +461,7 @@ export function setupInterface() {
       else rows[row][3]?.(across);
       drawMenu();
       if (down) rest();
-    } else {
+    } else if (!listing()) {
       if (across) chosen = (chosen + across + MODES.length) % MODES.length;
       else does.step(MODES[chosen][0], down);
       drawModes();
@@ -390,7 +470,7 @@ export function setupInterface() {
   function enter() {
     if (listing()) {
       if (beside >= 0) buttons()[beside].click();
-      else if (rows[row][1]) rows[row][1]();
+      else if (rows[row]?.[1]) rows[row][1]();
       else move(1, 0);
     } else if (open !== 'controls' && does.able()) start(MODES[chosen][0]);
   }
@@ -435,6 +515,15 @@ export function setupInterface() {
   addEventListener('click', () => using());
   addEventListener('keydown', e => {
     if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates')) return;
+    // The search field keeps all keys but these. A phone has them too, so they say nothing about a computer.
+    if (e.target === field) {
+      const act = { ArrowUp: () => move(0, -1), ArrowDown: () => move(0, 1), Enter: enter, Escape: back }[e.key];
+      if (!act || e.isComposing) return;
+      act();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     using();
     travels();
     // Let the keys reach the links and buttons of a page in the menu.

@@ -28,13 +28,13 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     return true;
   }
   // Look for a straight run of road near the selected point. Prefer a heading
-  // close to the current view when both directions are open.
-  function findStart(quiet) {
+  // close to the current view when both directions are open. With along, that is the way of a street right there.
+  function findStart(quiet, along) {
     const p = controls.target;
     prepare(p);
     const heading = Math.atan2(p.x - camera.position.x, p.z - camera.position.z);
     let best, score = -Infinity;
-    for (let r = 0; r <= 60; r += 1.5) {
+    for (let r = 0; r <= (along ? 10 : 60); r += 1.5) {
       const count = Math.max(1, Math.ceil(4 * r));
       for (let i = 0; i < count; i++) {
         const a = 2 * Math.PI * i / count;
@@ -51,7 +51,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
             if (road(x + d * dx, z + d * dz, y, 1 + Math.abs(d) * .15) === undefined) break;
             distance = d;
           }
-          const rank = distance + 3 * Math.cos(angle - heading) - r - 2 * Math.abs(y - p.y);
+          const rank = distance + (along ? 30 : 3) * Math.cos(angle - heading) - r - 2 * Math.abs(y - p.y);
           if (distance >= 4 && rank > score) {
             best = { position: new THREE.Vector3(x, y, z), angle };
             score = rank;
@@ -532,8 +532,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
-  function begin() {
-    const found = findStart();
+  function begin(along) {
+    const found = along && findStart(false, along) || findStart();
     if (!found) return false;
     start = found;
     run();
@@ -547,10 +547,10 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     teleport(x, z);
     return true;
   }
-  // Start on the nearest road to a point, if possible along a heading.
+  // Start on the nearest road to a point, if possible along a heading. Without a height, that is the heading of a street there.
   function teleport(x, z, y, heading) {
     stop();
-    arrive(x, z, begin, y, heading);
+    arrive(x, z, () => begin(y === undefined && heading !== undefined), y, heading);
   }
   const commands = { KeyF: 'out', KeyR: 'restart', KeyQ: 'last', KeyE: 'next', KeyV: 'camera' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',

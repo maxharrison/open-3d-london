@@ -387,14 +387,14 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   }
   // Walk from the road nearest to a point, or else from the nearest ground, which can be a floor above it. Move there first,
   // so that its detailed tiles load.
-  function startWalk(x, z) {
-    const heading = Math.atan2(x - camera.position.x, z - camera.position.z);
+  function startWalk(x, z, along) {
+    const heading = along ?? Math.atan2(x - camera.position.x, z - camera.position.z);
     arrive(x, z, () => {
-      const start = driving.findStart(true), { x: u, y, z: v } = controls.target;
+      const start = driving.findStart(true, along !== undefined), { x: u, y, z: v } = controls.target;
       const spot = start?.position ?? findGround(controls.target) ?? findGround({ x: u, y: y + 10, z: v });
       if (spot) stand(spot.x, spot.y, spot.z, start?.angle ?? heading);
       else ui.say('No ground nearby');
-    });
+    }, undefined, along);
   }
   // Start at a place that is known to be good.
   function startAt(name, { x, y, z, heading }) {
@@ -596,7 +596,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode && !ui.open && document.pointerLockElement !== canvas) ui.openMenu();
   });
   return {
-    stop, getOut, getIn, go, startAt, lookAround, pos, person,
+    stop, getOut, getIn, go, startAt, startWalk, lookAround, pos, person,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },
