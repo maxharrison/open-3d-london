@@ -1,8 +1,8 @@
 // Find streets and places by name. Generator writes the names to tiles/search.js, which loads when somebody opens the search.
 // generator/PIECES.md describes the file.
 const KINDS = ['', '', 'Square', 'Park', 'Station', '', 'Pub', 'Area'], MOST = 8;
-// Short forms that people type. Others, such as St for Street, are the start of the word anyway.
-const SHORT = { rd: 'road', ln: 'lane', sq: 'square', gdns: 'gardens', gdn: 'garden', pl: 'place', ct: 'court', cl: 'close', cres: 'crescent', dr: 'drive', gt: 'great', mt: 'mount',
+// Short forms that people type. Others, such as Terr for Terrace, are the start of the word anyway.
+const SHORT = { st: 'street', rd: 'road', av: 'avenue', ave: 'avenue', ln: 'lane', sq: 'square', gdns: 'gardens', gdn: 'garden', pl: 'place', ct: 'court', cl: 'close', cres: 'crescent', dr: 'drive', gt: 'great', mt: 'mount',
   pk: 'park', stn: 'station', bldgs: 'buildings', mkt: 'market', nth: 'north', sth: 'south', saint: 'st' };
 const POSTCODE = /^[a-z]{1,2}\d[a-z\d]? ?(\d[a-z]{0,2})?$/;
 // Small letters without accents, apostrophes and other signs.
@@ -26,7 +26,7 @@ function apart(word, other, most) {
 
 export function searcher([districts, names, kinds, inside, x, z, sizes, turns, decks]) {
   const near = districts.map(name => ' ' + plain(name)), own = names.map(name => ' ' + plain(name));
-  // How well an entry fits, or nothing: 0 the whole name, 1 its start, 2 words of it, 3 with words of the district or the kind, and
+  // How well an entry fits, or nothing: 0 the whole name, 1/2 each of its words, as in park rd for Park Road, 1 its start, 2 words of it, 3 with words of the district or the kind, and
   // 4 with a part inside a word.
   function fit(i, query, words) {
     const name = own[i];
@@ -53,7 +53,11 @@ export function searcher([districts, names, kinds, inside, x, z, sizes, turns, d
   function find(text) {
     const query = ' ' + text, words = text.split(' ').map(word => [' ' + word, SHORT[word] && ' ' + SHORT[word]]), found = [];
     for (let i = 0; i < own.length; i++) {
-      const rank = fit(i, query, words);
+      let rank = fit(i, query, words);
+      if (rank > 0 && rank < 3) {
+        const parts = own[i].split(' ').slice(1);
+        if (parts.length === words.length && words.every(([word, long], k) => ' ' + parts[k] === word || ' ' + parts[k] === long)) rank = .5;
+      }
       if (rank !== undefined) found.push([rank, i]);
     }
     return best(found);
