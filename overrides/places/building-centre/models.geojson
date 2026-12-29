@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-building-centre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529728,
+          181723
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/building-centre.glb",
+        "sha256": "895dc929b49c4dcee0e36d1f9e3dd13151fb4a1c4516c5020b052d59b8b295a2",
+        "far": "models/building-centre-far.glb",
+        "far_sha256": "af2ba935f899b3fc743bc7a3066d9f882aae915b684c14d9583b23d87bc3d5e5",
+        "landmark": true,
+        "replaces": {
+          "way/42155129": 10
+        },
+        "source": "OSM way/42155129 v10 for the plan, EA 1 m LiDAR (first return DSM) for the roofs and the parapet, and the listed photos for the curved front.",
+        "reason": "The hollow curve of the front, its columns and metal windows and the round door cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Crescent,_Bloomsbury_-_geograph.org.uk_-_7724419.jpg",
+            "author": "David Howard",
+            "date": "2024-03-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Crescent,_Bloomsbury,_London.jpg",
+            "author": "APK",
+            "date": "2026-05-09",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Building_Centre.jpg",
+            "author": "Matt Brown",
+            "date": "2018-10-16",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Building_Centre,_Bloomsbury_-_geograph.org.uk_-_7360610.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-12-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-bloomsbury-baptist-church",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530067,
+          181389
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bloomsbury-baptist-church.glb",
+        "sha256": "2170eaff63bf26302302399302c0d0b84bde5119fc3b537f4046dfbb206eb374",
+        "far": "models/bloomsbury-baptist-church-far.glb",
+        "far_sha256": "aa60bedc785dd1f1de8dd2ae3c192611ae73624e84a27f99a0abbeda46e901f2",
+        "landmark": true,
+        "replaces": {
+          "way/96237061": 12
+        },
+        "source": "OSM way/96237061 v12 for the plan, EA 1 m LiDAR (first return DSM) for the roofs and the south tower, and the listed photos for both street sides, the towers and the west end.",
+        "reason": "The two towers, the wheel window and the round arches cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Central_Baptist_Church_2024-01-25.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-25",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Central_Baptist_Church_(front_at_angle).jpg",
+            "author": "ECetc Church Photos",
+            "date": "2025-10-08",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_of_Bloomsbury_Central_Baptist_Church.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2019-04-11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Central_Baptist_Church_-_geograph.org.uk_-_4333231.jpg",
+            "author": "N Chadwick",
+            "date": "2014-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Central_baptist_Church_as_seen_from_Bucknall_Street_-_geograph.org.uk_-_1104846.jpg",
+            "author": "Basher Eyre",
+            "date": "2009-01-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
