@@ -1,0 +1,426 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-bedford-square-east",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529912,
+          181700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bedford-square-east.glb",
+        "sha256": "6d6bcc0bf67b583bb72ee5e44f279ef3012fea984febc89985e04a6e6eb0d603",
+        "far": "models/bedford-square-east-far.glb",
+        "far_sha256": "642305b6aca7b24f7eb937202d05f16349c17772d721f1b0e466c1745feb9b7a",
+        "alone": true,
+        "level": 27.2,
+        "replaces": {
+          "way/424202407": 2,
+          "way/424202408": 5,
+          "way/424202410": 4,
+          "way/424202415": 4,
+          "way/424202417": 2,
+          "way/424202423": 5,
+          "way/424202425": 4,
+          "way/424202426": 4,
+          "way/424202427": 4,
+          "way/422722371": 6
+        },
+        "source": "OSM way/424202423 v5 and the ways of its neighbours for the plan and the sunk areas, the Environment Agency LiDAR for the roofs, the chimneys and the backs, and the photos listed for the fronts",
+        "reason": "The most complete side of the only square in Bloomsbury that kept all its Georgian houses. It stands alone because the areas with their railings reach into the pavement, and because OSM counts open yards to some houses.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1-10_Bedford_Square_-_geograph.org.uk_-_3610745.jpg",
+            "author": "Stephen Richards",
+            "date": "2012-02-19",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Bedford_Square_-_geograph.org.uk_-_8195805.jpg",
+            "author": "Stephen Richards",
+            "date": "2022-03-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_(north-eastern_corner),_London.jpg",
+            "author": "Delta 51",
+            "date": "2022-07-28 14:23:19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Street_from_Bedford_Square_2025-05-09.jpg",
+            "author": "Matt Brown",
+            "date": "2025-05-09 13:22:57",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_side_of_Bedford_Square,_Bloomsbury_-_geograph.org.uk_-_578103.jpg",
+            "author": "RichTea",
+            "date": "2007-10-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_of_1_Bedford_Square,_Bloomsbury,_January_2024.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-01-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Holborn_(Bloomsbury)_Bedford_Square_(E)_(27848310370).jpg",
+            "author": "Paul The Archivist",
+            "date": "2016-05-21 14:05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Holborn_(Bloomsbury)_Bedford_Square_(E)_(28129186105).jpg",
+            "author": "Paul The Archivist",
+            "date": "2016-05-21 14:13",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bedford-square-west",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529778,
+          181606
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bedford-square-west.glb",
+        "sha256": "d615b9cdd40ab2f05bbef3c2a9c0246ec556857412bddfc67df9e820d78a17e2",
+        "far": "models/bedford-square-west-far.glb",
+        "far_sha256": "7f99031da9aa1b42cbeb31d80b891d1b84690c6566a45dcd38777fb806c35ce8",
+        "alone": true,
+        "level": 27.2,
+        "replaces": {
+          "relation/6020410": 6,
+          "way/401191925": 12,
+          "way/401191926": 5,
+          "way/401191927": 4,
+          "way/401191928": 5,
+          "way/401191929": 5,
+          "way/401191930": 4,
+          "way/401191931": 4,
+          "way/401191932": 6,
+          "way/423493329": 1,
+          "way/423493352": 3,
+          "way/423493365": 3,
+          "way/40733988": 9
+        },
+        "source": "OSM relation/6020410 v6 and the ways of its neighbours for the plan and the sunk areas, the Environment Agency LiDAR for the roofs, the chimneys and the backs, and the photos listed for the fronts",
+        "reason": "The side of Bedford Square with the Architectural Association, and a white house with a pediment in the middle. It stands alone because the areas with their railings reach into the pavement, and because OSM counts open yards to some houses.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:35-37_Bedford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:46:57",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:39_Bedford_Square,_Bloomsbury,_January_2024.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-01-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Adeline_Place,_Bedford_Court_Mansions,_and_37-39_Bedford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:47:00",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Aaschool.JPG",
+            "author": "Ronaldccwong at English Wikipedia",
+            "date": "9 June 2007 (origin",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_geograph.org.uk_-_6747761.jpg",
+            "author": "N Chadwick",
+            "date": "2019-11-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_geograph.org.uk_-_6747764.jpg",
+            "author": "N Chadwick",
+            "date": "2019-11-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:T01-Architectural-Association.jpg",
+            "author": "Wikiarchitects",
+            "date": "2017-03-21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_side_of_Bedford_Square_-_geograph.org.uk_-_578095.jpg",
+            "author": "RichTea",
+            "date": "2007-10-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:15-27_Bedford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:45:49",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bedford-square-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529880,
+          181610
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bedford-square-south.glb",
+        "sha256": "be4d5053a3232260a4127f4b4716cfc21b89faf2b195ea7d615ec4fedb14b640",
+        "far": "models/bedford-square-south-far.glb",
+        "far_sha256": "d880d801d30551f27f441b6ef5172db6bd8a3318aef30cbdb188c3b82b1d91e4",
+        "alone": true,
+        "level": 27.1,
+        "replaces": {
+          "way/423506755": 5,
+          "way/393476510": 7,
+          "way/393476511": 4,
+          "way/393476512": 6,
+          "way/423506752": 9,
+          "way/423506756": 7,
+          "way/423506757": 7,
+          "way/423506758": 7,
+          "way/423506759": 7,
+          "way/423506760": 8,
+          "way/423506761": 5,
+          "way/423506762": 9,
+          "way/423506754": 8,
+          "way/423506753": 7
+        },
+        "source": "OSM way/423506756 v7 and the ways of its neighbours for the plan and the sunk areas, the Environment Agency LiDAR for the roofs, the chimneys and the backs, and the photos listed for the fronts",
+        "reason": "The south side of Bedford Square, with a pair of white houses below one pediment. It stands alone because the areas with their railings reach into the pavement, and because OSM counts open yards to some houses.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square,_Bloomsbury_-_geograph.org.uk_-_7360900.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-12-08",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_geograph.org.uk_-_4327282.jpg",
+            "author": "N Chadwick",
+            "date": "2014-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Ecole_Jeannine_Manuel.jpg",
+            "author": "Frombowen",
+            "date": "17 July 2024 (accor",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Holborn_(Bloomsbury)_Bedford_Square_(S)_(27848253680).jpg",
+            "author": "Paul The Archivist",
+            "date": "2016-05-21 14:11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Holborn_(Bloomsbury)_Bedford_Square_(S)_(28129201515).jpg",
+            "author": "Paul The Archivist",
+            "date": "2016-05-21 14:10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:South_Side_of_Bedford_Square_-_geograph.org.uk_-_562542.jpg",
+            "author": "RichTea",
+            "date": "2007-09-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_Face_of_40_Bedford_Square,_Bloomsbury.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-09-07 12:42:05",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bedford-square-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529790,
+          181700
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bedford-square-north.glb",
+        "sha256": "cf84052bcf5b508a7b97cd453090b71de5b86ea93a3d7f52d1fe38dca6b7386f",
+        "far": "models/bedford-square-north-far.glb",
+        "far_sha256": "667be54e0f8bc40ea2902b8cd18153f48e6a47a6ca4d6f8ce7a96808af930849",
+        "alone": true,
+        "level": 27.3,
+        "replaces": {
+          "way/422722353": 7,
+          "way/422722351": 6,
+          "relation/6307832": 2,
+          "way/422722355": 5,
+          "way/422722375": 4,
+          "way/422722326": 5,
+          "way/422722324": 5,
+          "way/422722313": 8,
+          "way/422722321": 7,
+          "way/422722320": 6,
+          "way/422722319": 3,
+          "way/422722322": 5,
+          "way/422722312": 4,
+          "way/422722318": 6,
+          "way/422722317": 8,
+          "way/422722316": 2,
+          "way/422722315": 6,
+          "way/422722314": 8,
+          "way/422722311": 5
+        },
+        "source": "OSM way/422722322 v5 and the ways of its neighbours for the plan and the sunk areas, the Environment Agency LiDAR for the roofs, the chimneys and the backs, and the photos listed for the fronts",
+        "reason": "The north side of Bedford Square and the row that runs on into Bayley Street. It stands alone because the areas with their railings reach into the pavement, and because OSM counts open yards to some houses.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:17_Bedford_Square,_Bloomsbury,_January_2024.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-01-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:18_and_19_Bedford_Square,_Bloomsbury,_January_2024.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-01-03",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:25-27_Beford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:45:42",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:6-10_Bayley_Street_and_12-27_Bedford_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:44:54",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_North_Aspect_-_geograph.org.uk_-_1325843.jpg",
+            "author": "Whatlep",
+            "date": "2009-05-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Economic_and_Trade_Office_London_1.jpg",
+            "author": "Mx. Granger",
+            "date": "2020-11-29 09:22:51",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Northern_Side_of_Bedford_Square_(01).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-09-07 12:43:37",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Northern_Side_of_Bedford_Square_(02).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-09-07 12:43:14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_-_geograph.org.uk_-_6747770.jpg",
+            "author": "N Chadwick",
+            "date": "2019-11-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bedford-square-garden",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529840,
+          181662
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bedford-square-garden.glb",
+        "sha256": "5b7864f93e2ba230b2925e2adbd316c4115a7c6e822b4b77af9a59f266895a7c",
+        "far": "models/bedford-square-garden-far.glb",
+        "far_sha256": "905a76f979cebdfead6abe426b52075559f9495458db34c3fb66c798883181e4",
+        "alone": true,
+        "level": 27.1,
+        "replaces": {
+          "way/1376708981": 3
+        },
+        "source": "OSM way/4253431 v10 for the railing, node/764870812 v3 and node/12613530586 v1 for the gates, way/1376708981 v3 for the garden house, the Environment Agency LiDAR for the ground and the roof, and the photos listed",
+        "reason": "The private garden in the middle of Bedford Square. OSM has its fence, which the map does not draw, and only a plain building for the open shelter. It stands alone because most of it is a railing.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Borough_of_Camden_-_Garden_House_In_Private_Garden_In_Middle_Of_Square_-_20250313140239.jpg",
+            "author": "Hjamesberglen",
+            "date": "2025-03-13 14:02:39",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Garden_within_Bedford_Square_-_geograph.org.uk_-_1702308.jpg",
+            "author": "Sebastian Ballard",
+            "date": "2010-02-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square_Gardens_-_geograph.org.uk_-_4320886.jpg",
+            "author": "N Chadwick",
+            "date": "2014-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Corner_of_Bedford_Square_Gardens_-_geograph.org.uk_-_6364043.jpg",
+            "author": "Eirian Evans",
+            "date": "2019-10-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Square,_Bloomsbury_-_geograph.org.uk_-_7360900.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-12-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

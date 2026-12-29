@@ -1,0 +1,112 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-radisson-bloomsbury-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529998,
+          181503
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/radisson-bloomsbury-street.glb",
+        "sha256": "977f46cfabcb93b71f243ae59d9a47c544818b219fdcf2ee66b4fa9c7fc1b784",
+        "far": "models/radisson-bloomsbury-street-far.glb",
+        "far_sha256": "76b4e5e63a275708bf5eb440cdfaac92b8f774946317779211b411ab30a78984",
+        "landmark": true,
+        "replaces": {
+          "way/28416571": 18,
+          "way/424281002": 2
+        },
+        "source": "OSM way/28416571 v18 and its part for the plan, EA 1 m LiDAR (first return DSM) for the flat roof, the cornice and the yard, and the listed photos for the fronts, the gables, the chimneys and the dome.",
+        "reason": "The gables, the canted bays, the arched porch and the round corner under its dome cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Street_Hotel,_London_(2).jpg",
+            "author": "Philafrenzy",
+            "date": "2016-05-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Street_Hotel,_London.jpg",
+            "author": "Philafrenzy",
+            "date": "2016-05-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Street_Hotel_-_geograph.org.uk_-_2721144.jpg",
+            "author": "N Chadwick",
+            "date": "2011-06-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Great_Russell_Street_in_London.jpg",
+            "author": "APK",
+            "date": "2026-05-10",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-radisson-great-russell-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529978,
+          181549
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/radisson-great-russell-street.glb",
+        "sha256": "a3c614392672e8c843348769591a9efe889095fe0d86a446908a87f8951b6c69",
+        "far": "models/radisson-great-russell-street-far.glb",
+        "far_sha256": "bdc8739c3fa676b76736f6985e05c57d5e2d72526e47b112685e9f67efd40e34",
+        "landmark": true,
+        "replaces": {
+          "way/28416536": 16
+        },
+        "source": "OSM way/28416536 v16 for the plan and the middle of the porch, EA 1 m LiDAR (first return DSM) for the roofs, the cornice and the yard, and the listed photos for the front to Great Russell Street, the round corner and the chimneys.",
+        "reason": "The stone bays, the granite porch and the slim round corner under its ribbed dome cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Great_Russell_Street_in_London.jpg",
+            "author": "APK",
+            "date": "2026-05-10",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury_Street_Hotel_-_geograph.org.uk_-_2721144.jpg",
+            "author": "N Chadwick",
+            "date": "2011-06-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
