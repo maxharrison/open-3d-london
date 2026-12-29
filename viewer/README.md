@@ -221,7 +221,7 @@ Beside the list of places is a card that asks people to help. In a narrow window
 
 At the top right is a card for updates by email. In a low window it is one line that opens, and in a narrow one it stands below the card that asks for help. **Tab** reaches it. While it has the focus, the keys belong to it, and **Esc** gives them back. From disk it has no form. `PLANNED` in `updates.js` is the list of what is planned, and has to agree with `ROADMAP.md`.
 
-`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
+`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. One with `tube` shows only on a map with trains. To add one, start there in every way and look where it puts you.
 
 While you travel, the page shows the speed in km/h, the height when flying, and the small map. On the ground it also shows the name of the road, path, square or park at the top. A new name has to last a second, and a crossing keeps the road that you follow. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 

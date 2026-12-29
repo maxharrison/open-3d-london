@@ -409,7 +409,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
-  }).filter(({ drive: { x, z } }) => stream.has(x, z));
+  }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
   ui.connect({

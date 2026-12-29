@@ -36,9 +36,9 @@ Newest first.
 
 ### 2026-12-29: Walk about in the train
 
-A person walks into the train from the platform and about in the car, stands or sits, and walks out at any of the seven stations from Clapham Common to Bank. The train has the shape of the real ones, from `northern-train`. Nothing of it is on the live map.
+A person walks into the train from the platform and about in the car, stands or sits, and walks out at any of the nine stations from Clapham Common to Bank. The train has the shape of the real ones, from `northern-train`. It starts at **Tube at Clapham Common** on the start screen, which shows only on a map with `lines.js`. The maintainer has agreed to `lines.js` and to the mark 2.
 
-Checked: the whole way there and back, with a floor at every open door of every car at all stops, on both sides, and 13 to 20 m of platform beyond the train. The trip from street to street in Chrome, Firefox and WebKit. At 20 frames a second the person stays at the same place in the car to the millimetre. Against walls, seats, poles, doors and ends, and jumping, at 58 km/h. Holding the doors, staying on to the end, a line with doors on both sides, the free camera, the menu and leaving by every key. A picture takes 2.4 ms on High at Stockwell. In curves the tunnel lies a little farther out, and with passengers a car stays clear of the wall, if only by 6 mm in the tightest one of 95 m near Borough.
+Checked: the whole way there and back, with a floor at every open door of every car at all stops, on both sides, and at least 9 m of platform beyond the train. The trip from street to street in Chrome, Firefox and WebKit. At 20 frames a second the person stays at the same place in the car to the millimetre. Against walls, seats, poles, doors and ends, and jumping, at 58 km/h. Holding the doors, staying on to the end, a line with doors on both sides, the free camera, the menu and leaving by every key. A picture takes 2.4 ms on High at Stockwell. In curves the tunnel lies a little farther out, and with passengers a car stays clear of the wall, if only by 6 mm in the tightest one of 95 m near Borough.
 
 The doors are lower than a person, and the tunnel leaves no room for a higher roof, so people duck in the door. The windows have glass, and the train has sounds, which are also silent where they have to be: in the menu, in the air, with the sound off, and without a sound device. At the last stop the page says that the train ends there, beside the doors and inside. A fake controller walks in, sits down and looks round.
 
@@ -46,7 +46,7 @@ Open: a real controller and a real phone are not tested. In the loop at Kenningt
 
 ### 2026-12-29: A first train ride, as a trial
 
-On the test tiles of the generator, a person takes the Northern line from Clapham Common to Clapham North and back. README.md has the form under "Trains". Nothing of it is on the live map, and the maintainer has not agreed to `lines.js` and the mark 2 yet.
+On the test tiles of the generator, a person takes the Northern line from Clapham Common to Clapham North and back. README.md has the form under "Trains".
 
 Checked in the test area: the whole trip from street to street in Chrome, Firefox and WebKit, 64 seconds in the train, without errors. The way back, getting out before the doors close, the menu during a ride, a person on the track, and leaving by every key work too. A picture takes 2.9 ms on a platform with two trains and 2.7 ms in the tunnel on High. The starts on foot and by car on the full map are as before.
 
