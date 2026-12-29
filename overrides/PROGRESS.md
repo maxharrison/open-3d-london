@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Refined the South Bank concrete finishes, Hayward roof lights and stairs, and the Queen Elizabeth Hall undercroft. Replaced the generated house on way/1060462032 with the container frontage. Checked the map against six Commons views, nine stair routes and the Oxo deck in Chrome. Commons was busy, so five other façades still lack photo checks.
+
 - 2026-12-29. Built Capital Tower and both stair cores beside the Union Jack Club. Checked the paired towers against the Waterloo Road photo and a 0.947 footprint overlap. The framing rhythm is estimated.
 
 - 2026-12-29. Checked the Old Vic entrance and 0.949 overlap. The frontage ornament is estimated from the outline and survey because Commons search was busy.

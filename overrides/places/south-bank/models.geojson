@@ -72,9 +72,9 @@
       "properties": {
         "action": "add",
         "file": "models/national-theatre.glb",
-        "sha256": "b306e5ee602efb46dd7c4576ae1006a8d2eee4db1db1196bf61560398952d515",
+        "sha256": "7f37a6232c59b0cc6fdda3dc55b9d4a234e59e3112d7ffed78c1d2df6dcbbb09",
         "far": "models/national-theatre-far.glb",
-        "far_sha256": "1ed7ca9b668ee742506dde6641176b8717a20bedf3922c828c2ddf25f2aab0fa",
+        "far_sha256": "57d67a91d1a72047b6543bdac4291c7a936e3ba2ba6b7e6ef148250c1af27751",
         "alone": true,
         "level": 4.0,
         "replaces": {
@@ -143,9 +143,9 @@
       "properties": {
         "action": "add",
         "file": "models/hayward-gallery.glb",
-        "sha256": "7e214b3503d3e27ff83d8c4b1a45d73a53da4d8c7c99f4356969103e104a1bcd",
+        "sha256": "8c795bad73147c5be2492c13860f1c87f34e8a819349ffa6d899fab9ee5f9f72",
         "far": "models/hayward-gallery-far.glb",
-        "far_sha256": "6af11b6fe8746a78001b2dac430de803335bcf07412829772c7507191e2b948f",
+        "far_sha256": "4f0eec97416938cef785b91305824e94b3773457bbc9fed6b7470c0ae2303a8a",
         "alone": true,
         "level": 4.0,
         "replaces": {
@@ -182,16 +182,15 @@
       "properties": {
         "action": "add",
         "file": "models/queen-elizabeth-hall.glb",
-        "sha256": "d370f558e849c8ca397e08a8a87af9e04ad007e2bc92df733524f70288121a92",
+        "sha256": "2edcb7aee9ecd1774e22b456ed13989a7ecf4f268b9b5041350509f5f426dc6b",
         "far": "models/queen-elizabeth-hall-far.glb",
-        "far_sha256": "7373edb83f2cb6f515ed14013a129bc856277cf894c6e4b1401dc31e5b495be6",
-        "alone": true,
-        "level": 4.0,
+        "far_sha256": "16ff339abad02b9f17ddbae6af9b53b219eda44e925c6a169139f28186ffad37",
         "replaces": {
           "way/25913652": 16,
-          "way/1267913729": 2
+          "way/1267913729": 2,
+          "way/1060462032": 3
         },
-        "source": "OSM way/25913652 v16, way/1267913729 v2, Environment Agency LiDAR and the photos listed",
+        "source": "OSM way/25913652 v16, way/1267913729 v2, way/1060462032 v3, Environment Agency LiDAR and the photos listed",
         "reason": "The paired auditoriums and open skate undercroft under the river terrace",
         "photos": [
           {
