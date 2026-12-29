@@ -18,7 +18,7 @@ from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
 from cells import ORIGIN, OUT
-from models import entries
+from models import entries, triangles
 from names import level, read
 
 # Metres between two points of a track, how far it goes on beyond its last station, and how far from a station it is
@@ -31,6 +31,11 @@ STIFF, LEVEL = 8e7, 1e10
 # The least way between the middles of two tunnels side by side and above each other, and how far a crossing reaches. A
 # tunnel is 4.3 m wide. One that passes a station keeps WIDE away from the track there, because of the platform.
 APART, ABOVE, CROSSING, WIDE = 6.2, 4.35, 80, 9
+# How far the outside of a tunnel reaches below and above the rails and to the side, and how near to a mouth it belongs
+# to the station.
+DOWN, UP, SIDE, MOUTH = .7, 3.6, 2.2, 12
+# A tunnel gives way to a model by this many metres at most. What is further in the way has to move itself.
+GIVE = 1
 # Two stations with a longer way between them have others in the middle that have no model yet.
 NEXT = 4000
 # A corner of the track lies at most this far from the smooth course, in metres.
@@ -315,13 +320,54 @@ def part(tracks):
     return clear
 
 
+def solids(names):
+    """The triangles of the models below ground, in British National Grid, as an STRtree of their plan and their lowest
+    and highest points."""
+    found = [np.empty((0, 3, 3))]
+    for props in entries(names):
+        if type(props.get("level")) in (int, float) and "far" in props:
+            shape = triangles(props["folder"] / props["far"]).astype(float)
+            found += [np.stack([shape[..., 0] + east, north - shape[..., 2], shape[..., 1] + props["level"]], axis=-1)
+                      for east, north in [props["point"]]]
+    found = np.concatenate(found)
+    return s.STRtree(s.polygons(found[..., :2])), found[..., 2].min(axis=1), found[..., 2].max(axis=1)
+
+
+def avoid(track, solid):
+    """Lead a tunnel over or below the models that it touches, whichever is nearer. Return whether it is as clear as it
+    can be. track.cuts keeps the places where a model stands in the way."""
+    tree, low, high = solid
+    at = np.arange(len(track.plan))
+    inside = np.flatnonzero(track.fixed)
+    away = abs(at[:, None] - inside[[0, *(np.flatnonzero(np.diff(inside) > 1) + 1)]]).min(axis=1)
+    away = np.minimum(away, abs(at[:, None] - inside[[*np.flatnonzero(np.diff(inside) > 1), -1]]).min(axis=1))
+    free = np.flatnonzero(track.drawn & ~track.fixed & (away * STEP > MOUTH))
+    i, k = tree.query(s.points(track.plan[free]), predicate="dwithin", distance=SIDE)
+    i = free[i]
+    hit = (low[k] < track.height[i] + UP) & (high[k] > track.height[i] - DOWN)
+    track.cuts, moved = [], False
+    for n in np.unique(i[hit]):
+        own = k[hit & (i == n)]
+        up, down = high[own].max() + DOWN - track.height[n], track.height[n] + UP - low[own].min()
+        if min(up, down) > GIVE:
+            track.cuts.append(n)
+            continue
+        track.wanted[n] += up if up < down else -down
+        track.hold[n] = 1000
+        moved = True
+    return not moved
+
+
 def tracks_of(extract, names):
+    solid = solids(names)
     found = []
     for line, own in sorted(stations(names).items()):
         network = Network(extract, line)
         found += [Track(network, line, order, ways) for order, ways in chains(network, own)]
     for _ in range(200):
-        if part(found):
+        clear = part(found)
+        # Every track gets its turn, so no all() that stops at the first.
+        if all([avoid(track, solid) for track in found]) and clear:
             break
         for track in found:
             track.solve()
@@ -341,6 +387,10 @@ def main(extract):
         rows = json.dumps([track.row() for track in found], separators=(",", ":"))
         (OUT / "lines.js").write_text(f"document.currentScript.lines({rows})\n")
     path.write_text(f"showMap({json.dumps(index, separators=(',', ':'))})\n")
+    for track in found:
+        for run in np.split(track.cuts, np.flatnonzero(np.diff(track.cuts) > 5) + 1) if track.cuts else ():
+            x, y = track.plan[run[len(run) // 2]]
+            print(f"{track.line} {track.order[0]['direction']}: a model stands in the tunnel at E{x:.0f} N{y:.0f}")
     print(f"{len(found)} tracks below ground, {sum(len(track.order) for track in found)} stops")
 
 

@@ -96,7 +96,7 @@ Newest first.
 - Each track follows its own way through OSM, also over a branch or a loop. Two tracks beside each other are pushed apart, and where two cross, one goes below the other. A track that passes a station keeps 9 m away from the one there.
 - Tested on 1 km round Clapham Common and Clapham North. Engine walked through both stations and rode the train there, on tracks from its own test script. The `bank` area comes out the same as before.
 - The tracks alone were tested on seven stations from Clapham Common to Borough, with the branches at Kennington, the Victoria line at Stockwell and the Bakerloo line at Elephant & Castle. Engine rode the Northern line there in both directions. With nine stations, to Bank, the tightest curve is 98 m, and 66 m on the loop at Kennington. No track is steeper than 4.5%. A train needs at least 95 m. No tunnel cuts another one, a station or the ground.
-- The tracks alone lead through all 14 stations from Clapham Common to Euston on the Bank branch, 12.6 km. Where two tracks cross, the one that is lower by the models goes below, at each crossing by itself. The layers of OSM count only where the heights are nearly the same.
+- The tracks alone lead through all 14 stations from Clapham Common to Euston on the Bank branch, 12.6 km. Where two tracks cross, the one that is lower by the models goes below, at each crossing by itself. The layers of OSM count only where the heights are nearly the same. A tunnel that touches a model of another station gives way by up to 1 m in height. `lines.py` names the places where a model stands further in the way.
 - Left: where two stations have another one between them that has no model, the train passes without a stop.
 
 ### 2026-12-29: The heights of the survey for the whole map

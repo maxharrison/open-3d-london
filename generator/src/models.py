@@ -169,7 +169,7 @@ def entries(names):
     if names is None:
         names = {entry["id"].removeprefix("local:model-") for entry in json.loads(ENTRIES.read_text())
                  if entry["shown"]}
-    return [patch["properties"] | {"folder": path.parent}
+    return [patch["properties"] | {"folder": path.parent, "point": patch["geometry"]["coordinates"]}
             for path in sorted(Path("overrides/places").glob("*/models.geojson"))
             for patch in json.loads(path.read_text())["features"]
             if patch["id"].removeprefix("local:model-") in names]
