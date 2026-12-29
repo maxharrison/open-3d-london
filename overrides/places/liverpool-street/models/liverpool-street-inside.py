@@ -482,15 +482,19 @@ def single(m, foot, top, half, z0, z1, detail, stair):
 
 # The area where the ground is cut, along the street, with the height of the street above sea level at each corner. At the north end
 # the ground stays as it is.
-OPENS = [(0, 6.8, 14.8), (49.1, 6.8, 14.8), (49.1, 7.5, 14.8), (113, 7.5, 14.95), (140.9, 7.5, 15.05), (140.9, 38.4, 14.95), (149.4, 38.4, 14.65), (149.4, 90, 15.05), (149.4, 130, 14.9),
-         (149.4, 170, 15.8), (149.4, 222.5, 15.3), (101.2, 222.5, 15.3), (101.2, 228.4, None), (0, 228.4, None), (0, 200, 13.9), (0, 170, 13.4), (0, 150, 13.3), (0, 135, 13.5), (0, 118, 14.4),
-         (0, 104, 14.65), (0, 50, 14.8)]
+OPENS = [(0, 6.8, 14.8), (24.5, 6.8, 14.85), (49.1, 6.8, 14.8), (49.1, 7.5, 14.8), (113, 7.5, 14.95), (140.9, 7.5, 15.05), (140.9, 22.9, 15.01), (140.9, 38.4, 14.95), (149.4, 38.4, 14.65),
+         (149.4, 55.6, 14.55), (149.4, 72.8, 14.39), (149.4, 90, 15.05), (149.4, 110, 14.46), (149.4, 130, 14.9), (149.4, 150, 15.7), (149.4, 170, 15.8), (149.4, 187.5, 15.27),
+         (149.4, 205, 14.92), (149.4, 222.5, 15.3), (101.2, 222.5, 15.3), (101.2, 227.4, None), (0, 227.4, None), (0, 200, 13.9), (0, 185, 13.65), (0, 170, 13.4), (0, 150, 13.3),
+         (0, 135, 13.5), (0, 118, 14.4), (0, 104, 14.65), (0, 86, 14.73), (0, 68, 14.73), (0, 50, 14.8), (0, 28.4, 14.62)]
+STREET_EAST = [(v, z) for u, v, z in OPENS if u == 149.4]
+OFFICES = 1.0                               # the ceiling below the offices, whose walls end at 14 m above sea level
 
 
 def LID(p):
     """The height of the street above the rooms in the east. It runs in straight lines between the corners of the cut."""
     u, v = p
-    return float(np.interp(v, [7.5, 38.4, 90, 130, 170, 222.5], [15.05, 14.95 if u < 141 else 14.65, 15.05, 14.9, 15.8, 15.3])) - 12.99
+    first = [(7.5, 15.05), (22.9, 15.01), *([(38.4, 14.95)] if u < 141 else [])]
+    return float(np.interp(v, *zip(*first, *(STREET_EAST if u >= 141 else STREET_EAST[1:])))) - 12.99
 
 
 # Platforms 11 to 17 lie below the offices in Bishopsgate: the edges at the buffers and at the north end, and the tracks.
@@ -508,12 +512,14 @@ def east(m, detail):
     cover(m, FLOOR, floor_, HALL)
     # The street above it all, with a hole over the stairs. It reaches .2 m beyond the cut.
     hole = box_(126.5, 14.3, BANK_TOP, 21.7)
-    ring = s.Polygon([(119.15, 7.3), (141.1, 7.3), (141.1, 38.2), (149.6, 38.2), (149.6, 90), (149.6, 130), (149.6, 170), (149.6, 222.7), (101.2, 222.7), (99, 130), (96.75, 48), (96.75, 40.45), (119.15, 40.45)])
+    ring = s.Polygon([(119.15, 7.3), (141.1, 7.3), (141.1, 38.2), (149.6, 38.2), *[(149.6, v) for v, z in STREET_EAST[1:-1]], (149.6, 222.7), (101.2, 222.7), (99, 130), (96.75, 48), (96.75, 40.45), (119.15, 40.45)])
     cover(m, STEEL, ring.difference(hole), lambda u, v: LID((u, v)))
     cover(m, FLOOR, box_(113.1, 7.3, 119.2, 11.05), STREET - .05)
     walls = s.Polygon([(115.45, 7.5), (140.7, 7.5), (140.7, 33.8), (FAR_EAST, 33.8), (FAR_EAST, NORTH), (101.2, NORTH), (101.2, station.LONG), (87.65, station.LONG), (87.65, 37.95), (115.45, 37.95)])
     block = box_(119.6, 10.2, 140.7, 26)
-    cover(m, WHITE, walls.difference(block), CEILING - .04, False)
+    below = box_(87.65, CROSS, FAR_EAST, station.LONG)
+    cover(m, WHITE, walls.difference(block).difference(below), CEILING - .04, False)
+    cover(m, WHITE, walls.intersection(below), OFFICES, False)
     for a, b in (((140.7, 7.5), (140.7, 10.2)), ((140.7, 26), (140.7, 33.8)), ((140.7, 33.8), (FAR_EAST, 33.8)), ((FAR_EAST, 33.8), (FAR_EAST, NORTH)), ((FAR_EAST, NORTH), (101.2, NORTH)),
                  ((101.2, NORTH), (101.2, station.LONG)), ((101.2, station.LONG - .4), (87.65, station.LONG - .4)), ((140.7, 10.2), (119.6, 10.2)), ((119.6, 26), (140.7, 26)), ((119.6, 10.2), (119.6, 14.3)),
                  ((119.6, 21.7), (119.6, 26)), ((113, 7.5), (140.7, 7.5))):
@@ -572,7 +578,7 @@ def east(m, detail):
             if k:
                 post(m, BLUE, (u, v), [(.34, platform(v)), (.34, platform(v) + 1.3)], 8), post(m, WHITE, (u, v), [(.3, platform(v) + 1.3), (.3, CEILING)], 8)
             for h in (-1, 1) if k else (1,):
-                Line((u + h * 1.9, v), (u + h * 1.9, v + 3)).flat(m, WHITE, 0, 3, -.12, .12, CEILING - .03, DOWN)
+                Line((u + h * 1.9, v), (u + h * 1.9, v + 3)).flat(m, WHITE, 0, 3, -.12, .12, OFFICES - .03, DOWN)
 
 
 # The gates, and the shops on the floor of the hall below the walkway.

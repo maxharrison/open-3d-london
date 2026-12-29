@@ -179,9 +179,9 @@
       "properties": {
         "action": "add",
         "file": "models/liverpool-street-inside.glb",
-        "sha256": "91d8d471014917bfd2ec9bd89a7e6d91978bf2151c8dea3fc36e60a2284c29dc",
+        "sha256": "820fde92817cc5dcfc593fffe9062c71fef12a5ca93615a9dcf3d45f7a8d0943",
         "far": "models/liverpool-street-inside-far.glb",
-        "far_sha256": "95a1e085e78b7ee357539925615a6e647f2fa6d61dd03d12c6d591f3bd55cf51",
+        "far_sha256": "1f440b08d39dde74c2c920399837eb4b3658b0465d4130d6c358b6c3328fd7c1",
         "alone": true,
         "level": 14.44,
         "source": "OSM for the walkways, the shops, the stairs, the gates and platforms 11 to 17, the survey for the depth of the floor, the listed photos for the looks and heights. The goods, benches, signs and the columns below the offices are estimates.",
