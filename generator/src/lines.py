@@ -23,8 +23,8 @@ from names import level, read
 # Metres between two points of a track, how far it goes on beyond its last station, and how far from a station it is
 # free to leave OSM.
 STEP, BEYOND, FREE = 2, 170, 260
-# Metres that a track runs straight on from the mouths of a station.
-STRAIGHT = 3
+# Metres that a track runs straight on from the mouths of a station. The last one bends a little already.
+STRAIGHT = 4
 # How stiff a track is, in plan and in height.
 STIFF, LEVEL = 8e7, 1e10
 # The least way between the middles of two tunnels side by side and above each other, and how far a crossing reaches. A
