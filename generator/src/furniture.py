@@ -208,7 +208,7 @@ class Surroundings:
         for _, file, x, y, z, turn, radius, bridge, far, *_ in models:
             if ((np.array([x, z]) + radius < low) | (np.array([x, z]) - radius > high)).any():
                 continue
-            path = OUT / f"{file}{'_far' * far}.js"
+            path = OUT / f"{file}{'_far' * bool(far)}.js"
             solid = triangles(SimpleNamespace(read_bytes=partial(load, path)))[..., [0, 2, 1]].astype(float)
             a = np.radians(turn)
             solid[..., :2] = solid[..., :2] @ [[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]

@@ -51,8 +51,8 @@ def lengths(points):
 
 
 def place(line, point):
-    """The number of the corner of a line before the place nearest to a point, with the share of the way to the next, and
-    the distance."""
+    """The place on a line nearest to a point, as the number of a corner and the share of the way to the next, and how far
+    it is away."""
     a, b = line[:-1, :2], line[1:, :2]
     share = (((point[:2] - a) * (b - a)).sum(axis=1) / ((b - a) ** 2).sum(axis=1)).clip(0, 1)
     away = np.linalg.norm(a + share[:, None] * (b - a) - point[:2], axis=1)
