@@ -267,9 +267,9 @@ def mouldings(m):
 def west(m):
     """The two porches above each other, south half."""
     for x, y in COLUMNS:
-        column(m, x, y, 35.95, HIGH, .48, 1.3, 10, .07, PALE, SOFT)
+        column(m, x, y, 35.95, HIGH, .48, 1.3, 11, 0, PALE, SOFT)
     for x, y in COLUMNS + [(-85.7, -14.4), (-85.7, -16.2)]:
-        column(m, x, y, FLOOR, LOW, .6, 1.4, 10, .07, STONE, SOFT)
+        column(m, x, y, FLOOR, LOW, .6, 1.4, 11, 0, STONE, SOFT)
     # The walls beside the porch. The lower one ends behind the last column.
     f = Face(m, (WING, -HALL), (WING, -17.1))
     c = 11.5 - HALL
@@ -377,8 +377,8 @@ def transept(m):
             pilaster(f, c + q * k, FOOT, CAP2, HIGH, name=PALE)
         pilaster(f, c + q * 8.25, PLINTH, CAP, LOW, name=STONE)
         for x, y in RING:
-            column(m, q * x, -y, FLOOR, LOW, .62, 1.4, 10, .07, STONE, SOFT, np.arctan2(PORCH - y, q * x))
-        column(m, q * 6.35, -38, FLOOR, LOW, .6, 1.4, 10, .07, STONE, SOFT)
+            column(m, q * x, -y, FLOOR, LOW, .62, 1.4, 11, 0, STONE, SOFT, np.arctan2(PORCH - y, q * x))
+        column(m, q * 6.35, -38, FLOOR, LOW, .6, 1.4, 11, 0, STONE, SOFT)
     f.relief(PALE, s.box(0, LOW_TOP, f.size, HIGH).difference(s.union_all(holes)), 0, 0, "none")
     # The round entablature, and the stepped roof above it.
     a = np.degrees(np.arcsin((37.8 - PORCH) / 7))
@@ -467,7 +467,7 @@ def full():
     x = APSE + ROUND * np.cos(np.radians(12))
     y = ROUND * np.sin(np.radians(12))
     apse_window(Face(m, (x, -y), (x, y)))
-    porch_steps(m, 1, 14, 17.15, 17)
+    porch_steps(m, 1, 14, 17.4, 15)
     porch_steps(m, -1, 11.8, 16.45, 21)
     terrace(m)
     return m
@@ -543,7 +543,7 @@ def simple():
     x = APSE + ROUND + .2
     for z0, z1 in ((24.4, 30.4), (37, 41.2)):
         quad(m, GLASS, at(x, -1.3, z0), at(x, 1.3, z0), at(x, 1.3, z1), at(x, -1.3, z1), (1, 0, 0))
-    for sign, r, z in ((1, 14.1, 17.1), (-1, 11.8, 16.4)):
+    for sign, r, z in ((1, 14.1, 17.45), (-1, 11.8, 16.4)):
         a, b = (7, 173) if sign > 0 else (187, 353)
         p, q = (np.array([at(*k, h_) for k in arc(0, sign * PORCH, r_, a, b, 8)]) for r_, h_ in ((r, z), (7.45, FLOOR)))
         m.add(STEP, np.concatenate([np.stack([p[:-1], p[1:], q[1:]], 1), np.stack([p[:-1], q[1:], q[:-1]], 1)]))
@@ -581,5 +581,5 @@ here = Path(__file__).resolve()
 POINT = np.array([532055, 181143])
 model = full()
 print({k: sum(map(len, v)) for k, v in model.tris.items()})
-finish(model, POINT, here.with_suffix(".glb"), {})
+finish(model, POINT, here.with_suffix(".glb"), {SOFT: 50})
 finish(simple(), POINT, here.with_name("st-pauls-cathedral-far.glb"), {})

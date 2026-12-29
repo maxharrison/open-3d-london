@@ -403,10 +403,10 @@ def full():
 def simple():
     m = Model(MATERIALS)
     n = 18
-    turned(m, STONE, 0, 0, [(21.25, 47), (21.3, BASE)], n)
-    turned(m, STONE, 0, 0, [(21.3, BASE), (WALL + 1.2, BASE)], n)
+    turned(m, SOFT, 0, 0, [(21.25, 47), (21.3, BASE)], n)
+    turned(m, SOFT, 0, 0, [(21.3, BASE), (WALL + 1.2, BASE)], n)
     turned(m, DARK, 0, 0, [(WALL + 1.2, BASE), (WALL + 1.2, HEAD)], n)
-    turned(m, STONE, 0, 0, [(WALL + 1.2, HEAD), (20.5, HEAD), (21.9, 71.6), (21, 72.3), (21, 74.7), (20.4, 74.7), (20.4, GALLERY), (WALL + .2, GALLERY), (WALL + .2, 80.7), (17.3, 81.2)], n)
+    turned(m, SOFT, 0, 0, [(WALL + 1.2, HEAD), (20.5, HEAD), (21.9, 71.6), (21, 72.3), (21, 74.7), (20.4, 74.7), (20.4, GALLERY), (WALL + .2, GALLERY), (WALL + .2, 80.7), (17.3, 81.2)], n)
     turned(m, LEAD, 0, 0, [(17.3, 81.2), (16.6, 83.2)] + [(bowl(z) + .15, z) for z in (84, 88, 92.5, 96.5, 99.3)], n)
     for k in range(N):
         t = FIRST + k * PART
@@ -472,4 +472,4 @@ POINT = np.array([532055, 181143])
 model = full()
 print({k: sum(map(len, v)) for k, v in model.tris.items()})
 finish(model, POINT, here.with_suffix(".glb"), {SOFT: 50, LEAD: 50, GOLD: 28, STATUE: 60})
-finish(simple(), POINT, here.with_name("st-pauls-dome-far.glb"), {})
+finish(simple(), POINT, here.with_name("st-pauls-dome-far.glb"), {SOFT: 40, LEAD: 50})

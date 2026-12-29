@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-pauls-cathedral.glb",
-        "sha256": "62cfa054dcd5af5f541d995cbc6d7812e2f8379ee9475e40d585e89d5813dfc0",
+        "sha256": "126c0a1972eacb99fa3efae1ccc7bb76d643fde4e2602f94c1699924ea85553c",
         "far": "models/st-pauls-cathedral-far.glb",
-        "far_sha256": "c855e224fc8e655a131d708cd24c68ddbe812f25d62afd51e558a6b56fb43b76",
+        "far_sha256": "cdc7f0c732bc93753ca5bbeede5f3844f9d92b22768af0d6ab8a4097d29cb75e",
         "landmark": true,
         "replaces": {
           "way/369161987": 52,
@@ -303,7 +303,7 @@
         "file": "models/st-pauls-dome.glb",
         "sha256": "edc85184da8582431c44b0958e944c32a7cf86d5900d06fe2b144143686c3c20",
         "far": "models/st-pauls-dome-far.glb",
-        "far_sha256": "9f69c4425b518d035c15f7ba19760823744d7d24c491f450f5f5022cf2e4a219",
+        "far_sha256": "73da9064627a9ccb55879829d963bce7f003868690eb5e4a709d15709b7ef033",
         "alone": true,
         "level": 16.92,
         "source": "OSM way/369161987 v52 with its parts for the plan, the Environment Agency LiDAR for the heights, and the photos listed",
