@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/john-wesley-highwalk.glb",
-        "sha256": "260faf1ca8815ed7888658458919a0a7bd2eb304f20f59157cb240969b349301",
+        "sha256": "ef106bf945a4d7e3d4b2cfd286c0022498f2ef776e4e9b7d1b06b65b7abcbe25",
         "far": "models/john-wesley-highwalk-far.glb",
-        "far_sha256": "260faf1ca8815ed7888658458919a0a7bd2eb304f20f59157cb240969b349301",
+        "far_sha256": "ef106bf945a4d7e3d4b2cfd286c0022498f2ef776e4e9b7d1b06b65b7abcbe25",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -66,9 +66,9 @@
       "properties": {
         "action": "add",
         "file": "models/ben-jonson-place.glb",
-        "sha256": "f378f415200c0a8e6141aa23dcd792a1a8ac4b6ad98051e51088b231c30f4b70",
+        "sha256": "0c44e70959719bc4a5b892d239257552ec635e4e3f5099659cb7ab820851a287",
         "far": "models/ben-jonson-place-far.glb",
-        "far_sha256": "35163ae3865b0e71a80ada7fef08dd5f4d6b80c8ae4b06d75c7345249e67369a",
+        "far_sha256": "71b4d2f12eb558bf6c37a1c34915d725cf61d26e07a763330a48339e3fbfd67f",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -111,9 +111,9 @@
       "properties": {
         "action": "add",
         "file": "models/sculpture-court.glb",
-        "sha256": "ec55e610adb957b433578da6a1167640dd8565fb9520cafe1939d707451b2881",
+        "sha256": "e2037c876c6d658a4151099d398629040bebeda20a86fb7ec45e075f19e62818",
         "far": "models/sculpture-court-far.glb",
-        "far_sha256": "650735902438422476f52b2e9829cc9e8b74bcf66cc3888fe86c4c0ef702429f",
+        "far_sha256": "28b6773ec1724011736744a9432199af6548ca42979ddb4b3b15b950205d2620",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -156,9 +156,9 @@
       "properties": {
         "action": "add",
         "file": "models/andrewes-highwalk.glb",
-        "sha256": "3042af16f6c2ef8679ec066db83781e60e318bd79086ee555bf9702939d90eba",
+        "sha256": "e4eac449f9a939c391f0cab6b0e3c2e24c60dc48a382ecbd9fcc602e03433ba0",
         "far": "models/andrewes-highwalk-far.glb",
-        "far_sha256": "6be83df8689a6c438109ab7350595b7336f01ee38a1e96fbfa91f840b6f03c9c",
+        "far_sha256": "f1e2946bb0011ab61a4c87d95fca6b6ef16a787a2e6cf552e2a0afed1eecba30",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -201,9 +201,9 @@
       "properties": {
         "action": "add",
         "file": "models/defoe-place.glb",
-        "sha256": "9a66689e5c7b94cbb47716daba1e73c206148d805a7e17cf75343e35f29a7165",
+        "sha256": "69dc6f6e4298adae1fe150f7f7a766c7da1908d587e6ccadbc65342e2de5348f",
         "far": "models/defoe-place-far.glb",
-        "far_sha256": "8c47ab24b2cbc509d54a94ead67475759c753df77012ea4d88059e7933ee98b9",
+        "far_sha256": "824a3cf4100f1ccea6138e4bd9eee7eb8b14d742c8b5d26b38fbf3c14acd73f7",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -247,9 +247,9 @@
       "properties": {
         "action": "add",
         "file": "models/beech-gardens.glb",
-        "sha256": "39f60318decfd32a9bb52b37eb8038c240614f0673f28b368e231b1a0aa7b8f8",
+        "sha256": "192436899f404f728ebb47248a5d5506cb31929e9318e3f893242049aec59616",
         "far": "models/beech-gardens-far.glb",
-        "far_sha256": "8851cfae63c46433f91f87c00679030a9497475b77b10065cbaa463008a9f60b",
+        "far_sha256": "a1dc562ec37b4002508e3c6486d41f6a20991fde76ddd366cdc74775fa1e6ace",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -287,9 +287,9 @@
       "properties": {
         "action": "add",
         "file": "models/guildhall-highwalk.glb",
-        "sha256": "ddcc87691152b1667dbaebd15667e68724e7e1b7c6d01731ccf435216fcfd52e",
+        "sha256": "3703bb331f0afcfb7a30a25e17d2d29ea37068691180704fc524381349b5b332",
         "far": "models/guildhall-highwalk-far.glb",
-        "far_sha256": "e938d41d2061466f2ad2859e1011809fd6ea0ce7dec109f75a07c188ceee964a",
+        "far_sha256": "88d03b563f4b8fb6f078b539136b4bd7b09023882e5c5d7bc32df5ecf27b1e39",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -332,9 +332,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-giles.glb",
-        "sha256": "a62b9369d45702e4faa6c5ce82aa958534dc57b06263ffc876e9969d641f0209",
+        "sha256": "50a4b1877c0af6ad59a834dbb2de9f9249e155d55c9c0984c662d10cf8935481",
         "far": "models/st-giles-far.glb",
-        "far_sha256": "511453fbc888b9e50edd684010ac21a704b0241fe8c9d945e7fe9582000e3611",
+        "far_sha256": "70aa4d258a944595ee30182aa027e3ea9759a7897f7a3f3dc07dc801d4ad3c3e",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -404,9 +404,9 @@
       "properties": {
         "action": "add",
         "file": "models/arts-centre.glb",
-        "sha256": "52b263de7109c59632e8063a71ecb8b25a65e3ceaeb14732492cfe5c8f1bac93",
+        "sha256": "508dae5863e80ca23e478c7f78048019020ebdad13389e09035128904f2660cb",
         "far": "models/arts-centre-far.glb",
-        "far_sha256": "16c39e4cbc218f8648290640b6371c6206f9f4be466e390675e0cfe081afd43e",
+        "far_sha256": "5f37861a3cc567e5367c0841b2226bec5943cac4604d29f723b7d6aef1a91f23",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -544,9 +544,9 @@
       "properties": {
         "action": "add",
         "file": "models/girls-school.glb",
-        "sha256": "177321003db2786fca6d539f7b5a2c4d4773d5d67815627950dca3d62cbb1318",
+        "sha256": "b3a35ec90b3a64db62c7b4b12b9a56d768c54937f1a16df01c8b932fd62d7dfe",
         "far": "models/girls-school-far.glb",
-        "far_sha256": "157a3528f05acf7fe8817adfbde8f5bd30508c5f7c484a4240c0e06a55df5557",
+        "far_sha256": "31ac4126dde7eb7cf56f1ba6328371389ea51c527cc7d8b6a504d24d0a78b2a9",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -706,7 +706,7 @@
       "properties": {
         "action": "add",
         "file": "models/andrewes-house.glb",
-        "sha256": "5b1968c64b6102522887f163ea2f45339672638bfcd4516d04f31f917aee2618",
+        "sha256": "923864f00e6b2d2175c78251f035a92bed803d90fc37344f2569b982aa954302",
         "far": "models/andrewes-house-far.glb",
         "far_sha256": "f643f4e68877c6dc74890457a8ef9a01225863df850e4e0da0b29b4f401eebd8",
         "alone": true,
@@ -751,7 +751,7 @@
       "properties": {
         "action": "add",
         "file": "models/willoughby-house.glb",
-        "sha256": "58513d305b1370c8f6c7e830f3442d48a6177013017d1ba073d6de6a3b5c2167",
+        "sha256": "5cada464e406f89bec5f25f7651eeb73277bef1c07311804e354a57af893e1a3",
         "far": "models/willoughby-house-far.glb",
         "far_sha256": "ff49d38c5352741d213346cb147b4ec26c8bfbf35897f95980d29e2067f958cd",
         "alone": true,
@@ -796,7 +796,7 @@
       "properties": {
         "action": "add",
         "file": "models/speed-house.glb",
-        "sha256": "d69ab0a9af0911ccca6764901dd4b3ef7ed1d896d7903abc47c6b85745307cb0",
+        "sha256": "8b855b8e8d4c93721e873170bfb8092030558430628abed35d12cf2d087f0911",
         "far": "models/speed-house-far.glb",
         "far_sha256": "3e82d9d6eb0a6c73aa5a6f70ab08d62ed9671d4f57d0c1c8b45d307b1e54a02f",
         "alone": true,
@@ -841,7 +841,7 @@
       "properties": {
         "action": "add",
         "file": "models/defoe-house.glb",
-        "sha256": "9ef2b661146fe10972e5dcd4bd3ecfa4f2bd264cd94bab44085d7ef742bb7ea4",
+        "sha256": "e600293ffe8b429ced9c29c43066e1b8acfa713394e4135cbdb2fe9b3061935e",
         "far": "models/defoe-house-far.glb",
         "far_sha256": "681db6d416d1b9a0247401404f5902fe6ddfe3dab07882693f8f34ddb97abe78",
         "alone": true,
@@ -886,7 +886,7 @@
       "properties": {
         "action": "add",
         "file": "models/thomas-more-house.glb",
-        "sha256": "049418856c84ad6870c3801a2c9c8c37110e4fffbb1a24fe1ed34f9dc68a2c17",
+        "sha256": "6575204f2fe99b729f4caec23614b3dfca3d5fab6f03903fe765d55405e78037",
         "far": "models/thomas-more-house-far.glb",
         "far_sha256": "ca7ee83a3123f2c29741937cab06a308588c5219b692d3b17157203c1fcaa1ec",
         "alone": true,
@@ -931,9 +931,9 @@
       "properties": {
         "action": "add",
         "file": "models/mountjoy-house.glb",
-        "sha256": "f8da7571374c3324efae405b24e419d7b1d6e8c7e12deb981d4e343a8d490504",
+        "sha256": "bf9878e38b98dbcc3da677708a14a3d007cdb1efd357e03d560eeb387c1ef46e",
         "far": "models/mountjoy-house-far.glb",
-        "far_sha256": "5aaeaeab4c80bcce7f117872ef725f839a04566ed5e5412bc00f6d0f97119b16",
+        "far_sha256": "6297bfcb45a4b3adfc866ab7a157365f50bda07b74078c20204a814a07fad2af",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -976,9 +976,9 @@
       "properties": {
         "action": "add",
         "file": "models/seddon-house.glb",
-        "sha256": "5775d400aa49492d139e4e8dac018fbd16f6d1fc00115c14f64173a47d5b3fb0",
+        "sha256": "f900a3622f85edc6893a1557b9d0233de25d5286a7ae1407f1ee4b95bc9f43e2",
         "far": "models/seddon-house-far.glb",
-        "far_sha256": "be5fc06a2ee144b6b49101e7f83a3c76c4cb0fafe40e72df18e125fac2a32041",
+        "far_sha256": "8a307c5be72db6c1c9497580f8b5f687c0e64eb5c2862d7a37df7f170fbd8433",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1010,7 +1010,7 @@
       "properties": {
         "action": "add",
         "file": "models/ben-jonson-house.glb",
-        "sha256": "a20ee4923394718f42c313e890493489997e86fc7e94d6e5cc8fde605f49b222",
+        "sha256": "c82b7b2695f72f4e9d200bed1e4c61001e84cdee94d6cd5cd0ce804fbf83c4e3",
         "far": "models/ben-jonson-house-far.glb",
         "far_sha256": "3f658177c66e15a82a80995a9672920e3989f70f0184e04c7c62b81aff5c19a7",
         "alone": true,
@@ -1043,9 +1043,9 @@
       "properties": {
         "action": "add",
         "file": "models/bunyan-court.glb",
-        "sha256": "f65bdfcf68afc6356b772eb8419c008618655b736112613c0076bdac06e51ff5",
+        "sha256": "f135417ffc3d3f30eea4faf95a34441d68e01b1534081e4a7818d55f8d1cc513",
         "far": "models/bunyan-court-far.glb",
-        "far_sha256": "13675ea592c0ddea67a4218e73717ab5fccc20d09ff375efaffcef751ceddf31",
+        "far_sha256": "ddf85fefe8752f1b4e87668fb634e3d44252fba7440518f711d5589eb575e2bb",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1076,9 +1076,9 @@
       "properties": {
         "action": "add",
         "file": "models/bryer-court.glb",
-        "sha256": "b05b99ce3c50d8def10c3caf2d542faf14d6b4649c393972f4318cb47cea6478",
+        "sha256": "d69cfcb1e057c963fe4bf6625dc4fff47aae38f3fcc1703acf10f92c559e8b9c",
         "far": "models/bryer-court-far.glb",
-        "far_sha256": "62e9740adcd77beed7f611d333f4eec5d523928b4e7485fb581b345cdfd77775",
+        "far_sha256": "37cb5923a9b90a75e947c1fb7bb456876796cc4448b4ea5bdfaff2a760480e5c",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1109,9 +1109,9 @@
       "properties": {
         "action": "add",
         "file": "models/john-trundle-court.glb",
-        "sha256": "d29f88c2f61703acf6aacf1cac3fd675a604a1fbe052c3fe84c64788e3c49d09",
+        "sha256": "889dd6d71ed599d5bf043d3f6a7003edba66ca206dc7f71562d4fe9f388dc139",
         "far": "models/john-trundle-court-far.glb",
-        "far_sha256": "172cc871884ed376d770c3fe95c248d8c40d5b3292bf42d9692252c66b75648c",
+        "far_sha256": "cf94a1247d0c2120a99dc9465292169d4e8d004999a98eb1ec88997468473ba8",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1142,9 +1142,9 @@
       "properties": {
         "action": "add",
         "file": "models/wallside.glb",
-        "sha256": "510cd80ea214c65bbc73913a95565dfe9ddf83250011ffe35e75f78842f67c25",
+        "sha256": "f0fde2e04413456100be2a422c95ef120db5ddf478372d9d5aec226b6a2ec4e3",
         "far": "models/wallside-far.glb",
-        "far_sha256": "a0474dea9730bb99135c257b855b401545f795b6265ac3da6e47fc5a077d67d4",
+        "far_sha256": "faea6457050f9b9b55bc91d4883e8956eb4ede39a192296901bebb1c1cfb571f",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1197,9 +1197,9 @@
       "properties": {
         "action": "add",
         "file": "models/postern.glb",
-        "sha256": "80ac9131e0106d915c76302a802fa3f76ca98eea937b522ebf750a0024f4dc11",
+        "sha256": "f50d439d3b2cadaf0c5a3a353cef2e25acc465141c9ac3f9ff0c04848039e77d",
         "far": "models/postern-far.glb",
-        "far_sha256": "d6119aec384328fe4925074f49d09c3563cf26e5f693355416d937204c8a19ce",
+        "far_sha256": "0471d9fb798a84249930a381fc9ffcf8ddc09d28fc2563d4f781d78318ada97e",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1244,9 +1244,9 @@
       "properties": {
         "action": "add",
         "file": "models/brandon-mews.glb",
-        "sha256": "756978d08d1fe8387eed467a181a52e06514dc0d0ea17f5a4a87273ea2cd0bf9",
+        "sha256": "2089e15fb5846614bb37c045668184a986cd933b9189d08c4db006699b91cf2f",
         "far": "models/brandon-mews-far.glb",
-        "far_sha256": "89da8d51d1857540df90a56925b27a43cfd5fe46ca68842fc1e3e37c5bf401d0",
+        "far_sha256": "50002206ef6315052147a6de69d22eee3e2adb67763befa82d42616cb83356ee",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1283,9 +1283,9 @@
       "properties": {
         "action": "add",
         "file": "models/lambert-jones-mews.glb",
-        "sha256": "c7320a3d76e5d3a269341945a6ce340214066dc1945a5e07471e6d8755fbcea7",
+        "sha256": "cb6fa93f1904a58d5a7d6198886a82c929465d8b9ee2b313f6687f8e67f02e50",
         "far": "models/lambert-jones-mews-far.glb",
-        "far_sha256": "55e3016cefd8a0999084bde5ac1fbdc7ccda2a297326d79b8578c6bd0a500ff0",
+        "far_sha256": "f5c064640a65e08bbd85e3900efcf4c59bf3ca955229d08a993c69b9546ac165",
         "alone": true,
         "level": 14,
         "replaces": {
@@ -1352,7 +1352,7 @@
       "properties": {
         "action": "add",
         "file": "models/gilbert-house.glb",
-        "sha256": "57b1bfcbfd75d79f634d998e6a07a2e05908b3386bfb7ec177fd634a089478c0",
+        "sha256": "eb5cc94c80cc7f1e8967446dc49d0e892b78075153286a97f74e6606edb5424b",
         "far": "models/gilbert-house-far.glb",
         "far_sha256": "8c737297d2c5d098827c4aa332c08e448aa184ed59d0cfad17155af3758139c0",
         "alone": true,
@@ -1397,9 +1397,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-giles-terrace.glb",
-        "sha256": "eab70dd5b51ab962994782b0c369e5cb5f1c699889ded0f9f50d0d1f412bb07b",
+        "sha256": "42e1aa69d1aaca0be9ecb5eda167521d35f7c5b3e59864a659dab99787d99968",
         "far": "models/st-giles-terrace-far.glb",
-        "far_sha256": "eab70dd5b51ab962994782b0c369e5cb5f1c699889ded0f9f50d0d1f412bb07b",
+        "far_sha256": "42e1aa69d1aaca0be9ecb5eda167521d35f7c5b3e59864a659dab99787d99968",
         "alone": true,
         "level": 14,
         "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",
@@ -1433,9 +1433,9 @@
       "properties": {
         "action": "add",
         "file": "models/lakeside-terrace.glb",
-        "sha256": "4790ca728837506333070a7d5819eafbc2a6d0486a043de5f7a8a427f2968464",
+        "sha256": "07e5de30370151dff9c67982ef8cd4a68d17d855d1e9cf5b9222bbb0763d7aa5",
         "far": "models/lakeside-terrace-far.glb",
-        "far_sha256": "6818ea406573b1ebc3d5a7f7f6d9b2c0bd17fc9d63e87d33b9f61ab4f66e31ba",
+        "far_sha256": "7ad3f6e8f806006f286fae0593136b1972a44f2dd7182272daee704d61e07ffb",
         "alone": true,
         "level": 14,
         "source": "OSM plans, Environment Agency 1 m DSM for roof and paving heights, Commons photographs for the elevations.",

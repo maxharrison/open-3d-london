@@ -11,7 +11,7 @@ from kit import Model
 ROOT = Path(__file__).parent
 # The viewer gives stucco the fine-grained relief of its render scan.
 COLOURS = dict(stucco=0x726D64, glass=0x46535C, frame=0x483A31, white=0xE1DED0,
-               brick=0x814D40, leaves=0x496232, ivy=0x334829, rail=0x455965, light=0xA39887)
+               brick=0x55474A, leaves=0x496232, ivy=0x334829, rail=0x455965, light=0xA39887)
 
 
 class Block(Model):
@@ -133,14 +133,14 @@ def lakeside(m):
     box = m.box
     # Way 34040002. The survey places the level apron just above the water.
     # Its projection removes the automatic dock railings at the seating bays.
-    edge = [(-37.6, 14.3), (-37.1, -8.5), (-35.5, -16.6), (-28, -16.6),
+    edge = [(-37.6, 20.3), (-37.1, -8.5), (-35.5, -16.6), (-28, -16.6),
             (-28, -12.5)]
     for x in (-21.5, -10.8, -.2, 10.5):
         edge.extend([(x-1.65, -12.5), (x-1.65, -18.2), (x+1.65, -18.2), (x+1.65, -12.5)])
         box('brick', x-1.65, -18.2, x+1.65, -17.85, 14.77, 15.21)
     for x in (37.1, 47.8, 58.2):
         edge.extend((x+3.87*np.cos(t), -12.5+4.6*np.sin(t)) for t in np.linspace(np.pi, 0, 13))
-    edge.extend([(69.9, -7.9), (68, 4.8), (32.6, 4.8), (32.5, 14.3)])
+    edge.extend([(69.9, -7.9), (68, 4.8), (32.6, 4.8), (32.5, 20.3)])
     # Leave the centres one step below the apron. The generated ground limits
     # the depth. Only the top face of the paving needs the five cutouts.
     seats = (-26.9, -16.2, -5.5, 5.1, 15.9)
