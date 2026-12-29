@@ -1,0 +1,51 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-bloomsbury-hotel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529918,
+          181465
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bloomsbury-hotel.glb",
+        "sha256": "1aadc41cafac3cb2b9bf9ff0cbe345e929bf4933b6b5a03322d52c93a308e812",
+        "far": "models/bloomsbury-hotel-far.glb",
+        "far_sha256": "5e9b9811545c16a43a4e22f0564ab477b4ef1b9f706fd814fe37defbed60a683",
+        "landmark": true,
+        "replaces": {
+          "way/83393820": 10,
+          "way/424507386": 1,
+          "way/424507412": 1
+        },
+        "source": "OSM way/83393820 v10 and its parts for the plan, OSM way/424507427 and way/424507429 for the length of the steps, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the front.",
+        "reason": "The stone doorway of two floors, the steps on both sides of it and the rows of white windows cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bloomsbury-Hotel-former-YWCA-in-London.jpg",
+            "author": "PLamacraft",
+            "date": "2011-07-22",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Congress_House_on_Great_Russell_Street_in_West_London_-_geograph.org.uk_-_7809299.jpg",
+            "author": "Jeremy Bolwell",
+            "date": "2024-06-17",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
