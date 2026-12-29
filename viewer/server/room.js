@@ -54,7 +54,10 @@ export class Room {
         if (!person || data.byteLength !== SIZE || !sane(data)) return;
         person.news.push(new Uint8Array(data));
         if (person.news.length > 3) person.news.shift();
-      } else if (!person && data.length < 200) {
+      } else if (person) {
+        // The clock of the trains, which is the same for all.
+        if (data === '?') this.send(person, JSON.stringify({ now: Date.now() }));
+      } else if (data.length < 200) {
         if (this.people.size >= MOST) {
           socket.send(JSON.stringify({ full: MOST }));
           return socket.close(1000);

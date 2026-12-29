@@ -4,6 +4,7 @@ import { bikes } from './cycle.js';
 import { buildHelicopter } from './helicopter-shape.js';
 import { createPerson } from './person.js';
 import { RATE, SIZE, readState, writeState } from './state.js';
+import { CARS } from './train-shape.js';
 import { buildVehicle, vehicles } from './vehicles.js';
 
 // Other people in the same room, for whoever has the secret link. Each page says where its own person is. It draws the others
@@ -11,7 +12,7 @@ import { buildVehicle, vehicles } from './vehicles.js';
 const BEHIND = 180, KEEP = 2000, SIT = .1;
 const COLOURS = ['#c2410c', '#1d6fb8', '#15803d', '#a21caf', '#b91c1c', '#0f766e', '#6d28d9', '#a16207'];
 // The helicopter comes after the planes.
-const KINDS = { none: 1, walk: 1, cycle: bikes.length, drive: vehicles.length, fly: aircraft.length + 1 };
+const KINDS = { none: 1, walk: 1, cycle: bikes.length, drive: vehicles.length, fly: aircraft.length + 1, ride: CARS };
 const { clamp } = THREE.MathUtils;
 
 const makers = {
@@ -57,11 +58,13 @@ const makers = {
 };
 
 // mine is what this person looks like now, and visit goes to the place of another one.
-export function setupTogether({ scene, camera, redraw, prepare, origin, mine, visit }) {
+export function setupTogether({ scene, camera, redraw, prepare, origin, mine, visit, trains }) {
   const key = location.protocol !== 'file:' && new URLSearchParams(location.search).get('play');
   if (!key) return { people: [], update() {} };
   const people = new Map(), names = document.createElement('div'), panel = document.createElement('form'), buffer = new ArrayBuffer(SIZE), view = new DataView(buffer);
   const spot = new THREE.Vector3(), before = new THREE.Vector3(), way = new THREE.Vector3(), back = new THREE.Quaternion();
+  // The time of the server minus that of this page, in milliseconds, and how long the answer took that says so.
+  let ahead, trip = Infinity, asked = 0;
   let socket, joined = false, opened = false, turn = 0, last = 0, sent, old, spoken = 0;
   names.id = 'names';
   panel.id = 'together';
@@ -81,6 +84,7 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     button.textContent = 'Copy link';
     connect();
     setInterval(speak, 1000 / RATE);
+    setInterval(ask, 10000);
   });
   // While the mouse looks around, it cannot click. Tab goes to one person after the other.
   addEventListener('keydown', e => {
@@ -88,9 +92,9 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     e.preventDefault();
     go([...people.values()][turn++ % people.size]);
   });
-  function go({ states }) {
-    const state = states.at(-1);
-    if (state && state.way !== 'none') visit(state);
+  function go(person) {
+    const state = person.states.at(-1);
+    if (state && state.way !== 'none') visit(state, () => person.states.at(-1)?.spot);
   }
 
   function connect() {
@@ -102,10 +106,12 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
       opened = true;
       sent = undefined;
       socket.send(input.value);
+      ask();
     };
     socket.onmessage = ({ data }) => {
       if (typeof data !== 'string') return hear(data);
-      const { full, meet = [], gone } = JSON.parse(data);
+      const { full, meet = [], gone, now } = JSON.parse(data);
+      if (now) return set(now);
       if (full) [wait, text] = [10000, `Full, with ${full} people. Trying again…`];
       meet.forEach(add);
       remove(gone);
@@ -117,6 +123,19 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
       status.textContent = opened ? text : 'No connection. Is the link complete?';
       setTimeout(connect, wait);
     };
+  }
+  // Trains run by the time of the server. The quickest answer is the best one, unless a later one shows that it is wrong, such as
+  // after a computer has slept.
+  function ask() {
+    if (socket.readyState !== WebSocket.OPEN) return;
+    asked = performance.now();
+    socket.send('?');
+  }
+  function set(now) {
+    const took = performance.now() - asked, found = now + took / 2 - performance.now();
+    if (took > trip && Math.abs(found - ahead) < (took + trip) / 2) return;
+    if (ahead === undefined) trains.share(() => (performance.now() + ahead) / 1000);
+    [ahead, trip] = [found, took];
   }
   function add({ id, name }) {
     const label = document.createElement('p'), colour = COLOURS[id % COLOURS.length];
@@ -200,13 +219,13 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     if (!states.length) return;
     let i = states.length - 1;
     while (i && states[i].time > at) i--;
-    const a = person.now = states[i], b = states[i + 1] ?? a, t = a === b ? 0 : clamp((at - a.time) / (b.time - a.time), 0, 1), name = a.way + a.kind;
+    const a = person.now = states[i], b = states[i + 1] ?? a, t = a === b ? 0 : clamp((at - a.time) / (b.time - a.time), 0, 1), name = a.spot ? 'walk0' : a.way + a.kind;
     if (person.shown !== name) {
       models.get(person.shown)?.object.removeFromParent();
       person.shown = name;
       person.fresh = true;
       if (a.way !== 'none' && !models.has(name)) {
-        const model = makers[a.way](a.kind);
+        const model = a.spot ? makers.walk() : makers[a.way](a.kind);
         models.set(name, model);
         prepare(model.object).then(() => {
           model.ready = true;
@@ -222,11 +241,21 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     object.quaternion.copy(a.q).slerp(b.q, t);
     // A jump to another place is no movement.
     way.subVectors(object.position, before);
+    // In a train, the car carries the person, and only steps in the car count.
+    const spot = a.spot && { ...a.spot }, { spot: next } = b;
+    if (spot && next && next.number === spot.number && next.car === spot.car) for (const axis of 'xyz') spot[axis] += (next[axis] - spot[axis]) * t;
+    const ride = spot && trains.spot(spot);
+    if (ride) {
+      object.position.copy(ride.point);
+      object.quaternion.setFromAxisAngle(camera.up, ride.yaw);
+      way.set(spot.x - (person.spot?.x ?? spot.x), 0, spot.z - (person.spot?.z ?? spot.z));
+    }
+    person.spot = spot;
     let moved = person.fresh || way.length() > 20 ? 0 : way.length();
     person.fresh = false;
-    if (a.way !== 'walk' && way.applyQuaternion(back.copy(object.quaternion).invert()).z < 0) moved = -moved;
+    if (a.way !== 'walk' && !spot && way.applyQuaternion(back.copy(object.quaternion).invert()).z < 0) moved = -moved;
     if (object.position.distanceTo(camera.position) < 600) model.animate(dt, moved, a);
-    return a !== b || a.way === 'fly';
+    return a !== b || a.way === 'fly' || Boolean(ride);
   }
   function name({ name, label, object, now }) {
     label.hidden = true;

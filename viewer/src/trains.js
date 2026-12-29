@@ -2,14 +2,16 @@ import * as THREE from 'three';
 import { modelMaterial } from './models.js';
 import { read } from './read.js';
 import { CAR, CARS, DIVIDERS, DOORS, FLOOR, LEAF, PITCH, POLES, SEATS, SIDE, SINGLES, carGlass, carShape, glassMaterial, leafGlass, leafShape, noseShape, tunnelShape } from './train-shape.js';
+import { EVERY, LAST, OPEN, courseOf, trainAt } from './timetable.js';
 import { setupTrainSound } from './train-sound.js';
 
 // Trains between underground stations. The track file has a row for each track, in the direction of travel. The page makes the
 // tunnel, except in its gaps, where a station has its own.
-const FAST = 16, PUSH = 1, HALF = ((CARS - 1) * PITCH + CAR) / 2, CHUNK = 60, STEP = 2, WHEELS = 5.562;
-// Seconds: until the first train comes, between two trains, with open doors, for the doors to slide, and until the train puts out
-// who is still in it at the end of the line.
-const FIRST = 3, NEXT = 20, OPEN = 15, SLIDE = 1.2, LAST = 12;
+const HALF = ((CARS - 1) * PITCH + CAR) / 2, CHUNK = 60, STEP = 2, WHEELS = 5.562;
+// Seconds until the first train stands at a platform, for whoever comes there alone, and from the pips until the doors close.
+const FIRST = 25, WARN = 1.2;
+// How near a train has to be to show.
+const NEAR = 400;
 // Where a wall begins inside, and the outside of the doors. In front of a door, the car goes on to APRON, on the platform.
 const WALL = 1.13, SKIN = 1.32, APRON = 1.8, END = CAR / 2 - .1, BODY = .2;
 // The doors on each side of a car, with half their width. The driver's cab takes the place of the outermost one.
@@ -24,22 +26,23 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
   // Where the page goes on with the tunnel of a station.
   const mouths = [];
   let opened;
-  let rows = [], asked = false, building = false, shapes, solids = [], still = true, rider;
+  let rows = [], loaded, building = false, shapes, solids = [], still = true, rider;
+  // Alone, the time goes on while somebody walks below ground. shared gives that of a room, where it is the same for all. A trip
+  // that has begun ends with the clock that it began with.
+  let time, shared, sharing = false, stepped = 0;
   scene.add(group);
 
   function load() {
-    asked = true;
-    read('tiles/lines.js', 'lines').then(list => {
-      rows = list.map(([, , flat, gaps, stops], i) => {
+    return loaded ??= read('tiles/lines.js', 'lines').then(list => {
+      rows = list.map(([, , flat, gaps, stops]) => {
         const points = [], along = [0];
         for (let k = 0; k < flat.length; k += 3) {
           points.push(new THREE.Vector3(flat[k] - west, flat[k + 1], flat[k + 2] - north));
           if (k) along.push(along.at(-1) + points.at(-1).distanceTo(points.at(-2)));
         }
-        // The trains on both sides of a platform do not come at the same time.
-        const row = { points, along, length: along.at(-1), stops: stops.map(([name, at, doors]) => ({ name, at, doors })), wait: FIRST + 9 * (i % 2), chunks: [],
-          // A train needs somewhere to go. A loop at one station and a line with one stop have none.
-          runs: new Set(stops.map(([name]) => name)).size > 1 };
+        const row = { points, along, length: along.at(-1), stops: stops.map(([name, at, doors]) => ({ name, at, doors })), chunks: [], trains: new Map() };
+        // A train needs somewhere to go. A loop at one station and a line with one stop have none.
+        if (new Set(stops.map(([name]) => name)).size > 1) row.course = courseOf(row.stops, row.length, HALF);
         // Cut the tunnel into short pieces. Only those near the camera exist.
         let from = 0;
         for (const [low, high] of [...gaps, [row.length, row.length]]) {
@@ -56,7 +59,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       redraw();
     }).catch(error => {
       console.error(error);
-      setTimeout(() => { asked = false; }, 20000);
+      setTimeout(() => { loaded = undefined; }, 20000);
     });
   }
   // The point so many metres along a track.
@@ -104,31 +107,32 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     redraw();
   }
 
-  function start(row, stop) {
+  function start(row, number) {
     const mesh = (shape, count, look = material) => Object.assign(new THREE.InstancedMesh(shape, look, count), { frustumCulled: false }), body = new THREE.Group();
     const parts = { car: mesh(shapes.car, CARS), leaf: mesh(shapes.leaf, 12 * CARS), front: mesh(shapes.front, 1), back: mesh(shapes.back, 1) };
     // The glass moves with what holds it.
     for (const [name, of] of [['carGlass', 'car'], ['leafGlass', 'leaf']]) Object.assign(parts, { [name]: Object.assign(mesh(shapes[name], parts[of].count, pane), { instanceMatrix: parts[of].instanceMatrix }) });
     body.add(...Object.values(parts));
-    // It comes out of the dark, already braking.
-    const s = Math.max(HALF + 1, row.stops[stop].at - 230);
-    row.train = { row, parts, body, s, speed: Math.min(FAST, Math.sqrt(2 * PUSH * (row.stops[stop].at - s))), stop, doors: 0, stood: 0 };
-    pose(row.train);
+    const train = { row, number, parts, body };
+    row.trains.set(number, train);
     prepare(body).then(() => {
-      group.add(body);
+      if (row.trains.get(number) === train) group.add(body);
       redraw();
     });
+    return train;
   }
-  function end(row) {
-    row.train.body.removeFromParent();
-    for (const part of Object.values(row.train.parts)) part.dispose();
-    row.train = undefined;
-    row.wait = NEXT;
+  function end({ row, number, body, parts }) {
+    body.removeFromParent();
+    for (const part of Object.values(parts)) part.dispose();
+    row.trains.delete(number);
   }
+  const all = () => rows.flatMap(({ trains }) => [...trains.values()]);
+  // The middle of a car of a train that is so far along a track.
+  const carOf = (row, s, i) => lay(row, s + ((CARS - 1) / 2 - i) * PITCH, WHEELS);
   // Put the cars on the track. Each one stands on two points of it, where its wheels are.
   function pose(train) {
     const { row, parts, body, s } = train, origin = body.position.copy(place(row, s));
-    train.cars = Array.from({ length: CARS }, (_, i) => lay(row, s + ((CARS - 1) / 2 - i) * PITCH, WHEELS));
+    train.cars = Array.from({ length: CARS }, (_, i) => carOf(row, s, i));
     train.cars.forEach(({ middle, yaw, tilt }, i) => {
       turned.setFromEuler(new THREE.Euler(-tilt, yaw, 0, 'YXZ'));
       const car = new THREE.Matrix4().compose(spot.copy(middle).sub(origin), turned, one);
@@ -165,45 +169,49 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     if (train.doors < .8 || !opens(train, Math.sign(x)) || Math.abs(x) > APRON) return;
     return doorsOf(car).find(door => Math.abs(z - door.z) < door.half - wide);
   }
-  // Whoever stands in a door holds all of them.
-  function held(train, walker) {
-    if (rider?.train === train) return Math.abs(rider.x) > WALL - .1;
-    return walker && train.cars.some((car, i) => {
-      const spot = inside(car, walker);
-      return Math.abs(spot.y) < 1 && Math.abs(spot.x) < 1.6 && doorway(train, i, spot);
-    });
+  // The place on the platform beside a car that stands at a stop, in front of the door nearest to z.
+  function platform(row, stop, car = 2, z = 0) {
+    const side = opens({ row, stop }, 1) ? 1 : -1;
+    return outside(carOf(row, row.stops[stop].at, car), { x: 2.3 * side, y: 0, z: doorsOf(car).toSorted((a, b) => Math.abs(a.z - z) - Math.abs(b.z - z))[0].z });
   }
-
-  // Move a train for a moment. Return whether anything moved.
-  function run(train, dt, walker) {
-    const { row } = train, stop = row.stops[train.stop], last = train.stop === row.stops.length - 1, aboard = rider?.train === train;
-    if (train.standing) {
-      const before = train.doors, blocked = held(train, walker);
-      train.stood += dt;
-      const shut = train.stood > OPEN && !(last && aboard);
-      train.held = shut && blocked;
-      train.doors = clamp(train.doors + (shut && !blocked ? -dt : train.stood > .8 ? dt : 0) / SLIDE, 0, 1);
-      if (!(last && aboard) && train.stood > OPEN - 1.2 && train.stood - dt <= OPEN - 1.2) sound.doors('warn');
-      else if (train.doors !== before && (!before || before === 1)) sound.doors('move');
-      if (shut && !train.doors && !onTrack(row, walker)) {
-        train.standing = false;
-        train.stop++;
+  // Show the trains near a person, each where it is by now. Return whether anything moved.
+  function run(person) {
+    let moved = false;
+    for (const row of rows) if (row.course) {
+      const now = Math.floor(time / EVERY), numbers = new Set(Array.from({ length: Math.ceil(row.course.total / EVERY) + 1 }, (_, i) => now - i));
+      if (rider?.train.row === row) numbers.add(rider.train.number);
+      for (const number of numbers) {
+        let train = row.trains.get(number), at = trainAt(row.course, time - number * EVERY);
+        const mine = rider && rider.train === train;
+        // Whoever was away for longer than the trip gets out at the last stop.
+        if (!at && mine) at = trainAt(row.course, row.course.arrivals.at(-1) + OPEN + LAST);
+        if (at && !mine) {
+          const away = place(row, at.s, spot).distanceTo(person);
+          // Alone, nobody knows the timetable, so no train appears out of nothing beside a platform.
+          if (away > NEAR + (train ? 20 : 0) || !train && !sharing && away < 150) at = undefined;
+        }
+        if (!at) {
+          if (train) end(train);
+          continue;
+        }
+        const before = train ??= start(row, number);
+        moved ||= before.s !== at.s || before.doors !== at.doors;
+        // What the doors do since the last picture, for the sound.
+        const past = mark => before.stop === at.stop && before.standing && before.stood < mark && at.stood >= mark;
+        train.said = at.standing && (past(at.shut - WARN) ? 'warn' : past(.8) || past(at.shut) ? 'move' : undefined);
+        Object.assign(train, at);
+        pose(train);
       }
-      return train.doors !== before;
+      // After a jump of the clock, the old numbers mean nothing.
+      for (const train of row.trains.values()) if (!numbers.has(train.number)) end(train);
     }
-    // Brake for the next stop, and for a person on the track.
-    let goal = stop ? stop.at : Infinity;
-    const person = onTrack(row, walker);
-    if (person > train.s) goal = Math.min(goal, Math.max(train.s, person - HALF - 4));
-    const left = Math.max(0, goal - train.s), before = train.speed;
-    train.speed = Math.min(train.speed + PUSH * dt, FAST, Math.sqrt(2 * PUSH * left));
-    train.push = clamp((train.speed - before) / (dt || 1), -1, 1);
-    if (left < .02 && goal === stop?.at) {
-      Object.assign(train, { s: goal, speed: 0, standing: true, stood: 0 });
-    } else train.s += Math.min(left, train.speed * dt);
-    if (train.s > row.length - HALF - 1) end(row);
-    return true;
+    return moved;
   }
+  // The room sends only the last digits of the number of a train.
+  const numberOf = (number, now = time) => {
+    const next = Math.floor(now / EVERY) + 1;
+    return next - ((next - number) % 256 + 256) % 256;
+  };
   // How far along a track a person stands on it.
   function onTrack(row, walker) {
     if (!walker) return;
@@ -215,7 +223,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     // Load the track file and build the tunnels near the camera, once somebody is below ground.
     update(eye, deep) {
       group.visible = deep > 3;
-      if (lines && deep > 1 && !asked) load();
+      if (lines && deep > 1) load();
       let close, best = 350;
       for (const row of rows) for (const chunk of row.chunks) {
         const away = chunk.middle.distanceTo(eye);
@@ -235,7 +243,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     },
     // The outlines of the cars near a point. The list stays the same while they stand.
     walls(point) {
-      const near = rows.filter(({ train }) => train && train.body.position.distanceTo(point) < HALF + 100).map(({ train }) => train);
+      const near = all().filter(({ body }) => body.position.distanceTo(point) < HALF + 100);
       if (still && solids.trains?.length === near.length && solids.trains.every((train, i) => train === near[i])) return solids;
       solids = near.flatMap(train => train.cars.flatMap(({ middle, yaw }, car) => {
         const sin = Math.sin(yaw), cos = Math.cos(yaw), at = (x, z) => [middle.x + x * cos + z * sin, middle.z - x * sin + z * cos], lines = [[-SKIN, -PITCH / 2, SKIN, -PITCH / 2], [-SKIN, PITCH / 2, SKIN, PITCH / 2]];
@@ -254,45 +262,65 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       still = true;
       return solids;
     },
-    // Run the trains for a moment, for a person on foot or in one. They come while somebody stands on a platform.
-    step(dt, person) {
-      let moved = false;
-      for (const row of rows) {
-        const here = person && !rider ? row.stops.findIndex(({ at }) => {
-          const stop = place(row, at, spot);
+    // Run the trains for a moment, for a person on foot or in one. quiet is true in the menu.
+    step(dt, person, quiet) {
+      if (!rider) sharing = Boolean(shared);
+      if (sharing) time = shared();
+      else if (time !== undefined) time += dt;
+      // Whoever comes to a platform alone does not wait long.
+      if (!sharing && !rider && !all().length) for (const { course, stops, points, along } of rows) {
+        const here = course && shapes ? stops.findIndex(({ at }) => {
+          const stop = place({ points, along }, at, spot);
           return Math.hypot(stop.x - person.x, stop.z - person.z) < 100 && Math.abs(person.y - stop.y - FLOOR) < 1.6;
         }) : -1;
-        if (row.train) {
-          moved = run(row.train, dt, rider ? undefined : person) || moved;
-          // Nobody sees it any more. Whoever waits gets another one, instead of the one that is far down the line.
-          const train = row.train;
-          if (train && !rider && (here < 0 ? train.body.position.distanceTo(person) > 400 : Math.abs(train.s - row.stops[here].at) > (train.stop > here ? 260 : 400))) end(row);
-        } else if (here >= 0 && row.runs && shapes && (row.wait -= dt) < 0 && onTrack(row, person) === undefined) start(row, here);
-        if (row.train) pose(row.train);
+        if (here >= 0) {
+          time = Math.max(0, course.arrivals[here] - FIRST);
+          break;
+        }
       }
+      stepped = performance.now();
+      if (time === undefined || !shapes) return false;
+      const moved = run(person);
       if (moved) still = false;
       // The loudest train is the one to hear. A near one that stands is quieter than one that comes in.
       const loud = ({ train, distance }) => (1 + train.speed) / (1 + distance / 14);
-      const [near] = rows.filter(({ train }) => train).map(({ train }) => ({ train, distance: rider ? rider.train === train ? 0 : Infinity :
+      const [near] = all().map(train => ({ train, distance: rider ? rider.train === train ? 0 : Infinity :
         Math.max(0, Math.min(...train.cars.map(({ middle }) => middle.distanceTo(camera.position))) - CAR / 2) })).sort((a, b) => loud(b) - loud(a));
-      if (!near || near.distance > 400 || muted()) sound.hush();
-      else sound.play({ travelled: near.train.s, speed: near.train.speed, push: near.train.standing ? 0 : near.train.push ?? 0, distance: near.distance });
+      if (!near || near.distance > 400 || quiet || muted()) sound.hush();
+      else {
+        sound.play({ travelled: near.train.s, speed: near.train.speed, push: near.train.push, distance: near.distance });
+        if (near.train.said) sound.doors(near.train.said);
+      }
       return moved;
+    },
+    // Use the clock of a room, which gives the time in seconds.
+    share(clock) { shared = clock; },
+    get sharing() { return sharing; },
+    // Trains do not stop for a person on the track. The place on the nearest platform for whoever is about to be hit.
+    escape(person) {
+      for (const { row, s, speed } of all()) {
+        const on = speed ? onTrack(row, person) : undefined;
+        if (on > s - HALF - 1 && on < s + HALF + 4 + 2 * speed) {
+          const away = ({ at }) => Math.abs(at - on);
+          return platform(row, row.stops.reduce((best, stop, i) => away(stop) < away(row.stops[best]) ? i : best, 0));
+        }
+      }
     },
     hush: sound.hush,
     // What to tell a person beside an open door.
     sign(person) {
-      for (const { train, stops } of rows) if (train?.doors > .5) for (const car of train.cars) {
+      for (const train of all()) if (train.doors > .5) for (const car of train.cars) {
         const { x, y, z } = inside(car, person);
+        const { stops } = train.row;
         if (Math.abs(x) < 3.2 && Math.abs(y) < 1 && Math.abs(z) < PITCH / 2) return train.stop === stops.length - 1 ? 'This train ends here' : 'To ' + stops.at(-1).name;
       }
       // On a platform without trains, say so.
       const row = rows.map(row => ({ ...nearest(row, person.x, person.z), row })).filter(({ beside, y }) => beside < 3.5 && Math.abs(person.y - y - FLOOR) < 1).sort((a, b) => a.beside - b.beside)[0]?.row;
-      return row && !row.runs ? 'No trains here yet' : '';
+      return row && !row.course ? 'No trains here yet' : '';
     },
     // Whoever walks into an open door belongs to the car from then on. Its floor carries the person along.
     board(person) {
-      for (const { train } of rows) if (train?.standing) for (let car = 0; car < CARS; car++) {
+      for (const train of all()) if (train.standing) for (let car = 0; car < CARS; car++) {
         const spot = inside(train.cars[car], person);
         if (Math.abs(spot.y) < .6 && doorway(train, car, spot)) return rider = { train, car, ...spot, y: Math.max(0, spot.y) };
       }
@@ -300,13 +328,35 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     // The car that the person is in, with the place there. A person can move the place with walk().
     get car() {
       if (!rider) return;
-      const { train, car, x, y, z } = rider, { row: { stops }, stop, speed, standing } = train, { yaw } = train.cars[car], last = stop === stops.length - 1;
-      return { x, y, z, yaw, speed, at: spot => outside(train.cars[car], spot),
-        sign: train.held ? 'Stand clear of the doors' : standing ? stops[stop].name + (last ? ' · this train ends here' : '') : 'Next: ' + stops[stop].name,
-        // The place beside the nearest door on the platform, once the train has waited long enough at the end of the line.
-        out: standing && last && train.stood > OPEN + LAST && [-1, 1].filter(side => opens(train, side)).map(side =>
-          outside(train.cars[car], { x: 2.3 * side, y: 0, z: doorsOf(car).toSorted((a, b) => Math.abs(a.z - z) - Math.abs(b.z - z))[0].z }))[0] };
+      const { train, car, x, y, z } = rider, { row, row: { stops }, stop, speed, standing, stood, shut } = train, { yaw } = train.cars[car], last = stop === stops.length - 1;
+      return { x, y, z, yaw, speed, car, row: rows.indexOf(row), number: train.number, at: spot => outside(train.cars[car], spot),
+        sign: !standing ? 'Next: ' + stops[stop]?.name : last ? stops[stop].name + ' · this train ends here' : stood > shut - WARN ? 'Stand clear of the doors' : stops[stop].name,
+        // The place on the platform at the end of the line, for whoever is still in the train when it goes.
+        out: stop === stops.length || last && standing && stood >= shut ? platform(row, stops.length - 1, car, z) : undefined };
     },
+    // Get in beside somebody who is in a car, if that train is here.
+    enter({ row, number, car, x, y, z }, person) {
+      sharing = Boolean(shared);
+      if (!sharing || !shapes) return;
+      time = shared();
+      rider = undefined;
+      const { course } = rows[row] ?? {}, full = course && numberOf(number);
+      if (!course || !trainAt(course, time - full * EVERY)) return;
+      const train = rows[row].trains.get(full) ?? start(rows[row], full);
+      // Step aside along the car. walk() moves the person out of what is solid.
+      rider = { train, car, x, y, z: z + (z > 0 ? -.6 : .6) };
+      run(person);
+      return true;
+    },
+    // Where somebody is who said this about themselves, by the time of this picture. This needs no train that shows.
+    spot({ row, number, car, x, y, z, facing }) {
+      if (!shared) return;
+      const { course } = rows[row] ?? {}, now = sharing && performance.now() - stepped < 100 ? time : shared(), at = course && trainAt(course, now - numberOf(number, now) * EVERY);
+      if (!at) return;
+      const middle = carOf(rows[row], at.s, car);
+      return { point: outside(middle, { x, y, z }), yaw: middle.yaw + facing };
+    },
+    load,
     // Move the person in the car, round all that is solid there. Return whether the person has stepped out onto the platform.
     walk(dx, dz, y) {
       const { train, car } = rider, steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .1)), boxes = [...FURNITURE, [-2, 2, END, END + 1], [-2, 2, -END - 1, -END]];
@@ -332,6 +382,11 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
           } else if (x1 - x0 < .5) rider.x = rider.x > 0 ? x0 - BODY : x1 + BODY;
           else rider.z = rider.z > 0 ? z0 - BODY : z1 + BODY;
         }
+      }
+      // The doors do not wait. Whoever stands in one goes to the nearer side.
+      if (train.doors < .8 && Math.abs(rider.x) > (WALL + SKIN) / 2) {
+        rider.x = Math.sign(rider.x) * (APRON + .05);
+        return true;
       }
       const { x, z } = rider, beside = Math.abs(x) > 1.6 && !doorsOf(car).some(door => Math.abs(z - door.z) < door.half - BODY);
       return Math.abs(x) > APRON || beside;
