@@ -568,6 +568,63 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-british-museum-gates",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530130, 181610]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/british-museum-gates.glb",
+        "sha256": "5dd4ce487710dd30592835cc47291d957bae1cf08e212a75723aee65fb216535",
+        "far": "models/british-museum-gates-far.glb",
+        "far_sha256": "4de952235200ba8cbd546bfd48b35135178f3dd2ed10f33ca39c850f475d7476",
+        "alone": true,
+        "level": 26,
+        "source": "OSM way/55565273 v4, way/55565274 v6, node/8998120961 v4, node/4360435542 v5 and node/12864029761 v2 for the railing and the gates, way/552483793 v2, way/552483794 v2, way/1388260091 v1 and way/1388260092 v1 for the walls of the forecourt, and the photos listed for the shapes and heights",
+        "reason": "The railing, the open gates and the granite lodges on Great Russell Street, and the walls round the lawns. OSM has their lines, and the map draws none of them. It replaces nothing.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_front_gates_of_the_British_Museum_-_geograph.org.uk_-_2547096.jpg",
+            "author": "Bill Boaden",
+            "date": "2011-07-29",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Gateway_to_the_British_Museum_-_geograph.org.uk_-_4333200.jpg",
+            "author": "N Chadwick",
+            "date": "2014-10-23",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BM_railings.jpg",
+            "author": "maggie jones.",
+            "date": "2008-06-21 14:22:21",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_London_2016_Facade_04.JPG",
+            "author": "Paasikivi",
+            "date": "2016-03-28 15:25:43",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_2024.jpg",
+            "author": "David1010",
+            "date": "2024-09-27 14:56:16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Museum_(aerial).jpg",
+            "author": "Luke Massey & the Greater London National Park City Initiative",
+            "date": "2015-06-30 13:35:56",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
     }
   ]
 }
