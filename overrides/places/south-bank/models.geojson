@@ -1,0 +1,63 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-royal-festival-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530796,
+          180222
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/royal-festival-hall.glb",
+        "sha256": "9a8bab406ab7083ee57db4ea382927bb9d1ebce71febe25ff83878c41d88d876",
+        "far": "models/royal-festival-hall-far.glb",
+        "far_sha256": "6fe3436b03d716fdc3c22bccaafb7cc6b3c7f6c9f6fc92b7ef320ca8d4b39bbf",
+        "alone": true,
+        "level": 4,
+        "replaces": {
+          "way/5987419": 19,
+          "way/151768363": 2
+        },
+        "source": "OSM way/5987419 v19, way/151768363 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "The curved auditorium roof, river foyers and raised public terrace with stairs beyond the building outline",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=67678725",
+            "author": "Acabashi",
+            "date": "2018-03-22 17:14:09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=67680365",
+            "author": "Acabashi",
+            "date": "2018-03-22 17:14:42",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=125002150",
+            "author": "HelenK",
+            "date": "2014-04-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=156852137",
+            "author": "Ruth Sharville",
+            "date": "2019-02-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
