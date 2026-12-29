@@ -316,9 +316,10 @@ export function setupInterface() {
     if (look) resting = setTimeout(look, 250);
   }
   const updates = setupUpdates(drawText);
-  field.onfocus = () => {
-    loadNames();
-    // The keyboard of a phone covers the lower half, so the search gets the whole screen.
+  field.onfocus = loadNames;
+  // The keyboard of a phone covers the lower half, so the search gets the whole screen. Before the click, the field would move away
+  // from under the finger, and the click would hit what lies there.
+  field.onclick = () => {
     if (!touch) return;
     menu.classList.add('searching');
     menu.scrollTop = 0;

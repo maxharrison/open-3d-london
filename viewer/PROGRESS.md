@@ -34,6 +34,20 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Phones with Android, and one test of all that is new
+
+- The way back of a phone, such as a swipe from the edge, left the page in the middle of a walk. It now opens the menu, goes on to the start screen, and only from there off the page.
+- The keyboard covers the lower half of the screen, so a tap on the search field gives the field and what it finds the whole screen. The panel of a room makes way.
+
+Checked together: the phone, the link, the search with the file of the generator, the sources and the rooms, on the live tiles of version C.
+
+- In Chrome, eight views as on the live site. 200 streets from the search, where each walk starts in the street and runs along it. 492 starts and returns above the tunnels without a fall. 15 links there and back.
+- An emulated phone at 360 by 640, 412 by 915 and 800 by 360 points: the way back at each step, the search on the start screen and in the menu, and in a room.
+- In Firefox and WebKit, the search, the start at the Tube and the link. One of each in the same room, each with a search and a walk.
+- The checks of the server for the email list, the visits and the sources.
+
+Open: no real phone was tested. If one of the large pictures fails six times, the rest of them stay small until the page loads again.
+
 ### 2026-12-29: Count which sites visitors come from
 
 A link such as `/?from=hn` counts one visit from that site in the new table `sources`: day, source and visits, and nothing else. Only the names in `sources.js` count. README.md says how to read the totals, under "Visits". The page about the map tells people.
