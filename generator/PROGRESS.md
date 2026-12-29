@@ -12,6 +12,7 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 ## Faults to fix
 
+- [ ] London Bridge: the edge of the bus station deck, way/282348817, runs through the glass hall of the station near E532925 N180175. Two walls below it cross the way to the Underground, from E532881 N180175 to E532909 N180207 and from E532869 N180185 to E532896 N180217.
 - [ ] Allow `level` as a number for models with `replaces`, as for those with `alone`. Now such a model moves up or down with the ground at its point. In `london-7` Euston, Charing Cross and Paddington moved by 0.2 to 0.3 m, away from the heights in their `tracks`.
 - [ ] Streets near viaducts that are still steep: Dock Road at E539796 N180572 (31%), Marshgate Lane at E537924 N183622 (49%), Leamore Street at E523002 N178666 (35%), and the service roads at E528473 N185387 (66%) and E542665 N174881 (34%).
 - [ ] The ramp of the power station at E535854 N178118, way/1303286733, dips in the middle. Its deck follows the first return, which reads the ground beside the mapped line for one stretch. The ramp really climbs to about 9 m and ends there.
