@@ -1,5 +1,5 @@
 """King's Cross station: the brick front with its clock tower, the two barrel roofs of 1852, the offices on both sides, the
-western concourse with its steel tree and the suburban shed.
+western concourse with its steel tree and the suburban shed. kings-cross-inside.py has all that stands in the station.
 
 u runs along the front to the east and v along the tracks to the north, in metres from the origin. This frame is turned by
 0.8 degrees, as OSM way/260720558 is. The 1 m survey gives every roof: the section of the barrels, the towers, the ridges of
@@ -13,7 +13,7 @@ import shapely as s
 
 from kit import Front, Model
 
-MATERIALS = {"brick": (0xAE9467, 0, .9), "stone": (0xCDBE9C, 0, .85), "glass": (0x7E98A4, 0, .08), "steel": (0x565F68, .2, .55),
+MATERIALS = {"brick": (0xA6926F, 0, .9), "stone": (0xCDBE9C, 0, .85), "glass": (0x7E98A4, 0, .08), "steel": (0x565F68, .2, .55),
              "white": (0xE4E5E3, 0, .55), "metal": (0x9AA0A0, .3, .5), "dark": (0x2C2F33, 0, .8), "floor": (0x8B857B, 0, .85)}
 TURN = .01418
 EAST, NORTH = np.array([np.cos(TURN), -np.sin(TURN)]), np.array([np.sin(TURN), np.cos(TURN)])
@@ -29,7 +29,9 @@ HALL, PLATFORM = 1.4, 1.8                                   # The floors lie jus
 # The middles of the tracks, and the beds that hold two each. The survey shows them just north of the roofs.
 TRACKS = [-.6, 3.9, 13.8, 18, 27.3, 31.7, 42.8, 47]
 BEDS = [(-2.6, 5.8), (11.9, 20), (25.4, 33.6), (40.8, 48.9)]
-GATE = (-95, -88)                                           # The way from the concourse to the platforms
+GATES = [(-105.5, -99.5), (-95, -88)]                       # The two ways from the concourse to platforms 0 to 8
+BRIDGE = (10.4, 13.8, 6.2, 9.7)                             # The hole for the footbridge in the walls: south, north, foot and head
+OPEN = range(3, 40, 4)                                      # The bays of the east wall that lead to platform 0
 BUFFERS, LAST_V = -84, 134.4                                # The ends of the tracks. The buffers are a guess
 RIBS = 40                                                   # Bays between the iron arches, guessed from photo 13
 CENTRE = np.array([-22.5, -47.9])                           # The middle of the concourse
@@ -126,6 +128,8 @@ def barrels(m, far):
         for k, name in enumerate(skins):
             (u0, z0), (u1, z1) = points[k], points[k + 1]
             quad(m, name, p3(u0, SOUTH, z0), p3(u1, SOUTH, z1), p3(u1, END, z1), p3(u0, END, z0), UP)
+            if far:                                         # nobody sees the underside from afar
+                continue
             (u0, z0), (u1, z1) = inner[k], inner[k + 1]
             quad(m, "white" if name == "glass" else "steel", p3(u0, SOUTH, z0), p3(u1, SOUTH, z1), p3(u1, END, z1), p3(u0, END, z0), DOWN)
         # The cap on the ridge, and the edges of the ledges.
@@ -190,21 +194,30 @@ def arcade(m, far):
     wide = pitch / 2 - 1
     holes = [s.Polygon([(c - wide, HALL - .1), (c + wide, HALL - .1), *arc(c, 6.6, wide, 8)]) for c in (np.arange(count) + .5) * pitch]
     wall = s.box(0, BASE, length, 12.9)
+    south, north, foot, head = BRIDGE
+    portal = s.box(south - SOUTH, foot, north - SOUTH, head)
     if far:
-        box(m, "brick", 21.55, 22.75, SOUTH, END, 8, 12.9, None, "brick")
-        for k in range(1, count, 3):
+        for v0, v1, z in ((SOUTH, south, 8), (south, north, head), (north, END, 8)):
+            box(m, "brick", 21.55, 22.75, v0, v1, z, 12.9, None, "brick")
+        for k in range(1, count, 4):
             box(m, "brick", 21.55, 22.75, SOUTH + k * pitch - 1, SOUTH + k * pitch + 1, BASE, 8)
     for u, way in ((21.55, -1), (22.75, 1)) if not far else ():
         f = front(m, (u, SOUTH), (u, END), (u - way, 0))
-        f.relief("brick", wall.difference(s.union_all(holes)), -1.2 if way > 0 else 0, 0, "holes" if way > 0 else "none")
+        f.relief("brick", wall.difference(s.union_all([*holes, portal])), -1.2 if way > 0 else 0, 0, "holes" if way > 0 else "none")
     # A pier closes the north end of the wall.
     box(m, "brick", 21.2, 23.1, END - .2, END + 1, BASE, 14, "stone")
     for u, way in ((-10.3, 1), (54.6, -1)):
         f = front(m, (u, SOUTH), (u, END), (u - way, 0))
-        gap = s.box(GATE[0] - SOUTH, HALL - .1, GATE[1] - SOUTH, 6.2) if way > 0 else s.Polygon()
-        f.relief("brick", wall.difference(gap), 0, 0, "none")
+        if way > 0:
+            gap = s.union_all([portal, *(s.box(a - SOUTH, HALL - .1, b - SOUTH, 6.2) for a, b in GATES)])
+        else:                               # arches to platform 0, which lies under the offices in York Way
+            gap = s.union_all([s.box(c - 2, HALL - .1, c + 2, 6) if far else s.Polygon([(c - 2, HALL - .1), (c + 2, HALL - .1), *arc(c, 4.4, 2, 8)]) for c in ((k + .5) * pitch for k in OPEN)])
+        f.relief("brick", wall.difference(gap), 0 if way > 0 or far else -.8, 0, "none" if way > 0 or far else "holes")
         if far:
             continue
+        if way < 0:                         # its other face
+            g = front(m, (u + .8, END), (u + .8, SOUTH), (u, 0))
+            g.relief("brick", s.transform(s.box(0, BASE, length, 7.2).difference(gap), lambda q: np.c_[length - q[:, 0], q[:, 1]]), 0, 0, "none")
         for k in range(count):
             c = (k + .5) * pitch
             f.box("brick", k * pitch - .45, k * pitch + .45, 6.3 if gap.intersects(s.box(k * pitch - 1, 2, k * pitch + 1, 5)) else HALL, 12.9, 0, .3, (1, 4))
@@ -418,6 +431,8 @@ def clock(f, c, z, r, far):
 def entrance(m, west, east, low, doors):
     """The steel and glass roof before the doors, and the glass doors behind the arches."""
     out = low - 5
+    for h, look in ((.1, UP), (.06, DOWN)):
+        quad(m, "metal", p3(west, low, 5.25 + h), p3(east, low, 5.25 + h), p3(east, out, 4.85 + h), p3(west, out, 4.85 + h), look)
     for u in np.arange(west + .5, east, 2.52):
         a, b = p3(u, low, 5.15), p3(u, out, 4.75)
         bar(m, "steel", a, b, .16, 4, .34)
@@ -463,7 +478,10 @@ def gable_roof(m, name, u0, u1, v0, v1, eaves, ridge, top, wall="brick", hip=0):
 def offices_east(m, far):
     """The long range on York Way."""
     u0, u1, v0, v1 = 55.4, 67.4, -113.4, 131.1
-    box(m, "brick", u0, u1, v0, v1, BASE, 18.9)
+    # Platform 0 and its track, which the map brings, lie on the ground floor. The way out for the trains is in the north.
+    box(m, "brick", 65.2, u1, v0, v1, BASE, 18.9)
+    box(m, "brick", u0, 65.2, v0, -106, BASE, 18.9)
+    box(m, "brick", u0, 65.2, -106, v1, 7.2, 18.9, None, "white")
     box(m, "stone", u0, u1 + .2, v0 - .2, v1, 18.6, 19.2, "steel")
     gable_roof(m, "steel", u0 + .3, u1 - .3, v0 + .4, v1 - .4, (19.2, 19.2), 61.5, 21.6)
     f = front(m, (u1, v0), (u1, v1), (0, 0))
@@ -497,22 +515,25 @@ def offices_east(m, far):
             box(m, "brick", 60.9, 62.1, v, v + 1.6, 21, 23)
     f = front(m, (u1, v1), (u0, v1), (60, 0))
     for c in (3.4, 8.6) if not far else ():
-        f.relief("dark", s.Polygon([(c - 1.7, 1), (c + 1.7, 1), *arc(c, 5.4, 1.7, 8)]), .04, .04, "none")
-        f.relief("stone", s.Polygon(arc(c, 5.4, 2.1, 8) + arc(c, 5.4, 1.7, 8)[::-1]), 0, .12, "none")
         f.relief("glass", s.box(c - .8, 11.6, c + .8, 14.5), .04, .04, "none")
 
 
 def offices_west(m, far):
     """The old booking offices between the shed and the concourse. The middle block stands out."""
     e, w = -11.7, FACE
-    gate = GATE
-    for v in (gate[0] - 1, gate[1]):
-        box(m, "brick", -11.75, -10.35, v, v + 1, BASE, 12.8)
-    for v0, v1, top in ((-114.2, gate[0], 16.6), (gate[1], -66, 16.6), (-31.5, 22.4, 21.3), (22.4, 35, 20.6)):
+    first, gate = GATES
+    south, north, foot, head = BRIDGE
+    for v0, v1, top in ((-114.2, first[0], 16.6), (first[1], gate[0], 16.6), (gate[1], -66, 16.6), (-31.5, south, 21.3), (north, 22.4, 21.3), (22.4, 35, 20.6)):
         box(m, "brick", w, e, v0, v1, BASE, top)
-    box(m, "brick", w, e, *gate, 6.2, 16.6, None, "white")
-    box(m, "floor", w, e, *gate, BASE, HALL)
-    cover(m, "floor", s.box(-11.7, gate[0], -10.2, gate[1]), lambda u, v: PLATFORM - .05 if u > -11 else HALL)
+    for a, b in GATES:
+        for v in (a - 1, b):
+            box(m, "brick", -11.75, -10.35, v, v + 1, BASE, 12.8)
+        box(m, "brick", w, e, a, b, 6.2, 16.6, None, "white")
+        box(m, "floor", w, e, a, b, BASE, HALL)
+        cover(m, "floor", s.box(-11.7, a, -10.2, b), lambda u, v: np.interp(v, [-108, BUFFERS - 6], [HALL, PLATFORM]) + .01 if u > -11 else HALL)
+    # The footbridge runs through the building.
+    box(m, "brick", w, e, south, north, BASE, foot)
+    box(m, "brick", w, e, south, north, head, 21.3, None, "white")
     box(m, "brick", -30.5, e, -66, -31.5, BASE, 21.2, "steel")
     for v0, v1, eaves, top, hip in ((-114.2, -66, 16.7, 19.6, 0), (-31.5, 22.4, 21.4, 24.2, 3), (22.4, 35, 20.7, 23.8, 0)):
         box(m, "stone", w - .2, e + .1, v0, v1, eaves - .5, eaves, "steel")
@@ -524,7 +545,7 @@ def offices_west(m, far):
     for v in (-104, -22, 12) if far else (-104, -97, -82, -73, -22, -14, 12, 19, 29, -8):
         box(m, "brick", -19.6, -18, v, v + 1.9, 19, 21.4 if v < -66 else 26 if v < 22 else 25.6, "stone")
     # The walls to the concourse.
-    for v0, v1, rows, u in ((-114, gate[0] - .4, (2.2, 7, 12), w), (gate[1] + .4, -66.5, (2.2, 7, 12), w), (-65.6, -31.9, (1.7, 7.7, 14), -30.5), (-31, 34.6, (2.2, 7.7, 13.6), w)):
+    for v0, v1, rows, u in ((-114, first[0] - .4, (2.2, 7, 12), w), (first[1], gate[0], (7, 12), w), (gate[1] + .4, -66.5, (2.2, 7, 12), w), (-65.6, -31.9, (1.7, 7.7, 14), -30.5), (-31, 34.6, (2.2, 7.7, 13.6), w)):
         f = front(m, (u, v0), (u, v1), (0, v0))
         n = max(1, round(f.length / 5.6))
         cells = (np.arange(n) + .5) * f.length / n
@@ -532,7 +553,8 @@ def offices_west(m, far):
             # The rest is under the roof of the concourse.
             rows = rows[2:] if v0 == -31 else ()
         for k, z in enumerate(rows):
-            windows(f, cells, (z,), 1.15 if k == 0 else .85, 2.9 if k else 3, far, k == 0)
+            free = [c for c in cells if v0 != -31 or k != 1 or abs(v0 + c - 12.1) > 2.8]
+            windows(f, free, (z,), 1.15 if z < 3 else .85, 2.9 if z > 3 else 3, far, z < 3)
         if not far:
             for z in (6.1, 12.2):
                 f.box("stone", 0, f.length, z, z + .35, 0, .2)
@@ -583,7 +605,8 @@ def concourse(m, far):
             for (r0, r1), (w0, w1) in (((60, 63), (.5, .25)), ((63, 65.6), (.25, .02))):
                 c = [edge(r, 1) + (edge(r, 0) - edge(r, 1)) * (k + .5 + w * q) / columns for r, w in ((r0, w0), (r1, w1)) for q in (-1, 1)]
                 quad(m, "metal", *(polar(a, r, height(r)) + lift for a, r in ((c[0], r0), (c[1], r0), (c[3], r1), (c[2], r1))), UP)
-    shell(m, "metal", [(r, z - .45) for r, z in (skin[::2] + skin[-1:] if far else skin)], columns, False)
+    if not far:
+        shell(m, "metal", [(r, z - .45) for r, z in skin], columns, False)
     # The glass eye above the tree. Its rim stands a little higher than the metal.
     a = [(q, 22.4) for q in np.linspace(edge(22.4, 1), edge(22.4, 0), 7 if far else 25)]
     rim = [polar(q, r, 20.9) for q, r in a]
@@ -605,7 +628,6 @@ def concourse(m, far):
     m.prism("floor", [at(*q) for q in disc.exterior.coords[:-1]], BASE, HALL)
     shell(m, "floor", [(65.6, HALL), (69.4, .7)], 7 if far else 40, True, (edge(68, 1), HOTEL[0]))
     slab(m, "floor", [(-41, -109.8), (-41.6, -116.4), (-34.6, -117.4), (FACE, -117.7), (FACE, -108)], BASE, HALL)
-    balcony(m, far)
     if not far:
         lattice(m)
         gap_glass(m)
@@ -630,7 +652,7 @@ def concourse(m, far):
                     quad(m, "steel", p - side, p + side, q + side, q - side, UP)
 
 
-DOORS = [(108, 115), (148, 154), (177, 184), (202, 207.5), (256.5, 263)]
+DOORS = [(108, 115), (163, 170), (198.5, 206), (256.5, 263)]
 
 
 def gap_glass(m):
@@ -667,39 +689,6 @@ def glass_wall(m, far):
         # White struts carry the edge of the roof over the pavement.
         if middle < HOTEL[0]:
             bar(m, "white", p + [0, 5.9, 0], polar(a, 72, 8), .16)
-
-
-def balcony(m, far):
-    """Two storeys of shops along the outer wall, below a balcony with a rounded white edge. Photos 15 and 18."""
-    for a, b in ((118, 146.5), (156, 175.5), (185.5, 201), (209, 236)):
-        n = 2 if far else 10
-        turns = np.linspace(a, b, n + 1)
-        ring = lambda r0, r1: [tuple(CENTRE + r * np.array([np.cos(np.radians(q)), np.sin(np.radians(q))])) for r, qs in ((r0, turns), (r1, turns[::-1])) for q in qs]
-        slab(m, "white", ring(51, 61.5), BASE, 4.6, "floor")
-        if far:
-            continue
-        slab(m, "white", ring(55.5, 61), 5.7, 8.05, "white")
-        for r, z0, z1, cells in ((51, 1.5, 4.2, 5), (55.5, 5.9, 7.8, 5)):
-            for q0, q1 in zip(turns, turns[1:]):
-                p, q = polar(q0 + .35, r - .06, 0), polar(q1 - .35, r - .06, 0)
-                way = polar(0, 0, 0) - p
-                quad(m, "glass", p + [0, z0, 0], q + [0, z0, 0], q + [0, z1, 0], p + [0, z1, 0], way)
-                p, q = polar(q0, r - .1, 0), polar(q1, r - .1, 0)
-                quad(m, "steel", p + [0, z1 - .55, 0], q + [0, z1 - .55, 0], q + [0, z1, 0], p + [0, z1, 0], way)
-    # The balcony runs without a gap. Its inner edge comes forward in the middle.
-    turns = np.linspace(116, 238, 6 if far else 33)
-    inner = lambda a: 49.5 - 3.2 * np.cos(np.radians((a - 177) * 3)) * (abs(a - 177) < 60)
-    rows = [(.35, 4.55, "white"), (.1, 5.6, "white")] if far else [(.35, 4.55, "white"), (0, 4.9, "white"), (.1, 5.6, "white")]
-    for a, b in zip(turns, turns[1:]):
-        way = polar(0, 0, 0) - polar(a, 50, 0)
-        for (d0, z0, name), (d1, z1, _) in zip(rows, rows[1:]):
-            quad(m, name, polar(a, inner(a) + d0, z0), polar(b, inner(b) + d0, z0), polar(b, inner(b) + d1, z1), polar(a, inner(a) + d1, z1), way)
-        quad(m, "floor", polar(a, inner(a) + .1, 5.6), polar(b, inner(b) + .1, 5.6), polar(b, 61.5, 5.6), polar(a, 61.5, 5.6), UP)
-        quad(m, "white", polar(a, inner(a) + .35, 4.55), polar(b, inner(b) + .35, 4.55), polar(b, 61.5, 4.55), polar(a, 61.5, 4.55), DOWN)
-        if not far:
-            for z, thick in ((5.95, .06), (6.25, .06), (6.6, .1)):
-                bar(m, "steel", polar(a, inner(a) + .2, z), polar(b, inner(b) + .2, z), thick)
-            bar(m, "steel", polar(a, inner(a) + .2, 5.6), polar(a, inner(a) + .2, 6.6), .1)
 
 
 def lattice(m):
@@ -807,10 +796,6 @@ def suburban(m, far):
             if not far and 1 < o < WIDTH:
                 inner = o + (.35 if o == a else -.35)
                 cover(m, "white", s.Polygon([sub(*q) for q in ((o, start), (inner, start), (inner, LAST), (o, LAST))]), PLATFORM + .03)
-    # The map's own platforms and ballast go on about .5 m lower. That is too low for a wall to stop people and too high for a
-    # step, so they got in below the floor. A step halfway lets them walk up.
-    for a, b, z in [(a, b, PLATFORM) for a, b in floors] + [(a, b, 1.15) for a, b in beds] if far else ():
-        quad(m, "floor", *(p3(*sub(o, q), z - .26) for o, q in ((a, LAST), (b, LAST), (b, LAST + .7), (a, LAST + .7))), UP)
     for a, b in beds:
         slab(m, "dark", [sub(o, q) for o, q in ((a, start), (b, start), (b, LAST), (a, LAST))], BASE, 1.15)
         if not far:
@@ -833,7 +818,7 @@ def between(m, far):
     rise = lambda u, v: float(np.interp(np.dot(np.array([u, v]) - WEST_FOOT, ALONG), [8, 21], [HALL, PLATFORM]))
     cover(m, "floor", link.difference(floor).segmentize(20 if far else 6), rise)
     # A wall closes the gap between the shed and the parcels office.
-    f = Front(m, at(*sub(WIDTH + .3, 21.2)), at(-26.5, 35), at(-30, 10))
+    f = Front(m, at(*sub(WIDTH + .3, 21.2)), at(-26.5, 35), at(-30, 60))
     flat(f, "brick", 0, f.length, BASE, 7.2, 0)
     f = Front(m, at(*sub(0, -7)), at(*sub(0, FIRST)), at(*sub(5, 0)))
     flat(f, "brick", 0, f.length, BASE, 7.7, .02)
@@ -867,6 +852,7 @@ def build(far):
     return m
 
 
-here = Path(__file__)
-build(False).save(here.with_suffix(".glb"))
-build(True).save(here.with_name(here.stem + "-far.glb"))
+if __name__ == "__main__":
+    here = Path(__file__)
+    build(False).save(here.with_suffix(".glb"))
+    build(True).save(here.with_name(here.stem + "-far.glb"))
