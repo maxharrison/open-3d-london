@@ -32,7 +32,7 @@ STRAIGHT = 4
 # station the track is free, and how much the course of OSM counts.
 TIGHT = 90
 # No train goes through a curve that is tighter than this. The page widens its tunnel for those up to here.
-SHARP = 55
+SHARP = 50
 COURSES = [(FREE, 1), (FREE, .1), (FREE / 2, 1), (FREE / 2, .1), (FREE / 4, 1), (FREE / 4, .1), (FREE, .001)]
 # How stiff a track is, in plan and in height.
 STIFF, LEVEL = 8e7, 1e10
