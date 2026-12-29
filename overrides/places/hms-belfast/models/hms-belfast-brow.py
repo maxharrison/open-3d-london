@@ -81,6 +81,8 @@ def bridge(m, far):
             inner = way > 0
             cut = half + .1 if inner else -(half + .1)
             f0, f1 = (0, 1 - cut * .9 / np.linalg.norm(b - a)) if a is START else (cut * .9 / np.linalg.norm(b - a), 1)
+            if a is START and way < 0:
+                f0 = 6.4 / np.linalg.norm(b - a)  # The way from the quay comes in here.
             p = [np.array([*(a + (b - a) * f + left * way * half), h0 + (h1 - h0) * f]) for f in (f0, f1)]
             if far:
                 m.solid("white", strip(p[0][:2], p[1][:2], -.12, .12), [q[2] - .35 for q in (p[0], p[1], p[1], p[0])], [q[2] + tall - .1 for q in (p[0], p[1], p[1], p[0])])

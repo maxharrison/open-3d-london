@@ -148,9 +148,9 @@
         "alone": true,
         "level": "sea",
         "file": "models/hms-belfast-brow.glb",
-        "sha256": "de4fea384956641df87e7329952665b312d9852084ca8317e33a6b5a31a57285",
+        "sha256": "6261693917edc0751a6437db6fbb69e8b4880b2d4fdf2fd1bdca75759ea56e28",
         "far": "models/hms-belfast-brow-far.glb",
-        "far_sha256": "8da8ec3329addb2085c9cf00c569bcd4112d056d5aa82a5cd2361c0712ed620f",
+        "far_sha256": "1b398bd49fe78b3d7dec76192d96ecc2bbce7b95324eeaa3f316b6c41f9ce4eb",
         "replaces": {
           "way/203708831": 10,
           "way/203708833": 2,
