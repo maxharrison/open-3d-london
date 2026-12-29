@@ -257,7 +257,7 @@ export function setupInterface() {
       if (step !== 'where') head.append(element('button', 'back', '‹ Back', back));
       head.append(element('h1', '', title));
       if (step === 'where') head.lastChild.insertAdjacentHTML('beforeend', github);
-      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. Walk through it, or look at it from above.'
+      if (step === 'where') head.append(element('p', 'intro', touch ? 'An open 3D model of London, made with AI from open data. Walk through it here. On a computer, you can also cycle, drive and fly.'
         : 'An open 3D model of London, made with AI from open data. Walk, cycle, drive or fly around it.'),
         element('p', 'intro goal', 'The goal is to model London accurately enough to build on. For now it is something fun to play with. One day it could be the base for games, films or simulations.'));
       const ask = element('div', 'ask');
@@ -459,10 +459,10 @@ export function setupInterface() {
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
-  // While another thumb is down, a phone sends no click.
+  // While another thumb is down, a phone sends no click. Otherwise it does, and that one could hit the menu that has just opened.
   for (const [id, run] of [['open', openMenu], ['leave', () => does.leave()]]) {
     $(id).onclick = run;
-    $(id).onpointerup = e => { if (e.pointerType === 'touch') run(); };
+    $(id).onpointerup = e => { if (e.pointerType === 'touch' && !e.isPrimary) run(); };
   }
   $('later').textContent = LATER;
   // Open the form for a fault on GitHub, with the place filled in.
@@ -484,11 +484,13 @@ export function setupInterface() {
     get paused() { return Boolean(open || waiting && performance.now() - waiting < 1000); },
     get open() { return open; },
     get touch() { return touch; },
-    // Say once how two thumbs walk.
+    // Say once how two thumbs walk, until somebody has tried.
     help() {
       if (!touch || helped) return;
       helped = true;
-      say('Left thumb to walk, farther to run. Right thumb to look.', 7000);
+      const text = 'Left thumb to walk, farther to run. Right thumb to look.';
+      say(text, 60000);
+      addEventListener('pointerup', () => { if (note.textContent === text) say(text, 1000); }, { once: true });
     },
     openMenu, openStart, say, flash, report,
     ready(able) {
