@@ -1,0 +1,104 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-albert-memorial",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          526579,
+          179738
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/albert-memorial.glb",
+        "sha256": "febb49523f04b96906d0a55084e830877e27c079c11ee1461b8fc0b326bfff6c",
+        "far": "models/albert-memorial-far.glb",
+        "far_sha256": "1ccb7243a4fdd992ad9dcf5fdb5cfa933821dc2cc408b8942645e6aac1ae1c10",
+        "alone": true,
+        "level": 0,
+        "replaces": {
+          "way/372965957": 4,
+          "way/372965958": 3,
+          "way/372965959": 4,
+          "way/372965960": 4,
+          "way/372965961": 2,
+          "way/372965963": 1,
+          "way/372965964": 1
+        },
+        "source": "OSM way/372965957 v4 for the podium, way/372965958 to way/372965961 for the four corner groups, way/372965950 to way/372965953 for the railings, and way/372965963 and way/372965964 for the ends of the steps. Heights are metres above sea level, from the EA LiDAR first return DSM 1 m (2022), for the steps and platforms. The canopy, the spire and the figures measured in the photos listed.",
+        "reason": "The gilded prince below his canopy, with the podium of white figures, the groups of the continents, the railings and the steps. The generated map had seven plain blocks on a hill of paving.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial_-_north_face_-_geograph.org.uk_-_8182686.jpg",
+            "author": "Ian Capper",
+            "date": "2022-11-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial_-_east_face_-_geograph.org.uk_-_8182684.jpg",
+            "author": "Ian Capper",
+            "date": "2022-11-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial,_Londres,_Inglaterra,_2022-11-25,_DD_05.jpg",
+            "author": "Diego Delso",
+            "date": "2022-11-25",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial,_November_2025_01.jpg",
+            "author": "HJ Mitchell",
+            "date": "2025-11-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial_2024-08-04.jpg",
+            "author": "Amanda Slater",
+            "date": "2024-08-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial_side_view_2024-06-05.jpg",
+            "author": "Matt Brown",
+            "date": "2024-06-05",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial_from_Royal_Albert_Hall_-_2026-08-09.jpg",
+            "author": "Amanda Slater",
+            "date": "2026-08-09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Albert_Memorial_(August_2023)_02.jpg",
+            "author": "DiscoA340",
+            "date": "2023-08-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Prince_Albert_sculpture_2024-06-05.jpg",
+            "author": "Matt Brown",
+            "date": "2024-06-05",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Steps_to_the_Albert_Memorial_-_geograph.org.uk_-_3351947.jpg",
+            "author": "Roger Templeman",
+            "date": "2013-02-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
