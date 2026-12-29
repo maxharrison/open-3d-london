@@ -17,7 +17,7 @@ import { setupNames } from './names.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupPace } from './pace.js';
 import { places } from './places.js';
-import { read } from './read.js';
+import { read, readJson } from './read.js';
 import { setupRoaming } from './roam.js';
 import { chipClock, testSpeed } from './speed.js';
 import { vehicles } from './vehicles.js';
@@ -32,7 +32,7 @@ const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines }) {
+export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines, search }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -441,14 +441,16 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
   ui.connect({
-    able: () => able, places: spots,
+    able: () => able, places: spots, names: search && (() => readJson('tiles/search.js', 'search')),
     look: spot => {
-      shown = spot;
       stopFocus();
-      look(...spot.view);
+      // The search knows a point, a size, and which way a street runs. The height follows from the ground.
+      const far = THREE.MathUtils.clamp(.6 * spot.size, 150, 900);
+      shown = spot.view && spot;
+      look(...spot.view ?? [easting + spot.x, northing - spot.z, 10, -far * Math.sin(spot.heading), .6 * far, -far * Math.cos(spot.heading)]);
       // The picture moves beside the list, even if the view was the same before.
       redraw();
-      stream.expect(spot.drive);
+      stream.expect(spot.drive ?? controls.target);
     },
     start(mode, spot) {
       // A plane starts at once, and all else once the place is there.
@@ -456,6 +458,12 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
       stopFocus();
       travel.stop();
       stream.expect();
+      // What the search has found has no starts of its own. On a street, begin right there and look along it.
+      if (!spot.view) {
+        const at = [controls.target.x, controls.target.z], along = spot.way ? spot.heading : undefined;
+        if (mode === 'walk') return roaming.startWalk(...at, along, spot.deck);
+        return along === undefined || mode === 'fly' ? this.go(mode) : (mode === 'drive' ? driving : cycling).teleport(...at, undefined, along);
+      }
       const { x, y, z, heading } = spot[mode];
       if (mode === 'drive') driving.teleport(x, z, y, heading);
       else if (mode === 'cycle') cycling.teleport(x, z, y, heading);

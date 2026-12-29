@@ -436,7 +436,7 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   }
   function teleport(x, z, y, heading) {
     stop();
-    arrive(x, z, () => begin(heading !== undefined && { x, y, z, heading }), y, heading);
+    arrive(x, z, () => begin(heading !== undefined && { x, y: y ?? controls.target.y, z, heading }), y, heading);
   }
   const commands = { KeyF: 'out', KeyR: 'restart', KeyQ: 'last', KeyE: 'next', KeyV: 'camera' };
   const controlKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyC']);
