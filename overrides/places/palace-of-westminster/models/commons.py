@@ -133,9 +133,9 @@ def lobby_tower(m, far=False):
 
 def arcade(m, far=False):
     """The low arcade along the yard, open between its piers."""
-    edges = [138.1, *PIERS, 88.0]
-    m.block("ashlar", (-19.35, YARD, 88.0, 138.6), 8.0, 9.05, "roof")
-    m.add("stone", [[[-19.35, 8, -88.0], [YARD, 8, -138.6], [YARD, 8, -88.0]], [[-19.35, 8, -88.0], [-19.35, 8, -138.6], [YARD, 8, -138.6]]])
+    edges = [140.8, *PIERS, 88.0]
+    m.block("ashlar", (-19.35, YARD, 88.0, 139.3), 8.0, 9.05, "roof")
+    m.add("stone", [[[-19.35, 8, -88.0], [YARD, 8, -139.3], [YARD, 8, -88.0]], [[-19.35, 8, -88.0], [-19.35, 8, -139.3], [YARD, 8, -139.3]]])
     for k, u in enumerate(edges[1:]):
         m.block("stone", (-19.95, -18.4, u - .72, u + .72), 1.5, 9.0)
         m.block("stone", (-13.2, YARD, u - .5, u + .5), 1.5, 8.0)
@@ -150,8 +150,8 @@ def arcade(m, far=False):
             f.relief("stone", s.box(0, 5.2, f.length, 8.05).difference(pointed(r, r - .12, 2, 7.8, .85)), -.5, 0, "all")
             f.parapet(9.05, 10.1, 4, .45, .3)
     # It runs on beside the clock tower, whose own plinth closes the back.
-    m.block("ashlar", (-20.2, -14.2, 138.6, 148.5), 8.0, 9.05, "roof")
-    m.add("stone", [[[-20.2, 8, -138.6], [-14.2, 8, -148.5], [-14.2, 8, -138.6]], [[-20.2, 8, -138.6], [-20.2, 8, -148.5], [-14.2, 8, -148.5]]])
+    m.block("ashlar", (-20.2, -13.5, 139.3, 148.5), 8.0, 9.05, "roof")
+    m.add("stone", [[[-20.2, 8, -139.3], [-13.5, 8, -148.5], [-13.5, 8, -139.3]], [[-20.2, 8, -139.3], [-20.2, 8, -148.5], [-13.5, 8, -148.5]]])
     for u in (140.8, 144.6, 148.0):
         m.block("stone", (-20.6, -19.2, u - .72, u + .72), 1.5, 9.0)
         if not far:
@@ -162,7 +162,7 @@ def arcade(m, far=False):
             r = f.length / 2
             f.relief("stone", s.box(0, 5.2, f.length, 8.05).difference(pointed(r, r - .1, 2, 7.8, .85)), -.5, 0, "all")
             f.parapet(9.05, 10.1, 3, .45, .3)
-    m.band("ashlar", [(-19.4, 138.6), (-19.4, 88.0)], [(.0, 8.7), (.3, 8.9), (.3, 9.05), (-.05, 9.15)])
+    m.band("ashlar", [(-19.4, 139.9), (-19.4, 88.0)], [(.0, 8.7), (.3, 8.9), (.3, 9.05), (-.05, 9.15)])
 
 
 def full():
@@ -177,7 +177,7 @@ def full():
     pairs = [((-1.28, 1.28), 1.3, h0, h1, 2, tiers) for _, _, h0, h1, _, tiers in STOREYS]
     front(m, (46.4, BRIDGE), (-2.15, BRIDGE - .25), [46.4 - v for v in TURRETS], 0, 22.6, 24.2, 29.85, pairs, [(15.05, 16.45, 4)], COURSES,
           [((-1.2, 1.2), .7, 6.0, 7.8, 1, 1)], half=.6, out=.75, pier=.42, ribs=(-.42, .42))
-    front(m, (-2.15, BRIDGE - .2), (-2.15, CLOCK), [3.0], 0, 22.6, 24.2, 29.85, [((0,), 1.3, h0, h1, 2, t) for _, _, h0, h1, _, t in STOREYS], [(15.05, 16.45, 2)], COURSES,
+    front(m, (-2.17, BRIDGE - .2), (-2.17, CLOCK + .2), [3.0], 0, 22.6, 24.2, 29.85, [((0,), 1.3, h0, h1, 2, t) for _, _, h0, h1, _, t in STOREYS], [(15.05, 16.45, 2)], COURSES,
           half=.5, out=.55, n=2)
     turret(m, -2.1, 132.5, 1.05, 0, 27.0, 35.4, courses=(9.0, 14.95, 16.55, 22.6, 24.3))
     # The turret in the corner of the yard, with a dome of stone.
@@ -207,7 +207,7 @@ def far():
     bays = [46.4 - (p + q) / 2 for p, q in zip(edges, edges[1:])]
     plain_front(m, (46.4, BRIDGE + .25), (-2.4, BRIDGE), 22.6, 24.2, 0, [([b + q * 1.28 for b in bays for q in (-1, 1)], 1.2, h0, h1) for _, _, h0, h1, _, _ in STOREYS],
                 [46.4 - v for v in TURRETS], 29.9)
-    m.band("stone", [(-2.0, BRIDGE), (-2.0, CLOCK)], [(0, 0), (0, 24.2)])
+    m.band("stone", [(-2.0, BRIDGE), (-2.0, CLOCK + .2)], [(0, 0), (0, 24.2)])
     m.turned("stone", -2.1, 132.5, [(1.1, 0), (1.05, 31), (.7, 32.4), (0, 36.0)], 5)
     m.turned("stone", -12.6, 86.4, [(2.5, 0), (2.45, 32.6), (1.6, 34.0), (.5, 35.6), (0, 38)], 8)
     arcade(m, True)

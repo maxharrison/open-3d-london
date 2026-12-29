@@ -548,9 +548,9 @@
       "properties": {
         "action": "add",
         "file": "models/palace-commons.glb",
-        "sha256": "aec72c380a0f44e2cfa9f2305221c9baad433584449a57db6aba5cda22940bfd",
+        "sha256": "b1a183920ee19626d2d07b08a58d8445adc6b1eca631ee1ccbc1600e4d688f31",
         "far": "models/palace-commons-far.glb",
-        "far_sha256": "3ef399727f0805c3c2cb322e1ce217387e54dbe2be33fe14e6be359ea467f1e1",
+        "far_sha256": "4cac2bbe719e94a077621936f2c3142d55f03bcfe26af40e8e58f053dbe8f6f4",
         "alone": true,
         "level": 0,
         "replaces": {
