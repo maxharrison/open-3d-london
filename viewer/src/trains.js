@@ -32,7 +32,9 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
           if (k) along.push(along.at(-1) + points.at(-1).distanceTo(points.at(-2)));
         }
         // The trains on both sides of a platform do not come at the same time.
-        const row = { points, along, length: along.at(-1), stops: stops.map(([name, at, doors]) => ({ name, at, doors })), wait: FIRST + 9 * (i % 2), chunks: [] };
+        const row = { points, along, length: along.at(-1), stops: stops.map(([name, at, doors]) => ({ name, at, doors })), wait: FIRST + 9 * (i % 2), chunks: [],
+          // A train needs somewhere to go. A loop at one station and a line with one stop have none.
+          runs: new Set(stops.map(([name]) => name)).size > 1 };
         // Cut the tunnel into short pieces. Only those near the camera exist.
         let from = 0;
         for (const [low, high] of [...gaps, [row.length, row.length]]) {
@@ -251,7 +253,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
           // Nobody sees it any more. Whoever waits gets another one, instead of the one that is far down the line.
           const train = row.train;
           if (train && !rider && (here < 0 ? train.body.position.distanceTo(person) > 400 : Math.abs(train.s - row.stops[here].at) > (train.stop > here ? 260 : 400))) end(row);
-        } else if (here >= 0 && shapes && (row.wait -= dt) < 0 && onTrack(row, person) === undefined) start(row, here);
+        } else if (here >= 0 && row.runs && shapes && (row.wait -= dt) < 0 && onTrack(row, person) === undefined) start(row, here);
         if (row.train) pose(row.train);
       }
       if (moved) still = false;
@@ -263,7 +265,9 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
         const { x, y, z } = inside(car, person);
         if (Math.abs(x) < 3.2 && Math.abs(y) < 1 && Math.abs(z) < PITCH / 2) return train.stop === stops.length - 1 ? 'This train ends here' : 'To ' + stops.at(-1).name;
       }
-      return '';
+      // On a platform without trains, say so.
+      const row = rows.map(row => ({ ...nearest(row, person.x, person.z), row })).filter(({ beside, y }) => beside < 3.5 && Math.abs(person.y - y - FLOOR) < 1).sort((a, b) => a.beside - b.beside)[0]?.row;
+      return row && !row.runs ? 'No trains here yet' : '';
     },
     // Whoever walks into an open door belongs to the car from then on. Its floor carries the person along.
     board(person) {

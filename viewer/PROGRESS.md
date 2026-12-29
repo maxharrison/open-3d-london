@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Walk about in the train
+
+A person walks into the train from the platform and about in the car, stands or sits, and walks out at any of the five stations from Clapham Common to Kennington. The train has the shape of the real ones, from `northern-train`. Nothing of it is on the live map.
+
+Checked: the whole way there and back, with a floor at every open door of every car at all stops, on both sides, and 13 to 20 m of platform beyond the train. The trip from street to street in Chrome, Firefox and WebKit. At 20 frames a second the person stays at the same place in the car to the millimetre. Against walls, seats, poles, doors and ends, and jumping, at 58 km/h. Holding the doors, staying on to the end, a line with doors on both sides, the free camera, the menu and leaving by every key. A picture takes 2.4 ms on High at Stockwell. In the curves a car stays at least 3 cm clear of the tunnel and of what hangs in it.
+
+Open: the head of a person goes through the lintel of the door, because the floor of our train is higher above the rails than the real one. In the loop at Kennington a car would touch the wall by 14 cm, so no train may run there before the tunnel is wider in curves. A line that ends in a station needs a closed tunnel end, and trains that start there.
+
 ### 2026-12-29: A first train ride, as a trial
 
 On the test tiles of the generator, a person takes the Northern line from Clapham Common to Clapham North and back. README.md has the form under "Trains". Nothing of it is on the live map, and the maintainer has not agreed to `lines.js` and the mark 2 yet.
