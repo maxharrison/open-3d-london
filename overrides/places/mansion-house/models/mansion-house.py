@@ -338,6 +338,15 @@ def brackets(f, a, b, d=0., pitch=.66):
         f.box("stone", c - .14, c + .14, 28.44, 28.7, d + .3, d + .78, (1, 4))
 
 
+RETURN = .6                                 # how far the cornice of a short side goes round its corners
+
+
+def corner(m, x, y, inward):
+    """The cornice of the front or the back, with its two corners. inward is the way into the building."""
+    line = [spot(x, y + inward * RETURN), spot(x, y), spot(-x, y), spot(-x, y + inward * RETURN)]
+    band(m, "stone", line, ENTABLATURE)
+
+
 # The sides.
 def side(m, east):
     """One of the two long sides. Everything counts from the north, and the east side is the mirror of the west."""
@@ -426,7 +435,7 @@ def side(m, east):
     for e, w in ((west, 1), (last, -1)):
         x0, x1 = sorted((e, e + w * .9))
         f.box("stone", x0, x1, LEDGE, CAPS, 0, .1, (0, 1, 4))
-    edges = [0, *[q for g in sorted(great) for q in g], f.size]
+    edges = [RETURN, *[q for g in sorted(great) for q in g], f.size - RETURN]
     for x0, x1 in zip(edges[::2], edges[1::2]):
         f.sweep("stone", ENTABLATURE, x0, x1)
         brackets(f, x0, x1)
@@ -528,7 +537,7 @@ def front(m):
     for x in (12.6, -12.6):
         low_window(f, low, at_(x), .6, 15.4, 14.0)
     basement(f, 0, f.size, low)
-    f.sweep("stone", ENTABLATURE, -.95, f.size + .95)
+    corner(m, HALF, NORTH, -1)
     brackets(f, 0, at_(9.3))
     brackets(f, at_(-9.3), f.size)
 
@@ -671,7 +680,7 @@ def south(m):
     f.plate("stone", s.box(0, LEDGE, f.size, CAPS).difference(s.union_all(holes)))
     basement(f, 0, f.size, low)
     string(f, 0, f.size)
-    f.sweep("stone", ENTABLATURE, -.95, f.size + .95)
+    corner(m, -HALF, SOUTH, 1)
     brackets(f, 0, f.size)
 
 
