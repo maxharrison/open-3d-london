@@ -1,0 +1,149 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-st-giles-in-the-fields",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529960,
+          181259
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-giles-in-the-fields.glb",
+        "sha256": "931d2f2ea8c2858ef33d00df028424b820e2418b4201b81c5815489ac5c14ffe",
+        "far": "models/st-giles-in-the-fields-far.glb",
+        "far_sha256": "b1c7ae3ca92a78b786b8d722e2b6b72f8d5b015ab57f7099f0d803e90624a2e6",
+        "landmark": true,
+        "replaces": {
+          "way/40463234": 24,
+          "way/993169229": 3,
+          "way/993169231": 3,
+          "way/993169232": 2,
+          "way/993169233": 2,
+          "way/993169234": 2,
+          "way/993240138": 2,
+          "way/1148155758": 2,
+          "way/1148155759": 2,
+          "way/1148155760": 2,
+          "way/1148155761": 2,
+          "way/1148155762": 2,
+          "way/1148155763": 2,
+          "way/1148155764": 2,
+          "way/1148155765": 2,
+          "way/1148155766": 2,
+          "way/1148155767": 1,
+          "way/1148155768": 1,
+          "way/1148155769": 1,
+          "way/1148155770": 1,
+          "way/1148155771": 2,
+          "way/1148155772": 2,
+          "way/1148155773": 1
+        },
+        "source": "OSM way/40463234 v24 and its parts for the plan, the Environment Agency LiDAR for the roof, and the photos listed for the walls and the steeple",
+        "reason": "The Palladian church of 1733 that gives St Giles its name, with a steeple that stands out between the towers",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0168.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0169.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_146.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2025-04-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2025_144.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2025-04-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_St_Giles_in_the_Fields_Turmfront_201008.jpg",
+            "author": "Karlunun",
+            "date": "2010-08-24 19:19:55",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_Face_of_the_Church_of_Saint_Giles_in_the_Fields_(01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-11-24 13:16:14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Giles_in_the_Fields_15_June_2016.jpg",
+            "author": "Philafrenzy",
+            "date": "2016-06-15 17:27:51",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Giles_Churchyard_-_geograph.org.uk_-_1104833.jpg",
+            "author": "Basher Eyre",
+            "date": "2009-01-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08 11:11:31",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-resurrection-gate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529938,
+          181256
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/resurrection-gate.glb",
+        "sha256": "977bbfce30bae810fed70186efef4715c0acbc004d84eb1fef84cd7d774de76a",
+        "far": "models/resurrection-gate-far.glb",
+        "far_sha256": "af83a55b32ae84b00db1a89d90132efb8fc0800e5241e7cd73224150e840c56a",
+        "alone": true,
+        "level": 24.7,
+        "source": "OSM node/5840695152 v4 for the place, and the photos listed for the columns and the height. The survey does not show it.",
+        "reason": "The old gateway of the churchyard, which OSM has only as a gate in the fence. It stands alone because OSM has no building there.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Giles_in_the_Fields_15_June_2016.jpg",
+            "author": "Philafrenzy",
+            "date": "2016-06-15 17:27:51",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0043.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-09",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

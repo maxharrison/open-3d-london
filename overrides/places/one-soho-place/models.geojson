@@ -1,0 +1,120 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-one-soho-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529790,
+          181330
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-soho-place.glb",
+        "sha256": "3c337595689721eca82ea464d841da98b6b45d5f0fd197465c22e539584cd950",
+        "far": "models/one-soho-place-far.glb",
+        "far_sha256": "ffb81206aeffc5e2061eec2e2ca02144c022f2a6f3b14a32675071f163326f84",
+        "landmark": true,
+        "replaces": {
+          "way/1147371744": 1,
+          "way/1147371741": 2,
+          "way/1147371742": 1,
+          "way/1147371743": 2
+        },
+        "source": "OSM way/1147371744 v1 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the floors, the bays, the entrance and the roof.",
+        "reason": "The dark bands and ledges, the glass box over the entrance of the Tube and the storeys that stand back cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_from_Oxford_Street_-_August_2022.jpg",
+            "author": "Captain Galaxy",
+            "date": "2022-08-18",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_from_Oxford_Street,_July_2025.jpg",
+            "author": "No Swan So Fine",
+            "date": "2025-07-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Giles_Circus_-_geograph.org.uk_-_7185069.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tottenham_court_underground_station.jpg",
+            "author": "SunDawn",
+            "date": "2022-08-18",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-two-soho-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529815,
+          181272
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/two-soho-place.glb",
+        "sha256": "ddabdcad54e5f26cc21f9b813345faa41e7a3a8883a1d6a54966f0e3ae582874",
+        "far": "models/two-soho-place-far.glb",
+        "far_sha256": "635e5fa726e32d41ab257b3502d7e8ddbb8069095a3953c065bdbc68d4056867",
+        "landmark": true,
+        "replaces": {
+          "way/1136764100": 3,
+          "way/1143885483": 2,
+          "way/1143885484": 2,
+          "way/1143885485": 2,
+          "way/1143885486": 2,
+          "way/1136764099": 2,
+          "way/1147371734": 1
+        },
+        "source": "OSM way/1136764100 v3 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the fronts, the stair tower and the terraces.",
+        "reason": "The theatre with its steel columns, the hanging glass stair and the planted terraces cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:@Sohoplace_Facade.jpg",
+            "author": "Smitty1999",
+            "date": "2023-07-15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Outernet_London,_Tottenham_Court_Road,_July_2023_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2023-07-16",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

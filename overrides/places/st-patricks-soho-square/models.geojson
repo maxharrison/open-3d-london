@@ -1,0 +1,74 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-st-patricks-soho-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529770,
+          181270
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-patricks-soho-square.glb",
+        "sha256": "f32556dd59a3b30af875e7675f3fd1156960bf45af6cf1b7b27106a7fa914a29",
+        "far": "models/st-patricks-soho-square-far.glb",
+        "far_sha256": "b524203dacd36e24f19042b2590af58b6fd34fb91bb0e696968d03b430aef6f9",
+        "alone": true,
+        "level": 24.77,
+        "replaces": {
+          "way/279171130": 12
+        },
+        "source": "OSM way/279171130 v12 for the place and the south side, the Environment Agency LiDAR for the roofs, the north side and the east end, and the photos listed for the rest",
+        "reason": "The red bell tower on Soho Square. It stands alone because the aisle on Sutton Row and the east wall lie up to 1.3 m outside the outline in OSM, and the porch, the eaves and the railing reach beyond it too.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Church_of_Saint_Patrick,_Soho_Square_(Northeast_View_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-11-24 13:23:57",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Roman_Catholic_church_of_St_Patrick_-_geograph.org.uk_-_5469069.jpg",
+            "author": "N Chadwick",
+            "date": "2017-04-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Side_view_of_St_Patrick%27s_Roman_Catholic_Church,_Soho_Square_-_geograph.org.uk_-_1104668.jpg",
+            "author": "Basher Eyre",
+            "date": "2009-01-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Patrick%27s_Roman_Catholic_Church,_Soho_-_geograph.org.uk_-_6471410.jpg",
+            "author": "N Chadwick",
+            "date": "2019-03-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Patrick,_Soho_Square_-_geograph.org.uk_-_5657319.jpg",
+            "author": "Stephen Richards",
+            "date": "2014-04-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:StPatricks_Soho.JPG",
+            "author": "User:KF",
+            "date": "8 April 2007 (accor",
+            "licence": "Public domain"
+          }
+        ]
+      }
+    }
+  ]
+}

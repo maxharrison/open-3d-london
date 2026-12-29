@@ -1,0 +1,47 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-oxford-street-primark",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529745,
+          181403
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/oxford-street-primark.glb",
+        "sha256": "3451603c667b2016064de5af6dfc834f80cbeba3c0bf445217abd1b1d0ec78a2",
+        "far": "models/oxford-street-primark-far.glb",
+        "far_sha256": "fdddbfc40d05301bcdf054869f26e721fa1bc0aab81b6810f024d90242bd7131",
+        "landmark": true,
+        "replaces": {
+          "way/425013593": 21,
+          "way/425013511": 1,
+          "way/425013516": 1,
+          "way/425013521": 1,
+          "way/425013538": 1
+        },
+        "source": "OSM way/425013593 v21 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the front.",
+        "reason": "The white front with its columns, its curved pediment and its iron balcony cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Giles_Circus_-_geograph.org.uk_-_7185069.jpg",
+            "author": "Stephen McKay",
+            "date": "2022-05-26",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
