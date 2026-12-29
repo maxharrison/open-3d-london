@@ -478,6 +478,12 @@ OUTER = [(-84.5, -27.4), (-53.7, -27.4), (-53.7, -19), (-25.6, -19), (-25.6, -25
          (25.6, -19), (63.4, -19), (63.4, -8.8), *arc(APSE, 0, ROUND + .15, -62, 0, 4)]
 
 
+def under(m, a, b):
+    """The underside of a ramp between two lines. The ground is lower in places, and people would walk in below it."""
+    a, b = (line - [0, .1, 0] for line in (a, b))
+    m.add(STEP, np.concatenate([np.stack([a[:-1], b[1:], a[1:]], 1), np.stack([a[:-1], b[:-1], b[1:]], 1)]))
+
+
 def simple():
     m, half = Model(MATERIALS), Model(MATERIALS)
     h = half
@@ -506,10 +512,10 @@ def simple():
     rows = [np.array([at(*p, z) for p in line]) for line, z in ((low, DEPTH), (low, 16.35), (high, 18.1))]
     for a, b in zip(rows, rows[1:]):
         h.add(STEP, np.concatenate([np.stack([a[:-1], a[1:], b[1:]], 1), np.stack([a[:-1], b[1:], b[:-1]], 1)]))
-    # A wall under each ramp, so that nobody gets below it where the ground is low.
-    band(h, STEP, [np.array(p) * .6 + np.array(q) * .4 for p, q in zip(low, high)], [(0, DEPTH), (0, 17.04)])
+    under(h, a, b)
     flat(h, STEP, s.box(-93.8, -19.5, -84.3, 0).difference(s.box(-91.2, -17.1, -84.3, 0)), 18.1)
     quad(h, STEP, at(-91.2, 0, 18.1), at(-91.2, -17.1, 18.1), at(-87.05, -17.1, FLOOR), at(-87.05, 0, FLOOR), (-1, 0, 1))
+    flat(h, STEP, s.box(-93.8, -19.5, -84.3, 0), 18, False)
     box(h, STONE, -91.2, -84.3, -19.4, -17.1, 18, 21)
     # The round porch, with its columns, its stepped roof and the wall behind it.
     ring = arc(0, -PORCH, 7.1, 194, 346, 8)
@@ -549,9 +555,9 @@ def simple():
         a, b = (7, 173) if sign > 0 else (187, 353)
         p, q = (np.array([at(*k, h_) for k in arc(0, sign * PORCH, r_, a, b, 8)]) for r_, h_ in ((r, z), (7.45, FLOOR)))
         m.add(STEP, np.concatenate([np.stack([p[:-1], p[1:], q[1:]], 1), np.stack([p[:-1], q[1:], q[:-1]], 1)]))
+        under(m, p, q)
         flat(m, STEP, s.Polygon([*arc(0, sign * PORCH, 7.45, a, b, 8)]), FLOOR)
         band(m, STEP, arc(0, sign * PORCH, r, a, b, 8), [(0, DEPTH), (0, z)])
-        band(m, STEP, arc(0, sign * PORCH, r + (7.45 - r) * .35, a, b, 8), [(0, DEPTH), (0, z + (FLOOR - z) * .35 - .01)])
     for r, a, b in ((12.75, 222, 318), (12.35, 318, 222)):
         band(m, STONE, arc(0, -PORCH, r, a, b, 6), [(0, DEPTH), (0, 18.3)])
     flat(m, STONE, s.Polygon(arc(0, -PORCH, 12.75, 222, 318, 6) + arc(0, -PORCH, 12.35, 318, 222, 6)), 18.3)
