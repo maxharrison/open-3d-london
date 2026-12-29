@@ -29,7 +29,6 @@ SOFT = {MARBLE: 85, GILT: 70}
 
 FOOT = 17.9                                     # the foot of everything. The lowest ground is 20 m, south of the steps
 AXIS = -.3                                      # the middle of the canopy and of the podium
-SQUARE = 20.3                                   # half the width of the railings
 PLATFORM, PODIUM = 27.36, 30.6
 # The arms of the podium, as a quarter of its outline.
 TIP, SIDE, BAY = (5.72, 7.33), (7.33, 5.72), (4.72, 3.1)
