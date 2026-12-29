@@ -32,7 +32,7 @@ STRAIGHT = 4
 # station the track is free, and how much the course of OSM counts.
 TIGHT = 90
 # No train goes through a curve that is tighter than this. The page widens its tunnel for those up to here.
-SHARP = 50
+SHARP = 45
 COURSES = [(FREE, 1), (FREE, .1), (FREE / 2, 1), (FREE / 2, .1), (FREE / 4, 1), (FREE / 4, .1), (FREE, .001)]
 # How stiff a track is, in plan and in height.
 STIFF, LEVEL = 8e7, 1e10
@@ -47,7 +47,7 @@ TOGETHER = 600
 # A tunnel gives way to a model by this many metres at most. What is further in the way has to move itself.
 GIVE = 1
 # Two stations with a longer way between them have too many others in the middle that have no model yet.
-NEXT = 2300
+NEXT = 2200
 # A corner of the track lies at most this far from the smooth course, in metres.
 CLOSE = .03
 # Lines with other trains and other tunnels than the deep Tube, which the page does not have yet.
