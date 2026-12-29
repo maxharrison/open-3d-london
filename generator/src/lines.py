@@ -20,8 +20,8 @@ from cells import ORIGIN, OUT
 from models import entries
 from names import level, read
 
-# Metres between two points of a track, how far it goes on beyond its last station, and how far from a station it is free
-# to leave OSM.
+# Metres between two points of a track, how far it goes on beyond its last station, and how far from a station it is
+# free to leave OSM.
 STEP, BEYOND, FREE = 2, 170, 260
 # How stiff a track is, in plan and in height.
 STIFF, LEVEL = 3e7, 1e10

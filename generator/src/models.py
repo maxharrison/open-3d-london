@@ -312,7 +312,8 @@ def write_alone(out, entry, ground):
     for place in entry["places"]:
         here = ground(place[:2])
         level = {"ground": here, "sea": 0}.get(entry["level"], entry["level"])
-        require(level + lowest <= here - 1, f"{entry['id']}: stops {here - level - lowest:.2f} m below the ground at "
+        # The street is open above one that goes below ground.
+        require(sunken(entry) or level + lowest <= here - 1, f"{entry['id']}: stops {here - level - lowest:.2f} m below the ground at "
                                             f"{place[:2]}, and has to reach 1 m")
         row = listed(out, name, entry, place, level, 2)
         rows.append([name + place[3], *row[1:]])
