@@ -226,7 +226,7 @@ def transept_end(m, q):
         a += np.radians(11.25)
         holes.append(ring(c + 4.12 * np.cos(a), z + 4.12 * np.sin(a), .56, 6, a))
     f.reveal("stone:honey", disc, -.6)
-    f.plate("glass", disc, -.6)
+    f.plate("leaded", disc, -.6)
     f.relief("stone:honey", disc.difference(s.union_all(holes)), -.6, -.3, "holes" if n else "none")
     f.relief("stone:honey", ring(c, z, r + .3, 32).difference(disc), 0, .2)
     low = 24.4 if n else 12.
@@ -294,7 +294,7 @@ def north_front(m):
         w = [pointed(e(x) + d, .52, 14.3, 17.2, .95, 3) for d in ((-.8, .8) if two else (0,))]
         blind = [] if two else [pointed(e(x) + d, .5, 14.3, 16.5, .8, 3) for d in (-1.35, 1.35)]
         for q in w:
-            window(f, "stone:honey", q, [], 1.75, "glass")
+            window(f, "stone:honey", q, [], 1.75, "leaded")
         f.plate("stone:honey", p.difference(s.union_all(w)), -1.45)
         for q in w + blind:
             f.relief("stone", q.buffer(.16, join_style="mitre", mitre_limit=2).difference(q).intersection(s.box(-9, 14, 99, 99)), -1.45, -1.28)
@@ -358,10 +358,9 @@ def porches(m, far=False):
     bays = [(9.55, 2.05, 8.6, 3.2, 1.35), (.2, 4.1, 8.8, 5.6, 2.75), (-9.45, 2.05, 8.6, 3.2, 1.35)]
     back = 3.95                             # how deep they are
     mouths = []
-    floor = lambda x, y: 5.13 + .016 * x - .02 * (y - 33.2)
     for x, half, spring, rise, door in bays:
         n = 2 if far else 5
-        arch = lambda t: pointed(e(x), half + (door - half) * t, 2.5, spring, rise * (half + (door - half) * t) / half, 1 if far else 5)
+        arch = lambda t: pointed(e(x), half + (door - half) * t, 4.6, spring, rise * (half + (door - half) * t) / half, 1 if far else 5)
         mouth = arch(0)
         mouths.append(mouth)
         shapes = [arch(t) for t in np.linspace(0, 1, n)]
@@ -373,7 +372,7 @@ def porches(m, far=False):
         last = shapes[-1]
         if x < 5:
             wide = door - .15
-            leaf = s.box(e(x) - wide, 2.5, e(x) + wide, spring - .6)
+            leaf = s.box(e(x) - wide, 4.6, e(x) + wide, spring - .6)
             f.plate("stone:honey", last.difference(leaf), -back)
             f.plate("wood", leaf, -back)
             if not far:
@@ -408,8 +407,10 @@ def porches(m, far=False):
         if x != .2:
             for a, b in ((-.7, .3), (.0, .3), (.7, .3), (-.35, 1.0), (.35, 1.0), (0, 1.7)):
                 f.relief("stone", ring(e(x) + a, spring + b + .1, .3, 8).difference(foils(e(x) + a, spring + b + .1, .2, 4)), -back, -back + .06, "none")
-    flat(m, "stone", s.union_all([s.Polygon([(x + h, y0 + .1), (x + d, y0 - back), (x - d, y0 - back), (x - h, y0 + .1)])
-                                  for x, h, d in ((b[0], b[1] + .03, b[4] + .3) for b in bays)]), floor)
+    # The floors lie .06 m above the ground of the map, which rises towards the doors.
+    for (x, half, _, _, door), z0, z1 in zip(bays, (4.97, 4.97, 4.88), (5.14, 5.06, 4.87)):
+        d = door + .3
+        quad(m, "stone", at(x + half + .03, y0 + .1, z0), at(x + d, y0 - back, z1), at(x - d, y0 - back, z1), at(x - half - .03, y0 + .1, z0), (0, 0, 1))
     wall = s.box(0, DEPTH, f.size, top)
     gables = [(9.55, 2.75, 11.0, 13.9), (.2, 5.0, 11.0, 19.2), (-9.45, 2.75, 11.0, 13.9)]
     for x, half, z, apex in gables:
@@ -433,9 +434,10 @@ def porches(m, far=False):
                 for k in range(n):          # crockets
                     t = (k + .6) / n
                     f.bump("stone:worn", e(x) + q * half * (1 - t) + q * .15, z + t * r + .22, .17, -.1, .3, 4)
-    f.sweep("stone", [(0, 10.6), (.2, 10.75), (.2, 10.9), (-.2, 11.0)], 0, f.size, False)
     if far:
         return
+    for a, b in ((14.0, 12.2), (6.9, 5.1), (-4.7, -6.8), (-12.1, -13.72)):
+        f.sweep("stone", [(0, 10.6), (.2, 10.75), (.2, 10.9), (-.2, 11.0)], e(a), e(b))
     f.sweep("stone", [(.25, DEPTH), (.25, 5.75), (.0, 6.1)], 0, e(9.55 + 2.1), False)
     for a, b in ((e(7.45), e(4.35)), (e(-3.95), e(-7.35)), (e(-11.55), f.size)):
         f.sweep("stone", [(.25, DEPTH), (.25, 5.75), (.0, 6.1)], a, b, True)
@@ -467,7 +469,7 @@ def south_front(m):
     for k in range(6):                      # a row of windows under the rose
         p = pointed(1.1 + k * 1.52, .5, 18.5, 22.0, .95, 3)
         h.relief("stone", p.buffer(.16, join_style="mitre", mitre_limit=2).difference(p), 0, .15)
-        h.plate("glass", p, .03)
+        h.plate("leaded", p, .03)
     block(m, "stone:honey", (-14.5, -31.9), (-1, 0), 5.0, 4.6, DEPTH, 21.5, (0, 1))
     flat(m, "lead", s.box(-16.8, -34.4, -12.2, -29.4), 21.5)
 
@@ -537,15 +539,16 @@ def sacristy(m, far=False):
     x0, x1, y0, y1, top = -41.78, -16.82, 13.05, 31.0, 8.2
     f = Face(m, (x1, y1), (x0, y1))
     g = Face(m, (x0, y1), (x0, y0))
-    k = Face(m, (x1, 30.4), (x1, y1))
-    k.plate("stone", s.box(0, DEPTH, k.size, top))
+    for a, b in (((-13.75, 30.42), (x1, 30.42)), ((x1, 30.42), (x1, y1))):   # beside the corner of the transept
+        k = Face(m, a, b)
+        k.plate("stone", s.box(0, DEPTH, k.size, top))
     for h, n in ((f, 7), (g, 5)):
         holes = []
         for q in range(n):
             c = (q + .5) * h.size / n
             p = pointed(c, 1.05, 5.6, 6.2, 1.25, 1 if far else 4)
             if far:
-                h.plate("glass", p, .05)
+                h.plate("leaded", p, .05)
             else:
                 holes.append(p)
                 window(h, "stone", p, lights(c, 1.0, 5.7, 6.1, 3, .13, 1.4), .35)
@@ -553,7 +556,7 @@ def sacristy(m, far=False):
                     fin(m, "stone", h.spot(q * h.size / n, 0), h.way, .6, steps((.6, 6.0), (.35, 7.4)))
         h.plate("stone", s.box(0, DEPTH, h.size, top).difference(s.union_all(holes)))
         h.box("stone", 0, h.size, top, top + .55, -.35, .12)
-    flat(m, "lead", s.box(x0, y0, x1, y1), top + .1)
+    flat(m, "lead", s.union_all([s.box(x0, y0, x1, y1), s.box(x1 - .1, y0, -13.75, 30.42)]), top + .1)
 
 
 def full():
@@ -587,8 +590,8 @@ def far():
         f.plate("stone:honey", s.box(0, DEPTH, f.size, AISLE))
         rail(f, AISLE, AISLE + .95, False)
         for c in windows:
-            f.plate("glass", s.box(c - half * .85, foot, c + half * .85, 18.0), .06)
-            f.plate("glass", s.Polygon([(c - half - .1, 21.4), (c + half + .1, 21.4), (c, 25.2)]), .06)
+            f.plate("leaded", s.box(c - half * .85, foot, c + half * .85, 18.0), .06)
+            f.plate("leaded", s.Polygon([(c - half - .1, 21.4), (c + half + .1, 21.4), (c, 25.2)]), .06)
 
     def high(a, b, windows):
         f = Face(m, a, b)
@@ -596,7 +599,7 @@ def far():
         f.plate("stone", s.box(0, 34.2, f.size, EAVES))
         rail(f, EAVES, NAVE_TOP - .5)
         for c in windows:
-            f.plate("glass", s.box(c - 1.1, 28.2, c + 1.1, 34.7), .06)
+            f.plate("leaded", s.box(c - 1.1, 28.2, c + 1.1, 34.7), .06)
 
     def slab(x, y, way, outline, w=1.4, name="stone", under=True):
         fin(m, name, (x, y), way, w, outline, under=under)
@@ -653,7 +656,7 @@ def far():
         f = Face(m, (6.6, y), (-6.6, y)) if q > 0 else Face(m, (-6.6, y), (6.6, y))
         f.plate("stone:honey", s.box(0, 12 if q < 0 else 20.9, 13.2, 36))
         f.plate("stone", s.box(0, 36, 13.2, 38.4))
-        f.plate("glass", ring(6.6, 30.5, 4.5, 12), .08)
+        f.plate("stone:worn", ring(6.6, 30.5, 4.5, 12), .08)
         f.relief("stone", s.Polygon([(1.6, 38.3), (11.6, 38.3), (6.6, 47.8)]), -.5, 0)
         for e in (-1, 1):
             for (x, y, r), z0, z1, z2 in ((((5.95, 31.2, 1.05), 11, 44.6, 52), ((13.25, 31.85, 1.6), DEPTH, 37.4, 45.7)) if q > 0 else
@@ -666,7 +669,7 @@ def far():
     f.plate("stone:honey", s.box(0, 10.9, f.size, 24.6))
     for x in (9.55, 2.55, -2.45, -9.45):
         for d in ((-.8, .8) if abs(x) < 5 else (0,)):
-            f.plate("glass", pointed(12.6 - x + d, .52, 14.3, 17.2, .95, 1), .1)
+            f.plate("leaded", pointed(12.6 - x + d, .52, 14.3, 17.2, .95, 1), .1)
     f.plate("stone:worn", s.box(0, 21.3, f.size, 23.3), .05)
     flat(m, "lead", s.box(-12.4, 30.4, 12.6, 32.45), 24.6)
     for x, top in ((13.2, 33.4), (6.05, 38.2), (-6.0, 38.2), (-13.0, 33.4)):

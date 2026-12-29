@@ -25,7 +25,7 @@ MATERIALS = {
     "stone:honey": (0x93866E, 0, .95),            # the yellow old stone
     "stone:worn": (0x6F6A60, 0, .95),             # dark weathered tops of buttresses and pinnacles
     "lead": (0x777D83, .1, .7),
-    "glass": (0x3A4550, 0, .2),
+    "leaded": (0x2F363D, 0, .4),             # old windows. The glass of the map would show rooms behind them.
     "dark": (0x26231F, 0, .9),              # louvres and the shade behind arches
     "wood": (0x40342A, 0, .8),              # doors
 }
@@ -163,7 +163,7 @@ def lights(c, half, foot, spring, count, bar=.16, rise=1.3, steps=2):
     return [pointed(c - half + (k + .5) * w, w / 2 - bar / 2, foot, spring, (w / 2 - bar / 2) * rise, steps) for k in range(count)]
 
 
-def window(f, wall, shape, holes, deep=.5, back="glass", bars="stone", hood=None, sides=False):
+def window(f, wall, shape, holes, deep=.5, back="leaded", bars="stone", hood=None, sides=False):
     """Close an opening with glass and a plate of tracery in front of it. holes are the openings in that plate."""
     f.reveal(wall, shape, -deep)
     f.plate(back, shape, -deep)
@@ -203,8 +203,9 @@ def battlements(m, name, a, b, z0, z1, z2, thick=.35, pitch=2.3, share=.55):
 
 
 # Buttresses and pinnacles.
-def fin(m, name, spot, way, wide, outline, slope="stone:worn", off=0., under=True):
-    """A slab that stands out from a wall. outline lists (out, z). Its sloping tops have another material."""
+def fin(m, name, spot, way, wide, outline, slope="stone:worn", off=0., under=True, back=False):
+    """A slab that stands out from a wall. outline lists (out, z). Its sloping tops have another material. back is
+    for one that stands free."""
     p0, w = np.asarray(spot, float), np.asarray(way, float) / np.linalg.norm(way)
     n = np.array([-w[1], w[0]])
     ring_ = s.geometry.polygon.orient(s.Polygon(outline))
@@ -216,7 +217,7 @@ def fin(m, name, spot, way, wide, outline, slope="stone:worn", off=0., under=Tru
     for a, b in zip(c, np.roll(c, -1, axis=0)):
         d = b - a
         look = np.array([d[1], -d[0]]) / np.linalg.norm(d)
-        if a[1] <= DEPTH + .01 and b[1] <= DEPTH + .01 or abs(a[0]) < .01 and abs(b[0]) < .01:
+        if a[1] <= DEPTH + .01 and b[1] <= DEPTH + .01 or not back and abs(a[0]) < .01 and abs(b[0]) < .01:
             continue                        # under the ground, or against the wall
         if not under and look[1] < -.3 or not under and look[0] > .9:
             continue
@@ -321,12 +322,12 @@ def path(shape):
     return np.asarray(s.geometry.polygon.orient(shape).exterior.coords)[:-1]
 
 
-def finish(m, point, file):
-    """Turn a model from the axes of the church to those of the map, and write it."""
+def finish(m, point, file, level=LEVEL):
+    """Turn a model from the axes of the church to those of the map, and write it. level is where the map puts y = 0."""
     east, north = MIDDLE - point
     c, t = np.cos(TURN), np.sin(TURN)
     for parts in m.tris.values():
         for k, p in enumerate(parts):
             x, h, z = np.moveaxis(p, -1, 0)
-            parts[k] = np.stack([east + x * c + z * t, h, -(north + x * t - z * c)], -1)
+            parts[k] = np.stack([east + x * c + z * t, h + LEVEL - level, -(north + x * t - z * c)], -1)
     m.save(file)

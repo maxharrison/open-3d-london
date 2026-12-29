@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/westminster-abbey.glb",
-        "sha256": "dcf786f01e3d7f07514c9d51fb6561cb20b932721abd06fbb04273bebf7c1b08",
+        "sha256": "d741ed1853bb274c51a33377b236d19f8b4252cb749c4220430949d458ad67ff",
         "far": "models/westminster-abbey-far.glb",
-        "far_sha256": "b1559bb940776dd8821a986780244a205c9040e11f24fe5bc73ed89485f115d8",
+        "far_sha256": "13d5bed2faf82e1b8b7c0eea687d34561cb315780febe89935ac17bcdacc9ae8",
         "alone": true,
         "level": 4.9,
         "replaces": {
@@ -450,9 +450,9 @@
       "properties": {
         "action": "add",
         "file": "models/westminster-abbey-west.glb",
-        "sha256": "7ed9aab6fc73d250ae61b9a5125463e7592684f91613e4859551a42d52ea82d9",
+        "sha256": "e9063207d2d79abbf8ff463a64d393eaece63ac829b01134269f292c569d17f8",
         "far": "models/westminster-abbey-west-far.glb",
-        "far_sha256": "7b68dd5269df4c685b1c39a27fc451b9c140fb7641084b1a902a71ef3ff67bb6",
+        "far_sha256": "6d635c2a333e8f99df3033bfbf35f939bfeabd4934a4b87a08c93ecc0baf0adb",
         "alone": true,
         "level": 4.9,
         "source": "OSM way/364313092 v75 with its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the walls",
@@ -540,9 +540,9 @@
       "properties": {
         "action": "add",
         "file": "models/westminster-abbey-lady-chapel.glb",
-        "sha256": "f5ea2a63aa45a05f74b8631f9145fc9033504585891004cec1f6de5a87aac61e",
+        "sha256": "0a6e8c9b1cca8d601f633a8db2b0bd09ee1b4763afb2f81f1503ea3e63b0f856",
         "far": "models/westminster-abbey-lady-chapel-far.glb",
-        "far_sha256": "c4ead070b98b12dae55987ebe3e00644a8626096c2a68076e5206e831c814570",
+        "far_sha256": "e727ba8943398490c0c5430b160065261a346526a762b128a07cfa755fb0b589",
         "alone": true,
         "level": 4.9,
         "source": "OSM way/364313092 v75 with its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the walls",
@@ -588,9 +588,9 @@
       "properties": {
         "action": "add",
         "file": "models/st-margarets-and-chapter-house.glb",
-        "sha256": "4bafd65d2358aa5878c4c43b8bc20b97cfaa295fc083cfef6f67fd9721304e4e",
+        "sha256": "d5ff801b6d3ffd6680ebe7211fc7392da74c8fb1c20d01db504fa2293eb6ef58",
         "far": "models/st-margarets-and-chapter-house-far.glb",
-        "far_sha256": "9dadad8f856540fcaf09bbb5bf92ac2cb9e8040f6c93e898bb5659fcba6632cb",
+        "far_sha256": "737a7a35aa6b76db27d2eb57f02760b94dcd996bd14dd073c6475f4b19e813a2",
         "landmark": true,
         "replaces": {
           "way/54486345": 30,

@@ -12,7 +12,7 @@ from abbey import DEPTH, Model
 HERE = Path(__file__).resolve().parent
 POINT = np.array([530140, 179487])
 BATH = "stone:bath"
-COLOURS = {k: v for k, v in MATERIALS.items() if k not in ("stone:honey", "wood")} | {BATH: (0x86735E, 0, .95), "gold": (0xA88640, .4, .5)}
+COLOURS = {k: v for k, v in MATERIALS.items() if k not in ("stone:honey", "wood")} | {BATH: (0x8E7B66, 0, .95), "gold": (0xA88640, .4, .5)}
 
 # Heights, from the survey and two photos whose cameras were fitted to the turrets in OSM.
 FOOT, SILLS, HEAD = 7.0, 7.9, 14.1          # the plain foot, and the windows of the aisles
@@ -52,9 +52,9 @@ def screen(f):
             for k in range(n):
                 a = .08 + k * q
                 holes.append(s.Polygon([(a + .035, z0), (a + q - .035, z0), (a + q - .035, z1 - .2), (a + q / 2, z1), (a + .035, z1 - .2)]))
-        f.plate("glass", s.box(-.1, SILLS - .05, w + .1, HEAD + .05), -.12)
+        f.plate("leaded", s.box(-.1, SILLS - .05, w + .1, HEAD + .05), -.12)
     f.plate(BATH, s.box(0, FOOT, w, CORNICE).difference(s.union_all(holes)) if holes else s.box(0, FOOT, w, CORNICE))
-    ribs(f, BATH, 0, w, FOOT + .15, SILLS - .12, .34)
+    ribs(f, BATH, 0, w, FOOT + .15, SILLS - .12, .4)
     ribs(f, BATH, 0, w, HEAD + .55, CORNICE - .55, .3)
     f.sweep(BATH, [(0, HEAD + .15), (.12, HEAD + .3), (0, HEAD + .45)], 0, w, False)
     f.sweep(BATH, [(0, CORNICE - .5), (.24, CORNICE - .2), (.24, CORNICE), (-.1, CORNICE + .05)], 0, w, False)
@@ -174,7 +174,7 @@ def high_part(m):
             for j in range(n - 1):
                 cut.append(pointed(x + (j - (n - 2) / 2) * 2 * half / n, half / n - .07, 22.95, 23.2, .55, 2))
             cut = [q for q in cut if p.buffer(-.04).contains(q.centroid)]
-            window(f, BATH, p, [q.intersection(p.buffer(-.06)) for q in cut], .45, "glass", BATH, 22.3)
+            window(f, BATH, p, [q.intersection(p.buffer(-.06)) for q in cut], .45, "leaded", BATH, 22.3)
         f.plate(BATH, s.box(0, RAIL - 1, f.size, TOP).difference(s.union_all(holes)))
         f.sweep(BATH, [(0, WALL - .1), (.14, WALL + .05), (0, WALL + .2)], 0, f.size, False)
         ribs(f, BATH, 0, f.size, WALL + .25, TOP - .55, .46, .09, .11)
@@ -191,7 +191,7 @@ def high_part(m):
 
 
 def roofs(m):
-    body = s.Polygon([(41.5, 11), (62, 11), (67.5, 10), (73, 5.5), (74.5, 0), (73, -5.5), (67.5, -10), (62, -11), (41.5, -11)])
+    body = s.Polygon([(41.5, 11), (62, 11), (67.5, 10), (73, 5.5), (74.4, 2.5), (75.4, 0), (74.4, -2.5), (73, -5.5), (67.5, -10), (62, -11), (41.5, -11)])
     flat(m, "lead", body.difference(s.Polygon(HIGH)), 16.9)
     # A low roof behind the high parapet.
     e, top = 28.3, 30.0
@@ -252,7 +252,7 @@ def far():
             c = (k + .5) * w if n == 1 else (0.5 + 4.27 * (k + .5) + (0 if a[1] < 0 else 0))
             c = min(c, f.size - 1)
             h = .95 if n > 1 else max(.4, f.size / 2 - 1.2)
-            f.plate("glass", s.box(c - h, SILLS, c + h, HEAD), .06)
+            f.plate("leaded", s.box(c - h, SILLS, c + h, HEAD), .06)
     line = HIGH[::-1]
     for k, (a, b) in enumerate(zip(line, line[1:])):
         f = Face(m, a, b)
@@ -261,7 +261,7 @@ def far():
         c = [(p + r) / 2 - 43 for p, r in zip(SPOTS, [*SPOTS[1:], 66.8])] if k in (0, 4) else [f.size / 2]
         for x in c:
             x = f.size - x if k == 4 else x
-            f.plate("glass", pointed(x, 1.3 if k in (0, 4) else 1.7, 18.4, 22.3, 2.5, 1), .06)
+            f.plate("leaded", pointed(x, 1.3 if k in (0, 4) else 1.7, 18.4, 22.3, 2.5, 1), .06)
     for q in (1, -1):
         for w, t in [*(((x, 6.2), t) for x, t in zip(SPOTS, TURRETS)), ((66.85, 6.3), TURRETS[5]), ((71.05, 2.8), TURRETS[6])]:
             w, t = np.array([w[0], q * w[1]]), np.array([t[0], q * t[1]])

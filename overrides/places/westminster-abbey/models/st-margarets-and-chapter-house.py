@@ -11,7 +11,9 @@ from abbey import DEPTH, Model
 
 HERE = Path(__file__).resolve().parent
 POINT = np.array([530105, 179500])
-COLOURS = {k: v for k, v in MATERIALS.items() if k != "wood"} | {"stone:white": (0xB2AEA3, 0, .9), "blue": (0x2F7088, 0, .6)}
+GROUND = 4.72                               # the level that the map gives to St Margaret's, the largest of the four
+COLOURS = {k: v for k, v in MATERIALS.items() if k not in ("wood", "leaded")} | {"stone:white": (0xB2AEA3, 0, .9), "blue": (0x2F7088, 0, .6), "dark": (0x2F363D, 0, .5),
+                                                                        "glass": (0x46525C, 0, .2)}
 WHITE, HONEY = "stone:white", "stone:honey"
 
 # St Margaret's has axes of its own: u along it to the east, v to the north, from the middle of its west wall.
@@ -49,11 +51,11 @@ def aisle(m, f, spots, far):
     for c in spots:
         p = low_arch(c, 1.45, 6.7, 10.6, 1.65, 3 if far else 6)
         if far:
-            f.plate("glass", p, .06)
+            f.plate("dark", p, .06)
             continue
         holes.append(p)
         cut = [*lights(c, 1.42, 6.8, 10.0, 3, .14, 1.3), *[pointed(c + x, .2, 10.75, 11.0, .45, 2) for x in (-.72, -.24, .24, .72)]]
-        window(f, WHITE, p, cut, .4, "glass", WHITE, 10.6)
+        window(f, WHITE, p, cut, .4, "dark", WHITE, 10.6)
     f.plate(WHITE, s.box(0, DEPTH, f.size, LOW).difference(s.union_all(holes)))
     if far:
         f.box(WHITE, 0, f.size, LOW, LOW + .6, -.3, .06)
@@ -87,10 +89,10 @@ def st_margarets(m, far=False):
                 break
             p = low_arch(c, .85, 15.0, 16.9, .75, 2 if far else 4)
             if far:
-                f.plate("glass", p, .05)
+                f.plate("dark", p, .05)
                 continue
             holes.append(p)
-            window(f, WHITE, p, lights(c, .83, 15.05, 16.7, 2, .13, 1.4), .3, "glass", WHITE)
+            window(f, WHITE, p, lights(c, .83, 15.05, 16.7, 2, .13, 1.4), .3, "dark", WHITE)
         f.plate(WHITE, s.box(0, LOW - .3, f.size, HIGH).difference(s.union_all(holes)))
         f.box(WHITE, 0, f.size, HIGH, HIGH + .45, -.3, .15)
     for q in (1, -1):                       # the lead roofs
@@ -110,13 +112,13 @@ def st_margarets(m, far=False):
         for c, h, z0, z1, r, n in big + (small[1:] if k == 0 else small):
             p = low_arch(c, h, z0, z1, r, 3 if far else 6)
             if far:
-                f.plate("glass", p, .06)
+                f.plate("dark", p, .06)
                 continue
             holes.append(p)
             cut = [*lights(c, h - .03, z0 + .1, z1 - .5, n, .14, 1.3), *[pointed(c + (j - (n - 2) / 2) * 2 * h / n, .22, z1 + .35, z1 + .7, .5, 2) for j in range(n - 1)]]
             if n > 3:
                 cut = [q.difference(s.box(-9, (z0 + z1) / 2 - .1, 99, (z0 + z1) / 2 + .1)) for q in cut]
-            window(f, WHITE, p, [g for q in cut for g in s.get_parts(q)], .45, "glass", WHITE, z1)
+            window(f, WHITE, p, [g for q in cut for g in s.get_parts(q)], .45, "dark", WHITE, z1)
         f.plate(WHITE, shape.difference(s.union_all(holes)))
         if k == 2:                          # the sides of the chancel, which stands out from the aisles
             for a, b in (((end, -4.15), (44.6, -4.15)), ((44.6, 4.15), (end, 4.15))):
@@ -134,10 +136,10 @@ def st_margarets(m, far=False):
             for j in range(count):
                 p = pointed((j + .5) * f.size / count, .85, 5.9, 7.3, 1.1, 1 if far else 3)
                 if far:
-                    f.plate("glass", p, .06)
+                    f.plate("dark", p, .06)
                 else:
                     holes.append(p)
-                    window(f, WHITE, p, lights((j + .5) * f.size / count, .82, 5.95, 6.9, 2, .14, 1.4), .3, "glass", WHITE, 7.3)
+                    window(f, WHITE, p, lights((j + .5) * f.size / count, .82, 5.95, 6.9, 2, .14, 1.4), .3, "dark", WHITE, 7.3)
             f.plate(WHITE, s.box(0, DEPTH, f.size, top).difference(s.union_all(holes)))
             f.box(WHITE, 0, f.size, top, top + .7, -.25, .1)
             if not far:
@@ -182,10 +184,10 @@ def st_tower(m, far):
         if k != 0:
             p = low_arch(c, 1.2, 12.0, 15.6, 1.5, 3 if far else 6)
             if far:
-                f.plate("glass", p, .06)
+                f.plate("dark", p, .06)
             else:
                 holes.append(p)
-                window(f, WHITE, p, [*lights(c, 1.17, 12.1, 14.9, 3, .14, 1.3), *[pointed(c + x, .2, 15.6, 15.9, .5, 2) for x in (-.4, .4)]], .45, "glass", WHITE, 15.6)
+                window(f, WHITE, p, [*lights(c, 1.17, 12.1, 14.9, 3, .14, 1.3), *[pointed(c + x, .2, 15.6, 15.9, .5, 2) for x in (-.4, .4)]], .45, "dark", WHITE, 15.6)
         if k == 2:                          # the blue door to Parliament Square
             p = low_arch(c, .8, DEPTH, 7.2, .6, 3 if far else 6)
             f.plate("blue", p, .05)
@@ -240,12 +242,12 @@ def chapter_house(m, far=False):
         p = pointed(c, h, foot, 18.0, 4.7, 2 if far else 6)
         holes = []
         if far:
-            f.plate("glass", p, .06)
+            f.plate("dark", p, .06)
         else:
             holes.append(p)
             cut = [*lights(c, h - .05, foot + .1, 16.8, 4, .14, 1.35, 3), foils(c, 20.55, 1.3, 6, np.pi / 6), foils(c - 1.3, 18.65, .85, 4, np.pi / 4), foils(c + 1.3, 18.65, .85, 4, np.pi / 4)]
             cut = [q.intersection(p.buffer(-.08)) for q in cut]
-            window(f, "stone", p, [q for q in cut if q.area > .05], .6, "glass", HONEY, 18.0, True)
+            window(f, "stone", p, [q for q in cut if q.area > .05], .6, "dark", HONEY, 18.0, True)
             f.plate(HONEY, p.buffer(.5, join_style="mitre", mitre_limit=2).difference(p.buffer(.34, join_style="mitre", mitre_limit=2)).intersection(s.box(0, 18, 99, 99)), .1)
         f.plate("stone", s.box(0, DEPTH, f.size, EAVE).difference(s.union_all(holes)))
         if far:
@@ -292,7 +294,7 @@ def chapter_house(m, far=False):
         corner, pier = np.array(corner), np.array(pier)
         way = (pier - corner) / np.linalg.norm(pier - corner)
         gap = np.linalg.norm(pier - corner) - long / 2
-        fin(m, "stone", corner + way * gap, way, 1.62, [(0, DEPTH), (long + (0 if far else .15), DEPTH), (long, 11.8), (long - .7, 13.4), (long - .7, 16.0), (long / 2 - .3, 20.4), (0, 16.6)])
+        fin(m, "stone", corner + way * gap, way, 1.62, [(0, DEPTH), (long + (0 if far else .15), DEPTH), (long, 11.8), (long - .7, 13.4), (long - .7, 16.0), (long / 2 - .3, 20.4), (0, 16.6)], back=True)
         if gap > .6:
             fin(m, "stone", corner, way, 1.0, [(0, 19.6), (0, 17.0)] + [(gap * np.sin(t), 11.0 + 6.0 * np.cos(t)) for t in np.radians((30, 60) if far else (18, 36, 54, 72))] + [(gap, 11.0), (gap, 14.9)])
         if not far:
@@ -320,14 +322,14 @@ def lift(m, far=False):
             f = Face(m, c, d)
             f.plate("glass", s.box(0, DEPTH, f.size, 24.6), -.02)
             for z in np.arange(5.5, 24.6, 1.75):
-                f.box("lead", 0, f.size, z, z + .14, -.02, .08, (1, 4))
-            f.box("lead", 0, f.size, DEPTH, 5.4, -.1, .12, (0, 1, 4))
+                f.box("dark", 0, f.size, z, z + .14, -.02, .08, (1, 4))
+            f.box("dark", 0, f.size, DEPTH, 5.4, -.1, .12, (0, 1, 4))
             for u in (.08, f.size / 2, f.size - .08):
-                rib(f, "lead", u, .12, 5.3, 24.6, -.02, .1)
+                rib(f, "dark", u, .12, 5.3, 24.6, -.02, .1)
             f.sweep("lead", [(0, 24.3), (.45, 24.75), (.45, 24.95), (.1, 25.1), (.1, 26.4), (-.2, 26.4)], 0, f.size, False)
             f.box("lead", f.size * .2, f.size * .8, 26.4, 27.5, -.2, .1, (0,))
         out = (a - LIFT) / r                # the columns
-        block(m, "lead", a + out * .15, out, .42, .42, DEPTH, 27.9, (0, 1))
+        block(m, "dark", a + out * .2, out, .5, .5, DEPTH, 27.9, (0, 1))
         block(m, "lead", a + out * .15, out, .6, .6, 27.9, 28.15, ())
     flat(m, "lead", ring(*LIFT, r + .1, 8, turn), 25.4)
     turned(m, "glass", *LIFT, [(1.7, 25.4), (1.6, 26.2), (.12, 30.0)], 8, turn)
@@ -357,7 +359,7 @@ def cloister(m, far=False):
                 if top > 12:                # the windows of the library upstairs
                     q = s.box(c - .8, 11.6, c + .8, 13.3)
                     holes.append(q)
-                    window(f, HONEY, q, [s.box(c - .72, 11.7, c - .06, 13.2), s.box(c + .06, 11.7, c + .72, 13.2)], .3, "glass", "stone")
+                    window(f, HONEY, q, [s.box(c - .72, 11.7, c - .06, 13.2), s.box(c + .06, 11.7, c + .72, 13.2)], .3, "dark", "stone")
                 if k:
                     fin(m, HONEY, f.spot(k * w, 0), f.way, .8, steps((1.0, 6.6), (.6, 9.3)))
         f.plate(HONEY, s.box(0, DEPTH, f.size, top).difference(s.union_all(holes)))
@@ -401,5 +403,5 @@ def far():
 
 
 if __name__ == "__main__":
-    finish(full(), POINT, HERE / "st-margarets-and-chapter-house.glb")
-    finish(far(), POINT, HERE / "st-margarets-and-chapter-house-far.glb")
+    finish(full(), POINT, HERE / "st-margarets-and-chapter-house.glb", GROUND)
+    finish(far(), POINT, HERE / "st-margarets-and-chapter-house-far.glb", GROUND)

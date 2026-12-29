@@ -28,6 +28,18 @@ CORNERS = [(-82.55, 12.07, -78.1, 16.45), (-82.55, 3.75, -78.1, 8.07), (-74.2, 1
 UPPER = [(-82.17, 12.5, -78.45, 16.08), (-82.17, 4.12, -78.45, 7.6), (-73.8, 12.58, -70.23, 16.17), (-73.8, 4.12, -70.23, 7.6)]
 
 
+def statue(m, x, y, z, high, way, name="stone"):
+    """A robed statue with folded arms, for the places that people see from close by."""
+    a = np.arctan2(way[1], way[0])
+    turned(m, name, x, y, [(r * high, z + h * high) for r, h in ((.17, 0), (.14, .3), (.125, .52), (.155, .66), (.165, .76), (.06, .83), (.075, .87), (.08, .93), (0, 1))], 7, a)
+    side = np.array([-way[1], way[0]])
+    for q in (-1, 1):                       # the arms meet in front
+        elbow, hand = np.array([x, y]) + side * q * .19 * high, np.array([x, y]) + side * q * .03 * high + way * .19 * high
+        m.beam(name, at(*(np.array([x, y]) + side * q * .15 * high), z + .77 * high), at(*elbow, z + .56 * high), .075 * high, .08 * high, at(*way, LEVEL))
+        m.beam(name, at(*elbow, z + .57 * high), at(*hand, z + .62 * high), .07 * high, .07 * high, (0, 1, 0))
+    fin(m, name, (x, y), way, .05 * high, [(.1 * high, z), (.19 * high, z), (.15 * high, z + .4 * high), (.1 * high, z + .5 * high)], name)
+
+
 def plan(corners, more=0.):
     shape = s.union_all([CORE, *[s.box(a - more, b - more, c + more, d + more) for a, b, c, d in corners]])
     return s.simplify(shape, .02)
@@ -88,7 +100,7 @@ def low_bay(m, f, wall, front):
     f.reveal("stone", p, -.7)
     slit = pointed(c + .62, .45, 10.6, 15.0, .8)
     f.plate("stone", p.difference(slit), -.7)
-    f.plate("glass", slit, -.75)
+    f.plate("leaded", slit, -.75)
     f.relief("stone", s.box(c - .1, 9.9, c + .1, 15.2), -.7, -.45, "all")
     f.relief("stone", ring(c, 16.6, .85, 8).difference(foils(c, 16.6, .68, 4)), -.7, -.5)
     p = pointed(c, h, 20.1, 22.3, 2.1, 5)   # three round panels over a row of small lights
@@ -194,6 +206,9 @@ def tower(m, q):
         f.plate("stone", wall)
         if f.size > 4.2 and (west or north) or f.size > 4.2 and east and abs(x + 69.76) < .1:
             pillar(f, storeys if not east else storeys[2:])
+            if not east:                    # the round heads on top of the plain foot
+                w = f.size / 3
+                f.plate("stone", s.box(.1, 13.4, f.size - .1, 14.7).difference(s.union_all([pointed((j + .5) * w, w / 2 - .12, 12, 13.6, .75, 3) for j in range(3)])), .2)
         elif 1.0 < f.size < 1.4 and not east:
             for z0, z1 in storeys:
                 rib(f, "stone", f.size / 2, .16, z0, z1, 0, .08)
@@ -272,7 +287,7 @@ def middle(m):
     c, h = 3.85, 3.62
     p = pointed(c, h, 18.8, 29.3, 5.2, 7)
     f.reveal("stone", p, -.7)
-    f.plate("glass", p, -.7)
+    f.plate("leaded", p, -.7)
     # Seven lights in three rows, and a net of small openings in the head.
     cut, w = [], 2 * h / 7
     for z0, z1 in ((18.95, 21.2), (22.0, 24.6), (25.4, 28.3)):
@@ -297,7 +312,7 @@ def middle(m):
     gable = s.Polygon([(0, 38.4), (9.2, 38.4), (4.6, 47.9)])
     small = pointed(4.6, .85, 41.5, 43.2, 1.3, 4)
     g.reveal("stone", small, -.3)
-    g.plate("glass", small, -.3)
+    g.plate("leaded", small, -.3)
     g.relief("stone", small.difference(s.union_all([*lights(4.6, .8, 41.6, 42.7, 3, .14, 1.4)])), -.3, -.15, "none")
     g.relief("stone", gable.difference(small), -.9, 0)
     for k in (-1, 1):
@@ -329,7 +344,7 @@ def porch(m, far=False):
     f = Face(m, (x0, 5.15), (x0, -5.15))
     c = 5.15
     n = 1 if far else 5
-    arch = lambda t: pointed(c, half + (1.45 - half) * t, 2.5, 7.9, 3.2 - 1.25 * t, 1 if far else 5)
+    arch = lambda t: pointed(c, half + (1.45 - half) * t, 4.3, 7.9, 3.2 - 1.25 * t, 1 if far else 5)
     shapes = [arch(t) for t in np.linspace(0, 1, n + 1)]
     depth = np.linspace(0, back, n + 1)
     if far:                                 # one smooth funnel
@@ -344,7 +359,8 @@ def porch(m, far=False):
             f.reveal("stone:honey" if k % 2 else "stone", shapes[k], -depth[k + 1], -depth[k])
             f.plate("stone:honey", shapes[k].difference(shapes[k + 1]), -depth[k + 1])
     f.plate("dark", shapes[-1], -back)
-    flat(m, "stone", s.Polygon([(x0 - .1, half + .03), (x0 - .1, -half - .03), (x0 + back, -1.8), (x0 + back, 1.8)]), 4.72)
+    # The floor lies .06 m above the ground of the map.
+    quad(m, "stone", at(x0 - .1, half + .03, 4.61), at(x0 - .1, -half - .03, 4.61), at(x0 + back, -1.8, 4.69), at(x0 + back, 1.8, 4.69), (0, 0, 1))
     f.plate("stone", s.box(0, DEPTH, 10.3, 18.15).difference(shapes[0]))
     for a, b in (((-81.0, 5.15), (x0, 5.15)), ((x0, -5.15), (-81.0, -5.15))):
         Face(m, a, b).plate("stone", s.box(0, DEPTH, 3.95, 18.15))
@@ -363,7 +379,7 @@ def porch(m, far=False):
     for k in range(10):
         u = .45 + (k + .5) * w
         f.box("stone", u - .27, u + .27, 11.95, 12.25, 0, .4, (0, 4))
-        figure(m, *f.spot(u, .2), 12.25, 1.85, f.way, "stone:honey", 6)
+        statue(m, *f.spot(u, .2), 12.25, 1.85, f.way, "stone:honey")
         gablet(f, "stone", u, .46, 14.35, 1.1, 0, .42, "stone")
         f.plate("stone:worn", s.box(u - .2, 15.0, u + .2, 15.9), .03)
     f.sweep("stone", [(0, 16.1), (.35, 16.4), (.35, 16.6), (.12, 16.7), (.12, 17.6), (.4, 17.8), (.4, 18.1), (0, 18.2)], 0, 10.3)
@@ -372,7 +388,7 @@ def porch(m, far=False):
     for u in (.75, 1.75, 8.55, 9.55):       # four larger statues beside the door
         f.plate("stone:worn", s.box(u - .36, 7.9, u + .36, 10.4), .02)
         f.box("stone", u - .3, u + .3, 7.5, 7.9, 0, .42, (4,))
-        figure(m, *f.spot(u, .2), 7.9, 2.0, f.way, "stone", 6)
+        statue(m, *f.spot(u, .2), 7.9, 2.0, f.way)
         gablet(f, "stone", u, .44, 10.1, 1.0, 0, .42, "stone")
     for q in (1, -1):                       # and the ends of the porch
         for z in (12.0, 16.4):
@@ -400,7 +416,7 @@ def far():
                 if z0 == DEPTH and 3.7 < f.size < 4.2 and f.way[0] < .5:
                     f.plate("stone:worn", s.box(c - 1.5, 20.2, c + 1.5, 23.8), .05)
                     f.plate("dark", pointed(c, 1.5, 29.6, 32.2, 1.9, 1), .05)
-                    f.plate("glass", s.box(c + .2, 10.6, c + 1.0, 15.6), .05)
+                    f.plate("leaded", s.box(c + .2, 10.6, c + 1.0, 15.6), .05)
                 elif z0 > 9 and f.size > 4.4:
                     f.plate("stone:worn", pointed(c, 1.45, 48.5, 54.6, 2.9, 1), .05)
                     f.plate("dark" if q > 0 and f.way[0] < -.5 else "stone:worn", ring(c, 41.35, 1.75, 6), .1)
@@ -420,7 +436,7 @@ def far():
     turned(m, "stone", -76.2, 10.1, [(.25, 63.4), (.2, 81.5)], 3)
     f = Face(m, (-80.5, 3.85), (-80.5, -3.85))
     f.plate("stone", s.box(0, 12, 7.7, 40.2))
-    f.plate("glass", pointed(3.85, 3.4, 18.8, 29.3, 5.0, 2), .06)
+    f.plate("leaded", pointed(3.85, 3.4, 18.8, 29.3, 5.0, 2), .06)
     g = Face(m, (-79.5, 4.6), (-79.5, -4.6))
     g.relief("stone", s.Polygon([(0, 38.4), (9.2, 38.4), (4.6, 48)]), -.9, 0)
     for q in (1, -1):
