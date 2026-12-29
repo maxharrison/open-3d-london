@@ -182,6 +182,12 @@ def blocks(near, hidden, bare):
     return far.blocks(rows + [[*row[:5], len(near[0]), *row[6:]] for row in bare], [*near[0], far.CONCRETE], near[3])
 
 
+def cell_in(name):
+    """The cell of a file, from its name. A tile of the ground is a quarter of a cell wide."""
+    numbers = tuple(map(int, re.findall(r"\d+", name)[:2]))
+    return tuple(number // 4 for number in numbers) if name[0].isdigit() else numbers
+
+
 def carry(live, old, new, kinds):
     """Tile live of the map with the triangles that new has in place of those of old, or None where live has others. A
     small block is cut on its own grid, so its other triangles can lie a centimetre off."""
@@ -366,9 +372,9 @@ def main(place, source, target, code, deep):
             soil = any(cell_in(tile) == cell and tile.endswith("_8.js") for tile in ground)
             raw = load((after if soil else piece) / f"far_{key}.js")
             size, *_ = struct.unpack("<5I", raw[:20])
-            counts, built = blocks(rows, hidden, frames(target / "tiles", pieces, cell))
+            counts, solid = blocks(rows, hidden, frames(target / "tiles", pieces, cell))
             save(piece / f"far_{key}.js", "far", struct.pack("<5I", size, *counts, len(rows[6])) + raw[20:20 + size]
-                 + built + (far.crowns(rows[6]) if rows[6] else b""))
+                 + solid + (far.crowns(rows[6]) if rows[6] else b""))
             written.append(f"{pieces[cell]}/far_{key}.js")
             if cell in near:
                 save(piece / f"near_{key}.js", "near", pack(near[cell]))
