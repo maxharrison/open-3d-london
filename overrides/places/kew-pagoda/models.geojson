@@ -1,0 +1,79 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-kew-pagoda",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          518468,
+          176077
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/kew-pagoda.glb",
+        "sha256": "c90beed345f55b90623ce9908368ab39310b21911489ca80e6d6c3e71e857f63",
+        "far": "models/kew-pagoda-far.glb",
+        "far_sha256": "d2a3ddcb633db7371e9906cb2352c68ab41ceba804bdf02f8f444827ac186391",
+        "landmark": true,
+        "replaces": {
+          "way/4806085": 29
+        },
+        "source": "OSM way/4806085 v29 for the plan, the Environment Agency LiDAR for the top, and the photos listed for the storeys, roofs, rails and dragons",
+        "reason": "The Great Pagoda in Kew Gardens, ten storeys with striped roofs, eighty dragons and a gilded top. A tag of 50 m makes it a plain block.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kew_Gardens_,_Great_Pagoda_-_geograph.org.uk_-_8421262.jpg",
+            "author": "Jim Osley",
+            "date": "2026-10-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Pagoda_(and_plane),_Kew_Gardens_-_geograph.org.uk_-_7746319.jpg",
+            "author": "Bryn Holmes",
+            "date": "2024-04-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Pagoda_through_the_Chinese_Grove,_Kew_Gardens_-_geograph.org.uk_-_7629583.jpg",
+            "author": "Dylan Moore",
+            "date": "2023-10-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kew_Gardens_-_Pagoda_-_geograph.org.uk_-_6488679.jpg",
+            "author": "Colin Park",
+            "date": "1997-08-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_Royal_Botanic_Gardens,_Kew_2024_301.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2024-03-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_Royal_Botanic_Gardens,_Kew_2024_311.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2024-03-29",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_Royal_Botanic_Gardens,_Kew_2024_320.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2024-03-29",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
