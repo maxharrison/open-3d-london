@@ -209,9 +209,8 @@ def tall(m, far):
     ground(north, [(0, 2.0, "granite"), (3.2, 5.4, "granite"), (L-3.6, L-DEEP+.05, "granite")], far)
     ground(east, [(0, 7.5, "granite"), (10.5, 15.0, "granite"), (18.0, east.length-DEEP+.05, "granite")], far)
     ground(south, [(0, south.length, "granite")], far, deep=1.4)
-    if not far:
-        for w, x in ((west, 2.9), (west, 12.2), (north, 6.0), (north, L-4.2)):
-            w.box("bronze", x-.25, x+.25, FOOT, CAP, -DEEP, -.7, (0, 1))
+    for w, x in ((west, 2.9), (west, 12.2), (north, 6.0), (north, L-4.2)):
+        w.box("bronze", x-.25, x+.25, FOOT, CAP, -DEEP, -.7, (0, 1))
     frame(west, TOP, far)
     frame(south, TOP, far, right=.9)
     frame(north, TOP, far)
@@ -220,7 +219,7 @@ def tall(m, far):
     screen_bay(west, 11.6, 24.5, 11, [(21.0, 24.2, 1)], far)
     window_bay(west, 25.35, 35.95, far)
     for x in (11.17, 24.93):
-        west.box("gold", x-.43, x+.43, 0 if x > 20 else CAP, FRAME, -1.3, .02)
+        west.box("gold", x-.43, x+.43, FOOT if x > 20 else CAP, FRAME, -1.3, .02)
     screen_bay(north, RIB, L-RIB, 17, [(2.1, 5.2, -1), (L-4.6, L-2.0, 1)], far)
     # The south front is one wide window in a golden frame.
     a, b = RIB, south.length-.9
@@ -306,10 +305,9 @@ def low(m, far):
             w.box("screen", g, h, .5, H, -.05, .1, (1, 4))
     band = 1.3
     ground(north, [(0, 2.2, "granite"), (15.2, north.length, "granite")], far, deep=1.2)
-    if not far:
-        north.box("glass", 13.2, 15.2, FOOT, CAP, -1.1, -.8, (0, 1))
-        for x in (6.4, 10.9):
-            north.box("bronze", x-.2, x+.2, FOOT, CAP, -1.1, -.6, (0, 1))
+    north.box("glass", 13.2, 15.2, FOOT, CAP, -1.1, -.8, (0, 1))
+    for x in (6.4, 10.9):
+        north.box("bronze", x-.2, x+.2, FOOT, CAP, -1.1, -.6, (0, 1))
     frame(north, EAST_TOP, far, 1.7, 2.0, band)
     frame(south, EAST_TOP, far, 1.5, 1.5, band)
     frame(west, EAST_TOP, far, 1.7, .1, band)

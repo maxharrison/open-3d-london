@@ -1,7 +1,7 @@
-"""The large shop at the east end of Oxford Street, built as a corner house of tea rooms: a front of white glazed stone with
+"""The large shop at the east end of Oxford Street: a front of white glazed stone with
 tall windows, columns, a curved pediment and an iron balcony, and plain brick behind. OSM way/425013593 and its parts, from
 E529745 N181403, give the plan. The 1 m survey gives the roofs, from 37 m to 51 m above the sea, with the ground at 26 m.
-The photo of June 2022 from St Giles Circus shows the east 12 m of the front. The edges of the houses beside it, with their
+The photo of May 2022 from St Giles Circus shows the east 12 m of the front. The edges of the houses beside it, with their
 places from OSM, give the widths in it. The heights in it are scaled to the roof of the house on the right in the survey.
 Not in any photo, so guessed: the rest of the front, which repeats these 12 m, everything above the second cornice, and the
 walls to the other streets. The names and the banner are left out."""

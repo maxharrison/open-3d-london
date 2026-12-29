@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/outernet.glb",
-        "sha256": "09a31c1513facae8c057a08924b94f1723e20ee3bdfc224c49e1e5a750d59a39",
+        "sha256": "30362e5fe3a0af4667f61b517f32ea755336a4ab83bf6fc068259f8cafdf7a78",
         "far": "models/outernet-far.glb",
-        "far_sha256": "c0eb5a5250440eb411e0ae1d846ea82af622ab095f0f6fcfccabb157f93254a1",
+        "far_sha256": "aaf83229c53a595c5c6e9d9ecc081270a65ddbb77c84715a393e4207173a9473",
         "landmark": true,
         "replaces": {
           "way/1083568906": 2

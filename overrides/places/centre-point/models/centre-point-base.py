@@ -1,11 +1,12 @@
-"""The low part of Centre Point: the glass wing on legs over the former road, the block of flats in the east, and what stands
+"""The low part of Centre Point: the glass wing over the former road, the block of flats in the east, and what stands
 on St Giles Square. OSM way/41117906 and its parts, from E529905 N181345, give the plan. The 1 m survey gives the roofs: 38 m
 above the sea for the wing and the low floors, 41.2 m for the storey on the wing, 56.3 m and 58.3 m for the flats, with the
 ground at 25.5 m. The photo of July 2025 from Oxford Street gives the pale edges of the wing and the glass between them, the
 photo through the hall of Outernet the concrete frames with windows that step up and down, and the photo from the air of July
 2026 the flats: golden light panels, three by three white frames of two floors, and the plain walls of the south end.
 The tower and the two pavilions of the Tube are not part of this model.
-Not in any photo, so guessed: the front to Earnshaw Street, the legs in the middle, the shops and the depth of the arcade. The
+Not in any photo, so guessed: the front to Earnshaw Street, the shops and how far they stand
+back. The two photos that show the underside of the wing show no legs, so there are none. The
 places of the benches and the planters are known to a few metres. The bronze wedge has its words left out."""
 from pathlib import Path
 
@@ -82,28 +83,24 @@ def frames(w, a, b, far, lo=EDGE, hi=WING-.5):
             w.box("concrete", c+.2, a + (b-a)*(k+1)/n-.2, h-.18, h+.18, -.6, -.1, (3, 4, 5))
 
 
-def leg(m, q, along, top, foot=.9, head=2.6, thick=.8):
-    """A concrete leg that widens towards the top."""
-    q, a = np.array(q), np.array(along)/np.linalg.norm(along)
-    o = np.array([-a[1], a[0]])
-    ring = lambda w, h: [v(q + a*i*w/2 + o*j*thick/2, h) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    for lo, hi, x, y in ((FOOT, 2.2, foot*1.25, foot), (2.2, top, foot, head)):
-        m.hexa("concrete", ring(x, lo) + ring(y, hi), (0, 1))
-
-
 def wing(m, far):
     """The floor over the former road, and the storey that stands back on it behind plants."""
     whole = s.Polygon(OUT)
+    # East of the plain walls there is nothing at this height but their balconies.
+    whole = whole.difference(s.Polygon([p(948.8, 303), p(944.2, 317.5), p(938.66, 317.29), p(942.34, 314.39), p(946.45, 303.98)]))
     core = whole.buffer(-.55, join_style="mitre")
     west, south, north, end = wall(m, OUT[1], OUT[2]), wall(m, OUT[2], OUT[3]), wall(m, OUT[12], OUT[0]), wall(m, OUT[11], OUT[12])
     inside = wall(m, OUT[3], OUT[4])
-    street = wall(m, OUT[9], OUT[11])
+    street = wall(m, p(943.5, 317.4), OUT[11])
     # Outlines of the open ground: the lane beside the tower, the arcades and the lane through the flats.
     t = north.along
     lane = s.Polygon([OUT[0], OUT[1], OUT[2], south.at(8.6, 0, .1)[[0, 2]]*[1, -1], north.at(north.length-7.4, 0, .1)[[0, 2]]*[1, -1]])
     lane = lane.buffer(.05, join_style="mitre")
     cross = s.LineString([p(938.4, 331)+np.array([4, 1.4]), p(920.4, 325)-np.array([4, 1.4])]).buffer(1.6, cap_style="flat")
     ground = whole.buffer(-2.2, join_style="mitre").difference(s.union_all([lane, cross]))
+    ground = ground.union(s.Polygon(END).buffer(-.35, join_style="mitre"))
+    # Close the gap between the two at the foot of the plain walls.
+    ground = ground.buffer(1.3, join_style="mitre").buffer(-1.3, join_style="mitre")
     slab(m, "dark", ground, FOOT, UNDER)
     slab(m, "glass", core, UNDER, WING-.5, None)
     edge = whole.difference(s.Polygon(END).buffer(.02))
@@ -131,11 +128,6 @@ def wing(m, far):
                 c = np.clip(w.length*k/n, .1, w.length-.1)
                 if not far:
                     w.box("dark", c-.07, c+.07, .1, UNDER, 0, .16, (0, 1, 4))
-    # Legs.
-    for w, spots in ((south, (9.6, 17.6, 25.6)), (north, (9.5, 18.5, 27.5, 36.5, 43.6)), (inside, (6, 15, 24, 43)), (street, (3, 16, 29, 39))):
-        for q in spots:
-            c = w.at(q, 0, -.75)
-            leg(m, (c[0], -c[2]), w.along, UNDER)
     # The storey on the wing.
     up = s.Polygon([p(873.4, 370.6), p(877.8, 357.2), p(908.2, 365.0), p(921.9, 370), p(917.6, 383.0)])
     slab(m, "glass", up, WING, STOREY-.4)
@@ -250,6 +242,7 @@ def square(m, far):
         q = p(*at)
         if far:
             box(m, "concrete", q, 1.1, FOOT, .75)
+            block(m, "wood", (at[0]-2.5, at[1]-.5), (1.8, .7), FOOT, 1.0, 35)
             continue
         box(m, "concrete", q, .55, FOOT, .35)
         box(m, "concrete", q, 1.15, .35, .75)

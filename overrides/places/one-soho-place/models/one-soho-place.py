@@ -199,6 +199,8 @@ def shops(m, far):
     # The round column at the corner, and dark gates at the back of the recess.
     col = np.array(p(803.6, 364.0))
     slab(m, "steel", [tuple(col + .62*np.array([np.cos(t), np.sin(t)])) for t in np.linspace(0, 2*np.pi, 7 if far else 17)[:-1]], FOOT, SOFFIT)
+    for h in () if far else (1.05, 2.0):
+        slab(m, "blue", [tuple(col + .66*np.array([np.cos(t), np.sin(t)])) for t in np.linspace(0, 2*np.pi, 17)[:-1]], h, h+.22, "blue", "blue")
     back = list(s.Polygon(OUT).buffer(-3.02, join_style="mitre").exterior.coords)
     for x, y in zip(back, back[1:]):
         t = np.array(y) - x

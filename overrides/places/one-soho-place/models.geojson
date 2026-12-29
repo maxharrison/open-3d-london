@@ -20,7 +20,7 @@
       "properties": {
         "action": "add",
         "file": "models/one-soho-place.glb",
-        "sha256": "47a3e5f83a253fce838de4997ff51672a05ddeb00a0a4ab1156809c0cc9933f2",
+        "sha256": "3c337595689721eca82ea464d841da98b6b45d5f0fd197465c22e539584cd950",
         "far": "models/one-soho-place-far.glb",
         "far_sha256": "ffb81206aeffc5e2061eec2e2ca02144c022f2a6f3b14a32675071f163326f84",
         "landmark": true,
@@ -80,9 +80,9 @@
       "properties": {
         "action": "add",
         "file": "models/two-soho-place.glb",
-        "sha256": "44e0c4e340bab7159931181372925a48235f2f1bd8d63e82d6f777c82636a6ab",
+        "sha256": "ddabdcad54e5f26cc21f9b813345faa41e7a3a8883a1d6a54966f0e3ae582874",
         "far": "models/two-soho-place-far.glb",
-        "far_sha256": "8b24f7dee120a928f2ae13a569a314c3cf9c33f3c4727236e36cd1d7220a1593",
+        "far_sha256": "635e5fa726e32d41ab257b3502d7e8ddbb8069095a3953c065bdbc68d4056867",
         "landmark": true,
         "replaces": {
           "way/1136764100": 3,

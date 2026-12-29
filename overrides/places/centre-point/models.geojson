@@ -106,9 +106,9 @@
       "properties": {
         "action": "add",
         "file": "models/centre-point-base.glb",
-        "sha256": "d9a3aad2e37b678b883eacb0c0707a5cca63ea14882c29b817c6de43fc8f9926",
+        "sha256": "3f21ad9ca7cc726e6e5310d8b4b0ccccb63cd1c8e550589dfaeece3ac699be07",
         "far": "models/centre-point-base-far.glb",
-        "far_sha256": "2bc065f0a13d1c754b323b0394f4864853b978af706d6d26a325a5310b34b17b",
+        "far_sha256": "291a2021c98bbbdcf8eddc629a9051813fabe77086df5a767dcf8d872ea8669e",
         "landmark": true,
         "replaces": {
           "way/41117906": 14,

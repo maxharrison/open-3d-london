@@ -10,7 +10,7 @@ import numpy as np
 import shapely as s
 from kit import Model, Wall
 
-MATERIALS = {"steel": (0xB4AEA6, .5, .3), "glass": (0x5F8088, .5, .1), "fin": (0xC5CCCB, .1, .6), "clad": (0x8B8D8E, .1, .7),
+MATERIALS = {"steel": (0xB4AEA6, .75, .25), "glass": (0x5F8088, .5, .1), "fin": (0xC5CCCB, .1, .6), "clad": (0x8B8D8E, .1, .7),
              "dark": (0x3C3E43, .2, .5), "roof": (0xA9A8A4, 0, .9), "plant": (0x5C7040, 0, 1), "screen": (0xD9DBDB, 0, .6)}
 E0, N0 = 529815, 181272
 p = lambda e, n: (529000 + e - E0, 181000 + n - N0)
@@ -78,11 +78,11 @@ def front(m, far):
         w.box("steel", c-.28, c+.28, FOOT, LOW+.5, -.6, .4, (0, 4))
     if far:
         for h in (9.2, 12.9):
-            w.box("clad", 0, L, h-.45, h+.35, -.5, -.3, (3, 4, 5))
+            w.box("dark", 0, L, h-.15, h+.15, -.5, -.3, (3, 4, 5))
         return
     for i, (a, b) in enumerate(zip(at, at[1:])):
-        for h in (9.2, 12.9):
-            w.box("clad", a, b, h-.45, h+.35, -.5, -.42, (0, 1, 3, 4, 5))
+        for h in (8.75, 9.55, 12.45, 13.25):
+            w.box("dark", a, b, h-.06, h+.06, -.5, -.38, (3, 4, 5))
         for h in (7.0, 10.8, 14.6, 16.6, 19.4):
             w.box("dark", a, b, h-.05, h+.05, -.5, -.36, (3, 4, 5))
         for k in (1, 2):
