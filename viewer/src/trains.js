@@ -314,9 +314,17 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
         const { stops } = train.row;
         if (Math.abs(x) < 3.2 && Math.abs(y) < 1 && Math.abs(z) < PITCH / 2) return train.stop === stops.length - 1 ? 'This train ends here' : 'To ' + stops.at(-1).name;
       }
-      // On a platform without trains, say so.
-      const row = rows.map(row => ({ ...nearest(row, person.x, person.z), row })).filter(({ beside, y }) => beside < 3.5 && Math.abs(person.y - y - FLOOR) < 1).sort((a, b) => a.beside - b.beside)[0]?.row;
-      return row && !row.course ? 'No trains here yet' : '';
+      // On a platform, say when the next one comes.
+      const { row, s: along } = rows.map(row => ({ ...nearest(row, person.x, person.z), row })).filter(({ beside, y }) => beside < 3.5 && Math.abs(person.y - y - FLOOR) < 1).sort((a, b) => a.beside - b.beside)[0] ?? {};
+      if (!row?.course) return row ? 'No trains here yet' : '';
+      const { stops, course } = row, stop = stops.findIndex(({ at }) => Math.abs(at - along) < HALF + 10);
+      if (stop < 0 || time === undefined) return '';
+      if (stop === stops.length - 1) return 'Trains end here';
+      let number = Math.floor((time - course.arrivals[stop]) / EVERY) + 1;
+      // One that was too near to appear does not come.
+      const at = trainAt(course, time - number * EVERY);
+      if (at && !row.trains.has(number) && place(row, at.s, spot).distanceTo(person) < NEAR) number++;
+      return `To ${stops.at(-1).name} in ${Math.ceil(course.arrivals[stop] + number * EVERY - time)} s`;
     },
     // Whoever walks into an open door belongs to the car from then on. Its floor carries the person along.
     board(person) {

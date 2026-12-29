@@ -48,7 +48,7 @@ Checked in Chrome, with two pages on a local server:
 
 Not checked: Firefox and Safari, a phone, a controller, the sounds by ear, a real network, and a ride on the tiles of version D.
 
-Left over: a person who sits is seen standing, and people do not bump into each other. Alone, a second train at the same station can take 90 seconds instead of 20.
+Left over: a person who sits is seen standing, and people do not bump into each other. Alone, a second train at the same station can take 90 seconds instead of 20, so on a platform the page counts down to the next one.
 
 ### 2026-12-29: Count which sites visitors come from
 

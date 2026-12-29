@@ -112,7 +112,7 @@ With `"lines": true` in `index.js`, the page loads `tiles/lines.js` when somebod
 - `from`, `to` and `stop` are metres along the track. The page makes the tunnel everywhere but in the gaps between `from` and `to`, where a station has its own. The middle of the train stands at `stop`.
 - `doors` is 1 for the right side, -1 for the left and 0 for both.
 
-The place of each train follows from the time alone, as `timetable.js` says. One leaves every 90 seconds, and the doors stay open for 15. Only the trains within 400 m of a person exist. Alone, the page sets its clock so that a train stands at the platform about 25 seconds after somebody comes, and the clock stops in the menu. People who [play together](#play-together) use the time of the server, so they get the same trains, which go on in the menu.
+The place of each train follows from the time alone, as `timetable.js` says. One leaves every 90 seconds, and the doors stay open for 15. Only the trains within 400 m of a person exist. Alone, the page sets its clock so that a train stands at the platform about 25 seconds after somebody comes, and the clock stops in the menu. On a platform the page says where the next train goes and in how many seconds it comes. People who [play together](#play-together) use the time of the server, so they get the same trains, which go on in the menu.
 
 A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again.
 
