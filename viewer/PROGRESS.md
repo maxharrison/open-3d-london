@@ -36,11 +36,13 @@ Newest first.
 
 ### 2026-12-29: Walk about in the train
 
-A person walks into the train from the platform and about in the car, stands or sits, and walks out at any of the seven stations from Clapham Common to Borough. The train has the shape of the real ones, from `northern-train`. Nothing of it is on the live map.
+A person walks into the train from the platform and about in the car, stands or sits, and walks out at any of the seven stations from Clapham Common to Bank. The train has the shape of the real ones, from `northern-train`. Nothing of it is on the live map.
 
 Checked: the whole way there and back, with a floor at every open door of every car at all stops, on both sides, and 13 to 20 m of platform beyond the train. The trip from street to street in Chrome, Firefox and WebKit. At 20 frames a second the person stays at the same place in the car to the millimetre. Against walls, seats, poles, doors and ends, and jumping, at 58 km/h. Holding the doors, staying on to the end, a line with doors on both sides, the free camera, the menu and leaving by every key. A picture takes 2.4 ms on High at Stockwell. In curves the tunnel lies a little farther out, and with passengers a car stays clear of the wall, if only by 6 mm in the tightest one of 95 m near Borough.
 
-Open: the head of a person goes through the lintel of the door, because the floor of our train is higher above the rails than the real one. In the loop at Kennington, a curve of 65 m, a car would touch the wall by 8 cm, so no train may run there before the tunnel is wider in curves. Trains cannot start at a platform yet, as a line that ends in a station needs.
+The doors are lower than a person, and the tunnel leaves no room for a higher roof, so people duck in the door. The windows have glass, and the train has sounds, which are also silent where they have to be: in the menu, in the air, with the sound off, and without a sound device. At the last stop the page says that the train ends there, beside the doors and inside. A fake controller walks in, sits down and looks round.
+
+Open: a real controller and a real phone are not tested. In the loop at Kennington, a curve of 65 m, a car would touch the wall by 8 cm, so no train may run there before the tunnel is wider in curves. Trains cannot start at a platform yet, as a line that ends in a station needs.
 
 ### 2026-12-29: A first train ride, as a trial
 

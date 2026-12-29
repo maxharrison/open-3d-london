@@ -21,7 +21,7 @@ function modelMesh(buffer, street, cellar, clear, pool) {
     const Type = types[componentType], size = type === 'VEC3' ? 3 : 1;
     return new Type(buffer.slice(start, start + count * size * Type.BYTES_PER_ELEMENT));
   }
-  const positions = [], normals = [], colours = [], finishes = [];
+  const positions = [], normals = [], colours = [], finishes = [], caps = [];
   // A name can begin with what the part does: turn-white turns with the wheel, and ride-white rides on it and stays upright.
   const nameOf = part => gltf.materials[part.material].name, turn = gltf.asset.extras?.turn;
   const roleOf = part => nameOf(part).match(turn ? /^(turn|ride)-|^(water|clear)$/ : /^(water|clear)$/)?.[0] ?? '';
@@ -45,6 +45,7 @@ function modelMesh(buffer, street, cellar, clear, pool) {
       colours.push(r, g, b, 65535);
       finishes.push(...finish);
     }
+    if (name === 'cap') caps.push([start, colours.length / 4 - start]);
     // Riders keep their parts, because each part has all of them in turn. All else of one kind is one piece.
     const count = colours.length / 4 - start, last = pieces.at(-1);
     if (last?.role === role && role !== 'ride-') last.count += count;
@@ -83,6 +84,7 @@ function modelMesh(buffer, street, cellar, clear, pool) {
   if (turn) mesh.userData.turn = { ...turn, point: new THREE.Vector3(...turn.point), axis: new THREE.Vector3(...turn.axis),
     // The middle of the first rider, from the axis.
     arm: middleOf(geometry.attributes.position, pieces.find(({ role }) => role === 'ride-'), turn) };
+  mesh.userData.caps = caps;
   mesh.userData.wet = pieces.some(({ role }) => role === 'water');
   // The street is at height 0 of a model that goes below ground.
   if (gltf.asset.extras?.underground) mesh.userData.below = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position);
@@ -92,6 +94,21 @@ function middleOf({ array }, piece, { riders, point }) {
   const box = new THREE.Box3(), p = new THREE.Vector3();
   if (piece) for (let i = piece.start; i < piece.start + piece.count / riders; i++) box.expandByPoint(p.fromArray(array, 3 * i));
   return piece && box.getCenter(new THREE.Vector3()).sub(p.set(...point));
+}
+// A station ends its tunnels with a wall of the material cap. Take it away where the page goes on with the tunnel, by making a
+// point of each of its triangles.
+function openMouths(mesh, mouths) {
+  const { position } = mesh.geometry.attributes, middle = new THREE.Vector3(), corner = new THREE.Vector3();
+  let changed = false;
+  for (const [start, count] of mesh.userData.caps) for (let i = start; i < start + count; i += 3) {
+    middle.set(0, 0, 0);
+    for (let k = 0; k < 3; k++) middle.addScaledVector(corner.fromBufferAttribute(position, i + k), 1 / 3);
+    middle.applyMatrix4(mesh.matrixWorld);
+    if (!mouths.some(mouth => middle.distanceTo(mouth) < 4)) continue;
+    for (const k of [1, 2]) position.copyAt(i + k, position, i);
+    changed = true;
+  }
+  if (changed) position.needsUpdate = true;
 }
 // Turn a wheel by the clock, so that everybody sees it at the same angle.
 const place = new THREE.Vector3(), matrix = new THREE.Matrix4();
@@ -236,6 +253,7 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
     mesh.updateMatrixWorld();
     // A little wider, for a camera behind somebody who stands at a wall.
     mesh.userData.below?.applyMatrix4(mesh.matrixWorld).expandByScalar(2);
+    openMouths(mesh, tunnels.mouths);
     await prepare(mesh);
     return mesh;
   }
@@ -268,6 +286,9 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
     const inside = models.find(({ position, far }) => far?.userData.below && y < position.y && far.userData.below.containsPoint(place.set(x, Math.min(y, far.userData.below.max.y - .1), z)));
     return inside ? inside.position.y - y : tunnels.depth({ x, y, z });
   }
+  tunnels.opened(() => {
+    for (const { mesh, far } of models) for (const shape of [mesh, far]) if (shape) openMouths(shape, tunnels.mouths);
+  });
   return {
     depth,
     // Whether a model in view has water.

@@ -346,7 +346,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
   const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const trains = setupTrains({ ...place, lines });
+  const trains = setupTrains({ ...place, camera, lines, muted: () => driving.muted });
   const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool, tunnels: trains });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   // Older tiles have no tracks and no construction sites.

@@ -193,6 +193,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     animate(dt, moved / (dt || 1), moved, !grounded, () => 0);
     person.position.copy(pos);
     person.rotation.y = facing;
+    person.scale.y = 1 - .11 * trains.low;
     camera.fov = Math.max(60, 2 * THREE.MathUtils.radToDeg(Math.atan(.34 / camera.aspect)));
     camera.rotation.set(input.behind ? -.12 : pitch, input.behind ? yaw + Math.PI : yaw, 0, 'YXZ');
     // Near, a little farther, or through the eyes of the person. Come closer where the car has no room.
@@ -213,6 +214,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   }
   function leaveTrain() {
     aboard = seated = undefined;
+    person.scale.y = 1;
     trains.leave();
   }
   function fly(dt, input, pad) {
@@ -277,6 +279,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (ui.paused) {
       thumb.drop();
       copter.hush();
+      trains.hush();
       previous = pad?.buttons.map(button => button.pressed) ?? [];
       return;
     }
@@ -312,6 +315,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       }
     }
     if (mode !== 'fly') copter.hush();
+    if (mode !== 'walk') trains.hush();
     person.visible = true;
     camera.fov = 60;
   }
@@ -429,7 +433,13 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode === 'look') lookAround();
     else if (aboard !== undefined) {
       const seat = seated ? undefined : trains.seat();
-      if (seat) velocity.set(0, 0, 0);
+      if (seat) {
+        // Look across the aisle.
+        velocity.set(0, 0, 0);
+        facing = aboard - Math.sign(seat.x) * Math.PI / 2;
+        yaw = facing + Math.PI;
+        pitch = -.05;
+      }
       seated = seat;
     } else if (mode === 'fly') {
       const { yaw: heading, spec } = flight;
@@ -505,6 +515,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     mode = undefined;
     parked = false;
     leaveTrain();
+    trains.hush();
     copter.hush();
     canopy.removeFromParent();
     dress();

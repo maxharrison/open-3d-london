@@ -233,6 +233,40 @@ export function carShape(fixedSingles = true) {
   return geometry();
 }
 
+// The glass of the windows, thin and pale, with two brighter streaks across each pane, as if it mirrored the lamps. The last
+// number of a colour is how much of it covers what is behind.
+export function glassMaterial() {
+  return new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.CustomBlending, blendEquationAlpha: THREE.MaxEquation });
+}
+function glass(panes) {
+  const position = [], color = [];
+  for (const [x, y0, y1, z0, z1] of panes) {
+    const wide = z1 - z0, lean = .45 * (y1 - y0);
+    const band = (from, to, shade) => {
+      const at = (share, top) => [x, top ? y1 : y0, Math.min(z1, Math.max(z0, z0 + share * wide + (top ? lean : 0)))];
+      const [a, b, c, d] = [at(from), at(to), at(to, true), at(from, true)];
+      for (const corner of [a, b, c, a, c, d]) {
+        position.push(...corner);
+        color.push(.62, .7, .72, shade);
+      }
+    };
+    for (const y of [[0, 0, 1], [0, 1, 1]]) for (const k of y.keys()) {
+      position.push(x, y[k] ? y1 : y0, [[z0, z1, z1], [z0, z1, z0]][Number(y[1])][k]);
+      color.push(.5, .62, .66, .07);
+    }
+    band(.12, .3, .1);
+    band(.36, .42, .08);
+  }
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  shape.setAttribute('color', new THREE.Float32BufferAttribute(color, 4));
+  return shape;
+}
+export const carGlass = () => glass([-1, 1].flatMap(s => BAYS.flatMap(([a, b, count]) => Array.from({ length: count }, (_, i) =>
+  [1.22 * s, SILL + .055, TOP - .05, a + i * (b - a) / count + (i ? .045 : .16), a + (i + 1) * (b - a) / count - (i < count - 1 ? .045 : .16)]))));
+export const leafGlass = () => glass([[0, 1.69, 2.45, -.196, .196]]);
+
 // Rounded cab cheeks, black windscreen mask and central escape door.
 export function noseShape(front) {
   const { face, box, geometry } = collect(), z = END + .31;

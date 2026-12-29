@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { modelMaterial } from './models.js';
 import { read } from './read.js';
-import { CAR, CARS, DIVIDERS, DOORS, FLOOR, LEAF, PITCH, POLES, SEATS, SIDE, SINGLES, carShape, leafShape, noseShape, tunnelShape } from './train-shape.js';
+import { CAR, CARS, DIVIDERS, DOORS, FLOOR, LEAF, PITCH, POLES, SEATS, SIDE, SINGLES, carGlass, carShape, glassMaterial, leafGlass, leafShape, noseShape, tunnelShape } from './train-shape.js';
+import { setupTrainSound } from './train-sound.js';
 
 // Trains between underground stations. The track file has a row for each track, in the direction of travel. The page makes the
 // tunnel, except in its gaps, where a station has its own.
@@ -16,9 +17,13 @@ const doorsOf = car => [...DOORS.map(z => ({ z, half: LEAF })), ...SINGLES.filte
 const FURNITURE = [...SEATS, ...DIVIDERS, ...POLES].map(([x0, x1, , , z0, z1]) => [x0, x1, z0, z1]);
 const { clamp } = THREE.MathUtils;
 
-export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
-  const material = modelMaterial(2), group = new THREE.Group(), matrix = new THREE.Matrix4(), spot = new THREE.Vector3(), turned = new THREE.Quaternion(),
+export function setupTrains({ scene, prepare, west, north, redraw, camera, lines, muted }) {
+  const sound = setupTrainSound();
+  const material = modelMaterial(2), pane = glassMaterial(), group = new THREE.Group(), matrix = new THREE.Matrix4(), spot = new THREE.Vector3(), turned = new THREE.Quaternion(),
     up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  // Where the page goes on with the tunnel of a station.
+  const mouths = [];
+  let opened;
   let rows = [], asked = false, building = false, shapes, solids = [], still = true, rider;
   scene.add(group);
 
@@ -40,12 +45,14 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
         for (const [low, high] of [...gaps, [row.length, row.length]]) {
           const count = Math.ceil((low - from) / CHUNK);
           for (let i = 0; i < count; i++) row.chunks.push({ from: from + (low - from) * i / count, to: from + (low - from) * (i + 1) / count });
+          for (const [at, on] of [[low, low > 0], [high, high < row.length]]) if (on) mouths.push(place(row, at));
           from = high;
         }
         for (const chunk of row.chunks) chunk.middle = place(row, (chunk.from + chunk.to) / 2);
         return row;
       });
-      shapes = { car: carShape(false), leaf: leafShape(), front: noseShape(true), back: noseShape(false) };
+      opened();
+      shapes = { car: carShape(false), leaf: leafShape(), front: noseShape(true), back: noseShape(false), carGlass: carGlass(), leafGlass: leafGlass() };
       redraw();
     }).catch(error => {
       console.error(error);
@@ -98,8 +105,10 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
   }
 
   function start(row, stop) {
-    const mesh = (shape, count) => Object.assign(new THREE.InstancedMesh(shape, material, count), { frustumCulled: false }), body = new THREE.Group();
+    const mesh = (shape, count, look = material) => Object.assign(new THREE.InstancedMesh(shape, look, count), { frustumCulled: false }), body = new THREE.Group();
     const parts = { car: mesh(shapes.car, CARS), leaf: mesh(shapes.leaf, 12 * CARS), front: mesh(shapes.front, 1), back: mesh(shapes.back, 1) };
+    // The glass moves with what holds it.
+    for (const [name, of] of [['carGlass', 'car'], ['leafGlass', 'leaf']]) Object.assign(parts, { [name]: Object.assign(mesh(shapes[name], parts[of].count, pane), { instanceMatrix: parts[of].instanceMatrix }) });
     body.add(...Object.values(parts));
     // It comes out of the dark, already braking.
     const s = Math.max(HALF + 1, row.stops[stop].at - 230);
@@ -174,6 +183,8 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
       const shut = train.stood > OPEN && !(last && aboard);
       train.held = shut && blocked;
       train.doors = clamp(train.doors + (shut && !blocked ? -dt : train.stood > .8 ? dt : 0) / SLIDE, 0, 1);
+      if (!(last && aboard) && train.stood > OPEN - 1.2 && train.stood - dt <= OPEN - 1.2) sound.doors('warn');
+      else if (train.doors !== before && (!before || before === 1)) sound.doors('move');
       if (shut && !train.doors && !onTrack(row, walker)) {
         train.standing = false;
         train.stop++;
@@ -184,8 +195,9 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
     let goal = stop ? stop.at : Infinity;
     const person = onTrack(row, walker);
     if (person > train.s) goal = Math.min(goal, Math.max(train.s, person - HALF - 4));
-    const left = Math.max(0, goal - train.s);
+    const left = Math.max(0, goal - train.s), before = train.speed;
     train.speed = Math.min(train.speed + PUSH * dt, FAST, Math.sqrt(2 * PUSH * left));
+    train.push = clamp((train.speed - before) / (dt || 1), -1, 1);
     if (left < .02 && goal === stop?.at) {
       Object.assign(train, { s: goal, speed: 0, standing: true, stood: 0 });
     } else train.s += Math.min(left, train.speed * dt);
@@ -259,8 +271,15 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
         if (row.train) pose(row.train);
       }
       if (moved) still = false;
+      // The loudest train is the one to hear. A near one that stands is quieter than one that comes in.
+      const loud = ({ train, distance }) => (1 + train.speed) / (1 + distance / 14);
+      const [near] = rows.filter(({ train }) => train).map(({ train }) => ({ train, distance: rider ? rider.train === train ? 0 : Infinity :
+        Math.max(0, Math.min(...train.cars.map(({ middle }) => middle.distanceTo(camera.position))) - CAR / 2) })).sort((a, b) => loud(b) - loud(a));
+      if (!near || near.distance > 400 || muted()) sound.hush();
+      else sound.play({ travelled: near.train.s, speed: near.train.speed, push: near.train.standing ? 0 : near.train.push ?? 0, distance: near.distance });
       return moved;
     },
+    hush: sound.hush,
     // What to tell a person beside an open door.
     sign(person) {
       for (const { train, stops } of rows) if (train?.doors > .5) for (const car of train.cars) {
@@ -317,6 +336,8 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
       const { x, z } = rider, beside = Math.abs(x) > 1.6 && !doorsOf(car).some(door => Math.abs(z - door.z) < door.half - BODY);
       return Math.abs(x) > APRON || beside;
     },
+    // How far a person has to duck under the top of a door, from 0 to 1. The roof leaves no room for a higher one.
+    get low() { return THREE.MathUtils.smoothstep(Math.abs(rider.x), .85, 1.1) * (1 - THREE.MathUtils.smoothstep(Math.abs(rider.x), 1.45, 1.7)); },
     // A seat within reach, as the place of the eyes of who sits there.
     seat() {
       const { x, z } = rider, near = SEATS.filter(([x0, x1]) => x1 - x0 > .2).map(([x0, x1, , , z0, z1]) => ({ x: (x0 + x1) / 2, z: clamp(z, z0 + .25, z1 - .25) }))
@@ -333,6 +354,9 @@ export function setupTrains({ scene, prepare, west, north, redraw, lines }) {
       const roof = 1.86 - .22 * Math.abs(from.x + free * (to.x - from.x));
       return to.y > roof && to.y > from.y ? Math.min(free, Math.max(0, (roof - from.y) / (to.y - from.y))) : free;
     },
-    leave() { rider = undefined; }
+    leave() { rider = undefined; },
+    mouths,
+    // Call this once the track file is there.
+    opened(then) { opened = then; }
   };
 }

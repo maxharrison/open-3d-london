@@ -44,7 +44,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
-| `trains.js`, `train-shape.js` | Trains between underground stations, their tunnels, and the shapes of both |
+| `trains.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, their tunnels, and the shapes and sounds of them |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
@@ -109,6 +109,10 @@ With `"lines": true` in `index.js`, the page loads `tiles/lines.js` when somebod
 - `doors` is 1 for the right side, -1 for the left and 0 for both.
 
 A train comes while somebody stands on a platform. A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again.
+
+`train-sound.js` makes the sounds of the loudest train: wheels, motors, brakes, and the doors. They are silent in the menu, with the sound off and where there is no sound device. A material named `cap` closes the end of a tunnel in a station. The page takes it away where a track goes on, and leaves it elsewhere.
+
+The roof of the train is as high as the tunnel allows, so its doors are lower than a person. Whoever goes through one ducks a little.
 
 Whoever stands in a door holds all of them. At the end of the line the train says so, and after half a minute it puts out who is still in it. It stops for a person on the track. Trains run only while somebody is on foot below ground, and only the tunnel near the camera exists. A track with stops at only one station, such as a loop, has no trains.
 
