@@ -1,0 +1,55 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-ilona-rose-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529830,
+          181170
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ilona-rose-house.glb",
+        "sha256": "654ce8d8f626a2978003588432201fcd94147dac351b87b9576b98b01c9420c2",
+        "far": "models/ilona-rose-house-far.glb",
+        "far_sha256": "db7b3129741ff06579fbfc6303e5e47d8fe30043d47a6e0742a4265d3d250604",
+        "landmark": true,
+        "replaces": {
+          "way/1149527312": 4
+        },
+        "source": "OSM way/1149527312 v4 for the plan, EA 1 m LiDAR (first return DSM) for the terraces and the roof, and the listed photos for the fronts, the colours and the covered pavement.",
+        "reason": "The terraces, the pink and grey floors and the covered pavement cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Looking_north_on_Charing_Cross_Road.jpg",
+            "author": "APK",
+            "date": "2026-05-10",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Charing_Cross_Road_in_Soho.jpg",
+            "author": "APK",
+            "date": "2026-05-10",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Centre_Point_and_St_Giles_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
