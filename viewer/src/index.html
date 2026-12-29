@@ -229,6 +229,8 @@
   body[data-mode]:not([data-touch], [data-open]) #together div { display: none; }
   body[data-mode]:not([data-touch], [data-open]) #together small:has(+ div:not(:empty)) { display: block; }
   body[data-touch][data-mode] #together { top: calc(212px + var(--top)); right: calc(16px + var(--right)); }
+  /* Sideways, a phone has no room above the button to jump. There the panel stands between the small map and Leave. */
+  @media (max-height: 480px) { body[data-touch][data-mode] #together { top: calc(16px + var(--top)); right: calc(196px + var(--right)); max-width: calc(100vw - 330px - var(--left) - var(--right)); } }
 
   /* The buttons and hints of the map wait while the place of a trip loads. */
   [hidden], body[data-arriving] :is(#modes, #pickHelp, #chips, #touch, #compass), body:not([data-mode]) :is(#hud, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
