@@ -6,6 +6,7 @@ import { indexBuildings, indexGround } from './grid.js';
 import { shapeGround } from './ground.js';
 import { shapeHorizon } from './horizon-shape.js';
 import { builder } from './parts.js';
+import { fetchAll } from './read.js';
 import { trims } from './trims.js';
 
 // Unpack tiles and cells, and work out their shapes, away from the page. So the page never waits for them.
@@ -20,9 +21,7 @@ const cells = new Map();
 const DIGITS = new Uint8Array(128);
 [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'].forEach((digit, i) => { DIGITS[digit.charCodeAt(0)] = i; });
 async function bytesAt(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Unable to load ' + url);
-  const text = new Uint8Array(await response.arrayBuffer()), quote = 34, equals = 61;
+  const text = await fetchAll(url), quote = 34, equals = 61;
   let from = text.indexOf(quote) + 1, to = text.lastIndexOf(quote);
   while (text[to-1] === equals) to--;
   const bytes = new Uint8Array(Math.floor((to - from) * 3 / 4));

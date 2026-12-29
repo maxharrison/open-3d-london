@@ -34,6 +34,19 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: No standing still after choosing Walk
+
+A visitor wrote that the page froze when they chose Walk, and that loading it again helped. Which browser it was is not known. Four causes were found, by visiting the page as a new person with slow lines, slow graphics and requests without an answer.
+
+- One request without an answer held the page up for ever, if it was the list of models, the sky or one of the 29 first pictures. Those of the tiles took two minutes. Now each is asked again after 15 seconds, and the trip starts after 16 to 18 seconds.
+- On slow graphics (Chrome in software) the person appeared, and then the page stood still for 7 to 16 seconds for the first picture of the place. That time now passes before the trip starts. What is left after the start is 3 seconds at most.
+- During the wait the page said only "Loading…" in small letters over a still picture. Now it shows a share that grows, in the middle, and says after 15 seconds that this can take a minute.
+- After a wait of more than about five seconds, the browser refuses to lock the mouse, and moving it does nothing. The page now says "Click to look round with the mouse".
+
+A controller with a stuck button also stopped the page for ever, and after using a controller the first click on the start screen was lost. Going back to the start screen during the wait now cancels the trip.
+
+Checked in Chrome with 50, 10, 4 and 1.5 Mbit/s, with a processor six times slower, with software graphics, lost graphics and a tab that sleeps, and as a new visitor in Firefox and WebKit. All starts but Battersea on foot, which was so before, are as they were. Not checked: a real Windows computer.
+
 ### 2026-12-29: Walk about in the train
 
 A person walks into the train from the platform and about in the car, stands or sits, and walks out at any of the nine stations from Clapham Common to Bank. The train has the shape of the real ones, from `northern-train`. It starts at **Tube at Clapham Common** on the start screen, which shows only on a map with `lines.js`. The maintainer has agreed to `lines.js` and to the mark 2.
