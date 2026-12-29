@@ -571,6 +571,37 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-thirty-casson-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530873,
+          180079
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/thirty-casson-square.glb",
+        "sha256": "6a0c91defdd32f09c97dd0411b7ae5d97fc24ba2818e68edeecf7455304d19d3",
+        "far": "models/thirty-casson-square-far.glb",
+        "far_sha256": "a81729abc8e95a3940478a0b15552bc2c8b9e354de5f3e45a9465e3ad63097ae",
+        "replaces": {
+          "way/535308530": 2
+        },
+        "source": "OSM way/535308530 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "Stone piers and paired balcony stacks above the river",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
     }
   ]
 }
