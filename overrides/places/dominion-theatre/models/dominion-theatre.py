@@ -43,11 +43,6 @@ def quad(m, name, a, b, c, d, look):
     m.add(name, f if np.dot(np.cross(c - a, d - b), look) > 0 else f[:, ::-1])
 
 
-def tri(m, name, a, b, c, look):
-    f = np.array([a, b, c])
-    m.add(name, f if np.dot(np.cross(b - a, c - a), look) > 0 else f[::-1])
-
-
 def flat(m, name, shape, z, up=True):
     """A level face of any outline. z can be a function of the place, for a sloping face."""
     for part in s.get_parts(shape):
@@ -114,22 +109,6 @@ class Slant(Face):
     def __init__(self, m, a, b, inside):
         a, b = np.asarray(a, float), np.asarray(b, float)
         Front.__init__(self, m, *(CORNER + p * U + q * V for p, q in (a, a + (b - a) / np.linalg.norm(b - a), inside)))
-
-
-def turned(m, name, a, b, rings, sides, start=0):
-    """Turn a profile of (radius, z) about an upright axis."""
-    turn = start + np.arange(sides + 1) * 2 * np.pi / sides
-    rows = [np.array([at(a + r * np.cos(t), b + r * np.sin(t), z) for t in turn]) for r, z in rings]
-    for low, high in zip(rows, rows[1:]):
-        t = np.concatenate([np.stack([low[:-1], low[1:], high[1:]], 1), np.stack([low[:-1], high[1:], high[:-1]], 1)])
-        m.add(name, t[np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) > 1e-6])
-
-
-def head(c, half, z0, spring, rise=None, steps=10):
-    """The outline of an opening with a round or a flatter head."""
-    rise = half if rise is None else rise
-    t = np.linspace(0, np.pi, steps + 1)
-    return s.Polygon([(c - half, z0), (c + half, z0), *((c + half * np.cos(a), spring + rise * np.sin(a)) for a in t)])
 
 
 def behind(ring):
