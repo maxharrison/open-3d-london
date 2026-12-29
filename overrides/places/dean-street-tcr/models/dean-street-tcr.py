@@ -1,23 +1,34 @@
 """The flats over the Dean Street entrance of Tottenham Court Road station, on the corner of Oxford Street: a grid of dark metal
 with tall windows and golden panels, a folded parapet and a golden top that stands back.
-All heights are above the sea. The model stands on the entrance hall of the station model, whose roof is at 33.58 m, and starts
-at 33.55 m, inside that roof. OSM way/1208105511 gives the plan. The 1 m survey is older than the flats and shows only the hall
+This model needs the station model in the place tottenham-court-road-tube. Its entrance hall, called dean, fills most of the
+ground floor, and the flats stand on its roof at 33.58 m. The hall is a plain rectangle and leaves out a strip of the plan along
+Oxford Street and Great Chapel Street. The dark shop front of this model fills that strip, .03 m clear of the hall. The entrance
+in Dean Street and the escalators are on the other side of the hall.
+All heights are above the sea. OSM way/1208105511 gives the plan. The 1 m survey is older than the flats and shows only the hall
 at 34 m, so the heights come from the photo of Dean Street: a camera fitted to the plan gives 51.9 m for the parapet. The
-golden top, 54.6 m, is less certain, because it stands back by a depth that is a guess.
+golden top, 54.6 m, is less certain, because it stands back by a depth that is a guess. The shop front to Oxford Street has the
+columns and the openings of the photo, with plain dark panels.
 The photo shows the front to Oxford Street and the first 15 m in Dean Street, with the first bays of the lower part.
-Not in any photo, so guessed: the rest of Dean Street, the other two sides, which repeat the lower part, and the roof."""
+Not in any photo, so guessed: the rest of Dean Street, the other two sides, which repeat the lower part, the shop front in Great Chapel
+Street and the roof."""
 from pathlib import Path
 
 import numpy as np
 import shapely as s
 from kit import Front, Model
 
-MATERIALS = {"dark": (0x434851, .2, .5), "gold": (0xB5A673, .3, .5), "glass": (0x55656F, .4, .12), "roof": (0x8A8883, 0, .95)}
+MATERIALS = {"dark": (0x434851, .2, .5), "gold": (0xB5A673, .3, .5), "glass": (0x55656F, .4, .12), "roof": (0x8A8883, 0, .95), "panel": (0x202226, .2, .35)}
 E0, N0, STREET = 529558, 181302, 26.1
 p = lambda e, n: (529000 + e - E0, 181000 + n - N0)
 NW, SW, SE, BEND2, BEND, NE = p(537.93, 321.02), p(552.74, 277.34), p(579.38, 285.92), p(568.5, 308.29), p(564.72, 316.06), p(561.78, 325.3)
 PART = tuple(np.array(NW) + (np.array(SW)-NW)/np.linalg.norm(np.array(SW)-NW)*9.7)     # The tall part ends here in the west
 BASE = 33.55
+FOOT, LINTEL = 23.9, STREET+5.5                             # The foot of the shop front, and the top of its openings
+# The hall of the station model: a corner, the way in from Dean Street, and the way to the south. It is 25 m deep and starts
+# 18.12 m north of that corner.
+HALL, INTO = np.array(p(570.2, 308.5)), np.array([-.94, -.342])/np.hypot(.94, .342)
+ALONG = np.array([-INTO[1], INTO[0]])
+CLEAR = .03
 GRID, SECOND, THIRD = STREET+8.0, STREET+14.7, STREET+21.5  # The foot of the grid, and the lines over each pair of floors
 TOP, CROWN = STREET+25.8, STREET+28.5                       # The parapet of the tall part and its golden top
 LOW, STEP = STREET+20.9, STREET+25.6                        # The same for the lower part
@@ -165,6 +176,34 @@ def crown(m, ring, inset, h0, h1, far, wave=.35):
                 w.box("dark", u-.012, u+.012, h0, h1-wave, 0, .012, (0, 1, 3, 4, 5))
 
 
+def shops(m, far):
+    """The strip of ground floor that the hall leaves out, with dark panels between columns."""
+    hall = lambda x, y: tuple(HALL + INTO*x + ALONG*y)
+    clear = s.Polygon([hall(-30, -18.12-CLEAR), hall(25+CLEAR, -18.12-CLEAR), hall(25+CLEAR, 60), hall(-30, 60)])
+    whole = [NW, SW, SE, BEND2, BEND, NE]
+    strip = s.Polygon(whole if far else shift(whole, [-.36, 0, 0, 0, 0, -.36])).difference(clear)
+    strip = max(s.get_parts(strip), key=lambda q: q.area)
+    m.prism("dark", list(strip.exterior.coords)[:-1], FOOT, BASE)
+    for a, b in ((NE, NW), (NW, SW)):
+        w = wall(m, a, b)
+        L, n = w.width, round(w.width/6.1)
+        holes = [s.box(L*k/n+1.15, FOOT, L*(k+1)/n-.85, LINTEL) for k in range(n)]
+        if far:
+            for hole in holes:
+                w.relief("panel", hole, 0, .03, "none")
+            continue
+        w.relief("dark", s.box(0, FOOT, L, BASE).difference(s.union_all(holes)), -.36, 0)
+        for hole in holes:
+            x0, _, x1, y1 = hole.bounds
+            w.relief("panel", hole, -.36, -.3, "none")
+            w.box("dark", x0-.12, x0, FOOT, y1+.12, -.05, .12, (0, 4))
+            w.box("dark", x1, x1+.12, FOOT, y1+.12, -.05, .12, (0, 4))
+            w.box("dark", x0, x1, y1, y1+.12, -.05, .12, (3, 4, 5))
+            for x in np.linspace(x0, x1, 4)[1:-1]:
+                w.box("dark", x-.025, x+.025, FOOT, y1, -.3, -.27, (0, 1, 4))
+        w.box("dark", 0, L, STREET+6.8, STREET+6.92, -.05, .1, (4,))
+
+
 def build(far=False):
     m = Model(MATERIALS)
     tall, low = [NW, PART, BEND, NE], [PART, SW, SE, BEND2, BEND]
@@ -173,6 +212,7 @@ def build(far=False):
     m.prism("dark", shift(low, [-gap, -gap, -gap, -gap, 0]), BASE, LOW-.4, "roof")
     flat(m, "dark", s.Polygon(tall), BASE, True)
     flat(m, "dark", s.Polygon(low), BASE, True)
+    shops(m, far)
     side(m, NE, NW, OXFORD, TOP, far)
     side(m, BEND, NE, DEAN, TOP, far)
     side(m, NW, PART, [(cells[::-1], h0, h1) for cells, h0, h1 in DEAN], TOP, far)
