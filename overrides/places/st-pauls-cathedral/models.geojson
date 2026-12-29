@@ -22,7 +22,7 @@
         "file": "models/st-pauls-cathedral.glb",
         "sha256": "126c0a1972eacb99fa3efae1ccc7bb76d643fde4e2602f94c1699924ea85553c",
         "far": "models/st-pauls-cathedral-far.glb",
-        "far_sha256": "cdc7f0c732bc93753ca5bbeede5f3844f9d92b22768af0d6ab8a4097d29cb75e",
+        "far_sha256": "89c6f7eb479b302537685a5fe8d0b485863e9f77e2e4b20bab3b76a616de47e4",
         "landmark": true,
         "replaces": {
           "way/369161987": 52,
