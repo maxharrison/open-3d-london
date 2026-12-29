@@ -17,7 +17,7 @@ MIDDLE, TURN = np.array([532000., 180460.]), np.radians(-2.9553917)
 ALONG = np.array([[np.cos(TURN), np.sin(TURN)], [-np.sin(TURN), np.cos(TURN)]])
 COLOURS = {"brick": (0x74695e, 0, .9), "brick:red": (0x685049, 0, .9), "brick:lattice": (0x736b63, 0, .9),
            "brick:hole": (0x57504a, 0, .95), "glass": (0x4a555c, 0, .25),
-           "panel": (0xa4b9b2, 0, .35), "ledge": (0xa9a397, 0, .8), "iron": (0x2b2c2e, 0, .6), "roof": (0x626264, 0, .9)}
+           "panel": (0xa4b9b2, 0, .35), "ledge": (0xa9a397, 0, .8), "iron": (0x2b2c2e, 0, .6), "paving": (0x4d5055, 0, .9), "roof": (0x626264, 0, .9)}
 FOOT = 0                            # 3 m below the lowest ground, which is the foot of the ramp
 
 # The power station.
@@ -281,7 +281,7 @@ def entrances(m, far=False):
             g.box("iron", 0, g.length, 19.55, 19.65, -.16, -.06)
         back.close()
         # The survey rounds the ground off along the walls. This floor carries the paving on to the doors.
-        m.slab("roof", [(x0, 24.4), (x1, 24.4), (x1, 30.4), (x0, 30.4)], [5.97] * 4, .5)
+        m.slab("paving", [(x0, 24.4), (x1, 24.4), (x1, 30.4), (x0, 30.4)], [5.97] * 4, .5)
 
 
 def ramp(m, far=False):
@@ -293,7 +293,7 @@ def ramp(m, far=False):
     for path, wall, edge, q in ((north, -5.75, .4, 1), (south, -24.95, -31.0, -1)):
         for (a, h, g), (b, k, l) in zip(path, path[1:]):
             c = [((a, wall), h), ((b, wall), k), ((b, edge), l), ((a, edge), g)][::q]
-            m.slab("roof", [p for p, _z in c], [z for _p, z in c])
+            m.slab("paving", [p for p, _z in c], [z for _p, z in c])
             f = Flat(m, *(((a, wall), (b, wall)) if q > 0 else ((b, wall), (a, wall))), 0, 1)
             x, y = (h, k) if q > 0 else (k, h)
             f.relief("ledge", s.Polygon([(0, FOOT), (f.length, FOOT), (f.length, y), (0, x)]), 0, 0, "none")
@@ -301,11 +301,11 @@ def ramp(m, far=False):
         # Its west end and its outer side, where they stand a little out of the ground.
         a, h, g = path[0]
         c = [[a, FOOT, -wall], [a, FOOT, -edge], [a, g, -edge], [a, h, -wall]][::-q]
-        m.add("roof", [[c[0], c[1], c[2]], [c[0], c[2], c[3]]])
+        m.add("paving", [[c[0], c[1], c[2]], [c[0], c[2], c[3]]])
         f = Flat(m, *(((path[-1][0], edge), (a, edge)) if q > 0 else ((a, edge), (path[-1][0], edge))), 0, 1)
         top = [(abs(p[0] - (path[-1][0] if q > 0 else a)), p[2]) for p in path]
-        f.relief("roof", s.Polygon([(0, FOOT), (f.length, FOOT), *sorted(top, reverse=True)]), 0, 0, "none")
-    m.slab("roof", [(-86.0, -31.0), (-82.3, -31.0), (-82.3, .4), (-86.0, .4)], [6.0, 6.0, 6.03, 6.03], .24, "ledge")
+        f.relief("paving", s.Polygon([(0, FOOT), (f.length, FOOT), *sorted(top, reverse=True)]), 0, 0, "none")
+    m.slab("paving", [(-86.0, -31.0), (-82.3, -31.0), (-82.3, .4), (-86.0, .4)], [6.0, 6.0, 6.03, 6.03], .24, "ledge")
     rail(m, (-86.0, -24.95), (-86.0, -5.75), 6.0, 6.02, far)
     f = Flat(m, (-86.05, -5.75), (-86.05, -24.95), 0, 1)
     if not far:
@@ -368,25 +368,10 @@ def station(far=False):
             f.box("brick", .2 + k * .655, .5 + k * .655, 28.0, 29.6, .24, .42, (1, 4))
     crest(f, 0, f.length, TOP, far=far)
     f.close()
-    # The new wall of latticed brick between it and the Blavatnik Building, with a tall slit and the south entrance.
-    f = Flat(m, (-33.0, SOUTH - .1), (-2.2, SOUTH - .1), FOOT, TOP, "brick:lattice")
-    if far:
-        f.flat("glass", 14.1, 15.2, 14.0, 31.0, .06)
-        f.flat("glass", 10.0, 22.9, 5.4, 9.2, .06)
-        f.flat("iron", 23.5, 30.5, 5.4, 10.0, .06)
-    else:
-        f.window(14.1, 15.2, 14.0, 31.0, .5, 0, 5, side="ledge")
-        f.window(10.0, 22.9, 5.0, 9.2, .8, 8, 0, side="ledge")
-        f.window(23.5, 30.5, 5.0, 10.0, .4, 11, 0, glass="iron")
-        f.box("ledge", 0, f.length, TOP - .25, TOP, -.4, .06, (0,))
+    f = Flat(m, (WEST, STEP), (-75.5, STEP), FOOT, TOP)
+    f.flat("brick:red", 0, f.length, FOOT, RED, .02)
     f.close()
-    # The corner beside the Blavatnik Building in the west. That one leans away from it as it rises.
-    for a, b, name in (((WEST, STEP), (-75.5, STEP), "brick"), ((-75.5, STEP), (-75.5, -37.5), "brick:lattice")):
-        f = Flat(m, a, b, FOOT, TOP, name)
-        if name == "brick":
-            f.flat("brick:red", 0, f.length, FOOT, RED, .02)
-        f.close()
-        crest(f, 0, f.length, TOP, far=far)
+    crest(f, 0, f.length, TOP, far=far)
     # The walls over the substation and at the east end, with one group of tall windows for the Turbine Hall.
     for a, b, top in (((50.3, SOUTH), (50.3, STEP), TOP), ((50.3, STEP), (EAST, STEP), 31.0), ((EAST, STEP), (EAST, -19.6), 31.0),
                       ((EAST, -19.6), (74.0, -19.6), 31.0), ((74.0, 20.7), (EAST, 20.7), TOP), ((EAST, 20.7), (EAST, NORTH), TOP)):
@@ -477,7 +462,7 @@ SLITS = [(51.6, 52.3, {(0, "low"): (0, .72), (1, "high"): (.55, 1), (2, "low"): 
          (20.0, 21.2, {(1, "low"): (.05, 1), (0, "high"): (0, .5), (2, "low"): (.94, 1)}), (17.0, 17.7, {(1, "low"): (.25, .8)})]
 
 
-def lattice(f, skin):
+def lattice(m, skin, at, flip=False):
     """The open brickwork: every other brick is left out. Drawn larger than it is, or it would flicker from a distance."""
     x0, y0, x1, y1 = skin.bounds
     skin = skin.buffer(-.45)
@@ -489,8 +474,9 @@ def lattice(f, skin):
     keep = s.contains_xy(skin, x, y)
     x, y = x[keep], y[keep]
     a, b, c, d = (np.stack([x + p * .26, y + q * .13], 1) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1)))
-    a, b, c, d = (f.at(q, .03) for q in (a, b, c, d))
-    f.m.add("brick:hole", np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]))
+    a, b, c, d = (at(q, .03) for q in (a, b, c, d))
+    v = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+    m.add("brick:hole", v[:, ::-1] if flip else v)
 
 
 def blavatnik(far=False):
@@ -542,7 +528,7 @@ def blavatnik(far=False):
         skin = f.shape.difference(s.union_all(holes)) if holes else f.shape
         f.draw("brick:lattice", skin, 0)
         if not far:
-            lattice(f, skin)
+            lattice(m, skin, f.at)
     # The ground floor of glass on the plaza, and doors on the other sides.
     e, w = facets[0, "low"], facets[2, "low"]
     x0, x1 = e.shape.bounds[0], e.shape.bounds[2]
@@ -564,6 +550,24 @@ def blavatnik(far=False):
         if not far:
             f.draw("ledge", s.box(x - .72, f.up(h0), x - .55, f.up(h1)).intersection(f.shape), .1)
             f.draw("ledge", s.box(x + .55, f.up(h0), x + .72, f.up(h1)).intersection(f.shape), .1)
+    # Two walls of the same brick join it to the power station: one on the plaza with a tall slit and the south entrance,
+    # and the corner in the west. The building leans away from both as it rises.
+    f = Flat(m, (-33.0, SOUTH), (-2.2, SOUTH), FOOT, TOP, "brick:lattice")
+    if far:
+        f.flat("glass", 14.1, 15.2, 14.0, 31.0, .06)
+        f.flat("glass", 10.0, 22.9, 5.4, 9.2, .06)
+        f.flat("iron", 23.5, 30.5, 5.4, 10.0, .06)
+    else:
+        f.window(14.1, 15.2, 14.0, 31.0, .5, 0, 5, side="ledge")
+        f.window(10.0, 22.9, 5.0, 9.2, .8, 8, 0, side="ledge")
+        f.window(23.5, 30.5, 5.0, 10.0, .4, 11, 0, glass="iron")
+    g = Flat(m, (-75.5, STEP), (-75.5, -37.5), FOOT, TOP, "brick:lattice")
+    for w in (f, g):
+        w.close()
+        if not far:
+            skin = s.box(0, 5.6, w.length, TOP - .3).difference(s.union_all(w.holes))
+            lattice(m, skin, w.map, w.flip)
+            w.box("ledge", 0, w.length, TOP - .25, TOP, -.4, .06, (0,))
     # The walls go straight down below the ground.
     ring = BASE[::-1]
     ring = np.asarray(s.geometry.polygon.orient(s.Polygon(ring)).exterior.coords)

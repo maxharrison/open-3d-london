@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/tate-modern.glb",
-        "sha256": "fbdcbe22531cd30aa6b68bbab2d1c65ba106ab371c0d262a781c0d501d173447",
+        "sha256": "ccbca30a5eb1f1abac0f8eebf760755f84c12e21785d32b6b1b12d22fcc4e63e",
         "far": "models/tate-modern-far.glb",
-        "far_sha256": "2434043344b6e5d577d2ca2272b8e727c1f9b516313d330737839e69f2a8473d",
+        "far_sha256": "d4d742fb7eb2942caffeef4da68791c429095798863b2dac5511ee83b4cdbfb4",
         "alone": true,
         "level": 0,
         "replaces": {
@@ -101,9 +101,9 @@
       "properties": {
         "action": "add",
         "file": "models/blavatnik-building.glb",
-        "sha256": "09e4f9cd1f482d1f9af55135c5a46aedf4d9f46053b2f577dc5cd3c5afc6c146",
+        "sha256": "98382161146995b86811889f93e59b03a1ce2c935f8abc74108e1610b588cd76",
         "far": "models/blavatnik-building-far.glb",
-        "far_sha256": "1d696d575e431259272baad7c784286a74649dda889a2c748b78fad0970effa5",
+        "far_sha256": "4c9599b86e6e4331c0fa0438a248cdb8cb4d6d6d7e00df37b906e8a921116ad1",
         "alone": true,
         "level": 0,
         "replaces": {
