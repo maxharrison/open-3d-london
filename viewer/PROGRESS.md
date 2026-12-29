@@ -36,11 +36,11 @@ Newest first.
 
 ### 2026-12-29: Search for a street or place
 
-A field on the start screen and in the menu finds 39,000 streets, squares, parks, stations, sights, pubs and areas by name, without any other service. README.md says how under "Interface". The names come from a sample so far. The generator writes `tiles/search.js` after version C, and until then no map shows the field.
+A field on the start screen and in the menu finds 39,000 streets, squares, parks, stations, sights, pubs and areas by name, without any other service. README.md says how under "Interface". The generator writes the names to `tiles/search.js`, and a map without that file shows no field.
 
-Checked with the sample on the tiles from Clapham Common to Euston: 55 ways to type a name, 3 to 8 ms for each key. 31 trips from the search, on foot, by bike, by car and by plane. The keys, the mouse, the menu during a walk, postcodes, a file that does not come, and a map without the file. The start screen still fits in a window of 620 pixels. It works in Chrome, Firefox and WebKit.
+Checked on the tiles from Clapham Common to Euston: 55 ways to type a name, 3 to 8 ms for each key. 31 trips from the search, on foot, by bike, by car and by plane. The keys, the mouse, the menu during a walk, postcodes, a file that does not come, and a map without the file. The start screen still fits in a window of 620 pixels. It works in Chrome, Firefox and WebKit.
 
-Also 28 names with a mistake, such as "tottenam court road" and "claphan comon", in at most 44 ms, and ten bridges.
+Also 28 names with a mistake, such as "tottenam court road" and "claphan comon", in at most 44 ms, and ten bridges. Then with the first file of the generator: the same names, and 40 streets drawn from those with the least certain bearing. In 39 the person starts in the street and runs along it. The other one is a short close.
 
 Open: no real phone was tested, only its size and touch in Chrome. A word that only sounds alike, such as Gloster for Gloucester, finds the wrong street. A walk to Hungerford Bridge, which carries only trains, starts on one of its piers.
 
