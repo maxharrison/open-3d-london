@@ -24,6 +24,7 @@ import { vehicles } from './vehicles.js';
 import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
+import { setupTogether } from './together.js';
 import { setupTracks } from './tracks.js';
 import { setupTrains } from './trains.js';
 import { setupVisits } from './visits.js';
@@ -321,6 +322,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     // At street level it hides the edge of what is drawn.
     const water = ground.some(mesh => mesh.userData.water && frustum.intersectsObject(mesh)) || models.wet(frustum);
     if (!pictured) return;
+    together.update(now);
     if (timing) clock.begin();
     if (low) render(now, 100, 1500, water, 1500);
     else render(now, Math.max(0, distance - 400) * .3, distance + 2800, water);
@@ -431,7 +433,19 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     if (models.depth(travel.pos) > 2) return;
     return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) && !models.depth({ x, y: y - 2.5, z }) };
   } });
-  const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
+  const together = setupTogether({ scene, camera, redraw, prepare, origin, mine: () => driving.shape || cycling.shape || roaming.shape,
+    visit({ way, x, y, z, q }) {
+      const heading = new THREE.Euler().setFromQuaternion(q, 'YXZ').y, mode = way === 'fly' && !ui.touch ? 'fly' : 'walk', held = document.pointerLockElement;
+      stopFocus();
+      travel.stop();
+      ui.close();
+      // Start beside the other one. A phone cannot fly, so it goes to the street below.
+      const start = () => roaming.startAt(mode, { x: x - 2 * Math.cos(heading), y: mode === way || way !== 'fly' ? y : 0, z: z + 2 * Math.sin(heading), heading });
+      // The menu opens when the mouse gets free while somebody walks, so wait until it is.
+      if (held) document.addEventListener('pointerlockchange', start, { once: true });
+      else start();
+    } });
+  const minimap = setupMinimap({ travel, cells: stream.cells, area, origin, others: () => together.people });
   // The places of the start screen that this map holds.
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
@@ -510,8 +524,11 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
       const link = LINK + [...grid(aim), ...camera.position.clone().sub(aim)].map(v => +v.toFixed(1)).join();
       return `BNG E${east.toFixed(1)} N${north.toFixed(1)} · height ${up.toFixed(1)} m · ${doing}, looking to ${Math.round(bearing) % 360}°, ${Math.abs(Math.round(tilt))}° ${tilt < 0 ? 'down' : 'up'} · ${link}`;
     },
+    // Whoever plays together brings a friend into the room too.
+    link() { return together.joined ? this.place().replace('#', together.query + '#') : this.place(); },
+    joined: () => together.joined,
     // A link that starts the same trip at this place and looks the same way. In the air it opens only the view.
-    link() {
+    place() {
       const mode = roaming.walking ? 'walk' : cycling.active ? 'cycle' : driving.active && 'drive';
       if (!mode) return this.where().split(' · ').at(-1);
       const { x, y, z } = travel.pos, bearing = (Math.PI - (mode === 'walk' ? travel.outlook : travel.heading)) * 180 / Math.PI;

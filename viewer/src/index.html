@@ -214,6 +214,22 @@
   td { padding: 5px 0; border-top: 1px solid #ffffff1f; width: 34%; vertical-align: top; }
   td:first-child { width: 32%; padding-right: 12px; }
 
+  /* Other people. The card for updates makes room for them. */
+  #names { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  #names p { position: absolute; top: 0; left: 0; padding: 1px 7px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  #together { position: absolute; top: calc(16px + var(--top)); right: calc(74px + var(--right)); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; max-width: min(380px, 100vw - 180px); padding: 8px 10px; border-radius: 12px; background: #1a242be0; font-size: 14px; }
+  #together input { width: 9em; padding: 5px 9px; border: 1px solid #ffffff73; border-radius: 8px; background: #0006; color: inherit; font: 16px system-ui; }
+  #together button { padding: 5px 11px; border-radius: 8px; background: #f4f3ea; color: #101a20; font-weight: 600; }
+  #together p { font-size: 12.5px; color: #d5dcdf; }
+  #together div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  #together div button { padding: 2px 8px; color: #fff; font-size: 13px; }
+  #together :is(span, div):empty, #together small { display: none; }
+  body:has(#together) .updates { display: none; }
+  /* While the mouse looks around, it cannot click on a name. */
+  body[data-mode]:not([data-touch], [data-open]) #together div { display: none; }
+  body[data-mode]:not([data-touch], [data-open]) #together small:has(+ div:not(:empty)) { display: block; }
+  body[data-touch][data-mode] #together { top: calc(212px + var(--top)); right: calc(16px + var(--right)); }
+
   /* The buttons and hints of the map wait while the place of a trip loads. */
   [hidden], body[data-arriving] :is(#modes, #pickHelp, #chips, #touch, #compass), body:not([data-mode]) :is(#hud, #minimap, #strip), body[data-mode]:not([data-open="picker"]) :is(#modes, #pickHelp),
   body:is([data-mode], [data-open]) #compass, body[data-open="menu"] :is(#modes, #pickHelp, #hud, #chips, #minimap, #strip, #note, #open),

@@ -1,6 +1,9 @@
-// The list of people who want updates by email. Cloudflare runs this for /updates and /visits only, and serves all else as files.
+// The list of people who want updates by email. Cloudflare runs this for /updates, /visits and /play only, and serves all else as files.
 import { CONSENT } from '../src/consent.js';
+import { play } from './room.js';
 import { count } from './visits.js';
+
+export { Room } from './room.js';
 
 const page = (title, rest) => new Response(`<!doctype html>
 <html lang="en-GB">
@@ -58,6 +61,7 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === '/updates/leave') return leave(request, env);
     if (pathname === '/visits') return count(request, env);
+    if (pathname === '/play') return play(request, env);
     if (pathname !== '/updates') return answer(404);
     return request.method === 'POST' ? join(request, env) : answer(405);
   }

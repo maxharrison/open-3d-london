@@ -34,6 +34,24 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: Play together with a secret link
+
+Whoever opens the page with the secret link can give a name and see up to 31 other people walk, cycle, drive and fly. See **Play together** in the README. Without the link nothing changes.
+
+Checked with `wrangler dev` and Chrome, with two windows and 30 pretended people in one room:
+
+- 60 frames a second on an M5, at 1100 × 700.
+- Others are 1.8 m behind on foot, 0.8 m on a bike, 5 m in a car and 10 m in a plane, which is the 0.18 seconds.
+- The room refuses a wrong secret, another site, the 33rd person, numbers off the map and a flood of messages.
+- A person of an unknown kind does not break the page of the others.
+- Going to somebody works from the start screen, while walking and while flying, and on a page the size of a phone.
+- Without the link the page opens no connection, and from disk it shows nothing. When the line breaks, the trip goes on alone, and the page connects again by itself.
+- In WebKit, with the security headers of the site, four others show. The email list and the visits work as before.
+
+Not checked: a real phone, a controller, Firefox, walking in Safari, a slow line, and the live server.
+
+Left over: trains are not shared, everybody looks the same, and a car disappears for the others when its driver gets out.
+
 ### 2026-12-29: Search for a street or place
 
 A field on the start screen and in the menu finds 39,000 streets, squares, parks, stations, sights, pubs and areas by name, without any other service. README.md says how under "Interface". The generator writes the names to `tiles/search.js`, and a map without that file shows no field.

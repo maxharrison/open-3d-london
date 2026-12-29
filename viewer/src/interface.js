@@ -238,7 +238,7 @@ export function setupInterface() {
     return [
       mode && ['Continue', close],
       // In a train there is no place to come back to.
-      !does.aboard() && ['Copy a link to this place', share],
+      !does.aboard() && ['Copy a link to this place' + (does.joined() ? ' and the room' : ''), share],
       ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
@@ -554,6 +554,7 @@ export function setupInterface() {
   // Drawing the list anew between the press and the release would lose the click.
   addEventListener('click', () => using());
   addEventListener('keydown', e => {
+    if (e.target.closest?.('#together')) return;
     if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates')) return;
     // The search field keeps all keys but these. A phone has them too, so they say nothing about a computer.
     if (e.target === field) {
@@ -621,7 +622,7 @@ export function setupInterface() {
       say(text, 60000);
       addEventListener('pointerup', () => { if (note.textContent === text) say(text, 1000); }, { once: true });
     },
-    openMenu, openStart, say, flash, report,
+    openMenu, openStart, close, say, flash, report,
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },

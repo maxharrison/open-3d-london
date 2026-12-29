@@ -7,7 +7,7 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // Draw a round crop of the static overhead map, with the way ahead at the top. On the ground it stays close.
 // In the air it shows more of the city the higher and faster the plane is.
 // build.py cuts the map into two pictures for each cell of 768 m, plus one small one of everything. Click to drive from the nearest road.
-export function setupMinimap({ travel, cells, area, origin }) {
+export function setupMinimap({ travel, cells, area, origin, others }) {
   const canvas = document.querySelector('#minimap canvas'), caption = document.querySelector('#strip');
   const context = canvas.getContext('2d');
   let zoom = 1, scale = 1, turn = 0, flew = false, last = 0, squares = new Map(), overview;
@@ -65,6 +65,17 @@ export function setupMinimap({ travel, cells, area, origin }) {
     for (const [name, picture] of squares) if (!shown.has(name)) picture.bitmap?.close();
     squares = shown;
     if (flight && !flight.spec.vertical) drawStrips(px, pz, half, ratio, dot);
+    // Other people. Whoever is outside the map is a smaller dot at its edge.
+    for (const { object: { position }, colour } of others()) {
+      const x = (position.x - px) * ratio, y = (position.z - pz) * ratio, held = Math.min(1, (half - 9 * dot) / (Math.hypot(x, y) || 1));
+      context.beginPath();
+      context.arc(x * held, y * held, (held < 1 ? 4.5 : 6) * dot, 0, 7);
+      context.fillStyle = colour;
+      context.strokeStyle = '#fff';
+      context.lineWidth = 2 * dot;
+      context.fill();
+      context.stroke();
+    }
     context.save();
     context.rotate(Math.PI - heading);
     const r = 9 * dot;
