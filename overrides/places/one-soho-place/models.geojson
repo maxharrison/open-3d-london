@@ -28,8 +28,7 @@
           "way/1147371744": 1,
           "way/1147371741": 2,
           "way/1147371742": 1,
-          "way/1147371743": 2,
-          "way/567293542": 1
+          "way/1147371743": 2
         },
         "source": "OSM way/1147371744 v1 and its parts for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the floors, the bays, the entrance and the roof.",
         "reason": "The dark bands and ledges, the glass box over the entrance of the Tube and the storeys that stand back cannot be described with tags.",
