@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { detail } from './detail.js';
-import { linear, sky, windows } from './materials.js';
+import { linear, sky, tubes, windows } from './materials.js';
 
 // Each light sets the sun, as a colour, strength, compass bearing and height in degrees, the fill
 // from the sky and ground, and the sky itself. lit is the share of windows with a lamp on.
@@ -42,6 +42,7 @@ export function setupLight(renderer, scene, redraw) {
     sky.sunshine.value.fromArray(sun.color.toArray()).multiplyScalar(strength / Math.PI);
     windows.lit.value = chosen.lit;
     windows.lamp.value = chosen.lamp;
+    tubes.tube.value = .62 / chosen.exposure;
   }
   light.resize = () => {
     sun.shadow.mapSize.setScalar(detail.shadows);

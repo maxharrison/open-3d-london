@@ -3,7 +3,7 @@ import { indexSolid, wallGrid } from './grid.js';
 
 // Sample the visible ground triangles, including their smoothed heights, and the building walls.
 // worker.js sorts them into squares. Ask only what lies near.
-export function setupCollision(stream, models, copies) {
+export function setupCollision(stream, models, copies, trains) {
   const made = new WeakMap();
   let parked, known = 0, grounded = true;
   // Each source has its walls or triangles, and where its own corner lies, which is a multiple of 4 m.
@@ -126,7 +126,8 @@ export function setupCollision(stream, models, copies) {
           for (let i = 0; i < list.length; i += 3) point.fromArray(list, i).applyMatrix4(mesh.matrixWorld).toArray(list, i);
           return { list, index: indexSolid(list) };
         });
-        return place(index, { x: 0, z: 0 }, { list, width: 3, step: 1 });
+        // Only people walk into a model that goes below ground.
+        return { ...place(index, { x: 0, z: 0 }, { list, width: 3, step: 1 }), stairs: Boolean(mesh.userData.below) };
       })];
     }
     walls = [...blocks, ...nearby].map(block => block.walls);
@@ -140,6 +141,8 @@ export function setupCollision(stream, models, copies) {
     // Hand-made models add their own walls, such as a railing in front of the building.
     for (const model of models.near(point)) walls.push({ x: 0, z: 0, ...once(model, () => lines(model.walls)) });
     if (parked) walls.push(parked);
+    const cars = trains.walls(point);
+    if (cars.length) walls.push({ x: 0, z: 0, ...once(cars, () => lines(cars)) });
     // Lamps, post boxes and construction sites stop a car, but the camera goes past them.
     posts = copies.map(part => part.solids(point)).filter(things => things.length).map(things => ({ x: 0, z: 0, ...once(things, () => lines(things)) }));
   }
@@ -163,7 +166,7 @@ export function setupCollision(stream, models, copies) {
   function height(x, z, y, limit = .85, roadsOnly = false) {
     let best;
     const off = h => h > y + .35 ? h - y : Math.max(0, y - h);
-    heights(nearby.map(tile => tile.surfaces), x, z, (h, kind) => {
+    heights(nearby.filter(tile => !tile.stairs).map(tile => tile.surfaces), x, z, (h, kind) => {
       if (kind & 2 || (roadsOnly && !(kind & 1))) return;
       if (Math.abs(h - y) < limit && !(off(h) > off(best) || (off(h) === off(best) && h < best))) best = h;
     });

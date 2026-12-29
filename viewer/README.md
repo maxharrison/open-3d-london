@@ -44,6 +44,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
+| `trains.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, their tunnels, and the shapes and sounds of them |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
@@ -83,6 +84,48 @@ The depth buffer is reversed and holds floating-point numbers. It keeps surfaces
 A hand-made model replaces its generated building when the camera comes within 250 m plus four times the model's radius, and goes again 20% farther out. Where a model has a simple file, that one shows beyond this distance, and it is always the solid shape. The walls and roofs of the generated building then count for nothing but the free camera, which stays above them. Without a simple file, the generated building shows from afar, and its walls stop people and vehicles, along with any barriers the model lists. The format is in [`overrides/docs/MODELS.md`](../overrides/docs/MODELS.md).
 
 A model can have parts that turn, such as the London Eye. `asset.extras.turn` in its GLB file gives a `point` and the direction of the `axis`, the `seconds` of a turn and how many `riders` there are. Materials whose names begin with `turn-` turn with the wheel. Those with `ride-` are the riders, one after the other and all alike. They move along the circle and stay upright, and their glass has no lamps behind it at dusk. The angle follows the clock, so everybody sees the same. Close to such a model the page draws on at rest, more often the nearer it is. The solid shape stands still. A material named `water` keeps its base colour and gets waves and reflections. It has to be flat and level.
+
+## Below ground
+
+A person can walk from the street into a model such as a Tube station. The ground tiles have no triangles where the stairs are, and people walk on the simple file of the model, which has ramps in place of steps. `asset.extras.underground` in both GLB files says that a model goes below ground. Its height 0 is the street.
+
+- A few steps down, daylight gives way to a light of its own, the same at any time of day. A material named `lamp` shines.
+- A file that lies wholly below the street, such as a platform, loads when somebody is on the stairs, and shows only to those below ground. The rest of the station loads within 100 m.
+- Beside a platform edge, a jump is high enough to climb up from the track.
+- Bikes and cars stop at the top of the stairs.
+
+In `models.js`, a simple file with the mark 2 loads only within 1.5 km, so that the stations do not all load at the start.
+
+### Trains
+
+With `"lines": true` in `index.js`, the page loads `tiles/lines.js` when somebody goes below ground. It has one row for each track, in the direction of travel:
+
+```js
+[line, direction, [x, y, z, ...], [[from, to], ...], [[station, stop, doors], ...]]
+```
+
+- The points are the top of the rails, in metres from the origin of the map, like the places in `models.js`.
+- `from`, `to` and `stop` are metres along the track. The page makes the tunnel everywhere but in the gaps between `from` and `to`, where a station has its own. The middle of the train stands at `stop`.
+- `doors` is 1 for the right side, -1 for the left and 0 for both.
+
+A train comes while somebody stands on a platform. A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again.
+
+`train-sound.js` makes the sounds of the loudest train: wheels, motors, brakes, and the doors. They are silent in the menu, with the sound off and where there is no sound device. A material named `cap` closes the end of a tunnel in a station. The page takes it away where a track goes on, and leaves it elsewhere.
+
+The roof of the train is as high as the tunnel allows, so its doors are lower than a person. Whoever goes through one ducks a little.
+
+Whoever stands in a door holds all of them. At the end of the line the train says so, and after half a minute it puts out who is still in it. It stops for a person on the track. Trains run only while somebody is on foot below ground, and only the tunnel near the camera exists. A track with stops at only one station, such as a loop, has no trains.
+
+#### Measures of the train
+
+The [TfL 1995 Tube Stock fact sheet, fourth edition](https://foi.tfl.gov.uk/FOI-0838-2122/1995ts%20%28Northern%29%20Fact%20Sheet%20-%204th%20Edition.pdf) gives the 17.77 m body, 250 mm gap, 2.63 m width, 2.875 m height, 11.124 m bogie centres, 770 mm wheels and 703 mm door leaves. Doors hang outside and slide along the sides. A driving car has one single and two double doors per side. Other cars have two of each.
+
+The model keeps the test platform's 980 mm floor above the rails and raises the roof to 3.08 m for headroom. Door positions, window and cab shapes, colours and furnishings are estimates. The shared car has fixed single doors with the cab covering the outermost one. The seat pattern is original.
+
+These Wikimedia Commons photos were visual references only.
+
+- [95 Tube Stock Finchley Central](https://commons.wikimedia.org/wiki/File:95_Tube_Stock_Finchley_Central.jpg), PeterSkuce, 15 September 2012, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [London Underground 1995 Stock DM interior](https://commons.wikimedia.org/wiki/File:London_Underground_1995_Stock_DM_interior.jpg), Elshad, 18 October 2018, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## Settings
 
@@ -178,7 +221,7 @@ Beside the list of places is a card that asks people to help. In a narrow window
 
 At the top right is a card for updates by email. In a low window it is one line that opens, and in a narrow one it stands below the card that asks for help. **Tab** reaches it. While it has the focus, the keys belong to it, and **Esc** gives them back. From disk it has no form. `PLANNED` in `updates.js` is the list of what is planned, and has to agree with `ROADMAP.md`.
 
-`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. To add one, start there in every way and look where it puts you.
+`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. One with `tube` shows only on a map with trains. To add one, start there in every way and look where it puts you.
 
 While you travel, the page shows the speed in km/h, the height when flying, and the small map. On the ground it also shows the name of the road, path, square or park at the top. A new name has to last a second, and a crossing keeps the road that you follow. A line at the foot names the main controls. It turns paler seven seconds after the place has loaded, and is clear again after a change. Where the window has no room, the last ones go. A warning shows only while you need it.
 

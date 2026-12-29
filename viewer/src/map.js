@@ -25,12 +25,13 @@ import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
 import { setupTracks } from './tracks.js';
+import { setupTrains } from './trains.js';
 
 const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
+export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -267,13 +268,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     const wide = innerWidth > 640;
     if (ui.open === 'start') camera.setViewOffset(innerWidth, innerHeight, wide ? -.17 * innerWidth : 0, wide ? 0 : .24 * innerHeight, innerWidth, innerHeight);
     else camera.clearViewOffset();
-    camera.far = low ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
+    // Far below the street there is only the station to draw.
+    camera.far = low && models.depth(camera.position) > 6 ? 500 : low ? 1600 : Math.max(18000, 1.6 * controls.maxDistance);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       camera.coordinateSystem, camera.reversedDepth);
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp, frustum);
+    trains.update(camera.position, models.depth(camera.position));
     street.update(camera.position);
     if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
@@ -343,11 +346,12 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
   const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool });
+  const trains = setupTrains({ ...place, camera, lines, muted: () => driving.muted });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool, tunnels: trains });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
-  const world = setupCollision(stream, models, rich ? [street, sites] : [street]), groundMeshes = stream.detailed;
+  const world = setupCollision(stream, models, rich ? [street, sites] : [street], trains), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;
@@ -374,7 +378,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff: () => roaming.getOut(cycling), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded
+    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded, depth: models.depth, trains
   });
   const travel = {
     get active() { return driving.active || cycling.active || roaming.active; },
@@ -397,14 +401,15 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     if (!driving.active && !cycling.active && !roaming.walking || ui.open) return;
     // Whoever has other ground or water well below stands on a deck.
     const { x, y, z } = travel.pos;
-    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) };
+    if (models.depth(travel.pos) > 2) return;
+    return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) && !models.depth({ x, y: y - 2.5, z }) };
   } });
   const minimap = setupMinimap({ travel, cells: stream.cells, area, origin });
   // The places of the start screen that this map holds.
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
-  }).filter(({ drive: { x, z } }) => stream.has(x, z));
+  }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
   let shown;
   ui.connect({
