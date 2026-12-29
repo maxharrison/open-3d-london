@@ -110,9 +110,10 @@ function turnWheel(mesh) {
 }
 
 // All models share this, and those that go below ground another one. Glass and walls look like those in the building shader.
-function modelMaterial(below) {
+// With 2, all of it lies below the ground.
+export function modelMaterial(below = 0) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
-  if (below) material.defines.BELOW = 1;
+  if (below) material.defines.BELOW = below;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, buildingScans, sky, windows, tubes);
     const varyings = 'varying float deep;\nvarying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
@@ -120,7 +121,7 @@ function modelMaterial(below) {
       #include <begin_vertex>
       modelFinish = finish;
       #ifdef BELOW
-        deep = 1.0 - smoothstep(-1.5, -.1, position.y);
+        deep = BELOW == 2 ? 1.0 : 1.0 - smoothstep(-1.5, -.1, position.y);
       #endif
       // Metres along and up a wall, or across a flat top.
       vec2 along = normalize(vec2(-normal.z, normal.x) + vec2(.00001, 0));
@@ -201,8 +202,8 @@ function clearMaterial() {
 // Swap generated buildings for hand-made models near the camera, and back again far away.
 // A bridge or a model that stands on its own has no building to swap with. The simple model of any of them shows from afar, and
 // is always its solid shape.
-export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw, pool }) {
-  const group = new THREE.Group(), material = modelMaterial(), cellar = modelMaterial(true), clear = clearMaterial(), solids = [];
+export function setupModels({ scene, prepare, west, north, landmarks, hide, redraw, pool, tunnels }) {
+  const group = new THREE.Group(), material = modelMaterial(), cellar = modelMaterial(1), clear = clearMaterial(), solids = [];
   let models = [], pending = 0, soon;
   scene.add(group);
   landmarks.then(rows => {
@@ -262,10 +263,10 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
     pending--;
     redraw();
   }
-  // How many metres a point lies below the street in a model that goes below ground.
+  // How many metres a point lies below the street in a model that goes below ground, or in a tunnel between two.
   function depth({ x, y, z }) {
     const inside = models.find(({ position, far }) => far?.userData.below && y < position.y && far.userData.below.containsPoint(place.set(x, Math.min(y, far.userData.below.max.y - .1), z)));
-    return inside ? inside.position.y - y : 0;
+    return inside ? inside.position.y - y : tunnels.depth({ x, y, z });
   }
   return {
     depth,
@@ -306,8 +307,11 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
           });
           show(model);
         } else if (!model.loading && !model.failed) {
-          // The simple shape of a bridge is also what people walk on, so it comes first.
-          if (model.simple && !model.far) wanted.push([distance - 1e5, model, false]);
+          // The simple shape of a bridge is also what people walk on, so it comes first. With 2, it belongs to a model below
+          // ground, and only those near by load.
+          if (model.simple && !model.far) {
+            if (model.simple < 2 || distance < 1500) wanted.push([distance - 1e5, model, false]);
+          }
           else if (!model.mesh && distance < reach && (complete || distance < 400 + model.radius)) wanted.push([distance, model, true]);
         }
       }

@@ -34,6 +34,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-29: A first train ride, as a trial
+
+On the test tiles of the generator, a person takes the Northern line from Clapham Common to Clapham North and back. README.md has the form under "Trains". Nothing of it is on the live map, and the maintainer has not agreed to `lines.js` and the mark 2 yet.
+
+Checked in the test area: the whole trip from street to street in Chrome, Firefox and WebKit, 64 seconds in the train, without errors. The way back, getting out before the doors close, the menu during a ride, a person on the track, and leaving by every key work too. A picture takes 2.9 ms on a platform with two trains and 2.7 ms in the tunnel on High. The starts on foot and by car on the full map are as before.
+
+Open: there is no sound, no glass in the windows and nobody else. A real controller is not tested. A train appears 230 m before its stop, in the dark of the tunnel. The tracks come from a test script. The generator has to write them, and `overrides/` has to leave out the black ends of the tunnels.
+
 ### 2026-12-28: Walk into a Tube station, as a trial
 
 At Clapham Common a person walks from the street to the platform and back, on the test tiles of the generator. README.md has the form under "Below ground". Nothing of it is on the live map.

@@ -25,12 +25,13 @@ import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
 import { setupTracks } from './tracks.js';
+import { setupTrains } from './trains.js';
 
 const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
+export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -238,7 +239,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     // This empties the picture, so do it right before drawing.
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     controls.step(now);
-    const low = driving.active || cycling.active || roaming.walking;
+    const low = driving.active || cycling.active || roaming.walking || roaming.riding;
     const target = controls.target;
     const ground = stream.ground(), under = ground.filter(mesh => {
       const x = target.x - mesh.position.x, z = target.z - mesh.position.z;
@@ -260,7 +261,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     }
     // Preserve depth precision between the asphalt and deck as we zoom out. Reversed depth does not need it, and then a tower
     // close to the camera stays whole.
-    camera.near = roaming.active ? (roaming.walking ? .15 : .35) : Math.max(.1, Math.min(controls.getDistance() * .01, camera.reversedDepth ? .5 : Infinity));
+    camera.near = roaming.active ? (roaming.walking || roaming.riding ? .15 : .35) : Math.max(.1, Math.min(controls.getDistance() * .01, camera.reversedDepth ? .5 : Infinity));
     // While driving or walking, draw only the nearest 1.6 km. Distant tiles then fall
     // outside the frustum, so they neither load nor draw.
     // The start screen covers the left, or the foot of a phone. Move the middle of the picture into the free part.
@@ -275,6 +276,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
       camera.coordinateSystem, camera.reversedDepth);
     stream.update(camera.position, frustum);
     models.update(camera.position, sharp, frustum);
+    trains.update(camera.position, models.depth(camera.position));
     street.update(camera.position);
     if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
@@ -344,11 +346,12 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
   const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
-  const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool });
+  const trains = setupTrains({ ...place, lines });
+  const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool, tunnels: trains });
   const street = setupStreet({ ...place, nearby: stream.nearby });
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
-  const world = setupCollision(stream, models, rich ? [street, sites] : [street]), groundMeshes = stream.detailed;
+  const world = setupCollision(stream, models, rich ? [street, sites] : [street], trains), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
   let arriving = false, arrivals = 0;
@@ -375,7 +378,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells }) {
     renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff: () => roaming.getOut(cycling), ui
   });
   const roaming = setupRoaming({
-    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded, depth: models.depth
+    renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest: stream.highest, shaded: stream.shaded, depth: models.depth, trains
   });
   const travel = {
     get active() { return driving.active || cycling.active || roaming.active; },

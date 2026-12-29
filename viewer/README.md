@@ -44,6 +44,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
+| `trains.js`, `train-shape.js` | Trains between underground stations, their tunnels, and the shapes of both |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
@@ -92,6 +93,22 @@ A person can walk from the street into a model such as a Tube station. The groun
 - A file that lies wholly below the street, such as a platform, loads when somebody is on the stairs, and shows only to those below ground. The rest of the station loads within 100 m.
 - Beside a platform edge, a jump is high enough to climb up from the track.
 - Bikes and cars stop at the top of the stairs.
+
+In `models.js`, a simple file with the mark 2 loads only within 1.5 km, so that the stations do not all load at the start.
+
+### Trains
+
+With `"lines": true` in `index.js`, the page loads `tiles/lines.js` when somebody goes below ground. It has one row for each track, in the direction of travel:
+
+```js
+[line, direction, [x, y, z, ...], [[from, to], ...], [[station, stop, doors], ...]]
+```
+
+- The points are the top of the rails, in metres from the origin of the map, like the places in `models.js`.
+- `from`, `to` and `stop` are metres along the track. The page makes the tunnel everywhere but in the gaps between `from` and `to`, where a station has its own. The middle of the train stands at `stop`.
+- `doors` is 1 for the right side, -1 for the left and 0 for both.
+
+A train comes while somebody stands on a platform. **F** or Triangle gets in at an open door, and out again wherever the doors are open. In the train, a person sits and looks round. At the end of the line it waits until the person is out. It stops for a person on the track. Trains run only while somebody walks or rides below ground, and only the tunnel near the camera exists.
 
 ## Settings
 

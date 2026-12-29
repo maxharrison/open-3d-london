@@ -11,7 +11,7 @@ const turnTo = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 // Walk as a person seen from behind, fly a plane or a helicopter, or look around with a free camera. All three share
 // the ground, walls and roofs that stop the car.
-export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest, shaded, depth }) {
+export function setupRoaming({ renderer, scene, camera, controls, world, redraw, arrive, driving, cycling, ui, area, highest, shaded, depth, trains }) {
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3(), wish = new THREE.Vector3(), ahead = new THREE.Vector3(),
     head = new THREE.Vector3(), seen = new THREE.Matrix4();
   const keys = new Set();
@@ -24,7 +24,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   const planes = setupPlane({ world, scene, camera, area, highest }), copter = setupHelicopter({ world, camera, area, highest, shaded, muted: () => driving.muted });
   // parked is the plane or the helicopter that stands and waits.
   let flight = planes, parked, nextRumble = 0;
-  // mode is walk, fly or look. back is what looking around returns to.
+  // mode is walk, ride in a train, fly or look. back is what looking around returns to.
   let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car;
 
   const thumb = setupTouch(canvas, {
@@ -141,11 +141,22 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const under = world.floor(camera.position.x, camera.position.z, pos.y + 1.5)?.height;
     if (under !== undefined) camera.position.y = Math.max(camera.position.y, under + .3);
     person.visible = camera.position.distanceTo(head) > .7;
-    const near = nearCar() || Boolean(nearPlane());
-    ui.show({ hint: falling ? 'Parachute' : edge ? 'Jump to climb up' : '' }, [
+    const door = trains.door(pos), near = nearCar() || Boolean(nearPlane() || door);
+    ui.show({ hint: falling ? 'Parachute' : edge ? 'Jump to climb up' : door ? 'To ' + door.to : '' }, [
       ['Left stick', 'W A S D', falling ? 'Steer' : 'Walk'], ['Right stick', 'Mouse', 'Look'],
-      ...falling ? [] : [['y', 'F', near ? car?.ride === cycling ? 'Get on' : 'Get in' : 'Fly', near]], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
+      ...falling || below > 3 && !near ? [] : [['y', 'F', near ? car?.ride === cycling ? 'Get on' : 'Get in' : 'Fly', near]], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ...falling ? [] : [['a', 'Shift', 'Run'], ['x', 'Space', 'Jump']], ['view', 'V', 'Camera']]);
+  }
+  // Sit in a train and look round. The view turns with the car.
+  function ride() {
+    const { eye, yaw: heading, speed, open, sign } = trains.ride;
+    yaw += turnTo(heading - facing);
+    facing = heading;
+    pos.copy(eye).y -= EYE;
+    camera.position.copy(eye);
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    altitude = 0;
+    ui.show({ speed, hint: sign }, [['Right stick', 'Mouse', 'Look'], ...open ? [['y', 'F', 'Get out', true]] : [], ['menu', 'Esc', 'Menu']]);
   }
   function fly(dt, input, pad) {
     const { x, y } = stick(pad, 0, .1, 1.3);
@@ -225,13 +236,14 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const input = read(pad);
     if (mode !== 'fly') look(...stroll.step(dt, pad));
     seen.copy(camera.matrixWorld);
-    ({ walk, fly, look: drift })[mode](dt, input, pad);
+    const moved = (mode === 'walk' || mode === 'ride') && trains.step(dt, pos);
+    ({ walk, ride, fly, look: drift })[mode](dt, input, pad);
     if (!mode) return;
     camera.updateMatrixWorld();
     // The sun, haze and tile order follow the target.
     controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(ahead), Math.max(10, altitude));
     // Rest while nothing moves. The rotor of a parked helicopter runs down.
-    if (parked?.rest?.(dt) || (mode === 'fly' && flight.moving) || !seen.equals(camera.matrixWorld)) redraw();
+    if (moved || parked?.rest?.(dt) || (mode === 'fly' && flight.moving) || !seen.equals(camera.matrixWorld)) redraw();
   }
   // Show what the current way of moving needs, and nothing else.
   function dress() {
@@ -252,9 +264,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   function enter(name) {
     const fresh = !mode;
     mode = name;
+    if (mode !== 'ride') trains.leave();
     quiet = 0;
     dress();
-    ui.enter(mode === 'look' ? back : mode);
+    ui.enter(mode === 'look' ? back : mode === 'ride' ? 'walk' : mode);
     if (!fresh) return;
     ui.help();
     controls.enabled = false;
@@ -356,7 +369,12 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   // F gets out of the car or off the bike, back in beside it, into the plane anywhere else, and out of the plane.
   function change() {
     if (mode === 'look') lookAround();
-    else if (mode === 'fly') {
+    else if (mode === 'ride') {
+      const out = trains.alight();
+      if (!out) return ui.say('Wait for the doors');
+      world.prepare(pos.set(out.x, out.y, out.z));
+      stand(out.x, world.floor(out.x, out.z, out.y + .5)?.height ?? out.y, out.z, out.heading);
+    } else if (mode === 'fly') {
       const { yaw: heading, spec } = flight;
       if (flight.landed) {
         if (flight.speed) return ui.say('Stop to get out');
@@ -387,6 +405,14 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       halt();
       car = null;
       ride.resume();
+    } else if (depth(pos) > 3) {
+      const door = trains.door(pos);
+      if (!door) return ui.say('Stand at an open door of a train');
+      const { yaw: across } = trains.board(door);
+      facing = trains.ride.yaw;
+      yaw = across + Math.PI;
+      pitch = -.05;
+      enter('ride');
     } else if (!canopy.parent) launch(pos.x, pos.z, facing);
   }
   function getOut(ride = driving) {
@@ -407,6 +433,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     ride.resume();
   }
   function lookAround() {
+    if (mode === 'ride') return;
     if (mode === 'look') {
       yaw = facing + Math.PI;
       pos.copy(back === 'walk' ? person.position : flight.pos);
@@ -427,6 +454,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     cancelAnimationFrame(frame);
     mode = undefined;
     parked = false;
+    trains.leave();
     copter.hush();
     canopy.removeFromParent();
     dress();
@@ -458,7 +486,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (name === 'walk') {
       if (driving.active) getOut();
       else if (cycling.active) getOut(cycling);
-      else if (mode === 'fly') change();
+      else if (mode === 'fly' || mode === 'ride') change();
       else startWalk(controls.target.x, controls.target.z);
     } else if (mode === 'walk') {
       if (nearPlane()) change();
@@ -506,7 +534,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },
-    get heading() { return mode === 'fly' ? flight.yaw : mode === 'walk' ? facing : mode ? yaw + Math.PI : undefined; },
+    get riding() { return mode === 'ride'; },
+    get heading() { return mode === 'fly' ? flight.yaw : mode === 'walk' || mode === 'ride' ? facing : mode ? yaw + Math.PI : undefined; },
     // The way the camera looks, which a turning person does not disturb.
     get outlook() { return mode === 'fly' ? flight.yaw : yaw + Math.PI; },
     get flight() { return flight; },
