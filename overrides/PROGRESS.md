@@ -37,6 +37,8 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-29. Checked the IMAX drum against the survey and the roundabout view in Chrome. The external frame spacing is estimated.
+
 - 2026-12-29. Built the two halls, their public decks and skate banks. Tested the stairs in both files and checked the map. Some tree crowns reach into the soffit.
 
 - 2026-12-29. Built the Hayward Gallery and roof lights. Compared the entrance with Commons views and traced the public stair in both files. The roof light spacing is approximate.

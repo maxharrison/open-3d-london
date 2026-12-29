@@ -208,6 +208,40 @@
           }
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bfi-imax",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531018,
+          180118
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bfi-imax.glb",
+        "sha256": "eb58fc7f827fc04721a0f5a8b04829ba2d4a911a00b5f9a18d245892e947390f",
+        "far": "models/bfi-imax-far.glb",
+        "far_sha256": "ab0842478eb83673ea580f00093d41c0866e64df46794ab579989314bbafab87",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/123444153": 9,
+          "way/123444154": 23
+        },
+        "source": "OSM way/123444153 v9, way/123444154 v23, Environment Agency LiDAR and the photos listed",
+        "reason": "The circular glass screen and exposed frame in the middle of the roundabout",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=134374141",
+            "author": "Matt Brown",
+            "date": "2023-07-12 16:05:27",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
     }
   ]
 }
