@@ -1,0 +1,460 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-st-pauls-cathedral",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532055,
+          181143
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-pauls-cathedral.glb",
+        "sha256": "62cfa054dcd5af5f541d995cbc6d7812e2f8379ee9475e40d585e89d5813dfc0",
+        "far": "models/st-pauls-cathedral-far.glb",
+        "far_sha256": "c855e224fc8e655a131d708cd24c68ddbe812f25d62afd51e558a6b56fb43b76",
+        "landmark": true,
+        "replaces": {
+          "way/369161987": 52,
+          "way/61381786": 9,
+          "way/398708092": 3,
+          "way/398708094": 6,
+          "way/398708095": 5,
+          "way/398708096": 9,
+          "way/398708100": 4,
+          "way/398708101": 5,
+          "way/399171088": 6,
+          "way/399171089": 6,
+          "way/629776388": 5,
+          "way/664526611": 2,
+          "way/664529613": 3,
+          "way/664529617": 3,
+          "way/664529626": 3,
+          "way/664529631": 4,
+          "way/664529633": 3,
+          "way/664529638": 3,
+          "way/664529641": 3,
+          "way/664529645": 3,
+          "way/664529649": 3,
+          "way/664529655": 3,
+          "way/664529658": 4,
+          "way/664529662": 3,
+          "way/664529670": 3,
+          "way/664529680": 3,
+          "way/664533509": 2,
+          "way/664533511": 3,
+          "way/664533514": 3,
+          "way/664533517": 3,
+          "way/664533520": 3,
+          "way/664533523": 3,
+          "way/664533526": 3,
+          "way/664533529": 3,
+          "way/664533533": 3,
+          "way/664533535": 3,
+          "way/664533538": 3,
+          "way/664533540": 2,
+          "way/664533544": 2,
+          "way/664533547": 2,
+          "way/664533551": 3,
+          "way/664533555": 3,
+          "way/664533556": 3,
+          "way/664533557": 2,
+          "way/664533558": 3,
+          "way/664533559": 3,
+          "way/664533560": 2,
+          "way/664533561": 3,
+          "way/664533562": 3,
+          "way/664533563": 3,
+          "way/664533564": 2,
+          "way/664533565": 2,
+          "way/664534351": 4,
+          "way/664613338": 2,
+          "way/664613339": 2,
+          "way/664613340": 2,
+          "way/664613341": 2,
+          "way/664624463": 3,
+          "way/664624466": 5,
+          "way/664625229": 2,
+          "way/664626053": 3,
+          "way/664630387": 2,
+          "way/664630388": 3,
+          "way/664630389": 2,
+          "way/664630391": 5,
+          "way/664630395": 3,
+          "way/664642003": 1,
+          "way/664642004": 1,
+          "way/664642005": 1,
+          "way/664642006": 4,
+          "way/664646814": 3,
+          "way/664646815": 4,
+          "way/664646817": 2,
+          "way/664646818": 3,
+          "way/664647541": 2,
+          "way/664648687": 3,
+          "way/664648693": 3,
+          "way/664648699": 3,
+          "way/664648705": 3,
+          "way/664651197": 3,
+          "way/664651198": 3,
+          "way/664651199": 3,
+          "way/664651200": 3,
+          "way/664659167": 1,
+          "way/664659169": 1,
+          "way/664659173": 1,
+          "way/664659177": 1,
+          "way/664659182": 3,
+          "way/664659187": 1,
+          "way/664659191": 1,
+          "way/664659194": 1,
+          "way/664659197": 1,
+          "way/664659200": 1,
+          "way/664659203": 1,
+          "way/664659207": 4,
+          "way/664659211": 1,
+          "way/664662380": 4,
+          "way/664662383": 4,
+          "way/664669344": 1,
+          "way/664669345": 2,
+          "way/664669346": 1,
+          "way/664669347": 1,
+          "way/664669348": 1,
+          "way/664669349": 1,
+          "way/664669350": 1,
+          "way/664669351": 1,
+          "way/664669352": 1,
+          "way/1147334230": 2,
+          "way/1147334231": 2,
+          "way/1147334232": 2,
+          "way/1147334233": 2,
+          "relation/9235275": 2
+        },
+        "source": "OSM way/369161987 v52 with its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the walls",
+        "reason": "The best known church of London. The generated building is far too white, and has no columns, windows or statues.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Exterior_of_St._Paul%27s_Cathedral_01.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31 09:19:28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Exterior_of_St._Paul%27s_Cathedral_03.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31 09:23:31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Exterior_of_St._Paul%27s_Cathedral_04.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31 09:24:33",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0053.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0088.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral,_London,_2016-1.jpg",
+            "author": "Bjørn Erik Pedersen",
+            "date": "2016-08-21 16:57:22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pauls_Cathedral_from_West_-_Feb_2007.jpg",
+            "author": "Diliff",
+            "date": "2007-02-17",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_facade_of_St_Paul%27s_Cathedral_2011_detail01.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_top_of_the_west_end_of_St_Paul%27s_Cathedral_-_geograph.org.uk_-_2200637.jpg",
+            "author": "Steve Daniels",
+            "date": "2010-08-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_steps_of_St._Paul%27s_Cathedral,_London-9206779719.jpg",
+            "author": "Gary J. Wood",
+            "date": "2013-07-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Catedral_de_San_Pablo,_Londres,_Inglaterra,_2014-08-11,_DD_121.JPG",
+            "author": "Diego Delso",
+            "date": "2014-08-11 11:12:12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Catedral_de_San_Pablo,_Londres,_Inglaterra,_2014-08-11,_DD_129.JPG",
+            "author": "Diego Delso",
+            "date": "2014-08-11 11:33:45",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Detail_of_south_front_of_St_Paul%27s_Cathedral.jpg",
+            "author": "Kieran Lynam",
+            "date": "2007-07-30 14:29:35",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dome_of_St._Paul_IMG_9158.JPG",
+            "author": "deror_avi",
+            "date": "2010-01-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dome_of_St._Paul_IMG_9182.JPG",
+            "author": "deror_avi",
+            "date": "2010-01-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral_from_Canon_Alley_2026-02-21.jpg",
+            "author": "Tom Page",
+            "date": "2026-02-21 13:56:27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_facade_of_St._Paul%27s_Cathedral.jpg",
+            "author": "minkey8885",
+            "date": "2012-10-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_facade_of_St._Paul%27s_Cathedral.jpg",
+            "author": "Maksim Sokolov (maxergon.com)",
+            "date": "2022-07-21 14:11:46",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral_from_One_New_Change_2026-02-21.jpg",
+            "author": "Tom Page",
+            "date": "2026-02-21 14:02:00",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_from_One_New_Change_-_2023-10-09.jpg",
+            "author": "The wub",
+            "date": "2023-10-09 17:59:49",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_East_End1.jpg",
+            "author": "David Underdown",
+            "date": "2007-10-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St._Paul%27s_Cathedral_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08 11:01:58",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St._Paul%27s_Cathedral_and_One_New_Change_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08 11:13:51",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pauls_aerial.jpg",
+            "author": "Mark Fosh",
+            "date": "2008-08-17 10:39:09",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-st-pauls-dome",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532055,
+          181143
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-pauls-dome.glb",
+        "sha256": "edc85184da8582431c44b0958e944c32a7cf86d5900d06fe2b144143686c3c20",
+        "far": "models/st-pauls-dome-far.glb",
+        "far_sha256": "9f69c4425b518d035c15f7ba19760823744d7d24c491f450f5f5022cf2e4a219",
+        "alone": true,
+        "level": 16.92,
+        "source": "OSM way/369161987 v52 with its parts for the plan, the Environment Agency LiDAR for the heights, and the photos listed",
+        "reason": "All of the cathedral that stands above its main cornice: the dome, the west towers, the balustrade and the statues. It has its own file, because both together need more triangles than one model may have. It replaces nothing, because the model of the church below it already does.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Exterior_of_St._Paul%27s_Cathedral_01.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31 09:19:28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Exterior_of_St._Paul%27s_Cathedral_03.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31 09:23:31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:2017_Exterior_of_St._Paul%27s_Cathedral_04.jpg",
+            "author": "Jordiferrer",
+            "date": "2017-07-31 09:24:33",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0053.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:At_London_2026_0088.jpg",
+            "author": "Photograph by Mike Peel (www.mikepeel.net).",
+            "date": "2026-01-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral,_London,_2016-1.jpg",
+            "author": "Bjørn Erik Pedersen",
+            "date": "2016-08-21 16:57:22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pauls_Cathedral_from_West_-_Feb_2007.jpg",
+            "author": "Diliff",
+            "date": "2007-02-17",
+            "licence": "CC BY 2.5"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_facade_of_St_Paul%27s_Cathedral_2011_detail01.jpg",
+            "author": "Photo: Andreas Praefcke",
+            "date": "2011-06-14",
+            "licence": "CC BY 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_top_of_the_west_end_of_St_Paul%27s_Cathedral_-_geograph.org.uk_-_2200637.jpg",
+            "author": "Steve Daniels",
+            "date": "2010-08-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:West_steps_of_St._Paul%27s_Cathedral,_London-9206779719.jpg",
+            "author": "Gary J. Wood",
+            "date": "2013-07-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Catedral_de_San_Pablo,_Londres,_Inglaterra,_2014-08-11,_DD_121.JPG",
+            "author": "Diego Delso",
+            "date": "2014-08-11 11:12:12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Catedral_de_San_Pablo,_Londres,_Inglaterra,_2014-08-11,_DD_129.JPG",
+            "author": "Diego Delso",
+            "date": "2014-08-11 11:33:45",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Detail_of_south_front_of_St_Paul%27s_Cathedral.jpg",
+            "author": "Kieran Lynam",
+            "date": "2007-07-30 14:29:35",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dome_of_St._Paul_IMG_9158.JPG",
+            "author": "deror_avi",
+            "date": "2010-01-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Dome_of_St._Paul_IMG_9182.JPG",
+            "author": "deror_avi",
+            "date": "2010-01-29",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral_from_Canon_Alley_2026-02-21.jpg",
+            "author": "Tom Page",
+            "date": "2026-02-21 13:56:27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_facade_of_St._Paul%27s_Cathedral.jpg",
+            "author": "minkey8885",
+            "date": "2012-10-31",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:East_facade_of_St._Paul%27s_Cathedral.jpg",
+            "author": "Maksim Sokolov (maxergon.com)",
+            "date": "2022-07-21 14:11:46",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral_from_One_New_Change_2026-02-21.jpg",
+            "author": "Tom Page",
+            "date": "2026-02-21 14:02:00",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_from_One_New_Change_-_2023-10-09.jpg",
+            "author": "The wub",
+            "date": "2023-10-09 17:59:49",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_East_End1.jpg",
+            "author": "David Underdown",
+            "date": "2007-10-11",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St._Paul%27s_Cathedral_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08 11:01:58",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St._Paul%27s_Cathedral_and_One_New_Change_2026-07-08.jpg",
+            "author": "Matt Brown",
+            "date": "2026-07-08 11:13:51",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_Pauls_aerial.jpg",
+            "author": "Mark Fosh",
+            "date": "2008-08-17 10:39:09",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
