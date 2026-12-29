@@ -199,7 +199,7 @@ class Track:
         at = np.arange(len(self.fixed))
         self.drawn = (at > inside[0] - BEYOND / STEP) & (at < inside[-1] + BEYOND / STEP)
         self.passing = abs(at[:, None] - inside).min(axis=1) > 20
-        self.wanted, self.hold = self.height.copy(), np.where(self.fixed, 1e6, 1e-4)
+        self.wanted, self.hold = self.height.copy(), np.where(self.fixed, 1e6, 1e-1)
         self.solve()
 
     def solve(self):
