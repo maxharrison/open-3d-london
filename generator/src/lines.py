@@ -1,8 +1,8 @@
 """Write the tracks of the trains below ground to lines.js, for the page to run trains and to build the tunnels.
 
-A station that people can walk into brings its own tracks, in models/tracks.json beside its models. OSM has the course
-between two stations, but its two tracks lie too close to each other. So one course in the middle of both follows OSM
-and the stations as smoothly as a train needs, and the tracks lie beside it, as far apart as in the stations."""
+A station that people can walk into brings its own tracks, in models/tracks.json beside its models. Between two stations
+a track follows OSM as smoothly as a train needs. OSM draws many tunnels too close to each other and gives no heights,
+so tracks beside each other are pushed apart, and where two cross, one goes below the other."""
 
 import argparse
 import json
@@ -11,102 +11,227 @@ from pathlib import Path
 
 import numpy as np
 import shapely as s
-from scipy.sparse import diags
+from scipy.sparse import csr_matrix, diags
+from scipy.sparse.csgraph import dijkstra
 from scipy.sparse.linalg import spsolve
+from scipy.spatial import cKDTree
 
 from cells import ORIGIN, OUT
 from models import entries
-from names import read
+from names import level, read
 
-# Metres between two points of the course, how far a track goes on beyond the last station, how far from a station the
-# course is free to leave OSM, and how stiff it is. With these, no curve is tighter than a train can take.
-STEP, BEYOND, FREE, STIFF = 2, 170, 260, 3e7
+# Metres between two points of a track, how far it goes on beyond its last station, and how far from a station it is free
+# to leave OSM.
+STEP, BEYOND, FREE = 2, 170, 260
+# How stiff a track is, in plan and in height.
+STIFF, LEVEL = 3e7, 1e10
+# The least way between the middles of two tunnels side by side and above each other, and how far a crossing reaches.
+APART, ABOVE, CROSSING = 6.2, 4.8, 80
+# Two stations with a longer way between them have others in the middle that have no model yet.
+NEXT = 4000
 # A corner of the track lies at most this far from the smooth course, in metres.
 CLOSE = .03
 DOORS = {"right": 1, "left": -1, "both": 0}
 
 
 def stations(names):
-    """The two tracks of each station on the map, by line and by direction."""
+    """The tracks of all stations on the map, by line."""
     found = defaultdict(list)
-    folders = {props["folder"] for props in entries(names)}
-    for path in sorted(folder / "models/tracks.json" for folder in folders):
-        if path.exists():
-            tracks = json.loads(path.read_text())
-            for line in {track["line"] for track in tracks}:
-                found[line].append({track["direction"]: track for track in tracks if track["line"] == line})
+    for path in sorted({props["folder"] / "models/tracks.json" for props in entries(names)}):
+        for track in json.loads(path.read_text()) if path.exists() else ():
+            found[track["line"]].append(track | {"points": np.array(track["points"], dtype=float)})
     return found
-
-
-def dense(points, step=STEP):
-    """Points at even steps along a line."""
-    points = np.asarray(points, dtype=float)
-    along = lengths(points)
-    at = np.linspace(0, along[-1], round(along[-1] / step) + 1)
-    return np.stack([np.interp(at, along, axis) for axis in points.T], axis=1)
 
 
 def lengths(points):
     return np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
 
 
+def dense(points, step=STEP):
+    """Points at even steps along a line."""
+    along = lengths(points)
+    at = np.linspace(0, along[-1], max(1, round(along[-1] / step)) + 1)
+    return np.stack([np.interp(at, along, axis) for axis in np.asarray(points, dtype=float).T], axis=1)
+
+
 def place(line, point):
-    """The place on a line nearest to a point, as the number of a corner and the share of the way to the next, and the
-    distance to it."""
-    a, b = line[:-1, :2], line[1:, :2]
-    share = (((point[:2] - a) * (b - a)).sum(axis=1) / ((b - a) ** 2).sum(axis=1)).clip(0, 1)
-    away = np.linalg.norm(a + share[:, None] * (b - a) - point[:2], axis=1)
-    i = away.argmin()
-    return i + share[i], away[i]
+    """The metres along a line to the place nearest to a point."""
+    return float(s.line_locate_point(s.linestrings(line[:, :2]), s.points(point[:2])))
 
 
-def mapped(extract, line, track):
-    """The track in OSM that runs through a station in the direction of travel."""
-    ways = [way for tags, way in read(extract, "lines", "railway = 'subway'")
-            if line in (tags.get("line") or tags.get("name") or "")]
-    ends = np.array(track["points"])[[0, -1], :2]
-    found = []
-    for way in s.get_parts(s.line_merge(s.multilinestrings(ways), directed=True)):
-        points = s.get_coordinates(way)
-        (start, first), (end, last) = (place(points, point) for point in ends)
-        if start < end:
-            found.append((first + last, len(found), points))
-    return min(found)[2]
+class Network:
+    """The tracks of a line in OSM, in the direction of travel."""
+
+    def __init__(self, extract, line):
+        ends, layers = [], []
+        for tags, way in read(extract, "lines", "railway = 'subway'"):
+            # Some short pieces do not say which line they are on.
+            lines = tags.get("line") or tags.get("name") or ""
+            if tags.get("service") or not (line in lines or not tags.get("line") and "Line" not in lines):
+                continue
+            points = s.get_coordinates(way).round(2)
+            pairs = np.stack([points[:-1], points[1:]], axis=1)
+            ends.append(pairs if tags.get("oneway") == "yes" else np.concatenate([pairs, pairs[:, ::-1]]))
+            layers += [level(tags)] * len(ends[-1])
+        ends, self.layers = np.concatenate(ends), np.array(layers)
+        self.points, numbers = np.unique(ends.reshape(-1, 2), axis=0, return_inverse=True)
+        self.edges = numbers.reshape(-1, 2)
+        self.lines, way = s.STRtree(s.linestrings(ends)), ends[:, 1] - ends[:, 0]
+        size = np.linalg.norm(way, axis=1)
+        self.ways = way / size[:, None]
+        self.graph = csr_matrix((size, self.edges.T), shape=(len(self.points),) * 2)
+
+    def edge(self, point, way):
+        """The nearest piece of track to a point that runs in a direction."""
+        near = self.lines.query(s.points(point[:2]), predicate="dwithin", distance=40)
+        near = near[self.ways[near] @ way > .7]
+        away = s.distance(self.lines.geometries[near], s.points(point[:2]))
+        return self.edges[near[away.argmin()]]
+
+    def layer(self, points):
+        """The usual layer of the ways through some points."""
+        return float(np.median(self.layers[self.lines.query_nearest(s.points(points), all_matches=False)[1]]))
+
+    def route(self, start, ends):
+        """The points of the ways from the end of one station track to the start of others, or None."""
+        first = self.edge(start["points"][-1], direction(start, -1))[1]
+        away, before = dijkstra(self.graph, indices=first, limit=NEXT, return_predecessors=True)
+        for end in ends:
+            last = self.edge(end["points"][0], direction(end, 0))[0]
+            path = [last]
+            while path[-1] != first and before[path[-1]] >= 0:
+                path.append(before[path[-1]])
+            yield self.points[path[::-1]] if path[-1] == first else None
+
+    def on(self, track, forward):
+        """The points of the way beyond a station, straight on at a junction."""
+        end = -1 if forward else 0
+        here, way = self.edge(track["points"][end], direction(track, end))[int(forward)], direction(track, end)
+        found, total = [], 0
+        while total < BEYOND + FREE:
+            ahead = self.edges[self.edges[:, int(not forward)] == here][:, int(forward)]
+            found.append(self.points[here])
+            if not len(ahead):
+                break
+            ways = (self.points[ahead] - self.points[here]) * (1 if forward else -1)
+            size = np.linalg.norm(ways, axis=1)
+            best = (ways @ way / size).argmax()
+            here, way, total = ahead[best], ways[best] / size[best], total + size[best]
+        return np.array(found if forward else found[::-1])
 
 
-def middle(course, pairs):
-    """One smooth course between both tracks, through all stations. pairs has the middle of the tracks in each."""
-    course = dense(course)
-    points, weights, last, free = [], [], 0, round(FREE / STEP)
+def direction(track, end):
+    """The direction of travel at the start or the end of a station track."""
+    a, b = track["points"][[0, 1] if end == 0 else [-2, -1], :2]
+    return (b - a) / np.linalg.norm(b - a)
 
-    def add(part, weight):
-        points.append(part)
-        weights.append(np.full(len(part), float(weight)))
-    for pair in pairs:
-        first, end = (round(float(place(course, pair[i])[0])) for i in (0, -1))
-        add(course[last:max(last, first - free)], 1)
-        before = next(part for part in reversed(points) if len(part))[-1]
-        add(dense([before, pair[0]])[1:-1], 0)
-        add(dense(pair, 1), 1e6)
-        last = end + free
-        add(dense([pair[-1], course[last]])[1:-1], 0)
-    add(course[last:], 1)
-    points, weights = np.concatenate(points), np.concatenate(weights)
-    # The rest of the line does not matter.
-    low, high = place(points, pairs[0][0])[0] - 400 / STEP, place(points, pairs[-1][-1])[0] + 400 / STEP
-    points, weights = (part[max(0, int(low)):int(high)] for part in (points, weights))
-    # A curve whose bend changes as little as possible.
+
+def chains(network, tracks):
+    """The station tracks that follow each other, with the way between them. Every track has one before it and one after
+    it at most. At a junction the loop of a branch comes first, and then the shortest way."""
+    pairs = []
+    for i, one in enumerate(tracks):
+        others = [j for j in range(len(tracks)) if j != i and tracks[j]["station"] != one["station"]
+                  or j != i and one.get("loop") == f"to platform {tracks[j]['platform']}"]
+        for j, way in zip(others, network.route(one, [tracks[j] for j in others])):
+            if way is not None:
+                pairs.append((tracks[j]["station"] != one["station"], lengths(way)[-1], i, j, way))
+    after, before = {}, {}
+    for _, _, i, j, way in sorted(pairs, key=lambda pair: pair[:4]):
+        if i not in after and j not in before:
+            after[i], before[j] = (j, way), i
+    for i in range(len(tracks)):
+        if i not in before:
+            chain, ways = [i], []
+            while chain[-1] in after:
+                j, way = after[chain[-1]]
+                chain.append(j)
+                ways.append(way)
+            yield [tracks[k] for k in chain], ways
+
+
+class Track:
+    """One track through its stations. guide has the points that it follows, and pull how much each one counts."""
+
+    def __init__(self, network, line, order, ways):
+        self.line, self.order = line, order
+        ways = [network.on(order[0], False), *ways, network.on(order[-1], True)]
+        self.layer = network.layer(np.concatenate(ways))
+        guide, pull, self.height, self.fixed = [], [], [], []
+        for number, way in enumerate(ways):
+            way = dense(way) if len(way) > 1 else np.empty((0, 2))
+            ends = [order[number - 1]["points"][-1]] if number else []
+            ends += [order[number]["points"][0]] if number < len(order) else []
+            free = min(FREE, len(way) * STEP / 2.2) if len(ends) == 2 else FREE
+            along = np.arange(len(way)) * STEP
+            kept = np.ones(len(way), dtype=bool)
+            if number:
+                kept &= along > free
+            if number < len(order):
+                kept &= along < along[-1] - free if len(way) else False
+            course = [end[None, :2] for end in ends]
+            course.insert(1 if number else 0, way[kept])
+            whole = dense(np.concatenate(course))
+            near = cKDTree(way[kept]).query(whole)[0] < STEP if kept.any() else np.zeros(len(whole), dtype=bool)
+            cut = slice(1 if number else 0, -1 if number < len(order) else None)
+            guide.append(whole[cut])
+            pull.append(near[cut].astype(float))
+            low, high = (end[2] for end in (ends * 2)[:2])
+            share = np.linspace(0, 1, len(whole))[cut]
+            self.height.append(low + (high - low) * share ** 2 * (3 - 2 * share))
+            self.fixed.append(np.zeros(len(guide[-1]), dtype=bool))
+            if number < len(order):
+                points = dense(order[number]["points"], 1)
+                guide.append(points[:, :2])
+                pull.append(np.full(len(points), 1e6))
+                self.height.append(points[:, 2])
+                self.fixed.append(np.ones(len(points), dtype=bool))
+        self.guide, self.pull, self.height, self.fixed = map(np.concatenate, (guide, pull, self.height, self.fixed))
+        # Only what is drawn has to keep clear of others.
+        inside = np.flatnonzero(self.fixed)
+        at = np.arange(len(self.fixed))
+        self.drawn = (at > inside[0] - BEYOND / STEP) & (at < inside[-1] + BEYOND / STEP)
+        self.wanted, self.hold = self.height.copy(), np.where(self.fixed, 1e6, 1e-4)
+        self.solve()
+
+    def solve(self):
+        self.plan = smooth(self.guide, self.pull, STIFF)
+        self.height = smooth(self.wanted[:, None], self.hold, LEVEL)[:, 0]
+
+    def row(self):
+        """The row in lines.js."""
+        points = np.column_stack((self.plan, self.height))
+        along = lengths(points)
+        spans = [[float(np.interp(place(points, point), lengths(points[:, :2]), along))
+                  for point in (track["points"][0], np.array(track["stop"]), track["points"][-1])]
+                 for track in self.order]
+        kept = (along >= spans[0][0] - BEYOND) & (along <= spans[-1][2] + BEYOND)
+        flat = (points[kept, :2] - ORIGIN) * [1, -1]
+        shape, along, start = np.column_stack((flat[:, 0], points[kept, 2], flat[:, 1])), along[kept], along[kept][0]
+        spans = [[at - start for at in span] for span in spans]
+        along = along - start
+        used = corners(shape, along, {int(abs(along - span[i]).argmin()) for span in spans for i in (0, 2)})
+        # The page measures along the corners, which is a little shorter.
+        spans = [[round(float(np.interp(at, along[used], lengths(shape[used]))), 2) for at in span] for span in spans]
+        return [self.line, self.order[0]["direction"], shape[used].round(2).ravel().tolist(),
+                [[span[0], span[2]] for span in spans],
+                [[track["station"], span[1], DOORS[track["doors"]]] for track, span in zip(self.order, spans)]]
+
+
+def smooth(points, weights, stiff):
+    """The curve near some points whose bend changes as little as possible."""
     n = len(points)
     bend = diags([-1, 3, -3, 1], [0, 1, 2, 3], shape=(n - 3, n), dtype=float)
-    return dense(spsolve((STIFF * bend.T @ bend + diags(weights)).tocsc(), weights[:, None] * points), 1)
+    weights = weights + 1e-6
+    return spsolve((stiff * bend.T @ bend + diags(weights)).tocsc(), weights[:, None] * points).reshape(n, -1)
 
 
 def corners(points, along, fixed):
     """The numbers of the points that a track needs, so that it stays CLOSE to all of them."""
-    kept = {0, len(points) - 1, *fixed}
-    open_ = list(zip(sorted(kept), sorted(kept)[1:]))
-    while open_:
-        i, j = open_.pop()
+    kept = sorted({0, len(points) - 1, *fixed})
+    waiting, kept = list(zip(kept, kept[1:])), set(kept)
+    while waiting:
+        i, j = waiting.pop()
         if j - i < 2:
             continue
         share = (along[i:j + 1] - along[i]) / (along[j] - along[i])
@@ -114,70 +239,62 @@ def corners(points, along, fixed):
         if away.max() > CLOSE:
             k = i + int(away.argmax())
             kept.add(k)
-            open_ += [(i, k), (k, j)]
+            waiting += [(i, k), (k, j)]
     return sorted(kept)
 
 
-def rows(extract, line, own):
-    """The rows of one line in lines.js, one for each direction."""
-    there, back = sorted({direction for station in own for direction in station})
-    ways = {direction: mapped(extract, line, own[0][direction]) for direction in (there, back)}
-    ends = [np.array(station[there]["points"])[[0, -1], :2] for station in own]
-    near = s.union_all(s.points(np.concatenate(ends))).buffer(1000)
-    course = dense(ways[there])
-    course = course[s.contains_xy(near.convex_hull, course)]
-    other = s.linestrings(ways[back])
-    beside = s.line_interpolate_point(other, s.line_locate_point(other, s.points(course)))
-    course = (course + s.get_coordinates(beside)) / 2
-    own = sorted(own, key=lambda station: place(course, np.array(station[there]["stop"]))[0])
-    tracks = [[np.array(station[direction]["points"])[::way, :2] for direction, way in ((there, 1), (back, -1))]
-              for station in own]
-    course = middle(course, [(one + two) / 2 for one, two in tracks])
-    along = np.gradient(course, axis=0)
-    along /= np.linalg.norm(along, axis=1)[:, None]
-    # Half the way between the tracks, to the left of the course or to the right.
-    left = np.stack([-along[:, 1], along[:, 0]], axis=1)
-    at, side = [], []
-    for one, two in tracks:
-        for i in (0, -1):
-            at.append(place(course, (one + two)[i] / 2)[0])
-            side.append((one - two)[i] / 2 @ left[round(at[-1])])
-    offset = np.interp(np.arange(len(course)), at, side)[:, None] * left
-    for direction, points, order in ((there, course + offset, own), (back, (course - offset)[::-1], own[::-1])):
-        yield track_row(line, direction, points, [station[direction] for station in order])
+def part(tracks):
+    """Push tracks apart that lie too close beside each other, and let the lower one of two that cross go below the
+    other. Return whether all of them are free."""
+    clear = True
+    for i, one in enumerate(tracks):
+        for two in tracks[i + 1:]:
+            away, k = cKDTree(two.plan).query(one.plan, distance_upper_bound=APART)
+            near = np.flatnonzero(np.isfinite(away))
+            near = near[one.drawn[near] & two.drawn[k[near]] & ~(one.fixed[near] & two.fixed[k[near]])]
+            k, away = k[near], away[near]
+            drop = one.height[near] - two.height[k]
+            close = (np.hypot(away / APART, drop / ABOVE) < 1) if len(near) else np.empty(0, dtype=bool)
+            if not close.any():
+                continue
+            clear = False
+            meet = s.intersection(s.linestrings(one.plan[one.drawn]), s.linestrings(two.plan[two.drawn]))
+            cross = s.dwithin(s.points(one.plan[near]), meet, CROSSING) & (away < APART)
+            beside = close & ~cross
+            for a, b, gap in zip(near[beside], k[beside], away[beside]):
+                push = (one.plan[a] - two.plan[b]) / max(gap, .1) * (APART * 1.05 - gap) / 2
+                for track, at, way in ((one, a, push), (two, b, -push)):
+                    if not track.fixed[at]:
+                        track.guide[at] = track.plan[at] + way * (2 if one.fixed[a] or two.fixed[b] else 1)
+                        track.pull[at] = max(track.pull[at], 30)
+            if (cross & close).any():
+                # The one on the lower layer goes below, or else the one that is lower on the whole. Both give way.
+                first = 1 if (one.layer, one.height.mean()) > (two.layer, two.height.mean()) else -1
+                gap = 1.05 * ABOVE * np.sqrt(1 - (away / APART) ** 2, where=cross, out=np.zeros(len(away)))
+                lack = np.maximum(gap - first * drop, 0) / 2
+                for track, at, way in ((one, near, first), (two, k, -first)):
+                    here = cross & ~track.fixed[at] & (lack > 0)
+                    track.wanted[at[here]] += way * lack[here]
+                    track.hold[at[here]] = 1000
+    return clear
 
 
-def track_row(line, direction, points, order):
-    """The row of one track. order has the stations as a train comes to them."""
-    along = lengths(points)
-
-    def metres(point):
-        return float(np.interp(place(points, np.array(point))[0], np.arange(len(points)), along))
-    spans = [[metres(track["points"][0]), metres(track["stop"]), metres(track["points"][-1])] for track in order]
-    # Flat in the stations, and smoothly from one to the next.
-    levels = [track["points"][i][2] for track in order for i in (0, -1)]
-    height = np.interp(along, [span[i] for span in spans for i in (0, 2)], levels)
-    for before, after, low, high in zip(spans, spans[1:], levels[1::2], levels[2::2]):
-        between = (along > before[2]) & (along < after[0])
-        share = (along[between] - before[2]) / (after[0] - before[2])
-        height[between] = low + (high - low) * share ** 2 * (3 - 2 * share)
-    kept = (along >= spans[0][0] - BEYOND) & (along <= spans[-1][2] + BEYOND)
-    flat = (points[kept] - ORIGIN) * [1, -1]
-    shape = np.stack([flat[:, 0], height[kept], flat[:, 1]], axis=1)
-    along, start = along[kept] - along[kept][0], along[kept][0]
-    spans = [[at - start for at in span] for span in spans]
-    used = corners(shape, along, {int(abs(along - span[i]).argmin()) for span in spans for i in (0, 2)})
-    shape = shape[used]
-    # The page measures along the corners, which is a little shorter.
-    spans = [[round(float(np.interp(at, along[used], lengths(shape))), 2) for at in span] for span in spans]
-    return [line, direction, shape.round(2).ravel().tolist(), [[span[0], span[2]] for span in spans],
-            [[track["station"], span[1], DOORS[track["doors"]]] for track, span in zip(order, spans)]]
+def tracks_of(extract, names):
+    found = []
+    for line, own in sorted(stations(names).items()):
+        network = Network(extract, line)
+        found += [Track(network, line, order, ways) for order, ways in chains(network, own)]
+    for _ in range(200):
+        if part(found):
+            break
+        for track in found:
+            track.solve()
+    return found
 
 
 def main(extract):
     text = (OUT / "models.js").read_text()
-    names = {row[0] for row in json.loads(text[text.index("(") + 1:text.rindex(")")])}
-    found = [row for line, own in sorted(stations(names).items()) for row in rows(extract, line, own)]
+    found = tracks_of(extract, {row[0] for row in json.loads(text[text.index("(") + 1:text.rindex(")")])})
     path = OUT / "index.js"
     text = path.read_text()
     index = json.loads(text[text.index("(") + 1:text.rindex(")")])
@@ -185,9 +302,10 @@ def main(extract):
     if found:
         # The page asks for the tracks only where index.js says that there are any.
         index["lines"] = True
-        (OUT / "lines.js").write_text(f"document.currentScript.lines({json.dumps(found, separators=(',', ':'))})\n")
+        rows = json.dumps([track.row() for track in found], separators=(",", ":"))
+        (OUT / "lines.js").write_text(f"document.currentScript.lines({rows})\n")
     path.write_text(f"showMap({json.dumps(index, separators=(',', ':'))})\n")
-    print(f"{len(found)} tracks below ground, {sum(len(row[3]) for row in found)} stops")
+    print(f"{len(found)} tracks below ground, {sum(len(track.order) for track in found)} stops")
 
 
 if __name__ == "__main__":
