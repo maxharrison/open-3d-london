@@ -333,7 +333,7 @@ def main(place, source, target, code, deep):
         # The block knows only its own cells.
         kept = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()
                 if tuple(map(int, cell.split("_"))) not in cells}
-        # Where the buildings stay as they are, so do their numbers. The map can count them in another way than the block.
+        # Where the buildings stay as they are, so do their numbers. The block can count them in another way.
         still = {cell: own for row in listed if row[0] == name for cell, own in row[9].items()
                  if f"near_{cell}.js" not in changed
                  and old["gone"].get(name, {}).get(cell) == new["gone"].get(name, {}).get(cell)}
