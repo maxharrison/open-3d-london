@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/kings-cross.glb",
-        "sha256": "22697d31b56fc18d6197ebc0d7184197d76e2c2fc7501cfa38a0e2035c6a800e",
+        "sha256": "31289edf8c03dbc60598d44be439d6aeca009de267833152bb1e0e9cc473cede",
         "far": "models/kings-cross-far.glb",
-        "far_sha256": "9580fb5760b02a659d9a0c460398f4088f26889c1f3d8877dd8fe5b3f8a1db94",
+        "far_sha256": "b8313906c1218d7fe87323eec68381d49a01173106fe5c95369981919b7cfe63",
         "landmark": true,
         "replaces": {
           "way/971709485": 1,
@@ -179,6 +179,29 @@
             "licence": "CC BY-SA 2.0"
           }
         ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-kings-cross-inside",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530250,
+          183124
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/kings-cross-inside.glb",
+        "sha256": "458b8709360bae3405e2dcc4659c6ee40a6011e7cd1a662524f8b4e5a6a3b6f5",
+        "far": "models/kings-cross-inside-far.glb",
+        "far_sha256": "91b907bf321d89dc55588b969c331d40803ac056704757b27d3a2955279f84f2",
+        "alone": true,
+        "level": 16.73,
+        "source": "OSM for the outlines of the shops, the escalators, the lifts, the gates and the footbridge, the listed photos for their looks and heights. The boards, signs, benches and the goods in the shops are estimates.",
+        "reason": "The hall was empty: no gates, no way up to the balcony, no departure boards, no footbridge, and blocks in place of the shops.",
+        "photos": []
       }
     }
   ]
