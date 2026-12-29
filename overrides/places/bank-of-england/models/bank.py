@@ -21,9 +21,9 @@ LOW = 21.7                                  # the low roofs behind the wall
 BAND, WALL_TOP, LEDGE, TOP_RAIL, ATTIC, RIDGE = 30.7, 38.1, 39.1, 40.35, 42.6, 48.7
 
 MATERIALS = {
-    "stone": (0xBBB2A1, 0, .9),             # the pale stone of the upper building
-    "stone:worn": (0xA49C8E, 0, .95),       # the greyer stone of the outer wall
-    "stone:dark": (0x6B655B, 0, .95),       # weathered tops, joints and the shade in recesses
+    "stone": (0xDAD0BE, 0, .9),             # the pale stone of the upper building
+    "stone:worn": (0xC8BFAE, 0, .95),       # the greyer stone of the outer wall
+    "stone:dark": (0x8A8376, 0, .95),       # weathered tops, joints and the shade in recesses
     "leaded": (0x272D33, .1, .4),           # windows. The glass of the map would show rooms behind them.
     "tiles": (0x373836, 0, .8),             # the dark pantiles
     "lead": (0x7A7C7A, .1, .75),            # flat roofs and machine rooms

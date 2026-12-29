@@ -20,9 +20,9 @@
       "properties": {
         "action": "add",
         "file": "models/bank-of-england.glb",
-        "sha256": "915eef3fcf88301626b2e2b819f1988e7d157d4c8d868724425e60f3a33ae89d",
+        "sha256": "257b2ab82099ca4564ef6da13144d809cb5f9e9b34715671741a5136a5000553",
         "far": "models/bank-of-england-far.glb",
-        "far_sha256": "ffab6b207db934ec6836408284907312ccc51593eeb0aef964a845d1c2c323db",
+        "far_sha256": "ab82681a1bb37b47e0373560f9a8842c0ccaa86aad65fd8e8dbed0890066952f",
         "alone": true,
         "level": 13.0,
         "replaces": {
@@ -167,9 +167,9 @@
       "properties": {
         "action": "add",
         "file": "models/bank-of-england-offices.glb",
-        "sha256": "71dc9489b526946bd4a597a384427503104ace845254a3810798ca63f2c87e06",
+        "sha256": "1127f5eef7ab36b17abd32ebe0999e24abd77cc8cd0df05dc7fe93af0ac470c6",
         "far": "models/bank-of-england-offices-far.glb",
-        "far_sha256": "869abf96dcc146266591ab0cca36d5fb413d443a262f743b784984101b6a7e3e",
+        "far_sha256": "a7c1caebb142572b622c30b613a23fe54fd85130a7434ee0f8ea180fdfdd5661",
         "alone": true,
         "level": 13.0,
         "source": "OSM relation/553472 v43 with its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the walls",
