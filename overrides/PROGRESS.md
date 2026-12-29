@@ -45,6 +45,54 @@ Newest first. Git has the details.
 
 - 2026-12-29: Added 32 [Barbican Estate](places/barbican-estate/NOTES.md) exterior models around the existing towers. Checked the overrides, a local map, the Commons comparisons and the raised routes in both sets of GLBs. Engine still needs to test walking. The podium levels and school wings are simplified.
 
+- 2026-12-29. Refined the South Bank concrete finishes, Hayward roof lights and stairs, and the Queen Elizabeth Hall undercroft. Replaced the generated house on way/1060462032 with the container frontage. Checked the map against six Commons views, nine stair routes and the Oxo deck in Chrome. Commons was busy, so five other façades still lack photo checks.
+
+- 2026-12-29. Built Capital Tower and both stair cores beside the Union Jack Club. Checked the paired towers against the Waterloo Road photo and a 0.947 footprint overlap. The framing rhythm is estimated.
+
+- 2026-12-29. Checked the Old Vic entrance and 0.949 overlap. The frontage ornament is estimated from the outline and survey because Commons search was busy.
+
+- 2026-12-29. Checked the Sandell Street group and 0.944 overlap, including the 25-storey neighbour. The window spacing is estimated.
+
+- 2026-12-29. Compared the church with the garden photo and checked 0.954 overlap. The survey misses the steeple, so its height is estimated.
+
+- 2026-12-29. Checked the set back roofs and street frontage in the map and 0.937 overlap. The window rhythm is estimated.
+
+- 2026-12-29. Checked the university frontage and raised roofs in the map and 0.973 overlap. The light wells are simplified.
+
+- 2026-12-29. Built both mapped Whitehouse ranges and checked the courtyard view and 0.965 overlap. Bay widths are estimates.
+
+- 2026-12-29. Built the North Block with a pitched roof and checked 0.928 overlap and the approach in Chrome. Windows are estimates from the survey envelope.
+
+- 2026-12-29. Checked both towers together in Chrome and a 0.973 overlap. Kept the existing reviewed style for distant views.
+
+- 2026-12-29. Checked the shorter Casson tower from Waterloo Bridge and a 0.975 overlap. Balcony returns are estimates.
+
+- 2026-12-29. Checked the map and 0.913 overlap. Used the OSM height of 50 m because the scan predates the building.
+
+- 2026-12-29. Checked the green balcony returns, survey levels and a 0.977 overlap. The link uses its mapped height.
+
+- 2026-12-29. Checked Two Southbank Place against the river photo, survey and 0.977 overlap. Roof plant is simplified.
+
+- 2026-12-29. Built the five surveyed roof levels of One Southbank Place. Checked the map and 0.976 overlap. Bay spacing is estimated.
+
+- 2026-12-29. Checked 0.940 footprint overlap and the river view in Chrome. The survey catches the IBM refurbishment in progress. Kept the generated works on the former ITV site.
+
+- 2026-12-29. Checked the yard and shutters against Commons views and 0.979 footprint overlap. Colour order and shutter spacing are estimates.
+
+- 2026-12-29. Added the wharf, open passages and riverside deck. Checked a 0.958 footprint overlap and the quay view in Chrome. The lantern omits lettering.
+
+- 2026-12-29. Checked both BFI Southbank fronts under the bridge in the map. The canopy has a plain red fascia.
+
+- 2026-12-29. Checked the IMAX drum against the survey and the roundabout view in Chrome. The external frame spacing is estimated.
+
+- 2026-12-29. Built the two halls, their public decks and skate banks. Tested the stairs in both files and checked the map. Some tree crowns reach into the soffit.
+
+- 2026-12-29. Built the Hayward Gallery and roof lights. Compared the entrance with Commons views and traced the public stair in both files. The roof light spacing is approximate.
+
+- 2026-12-29. Modelled the National Theatre from its OSM parts and survey roof levels. Checked the South Bank build and two views in Chrome. The terrace stairs and recesses are estimates.
+
+- 2026-12-29. Modelled the Royal Festival Hall, its terrace and both river stairs. Checked both files in the South Bank build and compared the river and terrace views with Commons photos. The rear bays are estimates.
+
 - 2026-12-29: Modelled round 3: St Paul's Cathedral, Temple Bar, Marble Arch, Wellington Arch, HMS Belfast with her footbridge, Battersea Power Station with its square, and the old City Hall as the building site that it is in 2026. Checked on a copy of the live tiles, with the collisions of the page: people walk up the steps of St Paul's, through all three arches, from the quay over the bridge onto the deck of HMS Belfast, across the square at Battersea and along the river past the site. Nobody gets into a building or below the steps. The interiors are closed. The ground around the old City Hall and at the pier of HMS Belfast changed, and `check.py` finds nothing new there. No full build was run. Some trees beside Battersea and the old City Hall are far too tall, which is noted for Generator.
 - 2026-12-28: Modelled round 2 of the West End, eleven models from Westminster Cathedral to 123 Victoria Street, and took three trees off the terrace of County Hall. Checked on a copy of the live tiles: people walk up the steps of the cathedral, through Admiralty Arch and into the portico of Canada House, and nobody gets into a building or below a floor. The site before Admiralty Arch is open ground now, without the invented tower and its crane. A tree beside the lion that no longer exists is gone, and The View and Verde have the colours of their photos. The next full build takes the hoarding away beside the Victoria Palace Theatre and leaves bare earth, which is noted for Generator. No full build was run.
 - 2026-12-28: Modelled the London Eye, County Hall, Trafalgar Square with Nelson's Column and its fountains, the National Gallery, the Sainsbury Wing, St Martin-in-the-Fields, Cardinal Place, Portland House and the two buildings of Nova. The wheel turns clockwise, seen from the river, and the fountains have water. It needs a page that can turn it, such as `engine-turning`. Five lawns that brought large trees into the roof garden of Cardinal Place are gone. Checked on a copy of the live tiles, by walking with the keys up the steps, into the porticos, onto the boarding deck, through Cathedral Walk and up to the roof garden. The interiors are closed. No full build was run. The terrace of the square and the rims of the fountains are slightly too high, and the lamps on the terrace are the modern ones of the map. [MODELS.md](docs/MODELS.md) now says how to convert coordinates, because a wrong conversion had moved three models by 1.7 m.

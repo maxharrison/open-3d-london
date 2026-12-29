@@ -1,0 +1,935 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-royal-festival-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530796,
+          180222
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/royal-festival-hall.glb",
+        "sha256": "9a8bab406ab7083ee57db4ea382927bb9d1ebce71febe25ff83878c41d88d876",
+        "far": "models/royal-festival-hall-far.glb",
+        "far_sha256": "6fe3436b03d716fdc3c22bccaafb7cc6b3c7f6c9f6fc92b7ef320ca8d4b39bbf",
+        "alone": true,
+        "level": 4,
+        "replaces": {
+          "way/5987419": 19,
+          "way/151768363": 2
+        },
+        "source": "OSM way/5987419 v19, way/151768363 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "The curved auditorium roof, river foyers and raised public terrace with stairs beyond the building outline",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=67678725",
+            "author": "Acabashi",
+            "date": "2018-03-22 17:14:09",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=67680365",
+            "author": "Acabashi",
+            "date": "2018-03-22 17:14:42",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=125002150",
+            "author": "HelenK",
+            "date": "2014-04-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=156852137",
+            "author": "Ruth Sharville",
+            "date": "2019-02-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-national-theatre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530987,
+          180362
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/national-theatre.glb",
+        "sha256": "7f37a6232c59b0cc6fdda3dc55b9d4a234e59e3112d7ffed78c1d2df6dcbbb09",
+        "far": "models/national-theatre-far.glb",
+        "far_sha256": "57d67a91d1a72047b6543bdac4291c7a936e3ba2ba6b7e6ef148250c1af27751",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/150143253": 9,
+          "way/150143254": 9,
+          "way/150143256": 8,
+          "way/150143258": 8,
+          "way/150143259": 9,
+          "way/150143262": 8,
+          "way/319342616": 4,
+          "way/319342617": 3,
+          "way/319342619": 5,
+          "way/319342620": 2,
+          "way/319342621": 6,
+          "way/319342622": 4,
+          "way/319342623": 4,
+          "way/319342624": 4,
+          "way/319342625": 2,
+          "way/319343598": 2,
+          "way/319343599": 2,
+          "way/319343600": 2,
+          "way/319343601": 2,
+          "way/319343644": 2,
+          "relation/2023676": 14
+        },
+        "source": "OSM way/150143253 v9, way/150143254 v9, way/150143256 v8, way/150143258 v8, way/150143259 v9, way/150143262 v8, way/319342616 v4, way/319342617 v3, way/319342619 v5, way/319342620 v2, way/319342621 v6, way/319342622 v4, way/319342623 v4, way/319342624 v4, way/319342625 v2, way/319343598 v2, way/319343599 v2, way/319343600 v2, way/319343601 v2, way/319343644 v2, relation/2023676 v14, Environment Agency LiDAR and the photos listed",
+        "reason": "The two fly towers, stacked concrete balconies and public high walk over the open river frontage",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=25481297",
+            "author": "Mark Ahsmann",
+            "date": "2011-05-30",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=73209946",
+            "author": "Tom Parnell",
+            "date": "2015-06-27 14:21:11",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=138211100",
+            "author": "Robert Lamb",
+            "date": "2017-08-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=164943931",
+            "author": "p_a_h",
+            "date": "2025-05-04 15:26:40",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-hayward-gallery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530885,
+          180266
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/hayward-gallery.glb",
+        "sha256": "8c795bad73147c5be2492c13860f1c87f34e8a819349ffa6d899fab9ee5f9f72",
+        "far": "models/hayward-gallery-far.glb",
+        "far_sha256": "4f0eec97416938cef785b91305824e94b3773457bbc9fed6b7470c0ae2303a8a",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/25913653": 19
+        },
+        "source": "OSM way/25913653 v19, Environment Agency LiDAR and the photos listed",
+        "reason": "Interlocking concrete galleries with roof lights above the public walkways",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=14926621",
+            "author": "Sheila Thomson",
+            "date": "2008-06-27 17:34:28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=173837169",
+            "author": "Matt Brown",
+            "date": "2025-08-27 12:25:03",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-queen-elizabeth-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530835,
+          180313
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/queen-elizabeth-hall.glb",
+        "sha256": "2edcb7aee9ecd1774e22b456ed13989a7ecf4f268b9b5041350509f5f426dc6b",
+        "far": "models/queen-elizabeth-hall-far.glb",
+        "far_sha256": "16ff339abad02b9f17ddbae6af9b53b219eda44e925c6a169139f28186ffad37",
+        "replaces": {
+          "way/25913652": 16,
+          "way/1267913729": 2,
+          "way/1060462032": 3
+        },
+        "source": "OSM way/25913652 v16, way/1267913729 v2, way/1060462032 v3, Environment Agency LiDAR and the photos listed",
+        "reason": "The paired auditoriums and open skate undercroft under the river terrace",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=67679714",
+            "author": "Acabashi",
+            "date": "2018-03-22 17:14:31",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=186633948",
+            "author": "Matt Brown",
+            "date": "2026-03-11 13:11:59",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bfi-imax",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531018,
+          180118
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bfi-imax.glb",
+        "sha256": "eb58fc7f827fc04721a0f5a8b04829ba2d4a911a00b5f9a18d245892e947390f",
+        "far": "models/bfi-imax-far.glb",
+        "far_sha256": "ab0842478eb83673ea580f00093d41c0866e64df46794ab579989314bbafab87",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/123444153": 9,
+          "way/123444154": 23
+        },
+        "source": "OSM way/123444153 v9, way/123444154 v23, Environment Agency LiDAR and the photos listed",
+        "reason": "The circular glass screen and exposed frame in the middle of the roundabout",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=134374141",
+            "author": "Matt Brown",
+            "date": "2023-07-12 16:05:27",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-bfi-southbank",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530904,
+          180323
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bfi-southbank.glb",
+        "sha256": "8e4d3dbeb60611e9da224b3c7721aaf2567384e499b2ee0fd8d5370f5ff701fd",
+        "far": "models/bfi-southbank-far.glb",
+        "far_sha256": "b0cf9782115791c1f807602fa2c28031234d085eda899d29b696ff6a8a71ab16",
+        "alone": true,
+        "level": 4.0,
+        "replaces": {
+          "way/150702283": 17
+        },
+        "source": "OSM way/150702283 v17, Environment Agency LiDAR and the photos listed",
+        "reason": "The cinema beneath the deck of Waterloo Bridge and its projecting river canopy",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113439392",
+            "author": "399scout",
+            "date": "2021-12-10 15:22:05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=174033439",
+            "author": "Ewan Munro",
+            "date": "2025-08-21 16:02:35",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-oxo-tower-wharf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531376,
+          180523
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/oxo-tower-wharf.glb",
+        "sha256": "8fe6d75076b958c85456c61d305714b8b783026cdc0593f9b51347510baa6dc8",
+        "far": "models/oxo-tower-wharf-far.glb",
+        "far_sha256": "17bccfa21b715c671799f8dda169fba0dc17bb906decaaa88a4dc6fcef8c796a",
+        "replaces": {
+          "way/25298098": 24,
+          "way/310173230": 10,
+          "way/310173231": 5,
+          "way/310173232": 10,
+          "way/333226160": 5,
+          "way/1449888762": 1,
+          "way/1449888763": 2
+        },
+        "source": "OSM way/25298098 v24, way/310173230 v10, way/310173231 v5, way/310173232 v10, way/333226160 v5, way/1449888762 v1, way/1449888763 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "The stepped river warehouse, deep balconies and open lantern tower",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=27917594",
+            "author": "Gary Houston",
+            "date": "2004-09-18 12:13:41",
+            "licence": "CC0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-gabriels-wharf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531248,
+          180454
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/gabriels-wharf.glb",
+        "sha256": "9396b455588f6d0e8c57011c5a322eb5e18691ff52dcbd4580379033e2940e59",
+        "far": "models/gabriels-wharf-far.glb",
+        "far_sha256": "09f1235d81b55c11240e7bdf2f8e3ea08da477cdd38b91571c19bef99fb09a19",
+        "replaces": {
+          "way/77618448": 2,
+          "way/77618450": 5,
+          "way/77618451": 12,
+          "way/78493347": 5,
+          "way/78493350": 5,
+          "way/78493351": 5,
+          "way/78493353": 6,
+          "way/78493355": 15,
+          "way/78493356": 6,
+          "way/80394049": 1,
+          "way/80394050": 9,
+          "way/80394051": 13,
+          "way/80394052": 4,
+          "way/80394053": 8,
+          "way/80394054": 4,
+          "way/80394055": 6,
+          "way/80394056": 7,
+          "way/80394057": 9,
+          "way/80394058": 6,
+          "way/80394060": 5,
+          "way/80394061": 5,
+          "way/80394063": 14,
+          "way/80394064": 5,
+          "way/80394066": 5
+        },
+        "source": "OSM way/77618448 v2, way/77618450 v5, way/77618451 v12, way/78493347 v5, way/78493350 v5, way/78493351 v5, way/78493353 v6, way/78493355 v15, way/78493356 v6, way/80394049 v1, way/80394050 v9, way/80394051 v13, way/80394052 v4, way/80394053 v8, way/80394054 v4, way/80394055 v6, way/80394056 v7, way/80394057 v9, way/80394058 v6, way/80394060 v5, way/80394061 v5, way/80394063 v14, way/80394064 v5, way/80394066 v5, Environment Agency LiDAR and the photos listed",
+        "reason": "The row of timber shopfronts and low sheds along the yard, closed in 2026",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=41007598",
+            "author": "MikeStnly",
+            "date": "2009-07-12 16:29:20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=110355845",
+            "author": "Ralf Steinberger from Milan, Berlin + Munich, Italy + Germany",
+            "date": "2016-05-20 10:35",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=201479230",
+            "author": "Matt Brown",
+            "date": "2026-09-28 13:46:45",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-76-southbank",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531081,
+          180407
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/76-southbank.glb",
+        "sha256": "683ef3425b18ef64b2c6328ca2a2ecd0bbc716409fced1eea770ee3f60660462",
+        "far": "models/76-southbank-far.glb",
+        "far_sha256": "d9500baeced72565383bb87f4d026975afa4206ca9516b2cb7a5f122391b3f1e",
+        "replaces": {
+          "relation/3603492": 9
+        },
+        "source": "OSM relation/3603492 v9, Environment Agency LiDAR and the photos listed",
+        "reason": "Deep window reveals and terraces on the former IBM building",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=97913894",
+            "author": "Jonathan Schilling",
+            "date": "2020-03-02 10:02:50",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-one-southbank-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530835,
+          179934
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-southbank-place.glb",
+        "sha256": "751b1c34b2bedcabb58ec153533db65d12253b2b290b1d4580d7708f5306a307",
+        "far": "models/one-southbank-place-far.glb",
+        "far_sha256": "e5592a2e846f3751ede648506fbad371753683b9c227eff63dcad3daba47545d",
+        "replaces": {
+          "way/535308537": 4,
+          "way/717129420": 2,
+          "way/717129421": 2,
+          "way/717129422": 2,
+          "way/717129423": 4,
+          "way/1455593628": 1
+        },
+        "source": "OSM way/535308537 v4, way/717129420 v2, way/717129421 v2, way/717129422 v2, way/717129423 v4, way/1455593628 v1, Environment Agency LiDAR and the photos listed",
+        "reason": "The five stepped office roofs above York Road",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=141735244",
+            "author": "Bob Jenkin",
+            "date": "2023-12-02 09:03:51",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=175397490",
+            "author": "Tom Page",
+            "date": "2025-08-09 15:53:53",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-two-southbank-place",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530861,
+          179992
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/two-southbank-place.glb",
+        "sha256": "e8f64d0ee466b48f5398171c2ea0d3308941adff6af838b5675eb72a0918788d",
+        "far": "models/two-southbank-place-far.glb",
+        "far_sha256": "86a299c43e5a60416d329fb693d9cc7ad19ae81e867047b26936f02e2881db98",
+        "replaces": {
+          "way/535308533": 6
+        },
+        "source": "OSM way/535308533 v6, Environment Agency LiDAR and the photos listed",
+        "reason": "The high dark glazed office and inset plant floor",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=141735244",
+            "author": "Bob Jenkin",
+            "date": "2023-12-02 09:03:51",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-belvedere-gardens",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530782,
+          179936
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/belvedere-gardens.glb",
+        "sha256": "5747a1675a7b50905fb183ccac285850388a909950b0c6e02545589d7bc3b216",
+        "far": "models/belvedere-gardens-far.glb",
+        "far_sha256": "1b5eed298c2f4e1eaa01c6c0a87ef0785411ea54a75dea98437eaa9475fcb497",
+        "replaces": {
+          "way/535308526": 7,
+          "way/716813206": 6,
+          "way/716813207": 3,
+          "way/1455597382": 1
+        },
+        "source": "OSM way/535308526 v7, way/716813206 v6, way/716813207 v3, way/1455597382 v1, Environment Agency LiDAR and the photos listed",
+        "reason": "The two wings and their recessed link",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=141735244",
+            "author": "Bob Jenkin",
+            "date": "2023-12-02 09:03:51",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/?curid=175397490",
+            "author": "Tom Page",
+            "date": "2025-08-09 15:53:53",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-seven",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530839,
+          180078
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/seven.glb",
+        "sha256": "19f3e7ca0830e998d87f7d202f5df2748cfe8296d176704c11f3948947766d35",
+        "far": "models/seven-far.glb",
+        "far_sha256": "3d0013d0c3d70c408350da31b3c6d0a43db8fc770c69e8b9c5047f21e61fbc75",
+        "replaces": {
+          "way/535308528": 5
+        },
+        "source": "OSM way/535308528 v5, Environment Agency LiDAR and the photos listed",
+        "reason": "The deep balconies around the angled block",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=141735244",
+            "author": "Bob Jenkin",
+            "date": "2023-12-02 09:03:51",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-thirty-casson-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530873,
+          180079
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/thirty-casson-square.glb",
+        "sha256": "6a0c91defdd32f09c97dd0411b7ae5d97fc24ba2818e68edeecf7455304d19d3",
+        "far": "models/thirty-casson-square-far.glb",
+        "far_sha256": "a81729abc8e95a3940478a0b15552bc2c8b9e354de5f3e45a9465e3ad63097ae",
+        "replaces": {
+          "way/535308530": 2
+        },
+        "source": "OSM way/535308530 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "Stone piers and paired balcony stacks above the river",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-one-casson-square",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530911,
+          180058
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/one-casson-square.glb",
+        "sha256": "c54e42ba168e2283750a0ec5ceb6d60702a1e16daa79e8eb67f62d5a408e3402",
+        "far": "models/one-casson-square-far.glb",
+        "far_sha256": "cde51aeabbe7656de5b8d172081ac4c4f77a195451d854da8b943d4c4eefe5fc",
+        "replaces": {
+          "way/535308531": 2
+        },
+        "source": "OSM way/535308531 v2, Environment Agency LiDAR and the photos listed",
+        "reason": "Deep relief, balcony returns and the tall glazed crown on the taller Casson tower",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=123966942",
+            "author": "The wub",
+            "date": "2022-09-10 15:00:45",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-county-hall-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530790,
+          179839
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/county-hall-north.glb",
+        "sha256": "c11be3726f78e834a06a240f1188923db8821a5793baecc74b2fc7725533aade",
+        "far": "models/county-hall-north-far.glb",
+        "far_sha256": "7602c91d623ce9678b15c2e35f54d5b2de203e5a41e578a0177c175241f0f235",
+        "replaces": {
+          "way/23484134": 5
+        },
+        "source": "OSM way/23484134 v5, Environment Agency LiDAR",
+        "reason": "The curved stone block with its red tiled roof",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:North_Block_-_geograph.org.uk_-_8179994.jpg",
+            "author": "N Chadwick",
+            "date": "2024-09-15",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-whitehouse-apartments",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530913,
+          180195
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/whitehouse-apartments.glb",
+        "sha256": "6121f0ac482c98d7a164e3b909ac6a844e12afb8884ee6f5de1d3d695b3da524",
+        "far": "models/whitehouse-apartments-far.glb",
+        "far_sha256": "1f42f6936309171897a39c47795d2e5524d844f9bf0f344549982ebcb025baef",
+        "replaces": {
+          "way/46250964": 10,
+          "way/46250965": 8
+        },
+        "source": "OSM way/46250964 v10, way/46250965 v8, Environment Agency LiDAR",
+        "reason": "The curved stone ranges with a green glazed top floor",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_White_House_-_geograph.org.uk_-_4466192.jpg",
+            "author": "N Chadwick",
+            "date": "2014-06-14",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shell_Centre_-_geograph.org.uk_-_3291131.jpg",
+            "author": "ad acta",
+            "date": "2013-01-02",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-franklin-wilkins",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531101,
+          180229
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/franklin-wilkins.glb",
+        "sha256": "9cc537596d3815a92376f2b6ee49790eb43e33d95170865f5fe0b4a5c5e7539a",
+        "far": "models/franklin-wilkins-far.glb",
+        "far_sha256": "1dad3d84bbe3524225c7863433d976b53dba0fed2d392704915ca19bbd4978e6",
+        "replaces": {
+          "way/26595530": 14
+        },
+        "source": "OSM way/26595530 v14, Environment Agency LiDAR",
+        "reason": "The long ochre block with its white windows",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Franklin-Wilkins_Building,_Stamford_Street,_SE1_-_geograph.org.uk_-_3258767.jpg",
+            "author": "Robin Stott",
+            "date": "2012-05-13",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Franklin_Wilkins_Building_-_geograph.org.uk_-_3034846.jpg",
+            "author": "Rienk Mebius",
+            "date": "2012-05-08",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-james-clerk-maxwell",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531091,
+          180132
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/james-clerk-maxwell.glb",
+        "sha256": "a81f70e9806aa29382de9c1116392d82eeaf535aac49e5b6dca5712d3ce42339",
+        "far": "models/james-clerk-maxwell-far.glb",
+        "far_sha256": "ae1d6c9846795ac77e199893e091019ed5cc0ebc3e7bfe1a4030841a5ff0bc79",
+        "replaces": {
+          "way/26595518": 19
+        },
+        "source": "OSM way/26595518 v19, Environment Agency LiDAR",
+        "reason": "The red brick block over a stone ground floor",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_King%27s_College,_Waterloo_-_geograph.org.uk_-_2279740.jpg",
+            "author": "Anthony O'Neil",
+            "date": "2011-02-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterloo_Bridge_House_(8668018053).jpg",
+            "author": "Reading Tom from Reading, UK",
+            "date": "2013-04-20",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-st-johns-waterloo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531133,
+          180093
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-johns-waterloo.glb",
+        "sha256": "e8ed15aa2d71dde8af58adc1149673d87d80cabbfee8f45283b81fb87fb05173",
+        "far": "models/st-johns-waterloo-far.glb",
+        "far_sha256": "802bc5b0f7da5158ee74652e2cdfafbe1cb3a52e79586e5f02324d6dc7df8931",
+        "replaces": {
+          "way/46251141": 14
+        },
+        "source": "OSM way/46251141 v14, Environment Agency LiDAR and the photos listed",
+        "reason": "The classical portico, clock and stepped steeple",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=187985377",
+            "author": "Matt Brown",
+            "date": "2026-03-25 16:26:36",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-union-jack-club",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531238,
+          179977
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/union-jack-club.glb",
+        "sha256": "c5ab04dc90aaf6e73dc439e82d6bc2e73cc1b379e7b2ce9a376c1272d12fa269",
+        "far": "models/union-jack-club-far.glb",
+        "far_sha256": "46670ac072ac8e62d6a991e8c3c1d3708b9af2e6d75a41e2e4cb43998797014d",
+        "replaces": {
+          "way/332789587": 13,
+          "way/939967789": 4,
+          "way/1487939497": 1,
+          "way/1487939498": 1,
+          "way/1487939499": 1,
+          "way/1487939500": 1,
+          "way/1487939501": 1,
+          "way/1487939502": 1,
+          "way/1487939503": 1,
+          "way/1487939504": 1,
+          "way/1487939505": 1
+        },
+        "source": "OSM way/332789587 v13, way/939967789 v4, way/1487939497 v1, way/1487939498 v1, way/1487939499 v1, way/1487939500 v1, way/1487939501 v1, way/1487939502 v1, way/1487939503 v1, way/1487939504 v1, way/1487939505 v1, Environment Agency LiDAR and the photos listed",
+        "reason": "The tall slab and lower wings facing Waterloo",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113593174",
+            "author": "Stephen Richards",
+            "date": "2011-08-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-vic",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531327,
+          179815
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/old-vic.glb",
+        "sha256": "0f36bf33c72d07c9128f00bb88ee6753685bb702ab249e8fe31d2807c95fbd67",
+        "far": "models/old-vic-far.glb",
+        "far_sha256": "b7b0f7f2c3af221cc099761dfadb8b731c48af82826fbcff517189b3885dbcc4",
+        "replaces": {
+          "way/23486376": 46,
+          "way/1419141130": 3
+        },
+        "source": "OSM way/23486376 v46, way/1419141130 v3, Environment Agency LiDAR",
+        "reason": "The cream front with the canopy on columns and the dark brick sides",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_Theatre,_Waterloo_Exterior_5.jpg",
+            "author": "YellowFratello",
+            "date": "2013-09-25",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_Theatre,_Waterloo_Exterior_8.jpg",
+            "author": "YellowFratello",
+            "date": "2013-09-25",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_Theatre,_Waterloo_Exterior_10.jpg",
+            "author": "YellowFratello",
+            "date": "2013-09-25",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Vic_and_Webber_Street_-_geograph.org.uk_-_175697.jpg",
+            "author": "Derek Harper",
+            "date": "2006-05-19",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-capital-tower",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          531211,
+          179964
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/capital-tower.glb",
+        "sha256": "e2c7c45575293027ad18f0f1aed6f001eb062a91865bf3ff56f2d2d78364ab9b",
+        "far": "models/capital-tower-far.glb",
+        "far_sha256": "bf73f9d5c5c7617b0cdc623da55eea9e50481d661e926a1f83edcf71a43bc14e",
+        "replaces": {
+          "way/939967787": 6,
+          "way/1487939494": 1,
+          "way/1487939495": 1
+        },
+        "source": "OSM way/939967787 v6, way/1487939494 v1, way/1487939495 v1, Environment Agency LiDAR and the photos listed",
+        "reason": "The brick office tower beside the station with two higher projecting service cores",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/?curid=113593174",
+            "author": "Stephen Richards",
+            "date": "2011-08-14",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
