@@ -122,6 +122,7 @@ fi
 uv run --locked generator/src/streets.py > data/build/streets.geojsonl
 uv run --locked generator/src/join.py
 uv run --locked generator/src/names.py
+uv run --locked generator/src/search.py
 uv run --locked generator/src/furniture.py
 uv run --locked generator/src/tracks.py
 uv run --locked generator/src/lines.py
