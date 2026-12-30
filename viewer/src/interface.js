@@ -276,8 +276,10 @@ export function setupInterface() {
         chosen = MODES.findIndex(([name]) => name === mode);
         ask('vehicle');
       }]);
-      rows.push(['Look around freely', close]);
-      row = Math.min(chosen, rows.length - 2);
+      // A phone shows the other ways too, in grey.
+      const off = touch ? MODES.slice(1).map(([, title]) => [title, () => {}, , , , 'Only on a computer for now', true]) : [];
+      rows.push(['Look around freely', close], ...off);
+      row = Math.min(chosen, rows.length - 2 - off.length);
     },
     vehicle() {
       const [mode] = MODES[chosen], kinds = does.kinds(mode), now = kinds.indexOf(does.kind(mode));
@@ -347,14 +349,15 @@ export function setupInterface() {
     return box;
   }
   function drawRows() {
-    list.replaceChildren(...rows.map(([title, run, value, step, , where], i) => {
-      const line = element('div', 'row');
+    list.replaceChildren(...rows.map(([title, run, value, step, , where, off], i) => {
+      const line = element('div', off ? 'row off' : 'row');
       const act = by => () => {
         row = i;
         step(by);
         drawMenu();
       };
       const button = element('button', '', title, run || act(1));
+      button.disabled = !!off;
       if (where) button.append(element('small', '', where));
       line.append(button);
       if (value) {
@@ -391,7 +394,7 @@ export function setupInterface() {
     }
     if (does.names && (open === 'menu' || step === 'where')) head.append(field);
     drawRows();
-    page.replaceChildren(head, list, touch && step === 'how' && open === 'start' ? element('p', 'later', LATER) : '', element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
+    page.replaceChildren(head, list, element('p', 'help', pad ? `▲ ▼ choose   ◀ ▶ change   ${names(pad).a} go   ${names(pad).b} back` : touch ? '' : open === 'start' ? `↑ ↓ choose   Enter go   Esc ${step === 'where' ? 'look around' : 'back'}` : '↑ ↓ choose   ← → change   Enter go   Esc back'));
     if (card && (open === 'menu' || step === 'where')) {
       const box = element('div', 'card' + (grown ? ' grown' : ''));
       box.innerHTML = card;
