@@ -2,31 +2,24 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { linear } from './materials.js';
 
-// Body dimensions are half width and half length. Axles run from rear to front.
+// Body dimensions are half width and half length. Axles run from rear to front. IDs stay fixed for rooms.
 export const vehicles = [
   {
-    model: sportsCar, colour: 0xe82a00, body: [.98, 2.22], height: 1.2, nose: 2.1, edge: .9,
-    axles: [-1.3, 1.3], track: .84, radius: .34, tyre: .26, inertia: 1.9,
-    distance: 7.6, eye: 3.1, aim: .95, ahead: 3,
-    name: 'Sports car', speed: 41, acceleration: 15, brake: 24, reverse: 11, grip: 11, corner: 2.6, lean: 0,
-    gears: [7, 12, 18, 25, 32, 40], idle: 840, revs: 4800, tone: 320
-  },
-  {
-    model: bus, colour: 0xb50305, body: [1.25, 5.5], height: 4.4, nose: 5.4, edge: 1.2,
-    axles: [-2.95, 2.95], track: 1.09, radius: .5, tyre: .3, inertia: 10.6,
-    distance: 16, eye: 7.8, aim: 2.7, ahead: 5,
-    name: 'London bus', speed: 22, acceleration: 4, brake: 10, reverse: 5, grip: 7, corner: .65, lean: .008,
-    gears: [5, 9, 14, 21], idle: 630, revs: 2350, tone: 160
-  },
-  {
-    model: smallCar, colour: 0x93cb00, body: [.7, 1.525], height: 1.35, nose: 1.48, edge: .66,
+    id: 2, model: smallCar, colour: 0x496638, body: [.7, 1.525], height: 1.35, nose: 1.48, edge: .66,
     axles: [-1.02, 1.02], track: .61, radius: .25, tyre: .16, inertia: .94,
     distance: 6.4, eye: 2.8, aim: .9, ahead: 2.4,
     name: 'Small car', speed: 32, acceleration: 14, brake: 21, reverse: 9, grip: 13, corner: 2, lean: .002,
     gears: [7, 13, 21, 31], idle: 980, revs: 5500, tone: 425
   },
   {
-    model: tourer, colour: 0x939da2, body: [.85, 2.3], height: 1.35, nose: 2.24, edge: .8,
+    id: 1, model: bus, colour: 0xb50305, body: [1.25, 5.5], height: 4.4, nose: 5.4, edge: 1.2,
+    axles: [-2.95, 2.95], track: 1.09, radius: .5, tyre: .3, inertia: 10.6,
+    distance: 16, eye: 7.8, aim: 2.7, ahead: 5,
+    name: 'London bus', speed: 22, acceleration: 4, brake: 10, reverse: 5, grip: 7, corner: .65, lean: .008,
+    gears: [5, 9, 14, 21], idle: 630, revs: 2350, tone: 160
+  },
+  {
+    id: 3, model: tourer, colour: 0x939da2, body: [.85, 2.3], height: 1.35, nose: 2.24, edge: .8,
     axles: [-1.32, 1.17], track: .73, radius: .335, tyre: .21, inertia: 2,
     distance: 8, eye: 3, aim: 1, ahead: 3.2,
     name: 'Grand tourer', speed: 52, acceleration: 16, brake: 23, reverse: 11, grip: 10, corner: 1.9, lean: .001,
@@ -44,6 +37,29 @@ export function glowTexture(inner, outer) {
   context.fillStyle = gradient;
   context.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(canvas);
+}
+
+const signFaces = new Map();
+export function vehicleSign(text, width, height, ink, backing, lit = false) {
+  const key = [text, width, height, ink, backing, lit].join();
+  if (!signFaces.has(key)) {
+    const canvas = document.createElement('canvas');
+    canvas.height = 64;
+    canvas.width = Math.ceil(64 * width / height);
+    const context = canvas.getContext('2d');
+    context.fillStyle = backing;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = ink;
+    context.font = 'bold 42px monospace';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(text, canvas.width / 2, 34, canvas.width - 16);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const material = lit ? new THREE.MeshBasicMaterial({ map, toneMapped: false }) : new THREE.MeshStandardMaterial({ map, roughness: .62 });
+    signFaces.set(key, [new THREE.PlaneGeometry(width, height), material]);
+  }
+  return new THREE.Mesh(...signFaces.get(key));
 }
 
 // Bake the positions of fixed parts into one mesh per material.
@@ -66,12 +82,12 @@ function merge(group) {
 }
 
 export function buildVehicle(spec) {
-  const car = new THREE.Group(), body = new THREE.Group();
+  const car = new THREE.Group(), body = new THREE.Group(), signs = [];
   const paint = new THREE.MeshPhysicalMaterial({ color: linear(spec.colour), metalness: spec.model === tourer ? .45 : .1,
-    roughness: .4, clearcoat: .3, clearcoatRoughness: .1 });
+    roughness: .4, clearcoat: .3, clearcoatRoughness: .15 });
   const trim = new THREE.MeshStandardMaterial({ color: linear(0x15171b), metalness: .3, roughness: .45 });
-  const glass = new THREE.MeshStandardMaterial({ color: linear(0x050e17), metalness: .2, roughness: .08 });
-  const rubber = new THREE.MeshStandardMaterial({ color: linear(0x141619), roughness: .9 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: linear(0x101a23), metalness: .12, roughness: .17, clearcoat: .55 });
+  const rubber = new THREE.MeshStandardMaterial({ color: linear(0x101113), roughness: .94 });
   const rim = new THREE.MeshStandardMaterial({ color: linear(0xc9ced3), metalness: .85, roughness: .25 });
   const tail = new THREE.MeshBasicMaterial({ color: linear(0xc72825) });
   const lamp = new THREE.MeshBasicMaterial({ color: linear(0xeaf6ff) });
@@ -88,8 +104,36 @@ export function buildVehicle(spec) {
   function disc(material, r, depth, x, y, z, sides = 20) {
     return part(new THREE.CylinderGeometry(r, r, depth, sides), material, x, y, z).rotateX(Math.PI / 2);
   }
-  // Join horizontal rings. A single segment per corner gives the sports car its flat bevels.
-  function shell(material, sections, offset = 0, segments = 5) {
+  function panel(material, w, h, r, x, y, z, border = 0) {
+    function round(edge, a, b, r) {
+      edge.moveTo(-a + r, -b);
+      edge.lineTo(a - r, -b);
+      edge.quadraticCurveTo(a, -b, a, -b + r);
+      edge.lineTo(a, b - r);
+      edge.quadraticCurveTo(a, b, a - r, b);
+      edge.lineTo(-a + r, b);
+      edge.quadraticCurveTo(-a, b, -a, b - r);
+      edge.lineTo(-a, -b + r);
+      edge.quadraticCurveTo(-a, -b, -a + r, -b);
+      return edge;
+    }
+    const edge = round(new THREE.Shape(), w / 2, h / 2, r);
+    if (border) edge.holes.push(round(new THREE.Path(), w / 2 - border, h / 2 - border, r - border));
+    const mesh = part(new THREE.ShapeGeometry(edge, 4), material, x, y, z);
+    if (z < 0) mesh.rotateY(Math.PI);
+    return mesh;
+  }
+  function sign(text, w, h, y, z, ink, backing, lit) {
+    const mesh = vehicleSign(text, w, h, ink, backing, lit);
+    mesh.position.set(0, y, z);
+    if (z < 0) mesh.rotateY(Math.PI);
+    signs.push(mesh);
+  }
+  function plate(text, y, z) {
+    sign(text, .51, .108, y, z, '#151516', z < 0 ? '#e7bb32' : '#e8e8e0');
+  }
+  // Join horizontal rings to make the body and its rounded corners.
+  function shell(material, sections, offset = 0, segments = 5, smooth = false) {
     const vertices = [], faces = [], count = 4 * (segments + 1);
     for (const [y, w, rear, front, radius] of sections) {
       const n = vertices.length / 3;
@@ -111,50 +155,37 @@ export function buildVehicle(spec) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
     geometry.setIndex(faces);
-    const panels = geometry.toNonIndexed();
+    const panels = smooth ? geometry : geometry.toNonIndexed();
     panels.computeVertexNormals();
     return part(panels, material, offset, 0, 0);
   }
 
-  spec.model({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell });
+  spec.model({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, sign, plate });
   const { radius, tyre, track, axles } = spec;
-  if (spec.model !== sportsCar) {
-    // Recess the wheels in dark arches with a rolled lip over each tyre.
-    for (const axle of axles) for (const side of [-1, 1]) {
-      const x = side * (track + tyre / 2 - .004);
-      part(new THREE.CircleGeometry(radius * 1.09, 24, -.4, Math.PI + .8), trim, x, radius, axle).rotation.y = side * Math.PI / 2;
-      part(new THREE.TorusGeometry(radius * 1.1, radius * .044, 6, 20, Math.PI), paint, x, radius, axle).rotation.y = side * Math.PI / 2;
-    }
+  // Recess the wheels in dark arches with a rolled lip over each tyre.
+  for (const axle of axles) for (const side of [-1, 1]) {
+    const x = side * (track + tyre / 2 - .004);
+    part(new THREE.CircleGeometry(radius * 1.09, 24, -.4, Math.PI + .8), trim, x, radius, axle).rotation.y = side * Math.PI / 2;
+    part(new THREE.TorusGeometry(radius * 1.1, radius * .044, 6, 20, Math.PI), paint, x, radius, axle).rotation.y = side * Math.PI / 2;
   }
   merge(body);
+  body.add(...signs);
   car.add(body);
-  if (spec.model === sportsCar) {
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(3, 5.4), new THREE.MeshBasicMaterial({
-      map: glowTexture('#fff', '#0000'), color: linear(0x22d8ff), transparent: true, opacity: .8,
-      blending: THREE.AdditiveBlending, depthWrite: false }));
-    glow.rotation.x = -Math.PI / 2;
-    glow.position.y = .05;
-    car.add(glow);
-  }
 
   // All four wheels share the same tyre, rim and spokes. Only their transforms change.
   const wheel = new THREE.Group();
   function cylinder(material, r, width, sides) {
     part(new THREE.CylinderGeometry(r, r, width, sides), material, 0, 0, 0, wheel).rotation.z = Math.PI / 2;
   }
-  cylinder(rubber, radius, tyre, 24);
-  if (spec.model === sportsCar) {
-    cylinder(rim, .23, .27, 18);
-    for (let k = 0; k < 3; k++) box(trim, .275, .05, .42, 0, 0, 0, wheel).rotation.x = k * Math.PI / 3;
-  } else {
-    cylinder(rim, .67 * radius, tyre + .008, 24);
-    cylinder(trim, .57 * radius, tyre + .012, 24);
-    const spokes = spec.model === tourer ? 16 : 5;
-    for (let k = 0; k < spokes; k++) {
-      box(rim, tyre + .016, radius * .045, radius * 1.16, 0, 0, 0, wheel).rotation.x = k * Math.PI / spokes;
-    }
-    cylinder(rim, radius * (spec.model === tourer ? .21 : .42), tyre + .023, 16);
+  const profile = [[0, -.5], [.88, -.5], [.96, -.46], [1, -.31], [1, .31], [.96, .46], [.88, .5], [0, .5]];
+  part(new THREE.LatheGeometry(profile.map(([r, x]) => new THREE.Vector2(r * radius, x * tyre)), 24), rubber, 0, 0, 0, wheel).rotation.z = Math.PI / 2;
+  cylinder(rim, .67 * radius, tyre + .008, 24);
+  cylinder(trim, .57 * radius, tyre + .012, 24);
+  const spokes = spec.model === tourer ? 16 : 5;
+  for (let k = 0; k < spokes; k++) {
+    box(rim, tyre + .016, radius * .045, radius * 1.16, 0, 0, 0, wheel).rotation.x = k * Math.PI / spokes;
   }
+  cylinder(rim, radius * (spec.model === tourer ? .21 : .42), tyre + .023, 16);
   merge(wheel);
   const wheels = wheel.children.map(({ geometry, material }) => {
     const mesh = new THREE.InstancedMesh(geometry, material, 4);
@@ -181,90 +212,80 @@ export function buildVehicle(spec) {
   return { car, body, tail, spin };
 }
 
-function sportsCar({ paint, trim, glass, rim, lamp, tail, box, disc, shell }) {
-  const bevel = (material, sections, x) => shell(material, sections, x, 1);
-  bevel(paint, [[.18,.84,-2.08,2.1,.24], [.42,.94,-2.17,2.18,.22], [.62,.94,-2.15,2.06,.26], [.76,.86,-2.04,1.7,.32]]);
-  bevel(glass, [[.76,.8,-1.62,1.1,.26], [1.14,.6,-.98,.2,.2]]);
-  bevel(paint, [[1.14,.61,-1.02,.23,.2], [1.2,.54,-.86,.08,.2]]);
-  for (const side of [-1, 1]) {
-    bevel(trim, [[.755,.12,-2.02,1.68,.04], [.77,.12,-2.02,1.68,.04]], .22 * side);
-    bevel(trim, [[1.195,.12,-.85,.07,.04], [1.21,.12,-.85,.07,.04]], .22 * side);
-    box(trim, .08, .12, 2.5, .95 * side, .26, 0);
-    box(trim, .06, .22, .12, .48 * side, .86, -1.86);
-    box(trim, .04, .18, .36, .8 * side, .98, -1.92);
-    box(lamp, .44, .06, .05, .56 * side, .58, 2.1);
-    box(paint, .18, .09, .14, .9 * side, .95, .55);
-    disc(rim, .06, .1, .3 * side, .27, -2.17, 12);
-  }
-  box(trim, 1.6, .04, .32, 0, 1, -1.92).rotation.x = -.08;
-  box(trim, 1.8, .05, .3, 0, .17, 2.12);
-  box(trim, 1.5, .14, .22, 0, .23, -2.1);
-  box(tail, 1.5, .06, .05, 0, .66, -2.16);
-}
-
-function bus({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell }) {
-  // The windscreen wraps around the same corners as the two passenger decks.
+function bus({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, sign, plate }) {
   const band = (material, low, high, w, end) =>
     shell(material, [[low,w,-end,end,.37], [high,w,-end,end,.37]]);
   band(trim, .23, .34, 1.2, 5.47);
   band(paint, .34, 1.13, 1.225, 5.45);
-  band(glass, 1.13, 2.18, 1.22, 5.44);
+  band(trim, 1.13, 2.18, 1.205, 5.425);
   band(paint, 2.18, 2.98, 1.225, 5.45);
-  band(rim, 2.87, 2.91, 1.23, 5.46);
-  band(glass, 2.98, 4.06, 1.22, 5.44);
+  band(trim, 2.98, 4.06, 1.205, 5.425);
   shell(paint, [[4.06,1.225,-5.45,5.45,.37], [4.16,1.215,-5.44,5.44,.4],
-    [4.28,1.15,-5.37,5.37,.44], [4.36,1.04,-5.26,5.26,.46], [4.4,.86,-5.08,5.08,.48]]);
+    [4.28,1.15,-5.37,5.37,.44], [4.36,1.04,-5.26,5.26,.46], [4.4,.86,-5.08,5.08,.48]], 0, 8, true);
   for (const side of [-1, 1]) {
-    box(trim, .78, .025, .74, 0, 4.4, side * 2.88);
-    box(rim, .71, .04, .67, 0, 4.417, side * 2.88);
+    box(trim, .78, .017, .74, 0, 4.394, side * 2.88);
+    box(rim, .71, .014, .67, 0, 4.397, side * 2.88);
     for (const y of [1.655, 3.52]) {
-      for (let i = -4; i <= 4; i++) box(paint, .045, 1.1, .098, side * 1.21, y, i * 1.21);
-      box(trim, .025, .038, 9.68, side * 1.217, y + .24, 0);
-      for (const end of [-1, 1]) {
-        box(paint, .12, 1.1, .11, side * .91, y, end * 5.395).rotation.y = side * end * .37;
-      }
+      for (let i = -4; i < 4; i++) box(glass, .012, .97, 1.18, side * 1.21, y, (i + .5) * 1.245);
+      box(trim, .014, .025, 9.96, side * 1.212, y + .26, 0);
     }
-    box(trim, .1, .36, .17, side * 1.25, 1.91, 5.19);
-    box(trim, .27, .04, .05, side * 1.14, 2.07, 5.19);
+    box(trim, .09, .29, .145, side * 1.25, 1.91, 5.19);
+    box(trim, .25, .032, .043, side * 1.14, 2.055, 5.19);
     box(trim, .38, .19, .07, side * .77, .68, 5.43);
     disc(lamp, .074, .05, side * .83, .68, 5.47);
     disc(lamp, .052, .05, side * .68, .68, 5.47);
     disc(amber, .043, .04, side * .9, .86, 5.45);
-    box(trim, .2, .68, .06, side * .89, .73, -5.425);
-    for (const y of [.52, .7, .88]) disc(y === .88 ? amber : tail, .067, .04, side * .89, y, -5.47);
-    box(amber, .1, .05, .04, side * .88, 4.13, -5.44);
+    panel(trim, .23, .73, .092, side * .89, .745, -5.454);
+    for (const y of [.51, .67, .83, .99]) {
+      disc(rim, .071, .018, side * .89, y, -5.459);
+      disc(y > .92 ? amber : y < .6 ? lamp : tail, .055, .015, side * .89, y, -5.466);
+    }
     for (const z of [-4.8, -1.8, 1.8, 4.8]) box(amber, .02, .04, .12, side * 1.23, .43, z);
   }
-  // Folding doors on the pavement side, with a step and a rail behind the glass.
+  // The folding leaves sit inside a dark frame with a centre seam and separate kick panels.
   for (const z of [0, 4.23]) {
-    box(trim, .04, 1.98, 1.31, 1.22, 1.23, z);
+    box(trim, .03, 1.92, 1.3, 1.228, 1.29, z);
     for (const side of [-1, 1]) {
-      box(glass, .025, 1.78, .54, 1.234, 1.25, z + side * .312);
-      box(amber, .015, .84, .025, 1.245, 1.15, z + side * .11);
+      const leaf = z + side * .306;
+      box(glass, .012, 1.43, .54, 1.244, 1.47, leaf);
+      box(paint, .016, .36, .567, 1.245, .57, leaf);
+      box(amber, .01, .46, .021, 1.254, 1.33, z + side * .13);
     }
-    box(rim, .05, .045, 1.31, 1.22, .29, z);
+    box(rim, .044, .037, 1.31, 1.226, .344, z);
   }
-  box(trim, .045, 1.05, .03, 0, 1.65, 5.44);
+  // The dark seal sits a little ahead of the glass.
+  for (const [end, y, w, h] of [[1, 1.664, 2.16, 1.01], [1, 3.52, 2.1, 1.02], [-1, 3.52, 2.08, .99]]) {
+    panel(paint, w + .09, h + .06, .24, 0, y, end * 5.451, .050);
+    panel(trim, w + .028, h + .028, .228, 0, y, end * 5.449, .019);
+    panel(glass, w, h, .216, 0, y, end * 5.446);
+  }
+  box(trim, .035, .7, .018, -.36, 1.62, 5.449).rotation.z = -.08;
+  box(trim, .48, .021, .018, .29, 1.23, 5.449).rotation.z = .13;
+  panel(paint, 2.08, 1.03, .21, 0, 1.656, -5.446);
   box(trim, .96, .24, .045, 0, .76, 5.45);
   for (let i = 0; i < 4; i++) box(rim, .9, .015, .022, 0, .67 + i * .06, 5.475);
-  box(trim, 1.34, .51, .04, 0, .78, -5.45);
-  for (let i = 0; i < 7; i++) box(paint, 1.36, .032, .025, 0, .56 + i * .073, -5.47);
-  for (const end of [-1, 1]) {
-    // A simple route blind showing 15.
-    box(trim, 1.72, .49, .03, 0, 2.53, end * 5.45);
-    box(amber, .05, .34, .02, -.14 * end, 2.53, end * 5.47);
-    for (const y of [2.38, 2.53, 2.68]) box(amber, .2, .04, .02, .09 * end, y, end * 5.47);
-    for (const k of [-1, 1]) box(amber, .04, .15, .02, (.09 - k * .08) * end, 2.53 + .075 * k, end * 5.47);
-    box(end > 0 ? lamp : amber, .53, .115, .024, 0, .435, end * 5.46);
-  }
+  panel(trim, 1.86, 1.31, .10, 0, 1.28, -5.451);
+  panel(paint, 1.821, 1.267, .088, 0, 1.28, -5.453);
+  panel(trim, 1.36, .39, .05, 0, 1.11, -5.455);
+  for (let i = 0; i < 5; i++) box(paint, 1.31, .026, .023, 0, .97 + i * .071, -5.456);
+  box(tail, .53, .032, .02, 0, 4.12, -5.448);
+  panel(trim, 1.88, .42, .07, 0, 2.555, 5.453);
+  panel(trim, .55, .41, .055, 0, 2.555, -5.452);
+  sign('15  TOWER HILL', 1.78, .33, 2.555, 5.455, '#f5a631', '#161515', true);
+  sign('15', .44, .32, 2.555, -5.454, '#f5a631', '#161515', true);
+  plate('LX 18 HIL', .428, 5.458);
+  plate('LX 18 HIL', .472, -5.457);
 }
 
-function smallCar({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell }) {
+function smallCar({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, plate }) {
   const black = new THREE.MeshStandardMaterial({ color: linear(0x060707), roughness: .93 });
   shell(paint, [[.16,.62,-1.4,1.4,.12], [.26,.675,-1.47,1.47,.15],
     [.61,.68,-1.47,1.47,.15], [.74,.665,-1.43,1.38,.17], [.8,.635,-1.39,.68,.14]]);
   shell(black, [[.65,.407,.61,1.473,.065], [.755,.465,.61,1.39,.08], [.811,.52,.59,.73,.05]]);
   shell(glass, [[.79,.64,-1.345,.69,.16], [1.25,.58,-1.145,.46,.15]]);
+  const rake = -Math.atan(.2 / .46);
+  panel(paint, 1.01, .5, .1, 0, 1.02, -1.255, .055).rotateX(rake);
+  panel(trim, .914, .404, .052, 0, 1.02, -1.25, .021).rotateX(rake);
   shell(paint, [[1.245,.607,-1.17,.49,.16], [1.29,.59,-1.14,.46,.18], [1.34,.49,-1.055,.36,.21], [1.35,.4,-.97,.28,.19]]);
   for (const s of [-1, 1]) {
     // Upright pillars, exposed hinges, door handles and chrome rain gutters.
@@ -278,7 +299,8 @@ function smallCar({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell
     for (const y of [.33, .65]) box(rim, .02, .045, .06, .682 * s, y, .54);
     box(rim, .125, .085, .067, .707 * s, .874, .47);
     disc(rim, .125, .09, .52 * s, .576, 1.443);
-    disc(lamp, .099, .055, .52 * s, .576, 1.474);
+    disc(trim, .108, .047, .52 * s, .576, 1.468);
+    disc(lamp, .092, .03, .52 * s, .576, 1.483);
     disc(amber, .041, .052, .52 * s, .398, 1.468);
     box(rim, .125, .275, .07, .558 * s, .547, -1.459);
     box(tail, .103, .145, .04, .558 * s, .525, -1.486);
@@ -291,11 +313,11 @@ function smallCar({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell
   for (let i = 0; i < 7; i++) box(rim, .75, .012, .02, 0, .396 + i * .034, 1.51);
   box(paint, .85, .345, .076, 0, .546, -1.454);
   box(rim, .148, .032, .047, 0, .685, -1.495);
-  box(amber, .463, .108, .016, 0, .53, -1.5);
+  plate('M 761 KX', .53, -1.515);
   disc(rim, .035, .22, .4, .17, -1.41);
 }
 
-function tourer({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell }) {
+function tourer({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, plate }) {
   // Low waist, long bonnet, raised wings and a roof that sweeps into the boot.
   shell(paint, [[.16,.68,-2.07,2.04,.3], [.25,.784,-2.16,2.15,.3], [.38,.82,-2.215,2.214,.3],
     [.52,.828,-2.22,2.22,.31], [.67,.817,-2.2,2.17,.31], [.73,.8,-2.17,2.09,.31],
@@ -320,7 +342,8 @@ function tourer({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell }
     box(rim, .028, .023, .47, s * .831, .607, .565);
     box(rim, .12, .073, .081, s * .816, .855, .56);
     disc(rim, .146, .112, s * .646, .663, 2.143).rotation.x += .24;
-    disc(lamp, .113, .062, s * .646, .667, 2.184).rotation.x += .24;
+    disc(trim, .128, .06, s * .646, .666, 2.171).rotation.x += .24;
+    disc(lamp, .106, .035, s * .646, .667, 2.196).rotation.x += .24;
     disc(amber, .047, .047, s * .63, .442, 2.204);
     disc(lamp, .062, .047, s * .396, .323, 2.238);
     for (const y of [.487, .608, .729]) {
@@ -336,5 +359,5 @@ function tourer({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell }
   shell(trim, [[.426,.352,2.21,2.266,.022], [.565,.463,2.21,2.27,.028], [.634,.399,2.21,2.26,.023]]);
   for (let i = 0; i < 5; i++) box(rim, [.72,.78,.84,.89,.827][i], .009, .016, 0, .452 + .038 * i, 2.27);
   box(trim, .553, .153, .03, 0, .553, -2.218);
-  box(amber, .475, .104, .022, 0, .554, -2.24);
+  plate('K 241 LM', .554, -2.252);
 }

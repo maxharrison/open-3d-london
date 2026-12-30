@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { aircraft, buildAircraft } from './aircraft.js';
 import { setupBoom, setupLook } from './pad.js';
+import { setupPlaneSound } from './plane-sound.js';
 
 const { clamp, damp, smoothstep } = THREE.MathUtils;
 const gravity = 9.81;
@@ -9,13 +10,13 @@ const LIFT = 1.44, INVERTED = -1.1, FLAPS = .9;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const Y = new THREE.Vector3(0, 1, 0);
 
-export function setupPlane({ world, scene, camera, area, highest }) {
+export function setupPlane({ world, scene, camera, area, highest, muted }) {
   const middle = { x: (area.west + area.east) / 2, z: (area.north + area.south) / 2 };
   const models = aircraft.map(buildAircraft);
   const plane = new THREE.Group(), pos = plane.position, eye = new THREE.Vector3(), aim = new THREE.Vector3();
-  const start = new THREE.Vector3(), look = setupLook(-1.1, .9), boom = setupBoom(world);
+  const start = new THREE.Vector3(), look = setupLook(-1.1, .9), boom = setupBoom(world), sound = setupPlaneSound();
   let kind = 0, model, spec, heading, yaw, pitch, roll, speed, path, throttle, trim, landed, above, shake, warning, stalled;
-  let stick, pull, rudder, gear, down, flap, setting, steer, returning, rolling, pitching, hold, approach, backing, free, calm, time = 0;
+  let stick, pull, rudder, gear, down, wheels, flap, setting, steer, returning, rolling, pitching, hold, approach, backing, free, calm, time = 0;
   // In the air the attitude is a rotation and the velocity a vector. yaw, pitch, roll and path are read from them.
   const attitude = plane.quaternion, velocity = new THREE.Vector3(), way = new THREE.Vector3();
   const ahead = new THREE.Vector3(), up = new THREE.Vector3(), port = new THREE.Vector3();
@@ -62,7 +63,7 @@ export function setupPlane({ world, scene, camera, area, highest }) {
     yaw = angle;
     pitch = roll = path = shake = warning = stick = pull = rudder = steer = flap = rolling = pitching = free = calm = 0;
     pose();
-    setting = undefined;
+    setting = wheels = undefined;
     down = Boolean(spec.fixed);
     gear = Number(down);
     speed = hold = spec.cruise;
@@ -99,9 +100,11 @@ export function setupPlane({ world, scene, camera, area, highest }) {
     return !spec.fixed && Math.abs(left) < spec.wing.at(-1)[0] && along > -2.4 && along < spec.wing[0][2] + .3;
   }
   function command(action) {
-    if (action === 'gear' && !landed && !spec.fixed) {
-      down = !down;
-      return down ? 'Wheels down' : 'Wheels up';
+    if (action === 'gear') {
+      if (spec.fixed) return 'Fixed wheels';
+      if (landed) return 'Wheels down';
+      wheels = wheels === undefined ? true : wheels ? false : undefined;
+      return wheels === undefined ? 'Wheels automatic' : wheels ? 'Wheels down' : 'Wheels up';
     }
     // The flaps set themselves until the pilot chooses. The fourth press hands them back.
     if (action === 'flaps') {
@@ -130,13 +133,16 @@ export function setupPlane({ world, scene, camera, area, highest }) {
     const wanted = setting !== undefined ? setting / 2 : landed ? (power > 0 ? .5 : flap)
       : steady ? 1 - smoothstep(speed, approach * 1.12, approach * 1.55) : 0;
     flap += clamp(wanted - flap, -dt * .4, dt * .4);
-    if (!landed && steady && above < 45 && path < -.01 && (power < 0 || speed < approach * 1.5)) down = true;
+    if (landed || spec.fixed) down = true;
+    else if (wheels !== undefined) down = wheels;
+    else if (steady && above < 45 && path < -.01 && (power < 0 || speed < approach * 1.5)) down = true;
+    else if (above > 65) down = false;
     gear += clamp(Number(down) - gear, -dt * .65, dt * .65);
 
     // Angle of attack is the difference between the nose and the flight path, and slip is the same sideways.
     const q = pressure(speed), base = trim + FLAPS * flap;
     const stall = Math.sqrt(gravity / pressure(1) / (LIFT + FLAPS * flap));
-    // At speed the wing bites harder, so that a fighter turns tightly.
+    // The wing's lift changes slightly at speed.
     const limit = LIFT * (1 + (spec.bite - 1) * smoothstep(speed, approach * 1.3, approach * 2)) + FLAPS * flap;
     const along = landed ? 1 : way.dot(ahead);
     const attack = landed ? pitch : Math.atan2(-way.dot(up), along), slip = landed ? 0 : Math.atan2(way.dot(port), Math.abs(along));
@@ -231,7 +237,6 @@ export function setupPlane({ world, scene, camera, area, highest }) {
   }
   // Roll on the wheels. L2 brakes, and after a stop a new press backs up.
   function taxi(dt, accel, power, lifting, stall) {
-    const rest = spec.tailwheel ? .18 * (1 - smoothstep(speed, 5, 25)) : 0;
     if (power > -.05) backing = !speed;
     if (backing && power < -.05) speed = damp(speed, 2.2 * power, 1.5, dt);
     else {
@@ -240,7 +245,7 @@ export function setupPlane({ world, scene, camera, area, highest }) {
     }
     steer = clamp(rudder + stick, -1, 1) * .9 / (1 + Math.abs(speed) * .16);
     yaw += steer * clamp(speed / Math.abs(spec.front - spec.axle), -2, 2) * dt;
-    pitch = damp(pitch, rest + Math.max(0, pull) * .155 * smoothstep(speed, stall * .7, stall), 5, dt);
+    pitch = damp(pitch, Math.max(0, pull) * .155 * smoothstep(speed, stall * .7, stall), 5, dt);
     roll = damp(roll, 0, 8, dt);
     warning = rolling = pitching = 0;
     if (lifting && power > 0 && speed > stall * 1.04 && (pull > .08 || speed > approach * 1.2)) {
@@ -257,7 +262,7 @@ export function setupPlane({ world, scene, camera, area, highest }) {
     const { nose, tail, width, top, wing } = spec, flat = Math.max(.3, Math.cos(pitch)), flipped = up.y < 0;
     const drop = Math.sin(pitch), bank = Math.abs(Math.sin(roll)), span = wing.at(-1)[0], dx = Math.sin(yaw), dz = Math.cos(yaw);
     const low = pos.y - Math.max(gear * spec.wheels, flipped ? top : .88, tail * drop, -nose * drop + .5);
-    const high = pos.y + Math.max(flipped ? .88 : top - tail * drop, (spec.tailwheel ? 1.56 : 1.1) + nose * drop, -tail * drop);
+    const high = pos.y + Math.max(flipped ? .88 : top - tail * drop, 1.1 + nose * drop, -tail * drop);
     const offset = (nose - tail) / 2 * flat;
     if (world.pushOut(pos.x + dx * offset, pos.z + dz * offset, yaw, width + bank * top, (nose + tail) / 2 * flat, low, high).hits.length) return true;
     const base = pos.y + wing[0][1] * up.y, rise = bank * span + 1.6 * Math.abs(drop);
@@ -286,7 +291,10 @@ export function setupPlane({ world, scene, camera, area, highest }) {
     shake *= Math.exp(-7 * dt);
     look.follow(dt, pad);
     place(dt);
-    return { impact, warning, rolling: landed ? Math.min(1, speed / 40) : 0 };
+    const rolling = landed ? Math.min(1, Math.abs(speed) / 40) : 0;
+    if (muted() || document.hidden) sound.hush();
+    else sound.play(spec.fixed, enginePower(), Math.abs(speed), rolling, impact, camera.position.distanceTo(pos));
+    return { impact, warning, rolling: speed > 0 ? rolling : 0 };
   }
   function part(dt, input) {
     const turned = yaw;
@@ -358,9 +366,10 @@ export function setupPlane({ world, scene, camera, area, highest }) {
     }
     return { impact };
   }
+  const enginePower = () => landed && !speed && throttle < .02 ? 0 : .42 + throttle * .58;
   function place(dt) {
     model.animate(dt, { roll: stick * .38, pitch: pull * .4, rudder: -rudder * .45, flaps: -flap * .61, steer },
-      gear, landed ? speed * dt : 0, landed && !speed && throttle < .02 ? 0 : .42 + throttle * .58);
+      gear, landed ? speed * dt : 0, enginePower());
     // Follow the flight path, or the nose when the plane hardly moves.
     if (landed) aim.set(Math.sin(yaw), 0, Math.cos(yaw));
     else aim.copy(ahead).lerp(way, smoothstep(speed, approach * .4, approach * .75)).normalize();
@@ -421,7 +430,7 @@ export function setupPlane({ world, scene, camera, area, highest }) {
       warning: stalled ? 'Stall · push forward' : warning > .1 && speed < approach * 1.2 ? 'Too slow' : returning ? 'Turning back to the city'
         : steep && near ? 'Sinking too fast' : above < 30 && sink > .5 && near && speed > approach * 1.5 ? 'Too fast to land' : '' };
   }
-  return { plane, mark, pos, look, begin, launch, step, command, figures, blocks, board() { kind = aircraft.indexOf(spec); },
+  return { plane, mark, pos, look, begin, launch, step, command, figures, blocks, hush: sound.hush, board() { kind = aircraft.indexOf(spec); },
     pick(i) { kind = i; }, restart() { launch(start.x, start.z, heading); }, crash() { launch(pos.x, pos.z, yaw); },
     get index() { return kind; }, get kind() { return aircraft[kind].name; },
     get yaw() { return yaw; }, get above() { return above; },

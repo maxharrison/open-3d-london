@@ -14,6 +14,18 @@ The next task is first.
 - [ ] Test every control on a real DualSense, including vibration. The maintainer has only judged the steering.
 - [ ] Let the lamps light the ground at dusk. Today only their glass shines.
 
+### Transport models and fleet
+
+- [ ] Consider a black cab with an upright body, an amber taxi lamp, a tall passenger compartment and a tight turning circle.
+- [ ] Try a small Thames river bus as the first boat. Use the early Hydrocat as a reference for a low twin-hull boat with a glazed cabin, a rear deck and its own livery. Start with a boat the player steers from Tower Pier, with a visible wake and slow handling near piers. Check clearance under bridges and against banks and piers. Add scheduled passenger trips as a later task if the boat works well.
+- [ ] Consider an electric cargo bike, a compact delivery van or a passenger ride on the DLR once its stations and tracks are ready. Each offers a different way to see or move through the city.
+
+### Controls and audio follow-ups
+
+- [ ] Give touch players a way to sit on the Tube. Add controller pan, orbit and zoom to the free map view. Keep the map buttons usable with the same controller.
+- [ ] Explain the difference between the free map view and the free camera that returns to a trip.
+- [ ] Compare vehicle loudness by ear in the normal follow camera.
+
 ### Later ideas for the look
 
 The maintainer chose five changes from two reviews on 2026-12-27. These are the rest, for after the launch.
@@ -33,6 +45,66 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 ## Done
 
 Newest first.
+
+### 2026-12-30: Name the helicopter Air Ambulance
+
+The Fly picker and guides use Air Ambulance. The red model carries only generic markings.
+
+Rechecked the Small car on Holborn Viaduct, over a 15 cm kerb and against a wall. A simulated Xbox pad drove on Tower Bridge Road and flew the helicopter. In two 100-frame samples per build, the whole-city median was 1.7 to 1.9 ms before the transport changes and 1.8 ms after. While driving it was 3.7 to 4.2 ms before and 4.0 to 4.2 ms after.
+
+### 2026-12-30: Model the air ambulance and improve helicopter flight
+
+The Air Ambulance replaces the four helicopters in the Fly picker. The H135 model has a curved windscreen, four main blades, an enclosed tail fan, rear doors and reflective bands. It uses our own red livery. Older helicopter IDs in a room show the air ambulance.
+
+Rotor tilt now drives horizontal thrust. The helicopter carries momentum and uses opposing tilt to settle into a hover. Lift changes with rotor angle, height near the ground and forward speed. Takeoff and landing pass through a low hover. The landing view marks the model's skid contact points. In flight the blade beat stays steady while its sound responds to load.
+
+Checked in offline Chrome with a Whitechapel rooftop approach, a low hover, skid touchdown and reboarding. Checked aircraft switching and the keyboard controls. A simulated Xbox pad took off and opened the landing view. The Web Audio check measured a steady 26.5 Hz blade beat in hover and climb, with more rotor sound under load and silence when muted or paused. A physical controller and a listening pass are still open.
+
+In two 100-frame samples per build, median CPU frame time went from 2.7 to 2.9 ms before to 1.6 to 2.5 ms after in the whole-city view. While driving the Small car it was 2.7 to 2.8 ms before and 2.7 to 2.9 ms after.
+
+### 2026-12-30: Add three helicopter models
+
+The Fly picker adds the blue and ivory Executive, the yellow Urban utility and the red Rescue alongside the original bubble-cabin helicopter. All four share the same handling, landing guides and rotor sound. Switching between them keeps the current position.
+
+In offline Chrome, picked each model, took off, landed with the skid guides and got back in after walking. Also switched models on the ground and in the air. The console had no errors.
+
+In two 100-frame samples per build, median CPU frame time was 1.6 ms at the worktree base and 1.7 to 2.2 ms with the transport changes in the whole-city view. While driving the Small car it was 3.5 to 3.6 ms at the base and 3.5 to 3.8 ms with the changes.
+
+### 2026-12-30: Simplify helicopter controls and finish the audio pass
+
+**W/S** moves the helicopter forward and back, **A/D** turns, **Space/Shift** rises and descends, and the left and right arrows move it sideways. The first takeoff teaches auto-hover. **F** and its controller equivalent are for boarding, getting out, parachuting and sitting. **4** or the Fly menu starts a flight.
+
+Footsteps respond to the ground and work inside the Tube. The parachute adds wind. The folding bike tyre and Tube door warning are louder. Checked the keyboard layout, contextual **F** and Web Audio in offline Chrome. The simulated Xbox pad drove the car, lifted the helicopter and opened its landing view. The loudness check used Web Audio measurements. A physical controller and a listening pass are still open.
+
+### 2026-12-30: Remove the sports car and add plane audio
+
+The Small car is the default. Drive also offers the London bus and Grand tourer. The remaining vehicle IDs stay fixed for rooms with an older viewer. The Small car has a painted rear window surround and rubber seal. Both bikes have mounted rear lamps, both planes have bands on their wings, and the rucksack has dark binding.
+
+The Trainer has a propeller note and the Business jet has a turbine note. Both add wind and landing sounds. On an aircraft switch the outgoing sound fades, and all vehicles pause audio in the menu, when muted and while the tab is hidden. The silent stand-in no longer tries to resume.
+
+Checked in offline Chrome by cycling the road fleet and viewing the updated models from behind. Drove the Small car along Tower Bridge Road, across the upper deck of Holborn Viaduct, over a 15 cm kerb and into a wall. Measured Web Audio while travelling, muting, pausing and switching between the helicopter and plane in both directions. Forced the audio device to be unavailable. A simulated Xbox pad drove the Small car with RT, lifted the helicopter and opened its landing view with B. Physical Xbox controllers and vibration were not tested.
+
+One matched pair of 100-frame CPU samples against the worktree base gave a whole-city median of 1.5 ms before and 1.4 ms after, and 2.8 ms in both runs while driving the Small car.
+
+### 2026-12-30: Audit travel controls and audio
+
+Read the bindings for the keyboard, mouse, controller and touch in each mode. Checked travel switching, driving with a simulated DualSense, both bikes, flight actions, walking and jumping, the free camera and the map controls in offline Chrome. On an emulated phone, two thumbs walk and look, Jump lifts the walker, and a pinch zooms the free view. In the free map view the controller selects travel modes but its sticks do not move the camera.
+
+Measured the Web Audio output during car and bike travel, hovering and a Tube ride. The car, both bikes, helicopter and train fade in the menu and when muted. Switching straight from the helicopter to the Trainer leaves the rotor audible. The silent audio fallback for the car and bikes produces an unhandled rejection. The two planes, walker, parachute and free views produce no audio on their own. See the follow-ups above. The checks used a simulated controller and an emulated phone.
+
+### 2026-12-30: Refine the people and vehicles
+
+The London bus sets the style with a curved roof, recesses around the glass, folding door seams, amber displays and a rear number plate. The cars have satin paint, rounded matte tyres and deeper lamp housings. The sports car is burgundy and has a lower rear wing. The hire bike has a braced basket, mudguards and a hire number.
+
+The player's folded hood, straps and fabric folds show from the following view. **Outfit** offers three jackets, hairstyles and skin tones on one skeleton. The choice carries between walking, riding in the Tube and cycling. Other players in a room see the navy outfit.
+
+**Fly** offers the Trainer, Business jet and helicopter. The jet uses automatic flaps and wheels unless the pilot chooses a setting. The helicopter has finer cabin frames, visible seats, a more detailed hub and rounded skids. **L** or Circle opens a downward view with marks for the skids over dry ground.
+
+The controller check found that the street search cache hid the button-label function. Renaming the cache restored the controller labels and let driving continue when a pad was connected.
+
+Checked the offline build in Chrome with both bikes mounted, all three outfits, a change inside a Tube carriage with a held clock, the bus from the follow camera in daylight and at dusk, the flight picker and manual gear and flaps, and a helicopter takeoff and landing using the skid guides. Drove on Tower Bridge Road and the upper deck of Holborn Viaduct, over a 15 cm kerb and into a wall. The car stopped at the wall and stayed outside it. A simulated DualSense drove 59 m on Tower Bridge Road. No physical controller was available. The console had no errors on the checked paths after the fix.
+
+In two pairs of 100-frame CPU samples, the whole-city median was 2.1 to 2.4 ms before and 2.3 to 2.4 ms after. While driving the bus, it was 5.1 to 5.5 ms before and 5.3 to 5.8 ms after.
 
 ### 2026-12-29: A wider tunnel in tight curves
 

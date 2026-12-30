@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { aircraft, buildAircraft } from './aircraft.js';
 import { bikes } from './cycle.js';
+import { helicopter } from './helicopter.js';
 import { buildHelicopter } from './helicopter-shape.js';
 import { createPerson } from './person.js';
 import { RATE, SIZE, readState, writeState } from './state.js';
@@ -11,8 +12,9 @@ import { buildVehicle, vehicles } from './vehicles.js';
 // a moment in the past, between two places that it knows. BEHIND and KEEP are in milliseconds.
 const BEHIND = 180, KEEP = 2000, SIT = .1;
 const COLOURS = ['#c2410c', '#1d6fb8', '#15803d', '#a21caf', '#b91c1c', '#0f766e', '#6d28d9', '#a16207'];
-// The helicopter comes after the planes.
-const KINDS = { none: 1, walk: 1, cycle: bikes.length, drive: vehicles.length, fly: aircraft.length + 1, ride: CARS };
+// IDs keep their places for pages still open on an earlier viewer.
+const KINDS = { none: 1, walk: 1, cycle: bikes.length, drive: Math.max(...vehicles.map(spec => spec.id)) + 1,
+  fly: helicopter.id + 1, ride: CARS };
 const { clamp } = THREE.MathUtils;
 
 const makers = {
@@ -44,15 +46,18 @@ const makers = {
     } };
   },
   drive(kind) {
-    const { car, spin } = buildVehicle(vehicles[kind]);
+    // A page still open on the earlier viewer can send the retired sports car ID.
+    const { car, spin } = buildVehicle(vehicles.find(spec => spec.id === kind) ?? vehicles.at(-1));
     return { object: car, animate: (dt, moved, { turn }) => spin(turn, moved) };
   },
   fly(kind) {
-    if (kind === aircraft.length) {
+    // Older viewers can still send the IDs of the retired helicopters.
+    if (kind >= 3) {
       const { craft, animate } = buildHelicopter();
       return { object: craft, animate: dt => animate(dt, 1, 0, 0) };
     }
-    const { plane, animate } = buildAircraft(aircraft[kind]);
+    // A page still open on the earlier viewer can send the retired Fighter ID.
+    const { plane, animate } = buildAircraft(aircraft.find(spec => spec.id === kind) ?? aircraft[0]);
     return { object: plane, animate: (dt, moved, { air }) => animate(dt, { roll: 0, pitch: 0, rudder: 0, flaps: 0, steer: 0 }, air ? 0 : 1, air ? 0 : moved, .7) };
   }
 };

@@ -5,6 +5,7 @@ import { gamepad, press, setupBoom, setupLook, setupSlide, squeeze, stick, WAIT 
 import { createPerson } from './person.js';
 import { setupPlane } from './plane.js';
 import { setupTouch } from './touch.js';
+import { setupWalkSound } from './walk-sound.js';
 
 const EYE = 1.7;
 const turnTo = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -16,14 +17,17 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     head = new THREE.Vector3(), seen = new THREE.Matrix4();
   const keys = new Set();
   const canvas = renderer.domElement, stroll = setupLook(-1.1, .7), boom = setupBoom(world), slide = setupSlide();
-  const { person, animate, deep } = createPerson();
+  const { person, animate, deep, dress: dressPerson } = createPerson();
   const canopy = new THREE.Mesh(new THREE.SphereGeometry(2.6, 20, 8, 0, Math.PI * 2, 0, 1.15),
     new THREE.MeshStandardMaterial({ color: 0xd8451c, roughness: .8, side: THREE.DoubleSide, flatShading: true }));
   canopy.position.y = 2.6;
   canopy.castShadow = true;
-  const planes = setupPlane({ world, scene, camera, area, highest }), copter = setupHelicopter({ world, camera, area, highest, shaded, muted: () => driving.muted });
+  const muted = () => driving.muted;
+  const sound = setupWalkSound(() => muted() || ui.paused);
+  const planes = setupPlane({ world, scene, camera, area, highest, muted });
+  const copter = setupHelicopter({ world, camera, area, highest, shaded, muted });
   // parked is the plane or the helicopter that stands and waits.
-  let flight = planes, parked, nextRumble = 0;
+  let flight = planes, parked, nextRumble = 0, lifted = false;
   // mode is walk, fly or look. back is what looking around returns to.
   let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car, aboard, seated, arm;
 
@@ -120,7 +124,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       halt();
       return startWalk(THREE.MathUtils.clamp(x, area.west, area.east), THREE.MathUtils.clamp(z, area.north, area.south));
     }
+    let landing = 0;
     if (ground !== undefined && (grounded || (velocity.y <= 0 && pos.y <= ground))) {
+      if (!grounded) landing = -velocity.y;
       grounded = true;
       velocity.y = 0;
       pos.y = ground;
@@ -138,10 +144,16 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     yaw = behind + slide(turnTo(yaw - behind), dt, quiet > WAIT && moved && input.forward >= 0);
     const x = Math.sin(facing), z = Math.cos(facing);
     // Two frames can come at the same time.
-    animate(dt, falling ? 0 : moved / (dt || 1), falling ? 0 : moved, !grounded, (forward, side) => {
+    const pace = moved / (dt || 1);
+    const step = animate(dt, falling ? 0 : pace, falling ? 0 : moved, !grounded, (forward, side) => {
       const under = world.floor(pos.x + x * forward + z * side, pos.z + z * forward - x * side, pos.y + .4)?.height;
       return under === undefined ? 0 : under - level;
     });
+    if (canopy.parent) sound.wind(velocity.length());
+    else {
+      if (falling) sound.stopWind();
+      if (step || landing > 1) sound.step(floor?.sound ?? 0, pace, landing);
+    }
     person.position.set(pos.x, level, pos.z);
     person.rotation.y = facing;
     // A phone held upright is narrow, so look higher and lower instead.
@@ -157,7 +169,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const near = nearCar() || Boolean(nearPlane());
     ui.show({ hint: falling ? 'Parachute' : edge ? 'Jump to climb up' : below > 3 ? trains.sign(pos) : '' }, [
       ['Left stick', 'W A S D', falling ? 'Steer' : 'Walk'], ['Right stick', 'Mouse', 'Look'],
-      ...falling || below > 3 && !near ? [] : [['y', 'F', near ? car?.ride === cycling ? 'Get on' : 'Get in' : 'Fly', near]], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
+      ...near && !falling ? [['y', 'F', car?.ride === cycling ? 'Get on' : 'Get in', true]] : [], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ...falling ? [] : [['a', 'Shift', 'Run'], ['x', 'Space', 'Jump']], ['view', 'V', 'Camera']]);
   }
   // Walk about in a train. All of it happens in the frame of the car, which carries the person along: place and speed are those in
@@ -184,6 +196,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     }
     let y = trains.car.y + velocity.y * dt;
     if (!grounded) velocity.y -= 12 * dt;
+    const landing = y <= 0 && !grounded ? Math.max(0, -velocity.y) : 0;
     if (y <= 0) {
       y = velocity.y = 0;
       grounded = true;
@@ -196,7 +209,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     quiet = stroll.idle ? quiet + dt : 0;
     const behind = facing + Math.PI;
     yaw = behind + slide(turnTo(yaw - behind), dt, quiet > WAIT && moved && input.forward >= 0);
-    animate(dt, moved / (dt || 1), moved, !grounded, () => 0);
+    const walking = moved / (dt || 1), step = animate(dt, walking, moved, !grounded, () => 0);
+    if (!seated && (step || landing > 1)) sound.step(4, walking, landing);
     person.position.copy(pos);
     person.rotation.y = facing;
     person.scale.y = 1 - .11 * trains.low;
@@ -224,14 +238,17 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     trains.leave();
   }
   function fly(dt, input, pad) {
+    const helicopter = flight === copter, onGround = flight.landed;
     const { x, y } = stick(pad, 0, .1, 1.3);
     const turn = axis(['ArrowLeft', 'Numpad4'], ['ArrowRight', 'Numpad6']);
-    const climb = axis(['ArrowDown', 'Numpad5', 'Numpad2'], ['ArrowUp', 'Numpad8']);
+    const climb = helicopter ? axis(['KeyS', 'ArrowDown', 'Numpad5', 'Numpad2'], ['KeyW', 'ArrowUp', 'Numpad8'])
+      : axis(['ArrowDown', 'Numpad5', 'Numpad2'], ['ArrowUp', 'Numpad8']);
+    const power = helicopter ? axis(['Space'], ['ShiftLeft', 'ShiftRight']) : axis(['KeyW'], ['KeyS']);
     flight.look.behind = input.behind;
     const { crash, impact, warning, rolling } = flight.step(dt, {
-      turn: turn || -x, climb: climb || y, keyboard: Boolean(turn || climb),
+      turn: turn || -x, climb: climb || y, keyboard: Boolean(turn || climb), precision: Boolean(turn),
       rudder: axis(['KeyA'], ['KeyD']) || squeeze(pad, 4) - squeeze(pad, 5),
-      power: axis(['KeyW'], ['KeyS']) || squeeze(pad, 7) - squeeze(pad, 6)
+      power: power || squeeze(pad, 7) - squeeze(pad, 6)
     }, pad);
     if (crash) {
       ui.say('Back in the air');
@@ -246,9 +263,16 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     }
     pos.copy(flight.pos);
     altitude = Math.max(0, flight.above);
-    const stopped = flight.landed && !flight.speed;
-    ui.show(flight.figures(), flight === copter ? [['r2 l2', 'W S', 'Up, down'], ['Left stick', '↑ ↓ ← →', 'Move'], ['l1 r1', 'A D', 'Turn'],
-      ['y', 'F', stopped ? 'Get out' : 'Jump', stopped], ['Right stick', 'Mouse', 'Look'], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
+    const stopped = flight.landed && !flight.speed, figures = flight.figures();
+    if (helicopter && !lifted) {
+      if (onGround && !flight.landed) {
+        lifted = true;
+        ui.say('Release the controls to slow down and hover', 4500);
+      } else if (flight.landed) figures.hint = `Hold ${ui.names?.r2 ?? 'Space'} to lift off`;
+    }
+    ui.show(figures, helicopter ? [['Left stick', 'W S', 'Forward, back'], ['l1 r1', 'A D', 'Turn'], ['r2 l2', 'Space Shift', 'Up, down'],
+      ['Left stick', '← →', 'Sideways'], ['b', 'L', 'Landing view'], ['y', 'F', stopped ? 'Get out' : 'Jump', stopped],
+      ['Right stick', 'Mouse', 'Look'], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ['◀ ▶', 'Q E', flight.spec.name], ['view', 'V', 'Camera']] : [['Left stick', '↑ ↓', 'Dive, climb'], ['Left stick', '← →', 'Roll'], ['r2 l2', 'W S', 'Speed'],
       ['y', 'F', flight.landed ? 'Get out' : 'Jump', stopped], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ['l1 r1', 'A D', 'Rudder'], ['◀ ▶', 'Q E', flight.spec.name], ['l3', 'G', 'Wheels'], ['b', 'B', 'Flaps'], ['view', 'V', 'Camera']]);
@@ -284,9 +308,11 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const pad = gamepad();
     // The trains of a room go on in the menu, and carry the person along.
     const paused = ui.paused, carried = mode === 'walk' && aboard !== undefined && trains.sharing;
+    if (paused || muted()) sound.hush();
     if (paused && !carried) {
       thumb.drop();
-      copter.hush();
+      flight.hush();
+      if (parked) parked.hush();
       trains.hush();
       previous = pad?.buttons.map(button => button.pressed) ?? [];
       return;
@@ -296,7 +322,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       if (!mode) return;
     }
     if (mode === 'fly') {
-      for (const [i, action] of [[10, 'gear'], [1, 'flaps'], [12, 'restart'], [14, 'last'], [15, 'next']]) {
+      for (const [i, action] of [[10, 'gear'], [1, flight === copter ? 'landing' : 'flaps'], [12, 'restart'], [14, 'last'], [15, 'next']]) {
         if (press(pad, i) && !previous[i]) command(action);
       }
     }
@@ -322,8 +348,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
         else scene.remove(object);
       }
     }
-    if (mode !== 'fly') copter.hush();
+    if (mode !== 'fly' || flight !== planes) planes.hush();
+    if (mode !== 'fly' || flight !== copter) copter.hush();
     if (mode !== 'walk') trains.hush();
+    if (mode !== 'walk') sound.hush();
     person.visible = true;
     camera.fov = 60;
   }
@@ -352,13 +380,14 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   }
   // The planes and the helicopter are one list.
   function choose(by) {
-    const all = aircraft.length + 1, next = ((flight === copter ? aircraft.length : planes.index) + by + all) % all;
+    const index = flight === copter ? aircraft.length : planes.index;
+    const all = aircraft.length + 1, next = (index + by + all) % all;
     flight = next < aircraft.length ? planes : copter;
     if (flight === planes) planes.pick(next);
   }
   function command(name) {
     if (name === 'next' || name === 'last') {
-      const { pos: { x, y, z }, yaw: heading } = flight;
+      const before = flight, { pos: { x, y, z }, yaw: heading } = before;
       choose(name === 'next' ? 1 : -1);
       if (flight === copter) copter.take(x, y, z, heading);
       else planes.launch(x, z, heading);
@@ -455,7 +484,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     return Math.abs(x * cos - z * sin) < car.body[0] + 2 && Math.abs(x * sin + z * cos) < car.body[1] + 2 &&
       Math.abs(pos.y - car.position.y) < 2;
   }
-  // F gets out of the car or off the bike, back in beside it, into the plane anywhere else, and out of the plane.
+  // F interacts with the current ride or one next to the walker.
   function change() {
     if (mode === 'look') lookAround();
     else if (aboard !== undefined) {
@@ -501,7 +530,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
       ride.resume();
     } else if (depth(pos) > 3) {
       ui.say('Walk into a train through an open door');
-    } else if (!canopy.parent) launch(pos.x, pos.z, facing);
+    }
   }
   function getOut(ride = driving) {
     car = { ...ride.leave(), ride };
@@ -543,6 +572,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     parked = false;
     leaveTrain();
     trains.hush();
+    planes.hush();
     copter.hush();
     canopy.removeFromParent();
     dress();
@@ -594,7 +624,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   addEventListener('keydown', e => {
     // The car has already dealt with a key that it used.
     if (!mode || ui.open || e.defaultPrevented) return;
-    const action = { KeyR: 'restart', KeyQ: 'last', KeyE: 'next', KeyG: 'gear', KeyB: 'flaps' }[e.code];
+    const action = { KeyR: 'restart', KeyQ: 'last', KeyE: 'next', KeyG: 'gear', KeyB: 'flaps', KeyL: 'landing' }[e.code];
     if (mode === 'fly' && action) {
       if (!e.repeat) command(action);
     } else if (e.code === 'KeyF' || e.code === 'KeyT' || e.code === 'KeyV') {
@@ -622,7 +652,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode && !ui.open && document.pointerLockElement !== canvas) ui.openMenu();
   });
   return {
-    stop, getOut, getIn, go, startAt, startWalk, join, lookAround, pos, person,
+    stop, getOut, getIn, go, startAt, startWalk, join, lookAround, pos, person, dress: dressPerson,
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },
@@ -643,7 +673,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
         return { object: person, way: 'ride', kind, air: row, turn: number, spot: { x, y, z, facing: turnTo(facing - heading) } };
       }
       return shown === 'walk' ? { object: person, way: 'walk', kind: 0, turn: 0, air: !grounded } :
-        shown === 'fly' && { object: flight.plane, way: 'fly', kind: flight === copter ? aircraft.length : planes.index, turn: 0, air: !flight.landed };
+        shown === 'fly' && { object: flight.plane, way: 'fly', kind: flight.spec.id, turn: 0, air: !flight.landed };
     },
     step(by) {
       if (mode === 'fly') command(by > 0 ? 'next' : 'last');

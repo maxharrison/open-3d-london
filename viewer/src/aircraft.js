@@ -3,25 +3,17 @@ import { linear } from './materials.js';
 import { glowTexture } from './vehicles.js';
 
 // Metres from the centre of lift. Positive x is port, positive z is forward.
-// Wing sections give distance out, height, leading edge and trailing edge.
+// Wing sections give distance out, height, leading edge and trailing edge. IDs stay fixed for rooms across viewer versions.
 export const aircraft = [
   {
-    name: 'Trainer', mass: 1050, area: 16.2, cruise: 52, max: 75, thrust: 3300, drag: .031, induced: .048, bank: 1.12, roll: 1.75, bite: 1, pitch: .32,
+    name: 'Trainer', id: 0, mass: 1050, area: 16.2, cruise: 52, max: 75, thrust: 3300, drag: .031, induced: .048, bank: 1.12, roll: 1.75, bite: 1, pitch: .32,
     nose: 2.75, tail: 5.55, width: .64, top: 1.65, wheels: 1.28, track: 1.18, axle: -.37, front: 1.87, fixed: true,
     wing: [[0,.72,1,-.68], [2.95,.76,1,-.68], [5.28,.86,.85,-.28], [5.46,.88,.77,-.23], [5.5,.9,.61,-.12]],
     stabilizer: [[0,.27,-3.6,-5], [1.7,.29,-4,-5.14], [1.82,.3,-4.14,-5.09]],
     fin: [[.2,-3.14,-5.29], [.55,-3.96,-5.33], [1.56,-4.64,-5.5], [1.65,-4.78,-5.46]]
   },
   {
-    name: 'Fighter', mass: 2900, area: 22.5, cruise: 86, max: 132, thrust: 13600, drag: .021, induced: .057, bank: 2.1, roll: 4.6, bite: 1.4, pitch: .55,
-    nose: 3.5, tail: 5.75, width: .54, top: 1.58, wheels: 1.62, track: 1.04, axle: .59, front: -4.88, tailwheel: true,
-    wing: [[0,-.38,1.4,-1.69], [1,-.36,1.41,-1.45], [2,-.27,1.38,-1.29], [3.14,-.16,1.28,-1.04],
-      [4.15,-.06,1.08,-.74], [5,.02,.82,-.43], [5.45,.07,.58,-.17], [5.6,.08,.41,.01], [5.63,.08,.26,.16]],
-    stabilizer: [[0,.23,-3.91,-5.57], [1,.23,-4.22,-5.44], [1.53,.23,-4.63,-5.24], [1.72,.23,-4.92,-5.04]],
-    fin: [[.16,-4,-5.72], [.85,-4.54,-5.64], [1.32,-4.81,-5.46], [1.53,-4.99,-5.28], [1.58,-5.12,-5.2]]
-  },
-  {
-    name: 'Business jet', mass: 4800, area: 24.4, cruise: 105, max: 148, thrust: 19000, drag: .024, induced: .044, bank: .93, roll: 1.15, bite: 1.15, pitch: .255,
+    name: 'Business jet', id: 2, mass: 4800, area: 24.4, cruise: 105, max: 148, thrust: 19000, drag: .024, induced: .044, bank: .93, roll: 1.15, bite: 1.15, pitch: .255,
     nose: 5.98, tail: 7.12, width: .93, top: 2.9, wheels: 1.64, track: 1.96, axle: -.72, front: 4.25,
     wing: [[0,-.53,1.36,-1.94], [3.45,-.32,.16,-2], [6.97,-.02,-1.22,-2.2], [7.13,.08,-1.36,-2.22],
       [7.23,.25,-1.61,-2.26], [7.33,.96,-2.16,-2.49]],
@@ -31,19 +23,20 @@ export const aircraft = [
 ];
 
 // The far side casts the shadow, or a thin wing would shade itself.
-const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .39, metalness: .18, side: THREE.DoubleSide,
-  shadowSide: THREE.BackSide });
-const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .08, metalness: .36, side: THREE.DoubleSide });
+const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, metalness: .12, clearcoat: .3,
+  clearcoatRoughness: .15, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
+const glass = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .17, metalness: .12, clearcoat: .55, side: THREE.DoubleSide });
+const rubber = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .94 });
 const glow = glowTexture('#ffffffff', '#ffffff00');
 const { lerp } = THREE.MathUtils;
 
 export function buildAircraft(spec) {
   const plane = new THREE.Group(), bones = [], hinges = [];
-  const { fixed, tailwheel, wing, stabilizer, fin, wheels, track, axle, front } = spec;
-  const jet = !fixed && !tailwheel;
-  const white = linear(0xecead9), red = linear(0xc31108), navy = linear(0x04102a), green = linear(0x313c24),
-    silver = linear(0x9da6ac), black = linear(0x080a0c), gold = linear(0xe9a424), blue = linear(0x061726);
-  const main = tailwheel ? green : white, trim = fixed ? red : tailwheel ? silver : navy;
+  const { fixed, wing, stabilizer, fin, wheels, track, axle, front } = spec;
+  const jet = !fixed;
+  const main = linear(0xe3e3da), red = linear(0x9a2825), navy = linear(0x122237),
+    silver = linear(0x8f9a9f), black = linear(0x101113), gold = linear(0xb68b42), blue = linear(0x101a23);
+  const trim = fixed ? red : navy;
   function joint(x, y, z, parent = plane) {
     const bone = new THREE.Bone();
     bone.position.set(x, y, z);
@@ -56,7 +49,7 @@ export function buildAircraft(spec) {
   function batch() {
     return { points: [], colours: [], indices: [], joints: [], weights: [] };
   }
-  const skin = batch(), windows = batch(), blades = batch();
+  const skin = batch(), windows = batch(), blades = batch(), tyres = batch();
   function shell(rows, colour, bone = body, into = skin) {
     const { points, colours, indices, joints, weights } = into;
     const n = rows[0].length, start = points.length / 3, first = indices.length;
@@ -97,11 +90,11 @@ export function buildAircraft(spec) {
     shell([a, b].map(p => ring(n, (u, v) => new THREE.Vector3(radius * u, radius * v, 0).applyQuaternion(q).add(new THREE.Vector3(...p)).toArray())), colour, bone);
   }
   if (fixed) {
-    hull(i => [12,0].includes(i) ? red : [13,23].includes(i) ? navy : white,
+    hull(i => [12,0].includes(i) ? red : [13,23].includes(i) ? navy : main,
       [[-5.22,.06,.21,.13], [-4.6,.14,.17,.2], [-2,.39,.04,.4], [-1,.57,0,.53], [.65,.6,-.06,.51],
         [1.3,.54,-.09,.4], [2.13,.49,-.07,.38], [2.31,.42,-.06,.32]], 0, 24, skin, .72);
     hull(blue, [[-1.82,.4,.27,.07], [-1,.57,.36,.33], [.66,.59,.36,.35], [1.33,.49,.25,.06]], 0, 24, windows, .5);
-    hull(white, [[-1.09,.48,.64,.04], [-.79,.57,.69,.08], [.6,.57,.69,.08], [.83,.48,.64,.04]]);
+    hull(main, [[-1.09,.48,.64,.04], [-.79,.57,.69,.08], [.6,.57,.69,.08], [.83,.48,.64,.04]]);
     for (const s of [-1,1]) {
       rod(main, [s*.54,.16,1.27], [s*.51,.71,.62], .043);
       rod(main, [s*.607,.12,-.22], [s*.56,.7,-.22], .042);
@@ -110,38 +103,19 @@ export function buildAircraft(spec) {
       rod(main, [s*.48,-.42,.42], [s*3.21,.77,.49], .045);
       hull(black, [[2.27,.16,.03,.082], [2.32,.15,.03,.076]], .256*s, 12);
     }
-    rod(white, [0,.3,1.34], [0,.71,.68], .026);
-  } else if (tailwheel) {
-    hull(i => i > 13 && i < 23 ? silver : green,
-      [[-5.48,.045,.23,.1], [-4.9,.15,.22,.27], [-3.7,.24,.19,.39], [-1.66,.41,.09,.58], [-.6,.48,.03,.64],
-        [.38,.51,0,.66], [1.23,.5,0,.64], [2.43,.43,.01,.55], [2.91,.34,.02,.39], [3,.31,.04,.33]]);
-    hull(blue, [[-2.01,.16,.57,.06], [-1.41,.35,.64,.27], [-1.02,.39,.66,.37], [-.45,.38,.66,.38],
-      [-.14,.34,.66,.33], [.19,.25,.61,.08]], 0, 24, windows);
-    for (const [z,w,h] of [[-1.4,.36,.28],[-.42,.396,.39],[-.15,.357,.344]]) {
-      hull(green, [[z-.025,w,.66,h], [z+.025,w,.66,h]], 0, 20);
-    }
-    rod(green, [0,.66,.2], [0,1,-.15], .021);
-    rod(black, [0,.6,-2.13], [0,1.2,-2.27], .018);
-    for (const s of [-1,1]) {
-      for (let i = 0; i < 6; i++) {
-        const z = 1.4 + i * .21, x = .47 - i*.014;
-        rod(black, [s*x,.19,z], [s*(x+.105),.19,z-.116], .062);
-      }
-      hull(green, [[-.95,.25,-.39,.12], [-.66,.4,-.47,.23], [.32,.39,-.46,.22]], s*1.48, 12, skin, .55);
-      hull(black, [[.32,.32,-.49,.145], [.33,.32,-.49,.145]], s*1.48, 12, skin, .55);
-    }
+    rod(main, [0,.3,1.34], [0,.71,.68], .026);
   } else {
-    hull(i => i === 14 || i === 22 ? gold : i > 14 && i < 22 ? navy : white,
+    hull(i => i === 14 || i === 22 ? gold : i > 14 && i < 22 ? navy : main,
       [[-6.39,.055,.61,.09], [-5.77,.23,.49,.24], [-4.27,.51,.3,.54], [-2.41,.8,.13,.82],
         [-1.28,.88,.08,.93], [3.12,.88,.08,.93], [3.68,.82,.04,.85], [4.3,.7,-.025,.61],
         [4.92,.54,-.11,.425], [5.58,.32,-.16,.25], [5.88,.14,-.17,.115], [5.98,.02,-.17,.018]]);
     hull(blue, [[3.14,.82,.36,.37], [3.47,.84,.39,.535], [3.72,.84,.39,.52], [4.32,.68,.295,.342], [4.5,.54,.255,.218]], 0, 32, windows, .69);
-    rod(white, [0,.46,4.52], [0,.64,4.32], .032);
-    rod(white, [0,.64,4.32], [0,.917,3.71], .032);
+    rod(main, [0,.46,4.52], [0,.64,4.32], .032);
+    rod(main, [0,.64,4.32], [0,.917,3.71], .032);
     for (const s of [-1,1]) {
-      rod(white, [s*.683,.23,4.32], [s*.764,.54,3.98], .033);
-      rod(white, [s*.764,.54,3.98], [s*.766,.67,3.79], .033);
-      rod(white, [s*.766,.67,3.79], [s*.58,.833,3.62], .033);
+      rod(main, [s*.683,.23,4.32], [s*.764,.54,3.98], .033);
+      rod(main, [s*.764,.54,3.98], [s*.766,.67,3.79], .033);
+      rod(main, [s*.766,.67,3.79], [s*.58,.833,3.62], .033);
       for (let i = 0; i < 6; i++) {
         const z = 2.69 - i*.72;
         for (const [r, c, into] of [[.183,silver,skin],[.158,blue,windows]]) {
@@ -177,52 +151,56 @@ export function buildAircraft(spec) {
       : [[0,0],[.035,.33],[.16,.55],[.32,.6],[.55,.46],[.73,.28],[.73,-.19],[.4,-.35],[.17,-.36],[.036,-.23]];
     shell(rows.map(row => profile.map(([d,h]) => point(row,d,h))), colour, bone);
   }
+  const [span, rise, lead] = wing.at(-1);
   for (const s of [-1,1]) {
-    const split = tailwheel ? 3 : 1, tip = jet ? 2 : wing.length - 2;
-    foil(wing.slice(0,tip+1), s, 'roll', .115, tailwheel ? i => i < 6 ? green : silver : main);
+    const tip = jet ? 2 : wing.length - 2;
+    const section = t => wing[1].map((v, i) => lerp(v, wing[2][i], t));
+    const inner = section(.74), outer = section(.84);
+    foil([wing[0], wing[1], inner], s, 'roll', .115, main);
+    foil([inner, outer], s, 'roll', .115, fixed ? navy : gold);
+    foil([outer, ...wing.slice(2,tip+1)], s, 'roll', .115, main);
     foil(wing.slice(tip), s, 'roll', .115, trim);
     foil(wing.slice(tip), s, 'tip', .115, trim, true);
-    foil(wing.slice(0,split+1), s, 'flaps', .115, main, true);
-    foil(wing.slice(split,tip+1), s, 'roll', .115, main, true);
+    foil(wing.slice(0,2), s, 'flaps', .115, main, true);
+    foil(wing.slice(1,tip+1), s, 'roll', .115, main, true);
     foil(stabilizer, s, 'pitch', .092, main);
-    foil(stabilizer, s, 'pitch', .092, tailwheel ? green : trim, true);
+    foil(stabilizer, s, 'pitch', .092, trim, true);
+    rod(linear(s > 0 ? 0xa92124 : 0x215e42), [s * (span - .05), rise, lead - .07], [s * span, rise, lead - .036], .048);
   }
-  foil(fin, 0, 'rudder', .105, tailwheel ? green : trim);
+  foil(fin, 0, 'rudder', .105, trim);
   foil(fin, 0, 'rudder', .105, main, true);
 
   const legs = [];
   for (const s of [-1,0,1]) {
-    const tail = !s && tailwheel, z = s ? axle : front, x = s * track;
-    const y = tail ? -.62 : -wheels, r = tail ? .14 : (s ? .266 : .207) * (fixed ? .84 : 1.1);
-    const mount = [fixed ? x*.33 : x, tail ? .12 : jet ? -.58 : -.37, z];
+    const z = s ? axle : front, x = s * track;
+    const y = -wheels, r = (s ? .266 : .207) * (fixed ? .84 : 1.1);
+    const mount = [fixed ? x*.33 : x, jet ? -.58 : -.37, z];
     const leg = joint(...mount), hub = joint(x-mount[0], y+r-mount[1], 0, leg);
-    legs.push({ s, leg, hub, r, tail });
+    legs.push({ s, leg, hub, r });
     rod(silver, mount, [x,y+r,z], .047, leg);
-    if (!tail) {
-      const offset = s ? -.14 : .16;
-      rod(main, [mount[0],mount[1],z+offset], [x,y+1.48*r,z], .056, leg);
-      rod(silver, [x-.128,y+r,z], [x+.128,y+r,z], .039, leg);
-    }
+    const offset = s ? -.14 : .16;
+    rod(main, [mount[0],mount[1],z+offset], [x,y+1.48*r,z], .056, leg);
+    rod(silver, [x-.128,y+r,z], [x+.128,y+r,z], .039, leg);
     // Rolled tyre shoulders, recessed hubs and spokes.
     shell([[-.37,.79],[-.28,.97],[0,1],[.28,.97],[.37,.79]].map(([u,v]) =>
-      ring(16, (a,b) => [x+u*r, y+r+a*v*r, z+b*v*r])), black, hub);
+      ring(16, (a,b) => [x+u*r, y+r+a*v*r, z+b*v*r])), black, hub, tyres);
     rod(silver, [x-.38*r,y+r,z], [x+.38*r,y+r,z], r*.55, hub, 16);
     for (const side of [-1,1]) {
       const dx = x+side*.39*r;
       rod(navy, [dx,y+.6*r,z], [dx,y+1.4*r,z], r*.07, hub, 5);
     }
     if (fixed) {
-      hull(white, [[z-.45,.02,y+r,.04], [z-.16,.12,y+r,.16], [z+.08,.13,y+1.22*r,.152], [z+.25,.05,y+1.19*r,.055]], x, 12);
+      hull(main, [[z-.45,.02,y+r,.04], [z-.16,.12,y+r,.16], [z+.08,.13,y+1.22*r,.152], [z+.25,.05,y+1.19*r,.055]], x, 12);
     }
   }
-  function mesh(data, material) {
+  function mesh(data, material, skinned = false) {
     const g = new THREE.BufferGeometry();
     g.setIndex(data.indices);
     g.setAttribute('position', new THREE.Float32BufferAttribute(data.points, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(data.colours, 3));
     g.computeVertexNormals();
-    const part = data === skin ? new THREE.SkinnedMesh(g, material) : new THREE.Mesh(g, material);
-    if (data === skin) {
+    const part = skinned ? new THREE.SkinnedMesh(g, material) : new THREE.Mesh(g, material);
+    if (skinned) {
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(data.joints, 4));
       g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(data.weights, 4));
       plane.updateMatrixWorld();
@@ -234,12 +212,10 @@ export function buildAircraft(spec) {
   }
   let prop, blur;
   if (!jet) {
-    const z = fixed ? 2.4 : 3.04, r = fixed ? .96 : 1.51;
-    hull(fixed ? red : silver, [[z-.1,r*.2,.04,r*.2], [z+.03,r*.207,.04,r*.207],
+    const z = 2.4, r = .96;
+    hull(red, [[z-.1,r*.2,.04,r*.2], [z+.03,r*.207,.04,r*.207],
       [z+r*.19,r*.15,.04,r*.15], [z+r*.29,r*.07,.04,r*.07], [z+r*.31,.013,.04,.013]]);
-    const count = fixed ? 2 : 3;
-    for (let i = 0; i < count; i++) {
-      const a = i*2*Math.PI/count;
+    for (const a of [0, Math.PI]) {
       const section = (h,w) => ring(8, (u,v) => [r*(w*u*Math.cos(a)-h*Math.sin(a)),r*(h*Math.cos(a)+w*u*Math.sin(a)),r*(.012*v+.023*u)]);
       shell([section(.13,.03),section(.41,.078),section(.74,.065),section(.93,.042)], black, body, blades);
       shell([section(.93,.042),section(.99,.029),section(1,.012)], gold, body, blades);
@@ -253,9 +229,9 @@ export function buildAircraft(spec) {
     blur.position.copy(prop.position);
     plane.add(blur);
   }
-  mesh(skin, paint);
+  mesh(skin, paint, true);
+  mesh(tyres, rubber, true);
   mesh(windows, glass);
-  const [span, rise, lead] = wing.at(-1);
   const lamps = new THREE.BufferGeometry();
   lamps.setAttribute('position', new THREE.Float32BufferAttribute([span,rise,lead, -span,rise,lead, 0,fin.at(-1)[0]+.06,fin.at(-1)[2],
     0,fin[0][0],fin[0][2], 1,wing[0][1],wing[0][2]+.03, -1,wing[0][1],wing[0][2]+.03], 3));
@@ -271,13 +247,13 @@ export function buildAircraft(spec) {
   function animate(dt, controls, gear, travel, power) {
     time += dt;
     for (const { bone, axis, sign, control } of hinges) bone.quaternion.setFromAxisAngle(axis, sign * controls[control]);
-    for (const { leg, hub, s, r, tail } of legs) {
-      if (s) leg.rotation.z = (tailwheel ? s : -s) * (1-gear) * 1.67;
+    for (const { leg, hub, s, r } of legs) {
+      if (s) leg.rotation.z = -s * (1-gear) * 1.67;
       else {
-        leg.rotation.y = (tail ? -1 : 1) * controls.steer;
+        leg.rotation.y = controls.steer;
         if (jet) leg.rotation.x = (1-gear)*1.92;
       }
-      if (!tail && !fixed) leg.scale.setScalar(THREE.MathUtils.smoothstep(gear, 0, .23));
+      if (!fixed) leg.scale.setScalar(THREE.MathUtils.smoothstep(gear, 0, .23));
       hub.rotation.x += travel/r;
     }
     if (prop) {

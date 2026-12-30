@@ -182,7 +182,7 @@ export function setupCollision(stream, models, copies, trains) {
   function floor(x, z, limit) {
     let best;
     heights(floors, x, z, (h, kind) => {
-      if (h <= limit && !(h <= best?.height)) best = { height: h, wet: kind === 2 };
+      if (h <= limit && !(h <= best?.height)) best = { height: h, wet: Boolean(kind & 2), sound: kind >> 3 };
     });
     return best?.height < limit - 3 && !stream.there(x, z) ? undefined : best;
   }
