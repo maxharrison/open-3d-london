@@ -294,7 +294,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       const loud = ({ train, distance }) => (1 + train.speed) / (1 + distance / 14);
       const [near] = all().map(train => ({ train, distance: rider ? rider.train === train ? 0 : Infinity :
         Math.max(0, Math.min(...train.cars.map(({ middle }) => middle.distanceTo(camera.position))) - CAR / 2) })).sort((a, b) => loud(b) - loud(a));
-      if (!near || near.distance > 400 || quiet || muted()) sound.hush();
+      if (!near || near.distance > 400 || quiet || muted() || document.hidden) sound.hush();
       else {
         sound.play({ travelled: near.train.s, speed: near.train.speed, push: near.train.push, distance: near.distance });
         if (near.train.said) sound.doors(near.train.said);

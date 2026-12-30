@@ -3,7 +3,7 @@ import { createFoldingBike } from './bikes/folding.js';
 import { createHireBike } from './bikes/hire.js';
 import { gamepad, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
 import { createPerson } from './person.js';
-import { openSound } from './sound.js';
+import { openSound, resumeSound } from './sound.js';
 
 const { clamp, damp } = THREE.MathUtils;
 // Half the width and length for collisions, how high a wall has to be to stop the bike, and the height of the rider's head.
@@ -23,7 +23,7 @@ export const bikes = [
 
 export function setupCycling({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, driving, getOff, ui }) {
   const look = setupLook(-.95, .5), boom = setupBoom(world);
-  const { person, ride } = createPerson();
+  const { person, ride, dress } = createPerson();
   const bike = new THREE.Group();
   bike.add(person);
   const models = bikes.map(({ make }) => {
@@ -99,14 +99,14 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
       audio = { ctx, out: out.gain, hum: sound(tone('triangle'), 'lowpass', 500, 0), whine: sound(tone('sine'), 'lowpass', 2500, 0),
         clicks: sound(tone('sawtooth'), 'bandpass', 3100, 5), tyres: sound(noise(), 'bandpass', 420, .7), bump: sound(noise(), 'lowpass', 170, 2) };
     }
-    audio.ctx.resume();
+    resumeSound(audio.ctx);
   }
   function updateSound(coasting, bump) {
     // Until the first key or click, the browser holds the sound back, and all changes would pile up.
     if (audio.ctx.state !== 'running') return;
     const t = audio.ctx.currentTime, fast = Math.abs(speed), turns = fast / (2 * Math.PI * parts.wheelRadius);
     const set = (param, value, soften = .06) => param.setTargetAtTime(value, t, soften);
-    set(audio.out, driving.muted ? 0 : .6);
+    set(audio.out, driving.muted || document.hidden ? 0 : .6);
     set(audio.hum.pitch, 70 + 26 * fast);
     set(audio.hum.level, .075 * motor, .12);
     set(audio.whine.pitch, 260 + 105 * fast);
@@ -114,14 +114,14 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
     // The frequency follows the wheel, so that the clicks slow down with it.
     set(audio.clicks.pitch, 18 * turns, .02);
     set(audio.clicks.level, coasting && turns > .15 ? .16 : 0, .03);
-    set(audio.tyres.level, .012 * Math.min(fast, 10));
+    set(audio.tyres.level, (spec.motor ? .012 : .026) * Math.min(fast, 10));
     if (bump) {
       audio.bump.level.setTargetAtTime(bump * 1.6, t, .003);
       audio.bump.level.setTargetAtTime(0, t + .015, .05);
     }
   }
   function stopSound() {
-    audio.out.setTargetAtTime(0, audio.ctx.currentTime, .025);
+    audio?.out.setTargetAtTime(0, audio.ctx.currentTime, .025);
   }
 
   const keys = new Set();
@@ -443,17 +443,18 @@ export function setupCycling({ renderer, scene, camera, controls, redraw, ground
   addEventListener('keydown', e => {
     if (!active || ui.open || !(e.code in commands || controlKeys.has(e.code))) return;
     e.preventDefault();
-    audio?.ctx.resume();
+    resumeSound(audio?.ctx);
     if (e.code in commands) {
       if (!e.repeat) command(commands[e.code]);
     } else keys.add(e.code);
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSound(); });
   renderer.domElement.addEventListener('pointermove', e => {
     if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
   });
   return { get shape() { return active && { object: bike, way: 'cycle', kind: bikes.indexOf(spec), turn: wheel }; },
     get active() { return active; }, get heading() { return active ? yaw : undefined; }, get kind() { return spec.name; },
-    look, stop, leave, resume: run, tidy, teleport, start: begins, step, restart: reset };
+    look, stop, leave, resume: run, tidy, teleport, start: begins, step, restart: reset, dress };
 }

@@ -7,3 +7,7 @@ export function openSound() {
     return new OfflineAudioContext(1, 1, 44100);
   }
 }
+
+export function resumeSound(ctx) {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !('startRendering' in ctx)) ctx.resume().catch(() => {});
+}

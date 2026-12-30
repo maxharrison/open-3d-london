@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { linear } from './materials.js';
 import { gamepad, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
-import { openSound } from './sound.js';
+import { openSound, resumeSound } from './sound.js';
 import { vehicles, buildVehicle, glowTexture } from './vehicles.js';
 
 export function setupDriving({ renderer, scene, camera, controls, redraw, groundMeshes, world, arrive, getOut, ui }) {
@@ -173,8 +173,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
         squeal: noise('bandpass', 1100, 16),
         bump: noise('lowpass', 150, 2) };
     }
-    audio.ctx.resume();
-    audio.out.setTargetAtTime(muted ? 0 : .65, audio.ctx.currentTime, .06);
+    resumeSound(audio.ctx);
+    audio.out.setTargetAtTime(muted || document.hidden ? 0 : .65, audio.ctx.currentTime, .06);
   }
   function updateSound(forward, side, power, handbrake, bump) {
     const t = audio.ctx.currentTime, speed = Math.abs(forward);
@@ -200,7 +200,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     }
   }
   function stopSound() {
-    audio.out.setTargetAtTime(0, audio.ctx.currentTime, .025);
+    audio?.out.setTargetAtTime(0, audio.ctx.currentTime, .025);
   }
 
   // Read the keyboard and the first connected gamepad. The left stick steers, R2 accelerates,
@@ -559,17 +559,21 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     if (!active || ui.open || !(e.code in commands || controlKeys.has(e.code))) return;
     e.preventDefault();
     // A minimap drop starts driving outside a click, so wake the audio on the first key.
-    audio?.ctx.resume();
+    resumeSound(audio?.ctx);
     if (e.code in commands) {
       if (!e.repeat) command(commands[e.code]);
     } else keys.add(e.code);
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSound();
+    else if (active && !ui.paused) startSound();
+  });
   renderer.domElement.addEventListener('pointermove', e => {
     if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
   });
-  return { get shape() { return active && { object: model.car, way: 'drive', kind: vehicles.indexOf(spec), turn: steer * .5 }; },
+  return { get shape() { return active && { object: model.car, way: 'drive', kind: spec.id, turn: steer * .5 }; },
     get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart, start: begins, step, restart: reset,
     look, get kind() { return spec.name; }, get muted() { return muted; }, mute() {
       muted = !muted;

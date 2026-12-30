@@ -1,4 +1,4 @@
-import { openSound } from './sound.js';
+import { openSound, resumeSound } from './sound.js';
 
 // The sounds of one train, all made here: wheels on the rails, the motors, the brakes and the doors.
 export function setupTrainSound() {
@@ -52,8 +52,7 @@ export function setupTrainSound() {
   function play({ travelled, speed, push, distance }) {
     if (!audio) build();
     const { ctx } = audio, t = ctx.currentTime, set = (param, value) => param.setTargetAtTime(value, t, .1), quick = speed / 16;
-    // The silent stand-in does not resume.
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    resumeSound(ctx);
     set(audio.out, .8 / (1 + distance / 14));
     set(audio.far, distance ? 250 + 7000 / (1 + distance / 12) : 2600);
     // Even at rest, fans and pumps hum under the floor.
@@ -81,7 +80,7 @@ export function setupTrainSound() {
     const t = audio.ctx.currentTime;
     if (what === 'warn') for (let i = 0; i < 4; i++) {
       audio.pip.pitch.setValueAtTime(i % 2 ? 990 : 1180, t + .24 * i);
-      strike(audio.pip, t + .24 * i, .12, .05);
+      strike(audio.pip, t + .24 * i, .17, .05);
     } else {
       strike(audio.hiss, t, .3, .22);
       strike(audio.knock, t + 1.15, 1.2, .05);

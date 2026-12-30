@@ -8,7 +8,7 @@ const MODES = [['walk', 'Walk'], ['cycle', 'Cycle'], ['drive', 'Drive'], ['fly',
 const TABLE = [
   ['Everywhere', [
     ['Walk, cycle, drive or fly', '1, 2, 3, 4', '▼'], ['Look around', 'Mouse', 'Right stick'], ['Look behind', 'C', 'r3'],
-    ['Camera distance', 'V', 'view'], ['Get in or out', 'F', 'y'], ['Show the controls', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
+    ['Camera distance', 'V', 'view'], ['Get in, get out or sit', 'F', 'y'], ['Show the controls', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
     ['Report a fault', 'I', ''], ['Menu', 'Esc', 'menu']]],
   ['Walk', [
     ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Free camera', 'T', 'In the Menu']]],
@@ -20,11 +20,11 @@ const TABLE = [
     ['Change vehicle', 'Q E', '◀ ▶'], ['Start again', 'R', '▲']]],
   ['Fly', [
     ['Dive, climb', '↑ ↓', 'Left stick'], ['Roll', '← →', 'Left stick'], ['Rudder', 'A D', 'l1 r1'], ['Faster', 'W', 'r2'],
-    ['Slower, brake', 'S', 'l2'], ['Wheels', 'G', 'l3'], ['Flaps', 'B', 'b'], ['Change plane', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'],
+    ['Slower, brake', 'S', 'l2'], ['Wheels: down, up, auto', 'G', 'l3'], ['Flaps', 'B', 'b'], ['Change aircraft', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'],
     ['Free camera', 'T', 'In the Menu']]],
   ['Fly the helicopter', [
-    ['Up, down', 'W S', 'r2 l2'], ['Forward, back', '↑ ↓', 'Left stick'], ['Sideways', '← →', 'Left stick'], ['Turn', 'A D', 'l1 r1'],
-    ['Change aircraft', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'], ['Free camera', 'T', 'In the Menu']]],
+    ['Forward, back', 'W S or ↑ ↓', 'Left stick'], ['Turn', 'A D', 'l1 r1'], ['Up, down', 'Space Shift', 'r2 l2'], ['Sideways', '← →', 'Left stick'],
+    ['Landing view', 'L', 'b'], ['Change aircraft', 'Q E', '◀ ▶'], ['Start again', 'R', '▲'], ['Free camera', 'T', 'In the Menu']]],
   ['On the map', [
     ['Move', 'Drag, or arrow keys', ''], ['Zoom', 'Scroll, or + −', ''], ['Zoom in at a point', 'Double-click', ''],
     ['Turn and tilt', 'Right-drag, or Shift + arrow keys', ''], ['North to the top', 'N', ''], ['North, straight down', 'R', ''],
@@ -180,14 +180,14 @@ export function setupInterface() {
   // The search field stands above the list of places and the menu. What it finds takes the place of the rows below.
   const field = element('input', 'find'), list = element('div');
   Object.assign(field, { type: 'search', placeholder: 'Search for a street or place', ariaLabel: 'Search for a street or place', autocomplete: 'off', spellcheck: false, enterKeyHint: 'go' });
-  let names, find, told = '';
+  let nameList, find, told = '';
   async function loadNames() {
     if (find) return;
     try {
-      find = searcher(await (names ??= does.names()));
+      find = searcher(await (nameList ??= does.names()));
     } catch (error) {
       console.error(error);
-      names = undefined;
+      nameList = undefined;
       told = 'The search did not load. Type again to try once more.';
       return drawRows();
     }
@@ -242,6 +242,7 @@ export function setupInterface() {
       ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
+      (mode === 'walk' || mode === 'cycle') && ['Outfit', 0, does.outfit, does.nextOutfit],
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
       ['Detail', 0, does.detail, by => does.nextDetail(by)],
       !touch && (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],

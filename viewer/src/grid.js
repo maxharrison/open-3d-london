@@ -3,6 +3,9 @@
 
 const ROADS = new Set(['road', 'paved_road', 'sett_road', 'bus_lane', 'cycleway', 'paved_cycleway', 'crossing', 'marking', 'yellow_marking']);
 const WATER = new Set(['river', 'lake', 'fountain']);
+const SOFT = new Set(['grass', 'garden', 'scrub', 'wetland', 'flowerbed', 'earth', 'construction']);
+const LOOSE = new Set(['gravel', 'sand', 'ballast']);
+const ASPHALT = new Set(['road', 'asphalt_path', 'cycleway', 'bus_lane', 'crossing', 'marking', 'yellow_marking']);
 
 // Numbers below a limit, in as few bytes as they need.
 const whole = (limit, list) => new (limit < 65536 ? Uint16Array : Uint32Array)(list);
@@ -31,7 +34,7 @@ function squares(count, bounds) {
   each((square, i) => { items[next[square]++] = i; });
   return { west, north, across, down: south - north + 1, starts, items };
 }
-// Triangles as the numbers of their three corners in a list of points, with what they are: 1 for a road, 2 for water, 4 for stairs.
+// Triangles with flags for road, water and stairs in the low three bits. The higher bits describe how the ground sounds.
 function triangles(corners, kinds, at) {
   const list = whole(corners.reduce((most, corner) => Math.max(most, corner), 0), corners);
   return { corners: list, kinds: Uint8Array.from(kinds), grid: squares(list.length / 3, i => {
@@ -54,7 +57,8 @@ export function indexGround({ positions, index, levels, step }, kinds) {
   const surfaces = [], what = [], undersides = [], walls = [];
   let from = 0;
   for (const level of levels) level.forEach((size, k) => {
-    const kind = kinds[k], flags = Number(ROADS.has(kind)) + 2 * Number(WATER.has(kind)) + 4 * Number(kind === 'steps');
+    const kind = kinds[k], sound = SOFT.has(kind) ? 1 : LOOSE.has(kind) ? 2 : ASPHALT.has(kind) ? 3 : 0;
+    const flags = Number(ROADS.has(kind)) + 2 * Number(WATER.has(kind)) + 4 * Number(kind === 'steps') + 8 * sound;
     if (kind !== 'kerb') for (let i = from; i < from + size; i += 3) {
       const a = 4 * index[i], b = 4 * index[i+1], c = 4 * index[i+2];
       if (kind !== 'structure') {

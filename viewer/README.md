@@ -43,8 +43,9 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `bikes/` | The two bike models |
 | `vehicles.js` | Vehicle models, handling and engine settings |
 | `roam.js`, `person.js` | Walking, the free camera and changing between car, bike, person and plane. `person.js` also seats the person on a bike. |
-| `plane.js`, `aircraft.js` | Flight, landing and the three plane models |
-| `helicopter.js`, `helicopter-shape.js`, `rotor-sound.js` | The helicopter: how it flies, its model and its sound |
+| `plane.js`, `aircraft.js` | Flight, landing and the two plane models |
+| `plane-sound.js` | Propeller, turbine, wind and landing sounds |
+| `helicopter.js`, `helicopter-shape.js`, `rotor-sound.js` | Helicopter flight, model and sound |
 | `landing.js` | The landing places on the minimap |
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
@@ -320,7 +321,7 @@ These work everywhere:
 | Look around | Mouse, or drag while driving | Right stick | Right stick |
 | Look behind | Hold **C** | Hold R3 | Hold RS |
 | Change the camera distance | **V** | Create | View |
-| Get in, get out, jump from a plane | **F** | Triangle | Y |
+| Get in, get out, sit or parachute | **F** | Triangle | Y |
 | Show the line of controls clearly | **H** | Open and close the picker | Open and close the picker |
 | Sound on or off | **M** | In the menu | In the menu |
 | Report a fault on GitHub, with the place filled in | **I**, or click the line at the top left | | |
@@ -330,6 +331,8 @@ The right stick sets how fast the camera turns, up to 126° a second. The camera
 ## Walk
 
 Choose **Walk** to start on the nearest road, or on the nearest open ground if no road is within 60 m.
+
+**Outfit** in the menu changes your clothes, hair and skin tone. The same outfit carries over to both bikes and the Tube.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |
@@ -350,7 +353,9 @@ On a touch screen, two thumbs walk:
 
 Held upright, the camera sees more above and below, so that the picture is not too narrow.
 
-Away from a car or a plane, **F** or Triangle starts a flight. In the free camera, **E** and **Q** go up and down.
+Choose **Fly** or press **4** to start a flight. **F**, Triangle or Y enters a vehicle if you stand beside it. In the free camera, **E** and **Q** go up and down.
+
+Footsteps follow the pace and sound different on paving, grass, gravel and asphalt. You can also hear your steps in a Tube carriage and the wind under a parachute.
 
 ## Cycle
 
@@ -372,7 +377,7 @@ The arrow keys also ride. The bike goes over kerbs, pavements, paths and grass. 
 
 ## Drive
 
-Choose a **Sports car**, **London bus**, **Small car** or **Grand tourer**, then **Drive** to start on a nearby road.
+Choose a **Small car**, **London bus** or **Grand tourer**, then **Drive** to start on a nearby road.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |
@@ -393,7 +398,9 @@ While driving, the view reaches 1.6 km. If frames slow down, the map turns off a
 
 ## Fly
 
-Choose a plane, then **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels. The **Fighter** rolls fastest. The **Business jet** needs the most room to land. The [helicopter](#fly-the-helicopter) stands beside them in the list and flies in its own way.
+Choose a plane, then **Fly** to start in level flight above the view. The **Trainer** has a high wing and fixed wheels for slower flights and shorter landings. The **Business jet** cruises faster and needs a longer approach, such as at London City Airport. The [Air Ambulance](#fly-the-helicopter) is in the same list.
+
+The Trainer has a propeller note and the business jet has a turbine note. As either plane picks up speed you hear more air, and on landing you hear the wheels. **M** or **Sound** in the menu mutes all vehicles.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |
@@ -402,7 +409,7 @@ Choose a plane, then **Fly** to start in level flight above the view. The **Trai
 | Rudder | **A** and **D** | L1 and R1 | LB and RB |
 | Faster | **W** | R2 | RT |
 | Slower. Brake and reverse on the ground | **S** | L2 | LT |
-| Wheels up or down | **G** | L3 | LS |
+| Wheels down, up, then automatic | **G** | L3 | LS |
 | Flaps: 0°, 15°, 30°, then automatic | **B** | Circle | B |
 | Change the plane | **Q** and **E** | D-pad left and right | D-pad left and right |
 | Start again in the air | **R** | D-pad up | D-pad up |
@@ -410,14 +417,14 @@ Choose a plane, then **Fly** to start in level flight above the view. The **Trai
 
 Let go of everything and the plane flies level and holds its speed. Bank to turn, and pull back to turn tighter. Tight turns and climbs cost speed, and dives gain it. If the stall warning appears, push forward and add power.
 
-The planes roll, loop and fly upside down. Hold the stick to one side for a roll. Pull back at full power for a loop. The fighter does everything quickly. The trainer and the jet loop best after a dive, and the jet stalls at the top without one. Upside down, push the stick forward a little to hold height, and let go of it to roll back upright.
+The planes roll, loop and fly upside down. Hold the stick to one side for a roll. Pull back at full power for a loop. The trainer and the jet loop best after a dive, and the jet stalls at the top without one. Upside down, push the stick forward a little to hold height, and let go of it to roll back upright.
 
 The large numbers are the speed in km/h and the height above the ground in metres, with an arrow when you climb or sink. They turn orange when you sink too fast near the ground.
 
 To land:
 
 1. Pick a landing place. The small map marks long parks, roads and a bridge in yellow, and names the nearest one. Any long, clear stretch works.
-2. Line up with it from about a kilometre away and hold **S** or L2. The plane slows down to the landing speed, which shows below the numbers. The flaps and wheels come out by themselves.
+2. Line up with it from about a kilometre away and hold **S** or L2. The plane slows down to the landing speed, which shows below the numbers. In automatic mode the flaps and wheels come out on approach. The jet puts its wheels away again as it climbs.
 3. Steer the soft shadow below the plane onto the strip. Ease the nose up a little just above the ground.
 4. Keep holding **S** or L2 to brake.
 
@@ -427,22 +434,25 @@ After a stop, get out and walk around. The same plane waits for you. To take off
 
 ## Fly the helicopter
 
-Choose **Fly**, then **Helicopter**. It starts on the ground, at the nearest level spot that is clear of walls, lamps and trees.
+Choose **Fly**, then **Air Ambulance**. The helicopter is based on the Airbus H135, with a four-blade main rotor, an enclosed tail fan and rear medical doors. It starts on the nearest level ground clear of walls, lamps and trees.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |
-| Up and down | **W** and **S** | R2 and L2 | RT and LT |
-| Forward and back | **↑** and **↓** | Left stick forward and back | Left stick forward and back |
-| Sideways, or into a turn at speed | **←** and **→** | Left stick left and right | Left stick left and right |
+| Up and down | **Space** and **Shift** | R2 and L2 | RT and LT |
+| Forward and back | **W** and **S**, or **↑** and **↓** | Left stick forward and back | Left stick forward and back |
+| Sideways | **←** and **→** | Left stick left and right | Left stick left and right |
 | Turn on the spot | **A** and **D** | L1 and R1 | LB and RB |
+| Landing view and back | **L** | Circle | B |
 | Change the aircraft | **Q** and **E** | D-pad left and right | D-pad left and right |
 | Start again | **R** | D-pad up | D-pad up |
 
-Let go of everything and it stops and hovers. It flies at up to 220 km/h, and takes about eight seconds to stop from that. Look down with the mouse or the right stick to see what lies below.
+The rotor disk tilts to accelerate, bank and brake. Let go and the helicopter carries its momentum before easing into a hover. Use the left and right arrows to move slowly sideways. On a controller, the left stick banks into a turn at speed. Look down with the mouse or the right stick to see what lies below.
 
-Hold **S** or L2 to land. It slows down by itself near the ground. It stands on streets, parks, beaches, flat roofs and helipads, but not on water or where the ground is too uneven. A wall pushes it away. Only a hard hit ends the flight, and the next one starts above the same place. Lamps, trees and cranes do not stop it.
+Hold **Space**, R2 or RT to spin up and lift slowly off the skids. To land, slow down over a clear spot and hold **Shift**, L2 or LT. The helicopter passes through a low hover and settles as it slows and levels out. Choose a dry, level spot on a street, park, beach, roof or helipad.
 
-**F** or Triangle gets out on the ground, and jumps with the parachute in the air.
+Turn on **Landing view** for a steeper view. Near a dry landing spot, two yellow marks show where the skids will rest.
+
+**F**, Triangle or Y gets out on the ground and opens the parachute in the air.
 
 ## Small map
 

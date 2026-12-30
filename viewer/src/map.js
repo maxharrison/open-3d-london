@@ -16,6 +16,7 @@ import { setupModels } from './models.js';
 import { setupNames } from './names.js';
 import { setupOcclusion } from './occlusion.js';
 import { setupPace } from './pace.js';
+import { outfits } from './person.js';
 import { places } from './places.js';
 import { read, readJson } from './read.js';
 import { setupRoaming } from './roam.js';
@@ -454,7 +455,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
   }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
   const LINK = document.querySelector('link[rel=canonical]').href + '#';
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, origin, redraw, travel, ui });
-  let shown;
+  let shown, outfit = 0;
   ui.connect({
     able: () => able, places: spots, names: search && (() => readJson('tiles/search.js', 'search')),
     look: spot => {
@@ -545,6 +546,13 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     },
     restart: () => (driving.active ? driving : cycling.active ? cycling : roaming).restart(),
     free: () => roaming.lookAround(),
+    outfit: () => outfits[outfit].name,
+    nextOutfit(by) {
+      outfit = (outfit + by + outfits.length) % outfits.length;
+      roaming.dress(outfit);
+      cycling.dress(outfit);
+      redraw();
+    },
     camera: () => ['Near', 'Middle', 'Far'][(driving.active ? driving : cycling.active ? cycling : roaming).look.reach],
     nextCamera(by) {
       (driving.active ? driving : cycling.active ? cycling : roaming).look.next(by);

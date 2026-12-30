@@ -1,4 +1,4 @@
-import { openSound } from './sound.js';
+import { openSound, resumeSound } from './sound.js';
 
 // The sound of the helicopter: the beat of the blades, the engine and the whine of the tail rotor.
 export function setupRotorSound() {
@@ -51,15 +51,14 @@ export function setupRotorSound() {
   function play(spin, load, speed, distance) {
     if (!audio) build();
     const { ctx } = audio, t = ctx.currentTime, set = (param, value) => param.setTargetAtTime(value, t, .08);
-    // The silent stand-in does not resume.
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    resumeSound(ctx);
     set(audio.out, .8 * Math.min(1, spin * 1.4) / (1 + distance / 45));
     set(audio.far, 300 + 6000 / (1 + distance / 40));
-    set(audio.beat, 1 + 12.5 * spin);
-    set(audio.chop, (.6 + .5 * load) * spin);
+    set(audio.beat, .5 + 26 * spin);
+    set(audio.chop, (.45 + .62 * load) * spin);
     set(audio.wash, .05 * spin + .0035 * speed);
     set(audio.thump.pitch, 20 + 38 * spin);
-    set(audio.thump.level, (.6 + .4 * load) * spin);
+    set(audio.thump.level, (.38 + .58 * load) * spin);
     set(audio.engine.pitch, 20 + 74 * spin);
     set(audio.engine.level, (.06 + .06 * load) * spin);
     set(audio.whine.pitch, 40 + 400 * spin);
