@@ -19,7 +19,7 @@
         },
         "source": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg (DS Pugh, 2025-01-07, CC BY-SA 2.0); https://commons.wikimedia.org/wiki/File:Tube_vents_on_Old_Street_Roundabout_2025-02-28.jpg (Matt Brown, 2025-02-28, CC BY 2.0); https://commons.wikimedia.org/wiki/File:Old_Street_station_entrance_2025-04-03.jpg (Tom Page, 2025-04-03, CC BY-SA 2.0)",
         "reason": "Photos from January to April 2025 show finished paving with people walking across it, where the build puts hoardings and bare earth. OSM still said construction on 2026-05-19, so check that no later work has closed it.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]

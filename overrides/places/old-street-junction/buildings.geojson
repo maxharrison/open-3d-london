@@ -37,7 +37,7 @@
         },
         "source": "https://commons.wikimedia.org/wiki/File:Office_block_on_the_Old_Street_Roundabout_-_geograph.org.uk_-_7012070.jpg (David Howard, 2021-11-07, CC BY-SA 2.0); https://commons.wikimedia.org/wiki/File:Bezier_Building,_City_Road_-_geograph.org.uk_-_6036147.jpg (Eirian Evans, 2017-07-28, CC BY-SA 2.0); https://commons.wikimedia.org/wiki/File:Old_Street_Roundabout_-_geograph.org.uk_-_6570533.jpg (Robin Sones, 2019-09-01, CC BY-SA 2.0)",
         "reason": "OSM has no height and no floors for this tower. A photo solved against the outline puts the top of the walls at about 60 m, give or take 3 m. It shows 13 floors of 3.85 m above a base of two. Upright strips of pale panels alternate with blue glass. The colours are matched by eye.",
-        "reviewed": false
+        "reviewed": true
       }
     }
   ]
