@@ -182,6 +182,270 @@
         ],
         "reason": "The landmark of the junction. Three photos, solved against OSM outlines, give the shape of the arches and the height of the screens. The screens are blank. The cables are a guess."
       }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-bollards-west",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532711.7,
+          182491.22
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bollards-west.glb",
+        "sha256": "13815ea5abf46eed6a67e833e6eb5719092ce55dd1d66a739c37b657ddfc2a06",
+        "alone": true,
+        "far": "models/bollards-west-far.glb",
+        "far_sha256": "8fea37d4fb800479e5eb089825cdca082c482d3299d3e6a467c01930b71130ed",
+        "source": "OSM way/157247473 v8, way/971020142 v1 and ways 868091830 to 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Measured in the photos, whose cameras were solved together against outlines of OSM. Five steel bollards across the western end of the plaza."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-bollards-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532751.78,
+          182520.34
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bollards-north.glb",
+        "sha256": "187fd1ad93384acfd7d332b9377553da481f97b00e9af3b8d74ceae1ce8f84d4",
+        "alone": true,
+        "far": "models/bollards-north-far.glb",
+        "far_sha256": "773ed543b991d457876cc24044d58fd93bb12a8acdb3fa228e169ae094dfd75a",
+        "source": "OSM way/157247473 v8, way/971020142 v1 and ways 868091830 to 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_entrance_2025-04-03.jpg",
+            "author": "Tom Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_railway_station,_London_-_geograph.org.uk_-_8034212.jpg",
+            "author": "Nigel Thompson",
+            "date": "2025-04-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Measured in the photos, whose cameras were solved together against outlines of OSM. Steel bollards along the kerb of Old Street. Those hidden behind people in the photos are filled in at the same distance."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-bollards-east",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532758.82,
+          182511.8
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bollards-east.glb",
+        "sha256": "f079bc44a52f1ac97780baf8cbccdd1f77f4bd50a14bd359302abe9253fce558",
+        "alone": true,
+        "far": "models/bollards-east-far.glb",
+        "far_sha256": "9754694c3d0c6ef8b47a6694876f9e4dfc04fcf37f852f19b7eb2b845c767af1",
+        "source": "OSM way/157247473 v8, way/971020142 v1 and ways 868091830 to 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_entrance_2025-04-03.jpg",
+            "author": "Tom Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_railway_station,_London_-_geograph.org.uk_-_8034212.jpg",
+            "author": "Nigel Thompson",
+            "date": "2025-04-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Measured in the photos, whose cameras were solved together against outlines of OSM. The same row, on the side of the station."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-lamp-column",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532718.7,
+          182498.1
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lamp-column.glb",
+        "sha256": "04974350a38f56728252a6c22cf27885d57035764aae103956ee0ac0c251a96a",
+        "alone": true,
+        "far": "models/lamp-column-far.glb",
+        "far_sha256": "7b149aad206ba034db0f0cac6ca9e99775d51042d2f7a109d456cd6471e9c902",
+        "source": "OSM way/157247473 v8, way/971020142 v1 and ways 868091830 to 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_railway_station,_London_-_geograph.org.uk_-_8034212.jpg",
+            "author": "Nigel Thompson",
+            "date": "2025-04-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Measured in the photos, whose cameras were solved together against outlines of OSM. Tall black columns with a light at the top, 5.15 m high.",
+        "places": [
+          [
+            532718.7,
+            182498.1,
+            0
+          ],
+          [
+            532730.1,
+            182500.6,
+            0
+          ],
+          [
+            532732,
+            182495.7,
+            0
+          ],
+          [
+            532723.2,
+            182493.7,
+            0
+          ],
+          [
+            532712.9,
+            182491.6,
+            0
+          ],
+          [
+            532722.5,
+            182487.4,
+            0
+          ],
+          [
+            532742.5,
+            182485,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-planter",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532717,
+          182495.6
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/planter.glb",
+        "sha256": "cf9a3f3379662ba9b0eb6bb788733aa5b945df7af3a1433031a2d5448bde07d5",
+        "alone": true,
+        "far": "models/planter-far.glb",
+        "far_sha256": "6eabd37df7be5402a923f6a566308470ca8102f2d04fcf0c56d1a987ac3e58a3",
+        "source": "OSM way/157247473 v8, way/971020142 v1 and ways 868091830 to 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Measured in the photos, whose cameras were solved together against outlines of OSM. A planted bed with two young trees and seats round it. The north side and the east end are guesses."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-bench-run",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532725.06,
+          182481.98
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bench-run.glb",
+        "sha256": "4560d11f1003503cc2eb9db0db55f681a4edce84f25c3c699d25c16e4fabd209",
+        "alone": true,
+        "far": "models/bench-run-far.glb",
+        "far_sha256": "d35d8e6a40ce45405dd4e04600020198c2d70dab74f544dc9430f4d584cec4fc",
+        "source": "OSM way/157247473 v8, way/971020142 v1 and ways 868091830 to 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Measured in the photos, whose cameras were solved together against outlines of OSM. Benches and a shelf in front of the hire bikes. How the backs are shared out is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-stone-benches",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532738,
+          182492
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/stone-benches.glb",
+        "sha256": "a0e9c390d11e41fc136d8ae4ed6dcfcc4587c2a01b9636a0dcdffd8c82f088f2",
+        "alone": true,
+        "far": "models/stone-benches-far.glb",
+        "far_sha256": "836fcdeb136c3caded4c557a32ee2532e725481b43c4397252ebec49b115c91f",
+        "source": "OSM way/157247473 v8, way/971020142 v1 and ways 868091830 to 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_entrance_2025-04-03.jpg",
+            "author": "Tom Page",
+            "date": "2025-04-03",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_railway_station,_London_-_geograph.org.uk_-_8034212.jpg",
+            "author": "Nigel Thompson",
+            "date": "2025-04-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "Measured in the photos, whose cameras were solved together against outlines of OSM. Dark stone benches in a curve before the station. The northern end is a guess."
+      }
     }
   ]
 }
