@@ -148,17 +148,38 @@ Without a mouse or trackpad, the page starts on Low with a shorter view, and off
 
 ## Put the map online
 
+Cloudflare Workers Builds deploys the application from the private repository.
+Use the repository root, production branch `main`, build command
+`bash viewer/cloudflare.sh` and deploy command
+`npx wrangler@4.177.0 deploy --config viewer/wrangler.jsonc`. Leave branch previews off.
+The build verifies the map version, bundles the page with esbuild and packages
+only the HTML, preview picture and security headers. It needs no map download.
+The existing Worker keeps the email list, visits and multiplayer bindings.
+
+The separate `open-3d-london-maps` Worker serves `/v-*` on the same host.
+Its files are immutable for a year. The page selects one version through its
+base URL. Keep the current version in `out/maps/` on the Mac so the old page
+keeps working during an update. Before publishing a third version, move the
+oldest one outside that folder. Pages still using it will need to reload.
+
+For a map change, build or patch the tiles on the Mac and check the result.
+Run these commands from the repository root.
+
 ```sh
 ./scripts/viewer.sh
-uv run --locked viewer/site.py
-npx wrangler@4.177.0 deploy --config viewer/wrangler.jsonc
+bash viewer/publish-map.sh
 ```
 
-`site.py` gathers what the page needs in `out/site/`. It stops if a file is larger than 25 MiB or there are more than 100,000, which is what the paid plan of Cloudflare Workers takes. Wrangler needs version 4.34 or newer for that many files.
+The script packages the full map with `site.py`, publishes the map Worker and
+compares the hosted tile index with the local one. Only then does it change
+`viewer/map-version.txt`. Include that file with the map change on `main`.
+To roll back, restore the previous version string while its files are still served.
+A push alone never regenerates map data.
 
-All files but the page and the preview lie in a folder named after their contents, such as `v-6e399bfcf9`. Browsers keep them for a year, and ask for the page itself every time. A new map gets a new folder, so a visitor never sees a mix of two maps. If only the page changes, the folder keeps its name and visitors keep their files. A page that stays open during an update can miss files. It then asks the visitor to load it again.
-
-`_headers` sets the cache rules. It also lets the page run only its own scripts and load only its own files.
+For a local preview of the combined site, run `uv run --locked viewer/site.py`
+after the viewer build. Serve `out/site/` locally. The other two commands,
+`python3 viewer/build.py --page-only` and `python3 viewer/site.py --page-only`,
+build the application against the published map instead.
 
 ## Email list
 

@@ -1,0 +1,10 @@
+{
+  "name": "open-3d-london-maps",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../out/maps", "html_handling": "none" },
+  "routes": [
+    { "pattern": "open-3d-london.maxharrison.me/v-*", "zone_name": "maxharrison.me" }
+  ]
+}

@@ -46,6 +46,8 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+- 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
+
 ### 2026-12-30: Name the helicopter Air Ambulance
 
 The Fly picker and guides use Air Ambulance. The red model carries only generic markings.

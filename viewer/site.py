@@ -6,12 +6,16 @@ keep it for a year, and a new map never mixes with files of an old one."""
 import base64
 import hashlib
 import shutil
+import sys
 from pathlib import Path
 
 OUT, SITE, SOURCE = Path("out"), Path("out/site"), Path(__file__).parent
 # What the paid plan of Cloudflare Workers takes.
 MOST_FILES, MOST_BYTES = 100_000, 25 * 2 ** 20
 PARTS = {"tiles": "*.js", "horizon": "*.js", "textures": "*.js", "minimap": "*.webp"}
+page_only = sys.argv[1:] == ["--page-only"]
+if page_only:
+    PARTS = {}
 
 files = sorted(path for part, kind in PARTS.items() for path in (OUT / part).rglob(kind))
 for part in PARTS:
@@ -28,9 +32,10 @@ digest = hashlib.blake2b(digest_size=5)
 for path in files:
     digest.update(str(path.relative_to(OUT)).encode())
     digest.update(path.read_bytes())
-version = "v-" + digest.hexdigest()
+version = (SOURCE / "map-version.txt").read_text().strip() if page_only else "v-" + digest.hexdigest()
 
 shutil.rmtree(SITE, ignore_errors=True)
+SITE.mkdir(parents=True)
 for path in files:
     copy = SITE / version / path.relative_to(OUT)
     copy.parent.mkdir(parents=True, exist_ok=True)
