@@ -13,7 +13,8 @@ The next task is first.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 - [ ] Look at the 63 towers in the map once Engine and Generator show their styles, and correct colours that look wrong. The 19 guesses need a photo or a visit. `places/tower-styles/` waits for the maintainer's approval.
 - [ ] Finish the junction at Old Street, `places/old-street-junction`. The arches, the vents, the enclosure and the furniture of the plaza are modelled, and two corrections wait for approval: 99 City Road in glass, and the finished building site, way/694572327, which OSM still had in May 2026. So far they were only checked on level ground at 17.3 m, with OSM data from the API, because the survey could not be downloaded. Next, build with the survey and check the heights and the station stairs. Then:
-  - Correct the canopy in `old-street-station`. Three photos solved together give a front about 11 m wide, and the model has 14.7 m. The walkway between the canopy and the enclosure is missing for that reason.
+  - Check with the survey how far east the canopy and the furniture stand. They fit each other within about 0.5 m, but the photos leave 2 to 3 m open for the whole group.
+  - Check the western foot of the arches, at E532745.6 N182482.3. The photo of 2025-04-28 looks along the walkway beside it and does not show it, so it may stand a few metres too far west or north.
   - Add the Bezier Apartments, the white tower and overhanging top floor of 99 City Road, the height of the White Collar Factory, and the bollards behind the hire bikes.
 
 Ask the maintainer before you start one of these.
@@ -42,6 +43,7 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-31: Corrected the canopy of Old Street station. The front is 12.3 m wide, not 14.7 m, and the roof is one slope that rises to the back. Three photos, solved together, gave the shape, and people in them gave the scale. This opens the walkway beside the enclosure. The check of the station, a walk through the walkway and one down the stairs passed, on level ground. Left: no photo shows the back, and the survey has to confirm the place.
 - 2026-12-29: Added `check.py` with `check.js`, one test tool for all streams. It holds the clock of the published page, so a walk of 220 m takes three seconds, and needs no change in `viewer/`. Round 5 with 12 views and 10 walks took 519 seconds with the old scripts, 27 with the tool, and 40 with the comparison to the live map. It found a hole in a floor, a wall across a route and two missing files, each planted on purpose. The live map compared with itself has no pixel that differs. It walks only the routes that it gets, so the test of all places that a person reaches stays with the older scripts, for stations and cuts. The walk is on Low and does not cycle, drive or fly.
 - 2026-12-29. Opened the Euston railway frontage for the 11.6 m Tube piazza entrance in both files. Checked both bays from 18 m away to the stair top with the viewer collision code and live pavement. The pavement is 12 to 13 cm above the nominal sill. Compared the meshes outside the frontage.
 

@@ -37,6 +37,18 @@
             "author": "Tom Page",
             "date": "2025-04-03",
             "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_railway_station,_London_-_geograph.org.uk_-_8034212.jpg",
+            "author": "Nigel Thompson",
+            "date": "2025-04-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
           }
         ],
         "opens": [
@@ -96,9 +108,9 @@
           ]
         ],
         "file": "models/street.glb",
-        "sha256": "41a0683c2f68573f70fb037c6b5dc514cccfa1b15a7b19c26f6da8219f55bd6d",
+        "sha256": "1bd3f72f3232d649a7d3d99ad7db6bcf3c62ec408782c57901788c16d5705a60",
         "far": "models/street-far.glb",
-        "far_sha256": "3e6d14884946fab298ecfed7a196413aa5a6f0fd75d92021a9e190db3ed0f276",
+        "far_sha256": "e4ed38c373e63734e63e570686a19fa1e0ce787694519cc54c567b4154630ca4",
         "source": "OSM n9980862189 v3, n295818161 v13 and n6155015831 v11, w657140110 v14, w971980202 v6. EA DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
       }
     },
