@@ -47,6 +47,61 @@
     },
     {
       "type": "Feature",
+      "id": "local:model-old-street-bezier",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532804,
+          182416
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bezier.glb",
+        "sha256": "15493cbfa94d9b4a434767f0584c812cf0e5241a3b924dfa0b631c358a23fedf",
+        "replaces": {
+          "way/155362940": 9
+        },
+        "far": "models/bezier-far.glb",
+        "far_sha256": "086a340f70fb2172afd1a49965c1dd142d1724f807364598a5bcc0a7803c8fdc",
+        "source": "OSM way/155362940 v9, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bezier_Building,_City_Road_-_geograph.org.uk_-_6036147.jpg",
+            "author": "Eirian Evans",
+            "date": "2017-07-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bezier_apartments_(14114850034).jpg",
+            "author": "Tony Hisgett",
+            "date": "2014-04-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bezier_mixed_use_development,_Old_Street_-_geograph.org.uk_-_2369757.jpg",
+            "author": "Jim Osley",
+            "date": "2011-04-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_Roundabout_from_above_in_2012.jpg",
+            "author": "Jack Torcello",
+            "date": "2012-01-27",
+            "licence": "CC BY 3.0"
+          }
+        ],
+        "reason": "Two round towers that get narrower towards the top, which tags cannot describe. They stand over the junction. The plan is from OSM. The height is estimated from the photos. The east walls, the link and the wing behind are guesses."
+      }
+    },
+    {
+      "type": "Feature",
       "id": "local:model-old-street-vents",
       "geometry": {
         "type": "Point",
