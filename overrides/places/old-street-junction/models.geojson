@@ -47,6 +47,61 @@
     },
     {
       "type": "Feature",
+      "id": "local:model-old-street-99-city-road",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532850,
+          182482
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/99-city-road.glb",
+        "sha256": "1c2f8f78609a974c1ae4390ab76407c29cc31389d18621b0d16ce9a53d1f7b3a",
+        "replaces": {
+          "way/33303930": 8
+        },
+        "far": "models/99-city-road-far.glb",
+        "far_sha256": "3d543144a89fd230b968b74a1c24d1933ffcde1092687f2999ae2af61e0ea6c1",
+        "source": "OSM way/33303930 v8, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tube_vents_on_Old_Street_Roundabout_2025-02-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-02-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bezier_apartments_(14114850034).jpg",
+            "author": "Tony Hisgett",
+            "date": "2014-04-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bezier_Building,_City_Road_-_geograph.org.uk_-_6036147.jpg",
+            "author": "Eirian Evans",
+            "date": "2017-07-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_Roundabout_from_above_in_2012.jpg",
+            "author": "Jack Torcello",
+            "date": "2012-01-27",
+            "licence": "CC BY 3.0"
+          }
+        ],
+        "reason": "A blue glass box over a recessed entrance and round a white tower, which tags cannot describe. It faces the plaza. The plan is from OSM. Three photos, solved together, give the heights to about a metre. The south and east sides, the far end on Old Street and the plant on the roof are guesses."
+      }
+    },
+    {
+      "type": "Feature",
       "id": "local:model-old-street-bezier",
       "geometry": {
         "type": "Point",

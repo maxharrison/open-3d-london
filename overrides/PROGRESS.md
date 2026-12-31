@@ -16,7 +16,8 @@ The next task is first.
   - Check with the survey how far east the canopy and the furniture stand. They fit each other within about 0.5 m, but the photos leave 2 to 3 m open for the whole group.
   - Check the western foot of the arches, at E532745.6 N182482.3. The photo of 2025-04-28 looks along the walkway beside it and does not show it, so it may stand a few metres too far west or north.
   - Check the height of the Bezier Apartments (terraces at 46.6 m and 40.6 m above the ground) with the survey, and its back with a photo.
-  - Add the white tower and overhanging top floor of 99 City Road, the height of the White Collar Factory, and the bollards behind the hire bikes.
+  - Check the height of 99 City Road with the survey, and its south side, east side and roof with photos.
+  - Add the height of the White Collar Factory, and the bollards behind the hire bikes.
 
 Ask the maintainer before you start one of these.
 
@@ -44,6 +45,7 @@ Ask the maintainer before you start one of these.
 
 Newest first. Git has the details.
 
+- 2026-12-31: Modelled 99 City Road: the blue glass box over the recessed entrance and round the white tower, and the glass that steps down over Old Street. Three photos, solved together against the OSM outline, gave the heights to about a metre, the tower and the recess. The model replaces the generated building, so its waiting correction to glass is gone. The build, the street check, walks along both fronts and to the doors, and pictures from two sides were checked, on level ground. The street check still lists the same four tiny faults. Left: the south and east sides, the far end on Old Street and the plant on the roof are guesses.
 - 2026-12-31: Modelled the Bezier Apartments: two round towers of 14 and 12 floors with white balconies, fins and metal crowns, the link between them and the wing behind. The plan is from OSM. Open photos gave the floors, the outline and the crowns, and two cameras solved against OSM gave the height. The build, the street check, a walk along the front and pictures from near and far were checked, on level ground. The street check still lists four tiny faults that a build without the junction also has. Left: no photo shows the east walls, the link or the wing well, so these are guesses, and the survey has to confirm the height.
 - 2026-12-31: Corrected the canopy of Old Street station. The front is 12.3 m wide, not 14.7 m, and the roof is one slope that rises to the back. Three photos, solved together, gave the shape, and people in them gave the scale. This opens the walkway beside the enclosure. The check of the station, a walk through the walkway and one down the stairs passed, on level ground. Left: no photo shows the back, and the survey has to confirm the place.
 - 2026-12-29: Added `check.py` with `check.js`, one test tool for all streams. It holds the clock of the published page, so a walk of 220 m takes three seconds, and needs no change in `viewer/`. Round 5 with 12 views and 10 walks took 519 seconds with the old scripts, 27 with the tool, and 40 with the comparison to the live map. It found a hole in a floor, a wall across a route and two missing files, each planted on purpose. The live map compared with itself has no pixel that differs. It walks only the routes that it gets, so the test of all places that a person reaches stays with the older scripts, for stations and cuts. The walk is on Low and does not cycle, drive or fly.
