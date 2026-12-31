@@ -148,7 +148,7 @@ Without a mouse or trackpad, the page starts on Low with a shorter view, and off
 
 ## Put the map online
 
-Cloudflare Workers Builds deploys the application from the private repository.
+Cloudflare Workers Builds deploys the application from [the public repository](https://github.com/maxharrison/open-3d-london).
 Use the repository root, production branch `main`, build command
 `bash viewer/cloudflare.sh` and deploy command
 `npx wrangler@4.177.0 deploy --config viewer/wrangler.jsonc`. Leave branch previews off.
