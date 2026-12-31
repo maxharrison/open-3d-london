@@ -156,6 +156,11 @@ The build verifies the map version, bundles the page with esbuild and packages
 only the HTML, preview picture and security headers. It needs no map download.
 The existing Worker keeps the email list, visits and multiplayer bindings.
 
+To check a release, match the commit on `main` to the production build in
+Cloudflare. Open the live map and start walking. In the network panel, check
+that the response for `/v-…/tiles/index.js` includes `X-London-Map: static`.
+That header confirms the separate map Worker served the file.
+
 The separate `open-3d-london-maps` Worker serves `/v-*` on the same host.
 Its files are immutable for a year. The page selects one version through its
 base URL. Keep the current version in `out/maps/` on the Mac so the old page
