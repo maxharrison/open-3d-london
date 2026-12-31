@@ -1,0 +1,34 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/33303930",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 8,
+        "expect": {
+          "building": "office",
+          "building:levels": "9",
+          "building:material": null
+        },
+        "tags": {
+          "map:building:class": "glass",
+          "building:material": "glass",
+          "building:colour": "#2b3a4a",
+          "map:window:pattern": "curtain"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Tube_vents_on_Old_Street_Roundabout_2025-02-28.jpg (Matt Brown, 2025-02-28, CC BY 2.0); https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg (DS Pugh, 2025-01-07, CC BY-SA 2.0)",
+        "reason": "99 City Road is clad in dark glass on all sides that the photos show. The build guessed orange brick. The colour is matched by eye.",
+        "reviewed": false
+      }
+    }
+  ]
+}

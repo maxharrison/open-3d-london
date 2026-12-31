@@ -12,6 +12,7 @@ The next task is first.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 - [ ] Look at the 63 towers in the map once Engine and Generator show their styles, and correct colours that look wrong. The 19 guesses need a photo or a visit. `places/tower-styles/` waits for the maintainer's approval.
+- [ ] Finish the junction at Old Street, `places/old-street-junction`. The arches, the vents and the enclosure are modelled, and two corrections wait for approval: 99 City Road in glass, and the finished building site, way/694572327, which OSM still had in May 2026. So far they were only checked on level ground at 17.3 m, with OSM data from the API, because the survey could not be downloaded. Next, build with the survey and check the heights and the station stairs. Then add the benches, bollards and lamp columns of the plaza, the Bezier Apartments, the white tower and overhanging top floor of 99 City Road, and the height of the White Collar Factory.
 
 Ask the maintainer before you start one of these.
 

@@ -1,0 +1,187 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-enclosure",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532763,
+          182479
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/enclosure.glb",
+        "sha256": "d5c34221dad1f1d5458593607909dbe64afe00aa5c0638a33bb35459f28768aa",
+        "alone": true,
+        "replaces": {
+          "way/157247473": 8
+        },
+        "far": "models/enclosure-far.glb",
+        "far_sha256": "4703798b217073acd0b8616f80d519091a384c17efa91c4109ee1111e83abfb1",
+        "source": "OSM way/157247473 v8 and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tube_vents_on_Old_Street_Roundabout_2025-02-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-02-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          }
+        ],
+        "reason": "The build drew a brick house here. The photos show a dark enclosure of upright slats. Its height is estimated and its roof is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-vents",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532774,
+          182497.5
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/vents.glb",
+        "sha256": "33d09d29d5d661cf9d089eb6952725a5ef4ff295b1a0cbb4aeee5dd06a809d6d",
+        "alone": true,
+        "replaces": {
+          "way/971020142": 1,
+          "way/971020141": 1
+        },
+        "far": "models/vents-far.glb",
+        "far_sha256": "eb5efc37790c51f3f49893d57bb7e603264925284541a916a5a6c71b40589027",
+        "source": "OSM way/971020142 v1 and way/971020141 v1, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tube_vents_on_Old_Street_Roundabout_2025-02-28.jpg",
+            "author": "Matt Brown",
+            "date": "2025-02-28",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Office_block_on_the_Old_Street_Roundabout_-_geograph.org.uk_-_7012070.jpg",
+            "author": "David Howard",
+            "date": "2021-11-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_Roundabout_from_above_in_2012.jpg",
+            "author": "Jack Torcello",
+            "date": "2012-01-27",
+            "licence": "CC BY 3.0"
+          }
+        ],
+        "reason": "The curved concrete vent that people sit under, and the louvred plant box beside it. Heights are estimated from the photos. The back of the plant box is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-old-street-arches",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          532757,
+          182472
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/arches.glb",
+        "sha256": "fcd36973275b91b9b560fec73b4c1197ef32ceb7df429a19159f01bdac4e86d9",
+        "alone": true,
+        "barriers": [
+          {
+            "line": [
+              [
+                532743.89,
+                182482.45
+              ],
+              [
+                532746.01,
+                182480.63
+              ],
+              [
+                532747.31,
+                182482.15
+              ],
+              [
+                532745.19,
+                182483.97
+              ],
+              [
+                532743.89,
+                182482.45
+              ]
+            ],
+            "base": 0,
+            "height": 1.8
+          },
+          {
+            "line": [
+              [
+                532766.99,
+                182462.65
+              ],
+              [
+                532769.11,
+                182460.83
+              ],
+              [
+                532770.41,
+                182462.35
+              ],
+              [
+                532768.29,
+                182464.17
+              ],
+              [
+                532766.99,
+                182462.65
+              ]
+            ],
+            "base": 0,
+            "height": 1.8
+          }
+        ],
+        "source": "OSM ways 868091830 v2, 868091831 v2, 868091832 v2 and 868091833 v2, and the photos listed",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bezier_Building,_City_Road_-_geograph.org.uk_-_6036147.jpg",
+            "author": "Eirian Evans",
+            "date": "2017-07-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_Roundabout_from_above_in_2012.jpg",
+            "author": "Jack Torcello",
+            "date": "2012-01-27",
+            "licence": "CC BY 3.0"
+          }
+        ],
+        "reason": "The landmark of the junction. Three photos, solved against OSM outlines, give the shape of the arches and the height of the screens. The screens are blank. The cables are a guess."
+      }
+    }
+  ]
+}
