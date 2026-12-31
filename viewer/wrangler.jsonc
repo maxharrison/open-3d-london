@@ -3,6 +3,8 @@
   "name": "open-3d-london",
   "main": "server/updates.js",
   "compatibility_date": "2026-12-26",
+  // Multiplayer keys and unsubscribe tokens travel in the query string.
+  "observability": { "enabled": true, "redact_query_string": true },
   "assets": { "directory": "../out/site", "run_worker_first": ["/updates", "/updates/leave", "/visits", "/play"] },
   "d1_databases": [{
     "binding": "DB",
