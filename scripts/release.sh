@@ -17,8 +17,9 @@ export PROJ_USER_WRITABLE_DIRECTORY="$root/data/raw/proj" PROJ_ONLY_BEST_DEFAULT
 run() {
   (cd "$new" && uv run --project "$root" --locked "$root/generator/src/$1" "${@:2}")
 }
-# These three read the finished tiles, so they come last. A patch does not write them.
+# These four read the finished tiles, so they come last. A patch does not write them.
 run lines.py data/raw/london.osm.pbf
 run search.py data/raw/london.osm.pbf --all
+run packs.py
 run shops.py data/raw/london.osm.pbf --all
 run release.py "$live" "$new/out" "$new/changed"

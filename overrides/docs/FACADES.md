@@ -554,7 +554,7 @@ A set-back top floor is a second row. Its `rings` are the inset outline and its 
 A facade holds shares and floor numbers instead of heights in metres. This is a change from the first draft. Buildings of the same look and floor count then share one record, whatever their height.
 
 ```js
-[backStyle, floors, ground, ledges, surrounds, pilasters, dormers, extras]
+[backStyle, floors, ground, ledges, surrounds, pilasters, dormers, extras, tower, fronts]
 ```
 
 | Value | Meaning |
@@ -567,6 +567,8 @@ A facade holds shares and floor numbers instead of heights in metres. This is a 
 | `pilasters` | `[firstFloor, lastFloor, width, depth, every, colour, round]`, or `0` for none |
 | `dormers` | `[kind, every, width, height]`, or `0` for none. `kind` is 1 for gable, 2 arc and 3 flat. |
 | `extras` | A list of `[kind, firstFloor, lastFloor, every, depth, colour]`. `kind` is 1 for a canted bay window, 2 square bay window, 3 iron balcony, 4 slab balcony, 5 deck, 6 gable, 7 chimneys, 8 canopy, 9 canopy with a board, 10 stone bands, 11 panels, 12 window strips, 14 loading doors and 15 piers. |
+| `tower` | `[style, colour, every, share]` of a tall building, or `0` |
+| `fronts` | Where the windows of a real house stand, see [PIECES.md](../../generator/PIECES.md#near-file-of-a-cell). Left out for all others. |
 
 ### Doors
 

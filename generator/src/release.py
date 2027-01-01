@@ -16,6 +16,7 @@ import numpy as np
 import shapely as s
 
 from cells import CELL, ORIGIN, load
+from packs import packed
 
 # A piece of a building under this size does not count, in square metres, nor one that shares less height, in metres.
 LEAST, SHARED = 2, .3
@@ -32,6 +33,9 @@ class Map:
         for row in self.models:
             for cell, numbers in row[9].items():
                 self.hidden[cell] |= dict.fromkeys(numbers, row[0])
+        for name, rows in packed(tiles, index):
+            for cell, numbers in rows.items():
+                self.hidden[cell] |= dict.fromkeys(numbers, name)
 
     def read(self, name):
         text = (self.tiles / name).read_text()

@@ -6,7 +6,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 In this order:
 
-1. [ ] Thousands of real houses in the map. Shops are models made by agents, and the generator joins those of a square of 96 m into one pack. The page draws plain houses from short rows, which come from readings of photos. The format is agreed, and [HOUSES.md](HOUSES.md) has the plan and the numbers. The first step is the test block in Soho.
+1. [ ] All of Soho as real houses, once the maintainer has seen [the test block](HOUSES.md#the-test-block). The program, the page and the block at Frith Street are built on the branch `soho-fronts`. `release.sh` and `build.sh` run `packs.py`, so the block goes into the next map that comes from this code. Test first whether `patch.py` still puts a place into a map with packs, because nobody has.
 2. [ ] Put the places that are approved into the live map, as [PATCHING.md](PATCHING.md) says.
 3. [ ] A full build of the whole map, when enough has collected. It brings in what a patch leaves out:
    - The piers of bridges stay out of openings. Now this is so only round Waterloo.
@@ -103,6 +103,12 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2027-01-01: Real houses in packs and as rows
+
+- `packs.py` joins the models of each square of 96 m and gives plain houses their real height, colours, floors and windows, in a finished map and in seconds. [PIECES.md](PIECES.md#packs) has the format, and [HOUSES.md](HOUSES.md#the-test-block) the result for the block at Frith Street.
+- The far file stays as it was, so beyond 400 m on Low and 750 m on Medium a house still has its old height and colour.
+- An older page draws a map with packs as before, pixel for pixel, and the new page an older map. Two runs give the same files.
 
 ### 2027-01-01: Shop names, real fronts and a handover
 

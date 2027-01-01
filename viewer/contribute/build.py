@@ -79,6 +79,20 @@ def models(origin):
     return catalog, replacements
 
 
+def packed(index):
+    """The houses in packs, and those that are only rows of the tiles, as far as the map has them."""
+    cells, credited, found = {(x, y) for x, y, *_ in index["cells"]}, authors(), {}
+    for path in sorted(Path("overrides/places").glob("*/houses.json")) if "packs" in index else ():
+        for house in json.loads(path.read_text())["houses"]:
+            x, y = house["origin"]
+            if ((x - index["origin"][0]) // CELL, (index["origin"][1] - y) // CELL) in cells:
+                asset = path.parent / (house["model"] or "models/fronts.json")
+                found[house["key"]] = {"name": house["name"] or house["key"], "point": [x, y], "height": house["base"], "ids": [house["id"]],
+                                       "credit": credited.get(asset.with_suffix(".py")) or credited.get(asset), "source": path.as_posix(),
+                                       "reference": "Read from the listed photos", "photos": house["photos"]}
+    return found
+
+
 def issue_states(path):
     states = {}
     if path is None:
@@ -127,6 +141,9 @@ def build(args, destination):
     origin = index["origin"]
     cells = {(x, y): [] for x, y, *_ in index["cells"]}
     catalog, replacements = models(origin)
+    for name, item in packed(index).items():
+        catalog[name] = item
+        replacements[item["ids"][0]].append(name)
     states = issue_states(args.issues)
     labels = {}
     config = destination / "osmconf.ini"
