@@ -218,7 +218,7 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 
 This is a test for whoever has the secret link, `https://open-3d-london.maxharrison.me/?play=<secret>`. Without `play` in the address, the page shows nothing of it and opens no connection. From disk it does not work.
 
-The page asks for a name, says what the others will see, and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. It keeps nothing.
+The page asks for a name, says what the others will see, and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. Whoever changes the outfit says so once, and the room tells the others, also those who come later. It keeps nothing when they have gone.
 
 `together.js` draws the others 0.18 seconds in the past, between two places that it knows, so that they move smoothly. Their names stand above them and as dots on the small map. **Tab**, or a click on a name, goes to that person. In a room, the row of the menu that copies a link to this place also adds `play`, and says so. A friend then starts at the same spot. The report of a fault never contains it. Each page decides where its own person is. The room only checks that the numbers lie on the map and do not come too fast.
 
@@ -358,7 +358,7 @@ The right stick sets how fast the camera turns, up to 126° a second. The camera
 
 Choose **Walk** to start on the nearest road, or on the nearest open ground if no road is within 60 m.
 
-**Outfit** in the menu changes your clothes, hair and skin tone. The same outfit carries over to both bikes and the Tube.
+**Outfit** in the menu changes your clothes, hair and skin tone. The same outfit carries over to both bikes and the Tube, and friends in a room see it.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |

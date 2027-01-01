@@ -3,7 +3,7 @@ import { aircraft, buildAircraft } from './aircraft.js';
 import { bikes } from './cycle.js';
 import { helicopter } from './helicopter.js';
 import { buildHelicopter } from './helicopter-shape.js';
-import { createPerson } from './person.js';
+import { createPerson, outfits } from './person.js';
 import { RATE, SIZE, readState, writeState } from './state.js';
 import { CARS } from './train-shape.js';
 import { buildVehicle, vehicles } from './vehicles.js';
@@ -19,17 +19,17 @@ const { clamp } = THREE.MathUtils;
 
 const makers = {
   walk() {
-    const { person, animate } = createPerson();
-    return { object: person, animate: (dt, moved, { air }) => animate(dt, air ? 0 : moved / (dt || 1), air ? 0 : moved, air, () => 0) };
+    const { person, animate, dress } = createPerson();
+    return { object: person, dress, animate: (dt, moved, { air }) => animate(dt, air ? 0 : moved / (dt || 1), air ? 0 : moved, air, () => 0) };
   },
   cycle(kind) {
-    const group = new THREE.Group(), model = bikes[kind].make(), part = name => model.getObjectByName(name), { person, ride } = createPerson();
+    const group = new THREE.Group(), model = bikes[kind].make(), part = name => model.getObjectByName(name), { person, ride, dress } = createPerson();
     const { saddle, gripRight, gripLeft, wheelRadius } = model.userData, steer = part('steer'), crank = part('crank'), pedals = [part('pedalRight'), part('pedalLeft')], stand = part('stand');
     const wheels = [part('frontWheel'), part('rearWheel')], hips = new THREE.Vector3(), palms = [new THREE.Vector3(), new THREE.Vector3()], feet = [0, 1].map(() => ({ ball: new THREE.Vector3(), tilt: 0 }));
     let angle = 0;
     group.add(model, person);
     if (stand) stand.rotation.x = 0;
-    return { object: group, animate(dt, moved, { turn }) {
+    return { object: group, dress, animate(dt, moved, { turn }) {
       angle += moved / wheelRadius / 2.4;
       steer.rotation.y = turn;
       crank.rotation.x = angle;
@@ -65,12 +65,12 @@ const makers = {
 // mine is what this person looks like now, and visit goes to the place of another one.
 export function setupTogether({ scene, camera, redraw, prepare, origin, mine, visit, trains }) {
   const key = location.protocol !== 'file:' && new URLSearchParams(location.search).get('play');
-  if (!key) return { people: [], update() {} };
+  if (!key) return { people: [], update() {}, wear() {} };
   const people = new Map(), names = document.createElement('div'), panel = document.createElement('form'), buffer = new ArrayBuffer(SIZE), view = new DataView(buffer);
   const spot = new THREE.Vector3(), before = new THREE.Vector3(), way = new THREE.Vector3(), back = new THREE.Quaternion();
   // The time of the server minus that of this page, in milliseconds, and how long the answer took that says so.
   let ahead, trip = Infinity, asked = 0;
-  let socket, joined = false, opened = false, turn = 0, last = 0, sent, old, spoken = 0;
+  let socket, joined = false, opened = false, turn = 0, last = 0, sent, old, spoken = 0, outfit = 0;
   names.id = 'names';
   panel.id = 'together';
   panel.innerHTML = '<input maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off"><button>Play together</button><span role="status"></span><small><kbd>Tab</kbd>Go to the next</small><div></div><p>The others see this name and where you are. The server passes that on, and keeps nothing.</p>';
@@ -112,11 +112,13 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
       sent = undefined;
       socket.send(input.value);
       ask();
+      if (outfit) wear(outfit);
     };
     socket.onmessage = ({ data }) => {
       if (typeof data !== 'string') return hear(data);
-      const { full, meet = [], gone, now } = JSON.parse(data);
+      const { full, meet = [], gone, now, dress, outfit } = JSON.parse(data);
       if (now) return set(now);
+      if (dress) return change(people.get(dress), outfit);
       if (full) [wait, text] = [10000, `Full, with ${full} people. Trying again…`];
       meet.forEach(add);
       remove(gone);
@@ -142,12 +144,25 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     if (ahead === undefined) trains.share(() => (performance.now() + ahead) / 1000);
     [ahead, trip] = [found, took];
   }
-  function add({ id, name }) {
+  // Rooms and pages from before the outfits ignore this.
+  function wear(index) {
+    outfit = index;
+    if (socket?.readyState === WebSocket.OPEN) socket.send('outfit ' + outfit);
+  }
+  // A newer page can have outfits that this one does not know.
+  function change(person, outfit) {
+    if (!person) return;
+    person.outfit = outfits[outfit] ? outfit : 0;
+    for (const { dress } of person.models.values()) dress?.(person.outfit);
+    redraw();
+  }
+  function add({ id, name, outfit }) {
     const label = document.createElement('p'), colour = COLOURS[id % COLOURS.length];
     label.style.background = colour;
     label.hidden = true;
     names.append(label);
     people.set(id, { name, label, colour, states: [], models: new Map(), offset: Infinity });
+    change(people.get(id), outfit);
   }
   function remove(id) {
     const person = people.get(id);
@@ -231,6 +246,7 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
       person.fresh = true;
       if (a.way !== 'none' && !models.has(name)) {
         const model = a.spot ? makers.walk() : makers[a.way](a.kind);
+        model.dress?.(person.outfit);
         models.set(name, model);
         prepare(model.object).then(() => {
           model.ready = true;
@@ -274,6 +290,7 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     label.style.transform = `translate(${(spot.x + 1) / 2 * innerWidth}px, ${(1 - spot.y) / 2 * innerHeight}px) translate(-50%, -100%)`;
   }
   return {
+    wear,
     // What the address needs to let somebody in.
     query: '?play=' + encodeURIComponent(key),
     get joined() { return joined; },
