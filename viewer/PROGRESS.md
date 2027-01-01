@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Bring trains to lone walkers at short first stops
+
+Show a train as its trip begins even within 150 m of a lone walker. Set the solo clock once for the nearest platform and let it run between trains. With a held clock, two trains served each of 74 platforms. The longest first wait for open doors was 27.1 s. Two clients agreed at all 666 samples of a shared clock.
+
+In offline Chrome all 12 rides reached all 74 stops and let the rider off without errors. Ten passed the platform checks apart from small gaps at some sills. Both Waterloo & City rides failed the door check twice. The first and last cars extend past the platforms at Bank and Waterloo, as does one more door at Waterloo. The middle cars worked. Train length and platforms are unchanged.
+
 ### 2026-12-31: Draw each step on foot and in flight and load fine ground ahead
 
 The walk and flight loops queued the next step before the draw. That step often found a draw pending and skipped the next picture. Queue the draw first. Ask for visible fine ground half a second ahead, capped at 80 m. Decode Base64 natively where available and send 16-bit indices for meshes below 65,536 vertices. On 168 meshes the indices fell from 7,729,548 to 3,864,774 bytes with identical values and collision data.
