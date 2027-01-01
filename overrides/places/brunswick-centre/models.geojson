@@ -113,9 +113,9 @@
       "properties": {
         "action": "add",
         "file": "models/odonnell-court.glb",
-        "sha256": "de01c17978cdfe09c91877c3c8f557209f6864dc72d43483f26257a54776bf28",
+        "sha256": "8f9af265a99a99adc94399bd0687f3369c269b796cd734c072f3a122f0f1599f",
         "far": "models/odonnell-court-far.glb",
-        "far_sha256": "e5e89b756e9945b1e501b0f77cb4a62fb02fbca6c3efe88fc1c58d150b30c72d",
+        "far_sha256": "c3f48a4e992a0108f02ab0e91c3d2f277d8422aae246bd93f1b6d2a175bb3210",
         "alone": true,
         "level": 24.4,
         "replaces": {

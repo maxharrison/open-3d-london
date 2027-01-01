@@ -12,8 +12,8 @@ from court import CONCRETE, Court, END, FOOT, LEVELS, PAVING, TALL
 TOWERS = (20.1, 72.8, 125.3, 179)
 FRONT = 43.4                                            # the shops
 SPANS = [(-6.3, 15.6), (77.3, 120.8), (129.8, 174.5)]
-HALL = (32.7, 51.8)                                     # the way through under the flats, 5 m high
-HEAD = 5.0
+HALL = (32.7, 51.8)                                     # the way through under the flats
+HEAD = 5.4                                              # its ceiling, 2.4 m above the terrace
 
 
 def portico(c, far):
@@ -29,7 +29,7 @@ def portico(c, far):
             c.box(CONCRETE, 10.4, 11.1, y-.25, y+.25, FOOT, 13.4, skip="ET")
         else:
             c.column(y, 10, FOOT, 10.5, 13.4, .25, .75)
-    c.box("white", 10.4, TALL, y0, y1, HEAD-.35, HEAD+.5, CONCRETE, under=True, skip="E")
+    c.box("white", 10.4, TALL, y0, y1, HEAD, HEAD+.85, CONCRETE, under=True, skip="E")
     # The ground floor beside the way through, and the two low blocks in front of it
     for a, b in ((15.6, HALL[0]), (HALL[1], 77.3)):
         c.box("white", TALL, 28, a, b, FOOT, HEAD, skip="ET")
@@ -40,6 +40,7 @@ def portico(c, far):
         c.pane(4.5, (a+b)/2, b-a, .5, 3.2, -1)
     # Under the flats: the ceiling and two rows of columns
     c.quad("white", (TALL, HALL[0], HEAD), (TALL, HALL[1], HEAD), (28, HALL[1], HEAD), (28, HALL[0], HEAD), (0, 0, -1))
+    c.quad("white", (27.88, HALL[0], 5.05), (27.88, HALL[1], 5.05), (27.88, HALL[1], HEAD), (27.88, HALL[0], HEAD), (-1, 0, 0))     # the back of the lowest balcony
     for x in (13.2, 20, 26.6):
         for k in range(4):
             y = HALL[0]+2.6+k*4.63
