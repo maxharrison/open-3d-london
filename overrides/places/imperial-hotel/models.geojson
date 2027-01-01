@@ -1,0 +1,97 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-imperial-hotel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530250, 181990]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/imperial-hotel.glb",
+        "sha256": "af09859b2963b8daf64f0196b8f4a574b5b1db07fed59d7a9770b65cee995a24",
+        "far": "models/imperial-hotel-far.glb",
+        "far_sha256": "39a43b1b40bc9264ed15c57e386b7fb9e5a777ed391964b9931cf66c0ac9430c",
+        "replaces": {
+          "way/40488187": 11
+        },
+        "source": "OSM way/40488187 v11 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the front. One photo was measured together with the plan and gives the bays and the storeys.",
+        "reason": "A front of the 1960s that fills one side of Russell Square with 119 small bays in zigzag. The passage to its yard is open.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Imperial_Hotel_156_Southampton_Row_London_WC1B_5AR.jpg",
+            "author": "Spudgun67",
+            "date": "2023-02-12 17:49:20",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Imperial_Hotel_2019-08-16.jpg",
+            "author": "Art De Cade",
+            "date": "2019-08-16 16:07:01",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Imperial_Hotel,_Russell_Square_-_geograph.org.uk_-_5213223.jpg",
+            "author": "Jim Osley",
+            "date": "2016-12-01",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Western_Face_of_the_Imperial_Hotel_as_seen_from_Russell_Square.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-09-11 11:18:37",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Imperial_Hotel_61-66_Russell_Square_London_WC1B_5BB_(2).jpg",
+            "author": "Spudgun67",
+            "date": "2024-01-07 14:58:00",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Imperial_Hotel,_Bloomsbury_2024-01-19.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-19 10:31:49",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-president-hotel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530242, 182038]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/president-hotel.glb",
+        "sha256": "1ceb8875c299f106666cdd5726f1f19228ef4e111f1aa33b16228436db326bde",
+        "far": "models/president-hotel-far.glb",
+        "far_sha256": "32013faf1b722087272f3ef97f426c08419c7f66475440bbe758eb8565a2186d",
+        "replaces": {
+          "way/40488185": 15
+        },
+        "source": "OSM way/40488185 v15 for the plan, the Environment Agency LiDAR for the roofs, and the photo listed, which shows the right end of the front between trees",
+        "reason": "The neighbour of the Imperial Hotel on Russell Square. Both fronts are seen together.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Imperial_Hotel,_Russell_Square_-_geograph.org.uk_-_5213223.jpg",
+            "author": "Jim Osley",
+            "date": "2016-12-01",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

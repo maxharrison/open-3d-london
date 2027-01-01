@@ -1,0 +1,64 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-birkbeck",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529815, 181988]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/birkbeck.glb",
+        "sha256": "d36ce9a742081de6a2c0e0dacaa41385e9041e73169ed7e2b3e79c5f67c8d9f4",
+        "far": "models/birkbeck-far.glb",
+        "far_sha256": "ca3bfbee2fd385d6c81f9eb956c07f759689e2572f142919810bc81cb1f845a1",
+        "landmark": true,
+        "replaces": {
+          "way/28006263": 18
+        },
+        "source": "OSM way/28006263 v18 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the front on Torrington Square. One of them was measured together with the plan. The side on Malet Street is guessed.",
+        "reason": "The green glass front of the library between two wings of brown brick on Torrington Square",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Birkbeck_main_building_Torrington_Square.jpg",
+            "author": "Philafrenzy",
+            "date": "2017-10-31 12:26:06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:A_view_of_Birkbeck,_University_of_London.jpg",
+            "author": "Tubslubeamorepersempre",
+            "date": "2007-06-23 15:26:05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Birkbeck,_University_of_London.jpg",
+            "author": "Danere",
+            "date": "2016-07-01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Birkbeck_College,_Torrington_Square_01.JPG",
+            "author": "Philafrenzy",
+            "date": "2016-02-03 21:08:43",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Birkbeck_College,_Torrington_Square_02.JPG",
+            "author": "Philafrenzy",
+            "date": "2016-02-03 21:09:07",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

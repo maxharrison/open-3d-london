@@ -1,0 +1,84 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cruciform-building",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529471, 182221]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cruciform-building.glb",
+        "sha256": "2efbd8ef06a70fe99f8507c4c3d30e51b2c2ab1427655b6bb1000a6deed847b4",
+        "far": "models/cruciform-building-far.glb",
+        "far_sha256": "7649be8ee452ef84257628f9ffb676de0eaf31d0e3fe5e441c50295692d7455d",
+        "alone": true,
+        "level": 27.3,
+        "replaces": {
+          "way/863409196": 10,
+          "way/27432119": 18,
+          "way/863409197": 2,
+          "way/863409198": 1,
+          "way/863409199": 1,
+          "way/863409200": 1,
+          "way/863409201": 1,
+          "way/863409202": 2
+        },
+        "source": "OSM way/863409196 v10 and its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the fronts. A photo of the eastern tower was measured together with the plan and gives the heights of the storeys.",
+        "reason": "A red cross of brick and terracotta with a tower at each corner of its block. It stands alone because the outline is the whole block, and most of that is a low terrace.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cruciform_Building,_University_College_London_2025-03-08.jpg",
+            "author": "Eden, Janine and Jim",
+            "date": "2025-03-08 12:32:06",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Tower_Cruciform_Building,_University_College_London_2025-03-08.jpg",
+            "author": "Eden, Janine and Jim",
+            "date": "2025-03-08 12:29:34",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cruciform_Building,_University_College_London_-_20080530.jpg",
+            "author": "gavnosis",
+            "date": "2008-05-30",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Borough_of_Camden_-_Cruciform_Building_-_20190620153740.jpg",
+            "author": "JRennocks",
+            "date": "2019-06-20 15:37:40",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Turret_on_the_UCL_Cruciform_Building.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2019-05-22 16:15:40",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_Hospital_-_geograph.org.uk_-_7758444.jpg",
+            "author": "thejackrustles",
+            "date": "2023-10-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_Hospital_General_Block_-_geograph.org.uk_-_2724796.jpg",
+            "author": "N Chadwick",
+            "date": "2011-06-10",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

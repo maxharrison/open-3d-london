@@ -1,0 +1,71 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-st-georges-bloomsbury",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530211, 181532]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/st-georges-bloomsbury.glb",
+        "sha256": "5218d069cd1389f4123f75ac1976c821f2b94ec09569764c5b9f1d6ec9974f4c",
+        "far": "models/st-georges-bloomsbury-far.glb",
+        "far_sha256": "f08b883b8e95a0b3fb36ad8502f2da0840e7c3b2ba6627b0c342af929ad9b5b4",
+        "alone": true,
+        "level": 25.4,
+        "replaces": {
+          "way/51755264": 11
+        },
+        "source": "OSM way/51755264 v11 for the place, the Environment Agency LiDAR for the roofs, the widths and the top of the statue, and the photos listed for the fronts and the steeple. Two photos were measured together with the survey.",
+        "reason": "Hawksmoor's portico and the only stepped steeple of London, with lions, unicorns and a king. It stands alone because the portico and its steps are open.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George_Bloomsbury_2020.jpg",
+            "author": "GrindtXX",
+            "date": "2020-04-07 14:06:32",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George%27s_Church,_Bloomsbury.jpg",
+            "author": "Mark Hogan",
+            "date": "2011-01-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George,_Bloomsbury_(36382082290).jpg",
+            "author": "Amanda Slater from Coventry, West Midlands, UK",
+            "date": "2017-08-22 15:59",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Spire_of_St_George%27s_Church,_Bloomsbury.jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2012-04-03 09:35",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Spire_of_St_George%27s_Church,_Bloomsbury_(Lion_and_Unicorn).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2012-04-03 09:35",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:St_George,_Bloomsbury_-_geograph.org.uk_-_3192426.jpg",
+            "author": "John Salmon",
+            "date": "2012-10-06",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
