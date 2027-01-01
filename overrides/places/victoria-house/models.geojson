@@ -1,0 +1,58 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-victoria-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530392, 181710]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/victoria-house.glb",
+        "sha256": "db339ddef1d6a260144db6331fc34a9b1c35f628d22eb36059b7d2e22fd02715",
+        "far": "models/victoria-house-far.glb",
+        "far_sha256": "29144bf4fe867a78e754e648c605af16ac62f20249f9a435b9e3ace2e8ca0585",
+        "landmark": true,
+        "replaces": {
+          "way/40916590": 7
+        },
+        "source": "OSM way/40916590 v7 for the place, the Environment Agency LiDAR for the size, the lines of the walls and the roofs, and the photos listed. Three of the photos were measured together and give the bays, the storeys, the pediment and the tower of the front on the square, and most of the south side. The survey shows the walls about 3 m to the east of the outline of OSM, and the model stands between the two. Guessed: the north side, the front on Southampton Row and the plant rooms on the roof. The carved figures in the pediment are a plain relief.",
+        "reason": "A whole block with giant columns, a pediment and a stepped tower, which faces Bloomsbury Square",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Central_pediment,_Victoria_House_-_geograph.org.uk_-_3769007.jpg",
+            "author": "Jim Osley",
+            "date": "2013-12-06",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_House_from_Bloomsbury_Square_01.jpg",
+            "author": "Philafrenzy",
+            "date": "2017-01-07 13:56:22",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_House_from_Bloomsbury_Way.jpg",
+            "author": "Philafrenzy",
+            "date": "2017-01-07 14:00:49",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Victoria_House,_WC1_-_geograph.org.uk_-_4749189.jpg",
+            "author": "Robin Webster",
+            "date": "2015-11-21",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
