@@ -1,0 +1,55 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-sanderson-hotel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529340,
+          181490
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/sanderson-hotel.glb",
+        "sha256": "677123e72aceeb7f9cd2d5d00b7008d364e339651ed2e01bb5312129afd93112",
+        "far": "models/sanderson-hotel-far.glb",
+        "far_sha256": "6f32b73b04672a4dfcb73fc4a40b76e85fe788bbb12be30cad58a5d35f1848f2",
+        "landmark": true,
+        "replaces": {
+          "way/651645079": 8
+        },
+        "source": "OSM way/651645079 v8 for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the front.",
+        "reason": "The curtain wall with its rows of grey and blue panels, the set back ground floor and the canopy cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Sanderson_Hotel,_Berners_Street.jpg",
+            "author": "Stephen Richards",
+            "date": "2011-05-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Sanderson_Hotel_2024-03-05.jpg",
+            "author": "Adrian Scottow",
+            "date": "2024-03-05 15:18:54",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Sanderson_hotel_front.jpg",
+            "author": "Rafał Drewnowski",
+            "date": "2018-09-19",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

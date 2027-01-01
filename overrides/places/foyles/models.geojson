@@ -1,0 +1,67 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-foyles",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529860,
+          181140
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/foyles.glb",
+        "sha256": "623cf06fd6498fb11dc721c12a75563b9384d92ecfb32bf4a0e87cdae307c960",
+        "far": "models/foyles-far.glb",
+        "far_sha256": "5c544fccbfd4c71eaea54a0a625447a16b09d01e2e1e46de827f021d35fcc17c",
+        "landmark": true,
+        "replaces": {
+          "way/96237045": 27,
+          "way/993169212": 1,
+          "way/993169213": 1,
+          "way/993169214": 1,
+          "way/993169215": 1,
+          "way/993169216": 1,
+          "way/993169217": 1
+        },
+        "source": "OSM way/96237045 v27 and its six parts for the plan, EA 1 m LiDAR (first return DSM) for the heights, and the listed photos for the front.",
+        "reason": "The brick front with its wide steel windows, the stone parts and the long attic of glass cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Foyles,_Charing_Cross_Road_(April_2015).jpg",
+            "author": "Chris Sampson",
+            "date": "2015-04-11 14:39",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Foyles_new_shop_entrance.JPG",
+            "author": "Tom Morris",
+            "date": "2014-06-29 12:51:50",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Phoenix_Theatre_(Phoenix_St_facade)_01.jpg",
+            "author": "Paul the Archivist",
+            "date": "2019-05-24 15:31:06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Foyles,107_Charing_Cross_Road_2025-07-11.jpg",
+            "author": "Andy Li",
+            "date": "2025-07-11 18:30:49",
+            "licence": "CC0"
+          }
+        ]
+      }
+    }
+  ]
+}

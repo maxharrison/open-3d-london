@@ -1,0 +1,81 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-all-saints-margaret-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529222,
+          181460
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/all-saints-margaret-street.glb",
+        "sha256": "b89bd6486c4aaefbd9af1b475546e2e9b64b00856be67b97925ca160a5a5de69",
+        "far": "models/all-saints-margaret-street-far.glb",
+        "far_sha256": "1e63b6ca7db62a7b1388078d98c13dbad2ea856f91240c54dc6317d9d067a0ba",
+        "landmark": true,
+        "replaces": {
+          "way/40837421": 14,
+          "way/654112048": 3,
+          "way/654112049": 2
+        },
+        "source": "OSM way/40837421 v14, way/654112048 v3 and way/654112049 v2 for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the tower, the spire, the walls and the windows. The spire is 227 feet high, and the photos divide that height.",
+        "reason": "Butterfield's striped brick, the tall slate spire and the two houses round the courtyard cannot be described with tags, and the survey lost the spire.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:All_Saints,_Margaret_Street.jpg",
+            "author": "Steve Cadman",
+            "date": "2008-04-25 11:16:59",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:All_Saints_church,_Margaret_Street,_London_01.JPG",
+            "author": "Philafrenzy",
+            "date": "2015-09-12 16:13:01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:All_Saints_church,_Margaret_Street,_London_02.JPG",
+            "author": "Philafrenzy",
+            "date": "2015-09-12 16:13:13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:All_Saints,_Margaret_Street_-_geograph.org.uk_-_2354561.jpg",
+            "author": "Christopher Hilton",
+            "date": "2009-07-24",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Spire_of_All_Saints,_Margaret_Street.jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2012-12-17 12:20",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:All_Saints,_Margaret_Street,_London_W1_-_geograph.org.uk_-_4676291.jpg",
+            "author": "Christopher Hilton",
+            "date": "2015-09-25",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Courtyard_of_All_Saints,_Margaret_Street_-_geograph.org.uk_-_7443696.jpg",
+            "author": "Marathon",
+            "date": "2023-03-28",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

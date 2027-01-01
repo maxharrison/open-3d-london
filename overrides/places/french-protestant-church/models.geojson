@@ -1,0 +1,55 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-french-protestant-church",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529645,
+          181295
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/french-protestant-church.glb",
+        "sha256": "6bf89cea60fa012a61b1347310eb6a7a786430c269607a3e37e922f1f8a570e9",
+        "far": "models/french-protestant-church-far.glb",
+        "far_sha256": "902fa4e511827460a73c0b58341c03e6ff0877ba8229231d0796b6b64238b52b",
+        "landmark": true,
+        "replaces": {
+          "way/58645388": 14
+        },
+        "source": "OSM way/58645388 v14 for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the front.",
+        "reason": "The terracotta front with its two towers, the bay, the gable and the deep portal cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:French_Protestant_Church_of_London.jpg",
+            "author": "Celsoazevedo",
+            "date": "2025-06-13 15:42:17",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:French_Protestant_Church,_Soho_Square_-_geograph.org.uk_-_6471397.jpg",
+            "author": "N Chadwick",
+            "date": "2019-03-30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Eglise_Protestante_Francais_de_Londres,_Soho_Square.jpg",
+            "author": "Philafrenzy",
+            "date": "2021-11-13 15:58:08",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
