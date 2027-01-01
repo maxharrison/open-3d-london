@@ -65,7 +65,8 @@ with rasterio.open("out/terrain.tif") as src:
     bare = ground.copy()
     # A railway in a cutting is no pit, and neither is the hall of its station. The strip between two tracks, such as a
     # platform, is as low as they are.
-    tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in open_rails(features("rails"), [])]
+    platforms = [*features("platforms"), *features("platform_lines")]
+    tracks = [(np.sign(layer(tags)), line.buffer(TRACK)) for tags, line in open_rails(features("rails"), [], platforms)]
     sunk, beds, raised = (s.get_parts(s.union_all([bed for side, bed in tracks if side == level]).buffer(BESIDE)
                                       .buffer(-BESIDE)).tolist() for level in (-1, 0, 1))
     # A street that passes below a railway has a viaduct over it, whatever the tags of the railway say.

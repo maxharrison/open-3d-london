@@ -681,12 +681,21 @@ def main(extract, ground, every_route):
     stocks, services = rules["stocks"], []
     if every_route:
         return measure(rails, known, points, ground, water, stocks)
+    area = region()
     for service in rules["services"]:
+        calls = [points[i][1] for _, name, own, _ in known if name in service["routes"] for i in own if i in points]
+        if not s.contains(area, calls).any():
+            continue
         legs = legs_of(rails, service, known, points, platforms, tracks, stocks[service["stock"]]["long"])
         if isinstance(legs, str):
             print("left out,", legs)
         else:
             services.append([service, legs])
+    about = index(True)
+    about.pop("surface", None)
+    if not services:
+        (OUT / "index.js").write_text(f"showMap({json.dumps(about, separators=(',', ':'))})\n")
+        return print("no trains in the open")
     stretches, numbers = cut([leg for _, legs in services for leg in legs])
     services = [[*row, numbers[2 * k:2 * k + 2]] for k, row in enumerate(services)]
     laid = heights(stretches, rails, tracks, ground, water)
@@ -698,18 +707,22 @@ def main(extract, ground, every_route):
     value = pack(services, stretches, laid, tunnels(laid), stocks)
     raw = json.dumps(value, separators=(",", ":"), ensure_ascii=False)
     (OUT / "surface.js").write_text(f"document.currentScript.surface({raw})\n")
-    about = index(True)
     about["surface"] = True
     (OUT / "index.js").write_text(f"showMap({json.dumps(about, separators=(',', ':'))})\n")
     print(f"{len(services)} services on {len(stretches)} stretches of {sum(sizes) / 1000:.1f} km, {len(raw) / 1000:.0f} kB, "
           f"{len(gzip.compress(raw.encode())) / 1000:.0f} kB packed")
 
 
+def region():
+    """The area of the map."""
+    return s.union_all([s.box(x, y - CELL, x + CELL, y) for x, y in
+                        (ORIGIN + np.multiply(cell[:2], CELL) * [1, -1] for cell in index(True)["cells"])])
+
+
 def measure(rails, known, points, ground, water, stocks):
     """Print how large the file is with every route in OSM, each one way and with the same train."""
     legs, lost = [], 0
-    area = s.union_all([s.box(x, y - CELL, x + CELL, y) for x, y in
-                        (ORIGIN + np.multiply(cell[:2], CELL) * [1, -1] for cell in index(True)["cells"])])
+    area = region()
     for service, name, stops, own in known:
         path = rails.path(own)
         if path:

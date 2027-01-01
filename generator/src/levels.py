@@ -55,6 +55,8 @@ LOOSE, STAIR = 12, 2
 BENT = 3
 # A railway that comes into the open for less than this many metres counts as covered.
 GAP = 60
+# A platform this near to a track belongs to it.
+BESIDE = 2.5
 # The report lists decks steeper than this, or with less room in metres above a road or railway.
 STEEPEST = {"road": .1, "path": .12, "rail": .035}
 HEADROOM = 4.5
@@ -83,9 +85,10 @@ def level(tags):
     return 1.0 if tags.get("bridge", "no") != "no" else 0.0
 
 
-def open_rails(rails, stations):
+def open_rails(rails, stations, platforms=()):
     """The tags and lines of the railways in the open. Those mapped as a tunnel under the roof of a station model
-    count as open too, and all lead to the tracks of the model. A short gap between two tunnels is left out."""
+    count as open too, and all lead to the tracks of the model. A short gap between two tunnels is left out, unless it
+    has a platform. platforms has the tags and shapes of those."""
     built = s.union_all([area for area, _, own in stations if own])
     found = []
     for tags, geom in rails:
@@ -103,7 +106,11 @@ def open_rails(rails, stations):
     size = node.max() + 1
     run = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(size, size)), directed=False)[1][a]
     long = np.bincount(run, [line.length for _, line in found])[run] > GAP
-    found = [row for row, kept in zip(found, long) if kept]
+    bare = [shape for tags, shape in platforms
+            if tags.get("tunnel", "no") == "no" and tags.get("location") != "underground"]
+    beside = np.isin(run, run[np.unique(s.STRtree([line for _, line in found]).query(
+        bare, predicate="dwithin", distance=BESIDE)[1])]) if bare else np.zeros(len(run), dtype=bool)
+    found = [row for row, kept in zip(found, long | beside) if kept]
     return zip([tags for tags, _ in found], bend([line for _, line in found], stations))
 
 
@@ -138,7 +145,7 @@ def ways(streets):
     """Yield (line, class, width, layer, raised, tags) for everything above or on the ground."""
     stations = halls()
     built = s.union_all([area for area, _, own in stations if own])
-    for source, rows in (("ways", streets), ("rails", open_rails(features("rails"), stations))):
+    for source, rows in (("ways", streets), ("rails", open_rails(features("rails"), stations, [*features("platforms"), *features("platform_lines")]))):
         for tags, geom in rows:
             if tags.get("tunnel") not in (None, "no", "building_passage") or tags.get("indoor", "no") != "no":
                 continue

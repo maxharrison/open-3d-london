@@ -19,11 +19,21 @@
         },
         "tags": {
           "min_height": "9",
-          "height": "15"
+          "height": "15",
+          "map:building:class": "glass",
+          "building:material": "glass",
+          "building:colour": "#c9d0d3",
+          "map:window:pattern": "curtain",
+          "map:storey:height": "3",
+          "map:base:type": "plain",
+          "map:top:type": "fascia",
+          "roof:shape": "flat",
+          "roof:material": "metal",
+          "roof:colour": "#a9aeb1"
         },
         "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
-        "reason": "Poplar DLR station is a hall across the tracks. Without heights it is a block of five floors on the ground, and the trains run through it. The ground is at about 3 m, the rails at 7.6 m, the roof of a train at 11.3 m, and the survey has the roof of the hall at 16 to 19 m. So the hall begins 9 m above the ground.",
-        "reviewed": false
+        "reason": "Poplar DLR station is a hall across the tracks. Without heights it is a block of five floors on the ground, and the trains run through it. The ground is at about 3 m, the rails at 7.6 m, the roof of a train at 11.3 m, and the survey has the roof of the hall at 16 to 19 m. So the hall begins 9 m above the ground. It is a light frame of metal and glass, and not of brick.",
+        "reviewed": true
       }
     }
   ]

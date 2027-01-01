@@ -191,7 +191,9 @@ def sides(line, others, tree):
 def network(extract, stations):
     """The tracks in the open, cut at every switch, as (line, name, operator, kind, use, direction, level, speed)."""
     ways = []
-    for tags, line in open_rails(read(extract, "lines", f"railway IN {tuple(KINDS)}"), stations):
+    platforms = [row for kind, where in (("lines", "railway = 'platform'"), ("multipolygons", "other_tags LIKE '%\"railway\":\"platform\"%'"))
+                 for row in read(extract, kind, where)]
+    for tags, line in open_rails(read(extract, "lines", f"railway IN {tuple(KINDS)}"), stations, platforms):
         if tags.get("tunnel", "no") == "no":
             way = tags.get("railway:preferred_direction") or ("forward" if tags.get("oneway") == "yes" else "")
             speed = tags.get("maxspeed", "").removesuffix("mph").strip()
