@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { detail } from './detail.js';
+import { createDriver } from './driver.js';
 import { linear } from './materials.js';
 import { gamepad, press, setupBoom, setupLook, squeeze, stick } from './pad.js';
 import { openSound, resumeSound } from './sound.js';
@@ -11,6 +13,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
 
   const models = vehicles.map(buildVehicle);
   let spec = vehicles[0], model = models[0];
+  const driver = createDriver();
   function touching({ x, y, z }, angle, vehicle = spec) {
     return pushOut(x, z, angle, ...vehicle.body, y + .3, y + vehicle.height);
   }
@@ -261,6 +264,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     spec = next;
     model = models[vehicles.indexOf(spec)];
     if (!active) return;
+    model.cabin.add(driver.person);
     scene.add(model.car);
     velocity.clampLength(0, spec.speed);
     forward = velocity.x * Math.sin(yaw) + velocity.y * Math.cos(yaw);
@@ -471,6 +475,8 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     blocked ||= hit > 0 && velocity.length() < 1;
     bump = Math.max(bump, Math.min(1, hit / 10));
     model.spin(wheel, forward * dt, handbrake);
+    model.simple(detail.simple);
+    if (!detail.simple) driver.steer(spec.seat, 1.4 * wheel);
     const sliding = Math.min(1, Math.max(0, (slip - (handbrake ? .7 : 2.5)) / 4)) * Math.min(1, Math.abs(forward) / 4);
     puffTime -= dt;
     if (sliding > .1 && puffTime <= 0) {
@@ -507,6 +513,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
   // Get out and leave the car where it is. Return its place and half its width and length.
   function leave() {
     halt();
+    driver.person.removeFromParent();
     scene.remove(smoke);
     velocity.set(0, 0);
     yawRate = 0;
@@ -523,6 +530,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     quiet = false;
     ui.enter('drive');
     controls.enabled = false;
+    model.cabin.add(driver.person);
     scene.add(model.car, smoke);
     for (const sprite of puffs) sprite.visible = false;
     previous = gamepad()?.buttons.map(b => b.pressed) ?? [];
@@ -574,7 +582,7 @@ export function setupDriving({ renderer, scene, camera, controls, redraw, ground
     if (active && e.buttons) look.add(e.movementX * .004, e.movementY * .004);
   });
   return { get shape() { return active && { object: model.car, way: 'drive', kind: spec.id, turn: steer * .5 }; },
-    get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart, start: begins, step, restart: reset,
+    dress: driver.dress, get active() { return active; }, get heading() { return active ? yaw : undefined; }, stop, leave, resume: run, tidy, teleport, findStart, start: begins, step, restart: reset,
     look, get kind() { return spec.name; }, get muted() { return muted; }, mute() {
       muted = !muted;
       if (active && !ui.paused) startSound();
