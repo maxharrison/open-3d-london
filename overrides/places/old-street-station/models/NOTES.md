@@ -8,7 +8,7 @@ Shared origin E532700 N182500. All plan coordinates use EPSG:27700 with OSTN15. 
 
 OpenStreetMap contributors, ODbL. The three pedestrian approaches are as follows.
 
-- Peninsula. The mapped station node n70804547 v67 is separate from n9980862189 v3, an entrance marked for a position check. The head is at the latter node. The run follows w1091350764 v3 and w1091350766 v1 to the arcade. The canopy is shifted 2.4 m across the stair axis to clear retained building w157247473 v8. The planted planes, supports and dimensions are estimates.
+- Peninsula. The mapped station node n70804547 v67 is separate from n9980862189 v3, an entrance marked for a position check. The head is 1.6 m west and 1.2 m north of the latter node, like the arches and the vents of the plaza, which the LiDAR shows there. The run follows w1091350764 v3 and w1091350766 v1 to the arcade. The canopy is shifted 2.4 m across the stair axis to clear retained building w157247473 v8. The front is 12.3 m wide and 3.7 m high, the roof is one slope that rises to 7.95 m at the back, and it is 13.9 m deep. Three photos, solved together against outlines of OSM, give the shape, and eight people in them give the scale. The width is good to about 0.5 m. No photo shows the back, so its open frame is a guess.
 - Cowper Street. Use n6155015831 v11 and w657140110 v14 with its 22 steps. The cover replaces w971973854 v2 within the mapped footprint. The finishes and canopy section are estimates.
 - City Road north. Use n295818161 v13, w971980202 v6 and w227387818 v6. The stepped approach is straightened between its endpoints. The former ramp is omitted.
 
@@ -33,6 +33,8 @@ Run station.py and check.py in the Nix shell with uv run --locked and overrides/
 Shape and colour only. No textures, text, roundels or advertisements.
 
 - [Main entrance](https://commons.wikimedia.org/?curid=161412780), Matt Brown, 2025-02-28, CC BY 2.0.
+- [Side of the roof](https://commons.wikimedia.org/wiki/File:Old_Street_railway_station,_London_-_geograph.org.uk_-_8034212.jpg), Nigel Thompson, 2025-04-28, CC BY-SA 2.0.
+- [Roof across the plaza](https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg), DS Pugh, 2025-01-07, CC BY-SA 2.0.
 - [Roof and supports](https://commons.wikimedia.org/?curid=163291966), Tom Page, 2025-04-03, CC BY-SA 2.0.
 - [Northern platform](https://commons.wikimedia.org/?curid=4804048) and [Great Northern platform](https://commons.wikimedia.org/?curid=4804064), Sunil060902, 2008-09-16, CC BY-SA 3.0.
 

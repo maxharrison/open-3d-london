@@ -37,25 +37,37 @@
             "author": "Tom Page",
             "date": "2025-04-03",
             "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_railway_station,_London_-_geograph.org.uk_-_8034212.jpg",
+            "author": "Nigel Thompson",
+            "date": "2025-04-28",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Old_Street_station_-_geograph.org.uk_-_7957300.jpg",
+            "author": "DS Pugh",
+            "date": "2025-01-07",
+            "licence": "CC BY-SA 2.0"
           }
         ],
         "opens": [
           [
             [
-              532754.187,
-              182490.205
+              532752.587,
+              182491.405
             ],
             [
-              532752.193,
-              182496.915
+              532750.593,
+              182498.115
             ],
             [
-              532760.033,
-              182499.245
+              532758.433,
+              182500.445
             ],
             [
-              532762.027,
-              182492.535
+              532760.427,
+              182493.735
             ]
           ],
           [
@@ -96,9 +108,9 @@
           ]
         ],
         "file": "models/street.glb",
-        "sha256": "41a0683c2f68573f70fb037c6b5dc514cccfa1b15a7b19c26f6da8219f55bd6d",
+        "sha256": "66bf1ad2d90cf4af1aba9d5570a04d95f3a01885418ff5b63a0263e9f06ec4c5",
         "far": "models/street-far.glb",
-        "far_sha256": "3e6d14884946fab298ecfed7a196413aa5a6f0fd75d92021a9e190db3ed0f276",
+        "far_sha256": "28b517bf526559823ee9abad34020bfa28ffa1d0505cf8d8e46ecd908d9c5d11",
         "source": "OSM n9980862189 v3, n295818161 v13 and n6155015831 v11, w657140110 v14, w971980202 v6. EA DTM. TfL station depths FOI-0493-2223. See models/NOTES.md."
       }
     },
@@ -126,9 +138,9 @@
           }
         ],
         "file": "models/hall.glb",
-        "sha256": "ba469c471eb905f051d534d05a80721083728328508df3cb431c929f7241bf4c",
+        "sha256": "a7a6b41bee9402e819150ec35f06ce11552c2a2f7dbf19f92b05e3dd9ec9ec0c",
         "far": "models/hall-far.glb",
-        "far_sha256": "a1b6e7f640acda3073578a5b34ccca119c562b949a92226610313f3e701340c0",
+        "far_sha256": "f4405eb1ac40284c33460e9b63a33b7809a75b6ec97c585b9af85c67dffe66f4",
         "source": "OSM Old Street n70804547 v67. Platforms estimated from w15719008 v33, w711992759 v11, w118985848 v46 and w975850174 v11. EA DTM. TfL layout via IanVisits. TfL station depths FOI-0493-2223. See models/NOTES.md."
       }
     },
