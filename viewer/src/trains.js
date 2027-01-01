@@ -353,6 +353,9 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       }
     },
     // The car that the person is in, with the place there. A person can move the place with walk().
+    // For the tests.
+    get rows() { return rows; },
+    get rider() { return rider; },
     get car() {
       if (!rider) return;
       const { train, car, x, y, z } = rider, { row, row: { stops }, stop, speed, standing, stood, shut } = train, { yaw } = train.cars[car], last = stop === stops.length - 1;

@@ -585,6 +585,8 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     trip: () => trips,
     still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
+  // The tests in viewer/tests look inside the page here.
+  globalThis.testHook?.({ origin, ui, world, stream, travel, roaming, cycling, driving, trains, controls });
   if (!location.hash && spots.length) ui.openStart();
   // A link of somebody else starts their trip.
   const [mode, ...at] = location.hash.slice(1).split(','), [e, n, y, bearing, tilt] = at.map(Number), x = e - origin[0], z = origin[1] - n;
