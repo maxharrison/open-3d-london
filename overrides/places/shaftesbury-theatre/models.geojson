@@ -1,0 +1,74 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-shaftesbury-theatre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530138,
+          181353
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/shaftesbury-theatre.glb",
+        "sha256": "7524815eaf032d43e716f8d9f513bd9de8ad4f93358e92b14332085ca2400bda",
+        "far": "models/shaftesbury-theatre-far.glb",
+        "far_sha256": "2856958d9f1c7e389a7e8dd2587a0c7da8509e39a0014ecf9a0d655b57444c75",
+        "alone": true,
+        "level": 23.54,
+        "replaces": {
+          "way/81459092": 8
+        },
+        "source": "OSM way/81459092 v8 for the plan, EA 1 m LiDAR (first return DSM) for the roofs and the stage tower, and the listed photos for the turret, the red cladding and both fronts.",
+        "reason": "The round corner with its turret of columns and the copper top cannot be described with tags, and the survey lost the turret. It stands alone because the wide canopy hangs 3.6 m over the pavement, outside the outline.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_Shaftesbury_Theatre_2025.jpg",
+            "author": "Anvilaquarius",
+            "date": "2025-02-23",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shaftesbury_Theatre_-_October_2014.jpg",
+            "author": "Oxfordian Kissuth",
+            "date": "2014-11-13",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shaftesbury_Theatre,_London.jpg",
+            "author": "Simon Burchell",
+            "date": "2022-04-16 17:02:12",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Turret_on_Shaftesbury_Theatre.jpg",
+            "author": "Ethan Doyle White",
+            "date": "2019-06-26 13:34:53",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shaftesbury_Theatre_-_geograph.org.uk_-_8235695.jpg",
+            "author": "DS Pugh",
+            "date": "2026-01-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Shaftesbury_Theatre_-_geograph.org.uk_-_8203181.jpg",
+            "author": "N Chadwick",
+            "date": "2023-11-15",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

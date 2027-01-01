@@ -1,0 +1,67 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-phoenix-theatre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529900,
+          181168
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/phoenix-theatre.glb",
+        "sha256": "306372765da0c3fb36232cc7a5ce79cc75bab03780e7939b0c38e79d74c4830a",
+        "far": "models/phoenix-theatre-far.glb",
+        "far_sha256": "ce81310f66c78b5ba7849c6292a949f72ed226e7e20ea7d68d09acf72e1b4a40",
+        "landmark": true,
+        "replaces": {
+          "way/107056902": 10
+        },
+        "source": "OSM way/107056902 v10 for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for both fronts.",
+        "reason": "The white front that bows out over Charing Cross Road and the terracotta front with twisted columns in Phoenix Street cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Phoenix_Theatre,_London_2024_01.jpg",
+            "author": "Celsoazevedo",
+            "date": "2024-03-09 15:41:57",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Phoenix_Theatre_London_in_Charing_Cross_Road.jpg",
+            "author": "Tom Morris",
+            "date": "2013-05-26",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Phoenix_Theatre_(Phoenix_St_facade)_01.jpg",
+            "author": "Paul the Archivist",
+            "date": "2019-05-24 15:31:06",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Phoenix_Theatre_(Phoenix_St_facade)_02.jpg",
+            "author": "Paul the Archivist",
+            "date": "2019-05-24 15:31:23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Phoenix_Theatre,_London_2024_02.jpg",
+            "author": "Celsoazevedo",
+            "date": "2024-03-09 15:47:29",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-london-edition",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529430,
+          181410
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/london-edition.glb",
+        "sha256": "d08b51909f1ff07ceacc47d3eeda88dd869ccd9e604daf400f57837ba8091d7f",
+        "far": "models/london-edition-far.glb",
+        "far_sha256": "8e0a44685a8afc305e0b94e10055271a1314b3c45d49e207b85eef7602b14efb",
+        "landmark": true,
+        "replaces": {
+          "way/44521980": 17,
+          "way/430876274": 1,
+          "way/430876296": 5,
+          "way/430876268": 1
+        },
+        "source": "OSM way/44521980 v17 and way/430876296 v5 with their parts for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for both street fronts.",
+        "reason": "The stone ground floor with its portico, the framed windows in red brick and the roof with two rows of dormers cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Berners_Hotel.jpg",
+            "author": "Philafrenzy",
+            "date": "2017-09-09 17:41:33",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Berners_Hotel_(2).jpg",
+            "author": "Philafrenzy",
+            "date": "2017-09-09 17:42:24",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

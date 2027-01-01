@@ -1,0 +1,43 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-61-oxford-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529645,
+          181325
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/61-oxford-street.glb",
+        "sha256": "5b2f0095fb9b09362c34c1665278c4e83bc291a698d027e2e515fc9873c6e291",
+        "far": "models/61-oxford-street-far.glb",
+        "far_sha256": "84f0ec94055fd32c75a21d7415228cd62cabea34d9b5cd2191219d80987b6c19",
+        "landmark": true,
+        "replaces": {
+          "way/565417079": 5
+        },
+        "source": "OSM way/565417079 v5 for the plan, EA 1 m LiDAR (first return DSM) for the terraces, and the listed photo for the floors and the glass.",
+        "reason": "The rippling glass and the terraces that step up to the corner cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Oxford_Street_ready_for_the_Coronation_-_geograph.org.uk_-_7470461.jpg",
+            "author": "Roy Hughes",
+            "date": "2023-04-29",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

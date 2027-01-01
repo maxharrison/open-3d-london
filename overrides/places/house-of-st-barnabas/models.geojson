@@ -1,0 +1,80 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-house-of-st-barnabas",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529760,
+          181215
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/house-of-st-barnabas.glb",
+        "sha256": "1d0f60f26c81df1b5ebebc6fb744dabcdb41a26e125614048474dfb3733cdf9b",
+        "far": "models/house-of-st-barnabas-far.glb",
+        "far_sha256": "15a6c41fee24c20d215f0aa233f0a641993b171bd9fe6b1092da26e272880098",
+        "landmark": true,
+        "replaces": {
+          "way/279171125": 9
+        },
+        "source": "OSM way/279171125 v9 for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for both street fronts.",
+        "reason": "The band of red tiles round the corner, the blind windows, the slate mansard and the doorway with its obelisks cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:1_Greek_Street_-_geograph.org.uk_-_5657343.jpg",
+            "author": "Stephen Richards",
+            "date": "2014-04-05",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_House_of_St_Barnabas_from_Soho_Square.jpg",
+            "author": "AliceMESewell",
+            "date": "2013-09-06 14:42:28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_of_House.jpg",
+            "author": "AliceMESewell",
+            "date": "2009-03-04",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-chapel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529794,
+          181197
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/chapel.glb",
+        "sha256": "63741d3fcfccefebc35c4b985df90e46a3a6e68b1530e306b5452f3b8dc09da0",
+        "far": "models/chapel-far.glb",
+        "far_sha256": "783535e9237aee5f19942cb328446f6d0d8ee559c849b4842efc2d1a2163aaa3",
+        "landmark": true,
+        "replaces": {
+          "way/279088486": 4
+        },
+        "source": "OSM way/279088486 v4 for the plan and EA 1 m LiDAR (first return DSM) for the roofs. The walls and windows are estimates, because no photo shows them.",
+        "reason": "The steep roof with its round east end cannot be described with tags.",
+        "photos": []
+      }
+    }
+  ]
+}

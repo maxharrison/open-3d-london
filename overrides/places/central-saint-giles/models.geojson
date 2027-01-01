@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-central-saint-giles",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530030,
+          181345
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/central-saint-giles.glb",
+        "sha256": "160351912cc30f62e0a886e7486d6a1e732af5ca7b498c4b8a413a69533360d5",
+        "far": "models/central-saint-giles-far.glb",
+        "far_sha256": "9f6f5c3acc6aa2feec83387f8d85a026f5bd0aea3ca017fdecde35dbc759bb62",
+        "landmark": true,
+        "replaces": {
+          "way/93217408": 11,
+          "way/95361065": 10,
+          "way/1147460198": 1,
+          "way/95361075": 8,
+          "way/278962985": 2,
+          "way/278962989": 6,
+          "way/278962991": 2,
+          "way/278962992": 2,
+          "way/1147460200": 1,
+          "way/1147460201": 1,
+          "way/1147460203": 1,
+          "way/1147460205": 2,
+          "way/1147460206": 1,
+          "way/1147460207": 2,
+          "way/1147460208": 1,
+          "way/1147460209": 1,
+          "way/1147460210": 1,
+          "way/1147460211": 1,
+          "way/1147460212": 1,
+          "way/1147460213": 1,
+          "way/1147460214": 1,
+          "way/1147460215": 1,
+          "way/1147460216": 1,
+          "way/1147460222": 1,
+          "way/1147460223": 1,
+          "way/1147460224": 1,
+          "way/1147460225": 1,
+          "way/1147460226": 1,
+          "way/1147460227": 1,
+          "way/1147460228": 1
+        },
+        "source": "OSM way/93217408 v11, way/95361065 v10 and way/1147460198 v1 with their parts for the plan, the floors, the colours and the ways through, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the fronts.",
+        "reason": "The coloured screens of glazed terracotta hang before glass walls and rise above the roofs, which tags cannot describe.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Central_Saint_Giles_building_aerial_view_in_2013.jpg",
+            "author": "Timo Tijhof",
+            "date": "2013-05-27",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Central_Saint_Giles_Bucknall_Street.jpg",
+            "author": "Prioryman",
+            "date": "2012-02-19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Central_Saint_Giles_2_(5143081193).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2010-10-28 11:57",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Central_St_Giles_3_May_2023.jpg",
+            "author": "Matt Brown",
+            "date": "2023-05-03 16:59:17",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-central-saint-giles-flats",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529968,
+          181318
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/central-saint-giles-flats.glb",
+        "sha256": "66fd411197d83db2e2a5e9887f1a90e97c9bd0eb05522e1fac7b4565fd61dad9",
+        "far": "models/central-saint-giles-flats-far.glb",
+        "far_sha256": "2c1bbf0850eabecfbb7664874f58598fad408c3d40c37dfe6894eb387b988468",
+        "landmark": true,
+        "replaces": {
+          "way/93217409": 11,
+          "way/93217414": 7,
+          "way/95361067": 5,
+          "way/278962987": 3,
+          "way/278962988": 3,
+          "way/278962990": 3,
+          "way/377908653": 7,
+          "way/377908654": 6,
+          "way/1147460199": 1,
+          "way/1147460202": 1,
+          "way/1147460204": 1,
+          "way/1147460217": 1,
+          "way/1147460218": 2,
+          "way/1147460219": 1,
+          "way/1147460220": 1,
+          "way/1147460221": 1,
+          "way/1147461797": 1,
+          "way/1147461798": 1
+        },
+        "source": "OSM way/93217409 v11 and way/93217414 v7 with their parts for the plan, the floors, the colours and the way through, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the fronts and the balconies.",
+        "reason": "The red and yellow screens of the flats belong to the same work as the offices beside them.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Central_Saint_Giles_building_aerial_view_in_2013.jpg",
+            "author": "Timo Tijhof",
+            "date": "2013-05-27",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Central_Saint_Giles_2_(5143081193).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2010-10-28 11:57",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

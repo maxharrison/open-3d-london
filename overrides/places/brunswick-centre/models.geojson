@@ -1,0 +1,176 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-foundling-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530257,
+          182272
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/foundling-court.glb",
+        "sha256": "2f203d89d50eb6ff9100e138254522efd80a9677cbd005f5b82184cd2d165947",
+        "far": "models/foundling-court-far.glb",
+        "far_sha256": "f330f84baa1d1934eab1210dcba71ef0e922406406ae9261bff571f67d978f10",
+        "alone": true,
+        "level": 24.4,
+        "replaces": {
+          "way/4254054": 11,
+          "way/33281639": 29,
+          "way/291643501": 6,
+          "way/291647518": 7,
+          "way/291647519": 11,
+          "way/291647520": 5,
+          "way/291647521": 9,
+          "way/291647522": 9,
+          "way/291647523": 8,
+          "way/291647524": 12,
+          "way/291647525": 12,
+          "way/291647526": 8,
+          "way/291647527": 8,
+          "way/291647528": 10,
+          "way/291647529": 10,
+          "way/291647530": 6,
+          "way/291647531": 4,
+          "way/291647532": 7,
+          "way/291647533": 13
+        },
+        "source": "OSM way/4254054 v11 and the ways of its shops for the plan, EA 1 m LiDAR (first return DSM) for the section, the towers, the roofs and the paving, and the listed photos for the balconies, the winter gardens and the shops.",
+        "reason": "Seven floors of stepped flats with winter gardens and stair towers cannot be described with tags. It stands alone because OSM draws the flats 2 to 4 m shorter and narrower than the survey, and because the building is open at the ground: people walk through it and on its own paving.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre_(West_Face_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-03-24 13:24:10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre_(West_Face_-_02).jpg",
+            "author": "Doyle of London",
+            "date": "2022-03-24 13:23:58",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre,_February_2016_01.jpg",
+            "author": "Edwardx",
+            "date": "2016-02-11 11:30:07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Aquaduct_(public_art),_the_Brunswick_Centre.jpg",
+            "author": "Steve Cadman",
+            "date": "2007-05-24 12:24:40",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre_-_geograph.org.uk_-_8244818.jpg",
+            "author": "Joshua N",
+            "date": "2023-09-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre_15_February_2023.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-15 17:21:23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre,_September_2016_03.jpg",
+            "author": "Edwardx",
+            "date": "2016-09-11 12:27:27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre_2025-05-09.jpg",
+            "author": "Matt Brown",
+            "date": "2025-05-09 12:21:35",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-odonnell-court",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530257,
+          182272
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/odonnell-court.glb",
+        "sha256": "8f9af265a99a99adc94399bd0687f3369c269b796cd734c072f3a122f0f1599f",
+        "far": "models/odonnell-court-far.glb",
+        "far_sha256": "c3f48a4e992a0108f02ab0e91c3d2f277d8422aae246bd93f1b6d2a175bb3210",
+        "alone": true,
+        "level": 24.4,
+        "replaces": {
+          "way/4254051": 13,
+          "way/291650383": 20,
+          "way/291650384": 11,
+          "way/291650385": 12,
+          "way/291650386": 11,
+          "way/291650387": 17,
+          "way/291650388": 14,
+          "way/291650389": 8,
+          "way/291650390": 16,
+          "way/291650391": 11,
+          "way/291651296": 13,
+          "way/291651298": 12,
+          "way/291651299": 10,
+          "way/291651300": 6,
+          "way/291651301": 11,
+          "way/291651302": 9
+        },
+        "source": "OSM way/4254051 v13 and the ways of its shops for the plan and the steps, EA 1 m LiDAR (first return DSM) for the section, the towers, the roofs and the terrace, and the listed photos for the balconies, the winter gardens and the shops.",
+        "reason": "The other half of the same stepped building, with its wide opening to Brunswick Square. It stands alone because OSM draws the flats 2 to 4 m shorter and narrower than the survey, and because the building is open at the ground: people walk through it and on its own paving.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre,_February_2016_01.jpg",
+            "author": "Edwardx",
+            "date": "2016-02-11 11:30:07",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Aquaduct_(public_art),_the_Brunswick_Centre.jpg",
+            "author": "Steve Cadman",
+            "date": "2007-05-24 12:24:40",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre_-_geograph.org.uk_-_8244818.jpg",
+            "author": "Joshua N",
+            "date": "2023-09-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre_15_February_2023.jpg",
+            "author": "Matt Brown",
+            "date": "2023-02-15 17:21:23",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Brunswick_Centre,_September_2016_03.jpg",
+            "author": "Edwardx",
+            "date": "2016-09-11 12:27:27",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
