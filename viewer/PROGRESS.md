@@ -63,6 +63,14 @@ Checked seven settled views including Tower Bridge on foot and two aerial direct
 
 Alternated Low visits on the five daylight routes plus Tower Bridge on foot. Median route p50 / p95 / p99 in ms changed from 9.75 / 13.30 / 16.00 to 8.20 / 12.70 / 16.55. Whole-city Medium varied with visit order. Three pairs gave 7.2 to 10.2, 9.1 to 5.9 and 7.7 to 11.2 ms. No reliable speed gain. Some fine detail loaded during movement.
 
+### 2027-01-01: Model one Small car for review
+
+Kept the 3.05 m body, wheelbase and handling. Added clear-coated green paint, an ivory roof, transparent glass, seats, a right-hand steering wheel, seals, panel gaps, mirrors, lights and dished wheels. Blank plates. Chrome counted 14 draws and 13,984 triangles for the sample against 12 and 5,526. The bus and tourer kept their counts. The rest of the fleet awaits review.
+
+Checked the offline build and console, five settled views and three close-ups. Drove across Holborn Viaduct and up the Ebury Street kerb into a wall. A simulated pad drove onto Tower Bridge. No real controller.
+
+Paired Chrome M5 Metal at 1280 × 800, four drives and an aerial turn. Median route times on Low / Medium / High in ms were 9.0 / 11.6 / 11.3 with the existing car and 9.9 / 11.4 / 12.5 with the sample. Median p95 went from 14.6 / 15.9 / 14.9 to 14.6 / 14.7 / 15.8. Reversing the Low visits gave 9.1 to 9.4 ms, p95 13.6 to 14.4. Low parity unconfirmed. Some detail streamed during movement. The separate Medium whole-city turn, with no car on screen, varied from 6.1 to 9.1 ms and from 8.1 to 10.9 on the reverse run. No sustained 60 fps claim.
+
 ### 2027-01-01: Give roads more surface detail
 
 Built on the approved Clear day preset. Reused the earlier street work for stone grain, repairs, wheel wear, worn paint, kerbs and paving. Darkened sunlit asphalt. Removed the trial river highlights after review because they looked like isolated white points. No tile or collision changes.
