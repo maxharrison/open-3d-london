@@ -6,7 +6,7 @@ import { indexBuildings, indexGround } from './grid.js';
 import { shapeGround } from './ground.js';
 import { shapeHorizon } from './horizon-shape.js';
 import { builder } from './parts.js';
-import { fetchAll } from './read.js';
+import { bytesOf, fetchAll } from './read.js';
 import { trims } from './trims.js';
 
 // Unpack tiles and cells, and work out their shapes, away from the page. So the page never waits for them.
@@ -34,7 +34,7 @@ async function bytesAt(url) {
   return bytes;
 }
 async function open(file) {
-  const { url, encoded } = file, start = performance.now(), bytes = url ? await bytesAt(url) : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const { url, encoded } = file, start = performance.now(), bytes = url ? await bytesAt(url) : bytesOf(encoded);
   // For the speed test.
   file.fetched = performance.now() - start;
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -44,7 +44,9 @@ function plain(geometry) {
   const attributes = {};
   for (const [name, { array, itemSize, normalized }] of Object.entries(geometry.attributes)) attributes[name] = { array, itemSize, normalized };
   geometry.computeBoundingBox();
-  return { attributes, index: geometry.index.array, bounds: boundsOf(geometry) };
+  // WebGL reserves 65535 for primitive restart. Keep wide indices for larger meshes.
+  const index = geometry.index.array;
+  return { attributes, index: geometry.attributes.position.count < 65536 ? new Uint16Array(index) : index, bounds: boundsOf(geometry) };
 }
 // The box round a shape, so that the page does not have to walk through its points.
 function boundsOf({ boundingBox: { min, max } }) { return [min.x, min.y, min.z, max.x, max.y, max.z]; }

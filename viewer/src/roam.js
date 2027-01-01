@@ -301,7 +301,6 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   }
   function tick(now) {
     if (!mode) return;
-    frame = requestAnimationFrame(tick);
     // After a long pause, the time of a frame can lie before the start.
     const dt = Math.min(.05, Math.max(0, now - last) / 1000);
     last = now;
@@ -310,6 +309,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     const paused = ui.paused, carried = mode === 'walk' && aboard !== undefined && trains.sharing;
     if (paused || muted()) sound.hush();
     if (paused && !carried) {
+      frame = requestAnimationFrame(tick);
       thumb.drop();
       flight.hush();
       if (parked) parked.hush();
@@ -338,6 +338,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(ahead), Math.max(10, altitude));
     // Rest while nothing moves. The rotor of a parked helicopter runs down.
     if (moved || parked?.rest?.(dt) || (mode === 'fly' && flight.moving) || !seen.equals(camera.matrixWorld)) redraw();
+    // Queue the next step after the draw. Otherwise it can find the previous draw still pending and skip every other frame.
+    frame = requestAnimationFrame(tick);
   }
   // Show what the current way of moving needs, and nothing else.
   function dress() {

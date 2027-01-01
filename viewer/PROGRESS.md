@@ -46,6 +46,23 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-31: Draw each step on foot and in flight and load fine ground ahead
+
+The walk and flight loops queued the next step before the draw. That step often found a draw pending and skipped the next picture. Queue the draw first. Ask for visible fine ground half a second ahead, capped at 80 m. Decode Base64 natively where available and send 16-bit indices for meshes below 65,536 vertices. On 168 meshes the indices fell from 7,729,548 to 3,864,774 bytes with identical values and collision data.
+
+Run [frames.py](frames.py) on two offline pages as described at the top of the file. On London, Chrome 159, Apple M5, Medium, 1280 × 800, four visits each in both orders against 49f4ce14 gave these averages. Each visit measures actual draws over 240 moving steps after 20 warm-up steps. Frame cost includes GPU readback. The interval counts time between draws. Memory sums renderer and GPU RSS at the end of the route.
+
+| View | Frame p50 / p95 / p99 before → after (ms) | Interval p50 / p95 / p99 before → after (ms) | First view (ms) | Memory (MiB) |
+|---|---|---|---|---|
+| Walk | 15.1 / 19.7 / 21.6 → 12.2 / 14.1 / 14.7 | 33.0 / 34.5 / 39.6 → 16.5 / 17.9 / 20.0 | 592 → 462 | 1793 → 1731 |
+| Drive | 12.0 / 14.4 / 16.6 → 11.6 / 13.9 / 16.9 | 16.5 / 19.6 / 27.0 → 16.6 / 18.5 / 23.0 | 716 → 540 | 1809 → 1777 |
+| Fly | 14.9 / 17.2 / 18.2 → 12.5 / 14.2 / 15.2 | 33.3 / 34.4 / 35.9 → 16.5 / 18.0 / 20.9 | 924 → 698 | 1939 → 1923 |
+| Whole map | 9.9 / 12.4 / 13.6 → 10.9 / 13.2 / 14.2 | 16.6 / 17.7 / 17.9 → 16.6 / 17.8 / 18.1 | 417 → 313 | 1035 → 984 |
+
+The whole map cost about 1 ms more per draw. Driving p99 cost rose 0.3 ms. No interval exceeded 50 ms in the paired baseline or final runs. Draws waiting for detail fell from 25.5 to 13.5 while driving and from 27 to 15.2 in flight, even as flight drew 240 pictures instead of 125. A separate check of 1,038 draws found no uncovered cells or missing ground underfoot. Checked 12 pictures, the console and pause and resume on the browser clock. The full offline build matched the tested page byte for byte.
+
+Left out occlusion queries, weaker WebP quality, less frequent shadows, shorter ranges for small objects and skipping checks on distant tiles. None gave a consistent gain worth the cost or visual change.
+
 ### 2026-12-30: Name the helicopter Air Ambulance
 
 The Fly picker and guides use Air Ambulance. The red model carries only generic markings.
