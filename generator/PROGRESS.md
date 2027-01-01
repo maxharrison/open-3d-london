@@ -6,7 +6,7 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 In this order:
 
-1. [ ] Thousands of real houses in the map. Shops are models made by agents, and the generator joins those of a square of 96 m into one pack. The page draws plain houses from short rows, which come from readings of photos. A proposal with numbers goes to the maintainer first.
+1. [ ] Thousands of real houses in the map. Shops are models made by agents, and the generator joins those of a square of 96 m into one pack. The page draws plain houses from short rows, which come from readings of photos. The format is agreed, and [HOUSES.md](HOUSES.md) has the plan and the numbers. The first step is the test block in Soho.
 2. [ ] Put the places that are approved into the live map, as [PATCHING.md](PATCHING.md) says.
 3. [ ] A full build of the whole map, when enough has collected. It brings in what a patch leaves out:
    - The piers of bridges stay out of openings. Now this is so only round Waterloo.
