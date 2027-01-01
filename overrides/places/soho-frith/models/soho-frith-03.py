@@ -1,8 +1,8 @@
-from common_low2 import *
+from common import *
 
 B, G, IN = "brick", "stucco", "stucco:in"
 IN = "stone"
-h = House("03", BASE | {B: (0x6f493a, 0, .9), "brick:red": (0x844637, 0, .9), G: (0x9aa58a, 0, .85), "stucco:dark": (0x5d675a, 0, .8),
+h = House("03", BASE | {B: (0x66503f, 0, .9), "brick:red": (0x844637, 0, .9), G: (0x9aa58a, 0, .85), "stucco:dark": (0x5d675a, 0, .8),
                         "wood": (0x5c3c28, 0, .7), "blue": (0x2a4f9a, 0, .5)}, (178, 495, 730, 250, None))
 f, W = h.f, h.W
 j, o = h.j, h.j["origin"]
@@ -43,8 +43,8 @@ def sash(fr, w, cols, rows, mat=B):
     h.f = f
 
 def blind(fr, w, name, back):
-    fr.reveal(back, w, -.1, 0)
-    fr.relief(back, w, -.1, -.1, "none")
+    fr.reveal(back, w, -.07, 0)
+    fr.relief(back, w, -.07, -.07, "none")
 
 def arch(fr, w):
     x0, _, x1, y1 = w.bounds
@@ -64,7 +64,7 @@ for w in real:
     arch(f, w)
 for w in blinds:
     blind(f, w, B, B)
-    f.relief("brick:red", w.buffer(.12, join_style="mitre").difference(w), 0, .02, "none")
+    arch(f, w)
 sash(f, gwin, 4, 4, G)
 for w in panels:
     blind(f, w, G, "stucco:dark")
@@ -95,6 +95,7 @@ for w in mid + low:
     sash(g, w, 2, 2)
     arch(g, w)
 blind(g, bl, B, B)
+arch(g, bl)
 g.box("stone", bl.bounds[0] - .05, bl.bounds[2] + .05, bl.bounds[1] - .08, bl.bounds[1], 0, .07)
 door = s.box(X(217), .03, X(253), Y(630))
 win = s.union_all([g.opening((X(a) + X(b)) / 2, (X(b) - X(a)) / 2, Y(702), Y(605), True, 3) for a, b in ((272, 307), (309, 344), (346, 381))])
