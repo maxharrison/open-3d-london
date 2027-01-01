@@ -776,7 +776,7 @@ def underground(m, detail):
     c0, c1 = (-30, 50.1), (-34, 53)
     room(m, TILE, [end0, end1, corner1, corner0, c0, c1, (-28.5, 64.5)], [4.2, 4.2, 4.2, 4.2, 4.1, 4.1, 4.2], high, (0, 2, 4))
     room(m, TILE, [c1, c0, spot("east", -7, -10.2), spot("east", -.15, -10.2), spot("east", -.15, 2.7)], [4.1] * 5, high, (0, 3))
-    # The walls with the gates. A closed grille stands in each. Leave it out when the Underground behind it can be walked.
+    # The walls with the gates, which stand open.
     for name, spans in (("main", [(-3, -2.3), (2.3, 3.4)]), ("east", [(-10.2, -9.3), (-4.7, -2.3), (2.3, 2.7)]), ("south", [(-7.2, -2.3), (2.3, 12)])):
         out = at(*-np.array(TUBE_DOORS[name][1]), LEVEL)
         sheet = lambda look, v0, v1, z0, z1, off=-.15: quad(m, look, *(at(*spot(name, off, v), z) for v, z in ((v0, z0), (v1, z0), (v1, z1), (v0, z1))), out)
@@ -785,11 +785,6 @@ def underground(m, detail):
         for (_, v0), (v1, _) in zip(spans, spans[1:]):
             sheet(BLUE, v0, v1, 6.53, 7.2)
             sheet(WHITE, v0, v1, 7.2, high)
-            sheet(DARK, v0, v1, 4, 6.53, -.12)
-            for v in np.arange(v0 + .1, v1, .55) if detail else ():
-                bar(m, STEEL, at(*spot(name, -.2, v), 4.1), at(*spot(name, -.2, v), 6.5), .1, 4)
-            for z in (4.3, 5.3, 6.4) if detail else ():
-                ribbon(m, STEEL, at(*spot(name, -.26, v0), z), at(*spot(name, -.26, v1), z), .1, out, False)
         if detail and name == "south":
             for v in (-5.8, -3.8, 4.5, 7, 9.5):
                 for look, w, z0, z1, off in ((DARK, .75, 5, 6.7, -.17), ((BLUE, TILE, STEEL)[int(v * 2) % 3], .66, 5.1, 6.6, -.19), (WHITE, .4, 5.9, 6.4, -.21)):
