@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/532318205",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 7,
+        "expect": {
+          "building": "yes",
+          "height": null,
+          "building:levels": null,
+          "building:material": null
+        },
+        "tags": {
+          "building": "office",
+          "height": "69",
+          "building:levels": "15",
+          "map:building:class": "office",
+          "map:sides": "all",
+          "map:bay:width": "2.6",
+          "map:floors": "4.85/3.9/2;4.85/3.9/2;4.4/3.8/1.45",
+          "building:colour": "#9ea3a4",
+          "building:material": "metal",
+          "map:base:colour": "#3b4045",
+          "window:colour": "#4a7590",
+          "window:frame:colour": "#2b3034",
+          "roof:shape": "flat"
+        },
+        "source": "https://commons.wikimedia.org/wiki/File:Office_block_on_the_Old_Street_Roundabout_-_geograph.org.uk_-_7012070.jpg (David Howard, 2021-11-07, CC BY-SA 2.0); https://commons.wikimedia.org/wiki/File:Bezier_Building,_City_Road_-_geograph.org.uk_-_6036147.jpg (Eirian Evans, 2017-07-28, CC BY-SA 2.0); https://commons.wikimedia.org/wiki/File:Old_Street_Roundabout_-_geograph.org.uk_-_6570533.jpg (Robin Sones, 2019-09-01, CC BY-SA 2.0)",
+        "reason": "OSM has no height and no floors for this tower. The EA 1 m LiDAR (first return DSM) puts the top of the walls at 69 m, and a plant room behind them goes up to 77 m. A photo shows 13 floors above a base of two. Upright strips of pale panels alternate with blue glass. The colours are matched by eye.",
+        "reviewed": true
+      }
+    }
+  ]
+}

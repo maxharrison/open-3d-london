@@ -140,7 +140,7 @@ def passages(m):
             lights(m,axis(shape.bounds[0],y,1,0),0,shape.bounds[2]-shape.bounds[0],h,.75)
 
 
-main = Axis((53.19,-6.44),(7.84,2.33))
+main = Axis((51.59,-5.24),(7.84,2.33))
 cowper = Axis((113.41,-51.29),(-9.02,-.47))
 city = Axis((39.66,19.91),(-6.33,-9.53))
 heads = [(main,np.hypot(7.84,2.33),3.5),(cowper,np.hypot(9.02,.47),2.22),
@@ -150,7 +150,7 @@ gate = axis(68.66,-9.47,1,0)
 S = T-1.36
 shaft = axis(92,-17,1,0)
 head = axis(93.95,-10,0,-1)
-arcade = s.union_all([*[run(e,length,length+4,w) for e,length,w in heads],
+arcade = s.union_all([*[run(e,length,length+4,w) for e,length,w in heads],run(main,heads[0][1],heads[0][1]+6,3.5),
     strip([city.at(heads[2][1]+3,0),(38,4),(47,3.8),(61,1.8),(65,-3)],2.4),
     s.box(63,-14,68.66,1),strip([(65.5,-12),(74.45,-42.67),(96,-51),(102,-51.6)],2.54)]).simplify(.0001)
 ticket = s.union_all([s.box(71.25,-10,96,-2),s.box(77,-15,85,-9),
@@ -221,42 +221,45 @@ def hall(m):
 def canopy(m):
     # Bias the roof away from the retained station service building.
     e = Axis(main.at(0,2.4),main.u)
-    # Folded roof, silver perimeter, raised planting beds and central valley beam.
-    def slab(mat,a,b,u,v,z,h,d):
-        m.hexa(mat,[point(e.at(x,y),p+k) for k in (0,d)
-                    for x,y,p in [(a,-u,z),(b,-v,h),(b,v,h),(a,u,z)]])
-    for a,b,u,v,z,h in [(-4,2.8,7.45,5.62,4.35,7.18),(2.8,8.5,5.62,5,7.18,3.15)]:
-        slab('steel',a,b,u,v,z,h,.25)
-        slab('moss',a,b,u-.65,v-.55,z+.25,h+.25,.13)
-        if m.detail:
-            for j in range(1,29):
-                f = j/30
-                x = a+f*(b-a)
-                w = u+f*(v-u)-.69
-                y = z+f*(h-z)+.38
-                e.box(m,'wood' if j%3 else 'moss',x,x+.075,-w,w,y-.06,y+.05,.075*(z-h)/(b-a))
-    e.box(m,'steel',-4.12,-3.7,-7.46,7.46,3.26,4.51)
-    e.box(m,'blue',-4.15,-4.12,-7.35,7.35,3.4,4.37)
-    e.box(m,'lamp',-4.1,-3.65,-5.63,5.63,3.21,3.26)
+    # One planted slope, low over the front and high over the foot of the stairs. The front is 12.3 m wide.
+    front,back,low,high = -4,9.75,3.42,7.7
+    def roof(x):
+        f = (x-front)/(back-front)
+        return 6.15+f*(5.43-6.15),low+f*(high-low)
+    def slab(mat,a,b,edge,lift,d):
+        m.hexa(mat,[point(e.at(x,side*(roof(x)[0]-edge)),roof(x)[1]+lift+k) for k in (0,d)
+                    for x,side in ((a,-1),(b,-1),(b,1),(a,1))])
+    slab('steel',front,back,0,0,.25)
+    slab('moss',front+.35,back-.35,.6,.25,.13)
+    if m.detail:
+        for j in range(1,45):
+            x = front+.35+(back-front-.8)*j/45
+            w,z = roof(x)
+            e.box(m,'wood' if j%3 else 'moss',x,x+.075,.68-w,w-.68,z+.32,z+.43)
+    e.box(m,'steel',-4.12,-3.7,-6.16,6.16,2.78,3.67)
+    e.box(m,'blue',-4.15,-4.12,-6.06,6.06,2.89,3.6)
+    e.box(m,'lamp',-4.1,-3.65,-4.3,4.3,2.73,2.78)
     for side in (-1,1):
-        y = side*6.51
-        e.box(m,'stone',-4.1,-2.21,y-.94,y+.94,0,3.32)
-        e.box(m,'steel',-4.12,-4.1,y-.81,y+.81,.1,3.26)
+        y = side*5.21
+        e.box(m,'stone',-4.1,-2.21,y-.94,y+.94,0,2.84)
+        e.box(m,'steel',-4.12,-4.1,y-.81,y+.81,.1,2.78)
         if m.detail:
-            e.box(m,'iron',-4.15,-4.11,y-.51,y+.51,.78,2.41)
-            e.box(m,'tile',-4.16,-4.15,y-.42,y+.42,.86,2.33)
-        for x in (-2,0,2,4,6,8):
-            height = min(4.35+(x+4)*2.83/6.8,7.18-(x-2.8)*4.03/5.7)
-            y = side*(5.47-max(0,x-2)*.09)
-            e.box(m,'steel',x,x+.12,y-.06,y+.06,0,height)
-            e.box(m,'iron',x,x+.1,y-.085,y+.085,.17,.24)
-        if m.detail:
-            for z in (.4,.98,2.98):
-                m.beam('steel',point(e.at(-2.2,side*5.5),z),point(e.at(8.3,side*4.91),z),.055,.055,(0,1,0))
-        for x,y,h in [(-3.8,5.8,3.65),(7.7,4.6,3.43)]:
+            e.box(m,'iron',-4.15,-4.11,y-.35,y+.35,.75,1.7)
+            e.box(m,'tile',-4.16,-4.15,y-.29,y+.29,.8,1.65)
+        # The glass is left out, like in the other entrances. Its bars and its low plinth stay.
+        def edge(x):
+            return side*(roof(x)[0]-.1)
+        for x in np.linspace(-1.1,back-.1,10 if m.detail else 5):
+            e.box(m,'steel',x-.05,x+.05,edge(x)-.05,edge(x)+.05,0,roof(x)[1])
+        m.beam('stone',point(e.at(-2.21,edge(-2.21)),.2),point(e.at(back,edge(back)),.2),.4,.16,(0,1,0))
+        for x,y,h in [(-3.6,4.9,3.35),(9.2,4.8,7.4)]:
             m.beam('steel',point(main.at(1,0),2.33),point(e.at(x,side*y),h),.38,.54,(0,1,0))
+    # The tall end stands over the wall behind the stairs.
+    for y in np.linspace(-5.3,5.3,10 if m.detail else 5):
+        e.box(m,'steel',back-.1,back,y-.05,y+.05,0,high)
+    e.box(m,'stone',back-.16,back,-5.4,5.4,0,.45)
     main.box(m,'steel',.72,1.28,-.26,.26,-.65,2.63)
-    main.box(m,'steel',.84,1.16,-.16,.16,2.55,5.96)
+    main.box(m,'steel',.84,1.16,-.16,.16,2.55,roof(1)[1]+.05)
 
 
 def entrances(m):
