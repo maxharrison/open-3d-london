@@ -11,7 +11,7 @@ export const outfits = [
 ];
 const bodies = [];
 
-function makeBody(outfit, { bones, centres, pelvis, spine, head, arms, legs }) {
+function makeBody(outfit, { bones, centres, pelvis, spine, head, arms, legs }, seated) {
   const positions = [], colours = [], indices = [], joints = [], weights = [];
   const coat = linear(outfit.coat), trim = linear(outfit.trim), trousers = linear(outfit.trousers), shoe = linear(0x08090b),
     sole = linear(0x847868), skin = linear(outfit.skin), hair = linear(outfit.hair), bag = linear(outfit.bag), leather = linear(0x3c2b20);
@@ -53,14 +53,16 @@ function makeBody(outfit, { bones, centres, pelvis, spine, head, arms, legs }) {
   shape(spine, trim, [[53, .76, .58, 12], [35, .76, .58, 15], [23, .78, .58, 13.5], [12, .72, .58, 12.5, 0, .3],
     [-6 - hem, .72, .58, 14.9, 0, 1]], pelvis, 8);
 
-  // Canvas rucksack with a flap, front pocket and leather straps.
-  shape(spine, bag, [[49, 8, 4, -15], [46, 13, 7, -17], [40, 15, 8, -18],
-    [15, 15, 8, -18], [10, 14, 7, -18], [8, 11, 5, -17, 0, 0, .55]]);
-  shape(spine, bag, [[49, 9, 5, -16], [46, 14, 8, -17], [41, 15.5, 9, -18], [36, 15.5, 9, -18],
-    [35.7, 15.6, 9.1, -18, 0, 0, .55], [34.5, 15.6, 9.1, -18, 0, 0, .55], [34, 15, 9, -18, 0, 0, .4]]);
-  shape(spine, bag, [[27, 9, 3, -24], [26, 11, 4, -24, 0, 0, .55], [25, 11, 4, -24, 0, 0, .55],
-    [23, 11, 4, -24], [15, 11, 4, -24], [13, 9, 3, -24, 0, 0, .65]]);
-  shape(spine, leather, [[13, 15, 8, -18], [10, 14.5, 7.5, -18], [8, 12, 6, -17]]);
+  if (!seated) {
+    // Canvas rucksack with a flap, front pocket and leather straps.
+    shape(spine, bag, [[49, 8, 4, -15], [46, 13, 7, -17], [40, 15, 8, -18],
+      [15, 15, 8, -18], [10, 14, 7, -18], [8, 11, 5, -17, 0, 0, .55]]);
+    shape(spine, bag, [[49, 9, 5, -16], [46, 14, 8, -17], [41, 15.5, 9, -18], [36, 15.5, 9, -18],
+      [35.7, 15.6, 9.1, -18, 0, 0, .55], [34.5, 15.6, 9.1, -18, 0, 0, .55], [34, 15, 9, -18, 0, 0, .4]]);
+    shape(spine, bag, [[27, 9, 3, -24], [26, 11, 4, -24, 0, 0, .55], [25, 11, 4, -24, 0, 0, .55],
+      [23, 11, 4, -24], [15, 11, 4, -24], [13, 9, 3, -24, 0, 0, .65]]);
+    shape(spine, leather, [[13, 15, 8, -18], [10, 14.5, 7.5, -18], [8, 12, 6, -17]]);
+  }
 
   // The chin projects beyond the neck. Slope the hairline down to the nape.
   shape(head, skin, [[12, 5, 6], [-4, 6, 6]]);
@@ -80,6 +82,7 @@ function makeBody(outfit, { bones, centres, pelvis, spine, head, arms, legs }) {
     shape(head, skin, [[15, 1, 1, 1, side * 8], [13, 1.3, 1.8, 1, side * 8], [10, .7, 1, 1, side * 8]], head, 10);
     shape(head, hair, [[14, 1.2, .6, 10.1, side * 3.2], [13.2, 1, .6, 10.1, side * 3.2]], head, 10);
     shape(head, hair, [[15.8, 2.2, .7, 10, side * 3.4], [15.1, 2.1, .7, 10, side * 3.4]], head, 10);
+    if (seated) continue;
     shape(spine, leather, [[54, 1.9, 5, 0, side * 13], [52, 2.5, 9, 0, side * 13], [49, 2.7, 11.5, 0, side * 13],
       [44, 2.5, 1.5, 12, side * 12], [36, 2.5, 1.45, 13.4, side * 12], [27, 2.2, 1.1, 13, side * 13], [14, 1.6, 1, 7.5, side * 17]]);
     shape(spine, sole, [[36.5, 2.1, .6, 14.8, side * 12], [35, 2.15, .7, 14.8, side * 12]], spine, 8);
@@ -99,7 +102,7 @@ function makeBody(outfit, { bones, centres, pelvis, spine, head, arms, legs }) {
     shape(elbow, shoe, [[-26, 3, 3], [-31, 3, 4.5], [-36, 3.4, 4.6], [-40, 2.6, 3.7, 0, -side], [-41, 1, 2, 0, -side]]);
     shape(elbow, shoe, [[-30, 1, 2, 2], [-34, 2, 2, 4, -side], [-37, 1, 1, 4, -2 * side]], elbow, 10);
   }
-  for (const { hip, knee, foot } of legs) {
+  if (!seated) for (const { hip, knee, foot } of legs) {
     shape(hip, trousers, [
       [3, 6.5, 8], [-5, 8.5, 9.5], [-16, 9, 10], [-31, 7, 8], [-37, 7, 8, 0, 0, .1, .9, 1],
       [-40, 6.7, 7.6, 0, 0, .28, .9, .8], [-43, 7, 8, 0, 0, .5], [-47, 6.7, 7.2, -.4, 0, .83, .91, -.8],
@@ -122,8 +125,9 @@ function makeBody(outfit, { bones, centres, pelvis, spine, head, arms, legs }) {
   return geometry;
 }
 
-// Each look uses the same joints and bind pose. The geometry is shared between people in that outfit.
-export function createPerson(outfit = 0) {
+// Each look uses the same joints and bind pose. The geometry is shared between people in that outfit. Somebody who is seated in
+// a vehicle has no legs and no rucksack.
+export function createPerson(outfit = 0, seated = false) {
   const person = new THREE.Group(), bones = [];
   function joint(parent, x, y) {
     const bone = new THREE.Bone();
@@ -146,7 +150,7 @@ export function createPerson(outfit = 0) {
   });
   const centres = bones.map(bone => bone.getWorldPosition(new THREE.Vector3()));
   const body = { bones, centres, pelvis, spine, head, arms, legs };
-  const geometry = index => bodies[index] ??= makeBody(outfits[index], body);
+  const geometry = index => bodies[index + (seated ? outfits.length : 0)] ??= makeBody(outfits[index], body, seated);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), deep = { value: 0 };
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, tubes, { deep });
@@ -232,10 +236,10 @@ export function createPerson(outfit = 0) {
       .multiply(turned.setFromAxisAngle(X, -fold * Math.acos(clamp((a * a + far * far - b * b) / (2 * a * far), -1, 1))));
     lower.rotation.x = fold * (Math.PI - Math.acos(clamp((a * a + b * b - far * far) / (2 * a * b), -1, 1)));
   }
-  // Sit on a bike. All places are in the space of the person, first the right side and then the left one: the hips, the
-  // palms, and for each foot the ball and how far the heel is raised. bar is how far the bar turns.
+  // Sit and hold a bar or a wheel. All places are in the space of the person, first the right side and then the left one: the
+  // hips and the palms. bar is how far the bar turns, and least how far the back leans forward at least.
   const knee = new THREE.Vector3(), elbow = new THREE.Vector3(), ankle = new THREE.Vector3(), shoulder = new THREE.Vector3();
-  function ride(hips, palms, feet, bar) {
+  function hold(hips, palms, bar, least = .06) {
     pelvis.position.copy(hips);
     const pose = lean => {
       pelvis.rotation.set(lean * .4, 0, 0);
@@ -246,7 +250,7 @@ export function createPerson(outfit = 0) {
       return Math.max(...arms.map((arm, i) => shoulder.copy(arm.shoulder.position).applyMatrix4(trunk).distanceTo(palms[i])));
     };
     // Lean forward until both hands reach the bar with bent elbows.
-    let low = .06, high = .9;
+    let low = least, high = .9;
     for (let i = 0; i < 12; i++) {
       const lean = (low + high) / 2;
       if (pose(lean) > .575) low = lean;
@@ -255,6 +259,10 @@ export function createPerson(outfit = 0) {
     pose(high);
     head.rotation.set(-high * .85, bar * .25, 0);
     arms.forEach((arm, i) => reach(arm.shoulder, arm.elbow, trunk, palms[i], ARM, HAND, elbow.set(arm.side * .55, -1, -.35), -1));
+  }
+  // Sit on a bike. For each foot, feet has the ball and how far the heel is raised.
+  function ride(hips, palms, feet, bar) {
+    hold(hips, palms, bar);
     legs.forEach((leg, i) => {
       const { ball, tilt } = feet[i];
       ankle.copy(ball);
@@ -270,5 +278,5 @@ export function createPerson(outfit = 0) {
     mesh.geometry = geometry(index);
     mesh.boundingBox = mesh.boundingSphere = null;
   }
-  return { person, animate, ride, deep, dress };
+  return { person, animate, hold, ride, deep, dress };
 }

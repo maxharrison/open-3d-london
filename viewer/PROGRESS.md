@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Seat a driver and finish the bus and the tourer
+
+Each vehicle has clear glass, an inside and a driver in the outfit that the player picked, with hands that turn with the wheel. Friends in a room have one too. The driver has no legs and no rucksack, which nobody can see. All parts of an inside make one mesh. On Low, and for friends more than 60 m away, the glass is dark and the inside is not drawn. Plates are blank. Handling, IDs and sounds are the same.
+
+Checked close views of all three, getting out and in, the next vehicle, the outfit, and Detail changed to Low and back while driving. Friends' vehicles were made and posed in the page, without a room server. Frame times at one place on Whitehall, old against new, four rounds in turn on a busy Mac: Low 9.2 to 8.0 ms (Small car), 8.5 to 7.9 (bus) and 9.6 to 7.6 (tourer). Medium 10.1 to 10.8, 10.9 to 9.9 and 10.5 to 10.1. Single rounds differ by up to 5 ms, so this shows no slowdown and proves no gain. Triangles on Low went from 5,500 to 8,100 up to 13,000 to 18,300.
+
 ### 2027-01-01: Model one Small car for review
 
 Kept the 3.05 m body, wheelbase and handling. Added clear-coated green paint, an ivory roof, transparent glass, seats, a right-hand steering wheel, seals, panel gaps, mirrors, lights and dished wheels. Blank plates. Chrome counted 14 draws and 13,984 triangles for the sample against 12 and 5,526. The bus and tourer kept their counts. The rest of the fleet awaits review.

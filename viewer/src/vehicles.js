@@ -2,30 +2,36 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { linear } from './materials.js';
 
-// Body dimensions are half width and half length. Axles run from rear to front. IDs stay fixed for rooms.
+// Body dimensions are half width and half length. Axles run from rear to front. IDs stay fixed for rooms. A seat has the hips of
+// the driver, how far the back leans, and the middle, radius and tilt of the steering wheel.
 export const vehicles = [
   {
     id: 2, model: smallCar, colour: 0x02130d, body: [.7, 1.525], height: 1.35, nose: 1.48, edge: .66,
     axles: [-1.02, 1.02], track: .61, radius: .25, tyre: .16, inertia: .94,
     distance: 6.4, eye: 2.8, aim: .9, ahead: 2.4,
     name: 'Small car', speed: 32, acceleration: 14, brake: 21, reverse: 9, grip: 13, corner: 2, lean: .002,
-    gears: [7, 13, 21, 31], idle: 980, revs: 5500, tone: 425
+    gears: [7, 13, 21, 31], idle: 980, revs: 5500, tone: 425,
+    seat: { at: [-.29, .32, .03], back: .2, wheel: [-.292, .862, .296], ring: .156, tilt: .44 }
   },
   {
     id: 1, model: bus, colour: 0xb50305, body: [1.25, 5.5], height: 4.4, nose: 5.4, edge: 1.2,
     axles: [-2.95, 2.95], track: 1.09, radius: .5, tyre: .3, inertia: 10.6,
     distance: 16, eye: 7.8, aim: 2.7, ahead: 5,
     name: 'London bus', speed: 22, acceleration: 4, brake: 10, reverse: 5, grip: 7, corner: .65, lean: .008,
-    gears: [5, 9, 14, 21], idle: 630, revs: 2350, tone: 160
+    gears: [5, 9, 14, 21], idle: 630, revs: 2350, tone: 160,
+    seat: { at: [-.68, 1.05, 4.38], back: .08, wheel: [-.68, 1.42, 4.8], ring: .22, tilt: 1 }
   },
   {
     id: 3, model: tourer, colour: 0x939da2, body: [.85, 2.3], height: 1.35, nose: 2.24, edge: .8,
     axles: [-1.32, 1.17], track: .73, radius: .335, tyre: .21, inertia: 2,
     distance: 8, eye: 3, aim: 1, ahead: 3.2,
     name: 'Grand tourer', speed: 52, acceleration: 16, brake: 23, reverse: 11, grip: 10, corner: 1.9, lean: .001,
-    gears: [10, 18, 27, 39, 51], idle: 750, revs: 4100, tone: 245
+    gears: [10, 18, 27, 39, 51], idle: 750, revs: 4100, tone: 245,
+    seat: { at: [-.34, .36, -.36], back: .3, wheel: [-.34, .87, -.03], ring: .17, tilt: .4 }
   }
 ];
+
+const lining = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), black = linear(0x050606);
 
 export function glowTexture(inner, outer) {
   const canvas = document.createElement('canvas');
@@ -62,31 +68,37 @@ export function vehicleSign(text, width, height, ink, backing, lit = false) {
   return new THREE.Mesh(...signFaces.get(key));
 }
 
-// Bake the positions of fixed parts into one mesh per material.
-function merge(group) {
+// Bake the positions of fixed parts into one mesh per material. Parts with a colour instead of a material belong to the inside,
+// and all of them make one mesh.
+function merge(group, cabin) {
   const parts = new Map();
   for (const mesh of group.children) {
     mesh.updateMatrix();
     const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
     g.deleteAttribute('uv');
     g.applyMatrix4(mesh.matrix);
-    if (!parts.has(mesh.material)) parts.set(mesh.material, []);
-    parts.get(mesh.material).push(g);
+    const look = mesh.material.isColor ? lining : mesh.material;
+    if (look === lining) g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => mesh.material.toArray()).flat(), 3));
+    if (!parts.has(look)) parts.set(look, []);
+    parts.get(look).push(g);
   }
   group.clear();
   for (const [material, pieces] of parts) {
     const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
-    mesh.castShadow = !material.transparent;
-    group.add(mesh);
+    mesh.castShadow = !material.transparent && material !== lining;
+    mesh.receiveShadow = material === lining;
+    (material === lining ? cabin : group).add(mesh);
   }
 }
 
 export function buildVehicle(spec) {
-  const car = new THREE.Group(), body = new THREE.Group(), signs = [];
+  const car = new THREE.Group(), body = new THREE.Group(), cabin = new THREE.Group(), signs = [];
   const paint = new THREE.MeshPhysicalMaterial({ color: linear(spec.colour), metalness: spec.model === tourer ? .45 : .1,
     roughness: .4, clearcoat: .3, clearcoatRoughness: .15 });
   const trim = new THREE.MeshStandardMaterial({ color: linear(0x15171b), metalness: .3, roughness: .45 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: linear(0x101a23), metalness: .12, roughness: .17, clearcoat: .55 });
+  const dark = new THREE.MeshPhysicalMaterial({ color: linear(0x101a23), metalness: .12, roughness: .17, clearcoat: .55 });
+  const glass = dark.clone();
+  glass.setValues({ transparent: true, opacity: .44, envMapIntensity: 1.35, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   const rubber = new THREE.MeshStandardMaterial({ color: linear(0x101113), roughness: .94 });
   const rim = new THREE.MeshStandardMaterial({ color: linear(0xc9ced3), metalness: .85, roughness: .25 });
   const tail = new THREE.MeshBasicMaterial({ color: linear(0xc72825) });
@@ -168,8 +180,12 @@ export function buildVehicle(spec) {
     part(new THREE.CircleGeometry(radius * 1.09, 24, -.4, Math.PI + .8), trim, x, radius, axle).rotation.y = side * Math.PI / 2;
     part(new THREE.TorusGeometry(radius * 1.1, radius * .044, 6, 20, Math.PI), paint, x, radius, axle).rotation.y = side * Math.PI / 2;
   }
-  merge(body);
-  body.add(...signs);
+  // The steering wheel, in front of the seat.
+  const { wheel: [x, y, z], ring, tilt } = spec.seat;
+  part(new THREE.TorusGeometry(ring, .014, 6, 28), black, x, y, z).rotateX(tilt);
+  box(black, 1.85 * ring, .026, .03, x, y, z);
+  merge(body, cabin);
+  body.add(...signs, cabin);
   car.add(body);
 
   // All four wheels share the same tyre, rim and spokes. Only their transforms change.
@@ -201,6 +217,15 @@ export function buildVehicle(spec) {
       box(rim, tyre + .016, radius * .045, radius * 1.16, 0, 0, 0, wheel).rotation.x = k * Math.PI / spokes;
     }
     cylinder(rim, radius * (spec.model === tourer ? .21 : .42), tyre + .023, 16);
+    for (const side of [-1, 1]) {
+      const x = side * (tyre / 2 + .006);
+      part(new THREE.TorusGeometry(.68 * radius, .03 * radius, 6, 32), rim, x, 0, 0, wheel).rotateY(Math.PI / 2);
+      if (spec.model === tourer) for (let i = 0; i < 3; i++) box(rim, .02, .05 * radius, .5 * radius, x + .012 * side, 0, 0, wheel).rotation.x = i * Math.PI / 3;
+      else for (let i = 0; i < 10; i++) {
+        const angle = i * Math.PI / 5;
+        part(new THREE.CylinderGeometry(.016, .016, .03, 6), trim, x + .008 * side, .33 * radius * Math.cos(angle), .33 * radius * Math.sin(angle), wheel).rotateZ(Math.PI / 2);
+      }
+    }
   }
   merge(wheel);
   const wheels = wheel.children.map(({ geometry, material }) => {
@@ -225,7 +250,14 @@ export function buildVehicle(spec) {
     for (const mesh of wheels) mesh.instanceMatrix.needsUpdate = true;
   }
   spin(0, 0);
-  return { car, body, tail, spin };
+  // Dark glass hides the inside, which costs less to draw.
+  const pane = body.children.find(({ material }) => material === glass);
+  function simple(on) {
+    cabin.visible = !on;
+    pane.material = on ? dark : glass;
+    pane.castShadow = on;
+  }
+  return { car, body, cabin, tail, spin, simple };
 }
 
 function bus({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, sign, plate }) {
@@ -295,11 +327,10 @@ function bus({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, pan
 
 function smallCar({ paint, trim, glass, rim, lamp, tail, amber, part, box, disc, shell, panel, plate }) {
   const roof = new THREE.MeshStandardMaterial({ color: linear(0xbab49e), roughness: .32 });
-  const seats = new THREE.MeshStandardMaterial({ color: linear(0x32190e), roughness: .82 });
+  const seats = linear(0x32190e);
   paint.setValues({ metalness: .36, roughness: .26, clearcoat: .85, clearcoatRoughness: .12 });
   trim.color.copy(linear(0x050606));
   rim.color.copy(linear(0x898d8c));
-  glass.setValues({ transparent: true, opacity: .44, envMapIntensity: 1.35, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
 
   // Narrow sills, a rolled shoulder and a separate bonnet above the grille.
   shell(paint, [[.165,.598,-1.37,1.36,.13], [.22,.651,-1.445,1.43,.16],
@@ -340,7 +371,7 @@ function smallCar({ paint, trim, glass, rim, lamp, tail, amber, part, box, disc,
     // Seat backs, head restraints and wipers.
     shell(seats, [[.786,.244,-.339,-.181,.05], [.945,.214,-.374,-.253,.05],
       [.985,.18,-.37,-.277,.045]], .282 * s, 4, true);
-    box(trim, .12, .077, .023, .282 * s, 1, -.323);
+    box(black, .12, .077, .023, .282 * s, 1, -.323);
     shell(seats, [[1.01,.115,-.392,-.275,.05], [1.108,.121,-.397,-.28,.053],
       [1.138,.088,-.38,-.296,.04]], .282 * s, 4, true);
     box(trim, .352, .014, .018, .205 * s, .837, .678).rotation.z = .062;
@@ -367,16 +398,14 @@ function smallCar({ paint, trim, glass, rim, lamp, tail, amber, part, box, disc,
   }
   shell(seats, [[.784,.533,-1.123,-.925,.087], [.894,.496,-1.148,-.997,.073],
     [.924,.456,-1.13,-1.032,.045]], 0, 6, true);
-  box(trim, .972, .024, .195, 0, .85, -1.221);
+  box(black, .972, .024, .195, 0, .85, -1.221);
   for (let i = 0; i < 6; i++) {
     const y = .9 + i * .046;
     box(trim, .831, .002, .003, 0, y, -1.346 + (y - .79) * .402);
   }
-  box(trim, 1.086, .079, .215, 0, .817, .514);
-  part(new THREE.TorusGeometry(.156, .014, 6, 28), trim, -.292, .862, .296).rotateX(.44);
-  box(trim, .288, .026, .043, -.292, .862, .296);
-  box(trim, .174, .055, .031, 0, 1.181, .393);
-  box(trim, .018, .083, .023, 0, 1.218, .393);
+  box(black, 1.086, .079, .215, 0, .817, .514);
+  box(black, .174, .055, .031, 0, 1.181, .393);
+  box(black, .018, .083, .023, 0, 1.218, .393);
   panel(rim, .783, .269, .061, 0, .501, 1.466);
   panel(trim, .749, .239, .049, 0, .501, 1.469);
   for (let i = 0; i < 8; i++) box(rim, .717, .007, .014, 0, .404 + i * .028, 1.478);
