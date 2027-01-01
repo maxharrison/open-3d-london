@@ -1,0 +1,67 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-prince-edward-theatre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529795,
+          181070
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/prince-edward-theatre.glb",
+        "sha256": "1354045df373957191ab52bdf77f9054cead3ee1e13cd850066e30d21cc75f40",
+        "far": "models/prince-edward-theatre-far.glb",
+        "far_sha256": "575954d0970e52c9c3b598e5aa4a2fec1bab57b9ddf8d9266d08e6ecffaa7838",
+        "landmark": true,
+        "replaces": {
+          "way/149173474": 17
+        },
+        "source": "OSM way/149173474 v17 for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the fronts.",
+        "reason": "The loggia of brick piers, the pale top floor with shutters below wide eaves and the granite foot cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Prince_Edward_Theatre_-_geograph.org.uk_-_2172990.jpg",
+            "author": "Philip Halling",
+            "date": "2010-11-20",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Prince_Edward_Theatre,_Old_Compton_Street,_December_2022.jpg",
+            "author": "No Swan So Fine",
+            "date": "2022-12-14",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Prince_Edward_Theatre_-_geograph.org.uk_-_5970266.jpg",
+            "author": "N Chadwick",
+            "date": "2018-08-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Prince_Edward_Theatre_-_geograph.org.uk_-_5970259.jpg",
+            "author": "N Chadwick",
+            "date": "2018-08-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Prince_Edward_Theatre_2025-01-27.jpg",
+            "author": "Matt Brown",
+            "date": "2025-01-27 12:31:01",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

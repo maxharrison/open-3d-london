@@ -1,0 +1,242 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-square-east",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529133,
+          182087
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-square-east.glb",
+        "sha256": "a206d3107666d13cc72376c41aa4fb5e20a1798f400bd991ff39afe45476f4eb",
+        "far": "models/fitzroy-square-east-far.glb",
+        "far_sha256": "fa2ff9184384c6a470e496a5c6cee6143933433fabe57742f18d4b01d8f20b41",
+        "alone": true,
+        "level": 28.2,
+        "replaces": {
+          "way/420120023": 9,
+          "way/420120031": 4,
+          "way/420120030": 3,
+          "way/420120024": 3,
+          "way/420120032": 4,
+          "way/420120022": 4,
+          "way/420120029": 3,
+          "way/420120028": 3,
+          "way/426232629": 6
+        },
+        "source": "OSM way/426232629 v6 and the ways of its neighbours for the plan, EA 1 m LiDAR (first return DSM) for the parapets, the roofs and the backs, and the listed photos for the fronts.",
+        "reason": "One of the two sides that Robert Adam built in Portland stone. It stands alone because the sunk areas with their railings reach into the pavement.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_E.jpg",
+            "author": "User:Mahlum",
+            "date": "2007-02-21",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:No4_Fitzroy_Sq.jpg",
+            "author": "ShebaFra21",
+            "date": "2015-04-04 08:21:28",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:SIR_CHARLES_EASTLAKE_-_7_Fitzroy_Square_Fitzrovia_London_W1T_5HL.jpg",
+            "author": "Spudgun67",
+            "date": "2015-07-07 18:42:39",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_Geograph-2659047-by-Stephen-Richards.jpg",
+            "author": "Stephen Richards",
+            "date": "2011-05-21",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Georgian_Group,_6_Fitzroy_Square,_London-5707046970.jpg",
+            "author": "Paul Wilkinson",
+            "date": "2011-04-07",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance-Fitzroy-Square-6.jpg",
+            "author": "The Georgian Group, London.",
+            "date": "2011-04-20 11:50:52",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-square-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529133,
+          182087
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-square-south.glb",
+        "sha256": "da6ba958bdd657d118945cec0c690ff250ad017031cda51d585ebd0dc0d3f59f",
+        "far": "models/fitzroy-square-south-far.glb",
+        "far_sha256": "f00ac1a4b4fcbbddd30150688f0b608ab606f202de936a9290322d0fd6922a12",
+        "alone": true,
+        "level": 28.2,
+        "replaces": {
+          "way/40860201": 7
+        },
+        "source": "OSM way/40860201 v7 for the plan, EA 1 m LiDAR (first return DSM) for the parapets, the roofs and the backs, and the listed photos for the fronts.",
+        "reason": "The other side that Robert Adam built in Portland stone. It stands alone because the sunk areas with their railings reach into the pavement.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:33-40_Fitzroy_Square_(North_Face_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-06-28 16:18:01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_S.jpg",
+            "author": "User:Mahlum",
+            "date": "2007-02-21",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:33_Fitzroy_Square,_W1_-_geograph.org.uk_-_5696427.jpg",
+            "author": "Mike Quinn",
+            "date": "2018-02-21",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-square-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529133,
+          182087
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-square-north.glb",
+        "sha256": "969361f99c4c8942bd92f1fbdd64604bd2dd15507eb5f55628b59f5c300b0241",
+        "far": "models/fitzroy-square-north-far.glb",
+        "far_sha256": "a86a73aefd9b6af95b7e863a8172e68933164cb0eae3559017d1a7993da523b2",
+        "alone": true,
+        "level": 28.2,
+        "replaces": {
+          "way/420411279": 3,
+          "way/420411278": 3,
+          "way/420411276": 1,
+          "way/420411275": 3,
+          "way/420411273": 3,
+          "way/420411264": 9,
+          "way/420411271": 3,
+          "way/420411267": 2
+        },
+        "source": "OSM way/420411279 v3 and the ways of its neighbours for the plan, EA 1 m LiDAR (first return DSM) for the parapets, the roofs and the backs, and the listed photos for the fronts.",
+        "reason": "The stuccoed north side closes the square. It stands alone because the sunk areas with their railings reach into the pavement.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_July_2018_01.jpg",
+            "author": "Philafrenzy",
+            "date": "2018-07-21 12:35:36",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_July_2018_02.jpg",
+            "author": "Philafrenzy",
+            "date": "2018-07-21 12:35:41",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_N.jpg",
+            "author": "User:Mahlum",
+            "date": "2007-02-21",
+            "licence": "Public domain"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-square-west",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          529133,
+          182087
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-square-west.glb",
+        "sha256": "a0234dec90e79d0b19d867b6a6c77c729331b3c490dd418341e5954afd20bd17",
+        "far": "models/fitzroy-square-west-far.glb",
+        "far_sha256": "9d92ce9a8c54a1ee173f05fea17f61584dfb029eea2023042835624a59e2ccd2",
+        "alone": true,
+        "level": 28.2,
+        "replaces": {
+          "way/435928180": 4,
+          "way/1386072203": 4,
+          "way/1386072193": 1,
+          "way/40859812": 10,
+          "way/1386072194": 3,
+          "way/1386072195": 3,
+          "way/1386072196": 3,
+          "way/1386072197": 3,
+          "way/1386072198": 2,
+          "way/1386072199": 4,
+          "way/1386072200": 2,
+          "way/1386072201": 4,
+          "way/435928147": 2
+        },
+        "source": "OSM way/435928180 v4 and the ways of its neighbours for the plan, EA 1 m LiDAR (first return DSM) for the parapets, the roofs and the backs, and the listed photos for the fronts.",
+        "reason": "The stuccoed west side with its columns closes the square. It stands alone because the sunk areas with their railings reach into the pavement.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:20-32_Fitzroy_Square,_London_-_geograph.org.uk_-_6533971.jpg",
+            "author": "Andrew Abbott",
+            "date": "2020-07-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_W.jpg",
+            "author": "User:Mahlum",
+            "date": "2007-02-21",
+            "licence": "Public domain"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_-_geograph.org.uk_-_7176167.jpg",
+            "author": "N Chadwick",
+            "date": "2022-03-27",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Square_(west_side),_W1_-_geograph.org.uk_-_5697292.jpg",
+            "author": "Mike Quinn",
+            "date": "2018-02-21",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

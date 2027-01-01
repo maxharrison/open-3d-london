@@ -1,0 +1,68 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-cambridge-theatre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530100,
+          181070
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/cambridge-theatre.glb",
+        "sha256": "bcce9bf3df2b2032011c069df2c44a40913e739a61a81ec622f2cfba427b9e61",
+        "far": "models/cambridge-theatre-far.glb",
+        "far_sha256": "ec9cb9f2a8e7ef5ad5e356e41b4bfcc7a32c081fb5c9a23b37a05da370dc674b",
+        "landmark": true,
+        "replaces": {
+          "way/149173456": 10,
+          "way/175157363": 3
+        },
+        "source": "OSM way/149173456 v10 and way/175157363 v3 for the plan, EA 1 m LiDAR (first return DSM) for the roofs, and the listed photos for the fronts.",
+        "reason": "The blunt white corner with its open loggia, the framed windows and the brick stage house cannot be described with tags.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cambridge_Theatre,_London,_28_July_2016_01.jpg",
+            "author": "Philafrenzy",
+            "date": "2016-07-28 15:01:57",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cambridge_Theatre,_London,_28_July_2016_03.jpg",
+            "author": "Philafrenzy",
+            "date": "2016-07-28 15:02:13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:RearCambridgeTheatreLondon.JPG",
+            "author": "Blethering Scot",
+            "date": "2013-03-28 13:19:32",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cambridge_Theatre_Day_Shot.jpg",
+            "author": "MrsEllacott",
+            "date": "2014-09-17 12:02:07",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Cambridge_Theater-landscape.JPG",
+            "author": "Bert Seghers",
+            "date": "2014-04-10 18:32:04",
+            "licence": "CC0"
+          }
+        ]
+      }
+    }
+  ]
+}
