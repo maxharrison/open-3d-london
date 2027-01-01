@@ -21,7 +21,7 @@
         "action": "add",
         "alone": true,
         "level": 4,
-        "reason": "Gated escalator banks below the railway concourse.",
+        "reason": "Escalator banks below the railway concourse, with open gates, and the hall of the Waterloo & City line.",
         "photos": [
           {
             "page": "https://commons.wikimedia.org/?curid=119558017",
@@ -32,9 +32,185 @@
         ],
         "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
         "file": "models/halls.glb",
-        "sha256": "d054492e56e6c387ba5496b55368e1e60f1f72c8f6f67b859e3ff09341891b34",
+        "sha256": "17b0038912fc0bd196132982b6590b55be7af18a2a8330b9529ec2603afcb68b",
         "far": "models/halls-far.glb",
-        "far_sha256": "ffd6f6807d9a941ebbded5f2ec260d64e123d551dd847729d76a066af12234d3"
+        "far_sha256": "6c3554e66aceeec8a0b83cc8136a71bf983b6a202484c69200def14933422e23",
+        "opens": [
+          [
+            [
+              531029.52,
+              179919.287
+            ],
+            [
+              531020.414,
+              179924.829
+            ],
+            [
+              531011.388,
+              179910.0
+            ],
+            [
+              531020.493,
+              179904.458
+            ],
+            [
+              531019.121,
+              179902.203
+            ],
+            [
+              531010.015,
+              179907.745
+            ],
+            [
+              531009.692,
+              179907.216
+            ],
+            [
+              531000.399,
+              179912.873
+            ],
+            [
+              531011.011,
+              179930.307
+            ],
+            [
+              531008.532,
+              179936.229
+            ],
+            [
+              531012.038,
+              179937.995
+            ],
+            [
+              531010.049,
+              179941.942
+            ],
+            [
+              531010.486,
+              179942.163
+            ],
+            [
+              531007.399,
+              179948.289
+            ],
+            [
+              531011.775,
+              179950.494
+            ],
+            [
+              531014.862,
+              179944.368
+            ],
+            [
+              531015.3,
+              179944.588
+            ],
+            [
+              531018.396,
+              179938.444
+            ],
+            [
+              531013.145,
+              179935.798
+            ],
+            [
+              531013.091,
+              179935.905
+            ],
+            [
+              531011.839,
+              179935.275
+            ],
+            [
+              531012.555,
+              179932.844
+            ],
+            [
+              531012.815,
+              179933.271
+            ],
+            [
+              531022.109,
+              179927.614
+            ],
+            [
+              531021.787,
+              179927.084
+            ],
+            [
+              531030.892,
+              179921.542
+            ]
+          ],
+          [
+            [
+              530989.875,
+              179906.156
+            ],
+            [
+              530984.624,
+              179903.509
+            ],
+            [
+              530981.528,
+              179909.653
+            ],
+            [
+              530981.966,
+              179909.874
+            ],
+            [
+              530978.878,
+              179916.0
+            ],
+            [
+              530983.254,
+              179918.205
+            ],
+            [
+              530986.341,
+              179912.079
+            ],
+            [
+              530986.779,
+              179912.3
+            ]
+          ],
+          [
+            [
+              530983.624,
+              179903.005
+            ],
+            [
+              530978.373,
+              179900.359
+            ],
+            [
+              530975.277,
+              179906.503
+            ],
+            [
+              530975.714,
+              179906.724
+            ],
+            [
+              530972.627,
+              179912.85
+            ],
+            [
+              530977.003,
+              179915.055
+            ],
+            [
+              530980.09,
+              179908.929
+            ],
+            [
+              530980.528,
+              179909.149
+            ]
+          ]
+        ]
       }
     },
     {
@@ -462,9 +638,9 @@
         ],
         "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
         "file": "models/city-hall.glb",
-        "sha256": "2c8f857e196ebcf1eb08e2722c0d0f7a5a5afd25f129794f2e079495c3c92b0f",
+        "sha256": "f6229864add90fee3efbaba616ea0a88ab85d85fb45c0ffd0401bb835b1084bc",
         "far": "models/city-hall-far.glb",
-        "far_sha256": "55f900fcd0ccac9ade77ae8fd7419bcc0f66dbec65bc73ed0a7d141d4cca2f36"
+        "far_sha256": "bb38302a14ab2cbf2888dadbcf849c9c02e2e43f6dce12630cff23d6122511cd"
       }
     },
     {
@@ -498,9 +674,9 @@
         ],
         "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
         "file": "models/city-platforms.glb",
-        "sha256": "9e0f81b9950493457222be899e2439dd71fe5d7df6d4b8ac55b234d02484603e",
+        "sha256": "852ab1a22dd2bb1bcc1b92356161a3f6a8cf1f4fdcba2ad30c0d89b015f8f92a",
         "far": "models/city-platforms-far.glb",
-        "far_sha256": "a6f34d1bf623462b05b9653bac03125689906727f4ba8c4a3269f2690448f02e"
+        "far_sha256": "a06333dc69dd576de0a4d6e30df29a0293f1afd8ecddb918a1d78100951b65a1"
       }
     },
     {

@@ -11,6 +11,9 @@ from kit import Model
 class Tube(Model):
     def __init__(self, colours, detail, platform_level):
         super().__init__({name:(colour, .35 if name=='steel' else 0,.72) for name,colour in colours.items()})
+        if 'black' in self.materials:
+            self.materials['cap'] = self.materials['black']
+            self.tris['cap'] = []
         self.detail = detail
         self.platform_level = platform_level
 
@@ -186,8 +189,6 @@ def lining(m,rail,P,a,b,profile,mat):
 
 def tunnel_caps(m,rail,P,bore,ends=None):
     """The viewer skips cap faces where a running tunnel continues."""
-    m.materials['cap'] = m.materials['black']
-    m.tris.setdefault('cap',[])
     for x in ends or rail.ends:
         centre = point(rail.at(x,(bore[0][0]+bore[-1][0])/2),P)
         for a,b in zip(bore,bore[1:]+bore[:1]):

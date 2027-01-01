@@ -88,8 +88,8 @@ def halls(m):
         flight(m,axis,np.hypot(a-x,b-y),h,M,2.55,True)
         gates(m,axis,h,.13)
         if h==0:
-            # A closed, plain gate at the boundary with the main-line model.
-            exits = [portal(x,y,2.55)]
+            # The gate at the boundary with the main-line model is open.
+            exits = [portal(x,y,2.55),portal(x-7,y,2.3)]
             if y==-22:
                 exits.append(portal(-65.65,-19,1.1,False))
             hall(m,grid,s.box(x-7,y-3,x,y+3),0,exits,[])
@@ -333,7 +333,7 @@ def city_hall(m):
     edge = [local(city.at(88,v)) for v in (-11.4,-8.6)]
     join = portal(-65.65,-19,1.1,False)
     hall(m,grid,s.Polygon([*join,(-64.55,-15.2),edge[1],edge[0],(-66.75,-17.6)]),0,[edge,join],[])
-    hall(m,city,s.box(77,-12,88,12),0,[portal(88,-10,1.4),portal(77,-10,1.4),portal(77,10,1.4)],
+    hall(m,city,s.box(77,-12,88,12),0,[portal(88,-10,1.4),portal(88,0,2.3),portal(77,-10,1.4),portal(77,10,1.4)],
          [(79,-11,79.25,11),(85,-11,85.25,11)])
     city.box(m,'blue',87.72,87.87,-2.4,2.4,2.55,2.94)
     for y in (-2.4,2.4):
