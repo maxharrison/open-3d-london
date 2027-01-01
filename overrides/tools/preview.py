@@ -160,7 +160,7 @@ def place(folder, entry, finished, raw, out, far):
             print(f"{path.name}: {count} triangles, {size} bytes{', OVER THE LIMIT' if over else ''}")
             shown = folder / props["far"] if far and "far" in props else path
             save(out / f"model_{name}{'_far' if file == 'far' else ''}.js", "model", shown.read_bytes())
-    model = {"file": folder / props["file"], "barriers": props.get("barriers", [])} | ({"far": 1} if "far" in props else {})
+    model = {"file": folder / props["file"], "barriers": props.get("barriers", [])} | ({"far": folder / props["far"]} if "far" in props else {})
     kind = 1 if "bridge" in props else 2 if "alone" in props else 0
     under = list(props.get("replaces", props.get("on", {})))
     shapes = outlines(under, raw, out)
