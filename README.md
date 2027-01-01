@@ -154,6 +154,8 @@ Coordinates are converted with the [Ordnance Survey's OSTN15 grid](https://www.o
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licensed under the ODbL. [Greater London extract from Geofabrik](https://download.geofabrik.de/europe/united-kingdom/england/greater-london.html).
 
+Some house fronts were read from street photos on [Mapillary](https://www.mapillary.com), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 Textures from [Poly Haven under CC0](https://polyhaven.com/license) include [Clean Asphalt](https://polyhaven.com/a/clean_asphalt), [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02), [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry), [Grass Ground](https://polyhaven.com/a/grass_ground), [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01) and [Square Cobblestone](https://polyhaven.com/a/square_cobblestone).
 
 Wall textures also come from Poly Haven under CC0. They are [Brick Wall 09](https://polyhaven.com/a/brick_wall_09), [Sandstone Blocks 08](https://polyhaven.com/a/sandstone_blocks_08), [Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) and [Grey Plaster 02](https://polyhaven.com/a/grey_plaster_02).
