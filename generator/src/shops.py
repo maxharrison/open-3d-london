@@ -87,11 +87,13 @@ def numbers(text):
 
 
 def on_ground(tags):
-    """Whether a shop is on the ground floor, as far as OSM says."""
+    """Whether a shop is on the ground floor, as far as OSM says, or None where that is open. Some people count from 1."""
     levels = str(tags.get("level", tags.get("addr:floor", ""))).split(";")
     if tags.get("location") == "underground" or tags.get("indoor") == "yes" or str(tags.get("layer", 0))[0] == "-":
         return False
-    return not levels[0] or any(re.fullmatch(r"0(\.0|\.5)?|G|ground", level.strip()) for level in levels)
+    if not levels[0] or any(re.fullmatch(r"0(\.0|\.5)?|G|ground", level.strip()) for level in levels):
+        return True
+    return None if levels == ["1"] else False
 
 
 def shops(extract):
@@ -157,7 +159,7 @@ class Streets:
 
 def place(tags, point, near, streets):
     """The front of a shop and the wall for its name, as (front, wall, a, b), or why there is none."""
-    if not on_ground(tags):
+    if on_ground(tags) is False:
         return "on another floor"
     around = [front for front in near if front.area.dwithin(point, OUTSIDE)]
     inside = [front for front in around if front.area.dwithin(point, .01)]
@@ -233,7 +235,7 @@ def main(extract, every):
     for row in json.loads(text[text.index("(") + 1:text.rindex(")")]):
         for key, rows in row[9].items():
             hidden[key] |= set(rows)
-    near, own, why = {}, defaultdict(list), Counter()
+    near, own, alone, why = {}, defaultdict(list), Counter(), Counter()
     streets, houses = Streets(extract), Houses(extract)
     for tags, point, key in shops(extract):
         x, y = np.array(point.coords[0])
@@ -255,13 +257,18 @@ def main(extract, every):
         else:
             front, wall, a, b = spot
             at = float(np.clip((np.array([x, y]) - a) @ (b - a) / np.linalg.norm(b - a), 0, np.linalg.norm(b - a)))
-            own[front.cell, front.number, wall].append((at, name, key, front, a, b))
+            unsure = on_ground(tags) is None
+            own[front.cell, front.number, wall].append((at, name, key, front, a, b, unsure))
+            alone[front.cell, front.number] += 1
 
     signs = defaultdict(list)
-    for (cell, *_), here in sorted(own.items()):
-        once = {name.lower(): row for row in sorted(here, key=lambda row: row[:3], reverse=True) for name in [row[1]]}
+    for (cell, number, _), here in sorted(own.items()):
+        # A shop on level 1 is most likely on the ground floor where it is the only one in a building with a shopfront.
+        below = [row for row in here if not row[6] or alone[cell, number] == 1 and row[3].sign is not None]
+        why["on another floor"] += len(here) - len(below)
+        once = {name.lower(): row for row in sorted(below, key=lambda row: row[:3], reverse=True) for name in [row[1]]}
         here = sorted(once.values(), key=lambda row: row[:3])
-        for i, (at, name, key, front, a, b) in enumerate(here):
+        for i, (at, name, key, front, a, b, _) in enumerate(here):
             # Shops beside each other share the wall, each up to the middle between two of them.
             low = (here[i - 1][0] + at) / 2 if i else 0
             high = (here[i + 1][0] + at) / 2 if i + 1 < len(here) else float(np.linalg.norm(b - a))
