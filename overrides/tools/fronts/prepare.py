@@ -16,6 +16,7 @@ import mapillary
 import numpy as np
 import rasterio
 import shapely as s
+from ground import height
 from mapillary import ROOT
 from place import Street, unit
 from rasterio.features import rasterize
@@ -240,6 +241,11 @@ def main():
             about, shape = shapes[front["house"]]
             shape = max(s.get_parts(shape), key=lambda part: part.area)
             pavement, strips, stacks = roofs(street, front, shape)
+            # Where the survey has a pit between the houses, take the ground of the map.
+            way = unit(front["b"] - front["a"])
+            ground = height((front["a"] + front["b"]) / 2 + np.array([way[1], -way[0]]) * .8, pavement)
+            if ground is not None and abs(off := ground - pavement) > .4:
+                pavement, strips, stacks = round(ground, 2), [[*strip[:2], round(strip[2] - off, 1)] for strip in strips], [[*stack[:3], round(stack[3] - off, 1)] for stack in stacks]
             house = houses.setdefault(front["house"], {
                 "id": front["house"], "name": about.get("name"), "kind": use(about), "number": tag({"properties": about}, "addr:housenumber"), "plan": np.round(shape.exterior.coords, 2).tolist(), "fronts": [],
                 "others": [other for _, other in street.houses]})

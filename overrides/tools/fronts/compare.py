@@ -96,7 +96,7 @@ def score(seen, drawn, there):
     tint = [np.stack([np.log(image[..., 0] + 25) - np.log(image[..., 1] + 25), np.log(image[..., 2] + 25) - np.log(image[..., 1] + 25), own / 2], -1) for image, own in zip((seen, drawn), light)]
     weight = gaussian_filter(ok.astype(float), .25 * PPM) + 1e-6
     off = np.sqrt(sum((gaussian_filter(np.where(ok, tint[0][..., k] - tint[1][..., k], 0), .25 * PPM) / weight) ** 2 for k in range(3)))[ok].mean()
-    return round(float(50 * np.clip(np.nanmean(fit) / .6, 0, 1) + 50 * np.clip(1 - off / .6, 0, 1)))
+    return round(float(50 * np.clip(np.nan_to_num(fit).mean() / .6, 0, 1) + 50 * np.clip(1 - off / .6, 0, 1)))
 
 
 def pair(folder, house, front, path, origin, level, read=None):

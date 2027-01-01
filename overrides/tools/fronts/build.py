@@ -15,6 +15,9 @@ import shutil
 from collections import Counter
 
 import numpy as np
+import shapely as s
+from cut import cut
+from ground import openings
 from house import House, as_list
 from mapillary import ROOT
 from rows import likeness, row
@@ -57,6 +60,9 @@ def main():
             barriers, origin = built.save(copy if look else path), built.origin
             ways["as rows" if look else "built by the program"] += 1
         if not look:
+            if ways_through := openings(plan := s.Polygon(house["plan"]).buffer(0)):
+                print(f"{key}: {len(ways_through)} ways through the house")
+                cut(path, plan, np.array(origin), house["base"], ways_through)
             shutil.copy(path, copy)
             model, look = f"models/{path.name}", likeness(house, path, np.array(origin))
         copy.with_suffix(".json").write_text(json.dumps({"origin": [int(v) for v in origin]}))
