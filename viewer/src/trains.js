@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { modelMaterial } from './models.js';
+import { lay, place } from './rails.js';
 import { read } from './read.js';
 import { CAR, CARS, DIVIDERS, DOORS, FLOOR, LEAF, PITCH, POLES, SEATS, SIDE, SINGLES, carGlass, carShape, glassMaterial, leafGlass, leafShape, noseShape, tunnelShape } from './train-shape.js';
 import { EVERY, LAST, OPEN, courseOf, trainAt } from './timetable.js';
@@ -62,21 +63,6 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       console.error(error);
       setTimeout(() => { loaded = undefined; }, 20000);
     });
-  }
-  // The point so many metres along a track.
-  function place({ points, along }, s, to = new THREE.Vector3()) {
-    let low = 0, high = along.length - 1;
-    while (high - low > 1) {
-      const middle = (low + high) >> 1;
-      if (along[middle] <= s) low = middle;
-      else high = middle;
-    }
-    return to.lerpVectors(points[low], points[high], (s - along[low]) / (along[high] - along[low]));
-  }
-  // What runs on two points of a track lies between them and looks ahead.
-  function lay(row, s, reach) {
-    const back = place(row, s - reach), front = place(row, s + reach), middle = back.clone().lerp(front, .5);
-    return { middle, yaw: Math.atan2(front.x - back.x, front.z - back.z), tilt: Math.atan2(front.y - back.y, Math.hypot(front.x - back.x, front.z - back.z)) };
   }
   // The place on a track that is nearest to a point: metres along it, metres beside it, and the height of the rails.
   function nearest({ points, along }, x, z) {
@@ -306,6 +292,8 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     // Use the clock of a room, which gives the time in seconds.
     share(clock) { shared = clock; },
     get sharing() { return sharing; },
+    // The time for trains in the open, which run all the time.
+    clock: () => shared ? shared() : Date.now() / 1000,
     // Trains do not stop for a person on the track. The place on the nearest platform for whoever is about to be hit.
     escape(person) {
       for (const { row, s, speed } of all()) {

@@ -50,6 +50,8 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `collide.js` | Ground heights, walls, roofs and the camera's line of sight |
 | `models.js` | Hand-made 3D models |
 | `trains.js`, `timetable.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, where they are at any time, their tunnels, and the shapes and sounds of them |
+| `rails.js` | Places along a track, for all trains |
+| `surface.js`, `surface-shape.js` | Trains in the open, as a trial. They run only on a map with `"surface": true` in `index.js`. [TRAINS.md](../generator/TRAINS.md) has more. |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |

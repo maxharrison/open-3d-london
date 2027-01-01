@@ -7,7 +7,7 @@ import { linear } from './materials.js';
 export const CAR = 17.77, PITCH = 18.02, CARS = 6, FLOOR = .98, DOORS = [-3.15, 3.15], LEAF = .703, SIDE = 1.294;
 export const SINGLES = [-7.97, 7.97];
 
-const paint = (hex, rough = .7, metal = 0, lamp = 0) => ({ colour: linear(hex).toArray(), finish: [255 * rough, 255 * metal, lamp, 0] });
+export const paint = (hex, rough = .7, metal = 0, lamp = 0) => ({ colour: linear(hex).toArray(), finish: [255 * rough, 255 * metal, lamp, 0] });
 const LINING = { colour: [.034, .031, .029], finish: [184, 0, 0, 0] }, STEEL = { colour: [.319, .319, .319], finish: [184, 89, 0, 0] },
   WOOD = { colour: [.067, .036, .023], finish: [184, 0, 0, 0] }, LAMP = { colour: [1, 1, .94], finish: [184, 0, 60, 0] };
 const BODY = paint(0xcacac4, .45), DOOR = paint(0xbe060a, .42), BLUE = paint(0x020932), INSIDE = paint(0xcac7b5),
@@ -16,7 +16,7 @@ const BODY = paint(0xcacac4, .45), DOOR = paint(0xbe060a, .42), BLUE = paint(0x0
   THREAD = [paint(0x13469a), paint(0x561236), paint(0x386579)];
 
 // Collect flat faces, with the attributes that models.js reads.
-function collect() {
+export function collect() {
   const position = [], normal = [], color = [], finish = [], index = [], a = new THREE.Vector3(), b = new THREE.Vector3();
   // The corners run anticlockwise, seen from the front.
   function face(corners, { colour, finish: look }, normals) {
@@ -75,7 +75,7 @@ for (const s of [-1, 1]) for (const [a, b] of BAYS) {
 }
 
 // Extrude a section along the car, averaging the normals at each bend.
-function sweep(face, path, from, to, look) {
+export function sweep(face, path, from, to, look) {
   const normals = path.map(([x, y], i) => {
     const [a, b] = path[i - 1] ?? [x, y], [c, d] = path[i + 1] ?? [x, y], length = Math.hypot(d - b, c - a);
     return [(d - b) / length, (a - c) / length, 0];
@@ -87,7 +87,7 @@ function sweep(face, path, from, to, look) {
 }
 
 // Round stock along y, z or x.
-function rod(face, axis, x, y, z, radius, length, look) {
+export function rod(face, axis, x, y, z, radius, length, look) {
   const point = (a, b, c) => axis === 'y' ? [x + b, y + c, z + a] : axis === 'z' ? [x + a, y + b, z + c] : [x + c, y + a, z + b];
   const count = radius > .1 ? 16 : 8;
   for (let i = 0; i < count; i++) {

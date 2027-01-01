@@ -46,8 +46,8 @@ DOWN, UP, SIDE, MOUTH = .7, 3.6, 2.2, 12
 TOGETHER = 600
 # A tunnel gives way to a model by this many metres at most. What is further in the way has to move itself.
 GIVE = 2
-# Two stations with a longer way between them have too many others in the middle that have no model yet.
-NEXT = 2200
+# The longest way between two stations with a model. A train runs through those between them without a stop.
+NEXT = 8000
 # A corner of the track lies at most this far from the smooth course, in metres.
 CLOSE = .03
 # Lines with other trains and other tunnels than the deep Tube, which the page does not have yet.
@@ -198,12 +198,17 @@ def links(network, tracks):
     """Which station track follows which, with the way between them, and how well they hang together."""
     lost = 1e6
     cost, between = np.zeros((len(tracks),) * 2), {}
+    # The piece of OSM at the end of each station track, as its two points.
+    middle = [{tuple(network.points[k]) for _, *piece in network.pieces(track, -1)[:1] for k in piece} for track in tracks]
     for i, one in enumerate(tracks):
         others = [j for j, two in enumerate(tracks) if (
             two["station"] != one["station"] and len({one.get("branch"), two.get("branch")} - {None}) < 2
             or j != i and one.get("loop") == f"to platform {two['platform']}")]
         for j, way in zip(others, network.route(one, [tracks[j] for j in others])):
-            if way is not None:
+            # A train stops at every station that has a model.
+            if way is not None and not any(
+                    piece and piece <= set(map(tuple, way)) for two, piece in zip(tracks, middle)
+                    if two["station"] not in (one["station"], tracks[j]["station"])):
                 cost[i, j], between[i, j] = lengths(way)[-1] - lost, way
     pairs = [(i, j) for i, j in zip(*linear_sum_assignment(cost)) if (i, j) in between]
     return sum(cost[pair] for pair in pairs), {int(i): (int(j), between[i, j]) for i, j in pairs}
@@ -382,8 +387,10 @@ def crossings(tracks):
         for number in np.unique(label):
             same = [own[k] for k in np.flatnonzero(label == number)]
             drop, layer = (np.mean([row[k] for row in same]) for k in (3, 4))
-            for i, j, place, *_ in same:
-                found[i, j].append((place, 1 if (layer if abs(drop) < ABOVE / 2 and layer else drop) > 0 else -1))
+            usual = layer if abs(drop) < ABOVE / 2 and layer else drop
+            for i, j, place, own_drop, _ in same:
+                # Two that the stations already keep apart stay as they are.
+                found[i, j].append((place, 1 if (own_drop if abs(own_drop) > ABOVE else usual) > 0 else -1))
     return found
 
 

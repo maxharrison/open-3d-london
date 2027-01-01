@@ -14,7 +14,7 @@ In this order:
    - Deeper recesses in the fronts of the Barbican, if Modeller still wants them.
    - Everything under **Faults to fix** that is done until then. Do those first that many people see.
 4. [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-5. [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
+5. [ ] All the trains, as [TRAINS.md](TRAINS.md) plans. The maintainer decides about the trial and the format first. Then mend the heights of tracks: 10 places are left on the live map, and `services.py` lists them. The worst is a climb of 7.1 m at E533301 N181794.
 6. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
@@ -103,6 +103,13 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2027-01-01: The list of trains, four deep lines and a trial in the open
+
+- Central, Victoria and Piccadilly run through between the stations with a model, and pass the others without a stop. `lines.py` joined stations only up to 2.2 km apart. Ridden from end to end in both directions with `tube.py`, like all other lines.
+- Two lines that cross in a station keep the order of the station. Before, the crossings near by could outvote it, and then the tunnels at King's Cross found no place.
+- No tunnel cuts another one, a model or the ground. That was checked every metre. The stops of the Northern, Bakerloo and Waterloo & City lines are the same, and their tracks moved by at most 1.7 m, near King's Cross.
+- `services.py` and `surface.py` are new. [TRAINS.md](TRAINS.md) has the list, the tracks, the trial and the plan.
 
 ### 2027-01-01: Shop names, real fronts and a handover
 
