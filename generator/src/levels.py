@@ -208,10 +208,11 @@ def observe(net, dsm, dtm, buildings):
     yard = np.array([row[5].get("service") in ("yard", "siding") for row in net.rows])[net.way]
     height = np.where(track & ~hidden & ~yard, deck, height)
     trust[track & hidden & ~yard] = .01
-    trust[ragged(net, height)] = 0
+    edge, top = ragged(net, height)
+    trust[edge] = 0
     trust[trains(net, height, trust)] = 0
     trust[strays(net, height, trust, ground)] = 0
-    share(net, height, trust)
+    share(net, height, trust, edge, top)
     meet(net, height, trust, ground)
     # The bare ground survey often cuts away the abutment, so trust the ground less near a bridge.
     joints = np.intersect1d(net.node[net.raised], net.node[~net.raised])
@@ -244,24 +245,27 @@ def observe(net, dsm, dtm, buildings):
 
 def ragged(net, height):
     """Samples of railways on a viaduct where the survey jumps up and down within a few metres. OSM can have a track beside
-    the edge of its deck, and then the survey shows now the deck and now the ground."""
+    the edge of its deck, and then the survey shows now the deck and now the ground. Also return the highest there."""
     rail = np.flatnonzero(net.rail & net.raised & np.isfinite(height))
     if not len(rail):
-        return rail
+        return rail, height[rail]
     places = np.column_stack((net.xy, net.way * 1000))[rail]
     near = cKDTree(places).query_ball_point(places, 12)
-    return rail[[np.ptp(height[rail[j]]) > RAGGED for j in near]]
+    jumps = np.array([np.ptp(height[rail[j]]) > RAGGED for j in near])
+    return rail[jumps], np.array([height[rail[j]].max() for j in near])[jumps]
 
 
-def share(net, height, trust):
-    """Give a track on a viaduct without a trusted height that of the track beside it, because they share one bed."""
+def share(net, height, trust, edge, top):
+    """Give a track at the edge of its viaduct the height of the track beside it, because they share one bed.
+    top has the highest that the survey shows within a few metres, which is the deck. A lower track beside it is another."""
     rail = net.rail & net.raised
-    known, lost = np.flatnonzero(rail & (trust > .5)), np.flatnonzero(rail & (trust == 0))
+    known, lost = np.flatnonzero(rail & (trust > .5)), edge[trust[edge] == 0]
+    top = top[trust[edge] == 0]
     if not len(known) or not len(lost):
         return
     places = np.column_stack((net.xy, net.layer * 1000))
     away, k = cKDTree(places[known]).query(places[lost])
-    near = (away < 5) & (net.way[known[k]] != net.way[lost])
+    near = (away < 5) & (net.way[known[k]] != net.way[lost]) & (height[known[k]] > top - 1.5)
     height[lost[near]], trust[lost[near]] = height[known[k[near]]], .3
 
 
