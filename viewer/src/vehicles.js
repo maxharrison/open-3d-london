@@ -260,69 +260,114 @@ export function buildVehicle(spec) {
   return { car, body, cabin, tail, spin, simple };
 }
 
-function bus({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, sign, plate }) {
+function bus({ paint, trim, glass, rim, lamp, tail, amber, part, box, disc, shell, panel, sign, plate }) {
+  const moquette = linear(0x10203f), grey = linear(0x6d7274), floor = linear(0x24272b), yellow = linear(0xc79a12);
+  paint.setValues({ metalness: .2, roughness: .28, clearcoat: .8, clearcoatRoughness: .1 });
   const band = (material, low, high, w, end) =>
-    shell(material, [[low,w,-end,end,.37], [high,w,-end,end,.37]]);
+    shell(material, [[low,w,-end,end,.37], [high,w,-end,end,.37]], 0, 8, true);
   band(trim, .23, .34, 1.2, 5.47);
-  band(paint, .34, 1.13, 1.225, 5.45);
-  band(trim, 1.13, 2.18, 1.205, 5.425);
+  band(paint, .34, 1.11, 1.225, 5.45);
+  band(trim, 1.11, 1.135, 1.212, 5.437);
+  band(glass, 1.135, 2.18, 1.203, 5.428);
   band(paint, 2.18, 2.98, 1.225, 5.45);
-  band(trim, 2.98, 4.06, 1.205, 5.425);
-  shell(paint, [[4.06,1.225,-5.45,5.45,.37], [4.16,1.215,-5.44,5.44,.4],
+  band(trim, 2.98, 3.005, 1.212, 5.437);
+  band(glass, 3.005, 4.06, 1.203, 5.428);
+  shell(paint, [[4.04,1.222,-5.447,5.447,.37], [4.06,1.225,-5.45,5.45,.37], [4.16,1.215,-5.44,5.44,.4],
     [4.28,1.15,-5.37,5.37,.44], [4.36,1.04,-5.26,5.26,.46], [4.4,.86,-5.08,5.08,.48]], 0, 8, true);
+
+  // Ceilings, the wall of the engine, the stairs, the cab and rows of seats with handrails.
+  box(grey, 2.36, .02, 10.7, 0, 2.175, 0);
+  box(grey, 2.36, .02, 10.7, 0, 4.035, 0);
+  box(grey, 2.3, 1.05, .04, 0, 1.655, -5.25);
+  box(floor, 2.38, .015, 10.6, 0, 1.14, 0);
+  box(floor, 2.38, .015, 10.6, 0, 3.01, 0);
+  box(grey, .72, 1.02, 1.5, -.79, 1.65, 2.75);
+  box(grey, .9, .72, .04, -.72, 1.5, 4.02);
+  box(grey, .72, .5, .04, -.79, 3.26, 3.5);
+  box(black, 2.1, .1, .42, 0, 1.19, 5.1);
+  box(black, .5, .12, .16, -.68, 1.27, 5);
+  const bench = (x, y, z) => {
+    shell(moquette, [[y,.43,z-.09,z+.03,.04], [y+.42,.41,z-.15,z-.06,.04], [y+.47,.38,z-.15,z-.08,.03]], x, 2, true);
+    box(yellow, .66, .018, .018, x, y + .5, z - .115);
+  };
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 11; i++) if (s > 0 || i < 9) bench(.7 * s, 3.01, -4.7 + i * .86);
+    for (let i = 0; i < 8; i++) if (s < 0 ? i < 7 : i < 5) bench(.7 * s, 1.14, -4.6 + i * .86);
+    for (const z of [-2.6, -.75, .75, 1.9]) part(new THREE.CylinderGeometry(.016, .016, 1.03, 6), yellow, .27 * s, 1.655, z);
+  }
+
   for (const side of [-1, 1]) {
     box(trim, .78, .017, .74, 0, 4.394, side * 2.88);
     box(rim, .71, .014, .67, 0, 4.397, side * 2.88);
-    for (const y of [1.655, 3.52]) {
-      for (let i = -4; i < 4; i++) box(glass, .012, .97, 1.18, side * 1.21, y, (i + .5) * 1.245);
-      box(trim, .014, .025, 9.96, side * 1.212, y + .26, 0);
+    for (const [y, h] of [[1.655, 1.05], [3.53, 1.06]]) {
+      for (let i = -4; i <= 4; i++) box(trim, .022, h, .075, side * 1.2, y, i * 1.245);
+      box(trim, .018, .024, 9.96, side * 1.203, y + .26, 0);
+      for (const end of [-1, 1]) box(trim, .05, h, .07, side * 1.14, y, end * 5.31).rotation.y = end * side * .8;
     }
-    box(trim, .09, .29, .145, side * 1.25, 1.91, 5.19);
-    box(trim, .25, .032, .043, side * 1.14, 2.055, 5.19);
-    box(trim, .38, .19, .07, side * .77, .68, 5.43);
-    disc(lamp, .074, .05, side * .83, .68, 5.47);
-    disc(lamp, .052, .05, side * .68, .68, 5.47);
-    disc(amber, .043, .04, side * .9, .86, 5.45);
+    // Panel joints and hatches along the sides, and a pale line over the wheels.
+    for (let i = -4; i <= 4; i++) for (const [y, h] of [[.73, .7], [2.58, .74]]) box(trim, .004, h, .008, side * 1.2255, y, i * 1.245);
+    box(trim, .006, .008, 9.96, side * 1.2255, .6, 0);
+    for (const y of [1.085, 2.215, 2.945]) box(trim, .01, .016, 10.1, side * 1.224, y, 0);
+    for (const end of [-1, 1]) box(rim, .012, .05, .16, side * 1.226, .86, end * 4.2);
+    // Mirrors on bent arms.
+    shell(trim, [[1.74,.055,5.35,5.46,.035], [1.78,.085,5.33,5.48,.05], [2.06,.085,5.33,5.48,.05], [2.1,.055,5.35,5.46,.035]], side * 1.36, 4, true);
+    panel(rim, .14, .29, .035, side * 1.36, 1.92, 5.325).rotateY(Math.PI);
+    box(trim, .3, .03, .035, side * 1.2, 2.13, 5.38);
+    // Clustered lamps behind a dark lens, each with a bright ring.
+    shell(trim, [[.55,.2,5.36,5.462,.05], [.6,.215,5.35,5.474,.06], [.77,.215,5.35,5.474,.06], [.82,.2,5.36,5.462,.05]], side * .8, 4, true);
+    for (const [x, r] of [[.9, .078], [.71, .064]]) {
+      disc(rim, r, .03, side * x, .685, 5.47, 24);
+      disc(lamp, r * .8, .03, side * x, .685, 5.474, 24);
+      part(new THREE.TorusGeometry(r * .84, .006, 5, 24), rim, side * x, .685, 5.49);
+    }
+    box(amber, .3, .026, .02, side * .8, .79, 5.474);
+    disc(lamp, .045, .03, side * .86, .42, 5.452);
     panel(trim, .23, .73, .092, side * .89, .745, -5.454);
     for (const y of [.51, .67, .83, .99]) {
       disc(rim, .071, .018, side * .89, y, -5.459);
       disc(y > .92 ? amber : y < .6 ? lamp : tail, .055, .015, side * .89, y, -5.466);
+      part(new THREE.TorusGeometry(.06, .005, 5, 20), rim, side * .89, y, -5.472);
     }
     for (const z of [-4.8, -1.8, 1.8, 4.8]) box(amber, .02, .04, .12, side * 1.23, .43, z);
+    // Long wipers that rest on the windscreen.
+    box(trim, .76, .018, .018, side * .46, 1.235, 5.455).rotation.z = side * .05;
+    box(trim, .02, .09, .02, side * .8, 1.2, 5.455);
   }
   // The folding leaves sit inside a dark frame with a centre seam and separate kick panels.
   for (const z of [0, 4.23]) {
-    box(trim, .03, 1.92, 1.3, 1.228, 1.29, z);
+    box(trim, .03, .82, 1.3, 1.222, .74, z);
     for (const side of [-1, 1]) {
+      box(trim, .034, 1.92, .03, 1.228, 1.29, z + side * .64);
+      box(trim, .03, 1.03, .03, 1.226, 1.66, z + side * .022);
       const leaf = z + side * .306;
-      box(glass, .012, 1.43, .54, 1.244, 1.47, leaf);
+      box(glass, .012, .36, .5, 1.244, .97, leaf);
       box(paint, .016, .36, .567, 1.245, .57, leaf);
-      box(amber, .01, .46, .021, 1.254, 1.33, z + side * .13);
+      box(rim, .02, .46, .021, 1.254, 1.33, z + side * .13);
     }
+    box(trim, .034, .04, 1.3, 1.228, 2.24, z);
     box(rim, .044, .037, 1.31, 1.226, .344, z);
   }
-  // The dark seal sits a little ahead of the glass.
+  // Painted frames and a dark seal round the big windows.
   for (const [end, y, w, h] of [[1, 1.664, 2.16, 1.01], [1, 3.52, 2.1, 1.02], [-1, 3.52, 2.08, .99]]) {
     panel(paint, w + .09, h + .06, .24, 0, y, end * 5.451, .050);
-    panel(trim, w + .028, h + .028, .228, 0, y, end * 5.449, .019);
-    panel(glass, w, h, .216, 0, y, end * 5.446);
+    panel(trim, w + .028, h + .028, .228, 0, y, end * 5.449, .032);
   }
-  box(trim, .035, .7, .018, -.36, 1.62, 5.449).rotation.z = -.08;
-  box(trim, .48, .021, .018, .29, 1.23, 5.449).rotation.z = .13;
   panel(paint, 2.08, 1.03, .21, 0, 1.656, -5.446);
-  box(trim, .96, .24, .045, 0, .76, 5.45);
-  for (let i = 0; i < 4; i++) box(rim, .9, .015, .022, 0, .67 + i * .06, 5.475);
+  box(trim, 1.06, .25, .03, 0, .72, 5.452);
+  for (let i = 0; i < 5; i++) box(rim, 1, .012, .022, 0, .63 + i * .045, 5.475);
+  box(trim, 1.9, .006, .006, 0, 1.06, 5.452);
   panel(trim, 1.86, 1.31, .10, 0, 1.28, -5.451);
   panel(paint, 1.821, 1.267, .088, 0, 1.28, -5.453);
   panel(trim, 1.36, .39, .05, 0, 1.11, -5.455);
   for (let i = 0; i < 5; i++) box(paint, 1.31, .026, .023, 0, .97 + i * .071, -5.456);
+  box(rim, .2, .03, .03, 0, 1.45, -5.465);
   box(tail, .53, .032, .02, 0, 4.12, -5.448);
   panel(trim, 1.88, .42, .07, 0, 2.555, 5.453);
   panel(trim, .55, .41, .055, 0, 2.555, -5.452);
   sign('15  TOWER HILL', 1.78, .33, 2.555, 5.455, '#f5a631', '#161515', true);
   sign('15', .44, .32, 2.555, -5.454, '#f5a631', '#161515', true);
-  plate('LX 18 HIL', .428, 5.458);
-  plate('LX 18 HIL', .472, -5.457);
+  plate('', .428, 5.458);
+  plate('', .472, -5.457);
 }
 
 function smallCar({ paint, trim, glass, rim, lamp, tail, amber, part, box, disc, shell, panel, plate }) {
