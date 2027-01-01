@@ -1,6 +1,6 @@
 """Prepare the real fronts of a block: fetch the photos, place them, lay each front flat, and write down what the map knows.
 
-uv run --locked overrides/tools/fronts/prepare.py soho-frith --streets "Frith Street" "Bateman Street" --block block.geojson
+uv run --locked overrides/tools/fronts/prepare.py soho-frith --streets "Frith Street" "Bateman Street" --block block.json
 
 It needs a finished build of the area, the raw data and a Mapillary token (see mapillary.py). Everything goes to data/fronts/<name>/, which
 Git ignores. No agent is needed. FRONTS.md says what comes next."""

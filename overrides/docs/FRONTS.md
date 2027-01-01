@@ -19,7 +19,7 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 1. Prepare the block. This lists the houses, fetches the photos, puts them in their true place, and lays each front flat with a ruler. It takes 5 to 30 minutes and no agent.
 
    ```sh
-   uv run --locked overrides/tools/fronts/prepare.py soho-frith --block overrides/tools/fronts/blocks/soho-frith.geojson \
+   uv run --locked overrides/tools/fronts/prepare.py soho-frith --block overrides/tools/fronts/blocks/soho-frith.json \
      --streets "Old Compton Street" "Frith Street" "Greek Street" "Dean Street" "Bateman Street"
    ```
 
