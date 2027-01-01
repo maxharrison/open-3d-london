@@ -46,11 +46,11 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
-### 2027-01-01: Give roads more surface detail and bring out the Thames
+### 2027-01-01: Give roads more surface detail
 
-Built on the approved Clear day preset. Reused the earlier street work for stone grain, repairs, wheel wear, worn paint, kerbs and paving. Darkened sunlit asphalt and added highlights to river crests at altitude. No tile or collision changes.
+Built on the approved Clear day preset. Reused the earlier street work for stone grain, repairs, wheel wear, worn paint, kerbs and paving. Darkened sunlit asphalt. Removed the trial river highlights after review because they looked like isolated white points. No tile or collision changes.
 
-Compared Golden hour, Clear day and the combined changes at the five daylight viewpoints below. On the same Mac and routes, median frame times in ms changed from 8.3 / 12.7 / 12.2 to 8.5 / 11.4 / 12.3 on Low / Medium / High. Alternating Low visits gave median p95 of 13.3 to 13.5 ms and p99 of 17.4 to 16.4 ms. Low parity remains unconfirmed. Medium p95 reached 19.3 ms on the bridge. Whole-city Medium went from 8.1 to 9.2 ms. Some detail streamed while moving. Pictures waited for loading to finish. No console errors.
+Compared Golden hour, Clear day and the combined changes including the trial highlights at the five daylight viewpoints below. On the same Mac and routes, median frame times in ms changed from 8.3 / 12.7 / 12.2 to 8.5 / 11.4 / 12.3 on Low / Medium / High. Alternating Low visits gave median p95 of 13.3 to 13.5 ms and p99 of 17.4 to 16.4 ms. Low parity remains unconfirmed. Medium p95 reached 19.3 ms on the bridge. Whole-city Medium went from 8.1 to 9.2 ms. Some detail streamed while moving. Pictures waited for loading to finish. No console errors.
 
 ### 2027-01-01: Start in clear daylight
 

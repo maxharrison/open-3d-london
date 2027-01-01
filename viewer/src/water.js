@@ -112,11 +112,6 @@ export const waterShader = `
     vec3 between = normalize(sunward - dir);
     float spread = .0035 + 2.0 * wave.z, c = max(dot(n, between), 0.0), t = c * c * (spread - 1.0) + 1.0;
     float glint = spread / (3.14 * t * t) * (.02 + .98 * pow(1.0 - max(dot(between, -dir), 0.0), 5.0)) * .25;
-    // From above, broken crests catch sunlight even away from the sun's reflection. Fade them into the water at map scale.
-    float river = (1.0 - calm) * smoothstep(.15, .55, -dir.y) * (1.0 - smoothstep(.6, 2.0, pixel));
-    float crest = smoothstep(.014, .11, dot(n.xz, sunward.xz));
-    shine += river * (.045 + .18 * crest);
-    glint += .08 * river * crest * crest;
     return mix(body, seen, shine) + min(sunshine * 3.14 * glint, vec3(1.6)) * (1.0 - hit.a);
   }
 `;
