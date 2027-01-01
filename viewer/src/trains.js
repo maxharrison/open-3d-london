@@ -102,7 +102,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       // The ends of a car swing out in a curve more than its middle swings in, so the tunnel is a little wider outside.
       // In a tight one that is not enough, and it is wider on both sides. Where a station goes on with it, both have to fit.
       const ease = clamp(Math.min(s - chunk.ends[0], chunk.ends[1] - s) / 2, 0, 1), shift = -5.7 / 12 * bend(row, s) * ease;
-      const tight = Math.max(...[-9, -6, -3, 0, 3, 6, 9].map(way => Math.abs(bend(row, s + way)))), wide = clamp(6 * (tight - .08), 0, .35) * ease;
+      const tight = Math.max(...[-9, -6, -3, 0, 3, 6, 9].map(way => Math.abs(bend(row, s + way)))), wide = clamp(6 * (tight - .08), 0, .45) * ease;
       frames.push({ shift, wide: 1 + wide / 1.91, point: place(row, s).sub(chunk.middle), left: { x: z, z: -x }, ahead: { x, z }, lamp: i % 8 === 4 });
     }
     const mesh = new THREE.Mesh(tunnelShape(frames, row.stops[0].doors || 1, [!chunk.from, chunk.to === row.length],

@@ -249,7 +249,7 @@ export function setupInterface() {
       ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
-      (mode === 'walk' || mode === 'cycle') && ['Outfit', 0, does.outfit, does.nextOutfit],
+      mode && mode !== 'fly' && ['Outfit', 0, does.outfit, does.nextOutfit],
       ['Sound', 0, () => does.muted() ? 'Off' : 'On', () => does.mute()],
       ['Detail', 0, does.detail, by => does.nextDetail(by)],
       !touch && (mode === 'walk' || mode === 'fly') && ['Free camera', () => { close(); does.free(); }],
