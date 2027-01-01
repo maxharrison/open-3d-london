@@ -17,6 +17,8 @@ baker = [(-96,-105),(-10,-89.2),(18,-86.6),(33,-86),(52,-87),(96,-93.2)]
 rails.extend([
     Track((0,0),(-1,0),[(-x,-y) for x,y in baker[::-1]],-14.9,54,5,'Bakerloo','northbound','left'),
     Track((0,6.2),(1,0),baker,-14.9,61,6,'Bakerloo','southbound','left')])
+# A tight curve begins behind this end.
+rails[2].ends = (-32,149)
 site = Station(ROOT,'Embankment',(530408.45,180373.6),(.896,-.444),5.,rails)
 site.exits = [[(x,-2.7),(x,2.7)] for x in (-13.4,13.4)]
 site.cuts = [s.union_all([s.box(-13.35,-9.95,13.35,9.95),s.box(8.02,-16.6,12.88,-9.8),

@@ -313,9 +313,9 @@ def transfer(m):
                     axis.box(m,'steel',x,x+.03,-2.05,2.05,M+.03,M+.035)
 
 
-# Short cut-and-cover station across the south end of the railway. Behind the platforms in the north-west the tracks bend
-# north by BEND, as the line does, and end there. A train needs a radius of 52 m or more.
-W,LAST,TURN,BEND = -5.8,72,62,np.radians(12.5)
+# Short cut-and-cover station across the south end of the railway. Behind the platforms in the north-west the tunnel of
+# the station ends at MOUTH. From LAST on the tracks bend north by BEND, as the line does. A train needs a radius of 52 m.
+W,MOUTH,LAST,TURN,BEND = -5.8,71,80,62,np.radians(26)
 city = Axis(at(-150,-54),.849*grid.u+.529*grid.v)
 drain = dict(tile=0xE2DECF,stone=0xABA89E,steel=0x807F78,iron=0x28272A,
              black=0x07080A,blue=0xA23829,yellow=0xECC135,lamp=0xFFFEF5)
@@ -323,7 +323,7 @@ drain = dict(tile=0xE2DECF,stone=0xABA89E,steel=0x807F78,iron=0x28272A,
 
 def bend(d):
     """Points along the bent end of a track. d is 1 for platform 25 and -1 for 26. The middle of the curve lies north."""
-    a = np.linspace(0,BEND,7)
+    a = np.linspace(0,BEND,13)
     radius = TURN+d*2.75
     return [city.at(LAST+radius*np.sin(k),radius*np.cos(k)-TURN) for k in a]
 
@@ -358,22 +358,12 @@ def city_platforms(m):
             for t in np.linspace(0,np.pi,21 if m.detail else 11)],(1.91,-1.35)]
     for d in [-1,1]:
         rail = Axis(city.at(-30,d*2.75),city.u)
-        tunnel_caps(m,rail,W,bore,(-32,))
-        for a,b in [(-32,30),(100,30+LAST)]:
+        tunnel_caps(m,rail,W,bore,(-32,30+MOUTH))
+        for a,b in [(-32,30),(100,30+MOUTH)]:
             lining(m,rail,W,a,b,bore,'iron')
-        course = bend(d)
-        for p,q in zip(course,course[1:]):
-            part = Axis(p,q-p)
-            size = np.linalg.norm(q-p)
-            # A little longer, so that no slit opens on the outside of the curve.
-            lining(m,part,W,-.06,size+.06,bore,'iron')
-            part.box(m,'iron',-.06,size+.06,-2.05,2.05,W-1.58,W-1.35)
-            for y in (-.75,.75):
-                part.box(m,'steel',0,size,y-.04,y+.04,W-1.15,W-.98)
-        tunnel_caps(m,part,W,bore,(size+.06,))
-        box('iron',-62,LAST,d*.7,d*4.8,-1.58,-1.35)
+        box('iron',-62,MOUTH,d*.7,d*4.8,-1.58,-1.35)
         for y in (2,3.5):
-            box('steel',-62,LAST,d*y-.04,d*y+.04,-1.15,-.98)
+            box('steel',-62,MOUTH,d*y-.04,d*y+.04,-1.15,-.98)
         box('tile',0,70,d*4.3,d*8.05,-1.35,0)
         box('tile',0,70,d*4.1,d*8.15,3.2,3.45)
         box('tile',0,70,d*7.97,d*8.13,-.16,-.002)
@@ -461,7 +451,8 @@ def tracks():
             return [round(e,3),round(n,3),round(LEVEL+W-.98,3)]
         yield dict(station='Waterloo',line='Waterloo & City',platform=p,
                    direction='northbound' if d>0 else 'southbound',
-                   points=([xyz(x) for x in [-62,0,70]]+[[*(p+ORIGIN).round(3).tolist(),round(LEVEL+W-.98,3)] for p in bend(d)])[::d],stop=xyz(35),doors='left')
+                   points=([xyz(x) for x in [-62,0,70]]+[[*(p+ORIGIN).round(3).tolist(),round(LEVEL+W-.98,3)] for p in bend(d)])[::d],
+                   tunnel=[xyz(-62),xyz(MOUTH)][::d],stop=xyz(35),doors='left')
 
 
 if __name__ == '__main__':

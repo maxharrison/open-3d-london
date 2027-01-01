@@ -64,7 +64,10 @@ def stations(names):
     for path in sorted({props["folder"] / "models/tracks.json" for props in entries(names)}):
         for track in json.loads(path.read_text()) if path.exists() else ():
             if track["line"] not in OTHER:
-                found[track["line"]].append(track | {"points": np.array(track["points"], dtype=float)})
+                points = np.array(track["points"], dtype=float)
+                # Where the tunnel of the station ends, if its track goes on beyond that.
+                ends = np.array(track.get("tunnel", points[[0, -1]]), dtype=float)
+                found[track["line"]].append(track | {"points": points, "tunnel": ends})
     return found
 
 
@@ -187,7 +190,8 @@ def direction(track, end):
 def reverse(track):
     """The track of a station for trains the other way."""
     other = {"left": "right", "right": "left"}
-    return track | {"points": track["points"][::-1], "doors": other.get(track["doors"], track["doors"])}
+    return track | {"points": track["points"][::-1], "tunnel": track["tunnel"][::-1],
+                    "doors": other.get(track["doors"], track["doors"])}
 
 
 def links(network, tracks):
@@ -318,7 +322,7 @@ class Track:
         points = np.column_stack((self.plan, self.height))
         along = lengths(points)
         spans = [[float(np.interp(place(points, point), lengths(points[:, :2]), along))
-                  for point in (track["points"][0], np.array(track["stop"]), track["points"][-1])]
+                  for point in (track["tunnel"][0], np.array(track["stop"]), track["tunnel"][1])]
                  for track in self.order]
         kept = (along >= spans[0][0] - BEYOND) & (along <= spans[-1][2] + BEYOND)
         flat = (points[kept, :2] - ORIGIN) * [1, -1]
