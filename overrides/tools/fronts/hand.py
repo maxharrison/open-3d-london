@@ -24,6 +24,7 @@ def main():
     parser.add_argument("name", help="the block, as in prepare.py")
     parser.add_argument("session", help="a short name for this folder")
     parser.add_argument("houses", nargs="+", help="the keys of the houses, such as 05")
+    parser.add_argument("--most", type=int, default=3000, help="the most triangles for a house")
     options = parser.parse_args()
     block = ROOT / "data/fronts" / options.name
     folder = block / "hand" / options.session
@@ -34,7 +35,7 @@ def main():
         first = house["fronts"][0]
         origin = np.round(np.mean([first["left"], first["right"]], 0)).astype(int).tolist()
         (folder / f"{house['key']}.json").write_text(json.dumps({
-            "key": house["key"], "origin": origin, "pavement": first["pavement"], "plan": house["plan"],
+            "key": house["key"], "most": options.most, "origin": origin, "pavement": first["pavement"], "plan": house["plan"],
             "fronts": [{key: front[key] for key in ("key", "street", "left", "right", "width", "pavement", "height", "floors", "pictures", "top")} for front in house["fronts"]],
             "roofs": [{"from_front": near, "to": far, "height": high} for near, far, high in first["roofs"]],
             "chimneys": [{"side": "left" if x < 1 else "right", "from_front": near, "to": far, "top": high} for x, near, far, high in first["chimneys"]],
@@ -44,7 +45,8 @@ def main():
                 shutil.copy(block / "pictures" / name, folder / "pictures")
     facts = (block / "facts.md").read_text().split("\n## ")
     (folder / "facts.md").write_text("\n## ".join([facts[0], *(part for part in facts[1:] if part[:2] in options.houses)]))
-    for source in (TOOLS / "MODEL.md", TOOLS / "letters.py", TOOLS / "example.py", TOOLS.parent / "kit.py"):
+    (folder / "MODEL.md").write_text((TOOLS / "MODEL.md").read_text().replace("3,000", f"{options.most:,}"))
+    for source in (TOOLS / "letters.py", TOOLS / "example.py", TOOLS.parent / "kit.py"):
         shutil.copy(source, folder)
     (folder / "look.sh").write_text(LOOK.format(root=ROOT))
     (folder / "look.sh").chmod(0o755)

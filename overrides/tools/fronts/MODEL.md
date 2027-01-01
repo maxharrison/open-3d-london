@@ -24,13 +24,15 @@ A program placed the pictures. Look at the names, the house numbers on doors, an
 - Every door: the door of the shop, the door to the flats, and any passage, each with its frame, panels or glass, and the light above it. Look for the shop door when you have not found it.
 - A lit shop: a room about 2 m deep behind the window, with light walls, and shelves, tables or plain goods like those that the photo shows. Use the material `clear` for the shop window. A flat dark pane looks worse than the houses that the map invents.
 - What gives the front its character: blind arches, cornices, keystones, hoods, bay windows, pilasters, the stall riser under the shop window, railings, an awning.
-- The name of the shop on its board, in plain letters made of shapes. Write what the board says. No logos, no slogans, no adverts, no posters, no people, no number plates.
+- The name of the shop on its board, in plain letters made of shapes. Write what the board says. No logos or emblems, also not as a plain ring or square, no slogans, no adverts, no posters, no people, no number plates. When you cannot read the board, leave it blank.
 
 ## The rules
 
 - `(0, 0, 0)` is the point `origin`, at the height `pavement` of the first front. `+X` is east, `+Y` is up and `+Z` is south. `kit.py` does this when you give it points as (east, north) minus `origin`.
 - The model is the whole house: fronts, sides, back and roof. It fills its plan, and its walls go at least 1.5 m below the pavement. Nothing stands out more than 0.15 m from the plan below 6 m, except an awning.
 - At most 3,000 triangles and 12 materials. `brick`, `stone` or `stucco` give a wall a grain, `glass` is a mirror-like pane, and `clear` is glass to look through. `brick:red` is a second material with the finish of brick.
+- The sun in the map makes brick more orange and brighter than its colour. Take red brick about a seventh darker than in the photo, and mix in some grey.
+- A roof keeps the colour of slate or lead. When you have too many materials, give up another one. A chimney stands on the roof and does not float over it.
 - No textures, and no photo in the model. Backs and walls without a photo stay plain.
 
 ## How to work
