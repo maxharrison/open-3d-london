@@ -111,8 +111,9 @@ export function buildAircraft(spec) {
     const sides = [[-5.22,.06,.21,.13], [-4.6,.14,.17,.2], [-2,.39,.04,.4], [-1,.57,0,.53], [.65,.6,-.06,.51],
       [1.3,.54,-.09,.4], [2.13,.49,-.07,.38], [2.31,.42,-.06,.32]];
     const livery = i => [12,0].includes(i) ? red : [13,23].includes(i) ? navy : main, sill = .22;
-    hull(livery, sides.slice(0, 4), 0, 24, skin, .72);
-    hull(livery, [[-1,.57,0,.53,sill], [.65,.6,-.06,.51,sill], [1.22,.547,-.086,.413,sill], [1.24,.546,-.088,.41], ...sides.slice(5)], 0, 24, skin, .72);
+    // Two sections close together at a cut keep the shading of the sides even.
+    hull(livery, [...sides.slice(0, 4), [-.999,.57,0,.53]], 0, 24, skin, .72);
+    hull(livery, [[-1,.57,0,.53,sill], [-.999,.57,0,.53,sill], [.65,.6,-.06,.51,sill], [1.22,.547,-.086,.413,sill], [1.24,.546,-.088,.41], [1.25,.545,-.088,.409], ...sides.slice(5)], 0, 24, skin, .72);
     // The dark floor of the cabin at the height of the sills, the wall behind, two seats and the hood over the instruments.
     hull(black, [[-.99,.52,.2,.03], [.65,.55,.2,.03], [1.2,.48,.2,.03]], 0, 20, skin, .5);
     hull(linear(0x6c6a66), [[-1.01,.5,.3,.3], [-.99,.5,.3,.3]], 0, 20, skin, .6);
@@ -143,11 +144,11 @@ export function buildAircraft(spec) {
     }
     rod(main, [0,.3,1.34], [0,.71,.68], .026);
   } else {
-    const rear = [[-6.39,.055,.61,.09], [-5.77,.23,.49,.24], [-4.27,.51,.3,.54], [-2.41,.8,.13,.82], [-1.28,.88,.08,.93], [3.18,.874,.076,.923]];
+    const rear = [[-6.39,.055,.61,.09], [-5.77,.23,.49,.24], [-4.27,.51,.3,.54], [-2.41,.8,.13,.82], [-1.28,.88,.08,.93], [3.18,.874,.076,.923], [3.181,.874,.076,.923]];
     const livery = i => i === 14 || i === 22 ? gold : i > 14 && i < 22 ? navy : main, sill = .2;
     hull(livery, rear);
-    hull(livery, [[3.18,.874,.076,.923,sill], [3.68,.82,.04,.85,sill], [4.25,.71,-.02,.63,sill], [4.44,.668,-.045,.57,sill],
-      [4.46,.66,-.048,.56], [4.92,.54,-.11,.425], [5.58,.32,-.16,.25], [5.88,.14,-.17,.115], [5.98,.02,-.17,.018]]);
+    hull(livery, [[3.18,.874,.076,.923,sill], [3.181,.874,.076,.923,sill], [3.68,.82,.04,.85,sill], [4.25,.71,-.02,.63,sill], [4.44,.668,-.045,.57,sill],
+      [4.46,.66,-.048,.56], [4.47,.657,-.05,.557], [4.92,.54,-.11,.425], [5.58,.32,-.16,.25], [5.88,.14,-.17,.115], [5.98,.02,-.17,.018]]);
     // The cockpit: a dark floor at the sills, the wall behind, two seats and the hood over the instruments.
     hull(black, [[3.19,.8,.18,.04], [3.7,.76,.18,.04], [4.3,.62,.18,.035]], 0, 20, skin, .5);
     hull(linear(0x6c6a66), [[3.185,.76,.08,.8], [3.21,.76,.08,.8]]);
@@ -163,7 +164,7 @@ export function buildAircraft(spec) {
     }
     // The roof over the cockpit, a strip that follows the top of the windows.
     shell([[3.15,.875,.08,.926], [3.3,.832,.376,.455], [3.47,.843,.39,.538], [3.64,.843,.39,.53]].map(([z,w,y,h], k) => [...Array.from({ length: 13 }, (_, i) => [i, .012]), ...Array.from({ length: 13 }, (_, i) => [12 - i, -.012])]
-      .map(([i, out]) => { const from = k ? .8 : 1.02, a = lerp(from, Math.PI - from, i / 12), p = k ? .69 : 1, c = Math.cos(a), t = Math.sin(a); return [(w + out) * Math.sign(c) * Math.abs(c) ** p, y + (h + out) * t ** p, z]; })), main);
+      .map(([i, out]) => { const from = k ? 1.13 : 1.02, a = lerp(from, Math.PI - from, i / 12), p = k ? .69 : 1, c = Math.cos(a), t = Math.sin(a); return [(w + out) * Math.sign(c) * Math.abs(c) ** p, y + (h + out) * t ** p, z]; })), main);
     hull(blue, [[3.14,.82,.36,.37], [3.47,.84,.39,.535], [3.72,.84,.39,.52], [4.32,.68,.295,.342], [4.5,.54,.255,.218]], 0, 32, windows, .69);
     rod(main, [0,.46,4.52], [0,.64,4.32], .032);
     rod(main, [0,.64,4.32], [0,.917,3.71], .032);
