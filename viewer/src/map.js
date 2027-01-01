@@ -26,6 +26,7 @@ import { setupShops } from './shops.js';
 import { setupSites } from './sites.js';
 import { setupStream } from './stream.js';
 import { setupStreet } from './street.js';
+import { setupSurface } from './surface.js';
 import { setupTogether } from './together.js';
 import { setupTracks } from './tracks.js';
 import { setupTrains } from './trains.js';
@@ -35,7 +36,7 @@ const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ origin: [easting, northing], kinds, pieces, cells, packs, lines, search, shops: named }) {
+export function showMap({ origin: [easting, northing], kinds, pieces, cells, packs, lines, search, shops: named, surface: open }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -283,6 +284,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
     trains.update(camera.position, models.depth(camera.position));
     street.update(camera.position);
     if (shops) shops.update(camera.position);
+    if (surface) surface.update(camera, frustum);
     if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
     loading = waiting && !travel.active || arriving;
@@ -359,6 +361,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
   const shops = named && setupShops({ ...place, nearby: stream.nearby });
+  const surface = open && setupSurface({ ...place, trains });
   const world = setupCollision(stream, models, rich ? [street, sites] : [street], trains), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
@@ -455,7 +458,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
-  }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
+  }).filter(({ drive: { x, z }, tube, dlr }) => stream.has(x, z) && (!tube || lines) && (!dlr || open));
   const LINK = document.querySelector('link[rel=canonical]').href + '#';
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, shopAt: shops?.at, origin, redraw, travel, ui });
   let shown, outfit = 0;
@@ -586,7 +589,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
     still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
   // The tests in viewer/tests look inside the page here.
-  globalThis.testHook?.({ origin, ui, world, stream, travel, roaming, cycling, driving, trains, controls });
+  globalThis.testHook?.({ origin, ui, world, stream, travel, roaming, cycling, driving, trains, controls, surface, together });
   if (!location.hash && spots.length) ui.openStart();
   // A link of somebody else starts their trip.
   const [mode, ...at] = location.hash.slice(1).split(','), [e, n, y, bearing, tilt] = at.map(Number), x = e - origin[0], z = origin[1] - n;

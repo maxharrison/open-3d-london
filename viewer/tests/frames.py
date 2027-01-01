@@ -33,6 +33,7 @@ ROUTES = {
 INIT = """
 localStorage.detail = DETAIL;
 navigator.getGamepads = () => [];
+Element.prototype.requestPointerLock = () => {};
 window.files = 0;
 new MutationObserver(records => {
   for (const record of records) for (const node of record.addedNodes)

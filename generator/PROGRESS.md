@@ -14,8 +14,9 @@ In this order:
    - Deeper recesses in the fronts of the Barbican, if Modeller still wants them.
    - Everything under **Faults to fix** that is done until then. Do those first that many people see.
 4. [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-5. [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
-6. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
+5. [ ] All the trains, as [TRAINS.md](TRAINS.md) plans. The DLR is done. Next are the Overground, the Elizabeth line in the open and c2c. The list of faults of the DLR is there too, and the stairs to its platforms are the first of them.
+6. [ ] Build the pieces 2-1, 3-0, 3-1, 3-2, 3-3, 4-1 and 4-2 again, for the platforms on viaducts and the heights of tracks at their edge. Approve `overrides/places/poplar-station` first, which lifts the hall off the tracks.
+7. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
@@ -103,6 +104,20 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2027-01-01: The whole DLR, to ride
+
+- `surface.py` writes round trips for all six services of the DLR, with 31 trains that never meet, and the walls of their tunnels. [PIECES.md](PIECES.md#surfacejs) has the file, and `overrides/rules/trains.json` the services.
+- A platform belongs to the tracks of its own layer also on a viaduct, or to those one layer off, and reaches to the edge of its track.
+- A track at the edge of its viaduct has the height of the track beside it. Before, it took now the deck and now the ground. That ends the ramps at East India, E538698 N180820, and Blackwall, E538274 N180629.
+- Checked on five pieces against the survey, and by rides over all twelve ways.
+
+### 2027-01-01: The list of trains, four deep lines and a trial in the open
+
+- Central, Victoria and Piccadilly run through between the stations with a model, and pass the others without a stop. `lines.py` joined stations only up to 2.2 km apart. Ridden from end to end in both directions with `tube.py`, like all other lines.
+- Two lines that cross in a station keep the order of the station. Before, the crossings near by could outvote it, and then the tunnels at King's Cross found no place.
+- No tunnel cuts another one, a model or the ground. That was checked every metre. The stops of the Northern, Bakerloo and Waterloo & City lines are the same, and their tracks moved by at most 1.7 m, near King's Cross.
+- `services.py` and `surface.py` are new. [TRAINS.md](TRAINS.md) has the list, the tracks, the trial and the plan.
 
 ### 2027-01-01: Real houses in packs and as rows
 

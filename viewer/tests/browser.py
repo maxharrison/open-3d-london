@@ -23,6 +23,8 @@ navigator.getGamepads = () => [];
 Element.prototype.requestPointerLock = () => {};
 const frames = new Map(); let count = 0, now = performance.now();
 performance.now = () => now;
+// The trains in the open follow the time of day.
+const day = Date.now() - now; Date.now = () => day + now;
 requestAnimationFrame = f => (frames.set(++count, f), count);
 cancelAnimationFrame = id => frames.delete(id);
 (function beat() { now += 1000 / 30; beats++; for (const [id, f] of [...frames]) if (frames.delete(id)) f(now); setTimeout(beat, STEP); })();

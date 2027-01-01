@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/170221172",
+      "geometry": null,
+      "properties": {
+        "action": "update",
+        "version": 5,
+        "expect": {
+          "building": "train_station"
+        },
+        "tags": {
+          "min_height": "9",
+          "height": "15"
+        },
+        "source": "Environment Agency LiDAR Composite First Return DSM 1 m (2022 composite) minus DTM. © Environment Agency copyright and/or database right 2022, OGL v3.0.",
+        "reason": "Poplar DLR station is a hall across the tracks. Without heights it is a block of five floors on the ground, and the trains run through it. The ground is at about 3 m, the rails at 7.6 m, the roof of a train at 11.3 m, and the survey has the roof of the hall at 16 to 19 m. So the hall begins 9 m above the ground.",
+        "reviewed": false
+      }
+    }
+  ]
+}

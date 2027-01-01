@@ -35,7 +35,6 @@ The next task is first. Ask the maintainer before the ones under "Waits for the 
 
 ## Waits for the maintainer
 
-- Get all trains working. Ask first which lines, what "working" includes, and whether it comes before or after the real fronts of Soho. It needs tracks and stations from `overrides/` and `generator/` too.
 - Parked cars are built on the branch `engine-cars`. The maintainer does not want parked cars, people or moving traffic yet.
 - Leafy trees are variant C on the branch `engine-trees2`. Compare their frame times with the lumps (A) and today's trees, on a quiet Mac, in St James's Park and along The Mall. The maintainer chooses after that.
 - Compare engines: load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
@@ -48,6 +47,7 @@ Newest first, one line each. Write what changed, and under it only what is left 
 
 **2027-01-01**
 
+- Ride the DLR: inside, doors, seats, sound, tunnels, and the way back at the end of a line. Left: the real trains differ, the windscreen shows nothing, people do not hold on, and nobody has tried a phone, Firefox or Safari.
 - Draw the houses of a square of 96 m as one pack, and the windows of plain real houses where they stand. Left: a real phone, Firefox and Safari, and loading from a server.
 - Keep a part of a cell in one draw call, however many of its buildings are left out.
 - Tests and notes for new agents in `viewer/tests/` and `viewer/AGENTS.md`.

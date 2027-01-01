@@ -57,6 +57,7 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/<piece>/pack_<x>_<y>.js` | `document.currentScript.pack(gzip)`, numbered by square of 96 m from the origin to the east and to the south |
 | `out/tiles/cranes.js` | `document.currentScript.cranes(rows)`, the tower cranes of the whole map |
 | `out/tiles/lines.js` | `document.currentScript.lines(rows)`, the tracks below ground that trains run on |
+| `out/tiles/surface.js` | `document.currentScript.surface([...])`, the [trains in the open](#surfacejs) |
 | `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
 | `out/tiles/<piece>/model_<name>.js` and `model_<name>_far.js` | `document.currentScript.model(gzip)`, as today |
 | `out/tiles/<piece>/map.png` | Two pixels per metre, from the north-west corner of the first cell of the piece |
@@ -74,6 +75,7 @@ A piece is named by its column and row, such as `3-1`. A small area such as the 
 - Every cell in the list has a near and a far file, also when it has no buildings or trees.
 - `lines: true` says that the map has a `lines.js`. Without it, the page does not ask for the file.
 - `packs` lists the [packs](#packs) as `[x, y, piece, level]`. `level` is the height above sea level from which the points of the pack count. Without it, the page asks for none.
+- `surface: true` says the same of `surface.js`. An older page does not know it, and shows no trains in the open.
 - `size` counts cells from the origin to the last one in use. `piece` is an index into `pieces`.
 - `tiles` is a number with one bit for each of the 16 tiles that exist, row by row from the north-west. Bit 0 is the first.
 - `west` to `south` are metres from the corner of the cell to the box round everything in it, with buildings that hang over its edge. `low` and `high` are heights above sea level.
@@ -235,6 +237,36 @@ One row for each track, in the direction of travel. A line can have more than tw
 - `doors` is 1 for the right side, -1 for the left and 0 for both.
 
 `lines.py` writes the file at the end of a build, from `models/tracks.json` of each station on the map and from the course in OSM. The DLR and the lines just below the street are not in it, because their trains and tunnels are different. For a map of many pieces, write it once at the end.
+
+### surface.js
+
+All trains in the open, for the whole map in one file. Each stretch of track is in it once, and the services say over which ones they run:
+
+```js
+[stocks, names, stretches, tunnels, services]
+// each stock
+[name, long, fast]
+// each stretch
+[x, y, z, ...]
+// each tunnel
+[stretch, from, to, left, right, box, mouth, mouth]
+// each service
+[line, stock, every, [way, way]]
+// each way
+[to, offset, begin, finish, wait, refs, [name, at, doors, stand, ...]]
+```
+
+- `name`, `line` and `to` are numbers of texts in `names`. `stock` is the number of a stock. `long` is the length of a train in metres, and `fast` its speed in metres a second. The page leaves out a service whose stock it does not know, so a new map can have trains that an older page has not.
+- The points of a stretch are the top of the rails in centimetres, in the coordinates of `models.js`. The first point counts from the origin, and each next one from the point before. Straight lines between them stay within 3 cm of the course.
+- A service is a round trip of two ways. `refs` are the stretches of a way in order, from 1. A minus says that the train runs over it against its points.
+- All other lengths are metres from the start of the way. `begin` and `finish` are where the middle of a train starts and ends. Where that is a stop, the train stands there with open doors until it goes back. Else it is in a siding, or in a tunnel whose station nobody has built yet.
+- A train leaves every `every` seconds, `offset` seconds after a full round of the clock: number `n` begins its way at `offset + n * every` seconds since 1970. It waits for `wait` seconds where it begins. At each stop its doors are open for `stand` seconds. `doors` is 1 for the right side, -1 for the left and 0 for both. `legOf` in `timetable.js` has the rest, and `course` in `surface.py` counts the same times.
+- A tunnel has walls from `from` to `to` metres along its stretch. `left` and `right` are the metres from the track to the wall, or 0 where the next track lies in the same tunnel. `box` is 1 for a short tunnel below a road. Each `mouth` is 1 where that end comes into the open.
+- In a room, the page sends the number of a way as one byte, after 128. So people can ride on the first 128 ways of the file only. Put the services that they can ride first.
+
+`surface.py` writes the file from the routes in OSM and `overrides/rules/trains.json`, which names the routes, their stock and how often they run. `between` takes a part of a route, and `swap` lets the train come in at the other platform of a station. It chooses the offsets and the waits so that no two trains are on the same 20 m of track. Trains keep 8 seconds between them. Where a service finds no free time it is left out, with a message.
+
+The DLR has 65 kB, or 28 kB packed. All 530 whole routes in OSM, over 1,629 km of track on the map, have 1.1 MB, or 0.42 MB packed. `surface.py --all` measures that. So the file needs no cells.
 
 ### Shops
 

@@ -40,6 +40,9 @@ Each test is one command from the root. All need Chrome, and end with PASS or a 
 | `viewer/tests/phone.py out/map.html` | Three phone sizes, a tap and a thumb. Pictures in `data/phone/` | The page, menus, touch | 1 minute |
 | `viewer/tests/starts.py out/map.html` | Starts walks all over the map and finds falls | Collision, starts, new tunnels or models | 3 minutes |
 | `viewer/tests/tube.py out/map.html [row ...]` | Rides each train through all stops and checks the doors | Trains, tracks, stations | 8 minutes, or 1 for a short line |
+| `viewer/tests/rail.py out/map.html [way ...]` | Rides each train in the open from end to end | Trains in the open, tracks, platforms | 15 minutes |
+| `viewer/tests/meet.py out/map.html` | Looks for trains in the open that run into each other, over an hour of the clock | `surface.js`, `trains.json` | 1 minute |
+| `viewer/tests/reach.py out/map.html [station ...]` | Finds the platforms that one can walk to from a street | Platforms, stairs | 5 minutes |
 | `viewer/tests/frames.py old.html new.html` | Compares frame times, one page after the other. `--detail low`, `--rounds 4` | Graphics and speed | 1.5 minutes a round |
 
 Then do what no test does:

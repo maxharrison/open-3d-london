@@ -45,12 +45,14 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `furniture.py` | Lamps, signals, benches and other street furniture in each cell, for the page to draw as models |
 | `tracks.py` | Railway platforms, and the line of each track in each cell, for the page to draw the rails |
 | `lines.py` | The tracks of the trains below ground, for stations that people can walk into |
+| `surface.py` | The round trips of the trains in the open, their times and their tunnels. [TRAINS.md](TRAINS.md) has the plan. |
 | `sites.py` | Construction sites: what stands on each one, and how far it is built |
 
 | Tool in `src/` | Purpose |
 | --- | --- |
 | `audit.py` | Lists each OSM feature type as drawn, partly drawn or missing, with counts |
 | `check.py` | Finds impossible street shapes in the built tiles |
+| `services.py` | Lists which tracks each kind of train uses, where they lie and where they have faults, and draws a map of them. [TRAINS.md](TRAINS.md) has the result. |
 | `shots.py` | Photographs the small test areas before and after a change |
 | `heights.py` | Compares building heights with LiDAR |
 | `cid.py` | Compares OSM with TfL cycling data |

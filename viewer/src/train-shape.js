@@ -7,7 +7,7 @@ import { linear } from './materials.js';
 export const CAR = 17.77, PITCH = 18.02, CARS = 6, FLOOR = .98, DOORS = [-3.15, 3.15], LEAF = .703, SIDE = 1.294;
 export const SINGLES = [-7.97, 7.97];
 
-const paint = (hex, rough = .7, metal = 0, lamp = 0) => ({ colour: linear(hex).toArray(), finish: [255 * rough, 255 * metal, lamp, 0] });
+export const paint = (hex, rough = .7, metal = 0, lamp = 0) => ({ colour: linear(hex).toArray(), finish: [255 * rough, 255 * metal, lamp, 0] });
 const LINING = { colour: [.034, .031, .029], finish: [184, 0, 0, 0] }, STEEL = { colour: [.319, .319, .319], finish: [184, 89, 0, 0] },
   WOOD = { colour: [.067, .036, .023], finish: [184, 0, 0, 0] }, LAMP = { colour: [1, 1, .94], finish: [184, 0, 60, 0] };
 const BODY = paint(0xcacac4, .45), DOOR = paint(0xbe060a, .42), BLUE = paint(0x020932), INSIDE = paint(0xcac7b5),
@@ -16,7 +16,7 @@ const BODY = paint(0xcacac4, .45), DOOR = paint(0xbe060a, .42), BLUE = paint(0x0
   THREAD = [paint(0x13469a), paint(0x561236), paint(0x386579)];
 
 // Collect flat faces, with the attributes that models.js reads.
-function collect() {
+export function collect() {
   const position = [], normal = [], color = [], finish = [], index = [], a = new THREE.Vector3(), b = new THREE.Vector3();
   // The corners run anticlockwise, seen from the front.
   function face(corners, { colour, finish: look }, normals) {
@@ -75,7 +75,7 @@ for (const s of [-1, 1]) for (const [a, b] of BAYS) {
 }
 
 // Extrude a section along the car, averaging the normals at each bend.
-function sweep(face, path, from, to, look) {
+export function sweep(face, path, from, to, look) {
   const normals = path.map(([x, y], i) => {
     const [a, b] = path[i - 1] ?? [x, y], [c, d] = path[i + 1] ?? [x, y], length = Math.hypot(d - b, c - a);
     return [(d - b) / length, (a - c) / length, 0];
@@ -87,7 +87,7 @@ function sweep(face, path, from, to, look) {
 }
 
 // Round stock along y, z or x.
-function rod(face, axis, x, y, z, radius, length, look) {
+export function rod(face, axis, x, y, z, radius, length, look) {
   const point = (a, b, c) => axis === 'y' ? [x + b, y + c, z + a] : axis === 'z' ? [x + a, y + b, z + c] : [x + c, y + a, z + b];
   const count = radius > .1 ? 16 : 8;
   for (let i = 0; i < count; i++) {
@@ -239,7 +239,7 @@ export function glassMaterial() {
   return new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendEquationAlpha: THREE.MaxEquation });
 }
-function glass(panes) {
+export function glass(panes) {
   const position = [], color = [];
   for (const [x, y0, y1, z0, z1] of panes) {
     const wide = z1 - z0, lean = .45 * (y1 - y0);
@@ -352,6 +352,35 @@ export function tunnelShape(frames, side, closed, joins) {
       const q = BORE[i], ring = [p, q, out(q), out(p)].map(([x, y]) => at(frame, wide(x), y, last ? -.06 : .06));
       face(last ? ring : ring.reverse(), DARK);
     });
+  });
+  return geometry();
+}
+
+// A stretch of tunnel for the trains in the open, as tunnelShape has them for the Tube. walls says how far from the track the wall on
+// the left and on the right is, or 0 where the next track lies in the same tunnel. box is for a short one below a road.
+export function boreShape(frames, walls, box) {
+  const { face, geometry } = collect(), at = ({ point, left, ahead }, x, y, z = 0) =>
+    [point.x + x * left.x + z * ahead.x, point.y + y, point.z + x * left.z + z * ahead.z];
+  const strip = (a, b, outline, look, z0 = 0, z1 = 0) => outline.slice(1).forEach(([x, y], i) => {
+    const [u, v] = outline[i];
+    face([at(a, x, y, z0), at(a, u, v, z0), at(b, u, v, z1), at(b, x, y, z1)], look);
+  });
+  const [left, right] = walls, high = 4.1, low = -.37, open = 2.35;
+  // From the left wall over the roof to the right one.
+  const outline = box || !left || !right ? [...left ? [[left, low], [left, high]] : [[open, high]], ...right ? [[-right, high], [-right, low]] : [[-open, high]]]
+    : [[left * .84, low], ...Array.from({ length: 15 }, (_, i) => { const a = (i - .9) * Math.PI / 12.2; return [(Math.cos(a) > 0 ? left : right) * Math.cos(a), 1.62 + 2.35 * Math.sin(a)]; }), [-right * .84, low]];
+  const wide = [left || open, right || open], concrete = box ? paint(0x6d6a63, .9) : LINING;
+  const bar = (a, b, x0, x1, y0, y1, look) => strip(a, b, [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], look);
+  frames.forEach((a, i) => {
+    const b = frames[i + 1];
+    if (!b) return;
+    strip(a, b, outline, concrete);
+    strip(a, b, [[-wide[1], low], [wide[0], low]], LINING);
+    for (const x of [-.75, .75]) bar(a, b, x - .0325, x + .0325, -.18, 0, STEEL);
+    for (const [s, far] of [[1, left], [-1, right]]) if (far) for (const y of [1.2, 1.35]) bar(a, b, s * (far - .1) - .03, s * (far - .1) + .03, y - .03, y + .03, y > 1.3 ? WOOD : STEEL);
+    if (!box && left && right) strip(a, a, outline.map(([x, y]) => [.985 * x, 1.62 + .985 * (y - 1.62)]), STEEL, 0, .09);
+    for (let z = .3; z < 1.9; z += .76) strip(a, a, [[-1.25, -.17], [1.25, -.17]], WOOD, z, z + .18);
+    if (a.lamp) for (const [s, far] of [[1, left], [-1, right]]) if (far) bar(a, { ...a, point: { x: a.point.x + 1.1 * a.ahead.x, y: a.point.y, z: a.point.z + 1.1 * a.ahead.z } }, s * (far - .16) - .05, s * (far - .16) + .05, 2.5, 2.62, LAMP);
   });
   return geometry();
 }
