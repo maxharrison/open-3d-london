@@ -139,7 +139,7 @@ export function setupCollision(stream, models, copies, trains) {
     // The columns of porches near by.
     for (const mesh of stream.porches.children) if (near(mesh, point)) walls.push({ ...corner(mesh), ...once(mesh, () => lines(mesh.userData.walls)) });
     // Hand-made models add their own walls, such as a railing in front of the building.
-    for (const model of models.near(point)) walls.push({ x: 0, z: 0, ...once(model, () => lines(model.walls)) });
+    for (const model of [...models.near(point), ...stream.walled(point)]) walls.push({ x: 0, z: 0, ...once(model, () => lines(model.walls)) });
     if (parked) walls.push(parked);
     const cars = trains.walls(point);
     if (cars.length) walls.push({ x: 0, z: 0, ...once(cars, () => lines(cars)) });

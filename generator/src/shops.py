@@ -17,6 +17,7 @@ import shapely as s
 
 from cells import CELL, ORIGIN, OUT, cell_of, index, load, save
 from names import read
+from packs import packed
 
 MEALS = ("pub", "cafe", "restaurant", "bar", "fast_food", "bank", "pharmacy", "ice_cream", "bureau_de_change",
          "post_office")
@@ -237,6 +238,9 @@ def main(extract, every):
     for row in json.loads(text[text.index("(") + 1:text.rindex(")")]):
         for key, rows in row[9].items():
             hidden[key] |= set(rows)
+    for _, rows in packed(OUT, found):
+        for key, numbers in rows.items():
+            hidden[key] |= set(numbers)
     near, own, why = {}, defaultdict(list), Counter()
     streets, houses = Streets(extract), Houses(extract)
     for tags, point, key in shops(extract):

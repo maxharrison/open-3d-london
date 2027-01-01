@@ -25,7 +25,7 @@ Run all of it in `nix develop`, from the root of the worktree. `MAP` is the fold
 
    Each place gets a folder and a log. After a stop, run the same line again, and it goes on with the first place that is not done. On a Mac, put `caffeinate -ims` in front of a long run.
 
-2. Finish the map. This writes the tracks, the search and the names of the shops again, compares the map with the live one and collects the files to upload.
+2. Finish the map. This writes the houses in packs and as rows, which a patch can lose, the tracks, the search and the names of the shops again, compares the map with the live one and collects the files to upload.
 
    ```sh
    ./scripts/release.sh data/new/places/02-foyles MAP data/new/release

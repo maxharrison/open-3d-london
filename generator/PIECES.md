@@ -54,6 +54,7 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/<piece>/street_<col>_<row>.js` | `document.currentScript.street(gzip)`, numbered by cell |
 | `out/tiles/<piece>/tracks_<col>_<row>.js` | `document.currentScript.tracks(gzip)`, numbered by cell |
 | `out/tiles/<piece>/sites_<col>_<row>.js` | `document.currentScript.sites(gzip)`, numbered by cell |
+| `out/tiles/<piece>/pack_<x>_<y>.js` | `document.currentScript.pack(gzip)`, numbered by square of 96 m from the origin to the east and to the south |
 | `out/tiles/cranes.js` | `document.currentScript.cranes(rows)`, the tower cranes of the whole map |
 | `out/tiles/lines.js` | `document.currentScript.lines(rows)`, the tracks below ground that trains run on |
 | `out/tiles/<piece>/far_<col>_<row>.js` | `document.currentScript.far(gzip)`, numbered by cell |
@@ -72,6 +73,7 @@ A piece is named by its column and row, such as `3-1`. A small area such as the 
 
 - Every cell in the list has a near and a far file, also when it has no buildings or trees.
 - `lines: true` says that the map has a `lines.js`. Without it, the page does not ask for the file.
+- `packs` lists the [packs](#packs) as `[x, y, piece, level]`. `level` is the height above sea level from which the points of the pack count. Without it, the page asks for none.
 - `size` counts cells from the origin to the last one in use. `piece` is an index into `pieces`.
 - `tiles` is a number with one bit for each of the 16 tiles that exist, row by row from the north-west. Bit 0 is the first.
 - `west` to `south` are metres from the corner of the cell to the box round everything in it, with buildings that hang over its edge. `low` and `high` are heights above sea level.
@@ -94,6 +96,19 @@ Gzipped JSON:
 ```
 
 The first six are those of today's `buildings.js`, without its empty sixth value, and `trees` is today's `trees.js`. Every `x` and `z` counts from the north-west corner of the cell. Indices into `styles`, `facades` and `rows` count within the cell.
+
+A facade can have `fronts` as its value with the index 9, for a house with measured windows: three numbers for each front, `[first, step, count]`. `first` is the middle of the first window in metres from the left end of the front, as seen from the street. `step` is the distance to the next one, and `count` says how many there are. Three zeros leave a front as it is without them. The fronts come in the order of the walls with an `f` in `sides`, and the first is the one that begins at the first corner of its ring. Walls that bend by less than about 14 degrees are one front. All floors share the three numbers. The page leaves out a window of the ground floor where a door of `doors` would overlap it. An older page ignores the value and spaces the windows by itself.
+
+### Packs
+
+The houses that are modelled by hand, all those of a square of 96 m in one file. `packs.py` writes them from `houses.json` of each folder in `overrides/places/`. It also gives the rows of these houses, and of the plain ones without a model, their real height, colours, floors and windows. Only the packs, `index.js` and the near files of the cells with such houses change. Bytes in this order:
+
+1. One Uint32: the bytes of the header
+2. The header, as JSON: `{ materials: [[red, green, blue, roughness, metalness, kind, scan], ...], houses: [[key, name, rows, barriers, solid, clear], ...] }`. The colours are linear, from 0 to 65535, and the rest from 0 to 255. `kind` is 255 for glass and 60 for a lamp, and `scan` is the number of the wall scan. `rows` and `barriers` are those of `models.js`. `solid` and `clear` are lists of `[material, corners]`.
+3. A mesh as in a tile, with two counts of indices: all that is solid, house by house, and then the clear glass in the same order. Its points count from the middle of the square and from `level`, in steps of 4 mm.
+4. The normals: all `x`, then all heights, then all `z`, in one signed byte each, where 127 is 1
+
+A house belongs to the square of a point inside it, within the cell of its building. Its rows can lie in another cell. A house under a model of its own stays out.
 
 ### Names of a cell
 

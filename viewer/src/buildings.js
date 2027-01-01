@@ -35,7 +35,11 @@ function creaseFaces(faces, coordinate, crease) {
 }
 
 // Fit bays across shallow bends and all the pieces of an edge split by roof creases. A front never runs on into a back.
-export function wallRuns(path, bay) {
+// real has three numbers for each front with measured windows: the middle of the first one in metres from the left end as seen
+// from the street, the step to the next, and how many there are. A step of 0 leaves the front as it is. Takes the fronts off
+// the list. Returns where each piece begins and ends in bays, the bays in a metre, and the first bay with a window and the one
+// after the last.
+export function wallRuns(path, bay, real = []) {
   const edges = path.map((a, i) => path[(i + 1) % path.length].clone().sub(a));
   const lengths = edges.map(edge => edge.length());
   edges.forEach(edge => edge.normalize());
@@ -54,14 +58,24 @@ export function wallRuns(path, bay) {
   }
   const result = [];
   for (const run of runs) {
-    const scale = Math.round(run.length / bay(path[run.indices[0]].side)) / run.length || 0;
-    let offset = 0;
+    const { side } = path[run.indices[0]], [first, step, count] = side === 'f' && real.shift() || [0, 0, 0];
+    const scale = step ? 1 / step : Math.round(run.length / bay(side)) / run.length || 0;
+    // A ring runs from right to left as seen from the street. Count from a whole bay, so that no number is below 0.
+    const start = step && (run.length - first) / step - count + .5, low = step && Math.ceil(Math.max(0, start)), high = step ? low + count : Infinity;
+    let offset = step && (low - start) * step;
     for (const i of run.indices) {
-      result[i] = [offset * scale, (offset + lengths[i]) * scale, scale];
+      result[i] = [offset * scale, (offset + lengths[i]) * scale, scale, low, high];
       offset += lengths[i];
     }
   }
   return result;
+}
+
+// The bays whose window a door takes, all in bays: the middle of the door, its width, and that of the window where it is measured.
+export function takenBays(at, across, pane) {
+  const half = Math.max(0, across / 2 - .02), from = pane ? Math.ceil(at - half - pane / 2 - .5) : Math.floor(at - half);
+  const to = pane ? Math.floor(at + half + pane / 2 - .5) : Math.floor(at + half);
+  return Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 }
 
 // Merge the footprints into one mesh and keep the roof holes for courtyards.
@@ -191,25 +205,29 @@ export function buildingPart({ styles, plant, facades, doors, stacks }, blocks) 
       setPane(side === 'p' ? 0 : scale);
       if (!front) pane[1] = 0;
     }
-    const v0 = bottom - origin, runs = paths.map(path => wallRuns(path, side => side === 'f' ? bay : back[2]));
+    const real = [...facades[look]?.[9] ?? []];
+    const v0 = bottom - origin, runs = paths.map(path => wallRuns(path, side => side === 'f' ? bay : back[2], real));
     paths.forEach((path, j) => {
       for (let i = 0; i < path.length; i++) {
         const a = path[i], b = path[(i + 1) % path.length], ya = lift(a), yb = lift(b);
         if (Math.max(ya, yb) <= bottom + .01) continue;
-        const [u, next, scale] = runs[j][i];
+        const [u, next, scale, low, high] = runs[j][i];
         dress(a.side, scale);
         // A piece of wall can leave out the ground floor window of one bay, so cut it after each bay with a door.
         const bays = new Set();
         for (const [wall, along, across] of doors[id] ?? []) {
           if (wall !== a.wall || !scale) continue;
-          const at = u + (along - a.from) * scale, half = Math.max(0, across * scale / 2 - .02);
-          for (let bay = Math.floor(at - half); bay <= Math.floor(at + half); bay++) if (bay >= Math.floor(u) && bay < next) bays.add(bay);
+          const pane = high < Infinity && facades[look][1][0][1] * scale;
+          for (const bay of takenBays(u + (along - a.from) * scale, across * scale, pane)) if (bay >= Math.floor(u) && bay < next) bays.add(bay);
         }
-        const cuts = [...bays].sort((x, y) => x - y);
+        // Where the windows are measured, the wall beside the first and the last of them has none.
+        const doored = [...bays].sort((x, y) => x - y), cuts = [...doored.slice(0, -1).map(bay => bay + 1), low, high]
+          .filter(cut => cut > u + .001 && cut < next - .001).sort((x, y) => x - y);
         let t0 = 0;
-        for (let k = 0; k < Math.max(1, cuts.length); k++) {
-          const t1 = k + 1 < cuts.length ? (cuts[k] + 1 - u) / (next - u) : 1;
-          if (cuts.length) trim = [...trim.slice(0, 3), Math.min(255, cuts[k] + 1)];
+        for (const cut of [...new Set(cuts), next]) {
+          const t1 = cut === next ? 1 : (cut - u) / (next - u), middle = u + (next - u) * (t0 + t1) / 2;
+          if (doored.length) trim = [...trim.slice(0, 3), Math.min(255, (doored.find(bay => bay + 1 > middle) ?? doored.at(-1)) + 1)];
+          if (high < Infinity) setPane(a.side !== 'p' && middle > low && middle < high ? scale : 0);
           const c = t0 ? a.clone().lerp(b, t0) : a, d = t1 < 1 ? a.clone().lerp(b, t1) : b;
           const yc = ya + (yb - ya) * t0, yd = ya + (yb - ya) * t1, uc = u + (next - u) * t0, ud = u + (next - u) * t1;
           // Face walls outwards for shadow casting. Driving reads this corner order.

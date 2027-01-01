@@ -127,9 +127,10 @@ function turnWheel(mesh) {
 }
 
 // All models share this, and those that go below ground another one. Glass and walls look like those in the building shader.
-// With 2, all of it lies below the ground.
-export function modelMaterial(below = 0) {
+// With 2, all of it lies below the ground. Positions count in steps of so many metres.
+export function modelMaterial(below = 0, step = 1) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
+  material.defines.STEP = step.toFixed(4);
   if (below) material.defines.BELOW = below;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, buildingScans, sky, windows, tubes);
@@ -148,7 +149,7 @@ export function modelMaterial(below = 0) {
       #endif
       vec3 view = cameraPosition - (modelMatrix * spot).xyz;
       look = vec3(dot(view.xz, along), view.y, dot(view, normal));
-      wall = abs(normal.y) < .7 ? vec2(dot(position.xz, along), position.y) : position.xz;
+      wall = abs(normal.y) < .7 ? vec2(dot(position.xz, along), position.y) * STEP : position.xz * STEP;
     `);
     shader.fragmentShader = varyings + `
       uniform sampler2D brick, stone, render;
@@ -202,7 +203,7 @@ export function modelMaterial(below = 0) {
 
 // Glass to look through, in balustrades. It mirrors more at a slant. It keeps the larger alpha, or water behind it
 // would lose the mark that water.js finds it by.
-function clearMaterial() {
+export function clearMaterial() {
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: .08, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
     blendEquation: THREE.AddEquation, blendEquationAlpha: THREE.MaxEquation

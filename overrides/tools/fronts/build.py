@@ -2,20 +2,21 @@
 
 uv run --locked overrides/tools/fronts/build.py soho-frith --place soho-frith
 
-It reads data/fronts/<name>/lists/*.json, and the scripts from data/fronts/<name>/hand/*/<key>.py. It writes the models, their scripts and the
-entries to overrides/places/<place>/. It also puts a copy of each model where compare.py looks for it."""
+It reads data/fronts/<name>/lists/*.json, and the scripts from data/fronts/<name>/hand/*/<key>.py. A plain house whose windows stand in even
+rows becomes a few numbers, and any other a model. It writes the models, their scripts and houses.json to overrides/places/<place>/, and
+generator/src/packs.py puts them into the map. It also puts a copy of each model where compare.py looks for it.
+
+data/fronts/<name>/boards.json can correct names, as {"30": "The name on the board"}."""
 
 import argparse
-import hashlib
 import json
 import shutil
-from pathlib import Path
+from collections import Counter
 
 import numpy as np
-from house import House
+from house import House, as_list
 from mapillary import ROOT
-
-CRS = {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::27700"}}
+from rows import likeness, row
 
 
 def main():
@@ -27,9 +28,10 @@ def main():
     (folder / "models").mkdir(exist_ok=True)
     (place / "models").mkdir(parents=True, exist_ok=True)
     reads = {read["key"]: read for file in sorted(folder.glob("lists/*.json")) for read in json.loads(file.read_text()) if read["place"] != "wrong house"}
-    entries, lists, plans = [], [], []
+    boards = json.loads(file.read_text()) if (file := folder / "boards.json").exists() else {}
+    houses, lists, ways = [], [], Counter()
     for house in json.loads((folder / "houses.json").read_text()):
-        key, barriers = house["key"], []
+        key, barriers, model, copy = house["key"], [], None, folder / "models" / f"{house['key']}.glb"
         hand = next(iter(sorted(folder.glob(f"hand/*/{key}.glb"))), None)
         mine = {front["key"]: reads[front["key"]] for front in house["fronts"] if front["key"] in reads}
         if house["base"] is None or not (hand or mine):
@@ -37,31 +39,51 @@ def main():
             continue
         name = f"{options.place}-{key}"
         path = place / "models" / f"{name}.glb"
+        look, note = (None, "modelled by hand") if hand else row(house, mine)
         if hand:
             facts = json.loads(hand.with_suffix(".json").read_text())
-            origin, up = facts["origin"], facts["pavement"] - house["base"]
-            shift(hand, path, up)
-            shutil.copy(hand.with_suffix(".py"), path.with_suffix(".py"))
-            how = "modelled from photos"
+            origin = facts["origin"]
+            shift(hand, path, facts["pavement"] - house["base"])
+            keep(hand, path)
+            ways["modelled by hand"] += 1
         else:
-            built = House(house, mine)
-            barriers = built.save(path)
-            origin = built.origin
             lists += list(mine.values())
-            plans.append(house)
-            how = "built by overrides/tools/fronts/house.py from a list that was read from photos"
-        shutil.copy(path, folder / "models" / f"{key}.glb")
-        (folder / "models" / f"{key}.json").write_text(json.dumps({"origin": [int(v) for v in origin]}))
-        credits = {credit["page"]: credit for front in house["fronts"] for credit in front["credits"]}
-        entries.append({"type": "Feature", "id": f"local:model-{name}", "geometry": {"type": "Point", "coordinates": [int(v) for v in origin]}, "properties": {
-            "action": "add", "file": f"models/{path.name}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "replaces": {house["id"]: house["version"]},
-            **({"barriers": barriers} if barriers else {}),
-            "source": f"OSM {house['id']} v{house['version']} for the plan and the name, EA 1 m LiDAR for the heights, and the listed photos for the front.",
-            "photos": list(credits.values()), "reason": f"A real front, {how}. What is on no photo is a guess."}})
-    for file, value in (("fronts.json", {"credit": "Read from photos on Mapillary, CC BY-SA 4.0. The entries name the photos and their authors.", "fronts": lists}), ("houses.json", plans)):
-        (place / "models" / file).write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n")
-    (place / "models.geojson").write_text(json.dumps({"type": "FeatureCollection", "crs": CRS, "features": entries}, indent=2, ensure_ascii=False) + "\n")
-    print(f"{len(entries)} houses in {place}")
+            print(f"{key}: {f'a row, its windows within {note:.2f} m' if look else f'built by the program, because {note}'}")
+            built = House(house, mine)
+            barriers, origin = built.save(copy if look else path), built.origin
+            ways["as rows" if look else "built by the program"] += 1
+        if not look:
+            shutil.copy(path, copy)
+            model, look = f"models/{path.name}", likeness(house, path, np.array(origin))
+        copy.with_suffix(".json").write_text(json.dumps({"origin": [int(v) for v in origin]}))
+        signs = [sign["name"] for read in mine.values() for sign in as_list(read["ground"]["sign"])]
+        title = boards.get(key, next(iter(signs + [known["name"] for known in house["names"]]), None))
+        houses.append({"key": name, "name": title, "id": house["id"], "version": house["version"], "plan": house["plan"], "base": house["base"],
+                       "origin": [int(v) for v in origin], "model": model, "front": look, **({"barriers": walls(barriers, house["base"])} if barriers and model else {}),
+                       "photos": list({credit["page"]: credit for front in house["fronts"] for credit in front["credits"]}.values())})
+    for path in (place / "models").glob(f"{options.place}-*"):
+        if path.suffix in (".glb", ".py") and not any(house["model"] == f"models/{path.stem}.glb" for house in houses):
+            path.unlink()
+    (place / "models/fronts.json").write_text(json.dumps({"credit": "Read from photos on Mapillary, CC BY-SA 4.0. houses.json names the photos and their authors.", "fronts": lists}, indent=1, ensure_ascii=False) + "\n")
+    (place / "houses.json").write_text(json.dumps({"credit": "Plans and names from OpenStreetMap, ODbL. Heights from the 1 m LiDAR of the Environment Agency. Fronts from the photos named here.", "houses": houses}, indent=1, ensure_ascii=False) + "\n")
+    print(f"{len(houses)} houses in {place}: {', '.join(f'{count} {way}' for way, count in ways.items())}")
+
+
+def walls(barriers, level):
+    """The barriers of a house as walls of two ends, in British National Grid, and two heights above the sea."""
+    return [[*a, *b, round(level + barrier["base"], 2), round(level + barrier["height"], 2)]
+            for barrier in barriers for a, b in zip(barrier["line"], barrier["line"][1:])]
+
+
+def keep(hand, path):
+    """Copy the script of a modeller, and the helpers that the scripts of a session share, with the session in their names."""
+    session = hand.parent.name
+    shared = [file.stem for file in hand.parent.glob("*.py") if not file.stem.isdigit() and file.stem not in ("kit", "letters", "example", "sample")]
+    for source, target in ((hand.with_suffix(".py"), path.with_suffix(".py")), *((hand.with_name(f"{stem}.py"), path.with_name(f"{stem}_{session}.py")) for stem in shared)):
+        text = source.read_text()
+        for stem in shared:
+            text = text.replace(f"from {stem} import", f"from {stem}_{session} import").replace(f"import {stem}\n", f"import {stem}_{session} as {stem}\n")
+        target.write_text(text)
 
 
 def shift(source, target, up):

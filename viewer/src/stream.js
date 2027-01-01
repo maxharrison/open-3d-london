@@ -4,15 +4,16 @@ import { blocksMesh } from './far.js';
 import { bound, buildingPart, crowns, crownShapes, facadeMaterial, hideRows, treePart } from './layers.js';
 import { horizonMesh, show } from './horizon.js';
 import { release } from './materials.js';
+import { clearMaterial, modelMaterial } from './models.js';
 import { read, within } from './read.js';
 import { setupSquares } from './squares.js';
 
-const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, LATE = 10000, NONE = new Set();
+const CELL = 768, TILE = 192, SQUARE = 8, FILES = 8, LATE = 10000, LOT = 96, STEP = .004, NONE = new Set();
 
 // Hold only what is near the camera in full, the cells of 768 m round that as one simple file each, and the whole map as
 // a horizon.
 // A tile is a square of 192 m of ground, in steps of 1 m near the camera and of 8 m beyond.
-export function setupStream({ renderer, scene, prepare: build, cells: list, pieces, kinds, west, north, landmarks, surfaces, ui, redraw, changed }) {
+export function setupStream({ renderer, scene, prepare: build, cells: list, packs: lots = [], pieces, kinds, west, north, landmarks, surfaces, ui, redraw, changed }) {
   const materials = [...kinds.map(kind => surfaces[kind]), surfaces.distant(kinds)], flat = kinds.indexOf('structure');
   const wet = ['river', 'lake', 'fountain'].map(kind => kinds.indexOf(kind));
   const cells = new Map(), horizon = new Map();
@@ -36,6 +37,14 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     square.places.push([column % SQUARE, row % SQUARE]);
     square.box.union(cell.box);
   }
+
+  // The houses of a square of 96 m that are modelled by hand, as one mesh and another for clear glass.
+  const packs = lots.map(([column, row, piece, level]) => {
+    const x = column * LOT - west, z = row * LOT - north;
+    return { job: 'pack', name: column + '_' + row, piece: pieces[piece], cell: cells.get(Math.floor(column * LOT / CELL) + '_' + Math.floor(row * LOT / CELL)),
+      x: x + LOT / 2, y: level, z: z + LOT / 2, box: new THREE.Box3(new THREE.Vector3(x, level, z), new THREE.Vector3(x + LOT, level + 15, z + LOT)) };
+  });
+  const houses = packs.length && modelMaterial(0, STEP), panes = packs.length && clearMaterial();
 
   // Two workers, so that the ground does not wait for the buildings.
   const code = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })), asked = new Map();
@@ -160,6 +169,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     }
     item.mesh = item.layer = null;
     item.step = 0;
+    if (item.job === 'pack') leaveOut();
     changed();
   }
   const makers = {
@@ -234,6 +244,47 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       };
     }
   };
+  makers.pack = async pack => {
+    const found = await ask(1, 'pack', { file: await source(`tiles/${pack.piece}/pack_${pack.name}.js`, 'pack') });
+    const attributes = { position: new THREE.BufferAttribute(found.positions, 4), normal: new THREE.BufferAttribute(found.normals, 4, true).onUpload(release),
+      color: new THREE.BufferAttribute(found.colour, 4, true).onUpload(release), finish: new THREE.BufferAttribute(found.finish, 4, true).onUpload(release) };
+    const [mesh, glass] = [found.index.subarray(0, found.split), found.index.subarray(found.split)].map((index, clear) => {
+      const part = new THREE.BufferGeometry();
+      bound(part, found.bounds);
+      Object.assign(part.attributes, attributes);
+      part.setIndex(new THREE.BufferAttribute(index, 1));
+      const mesh = new THREE.Mesh(part, clear ? panes : houses);
+      mesh.castShadow = mesh.receiveShadow = !clear;
+      mesh.userData = { kind: 'model', houseAt: face => found.houses.find(house => 3 * face < (clear ? house.clear : house.solid)) };
+      return mesh;
+    });
+    if (found.split < found.index.length) mesh.add(glass);
+    mesh.position.set(pack.x, pack.y, pack.z);
+    mesh.scale.setScalar(STEP);
+    mesh.updateMatrixWorld();
+    for (const house of found.houses) house.walls = house.walls.map(([a, b, c, d, low, high]) => [a - west, b - north, c - west, d - north, low, high]);
+    await prepare(mesh);
+    return () => {
+      pack.mesh = mesh;
+      pack.houses = found.houses;
+      mesh.visible = pack.cell.shown === 'near';
+      leaveOut();
+    };
+  };
+  // Leave out the buildings that models and packs replace now. replaced is a map from a cell's name to its rows.
+  let replaced = new Map();
+  function leaveOut() {
+    const gone = new Map(replaced);
+    for (const { mesh, houses } of packs) if (mesh) for (const { rows } of houses) for (const [cell, ids] of Object.entries(rows)) gone.set(cell, new Set([...gone.get(cell) ?? [], ...ids]));
+    for (const cell of cells.values()) {
+      const hidden = gone.get(cell.name) ?? NONE;
+      if (hidden.size === cell.hidden.size && [...hidden].every(id => cell.hidden.has(id))) continue;
+      cell.hidden = hidden;
+      for (const part of cell.parts) hideRows(part, hidden);
+      for (const square of cell.squares) square.stale = true;
+    }
+    redraw();
+  }
   const squares = setupSquares((cell, { kind, ids }, hidden) => within(ask(1, 'square', { name: cell.name, kind, ids, hidden })).catch(console.error), redraw);
   scene.add(squares.group);
 
@@ -320,6 +371,13 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       if (!close && shown !== 'near') for (const item of [cell.near, ...cell.tiles]) drop(item);
       if (!cell.far.wanted) drop(cell.far);
     }
+    // Packs come after the buildings of their cell, and go a little farther out.
+    for (const pack of packs) {
+      const distance = pack.box.distanceToPoint(eye);
+      want(pack, distance < detail.packs * (pack.mesh ? 1.2 : 1), distance + 300 + (frustum.intersectsBox(pack.box) ? 0 : LATE));
+      if (!pack.wanted) drop(pack);
+      else if (pack.mesh) pack.mesh.visible = pack.cell.shown === 'near';
+    }
     for (const square of horizon.values()) if (square.stale && square.mesh) {
       show(square.mesh, square.cells.map(cell => cell.shown === 'horizon'));
       square.stale = false;
@@ -358,15 +416,11 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     highest: box => Math.max(0, ...[...cells.values()].filter(cell => cell.box.intersectsBox(box)).map(cell => cell.high)),
     // Leave out the buildings that models replace now: a map from a cell's name to its rows.
     hide(rows) {
-      for (const cell of cells.values()) {
-        const hidden = rows.get(cell.name) ?? NONE;
-        if (hidden.size === cell.hidden.size && [...hidden].every(id => cell.hidden.has(id))) continue;
-        cell.hidden = hidden;
-        for (const part of cell.parts) hideRows(part, hidden);
-        for (const square of cell.squares) square.stale = true;
-      }
-      redraw();
+      replaced = rows;
+      leaveOut();
     },
+    // The houses in packs near a point that bring walls of their own, such as an awning.
+    walled: point => packs.filter(({ mesh, box }) => mesh && box.distanceToPoint(point) < 150).flatMap(({ houses }) => houses.filter(({ walls }) => walls.length)),
     // What kind of ground a ray has hit.
     kindOf({ object, faceIndex }) {
       let left = 3 * faceIndex;

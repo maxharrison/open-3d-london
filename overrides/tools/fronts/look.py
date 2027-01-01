@@ -25,7 +25,7 @@ from mapillary import ROOT
 from models import listed, triangles
 from rasterio.io import MemoryFile
 
-MOST, KINDS, HIGH = 3000, 12, 620
+KINDS, HIGH = 12, 620
 HIDE = "for (const e of document.body.querySelectorAll('*')) if (e.tagName !== 'CANVAS' && !e.querySelector('canvas')) e.style.visibility = 'hidden'"
 
 
@@ -38,7 +38,7 @@ def faults(path, house):
     cover = s.union_all([part for part in s.buffer(s.polygons(above), 0) if not part.is_empty], grid_size=.001)
     share = cover.intersection(plan).area / cover.union(plan).area
     print(f"{len(corners)} triangles, {kinds} materials, {len(raw) / 1024:.0f} KB, covers the plan by {share:.2f}")
-    found = [f"{len(corners)} triangles, at most {MOST}"] if len(corners) > MOST else []
+    found = [f"{len(corners)} triangles, at most {house['most']}"] if len(corners) > house["most"] else []
     found += [f"{kinds} materials, at most {KINDS}"] if kinds > KINDS else []
     found += ["the walls have to go 1.5 m below the pavement"] if corners[..., 1].min() > -1.5 else []
     return found + ([f"covers the plan by {share:.2f}, at least 0.90"] if share < .9 else [])

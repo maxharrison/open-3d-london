@@ -2,7 +2,7 @@
 
 How to give the houses of a street their real fronts, from street photos to the map. An agent that knows nothing of the trials can start here. Lamb's Conduit Street was the first street, in January 2027.
 
-The maintainer chose a mix, first for Soho. Houses with a shop sign and houses on a corner are modelled by hand, by an agent that writes a script for each. Plain houses are read by an agent and built by a program. Sonnet 5.6 at low effort does both. Ask the maintainer before each new area, and agree on the money first.
+The maintainer chose a mix, first for Soho. Houses with a shop sign and houses on a corner are modelled by hand, by an agent that writes a script for each. Plain houses are read by an agent. Where their windows stand in even rows, they become a few numbers and need no model. A program builds the others. All models of a square of 96 m go into one file, see [PIECES.md](../../generator/PIECES.md#packs). The first block in Soho is `places/soho-frith`. Sonnet 5.6 at low effort does both. Ask the maintainer before each new area, and agree on the money first.
 
 ## What you need
 
@@ -33,15 +33,17 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
    uv run --locked overrides/tools/fronts/check_list.py soho-frith data/fronts/soho-frith/lists/plain.json
    ```
 
-4. Let agents model the other houses, about four in a session. This makes a folder with all they need, and the brief [MODEL.md](../tools/fronts/MODEL.md) is in it:
+4. Let agents model the other houses, six to ten in a session. This makes a folder with all they need, and the brief [MODEL.md](../tools/fronts/MODEL.md) is in it:
 
    ```sh
-   uv run --locked overrides/tools/fronts/hand.py soho-frith one 05 09 18 23
+   uv run --locked overrides/tools/fronts/hand.py soho-frith one 05 09 18 23 --most 1500
    ```
+
+   `--most` is the most triangles for a house. Copy `common.py` of an earlier session and one of its houses into the folder, and say so in the task. Read nothing else with the agent: the start of a session costs about $0.50.
 
    `./look.sh 05` in that folder checks a house and shows it beside its photos and in the map.
 
-5. Build the plain houses, and collect the others, into a place of the map:
+5. Build the plain houses, and collect the others, into a place of the map. It says for each plain house whether it is a row or a model, and why. `boards.json` in the folder of the block corrects names:
 
    ```sh
    uv run --locked overrides/tools/fronts/build.py soho-frith --place soho-frith
@@ -55,7 +57,14 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 
    Look at `compare.jpg`, which starts with the worst. Send a house below 50 back once, with its two pictures, unless a tree hides it. In a test the score put 7 in 10 wrong houses below 50, and 1 in 20 right ones. So look over the rest of the sheet too.
 
-7. Build the map, run `generator/src/check.py`, and walk along each street with [check.py](MODELS.md#check-places-of-a-finished-map). Show the maintainer a sheet with photo, live map and new map from the same place.
+7. Put the houses into a finished map. Run this in the folder above its `out/`. It takes seconds, needs no build, and the same houses give the same files:
+
+   ```sh
+   uv run --project <repo> --locked <repo>/generator/src/packs.py
+   uv run --project <repo> --locked <repo>/generator/src/shops.py data/raw/london.osm.pbf --all
+   ```
+
+   The second line takes the names of OSM away where a model has its own. To take a house back to what it was, begin from a map without it. Then walk along each street with [check.py](MODELS.md#check-places-of-a-finished-map). Show the maintainer a sheet with photo, live map and new map from the same place.
 
 ## What is in the files
 
@@ -65,17 +74,18 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 | `lists/*.json` | What agents read, in the form of READ.md |
 | `hand/*/` | One folder for each modelling session |
 | `models/` | A copy of each finished house, for the comparison |
-| `overrides/places/<place>/models/` | What goes into Git: the GLB files, the scripts of the modellers, and `fronts.json` with the lists. It is CC BY-SA 4.0. `houses.json` there holds plans from OSM and is ODbL. |
+| `overrides/places/<place>/houses.json` | What goes into the map: for each house its plan, its level, its photos with their authors, its model, and under `front` its height, colours, floors and windows. It holds plans from OSM and is ODbL. |
+| `overrides/places/<place>/models/` | The GLB files, the scripts of the modellers with the helpers of their session, and `fronts.json` with the lists. It is CC BY-SA 4.0. The scripts also need `<key>.json` of their session. |
 
-The entries in `models.geojson` name the photos and their authors. Never commit a photo or a flat picture. Once such a house is live, the page needs the Mapillary logo with a link.
+`houses.json` names the photos and their authors. Never commit a photo or a flat picture. Once such a house is live, the page needs the Mapillary logo with a link.
 
 ## How well it works
 
 | | Read and built | Modelled by hand |
 | --- | --- | --- |
-| Agent, for a house | $0.04 | $0.41 with two houses in a session. More houses in one session are not tried yet. |
+| Agent, for a house | $0.10 with 8 houses in a session, about $0.05 with 20 | $0.21 with 6 to 10 houses in a session, and $0.41 with two. 1,500 or 3,000 triangles cost the same. |
 | Time of the agent | 6 seconds | 2 to 3 minutes |
-| Size | 25 KB, 1,000 to 1,500 triangles | 45 KB, 1,900 to 3,000 triangles |
+| Size | A row: nothing but its numbers. A model: 1,000 to 5,000 triangles. | In a pack 12 KB and 0.08 MB on the graphics chip with 1,500 triangles, and 20 KB and 0.15 MB with 3,000 |
 | Windows are off by | 3 to 10 cm | 10 to 30 cm, mostly in height |
 
 - Opus 5.6 at low effort cost about 3.5 times as much for reading. It had 1 of 19 fronts to correct, and Sonnet had 10. The form and the check now ask for most of what Sonnet missed.
@@ -96,4 +106,9 @@ The entries in `models.geojson` name the photos and their authors. Never commit 
 - Photos from too close. When the photographer walked along a wall, that side of the street has no usable photo. In the Soho block that is 8 houses of 47.
 - Trees. Another pass from another month or side often shows the front. The program takes the photo with the fewest leaves from all passes.
 - Passages. A mapped way through a house has to stay open. Write `"passage": [from, to]` in metres into the front in `houses.json`, and leave the door there away.
+- Two outlines for one house. 39 in the Frith Street block lies inside the outline of 38, and both are one building. Model the outer one, and leave the other out.
+- Several houses in one outline, such as 12 and 13 there. The program gives them one wall of one colour. Model them by hand, or split the outline in OSM.
+- Logos. Modellers drew plain rings and squares for them, and slogans. Look through the scripts for text before you put the houses into the map.
+- The survey reads a low wing for the front, as at 06 and 10. Compare with the photo.
+- A ground floor whose windows do not stand under those above. A row has one spacing for all floors, and leaves a window out where a door is in its way.
 - Corners, bay windows and curved fronts come out flat from the program. That is why corners are modelled by hand.

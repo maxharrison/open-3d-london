@@ -1,6 +1,6 @@
-# Thousands of real houses: a proposal
+# Thousands of real houses
 
-By Generator, with Engine and Modeller, 2027-01-01. Nothing is built yet.
+By Generator, with Engine and Modeller, 2027-01-01. The program, the page and the test block in Soho are built. [The result](#the-test-block) is at the end, and the rest of Soho waits for the maintainer. The numbers before it come from the trials before the work.
 
 ## What we recommend
 
@@ -41,7 +41,7 @@ Measured on a MacBook with an M5, from disk. Not measured: a phone, loading from
 | Who | What |
 | --- | --- |
 | Generator | The program for packs and rows, its checks and the description of the format. About 400 lines. About two hours, most of it computer time for tests. |
-| Engine | Reading packs in the workers, the distances for each setting, clicks and barriers, the three numbers in the wall shader, and the test on a phone. One to two hours. |
+| Engine | Reading packs in the workers, the distances for each setting, clicks and barriers, and the three numbers in the code that builds the walls, with the doors, window surrounds and dormers that follow the same spacing. One to two hours. The test on a real phone needs a person and comes extra. |
 | Modeller | Nothing new: GLBs for shops, and readings in the form that exists |
 
 **First step:** the test block in Soho with about 40 houses, in all three ways, in a test map. It shows whether the rows look right beside the packs, before the other thousand are made.
@@ -49,3 +49,20 @@ Measured on a MacBook with an M5, from disk. Not measured: a phone, loading from
 ## Decided
 
 The maintainer agreed on 2027-01-01 to change the format for this, and to begin with Soho. The test block of about 40 houses comes first, in all three ways. Make some of its shops with 1,500 triangles and some with 3,000, and show both, before the number is fixed. All of Soho needs another yes, with the cost of the block.
+
+## The test block
+
+Frith Street in Soho, `overrides/places/soho-frith`, 47 houses. 8 have no usable photo and stay as they were. Of the other 39, 30 are modelled by hand, 5 are rows, 3 come from the program, and one turned out to be a part of its neighbour.
+
+| One house | By hand, 1,500 triangles | By hand, 3,000 triangles | By program | Row |
+| --- | --- | --- | --- | --- |
+| Agent | $0.20 | $0.21 | $0.10 | $0.10 |
+| File | 12 kB | 20 kB | 25 kB | under 0.1 kB |
+| Graphics memory | 0.08 MB | 0.15 MB | 0.19 MB | 0 |
+
+- All agents together cost $7.17, at the list prices of Sonnet 5.6. For all of Soho, 600 shops and 520 plain houses, that makes about $130 for the shops and $30 to $50 for the rest.
+- The block adds 0.53 MB to the download in 5 packs, and nothing else grows by more than 3 kB.
+- Walked in Frith Street with the whole block near, 12 rounds in turn with the live map on a busy Mac. Frames differ by less than the rounds do. On Low 264 draws against 304, on Medium 517 against 648, because buildings that are left out no longer split their cell into more draws. Graphics memory for shapes grows by 2.4 MB.
+- At 1,500 triangles a shop looks as good from the street as at 3,000. The difference shows only within about 5 m, in glazing bars and mouldings. So take 1,500.
+- 33 of the 39 houses of Lamb's Conduit Street fit a row within 25 cm.
+- Not tested: a real phone, loading from the server, Firefox and Safari, and a patch of a place on top of a map with packs.

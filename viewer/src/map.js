@@ -35,7 +35,7 @@ const CELL = 768;
 
 // Coordinates here are metres east and south of a corner of cells near the middle of this map. Shaders have few digits, so
 // counting from the edge would blur the ground at the other end. The tiles count from the corner of the whole grid.
-export function showMap({ origin: [easting, northing], kinds, pieces, cells, lines, search, shops: named }) {
+export function showMap({ origin: [easting, northing], kinds, pieces, cells, packs, lines, search, shops: named }) {
   const edges = [0, 1].map(axis => [Math.min(...cells.map(cell => cell[axis])) * CELL, (Math.max(...cells.map(cell => cell[axis])) + 1) * CELL]);
   const [west, north] = edges.map(([low, high]) => Math.round((low + high) / 2 / CELL) * CELL);
   const area = { west: edges[0][0] - west, east: edges[0][1] - west, north: edges[1][0] - north, south: edges[1][1] - north };
@@ -352,7 +352,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
   const place = { renderer, scene, prepare, west, north, redraw };
   // Without this list the generated buildings stay in place.
   const landmarks = read('tiles/models.js', 'loadLayer').catch(() => []);
-  const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, kinds, surfaces, ui, changed: () => world.updateGround() });
+  const stream = setupStream({ ...place, redraw: arrived, landmarks, pieces, cells, packs, kinds, surfaces, ui, changed: () => world.updateGround() });
   const trains = setupTrains({ ...place, camera, lines, muted: () => driving.muted });
   const models = setupModels({ ...place, landmarks, hide: stream.hide, pool: surfaces.pool, tunnels: trains });
   const street = setupStreet({ ...place, nearby: stream.nearby });
