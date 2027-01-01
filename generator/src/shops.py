@@ -31,10 +31,11 @@ LOW, HIGH, STOREY, THICK, SHORT = .68, .08, 2.4, .12, 1.5
 GROUND = 3.5
 # Each shop has at least LEAST of its wall, and its name goes no further than REACH from it.
 LEAST, REACH = 2.2, 6
-# A capital is CAPITAL of the height of the board, and EDGE stays free at each end. A name that needs capitals under SMALL
-# does not fit.
+# A capital is CAPITAL of the height of the board, and EDGE stays free at each end. A name that needs capitals under
+# SMALL does not fit.
 CAPITAL, EDGE, SMALL = .53, .2, .14
-# The widths of Arial Bold in thousandths of the size of the letters, and the height of its capitals. Others are OTHER wide.
+# The widths of Arial Bold in thousandths of the size of the letters, and the height of its capitals. Others are OTHER
+# wide.
 WIDTHS = {letter: width for width, letters in {
     238: "'", 278: "ijlI .,/\\|", 333: "!:;()[]-`ft", 389: "r*", 474: '"', 500: "z", 556: "aceksvxyJ0123456789#$£€",
     584: "+=", 611: "bdghnopquFLTZ?ß", 667: "EPSVXY", 722: "ABCDHKNRU&", 778: "GOQw", 833: "M", 889: "m%", 944: "W",
