@@ -458,7 +458,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
   const spots = places.map(place => {
     const spot = ([east, north, ...rest]) => ({ x: east - origin[0], z: origin[1] - north, y: rest.length > 1 ? rest[0] : 0, heading: Math.PI - THREE.MathUtils.degToRad(rest.at(-1)) });
     return { ...place, walk: spot(place.walk), cycle: spot(place.cycle), drive: spot(place.drive), fly: spot(place.fly) };
-  }).filter(({ drive: { x, z }, tube }) => stream.has(x, z) && (!tube || lines));
+  }).filter(({ drive: { x, z }, tube, dlr }) => stream.has(x, z) && (!tube || lines) && (!dlr || open));
   const LINK = document.querySelector('link[rel=canonical]').href + '#';
   const { view, look, stopFocus } = setupControls({ renderer, camera, controls, area: seen, kinds, kindOf: stream.kindOf, shopAt: shops?.at, origin, redraw, travel, ui });
   let shown, outfit = 0;
@@ -589,7 +589,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
   // The tests in viewer/tests look inside the page here.
-  globalThis.testHook?.({ origin, ui, world, stream, travel, roaming, cycling, driving, trains, controls, surface });
+  globalThis.testHook?.({ origin, ui, world, stream, travel, roaming, cycling, driving, trains, controls, surface, together });
   if (!location.hash && spots.length) ui.openStart();
   // A link of somebody else starts their trip.
   const [mode, ...at] = location.hash.slice(1).split(','), [e, n, y, bearing, tilt] = at.map(Number), x = e - origin[0], z = origin[1] - n;

@@ -285,7 +285,7 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     way.subVectors(object.position, before);
     // In a train, the car carries the person, and only steps in the car count.
     const spot = a.spot && { ...a.spot }, { spot: next } = b;
-    if (spot && next && next.number === spot.number && next.car === spot.car) for (const axis of 'xyz') spot[axis] += (next[axis] - spot[axis]) * t;
+    if (spot && next && next.row === spot.row && next.number === spot.number && next.car === spot.car) for (const axis of 'xyz') spot[axis] += (next[axis] - spot[axis]) * t;
     const ride = spot && trains.spot(spot);
     if (ride) {
       object.position.copy(ride.point);

@@ -51,7 +51,8 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `models.js` | Hand-made 3D models |
 | `trains.js`, `timetable.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, where they are at any time, their tunnels, and the shapes and sounds of them |
 | `rails.js` | Places along a track, for all trains |
-| `surface.js`, `surface-shape.js` | Trains in the open, as a trial. They run only on a map with `"surface": true` in `index.js`. [TRAINS.md](../generator/TRAINS.md) has more. |
+| `surface.js`, `surface-shape.js` | Trains in the open: where they are, their shapes, and the tunnels and mouths on their way. `generator/PIECES.md` has the file. |
+| `stocks.js` | The measures of each train that people can ride: its cars, doors, seats and walls |
 | `minimap.js` | The minimap |
 | `names.js` | The name of the road, path or park at the top |
 | `street.js`, `furniture.js` | Lamps, signals, benches and all else that stands in the streets, and its models |
@@ -121,7 +122,11 @@ A person walks in through an open door, about in the car, and out again at any s
 
 `train-sound.js` makes the sounds of the loudest train: wheels, motors, brakes, and the doors. They are silent in the menu, with the sound off and where there is no sound device. A material named `cap` closes the end of a tunnel in a station. The page takes it away where a track goes on, and leaves it elsewhere.
 
-The roof of the train is as high as the tunnel allows, so its doors are lower than a person. Whoever goes through one ducks a little.
+The trains in the open run at all times, also in the menu. Alone they follow the clock of the computer, and in a room that of the server. `surface.js` draws them, and `trains.js` lets people ride those whose stock in `stocks.js` has an inside. That is the DLR so far. At the end of its line a train goes back, and whoever is in it stays in. Where it goes on into a siding, or to a station that nobody has built yet, the person gets out first. One walks from one body of a car to the other, but not from car to car.
+
+The page draws on while such a train is in view: every frame within 400 m, and less often farther away. On Low and on phones it is 15 pictures a second at most while nothing else moves. It rests when no train is in view or the page is hidden.
+
+The roof of the Tube train is as high as the tunnel allows, so its doors are lower than a person. Whoever goes through one ducks a little.
 
 The doors do not wait. Whoever stands in one goes to the nearer side when it closes. At the end of the line the train says so, and after 27 seconds it puts out who is still in it. It does not stop for a person on the track, who goes back to the platform just before it comes. Trains run only while somebody is on foot below ground, and only the tunnel near the camera exists. A track with stops at only one station, such as a loop, has no trains.
 
@@ -343,7 +348,7 @@ Beside the list of places is a card that asks people to help. In a narrow window
 
 At the top right is a card for updates by email. In a low window it is one line that opens, and in a narrow one it stands below the card that asks for help. **Tab** reaches it. While it has the focus, the keys belong to it, and **Esc** gives them back. From disk it has no form. `PLANNED` in `updates.js` is the list of what is planned, and has to agree with `ROADMAP.md`.
 
-`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. One with `tube` shows only on a map with trains. To add one, start there in every way and look where it puts you.
+`places.js` holds the places, with a view and a start for each way to travel. A place that lies outside the map does not show. One with `tube` shows only on a map with trains, and one with `dlr` only where the DLR runs. To add one, start there in every way and look where it puts you.
 
 Above the list of places, and in the menu, is a field to search for a street or a place. What it finds takes the place of the rows below. It works offline. With `"search": true` in `index.js`, the page loads `tiles/search.js` the first time that somebody uses the field, and without it there is no field. `search.js` in `src/` knows short forms such as Rd and Gdns, and does not mind apostrophes, accents or a house number. Words of the district and the kind count too, as in "park road wembley" or "clapham common station". If nothing fits, it allows one wrong letter in a word of four or five letters and two in a longer one, and asks "Did you mean one of these?". The first letter has to be right. The file has no postcodes, and the page says so. On a street, a trip starts at its middle and looks along it, and a walk on a bridge starts on its deck. Elsewhere it starts on the nearest road, or for a walk on the nearest open ground. A search from the menu ends the trip once a place is chosen.
 

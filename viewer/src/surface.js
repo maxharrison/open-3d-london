@@ -90,6 +90,7 @@ export function setupSurface({ scene, prepare, west, north, redraw, trains }) {
     trains.add(rows, tunnels.filter(({ chunks }) => chunks.length));
   }).catch(console.error);
 
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) redraw(); });
   return {
     // Put the trains in view where they are by now. They go on while all else rests, so ask for the next picture.
     update(camera, frustum) {

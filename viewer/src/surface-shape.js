@@ -5,7 +5,7 @@ import { collect, glass, paint, rod, sweep } from './train-shape.js';
 export const BODY = 14, BOGIE = 10, GAP = .4, CARS = 3, FLOOR = .9, DOORS = [3.7, 9.5], DOOR = .75, SIDE = 1.325;
 const INNER = 1.2, SILL = 1.72, TOP = 2.78, HIGH = 2.84, CEILING = 3.16, BACK = .12, FRONT = BODY - .25;
 const RED = paint(0x86080c, .6), BLUE = paint(0x141d60, .6), TEAL = paint(0x1c7c7e, .6), DARK = paint(0x08090b, .5), FRAME = paint(0x15171a, .5),
-  GLASS = { ...paint(0x10161a, .1), finish: [25, 0, 200, 0] }, STEEL = paint(0x6c6f72, .5, .3), ROOF = paint(0x8a8d90, .8), LAMP = paint(0xfff4dc, .4, 0, 60), TAIL = paint(0xc01008, .5, 0, 60);
+  GLASS = { ...paint(0x10161a, .1), finish: [25, 0, 255, 0] }, STEEL = paint(0x6c6f72, .5, .3), ROOF = paint(0x8a8d90, .8), LAMP = paint(0xfff4dc, .4, 0, 60), TAIL = paint(0xc01008, .5, 0, 60);
 const LINING = paint(0xd6d8d6, .6), FLOORING = paint(0x2b3038, .9), SEAT = paint(0x1b2a6b, .95), BACKREST = paint(0x243a8c, .95), POLE = paint(0xd8a400, .4), TUBE = paint(0xfffff0, .7, 0, 60);
 // The cross-section, from the bottom of one side to the eaves, and over the roof.
 const WALL = [[1.26, .32], [SIDE, .8], [SIDE, 2.9]], OVER = [[SIDE, 2.9], [1.27, 3.15], [1.08, 3.34], [.7, 3.46], [0, 3.51], [-.7, 3.46], [-1.08, 3.34], [-1.27, 3.15], [-SIDE, 2.9]];

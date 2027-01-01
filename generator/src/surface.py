@@ -242,27 +242,32 @@ def along_way(line, point):
 
 
 def platform(line, point, platforms, long):
-    """Where the middle of a train stands at a stop, and on which side its doors open."""
-    at, sides, ends = line.project(point), set(), []
-    here, way = np.array(line.interpolate(at).coords[0]), along_way(line, point.coords[0])
-    left = np.array([-way[1], way[0]])
-    for k in platforms.query(s.Point(here), predicate="dwithin", distance=8):
-        shape = platforms.geometries[k]
-        for side in (1, -1):
-            probe = s.LineString([here + side * left, here + side * 5 * left])
-            near = [probe.project(s.Point(xy)) for xy in s.get_coordinates(shape.intersection(probe))]
-            if near:
-                sides.add((min(near), side))
-                part = shape.intersection(line.buffer(5))
-                ends += [line.project(s.Point(xy)) for xy in s.get_coordinates(part)
-                         if abs(line.project(s.Point(xy)) - at) < long]
-    if not sides:
+    """Where the middle of a train stands at a stop, and on which side its doors open. The point of OSM can lie at any place
+    of the platform, and now and then beside it."""
+    at, beside = line.project(point), {}
+    near = [platforms.geometries[k] for k in platforms.query(point, predicate="dwithin", distance=long)]
+    for place_at in np.arange(at - .8 * long, at + .8 * long, 3):
+        if near and 2 < place_at < line.length - 2:
+            here = np.array(line.interpolate(place_at).coords[0])
+            way = along_way(line, here)
+            left = np.array([-way[1], way[0]])
+            for side in (1, -1):
+                probe = s.LineString([here + side * .5 * left, here + side * 3.1 * left])
+                if any(shape.intersects(probe) for shape in near):
+                    beside.setdefault(side, []).append(place_at)
+    # The part of each side without a gap that lies nearest to the point, if a few doors fit there.
+    parts = {}
+    for side, places in beside.items():
+        runs = np.split(np.array(places), np.flatnonzero(np.diff(places) > 7) + 1)
+        run = min(runs, key=lambda run: max(run[0] - at, at - run[-1], 0) - len(run) / 100)
+        if run[-1] - run[0] > .3 * long:
+            parts[side] = run
+    if not parts:
         return at, 0
-    nearest = min(away for away, _ in sides)
-    sides = {side for away, side in sides if away < nearest + 1}
-    if max(ends) - min(ends) > .6 * long:
-        at = (max(ends) + min(ends)) / 2
-    return at, 0 if len(sides) == 2 else -sides.pop()
+    most = max(len(run) for run in parts.values())
+    parts = {side: run for side, run in parts.items() if len(run) > .7 * most}
+    run = max(parts.values(), key=len)
+    return (run[0] + run[-1]) / 2, 0 if len(parts) == 2 else -next(iter(parts))
 
 
 def cut(legs):
