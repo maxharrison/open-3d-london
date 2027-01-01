@@ -9,7 +9,7 @@ export const waterShader = `
   // The slope of one set of waves. Each is turned to its own angle, so no grid shows from above.
   vec2 ripple(vec2 p, float turn, float metres, float drift) {
     float s = sin(turn), c = cos(turn);
-    vec2 q = mat2(c, -s, s, c) * p / vec2(metres * 1.7, metres) + vec2(turn * 17.0, tide * drift / metres);
+    vec2 q = mat2(c, -s, s, c) * p / vec2(metres * 3.2, metres) + vec2(turn * 17.0, tide * drift / metres);
     float h = skyNoise(q);
     vec2 slope = vec2(skyNoise(q + vec2(.12, 0)) - h, skyNoise(q + vec2(0, .12)) - h) / .12;
     return slope * mat2(c, -s, s, c);
@@ -19,9 +19,9 @@ export const waterShader = `
     vec2 slope = vec2(0);
     float lost = 0.0;
     float gust = .45 + 1.1 * smoothstep(.25, .75, .6 * skyNoise(p / 83.0) + .4 * skyNoise(p.yx / 31.0 + 9.0));
-    vec4 sizes = vec4(9.0, 3.1, 1.15, .42), steep = vec4(.022, .05, .075, .06), turns = vec4(.35, 1.15, -.55, 2.2);
+    vec4 sizes = vec4(12.0, 4.6, 1.6, .45), steep = vec4(.035, .045, .055, .05), turns = vec4(.35, 1.15, -.55, 2.2);
     for (int i = 0; i < 4; i++) {
-      float seen = 1.0 - smoothstep(.12, .5, pixel / sizes[i]);
+      float seen = 1.0 - smoothstep(.09, .32, pixel / sizes[i]);
       if (seen > 0.0) slope += seen * steep[i] * ripple(p, turns[i], sizes[i], .5 + .35 * float(i));
       lost += (1.0 - seen) * steep[i] * steep[i];
     }
@@ -94,24 +94,31 @@ export const waterShader = `
     float shine = .02 + .98 * pow(1.0 - max(facing, .1 + rough * 1.4), 5.0);
     vec3 up = reflect(dir, n);
     up.y = abs(up.y) + rough * .8;
-    // Scatter by the waves too small to draw, or a far wall of windows mirrors as a neat grid.
-    up += (vec3(skyHash(gl_FragCoord.xy), skyHash(gl_FragCoord.yx + 71.0), skyHash(gl_FragCoord.xy + 37.0)) - vec3(.5, .2, .5)) * rough * .5;
     up = normalize(up);
-    vec3 seen = pixel < .6 ? cloudy(up) : air(up);
-    // Looking straight down, the mirror image is too faint to be worth the search.
-    vec4 hit = shine < .035 ? vec4(0) : mirror(view, normalize(mat3(toView) * up), rough);
+    // Fade the reflected scene into sky as the footprint grows. Keep the ripples
+    // fixed to the river instead of scattering a different ray at each screen pixel.
+    float farWater = smoothstep(.12, .65, pixel);
+    vec3 seen = air(up);
+    if (farWater < 1.0) seen = mix(cloudy(up), seen, farWater);
+    vec4 hit = shine < .035 || farWater == 1.0 ? vec4(0) : mirror(view, normalize(mat3(toView) * up), rough);
+    hit.a *= 1.0 - farWater;
     seen = mix(seen, hit.rgb, hit.a);
+    shine += (1.0 - calm) * (.025 + .13 * (1.0 - facing));
     // Mud and weed drift in broad streaks.
     float silt = .6 * skyNoise(world.xz / vec2(140.0, 45.0)) + .4 * skyNoise(world.zx / 23.0 + 4.0);
-    body *= .75 + .5 * silt;
+    vec3 sediment = mix(vec3(.55, .61, .35), vec3(1.04, .85, .48), silt);
+    body *= mix(sediment, vec3(.75 + .5 * silt), calm);
+    body *= 1.0 + (1.0 - calm) * clamp(dot(wave.xy, sunward.xz) * 2.4, -.17, .17);
     // Shallow water at the bank is paler, calmer and wet at the very edge.
     float shore = pixel < .25 ? bank(world) * (1.0 - smoothstep(.1, .25, pixel)) : 0.0;
     body = mix(body, body * vec3(1.45, 1.35, 1.15), shore * (1.0 - .9 * smoothstep(.65, 1.0, shore)));
     shine *= 1.0 - .55 * shore;
-    // The sun, spread by the waves that are too small to draw.
+    // Broad, aligned highlights. Average the smaller crests into a soft
+    // band at distance, and keep the opposite side of the river out of it.
     vec3 between = normalize(sunward - dir);
-    float spread = .0035 + 2.0 * wave.z, c = max(dot(n, between), 0.0), t = c * c * (spread - 1.0) + 1.0;
-    float glint = spread / (3.14 * t * t) * (.02 + .98 * pow(1.0 - max(dot(between, -dir), 0.0), 5.0)) * .25;
-    return mix(body, seen, shine) + min(sunshine * 3.14 * glint, vec3(1.6)) * (1.0 - hit.a);
+    float path = smoothstep(.94, .996, dot(dir.xz, sunward.xz) / max(length(dir.xz) * length(sunward.xz), .001));
+    float spread = .006 + wave.z * 1.1;
+    float glint = path * exp((dot(n, between) - 1.0) / spread);
+    return mix(body, seen, shine) + sunshine * glint * (.35 + .55 * shine) * (1.0 - hit.a);
   }
 `;
