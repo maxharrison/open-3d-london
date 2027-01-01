@@ -84,6 +84,12 @@ def opening(box, head):
     return s.Polygon([(x0, h0), (x1, h0), *zip(c+half*np.cos(t), h1-rise+rise*np.sin(t))])
 
 
+def hides(awning, sign):
+    """Whether an awning hangs over a board. Then its front edge has the name."""
+    left, right, low, high = sign["box"]
+    return awning[0] < (left+right)/2 < awning[1] and awning[2] <= high <= awning[3]
+
+
 def level(windows):
     """Windows of one row at one height. In a picture that is not quite straight, a row goes up or down a little."""
     out = [list(w) for w in windows]
@@ -224,7 +230,7 @@ class House:
             low = [way]+[q.difference(way) for q in low]
         f.relief(self.wall, s.box(0, high, w, self.top).difference(s.union_all(holes)), -SLAB, 0)
         f.relief(panel, s.box(0, FOOT, w, high).difference(s.union_all(low)) if low else s.box(0, FOOT, w, high), -SLAB, out)
-        self.room = None
+        self.room, self.simple = None, dict(high=high, panel=panel, out=out, panes=holes, boards=[], fences=[])
         if signs:
             f.box(panel, 0, w, high, high+.07, 0, .15)
             solid = s.union_all(low) if low else s.Point(-9, 0)
@@ -249,8 +255,9 @@ class House:
             box = self.box(sign["box"])
             box = box[0], box[1], max(2., min(box[2], high-.2)), high
             f.box(("paint", sign["colour"]), *box, 0, .12)
+            self.simple["boards"].append((("paint", sign["colour"]), *box))
             mid, half = (box[2]+box[3])/2, min(.28*(box[3]-box[2]), .16)
-            word = text(sign["name"], box[0]+.15, box[1]-.15, mid-half, mid+half) if sign["name"] else None
+            word = text(sign["name"], box[0]+.15, box[1]-.15, mid-half, mid+half) if sign["name"] and not any(hides(a, sign) for a in awnings) else None
             if word:
                 f.relief(("paint", sign["letters"]), word, .135, .135, "none")
         for h0, h1, colour in r["bands"]:
@@ -262,20 +269,23 @@ class House:
                     continue
                 free = s.box(0, h0, w, h1).difference(s.union_all([q.buffer(.02) for q in holes]))
                 f.relief(look, free, 0, .1 if h1-h0 > .2 else .06)
-        barriers = []
         for awning in awnings:
             x0, x1, h0, h1 = self.box(awning[:4])
             h0, h1 = max(h0, 2.15), max(h1, 2.5)
             reach, stripe = min(1.2, .7+(h1-h0)*.6), awning[5]
             n = max(1, round((x1-x0)/.22)) if stripe else 1
+            over = [g for g in signs if g["name"] and hides(awning, g)]
+            edge = .36 if over else .18
+            for g in over:
+                word = text(g["name"], max(x0+.1, self.x(g["box"][0])-1), min(x1-.1, self.x(g["box"][1])+1), h0+.07, h0+edge-.07)
+                f.relief(("paint", g["letters"]), word, reach+.01, reach+.01, "none")
             for k in range(n):
                 p, q = x0+(x1-x0)*k/n, x0+(x1-x0)*(k+1)/n
                 paint = "paint", stripe if stripe and k % 2 else awning[4]
-                lo, hi = h0+.18, max(h1, h0+.35)
+                lo, hi = h0+edge, max(h1, h0+edge+.17)
                 for c in ([(p, hi, .13), (p, lo, reach), (q, lo, reach), (q, hi, .13)], [(p, lo, reach), (p, h0, reach), (q, h0, reach), (q, lo, reach)]):
                     v = np.array([f.at(*c[i]) for i in (0, 1, 2, 0, 2, 3)]).reshape(2, 3, 3)
                     m.add(paint, np.concatenate([v, v[:, ::-1]]))
-            barriers.append(((x0, reach), (x1, reach), 2.1, 2.6))
         if r["railings"]:
             doors = sorted(self.box(d[:4])[:2] for d in ground["doors"])
             at = 0
@@ -283,11 +293,25 @@ class House:
                 if x0-.15-at > .6:
                     f.railing(("paint", "#1d1f22"), at+.02, x0-.15, 0, 1.05, .7)
                     f.box(("stone", "#a29c90"), at+.02, x0-.15, FOOT, .08, .6, .8, (0,))
-                    barriers.append(((at, .7), (x0-.15, .7), 0, 1.1))
+                    self.simple["fences"].append((at, x0-.15))
                 at = x1+.15
-        return barriers
 
-    def body(self):
+    def far(self):
+        """The simple file, which is also the solid shape: walls, roofs and boards, with flat panes and no openings but the passage."""
+        self.m, self.room, q, w, gap = Parts(), None, self.simple, self.width, self.plan.get("passage")
+        f = Front(self.m, self.a, self.b, self.at(w/2, 5))
+        low = s.box(0, FOOT, w, q["high"])
+        f.relief(self.wall, s.box(0, q["high"], w, self.top), -SLAB, 0)
+        f.relief(q["panel"], low.difference(s.box(gap[0], FOOT, gap[1], PASS)) if gap else low, -SLAB, q["out"])
+        for pane in q["panes"]:
+            f.relief(GLASS, pane, .03, .03, "none")
+        for board in q["boards"]:
+            f.box(*board, 0, .12)
+        for x0, x1 in q["fences"]:
+            f.box(("paint", "#1d1f22"), x0, x1, FOOT, 1.05, .65, .75)
+        self.body(pots=False)
+
+    def body(self, pots=True):
         """The rest of the house: the roofs as the survey has them, one behind the other."""
         m, roofs, slate = self.m, self.plan["roofs"], ("slate", "#55585c")
         main, gap = roofs[0], self.plan.get("passage")
@@ -347,7 +371,7 @@ class House:
             d0, d1, h = d0-.5, max(d1+.5, d0+.8), min(h, self.top+2.6)
             m.prism(self.rear, [self.at(*q) for q in ((x0, d0), (x1, d0), (x1, d1), (x0, d1))], level-.5, h)
             n = max(2, round((d1-d0)/.45))
-            for k in range(n):
+            for k in range(n if pots else 0):
                 c, q = d0+(k+.5)*(d1-d0)/n, (x0+x1)/2
                 m.prism(("brick", "#9a5a3c"), [self.at(q+i*.11, c+j*.11) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], h, h+.45)
         # Plain windows at the back and on open sides, as high as those of the front
@@ -374,15 +398,19 @@ class House:
                     f.relief(("paint", "#eeeeee"), shape.buffer(.07, join_style="mitre").difference(shape).union(s.box(c-.5, (h0+h1)/2-.03, c+.5, (h0+h1)/2+.03)), .04, .04, "none")
 
     def save(self, name):
-        barriers = self.front()
+        """Write both files and return what the entry says about them."""
+        self.front()
         self.body()
-        self.m.join()
-        drop = self.plan["pavement"]-self.plan["base"]
-        self.m.tris = {k: [t+[0, drop, 0] for t in v] for k, v in self.m.tris.items()}
-        path = HERE / f"{name}.glb"
-        self.m.save(path)
-        f = lambda q: [round(float(v), 2) for v in self.at(q[0], -q[1])+self.origin]
-        return path, [{"line": [f(a), f(b)], "base": round(base+drop, 2), "height": round(height+drop, 2)} for a, b, base, height in barriers]
+        paths = {"file": HERE / f"{name}.glb", "far": HERE / f"{name}-far.glb"}
+        for key, path in paths.items():
+            if key == "far":
+                self.far()
+            self.m.join()
+            drop = self.plan["pavement"]-self.plan["base"]
+            self.m.tris = {k: [t+[0, drop, 0] for t in v] for k, v in self.m.tris.items()}
+            self.m.save(path)
+        sha = {key: hashlib.sha256(path.read_bytes()).hexdigest() for key, path in paths.items()}
+        return {"file": f"models/{name}.glb", "sha256": sha["file"], "far": f"models/{name}-far.glb", "far_sha256": sha["far"]}
 
 
 def main():
@@ -394,11 +422,10 @@ def main():
             continue
         house = House(plans[no], front)
         name = f"lambs-conduit-{no.lower().replace(', ', '-').replace(' ', '-')}"
-        path, barriers = house.save(name)
+        files = house.save(name)
         plan = plans[no]
         entries.append({"type": "Feature", "id": f"local:model-{name}", "geometry": {"type": "Point", "coordinates": [int(v) for v in house.origin]}, "properties": {
-            "action": "add", "file": f"models/{path.name}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "replaces": {plan["id"]: plan["version"]},
-            **({"barriers": barriers} if barriers else {}),
+            "action": "add", **files, "replaces": {plan["id"]: plan["version"]},
             "source": f"OSM {plan['id']} v{plan['version']} for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
             "photos": front["photos"], "reason": "A real front on Lamb's Conduit Street, read from a photo. The back is a guess."}})
     if not sys.argv[1:]:

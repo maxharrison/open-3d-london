@@ -21,6 +21,8 @@
         "action": "add",
         "file": "models/lambs-conduit-28.glb",
         "sha256": "75f340c5ebdb12147c24d4bd1842dded336214fc75aa1128bc1af25217d1fb2e",
+        "far": "models/lambs-conduit-28-far.glb",
+        "far_sha256": "aa70b481050def68b239512b6ca81e256f4da76da88dc041f0df133881b862ff",
         "replaces": {
           "way/301105218": 3
         },
@@ -56,6 +58,8 @@
         "action": "add",
         "file": "models/lambs-conduit-32-30.glb",
         "sha256": "4c54e758dcef89762dbb9f2002be5df5cd2053b27d2063e1f014517cb7881806",
+        "far": "models/lambs-conduit-32-30-far.glb",
+        "far_sha256": "80a246521f77f7fc2fd348bf8b445cf87c68c768bfc002b7e73562afc0e93438",
         "replaces": {
           "way/301105217": 3
         },
@@ -91,6 +95,8 @@
         "action": "add",
         "file": "models/lambs-conduit-34.glb",
         "sha256": "ca90e81893a3b69d0a80afb1191fc541e535384c40328771bd47e4251c9800b1",
+        "far": "models/lambs-conduit-34-far.glb",
+        "far_sha256": "264b1a77373f7605870c4566f510e089a99557e3e9d9192d4b805490df19de69",
         "replaces": {
           "way/301105215": 6
         },
@@ -126,6 +132,8 @@
         "action": "add",
         "file": "models/lambs-conduit-36.glb",
         "sha256": "0d13240571b81be0b5b7e2599b1743ea7aa234aba862cefa6fb00f819de7453e",
+        "far": "models/lambs-conduit-36-far.glb",
+        "far_sha256": "61c6b8efde892b954db0ad7197e510be993a13b3e6287151807cdda04d318ab4",
         "replaces": {
           "way/301105214": 4
         },
@@ -161,6 +169,8 @@
         "action": "add",
         "file": "models/lambs-conduit-38.glb",
         "sha256": "0ff668337a13e36baad56bf27b1c2932dbb79a1114f04539a6cbd73fa460967c",
+        "far": "models/lambs-conduit-38-far.glb",
+        "far_sha256": "90e87f7c9b1f3b7c689544ff01d63885aa77f5f4b8149d3f5d3b2d5db40c07b3",
         "replaces": {
           "way/301105213": 5
         },
@@ -196,6 +206,8 @@
         "action": "add",
         "file": "models/lambs-conduit-rapier-house.glb",
         "sha256": "b72220eb4a5ce94b11f3230d55558c7f85d316509efd5df682404f768ab3b65e",
+        "far": "models/lambs-conduit-rapier-house-far.glb",
+        "far_sha256": "4701d49eb095970bd694ef3097b9d38fbc212e50224c3af994633fa5c1f5a8ca",
         "replaces": {
           "way/301105208": 5
         },
@@ -231,6 +243,8 @@
         "action": "add",
         "file": "models/lambs-conduit-48.glb",
         "sha256": "733f24496329bebeb0faf98f1eeb47b9bdf9ea00fb2b1b622b808ec5237385f8",
+        "far": "models/lambs-conduit-48-far.glb",
+        "far_sha256": "09aaa874de1f9fd8c1320f73b8228bc14ae134d32947b618f5b3f436ebd2f8ff",
         "replaces": {
           "way/301102891": 6
         },
@@ -266,25 +280,11 @@
         "action": "add",
         "file": "models/lambs-conduit-52.glb",
         "sha256": "58dd9d82299804a6cd6eef27e1ca67ef32029120ec245e001781d775e08f9f26",
+        "far": "models/lambs-conduit-52-far.glb",
+        "far_sha256": "b6c1a915e4b68d5e51aa5f505a56260f3a42295a77701bac0dff721a2d29bc04",
         "replaces": {
           "way/301102889": 3
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530639.8,
-                181997.45
-              ],
-              [
-                530642.06,
-                181991.91
-              ]
-            ],
-            "base": 2.02,
-            "height": 2.52
-          }
-        ],
         "source": "OSM way/301102889 v3 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -317,6 +317,8 @@
         "action": "add",
         "file": "models/lambs-conduit-54.glb",
         "sha256": "0b0ce8a1d9585ab305df9c14229d97307f8243a32b35a93dfd094907d9956892",
+        "far": "models/lambs-conduit-54-far.glb",
+        "far_sha256": "35209d47a95ffdc863e7c83937f98bd80dbe9ffaf3e196019e2281aa831ee32d",
         "replaces": {
           "way/301101562": 3
         },
@@ -352,6 +354,8 @@
         "action": "add",
         "file": "models/lambs-conduit-56.glb",
         "sha256": "b6a039e15bc595874adc506e9ccea3a937bded1ce37870ead3f32e69fafceccb",
+        "far": "models/lambs-conduit-56-far.glb",
+        "far_sha256": "092d62f2c70d1408cd06adcfde043e323eba4a66a16d5575db3aad195ec56858",
         "replaces": {
           "way/301101559": 5
         },
@@ -387,6 +391,8 @@
         "action": "add",
         "file": "models/lambs-conduit-58.glb",
         "sha256": "9c3cfc814a7bd1b7bd7478b2914bbf771b0354159a4ad7515e367faa9f7a465d",
+        "far": "models/lambs-conduit-58-far.glb",
+        "far_sha256": "c8b544c394a2074913f88a4b766e0128c7de5dc90299c812fd1965a1ff51ec60",
         "replaces": {
           "way/301101554": 5
         },
@@ -422,6 +428,8 @@
         "action": "add",
         "file": "models/lambs-conduit-60.glb",
         "sha256": "4c56f689ee8c47d293380961f29d7252292e805f259b5ef23655442eb2ba7989",
+        "far": "models/lambs-conduit-60-far.glb",
+        "far_sha256": "396650c72e27de7a148b8780b24a1ed73c23d91c0c5d8b86189b3b8c791aba32",
         "replaces": {
           "way/301101551": 5
         },
@@ -457,6 +465,8 @@
         "action": "add",
         "file": "models/lambs-conduit-62.glb",
         "sha256": "a3a7e25d2c82cd211385a58dcf0d5b3405dcba744198bb3afab333d0f8370392",
+        "far": "models/lambs-conduit-62-far.glb",
+        "far_sha256": "1fbdb45de2cdfbedbbdae83a2bb5ffda6b0a5980e3cfa32417e8fdf34ae6fdd6",
         "replaces": {
           "way/301101548": 6
         },
@@ -492,6 +502,8 @@
         "action": "add",
         "file": "models/lambs-conduit-64.glb",
         "sha256": "2507da48ed92e584103a2f7bdfb5c5665e1e2aaaf5170f106de2beeb3710dc9c",
+        "far": "models/lambs-conduit-64-far.glb",
+        "far_sha256": "f6c5bb51e02ac9e3ebc4080b7a00afdf163585e007c22f5c8fb5508a4b8c6ca4",
         "replaces": {
           "way/301101545": 6
         },
@@ -527,6 +539,8 @@
         "action": "add",
         "file": "models/lambs-conduit-66.glb",
         "sha256": "a4bb9b0ef70498b743bb7f1d31460c7409d29fbb44ddf340f3366a1096ec1c07",
+        "far": "models/lambs-conduit-66-far.glb",
+        "far_sha256": "5e38eb4dd1bb8c0105d9ff84204565808f945337d44a394cc2a99f386a3535db",
         "replaces": {
           "way/807366188": 2
         },
@@ -562,25 +576,11 @@
         "action": "add",
         "file": "models/lambs-conduit-68.glb",
         "sha256": "7d63326a9a6436f8846c6580faed5a65ca3e74d81d62ce7a509d8758cc86f7b8",
+        "far": "models/lambs-conduit-68-far.glb",
+        "far_sha256": "e0441336b339a75556630dac36918d9281489e4d98f5e8798a30a56576ddb7d6",
         "replaces": {
           "way/301101542": 3
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530617.85,
-                182053.59
-              ],
-              [
-                530618.83,
-                182051.19
-              ]
-            ],
-            "base": 2.1,
-            "height": 2.6
-          }
-        ],
         "source": "OSM way/301101542 v3 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -612,54 +612,12 @@
       "properties": {
         "action": "add",
         "file": "models/lambs-conduit-86-90.glb",
-        "sha256": "8a09dbb61a4abdb7f71fab87cd43c8d0cb6561c992fb37aa0fc9d8efc31e51b6",
+        "sha256": "bad054e881032959be7dbd232ded7df478e5f9f760a2f25b2fcefa98150f2a39",
+        "far": "models/lambs-conduit-86-90-far.glb",
+        "far_sha256": "607e519b32b0f8cc7c3102364002b9bef49d0bd6f356ab0b6740a2b3d473cf91",
         "replaces": {
           "way/112564606": 9
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530585.32,
-                182133.59
-              ],
-              [
-                530587.49,
-                182128.05
-              ]
-            ],
-            "base": 2.35,
-            "height": 2.85
-          },
-          {
-            "line": [
-              [
-                530587.49,
-                182128.05
-              ],
-              [
-                530590.0,
-                182121.66
-              ]
-            ],
-            "base": 2.35,
-            "height": 2.85
-          },
-          {
-            "line": [
-              [
-                530590.0,
-                182121.66
-              ],
-              [
-                530590.73,
-                182119.79
-              ]
-            ],
-            "base": 2.35,
-            "height": 2.85
-          }
-        ],
         "source": "OSM way/112564606 v9 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -686,6 +644,8 @@
         "action": "add",
         "file": "models/lambs-conduit-94.glb",
         "sha256": "3058172b689657b7a2baa4e55bc1180af04a348e3685ae9b9ba6c4ccc1380240",
+        "far": "models/lambs-conduit-94-far.glb",
+        "far_sha256": "aa39cdbfec78cde7c85740bf84a3d80c92f8705f0945b595a1bfd11b9052a6cb",
         "replaces": {
           "way/112564610": 20
         },
@@ -715,6 +675,8 @@
         "action": "add",
         "file": "models/lambs-conduit-70.glb",
         "sha256": "03173e6699930cad6cafe152b5497f4bd76ecdea6d60af49ca43b901e51d7100",
+        "far": "models/lambs-conduit-70-far.glb",
+        "far_sha256": "ded587bb958300ec5470625102edbb5453cd158a20fe73f5aae180e6e0abf672",
         "replaces": {
           "way/301099749": 5
         },
@@ -744,6 +706,8 @@
         "action": "add",
         "file": "models/lambs-conduit-50.glb",
         "sha256": "d66db332397ae3172af73f903b0526e64c6e3d56f52c7b038b26e6abfa244bbf",
+        "far": "models/lambs-conduit-50-far.glb",
+        "far_sha256": "099295b6082bd52e04b9b9b15d70901d224b99eed720ccf87891d3e2e3d954a7",
         "replaces": {
           "way/301102890": 3
         },
@@ -773,6 +737,8 @@
         "action": "add",
         "file": "models/lambs-conduit-21-27.glb",
         "sha256": "b280a4d774e362e7c41376e155ff8d35099591cb2a72eefa7a95d95566d9bf25",
+        "far": "models/lambs-conduit-21-27-far.glb",
+        "far_sha256": "b33476d12595dbe853bb24389354b4444ced0766e3b5f289bb5ccffe795f0002",
         "replaces": {
           "way/301115909": 4
         },
@@ -808,25 +774,11 @@
         "action": "add",
         "file": "models/lambs-conduit-29.glb",
         "sha256": "41fe4ebddab2672f49713c1f6c2f94e75a2a45b91b269e309e856baadb41a883",
+        "far": "models/lambs-conduit-29-far.glb",
+        "far_sha256": "5957bd9929405e54352f59fd2753bef5759c443bace3b74deb4637cafccae799",
         "replaces": {
           "way/301111518": 4
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530650.19,
-                181941.58
-              ],
-              [
-                530648.48,
-                181945.61
-              ]
-            ],
-            "base": 2.22,
-            "height": 2.72
-          }
-        ],
         "source": "OSM way/301111518 v4 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -859,25 +811,11 @@
         "action": "add",
         "file": "models/lambs-conduit-31.glb",
         "sha256": "9f747307260516fca1a04fde6ebd394903f49dcf9bb57c9cf202ea53e7d4e9df",
+        "far": "models/lambs-conduit-31-far.glb",
+        "far_sha256": "e68547ddd60194160f241a18d583a3e4d4afcf21a0bdd44a9bcf0f31d2808e01",
         "replaces": {
           "way/301111516": 3
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530647.9,
-                181946.38
-              ],
-              [
-                530646.89,
-                181948.98
-              ]
-            ],
-            "base": 2.27,
-            "height": 2.77
-          }
-        ],
         "source": "OSM way/301111516 v3 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -910,6 +848,8 @@
         "action": "add",
         "file": "models/lambs-conduit-45.glb",
         "sha256": "e07d97b46950d30fe47394342313c5eacf76b5330993b9d3bc831483048c57c3",
+        "far": "models/lambs-conduit-45-far.glb",
+        "far_sha256": "ba558bfe506a5984ce730d445fa4311ba7cd900ed3d09411387caefd9a02a6b3",
         "replaces": {
           "way/301111500": 5
         },
@@ -945,6 +885,8 @@
         "action": "add",
         "file": "models/lambs-conduit-47.glb",
         "sha256": "4311c1db0dd39f1418d5bff271322bb1abbbf71f671fb324c9c4e0652c1ce38a",
+        "far": "models/lambs-conduit-47-far.glb",
+        "far_sha256": "bc4c741491169575575297a65b66842f583e84acc314c4233d961b6f85dd8e49",
         "replaces": {
           "way/301111497": 6
         },
@@ -980,6 +922,8 @@
         "action": "add",
         "file": "models/lambs-conduit-49.glb",
         "sha256": "a9e47b54ca46e6b8954bc16149322cc2a140e6c5cf5ffb085a8c02bb74d598aa",
+        "far": "models/lambs-conduit-49-far.glb",
+        "far_sha256": "e1d8b7dadd7608e4cb493e7dd1d0c3b0fd5c93489273f5d4e1916f3342eb8459",
         "replaces": {
           "way/301111494": 4
         },
@@ -1015,25 +959,11 @@
         "action": "add",
         "file": "models/lambs-conduit-51.glb",
         "sha256": "77efde51a85c2436e5a8d9c3ef61316c041a8c70e9334e74a3c9874b7e83ad6d",
+        "far": "models/lambs-conduit-51-far.glb",
+        "far_sha256": "3436d9d4bfffdbc237b8d26820c42be866ddba69e3cb204afdc89743137f59b0",
         "replaces": {
           "way/301111492": 9
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530624.88,
-                182005.53
-              ],
-              [
-                530623.04,
-                182010.31
-              ]
-            ],
-            "base": 2.12,
-            "height": 2.62
-          }
-        ],
         "source": "OSM way/301111492 v9 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -1066,6 +996,8 @@
         "action": "add",
         "file": "models/lambs-conduit-53.glb",
         "sha256": "7d3a5b71b85966610049f8bb862ece7098b01001ce5cc76c3cb00ba26b58c44e",
+        "far": "models/lambs-conduit-53-far.glb",
+        "far_sha256": "9aa3bfb576cdaaea1e84a853055cb86e2b4a42cc4f29390e05e29ea01580adfc",
         "replaces": {
           "way/301111489": 3
         },
@@ -1101,6 +1033,8 @@
         "action": "add",
         "file": "models/lambs-conduit-55.glb",
         "sha256": "80b6c12886b41e68b8404e6b155bb96f15542c2eb064ac16d3343bc07b63dcea",
+        "far": "models/lambs-conduit-55-far.glb",
+        "far_sha256": "3a22e058b0c47fec4db043d56da270db51cd01e736c064bb31183ed5be366f5f",
         "replaces": {
           "way/301111478": 8
         },
@@ -1136,6 +1070,8 @@
         "action": "add",
         "file": "models/lambs-conduit-57.glb",
         "sha256": "80803fc661a806c86b6ac9d8edf3c48cd694c11454d5f57d9a1efc90a962dc10",
+        "far": "models/lambs-conduit-57-far.glb",
+        "far_sha256": "7a89cb3dcecf390afce0e2d6af3b22b0fd2d95c07d1dc15d6ca32bdfeb377db9",
         "replaces": {
           "way/301111477": 4
         },
@@ -1171,6 +1107,8 @@
         "action": "add",
         "file": "models/lambs-conduit-59.glb",
         "sha256": "1b785a03b4d3ba4a51dab38255af884dbc705569e645ea0abc19023dbe13d19f",
+        "far": "models/lambs-conduit-59-far.glb",
+        "far_sha256": "d927a386b0f246e05d67735b22c0ea0ba588756354ec9fa5e6b53846958e6cd2",
         "replaces": {
           "way/301111476": 5
         },
@@ -1206,25 +1144,11 @@
         "action": "add",
         "file": "models/lambs-conduit-61.glb",
         "sha256": "23ffbdc746113d5e0d76e7845c18ed1ecec6002128e73518e56fa1c64244b3c5",
+        "far": "models/lambs-conduit-61-far.glb",
+        "far_sha256": "0e1e52d4e8013be0f716165e41f3280cc0e26baaff53328ef4849ca95fc5f16a",
         "replaces": {
           "way/301111475": 4
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530612.91,
-                182036.52
-              ],
-              [
-                530610.61,
-                182042.27
-              ]
-            ],
-            "base": 2.27,
-            "height": 2.77
-          }
-        ],
         "source": "OSM way/301111475 v4 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -1257,6 +1181,8 @@
         "action": "add",
         "file": "models/lambs-conduit-63.glb",
         "sha256": "9019870851f97d0200f23b844c5dabadd98e94dfd37ab6b6e797ae6695efb590",
+        "far": "models/lambs-conduit-63-far.glb",
+        "far_sha256": "355898f1471e97ff5568c3c83129559cd3ba9a5026f64b930aa9381091eeb481",
         "replaces": {
           "way/158564484": 7
         },
@@ -1292,6 +1218,8 @@
         "action": "add",
         "file": "models/lambs-conduit-33.glb",
         "sha256": "7ea7d92e8cf04bd84cd01e03ac2b4ef82129189acf2a1401beda1e2fe1140cb9",
+        "far": "models/lambs-conduit-33-far.glb",
+        "far_sha256": "c6a77c6e59aa633a84df939f584f5597a428fe0a395a96bc949f39e6acc40f57",
         "replaces": {
           "way/301111514": 4
         },
@@ -1327,25 +1255,11 @@
         "action": "add",
         "file": "models/lambs-conduit-35.glb",
         "sha256": "ff9245333184da6d1946e413910cfd1bb966dedbb899be5780fefcfc70d19d78",
+        "far": "models/lambs-conduit-35-far.glb",
+        "far_sha256": "7704dc607bf5fd821d8ce429150faa4b8def5a61994a6f9dc5240aa62d067432",
         "replaces": {
           "way/301111513": 3
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530643.98,
-                181956.02
-              ],
-              [
-                530642.5,
-                181959.83
-              ]
-            ],
-            "base": 0.09,
-            "height": 1.19
-          }
-        ],
         "source": "OSM way/301111513 v3 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -1378,25 +1292,11 @@
         "action": "add",
         "file": "models/lambs-conduit-37.glb",
         "sha256": "5f13ce444a862928524444f6112a342fe4952d87ed5c6926e4e0730c80730117",
+        "far": "models/lambs-conduit-37-far.glb",
+        "far_sha256": "f7657f3fb9d8881acc9e84bc4a18b2919193d0184d1d3eb3a1ab54373442915a",
         "replaces": {
           "way/301111510": 4
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530641.25,
-                181962.96
-              ],
-              [
-                530640.16,
-                181965.59
-              ]
-            ],
-            "base": 0.18,
-            "height": 1.28
-          }
-        ],
         "source": "OSM way/301111510 v4 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -1429,25 +1329,11 @@
         "action": "add",
         "file": "models/lambs-conduit-39.glb",
         "sha256": "d134e64911c0506d67730de8dc3bee46d2a3f10599ce1b2b3aceec652915789e",
+        "far": "models/lambs-conduit-39-far.glb",
+        "far_sha256": "23ea40462a81b9a94e161a8d73e370592bc043159b8c2a9c726510a248d4ae3b",
         "replaces": {
           "way/301111508": 5
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530639.98,
-                181967.33
-              ],
-              [
-                530637.87,
-                181972.77
-              ]
-            ],
-            "base": 2.17,
-            "height": 2.67
-          }
-        ],
         "source": "OSM way/301111508 v5 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {
@@ -1480,6 +1366,8 @@
         "action": "add",
         "file": "models/lambs-conduit-41.glb",
         "sha256": "fb1ac9f31034ae7edb14921ad9868ff993b0f7e742a9c740116ded4f26bc1fe6",
+        "far": "models/lambs-conduit-41-far.glb",
+        "far_sha256": "eb58ce29b6e21c87abc9589f9e7adb4011b1f228c5ddb59a0b7648422af2e96c",
         "replaces": {
           "way/301111505": 6
         },
@@ -1515,53 +1403,11 @@
         "action": "add",
         "file": "models/lambs-conduit-43.glb",
         "sha256": "ad31dcc95b699c0267468da0aae4839555684c5736c81b47fdd3690192275c97",
+        "far": "models/lambs-conduit-43-far.glb",
+        "far_sha256": "1c79d3c996a5e272a479d6f5b17df7e633bc02857700637c9321ed5ee380b700",
         "replaces": {
           "way/301111503": 5
         },
-        "barriers": [
-          {
-            "line": [
-              [
-                530635.11,
-                181979.91
-              ],
-              [
-                530633.84,
-                181983.22
-              ]
-            ],
-            "base": 2.03,
-            "height": 2.53
-          },
-          {
-            "line": [
-              [
-                530634.2,
-                181982.27
-              ],
-              [
-                530633.22,
-                181984.83
-              ]
-            ],
-            "base": 2.03,
-            "height": 2.53
-          },
-          {
-            "line": [
-              [
-                530633.45,
-                181984.26
-              ],
-              [
-                530632.6,
-                181986.49
-              ]
-            ],
-            "base": 2.03,
-            "height": 2.53
-          }
-        ],
         "source": "OSM way/301111503 v5 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
         "photos": [
           {

@@ -63,6 +63,12 @@ def opening(box, head):
     return s.Polygon([(x0, h0), (x1, h0), *zip(middle + half * np.cos(t), h1 - rise + rise * np.sin(t))])
 
 
+def hides(awning, sign):
+    """Whether an awning hangs over a board. Then its front edge has the name."""
+    left, right, low, high = sign["box"]
+    return awning[0] < (left + right) / 2 < awning[1] and awning[2] <= high <= awning[3]
+
+
 def level(windows):
     """The windows of one row at one height. In a picture that is not quite straight, a row goes up or down a little."""
     out = [list(window) for window in windows]
@@ -258,7 +264,8 @@ class House:
             x0, x1, h0 = max(x0, start), min(x1, end), max(2., min(h0, high - .2))
             f.box(("paint", sign["colour"]), x0, x1, h0, high, 0, .12)
             middle, half = (h0 + high) / 2, min(.28 * (high - h0), .16)
-            word = text(sign["name"], x0 + .15, x1 - .15, middle - half, middle + half) if sign["name"] and x1 - x0 > .6 else None
+            hidden = any(hides(awning, sign) for awning in as_list(ground.get("awning")))
+            word = text(sign["name"], x0 + .15, x1 - .15, middle - half, middle + half) if sign["name"] and x1 - x0 > .6 and not hidden else None
             if word:
                 f.relief(("paint", sign["letters"] or "#ffffff"), word, .135, .135, "none")
         if shops:
@@ -308,9 +315,14 @@ class House:
             x0, x1, h0, h1 = side.box(awning[:4])
             h0, h1, stripe = max(h0, 2.15), max(h1, 2.5), awning[5]
             reach, n = min(1.2, .7 + (h1 - h0) * .6), max(1, round((x1 - x0) / .22)) if awning[5] else 1
+            over = [sign for sign in as_list(side.read["ground"].get("sign")) if sign["name"] and hides(awning, sign)]
+            edge = .36 if over else .18
+            for sign in over:
+                word = text(sign["name"], max(x0 + .1, side.x(sign["box"][0]) - 1), min(x1 - .1, side.x(sign["box"][1]) + 1), h0 + .07, h0 + edge - .07)
+                f.relief(("paint", sign["letters"] or "#ffffff"), word, reach + .01, reach + .01, "none")
             for k in range(n):
                 p, q = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n
-                low, top = h0 + .18, max(h1, h0 + .35)
+                low, top = h0 + edge, max(h1, h0 + edge + .17)
                 for c in ([(p, top, .13), (p, low, reach), (q, low, reach), (q, top, .13)], [(p, low, reach), (p, h0, reach), (q, h0, reach), (q, low, reach)]):
                     face = np.array([f.at(*c[i]) for i in (0, 1, 2, 0, 2, 3)]).reshape(2, 3, 3)
                     self.m.add(("paint", stripe if stripe and k % 2 else awning[4]), np.concatenate([face, face[:, ::-1]]))

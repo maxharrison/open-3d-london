@@ -57,7 +57,7 @@ def terrace(c, far):
     c.quad("glass", (22.05, 47.3, .1), (22.05, 50.5, .1), (22.05, 50.5, 2.6), (22.05, 47.3, 2.6), (1, 0, 0))
     c.quad("glass", (14.2, 47.05, 1.9), (21.8, 47.05, .3), (21.8, 47.05, 2.6), (14.2, 47.05, 2.6), (0, -1, 0))
     c.ramp((14, 43, top), (14, 47.1, top), (20.5, 47.1, 0), (20.5, 43, 0), FOOT, 16)
-    c.ramp((-2, 47, top), (-2, 43, top), (-7, 43, -.7), (-7, 47, -.7), FOOT, 19)
+    c.ramp((-2, 47, top), (-2, 43, top), (-9, 43, -1.42), (-9, 47, -1.42), FOOT, 24)     # down to the pavement of the square
     c.ramp((-1, 43, top), (2.2, 43, top), (2.2, 33.5, 0), (-1, 33.5, 0), FOOT)
     # White walls round it, with gaps for the steps
     wall = lambda x0, x1, y0, y1: c.box("white", x0, x1, y0, y1, top, top+.95)
