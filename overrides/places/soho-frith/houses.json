@@ -1,0 +1,5393 @@
+{
+ "credit": "Plans and names from OpenStreetMap, ODbL. Heights from the 1 m LiDAR of the Environment Agency. Fronts from the photos named here.",
+ "houses": [
+  {
+   "key": "soho-frith-01",
+   "name": "Gopal's of Soho",
+   "id": "way/280980551",
+   "version": 9,
+   "plan": [
+    [
+     529698.07,
+     181083.51
+    ],
+    [
+     529704.35,
+     181071.95
+    ],
+    [
+     529701.49,
+     181070.4
+    ],
+    [
+     529700.4,
+     181072.74
+    ],
+    [
+     529697.16,
+     181071.07
+    ],
+    [
+     529696.04,
+     181073.25
+    ],
+    [
+     529695.51,
+     181074.3
+    ],
+    [
+     529692.45,
+     181080.52
+    ],
+    [
+     529698.07,
+     181083.51
+    ]
+   ],
+   "base": 25.32,
+   "origin": [
+    529695,
+    181082
+   ],
+   "model": "models/soho-frith-01.glb",
+   "front": {
+    "material": "render",
+    "colour": "#e6dcc0",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529698.07,
+       181083.51
+      ],
+      "right": [
+       529692.45,
+       181080.52
+      ],
+      "first": 2.55,
+      "step": 2.58,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      3.57,
+      2.32,
+      2.23,
+      0.54,
+      "square"
+     ],
+     [
+      2.4,
+      1.15,
+      1.69,
+      0.4,
+      "square"
+     ],
+     [
+      2.45,
+      1.13,
+      1.5,
+      0.58,
+      "square"
+     ],
+     [
+      3.17,
+      1.1,
+      0.87,
+      0.69,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1014206511244576",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1538054431391719",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-02",
+   "name": "Simmons Bars",
+   "id": "way/279570939",
+   "version": 12,
+   "plan": [
+    [
+     529764.91,
+     181120.43
+    ],
+    [
+     529773.34,
+     181125.26
+    ],
+    [
+     529774.85,
+     181122.04
+    ],
+    [
+     529775.72,
+     181120.21
+    ],
+    [
+     529772.9,
+     181118.78
+    ],
+    [
+     529774.21,
+     181116.08
+    ],
+    [
+     529772.94,
+     181115.35
+    ],
+    [
+     529768.43,
+     181113.04
+    ],
+    [
+     529768.25,
+     181113.4
+    ],
+    [
+     529764.91,
+     181120.43
+    ]
+   ],
+   "base": 24.74,
+   "origin": [
+    529769,
+    181123
+   ],
+   "model": "models/soho-frith-02.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#86c4d6",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529773.34,
+       181125.26
+      ],
+      "right": [
+       529764.91,
+       181120.43
+      ],
+      "first": 1.61,
+      "step": 2.09,
+      "count": 4
+     }
+    ],
+    "floors": [
+     [
+      3.89,
+      1.84,
+      2.46,
+      0.63,
+      "square"
+     ],
+     [
+      2.23,
+      0.96,
+      1.46,
+      0.4,
+      "square"
+     ],
+     [
+      3.56,
+      0.96,
+      1.33,
+      0.69,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1037245985716382",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=28276564322029425",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-03",
+   "name": "Doppo",
+   "id": "way/280980559",
+   "version": 10,
+   "plan": [
+    [
+     529692.45,
+     181080.52
+    ],
+    [
+     529695.51,
+     181074.3
+    ],
+    [
+     529686.91,
+     181069.68
+    ],
+    [
+     529686.15,
+     181071.31
+    ],
+    [
+     529684.29,
+     181075.28
+    ],
+    [
+     529684.66,
+     181076.26
+    ],
+    [
+     529692.45,
+     181080.52
+    ]
+   ],
+   "base": 25.38,
+   "origin": [
+    529689,
+    181078
+   ],
+   "model": "models/soho-frith-03.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#6f493a",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529692.45,
+       181080.52
+      ],
+      "right": [
+       529684.66,
+       181076.26
+      ],
+      "first": 2.56,
+      "step": 8.87,
+      "count": 1
+     }
+    ],
+    "floors": [
+     [
+      3.68,
+      7.98,
+      2.34,
+      0.54,
+      "square"
+     ],
+     [
+      2.42,
+      1.18,
+      1.68,
+      0.4,
+      "square"
+     ],
+     [
+      2.55,
+      1.15,
+      1.59,
+      0.63,
+      "square"
+     ],
+     [
+      3.44,
+      1.12,
+      1.24,
+      0.61,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1586888202806343",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1327158436074185",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1606845431059824",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1575936340818651",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-04",
+   "name": null,
+   "id": "way/280997376",
+   "version": 5,
+   "plan": [
+    [
+     529695.51,
+     181074.3
+    ],
+    [
+     529696.04,
+     181073.25
+    ],
+    [
+     529697.16,
+     181071.07
+    ],
+    [
+     529700.4,
+     181072.74
+    ],
+    [
+     529701.49,
+     181070.4
+    ],
+    [
+     529689.59,
+     181063.95
+    ],
+    [
+     529687.48,
+     181068.46
+    ],
+    [
+     529686.91,
+     181069.68
+    ],
+    [
+     529695.51,
+     181074.3
+    ]
+   ],
+   "base": 25.32,
+   "origin": [
+    529688,
+    181067
+   ],
+   "model": null,
+   "front": {
+    "material": "brick",
+    "colour": "#604538",
+    "panes": [
+     3,
+     4
+    ],
+    "frame": "#ffffff",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "ground": {
+     "colour": "#d8d0bc",
+     "shop": true,
+     "stall": 0.5,
+     "sign": null,
+     "awning": null
+    },
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529686.91,
+       181069.68
+      ],
+      "right": [
+       529689.59,
+       181063.95
+      ],
+      "first": 1.17,
+      "step": 1.67,
+      "count": 3,
+      "doors": [
+       [
+        3.75,
+        0.93,
+        2.37,
+        0,
+        "#8a6a48",
+        -0.02
+       ],
+       [
+        0.87,
+        0.88,
+        3.12,
+        0,
+        "#101010",
+        -0.02
+       ]
+      ]
+     }
+    ],
+    "floors": [
+     [
+      3.58,
+      0.85,
+      2.25,
+      0.53,
+      "square"
+     ],
+     [
+      3.31,
+      0.99,
+      1.97,
+      0.89,
+      "segment"
+     ],
+     [
+      2.89,
+      0.93,
+      1.66,
+      0.86,
+      "segment"
+     ],
+     [
+      2.5,
+      0.91,
+      1.16,
+      0.68,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=3901295353357618",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1358361306495777",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-05",
+   "name": "Dean Street Express",
+   "id": "way/280997364",
+   "version": 5,
+   "plan": [
+    [
+     529689.59,
+     181063.95
+    ],
+    [
+     529701.49,
+     181070.4
+    ],
+    [
+     529704.35,
+     181071.95
+    ],
+    [
+     529710.2,
+     181061.08
+    ],
+    [
+     529703.13,
+     181057.44
+    ],
+    [
+     529703.56,
+     181056.5
+    ],
+    [
+     529695.16,
+     181052.08
+    ],
+    [
+     529694.67,
+     181053.12
+    ],
+    [
+     529689.59,
+     181063.95
+    ]
+   ],
+   "base": 25.22,
+   "origin": [
+    529692,
+    181058
+   ],
+   "model": "models/soho-frith-05.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#8f7f68",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529689.59,
+       181063.95
+      ],
+      "right": [
+       529695.16,
+       181052.08
+      ],
+      "first": 0,
+      "step": 1.07,
+      "count": 0
+     }
+    ],
+    "floors": [
+     [
+      3.38,
+      0.82,
+      2.07,
+      0.51,
+      "square"
+     ],
+     [
+      2.11,
+      0.63,
+      1.66,
+      0.4,
+      "square"
+     ],
+     [
+      1.59,
+      2.2,
+      1.54,
+      0.0,
+      "square"
+     ],
+     [
+      1.58,
+      0.58,
+      1.53,
+      0.0,
+      "square"
+     ],
+     [
+      1.43,
+      2.18,
+      1.38,
+      0.0,
+      "square"
+     ],
+     [
+      1.58,
+      0.58,
+      1.41,
+      0.03,
+      "square"
+     ],
+     [
+      1.23,
+      2.15,
+      0.82,
+      0.27,
+      "square"
+     ],
+     [
+      1.16,
+      0.58,
+      0.85,
+      0.26,
+      "square"
+     ],
+     [
+      2.69,
+      0.96,
+      1.27,
+      0.01,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=27603440005980066",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2253734721862019",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-06",
+   "name": "Burger & Lobster",
+   "id": "way/157779680",
+   "version": 7,
+   "plan": [
+    [
+     529700.83,
+     181039.95
+    ],
+    [
+     529698.69,
+     181044.52
+    ],
+    [
+     529695.16,
+     181052.08
+    ],
+    [
+     529703.56,
+     181056.5
+    ],
+    [
+     529704.81,
+     181053.93
+    ],
+    [
+     529709.19,
+     181056.04
+    ],
+    [
+     529720.13,
+     181059.75
+    ],
+    [
+     529720.83,
+     181058.33
+    ],
+    [
+     529725.51,
+     181049.52
+    ],
+    [
+     529729.03,
+     181041.79
+    ],
+    [
+     529721.26,
+     181038.0
+    ],
+    [
+     529716.11,
+     181048.52
+    ],
+    [
+     529711.22,
+     181046.19
+    ],
+    [
+     529711.65,
+     181045.24
+    ],
+    [
+     529700.83,
+     181039.95
+    ]
+   ],
+   "base": 25.15,
+   "origin": [
+    529698,
+    181046
+   ],
+   "model": "models/soho-frith-06.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#644f43",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529695.16,
+       181052.08
+      ],
+      "right": [
+       529700.83,
+       181039.95
+      ],
+      "first": 1.56,
+      "step": 1.96,
+      "count": 6
+     }
+    ],
+    "floors": [
+     [
+      3.77,
+      1.71,
+      2.49,
+      0.48,
+      "square"
+     ],
+     [
+      2.5,
+      0.93,
+      1.71,
+      0.4,
+      "square"
+     ],
+     [
+      2.76,
+      0.92,
+      1.6,
+      0.72,
+      "square"
+     ],
+     [
+      2.35,
+      0.88,
+      1.23,
+      0.82,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1356295016093912",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2461952460975007",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-07",
+   "name": "Prix Fixe",
+   "id": "way/157779695",
+   "version": 8,
+   "plan": [
+    [
+     529703.2,
+     181034.89
+    ],
+    [
+     529700.83,
+     181039.95
+    ],
+    [
+     529711.65,
+     181045.24
+    ],
+    [
+     529714.83,
+     181046.91
+    ],
+    [
+     529717.13,
+     181042.1
+    ],
+    [
+     529703.2,
+     181034.89
+    ]
+   ],
+   "base": 25.14,
+   "origin": [
+    529702,
+    181037
+   ],
+   "model": null,
+   "front": {
+    "material": "render",
+    "colour": "#ecebe6",
+    "panes": [
+     3,
+     4
+    ],
+    "frame": "#50607a",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "ground": {
+     "colour": "#222222",
+     "shop": true,
+     "stall": 0.5,
+     "sign": "#262626",
+     "awning": "#303030"
+    },
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529700.83,
+       181039.95
+      ],
+      "right": [
+       529703.2,
+       181034.89
+      ],
+      "first": 0.92,
+      "step": 1.7,
+      "count": 3,
+      "doors": [
+       [
+        4.34,
+        1.05,
+        2.57,
+        0,
+        "#181818",
+        -0.17
+       ]
+      ]
+     }
+    ],
+    "floors": [
+     [
+      4.36,
+      1.45,
+      3.18,
+      0.38,
+      "square"
+     ],
+     [
+      2.51,
+      0.95,
+      1.88,
+      0.25,
+      "segment"
+     ],
+     [
+      2.71,
+      0.97,
+      1.62,
+      0.7,
+      "segment"
+     ],
+     [
+      2.75,
+      1.0,
+      1.29,
+      0.72,
+      "segment"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=27646373428364239",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-08",
+   "name": "Forty Dean Street",
+   "id": "way/157779689",
+   "version": 11,
+   "plan": [
+    [
+     529705.35,
+     181030.3
+    ],
+    [
+     529703.2,
+     181034.89
+    ],
+    [
+     529717.13,
+     181042.1
+    ],
+    [
+     529719.27,
+     181037.32
+    ],
+    [
+     529705.35,
+     181030.3
+    ]
+   ],
+   "base": 25.01,
+   "origin": [
+    529704,
+    181033
+   ],
+   "model": "models/soho-frith-08.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#a47e4c",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529703.2,
+       181034.89
+      ],
+      "right": [
+       529705.35,
+       181030.3
+      ],
+      "first": 1.0,
+      "step": 1.58,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      4.07,
+      1.33,
+      2.85,
+      0.42,
+      "square"
+     ],
+     [
+      2.99,
+      0.91,
+      1.72,
+      0.9,
+      "square"
+     ],
+     [
+      2.55,
+      0.83,
+      1.49,
+      0.7,
+      "square"
+     ],
+     [
+      2.56,
+      0.83,
+      1.05,
+      0.68,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2022988691673895",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-09",
+   "name": "Ducksoup",
+   "id": "way/157779701",
+   "version": 14,
+   "plan": [
+    [
+     529707.89,
+     181024.86
+    ],
+    [
+     529705.35,
+     181030.3
+    ],
+    [
+     529719.27,
+     181037.32
+    ],
+    [
+     529719.55,
+     181037.48
+    ],
+    [
+     529722.13,
+     181032.18
+    ],
+    [
+     529718.84,
+     181030.53
+    ],
+    [
+     529707.89,
+     181024.86
+    ]
+   ],
+   "base": 25.06,
+   "origin": [
+    529707,
+    181028
+   ],
+   "model": "models/soho-frith-09.glb",
+   "front": {
+    "material": "render",
+    "colour": "#e4e2dc",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529705.35,
+       181030.3
+      ],
+      "right": [
+       529707.89,
+       181024.86
+      ],
+      "first": 2.13,
+      "step": 2.33,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      3.97,
+      2.08,
+      2.85,
+      0.32,
+      "square"
+     ],
+     [
+      2.82,
+      1.04,
+      1.64,
+      0.71,
+      "square"
+     ],
+     [
+      2.79,
+      1.04,
+      1.49,
+      0.86,
+      "square"
+     ],
+     [
+      2.59,
+      1.04,
+      0.95,
+      0.82,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1576692534117631",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=3088412374690541",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-10",
+   "name": "Cây Tre",
+   "id": "way/157779691",
+   "version": 14,
+   "plan": [
+    [
+     529711.25,
+     181017.7
+    ],
+    [
+     529707.89,
+     181024.86
+    ],
+    [
+     529718.84,
+     181030.53
+    ],
+    [
+     529722.34,
+     181023.44
+    ],
+    [
+     529711.25,
+     181017.7
+    ]
+   ],
+   "base": 24.94,
+   "origin": [
+    529710,
+    181021
+   ],
+   "model": "models/soho-frith-10.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#88513f",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529707.89,
+       181024.86
+      ],
+      "right": [
+       529711.25,
+       181017.7
+      ],
+      "first": 0.63,
+      "step": 1.55,
+      "count": 5
+     }
+    ],
+    "floors": [
+     [
+      3.95,
+      1.3,
+      2.85,
+      0.3,
+      "square"
+     ],
+     [
+      2.59,
+      0.57,
+      1.49,
+      0.52,
+      "square"
+     ],
+     [
+      2.69,
+      0.55,
+      1.21,
+      1.08,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=3088412374690541",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1561094302271839",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-11",
+   "name": null,
+   "id": "way/157779707",
+   "version": 12,
+   "plan": [
+    [
+     529717.4,
+     181004.56
+    ],
+    [
+     529711.25,
+     181017.7
+    ],
+    [
+     529722.34,
+     181023.44
+    ],
+    [
+     529726.71,
+     181025.79
+    ],
+    [
+     529725.74,
+     181027.61
+    ],
+    [
+     529732.29,
+     181030.98
+    ],
+    [
+     529732.61,
+     181030.45
+    ],
+    [
+     529737.97,
+     181033.21
+    ],
+    [
+     529741.41,
+     181025.66
+    ],
+    [
+     529736.42,
+     181023.04
+    ],
+    [
+     529734.11,
+     181021.94
+    ],
+    [
+     529730.15,
+     181019.95
+    ],
+    [
+     529725.1,
+     181016.32
+    ],
+    [
+     529726.53,
+     181013.29
+    ],
+    [
+     529724.08,
+     181012.04
+    ],
+    [
+     529721.3,
+     181010.63
+    ],
+    [
+     529722.9,
+     181007.38
+    ],
+    [
+     529717.4,
+     181004.56
+    ]
+   ],
+   "base": 24.91,
+   "origin": [
+    529714,
+    181011
+   ],
+   "model": "models/soho-frith-11.glb",
+   "front": {
+    "material": "render",
+    "colour": "#eeebe0",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529711.25,
+       181017.7
+      ],
+      "right": [
+       529717.4,
+       181004.56
+      ],
+      "first": 0,
+      "step": 2.0,
+      "count": 0
+     }
+    ],
+    "floors": [
+     [
+      2.71,
+      1.75,
+      1.63,
+      0.28,
+      "square"
+     ],
+     [
+      1.09,
+      0.92,
+      0.45,
+      0.4,
+      "square"
+     ],
+     [
+      3.56,
+      0.94,
+      2.76,
+      0.45,
+      "square"
+     ],
+     [
+      2.27,
+      1.04,
+      1.57,
+      0.65,
+      "square"
+     ],
+     [
+      1.7,
+      0.89,
+      1.65,
+      0.0,
+      "square"
+     ],
+     [
+      1.34,
+      0.99,
+      1.27,
+      0.02,
+      "square"
+     ],
+     [
+      2.22,
+      0.87,
+      1.99,
+      0.0,
+      "square"
+     ],
+     [
+      2.02,
+      0.76,
+      1.01,
+      0.71,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1396175092428333",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1374535497441067",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-12",
+   "name": null,
+   "id": "way/279570945",
+   "version": 5,
+   "plan": [
+    [
+     529698.07,
+     181083.51
+    ],
+    [
+     529707.11,
+     181088.29
+    ],
+    [
+     529712.18,
+     181090.92
+    ],
+    [
+     529721.48,
+     181095.87
+    ],
+    [
+     529728.64,
+     181099.14
+    ],
+    [
+     529735.64,
+     181089.62
+    ],
+    [
+     529728.03,
+     181085.84
+    ],
+    [
+     529729.46,
+     181082.82
+    ],
+    [
+     529722.67,
+     181079.34
+    ],
+    [
+     529719.24,
+     181077.58
+    ],
+    [
+     529714.12,
+     181075.02
+    ],
+    [
+     529708.06,
+     181072.01
+    ],
+    [
+     529707.31,
+     181073.52
+    ],
+    [
+     529704.35,
+     181071.95
+    ],
+    [
+     529698.07,
+     181083.51
+    ]
+   ],
+   "base": 25.2,
+   "origin": [
+    529713,
+    181091
+   ],
+   "model": "models/soho-frith-12.glb",
+   "front": {
+    "material": "stone",
+    "colour": "#b8b0a0",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529728.64,
+       181099.14
+      ],
+      "right": [
+       529698.07,
+       181083.51
+      ],
+      "first": 12.11,
+      "step": 3.45,
+      "count": 7
+     }
+    ],
+    "floors": [
+     [
+      3.71,
+      3.1,
+      2.45,
+      0.46,
+      "square"
+     ],
+     [
+      1.76,
+      0.74,
+      1.31,
+      0.4,
+      "square"
+     ],
+     [
+      1.66,
+      1.64,
+      1.61,
+      0.0,
+      "square"
+     ],
+     [
+      1.27,
+      0.78,
+      1.15,
+      0.07,
+      "square"
+     ],
+     [
+      1.76,
+      1.64,
+      1.71,
+      0.0,
+      "square"
+     ],
+     [
+      3.76,
+      0.68,
+      1.06,
+      0.29,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1582522150164468",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1621652019403554",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1009094941971828",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1359100029521221",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-13",
+   "name": "Chotto Matte",
+   "id": "way/279570948",
+   "version": 9,
+   "plan": [
+    [
+     529764.91,
+     181120.43
+    ],
+    [
+     529768.25,
+     181113.4
+    ],
+    [
+     529764.07,
+     181111.37
+    ],
+    [
+     529764.58,
+     181110.16
+    ],
+    [
+     529763.04,
+     181109.42
+    ],
+    [
+     529765.51,
+     181103.95
+    ],
+    [
+     529767.37,
+     181099.85
+    ],
+    [
+     529757.19,
+     181095.38
+    ],
+    [
+     529745.93,
+     181090.35
+    ],
+    [
+     529738.77,
+     181105.48
+    ],
+    [
+     529749.02,
+     181111.34
+    ],
+    [
+     529755.85,
+     181115.25
+    ],
+    [
+     529759.49,
+     181117.33
+    ],
+    [
+     529760.15,
+     181117.71
+    ],
+    [
+     529760.9,
+     181118.14
+    ],
+    [
+     529764.91,
+     181120.43
+    ]
+   ],
+   "base": 24.86,
+   "origin": [
+    529752,
+    181113
+   ],
+   "model": "models/soho-frith-13.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#796351",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529764.91,
+       181120.43
+      ],
+      "right": [
+       529738.77,
+       181105.48
+      ],
+      "first": 0,
+      "step": 2.84,
+      "count": 0
+     }
+    ],
+    "floors": [
+     [
+      4.16,
+      2.55,
+      2.71,
+      0.65,
+      "square"
+     ],
+     [
+      2.12,
+      1.31,
+      1.3,
+      0.4,
+      "square"
+     ],
+     [
+      2.02,
+      1.1,
+      1.18,
+      0.78,
+      "square"
+     ],
+     [
+      1.33,
+      1.87,
+      1.28,
+      0.0,
+      "square"
+     ],
+     [
+      1.22,
+      1.1,
+      1.17,
+      0.0,
+      "square"
+     ],
+     [
+      2.52,
+      1.87,
+      2.04,
+      0.12,
+      "square"
+     ],
+     [
+      2.14,
+      2.74,
+      1.02,
+      0.65,
+      "square"
+     ]
+    ]
+   },
+   "barriers": [
+    [
+     529748.96,
+     181112.56,
+     529738.23,
+     181106.43,
+     27.06,
+     27.56
+    ],
+    [
+     529737.76,
+     181105.0,
+     529744.92,
+     181089.87,
+     27.06,
+     27.56
+    ]
+   ],
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1013014458286543",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1030055656562006",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1359100029521221",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1031088226130212",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-16",
+   "name": "Garlic & Shots",
+   "id": "way/279570947",
+   "version": 11,
+   "plan": [
+    [
+     529745.93,
+     181090.35
+    ],
+    [
+     529757.19,
+     181095.38
+    ],
+    [
+     529767.37,
+     181099.85
+    ],
+    [
+     529767.96,
+     181098.57
+    ],
+    [
+     529769.75,
+     181094.64
+    ],
+    [
+     529748.38,
+     181085.17
+    ],
+    [
+     529745.93,
+     181090.35
+    ]
+   ],
+   "base": 24.78,
+   "origin": [
+    529747,
+    181088
+   ],
+   "model": "models/soho-frith-16.glb",
+   "front": null,
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=27755248550773523",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=927599647033001",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-18",
+   "name": "Majang Dong",
+   "id": "way/279570941",
+   "version": 14,
+   "plan": [
+    [
+     529748.38,
+     181085.17
+    ],
+    [
+     529769.75,
+     181094.64
+    ],
+    [
+     529770.99,
+     181091.91
+    ],
+    [
+     529771.79,
+     181092.21
+    ],
+    [
+     529772.76,
+     181090.03
+    ],
+    [
+     529750.67,
+     181080.33
+    ],
+    [
+     529748.38,
+     181085.17
+    ]
+   ],
+   "base": 24.63,
+   "origin": [
+    529750,
+    181083
+   ],
+   "model": "models/soho-frith-18.glb",
+   "front": {
+    "material": "render",
+    "colour": "#e9e6dc",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529748.38,
+       181085.17
+      ],
+      "right": [
+       529750.67,
+       181080.33
+      ],
+      "first": 0.96,
+      "step": 1.65,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      4.52,
+      1.4,
+      2.85,
+      0.87,
+      "square"
+     ],
+     [
+      2.34,
+      0.72,
+      1.36,
+      0.58,
+      "square"
+     ],
+     [
+      2.66,
+      0.75,
+      1.69,
+      0.75,
+      "square"
+     ],
+     [
+      3.0,
+      1.28,
+      1.42,
+      0.41,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1605697734316270",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1762776038056373",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-20",
+   "name": "GG Beauty Spa",
+   "id": "way/280997371",
+   "version": 6,
+   "plan": [
+    [
+     529750.67,
+     181080.33
+    ],
+    [
+     529772.76,
+     181090.03
+    ],
+    [
+     529774.22,
+     181086.75
+    ],
+    [
+     529774.49,
+     181086.16
+    ],
+    [
+     529752.47,
+     181076.52
+    ],
+    [
+     529750.67,
+     181080.33
+    ]
+   ],
+   "base": 24.61,
+   "origin": [
+    529752,
+    181078
+   ],
+   "model": "models/soho-frith-20.glb",
+   "front": {
+    "material": "render",
+    "colour": "#d9dde0",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529750.67,
+       181080.33
+      ],
+      "right": [
+       529752.47,
+       181076.52
+      ],
+      "first": 1.25,
+      "step": 1.69,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      4.06,
+      1.44,
+      2.36,
+      0.9,
+      "square"
+     ],
+     [
+      2.73,
+      0.79,
+      1.81,
+      0.4,
+      "square"
+     ],
+     [
+      2.87,
+      0.74,
+      1.47,
+      0.97,
+      "square"
+     ],
+     [
+      2.99,
+      1.09,
+      1.01,
+      0.81,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2184196292358975",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1762776038056373",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-22",
+   "name": "TANGRA",
+   "id": "way/280997370",
+   "version": 10,
+   "plan": [
+    [
+     529752.47,
+     181076.52
+    ],
+    [
+     529774.49,
+     181086.16
+    ],
+    [
+     529776.64,
+     181081.33
+    ],
+    [
+     529754.81,
+     181071.58
+    ],
+    [
+     529752.47,
+     181076.52
+    ]
+   ],
+   "base": 24.78,
+   "origin": [
+    529754,
+    181074
+   ],
+   "model": "models/soho-frith-22.glb",
+   "front": {
+    "material": "render",
+    "colour": "#eeece6",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529752.47,
+       181076.52
+      ],
+      "right": [
+       529754.81,
+       181071.58
+      ],
+      "first": 0.68,
+      "step": 1.67,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      3.96,
+      1.42,
+      2.42,
+      0.74,
+      "square"
+     ],
+     [
+      2.56,
+      0.79,
+      1.65,
+      0.4,
+      "square"
+     ],
+     [
+      2.86,
+      0.81,
+      1.49,
+      0.96,
+      "square"
+     ],
+     [
+      3.01,
+      0.77,
+      1.32,
+      0.77,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=972214155858279",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2184196292358975",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-23",
+   "name": "Karaoke Box",
+   "id": "way/280997368",
+   "version": 6,
+   "plan": [
+    [
+     529754.81,
+     181071.58
+    ],
+    [
+     529776.64,
+     181081.33
+    ],
+    [
+     529778.93,
+     181076.21
+    ],
+    [
+     529778.73,
+     181076.13
+    ],
+    [
+     529757.29,
+     181066.34
+    ],
+    [
+     529754.81,
+     181071.58
+    ]
+   ],
+   "base": 24.62,
+   "origin": [
+    529756,
+    181069
+   ],
+   "model": "models/soho-frith-23.glb",
+   "front": {
+    "material": "render",
+    "colour": "#e8e6e0",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529754.81,
+       181071.58
+      ],
+      "right": [
+       529757.29,
+       181066.34
+      ],
+      "first": 1.18,
+      "step": 1.83,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      4.23,
+      1.58,
+      2.58,
+      0.85,
+      "square"
+     ],
+     [
+      2.72,
+      0.86,
+      1.81,
+      0.4,
+      "square"
+     ],
+     [
+      2.91,
+      0.86,
+      1.62,
+      0.95,
+      "square"
+     ],
+     [
+      3.14,
+      0.86,
+      1.39,
+      0.61,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=909431132231008",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1399044015426839",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-25",
+   "name": "英國華商總會中文學校",
+   "id": "way/563366868",
+   "version": 3,
+   "plan": [
+    [
+     529757.29,
+     181066.34
+    ],
+    [
+     529778.73,
+     181076.13
+    ],
+    [
+     529780.17,
+     181072.95
+    ],
+    [
+     529760.36,
+     181059.83
+    ],
+    [
+     529757.29,
+     181066.34
+    ]
+   ],
+   "base": 24.73,
+   "origin": [
+    529759,
+    181063
+   ],
+   "model": null,
+   "front": {
+    "material": "render",
+    "colour": "#f0ede4",
+    "panes": [
+     2,
+     3
+    ],
+    "frame": "#ffffff",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "hood",
+      "#e8e4d8"
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "ground": {
+     "colour": "#e0d8b8",
+     "shop": false,
+     "stall": 0,
+     "sign": "#ffffff",
+     "awning": null
+    },
+    "cornice": 0.88,
+    "fronts": [
+     {
+      "left": [
+       529757.29,
+       181066.34
+      ],
+      "right": [
+       529760.36,
+       181059.83
+      ],
+      "first": 1.49,
+      "step": 2.01,
+      "count": 3,
+      "doors": [
+       [
+        1.1,
+        0.88,
+        3.07,
+        0,
+        "#d8d0b8",
+        0.2
+       ],
+       [
+        4.31,
+        1.19,
+        3.18,
+        0,
+        "#d8d0b8",
+        0.2
+       ]
+      ]
+     }
+    ],
+    "floors": [
+     [
+      5.4,
+      1.18,
+      1.91,
+      1.6,
+      "square"
+     ],
+     [
+      2.77,
+      0.92,
+      2.08,
+      0.15,
+      "square"
+     ],
+     [
+      3.2,
+      0.94,
+      1.71,
+      1.0,
+      "square"
+     ],
+     [
+      3.96,
+      0.92,
+      1.53,
+      0.91,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=27633496856301380",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1399044015426839",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-28",
+   "name": "Little Italy",
+   "id": "way/280997377",
+   "version": 5,
+   "plan": [
+    [
+     529778.9,
+     181050.71
+    ],
+    [
+     529767.77,
+     181044.26
+    ],
+    [
+     529763.16,
+     181053.99
+    ],
+    [
+     529775.33,
+     181061.65
+    ],
+    [
+     529778.44,
+     181055.03
+    ],
+    [
+     529777.33,
+     181054.3
+    ],
+    [
+     529778.9,
+     181050.71
+    ]
+   ],
+   "base": 24.57,
+   "origin": [
+    529765,
+    181049
+   ],
+   "model": "models/soho-frith-28.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#b9a57c",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529763.16,
+       181053.99
+      ],
+      "right": [
+       529767.77,
+       181044.26
+      ],
+      "first": 1.34,
+      "step": 2.61,
+      "count": 4
+     }
+    ],
+    "floors": [
+     [
+      4.4,
+      2.35,
+      2.85,
+      0.75,
+      "square"
+     ],
+     [
+      3.44,
+      0.99,
+      2.38,
+      0.56,
+      "square"
+     ],
+     [
+      3.33,
+      0.97,
+      1.92,
+      0.92,
+      "square"
+     ],
+     [
+      4.13,
+      1.18,
+      1.59,
+      0.91,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1479208713892782",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1046138351257101",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-29",
+   "name": "Bar Italia",
+   "id": "way/280997379",
+   "version": 8,
+   "plan": [
+    [
+     529778.9,
+     181050.71
+    ],
+    [
+     529780.48,
+     181047.1
+    ],
+    [
+     529776.44,
+     181044.89
+    ],
+    [
+     529777.14,
+     181043.44
+    ],
+    [
+     529770.21,
+     181039.1
+    ],
+    [
+     529769.7,
+     181040.17
+    ],
+    [
+     529767.77,
+     181044.26
+    ],
+    [
+     529778.9,
+     181050.71
+    ]
+   ],
+   "base": 24.52,
+   "origin": [
+    529769,
+    181042
+   ],
+   "model": "models/soho-frith-29.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#7f4d3d",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529767.77,
+       181044.26
+      ],
+      "right": [
+       529770.21,
+       181039.1
+      ],
+      "first": 0,
+      "step": 1.1,
+      "count": 0
+     }
+    ],
+    "floors": [
+     [
+      4.34,
+      0.85,
+      2.85,
+      0.69,
+      "square"
+     ],
+     [
+      2.43,
+      1.93,
+      1.25,
+      0.54,
+      "square"
+     ],
+     [
+      3.34,
+      0.81,
+      1.67,
+      1.18,
+      "square"
+     ],
+     [
+      3.28,
+      0.87,
+      1.76,
+      0.92,
+      "square"
+     ],
+     [
+      2.75,
+      1.78,
+      1.21,
+      1.11,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1307739271432858",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=995074813348172",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-30",
+   "name": "The Black Book",
+   "id": "way/563364779",
+   "version": 4,
+   "plan": [
+    [
+     529770.21,
+     181039.1
+    ],
+    [
+     529777.14,
+     181043.44
+    ],
+    [
+     529776.44,
+     181044.89
+    ],
+    [
+     529780.48,
+     181047.1
+    ],
+    [
+     529780.98,
+     181045.95
+    ],
+    [
+     529779.61,
+     181045.11
+    ],
+    [
+     529781.96,
+     181039.86
+    ],
+    [
+     529772.35,
+     181034.56
+    ],
+    [
+     529770.21,
+     181039.1
+    ]
+   ],
+   "base": 24.48,
+   "origin": [
+    529771,
+    181037
+   ],
+   "model": "models/soho-frith-30.glb",
+   "front": {
+    "material": "render",
+    "colour": "#e0dac8",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529770.21,
+       181039.1
+      ],
+      "right": [
+       529772.35,
+       181034.56
+      ],
+      "first": 1.37,
+      "step": 2.17,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      3.94,
+      1.92,
+      2.51,
+      0.63,
+      "square"
+     ],
+     [
+      2.41,
+      1.14,
+      1.5,
+      0.4,
+      "square"
+     ],
+     [
+      3.19,
+      1.19,
+      1.62,
+      0.95,
+      "square"
+     ],
+     [
+      2.84,
+      1.17,
+      1.19,
+      1.14,
+      "square"
+     ],
+     [
+      3.61,
+      1.19,
+      1.17,
+      0.93,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1072757155083101",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1001298682705482",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-31",
+   "name": "Food & Drinks",
+   "id": "way/279541957",
+   "version": 9,
+   "plan": [
+    [
+     529782.5,
+     181126.03
+    ],
+    [
+     529774.85,
+     181122.04
+    ],
+    [
+     529773.34,
+     181125.26
+    ],
+    [
+     529777.57,
+     181127.71
+    ],
+    [
+     529780.6,
+     181129.3
+    ],
+    [
+     529781.29,
+     181128.71
+    ],
+    [
+     529782.5,
+     181126.03
+    ]
+   ],
+   "base": 24.62,
+   "origin": [
+    529777,
+    181127
+   ],
+   "model": "models/soho-frith-31.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#7a4434",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529780.6,
+       181129.3
+      ],
+      "right": [
+       529773.34,
+       181125.26
+      ],
+      "first": 4.09,
+      "step": 2.52,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      4.22,
+      2.27,
+      2.85,
+      0.57,
+      "square"
+     ],
+     [
+      2.95,
+      0.86,
+      1.95,
+      0.41,
+      "square"
+     ],
+     [
+      3.45,
+      0.89,
+      1.82,
+      1.08,
+      "square"
+     ],
+     [
+      3.61,
+      0.89,
+      1.28,
+      1.01,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1018236910979972",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2373976746742918",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1823081419146595",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1002025706211930",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-32",
+   "name": "Lina Stores",
+   "id": "way/279541968",
+   "version": 7,
+   "plan": [
+    [
+     529784.61,
+     181121.39
+    ],
+    [
+     529774.21,
+     181116.08
+    ],
+    [
+     529772.9,
+     181118.78
+    ],
+    [
+     529775.72,
+     181120.21
+    ],
+    [
+     529774.85,
+     181122.04
+    ],
+    [
+     529782.5,
+     181126.03
+    ],
+    [
+     529784.61,
+     181121.39
+    ]
+   ],
+   "base": 24.71,
+   "origin": [
+    529784,
+    181124
+   ],
+   "model": "models/soho-frith-32.glb",
+   "front": {
+    "material": "render",
+    "colour": "#ece6d6",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529784.61,
+       181121.39
+      ],
+      "right": [
+       529782.5,
+       181126.03
+      ],
+      "first": 1.04,
+      "step": 1.63,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      3.9,
+      1.38,
+      2.74,
+      0.36,
+      "square"
+     ],
+     [
+      2.44,
+      0.85,
+      1.49,
+      0.4,
+      "square"
+     ],
+     [
+      3.09,
+      0.85,
+      1.53,
+      1.03,
+      "square"
+     ],
+     [
+      4.18,
+      0.85,
+      1.49,
+      0.99,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1823081419146595",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2131401284107413",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-33",
+   "name": null,
+   "id": "way/279541965",
+   "version": 7,
+   "plan": [
+    [
+     529787.39,
+     181115.25
+    ],
+    [
+     529775.74,
+     181109.22
+    ],
+    [
+     529772.94,
+     181115.35
+    ],
+    [
+     529774.21,
+     181116.08
+    ],
+    [
+     529784.61,
+     181121.39
+    ],
+    [
+     529787.39,
+     181115.25
+    ]
+   ],
+   "base": 24.6,
+   "origin": [
+    529786,
+    181118
+   ],
+   "model": null,
+   "front": {
+    "material": "render",
+    "colour": "#55494a",
+    "panes": [
+     3,
+     4
+    ],
+    "frame": "#ffffff",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "ground": {
+     "colour": "#8a2028",
+     "shop": false,
+     "stall": 0,
+     "sign": null,
+     "awning": null
+    },
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529787.39,
+       181115.25
+      ],
+      "right": [
+       529784.61,
+       181121.39
+      ],
+      "first": 1.19,
+      "step": 2.16,
+      "count": 3,
+      "doors": [
+       [
+        0.96,
+        1.04,
+        2.97,
+        0,
+        "#181010",
+        -0.1
+       ]
+      ]
+     }
+    ],
+    "floors": [
+     [
+      3.5,
+      1.34,
+      2.45,
+      0.82,
+      "square"
+     ],
+     [
+      4.74,
+      0.96,
+      2.19,
+      1.8,
+      "square"
+     ],
+     [
+      4.76,
+      0.96,
+      1.76,
+      1.4,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=27801776402804552",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2131401284107413",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-34",
+   "name": "Club 49",
+   "id": "way/279541955",
+   "version": 5,
+   "plan": [
+    [
+     529789.8,
+     181109.95
+    ],
+    [
+     529767.96,
+     181098.57
+    ],
+    [
+     529767.37,
+     181099.85
+    ],
+    [
+     529765.51,
+     181103.95
+    ],
+    [
+     529775.74,
+     181109.22
+    ],
+    [
+     529787.39,
+     181115.25
+    ],
+    [
+     529789.8,
+     181109.95
+    ]
+   ],
+   "base": 24.64,
+   "origin": [
+    529789,
+    181113
+   ],
+   "model": "models/soho-frith-34.glb",
+   "front": {
+    "material": "render",
+    "colour": "#574c47",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529789.8,
+       181109.95
+      ],
+      "right": [
+       529787.39,
+       181115.25
+      ],
+      "first": 1.59,
+      "step": 1.34,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      3.96,
+      1.09,
+      2.85,
+      0.31,
+      "square"
+     ],
+     [
+      4.06,
+      1.09,
+      2.42,
+      1.03,
+      "square"
+     ],
+     [
+      3.63,
+      1.09,
+      1.88,
+      1.13,
+      "square"
+     ],
+     [
+      4.32,
+      1.09,
+      1.88,
+      1.14,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1362768075830180",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-35",
+   "name": "L'Escargot",
+   "id": "way/279541961",
+   "version": 11,
+   "plan": [
+    [
+     529793.09,
+     181102.7
+    ],
+    [
+     529786.39,
+     181099.14
+    ],
+    [
+     529771.79,
+     181092.21
+    ],
+    [
+     529770.99,
+     181091.91
+    ],
+    [
+     529769.75,
+     181094.64
+    ],
+    [
+     529767.96,
+     181098.57
+    ],
+    [
+     529789.8,
+     181109.95
+    ],
+    [
+     529793.09,
+     181102.7
+    ]
+   ],
+   "base": 24.61,
+   "origin": [
+    529791,
+    181106
+   ],
+   "model": "models/soho-frith-35.glb",
+   "front": {
+    "material": "render",
+    "colour": "#e8e0d2",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529793.09,
+       181102.7
+      ],
+      "right": [
+       529789.8,
+       181109.95
+      ],
+      "first": 1.54,
+      "step": 2.54,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      3.98,
+      2.29,
+      2.85,
+      0.33,
+      "square"
+     ],
+     [
+      4.64,
+      0.89,
+      2.41,
+      1.49,
+      "square"
+     ],
+     [
+      4.36,
+      0.9,
+      1.79,
+      1.38,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1391792719824345",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2576380296135634",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-36",
+   "name": "YAKINIKU LIKE!!",
+   "id": "way/279541956",
+   "version": 7,
+   "plan": [
+    [
+     529771.79,
+     181092.21
+    ],
+    [
+     529786.39,
+     181099.14
+    ],
+    [
+     529793.09,
+     181102.7
+    ],
+    [
+     529795.63,
+     181097.08
+    ],
+    [
+     529774.22,
+     181086.75
+    ],
+    [
+     529772.76,
+     181090.03
+    ],
+    [
+     529771.79,
+     181092.21
+    ]
+   ],
+   "base": 24.5,
+   "origin": [
+    529794,
+    181100
+   ],
+   "model": "models/soho-frith-36.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#69483c",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529795.63,
+       181097.08
+      ],
+      "right": [
+       529793.09,
+       181102.7
+      ],
+      "first": 1.71,
+      "step": 2.64,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      3.66,
+      2.38,
+      2.56,
+      0.3,
+      "square"
+     ],
+     [
+      3.47,
+      1.37,
+      2.49,
+      0.4,
+      "square"
+     ],
+     [
+      3.35,
+      1.37,
+      1.7,
+      1.07,
+      "square"
+     ],
+     [
+      3.77,
+      1.37,
+      1.63,
+      1.07,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1041454102004845",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1391792719824345",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-37",
+   "name": "Joe & The Juice",
+   "id": "way/157771330",
+   "version": 11,
+   "plan": [
+    [
+     529727.49,
+     180997.63
+    ],
+    [
+     529724.16,
+     180995.37
+    ],
+    [
+     529721.52,
+     180995.75
+    ],
+    [
+     529717.4,
+     181004.56
+    ],
+    [
+     529722.9,
+     181007.38
+    ],
+    [
+     529721.3,
+     181010.63
+    ],
+    [
+     529724.08,
+     181012.04
+    ],
+    [
+     529725.53,
+     181009.24
+    ],
+    [
+     529726.12,
+     181008.1
+    ],
+    [
+     529724.38,
+     181007.12
+    ],
+    [
+     529724.89,
+     181006.2
+    ],
+    [
+     529723.77,
+     181005.48
+    ],
+    [
+     529727.49,
+     180997.63
+    ]
+   ],
+   "base": 24.72,
+   "origin": [
+    529719,
+    181000
+   ],
+   "model": "models/soho-frith-37.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#975e39",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529717.4,
+       181004.56
+      ],
+      "right": [
+       529721.52,
+       180995.75
+      ],
+      "first": 1.97,
+      "step": 2.76,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      2.83,
+      2.49,
+      1.74,
+      0.29,
+      "square"
+     ],
+     [
+      1.48,
+      1.22,
+      0.45,
+      0.4,
+      "square"
+     ],
+     [
+      3.47,
+      1.85,
+      1.79,
+      1.17,
+      "square"
+     ],
+     [
+      2.96,
+      1.85,
+      1.53,
+      0.96,
+      "square"
+     ],
+     [
+      3.11,
+      1.85,
+      1.12,
+      0.88,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1551556093141222",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2063479221718250",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=4652969498267168",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2125571441638323",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-38",
+   "name": "Comptons",
+   "id": "way/563987628",
+   "version": 5,
+   "plan": [
+    [
+     529727.49,
+     180997.63
+    ],
+    [
+     529723.77,
+     181005.48
+    ],
+    [
+     529724.89,
+     181006.2
+    ],
+    [
+     529724.38,
+     181007.12
+    ],
+    [
+     529726.12,
+     181008.1
+    ],
+    [
+     529725.53,
+     181009.24
+    ],
+    [
+     529732.99,
+     181013.63
+    ],
+    [
+     529733.74,
+     181012.01
+    ],
+    [
+     529737.52,
+     181003.74
+    ],
+    [
+     529734.27,
+     181001.78
+    ],
+    [
+     529732.24,
+     181000.46
+    ],
+    [
+     529727.49,
+     180997.63
+    ]
+   ],
+   "base": 24.7,
+   "origin": [
+    529733,
+    181001
+   ],
+   "model": "models/soho-frith-38.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#854635",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529727.49,
+       180997.63
+      ],
+      "right": [
+       529737.52,
+       181003.74
+      ],
+      "first": 1.88,
+      "step": 1.74,
+      "count": 6
+     }
+    ],
+    "floors": [
+     [
+      3.77,
+      1.49,
+      2.6,
+      0.37,
+      "square"
+     ],
+     [
+      2.74,
+      0.89,
+      1.85,
+      0.4,
+      "square"
+     ],
+     [
+      3.07,
+      0.9,
+      1.64,
+      0.91,
+      "square"
+     ],
+     [
+      2.93,
+      0.88,
+      1.46,
+      0.97,
+      "square"
+     ],
+     [
+      3.8,
+      0.86,
+      1.08,
+      0.94,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=850497184660974",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1678581210033952",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-40",
+   "name": "The Vintage House",
+   "id": "way/157771376",
+   "version": 13,
+   "plan": [
+    [
+     529743.43,
+     181007.7
+    ],
+    [
+     529737.52,
+     181003.74
+    ],
+    [
+     529733.74,
+     181012.01
+    ],
+    [
+     529732.99,
+     181013.63
+    ],
+    [
+     529736.92,
+     181015.84
+    ],
+    [
+     529734.11,
+     181021.94
+    ],
+    [
+     529736.42,
+     181023.04
+    ],
+    [
+     529743.43,
+     181007.7
+    ]
+   ],
+   "base": 24.83,
+   "origin": [
+    529740,
+    181006
+   ],
+   "model": "models/soho-frith-40.glb",
+   "front": {
+    "material": "render",
+    "colour": "#ebebe6",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529737.52,
+       181003.74
+      ],
+      "right": [
+       529743.43,
+       181007.7
+      ],
+      "first": 1.86,
+      "step": 1.83,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      3.53,
+      1.58,
+      2.46,
+      0.27,
+      "square"
+     ],
+     [
+      2.24,
+      0.88,
+      1.32,
+      0.4,
+      "square"
+     ],
+     [
+      2.75,
+      0.88,
+      1.27,
+      0.97,
+      "square"
+     ],
+     [
+      3.3,
+      0.88,
+      1.09,
+      0.94,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2813351205702873",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2062392157974471",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-41",
+   "name": "Sunspel",
+   "id": "way/157771366",
+   "version": 13,
+   "plan": [
+    [
+     529748.28,
+     181010.87
+    ],
+    [
+     529743.43,
+     181007.7
+    ],
+    [
+     529736.42,
+     181023.04
+    ],
+    [
+     529741.41,
+     181025.66
+    ],
+    [
+     529744.74,
+     181018.5
+    ],
+    [
+     529748.28,
+     181010.87
+    ]
+   ],
+   "base": 24.8,
+   "origin": [
+    529746,
+    181009
+   ],
+   "model": "models/soho-frith-41.glb",
+   "front": {
+    "material": "render",
+    "colour": "#dedfdf",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529743.43,
+       181007.7
+      ],
+      "right": [
+       529748.28,
+       181010.87
+      ],
+      "first": 1.03,
+      "step": 1.69,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      3.27,
+      1.44,
+      2.18,
+      0.29,
+      "square"
+     ],
+     [
+      2.34,
+      0.81,
+      1.45,
+      0.4,
+      "square"
+     ],
+     [
+      2.54,
+      0.75,
+      1.06,
+      0.92,
+      "square"
+     ],
+     [
+      3.58,
+      0.82,
+      1.1,
+      1.05,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1710547810193542",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1057836747199037",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-42",
+   "name": "Old Compton Brasserie",
+   "id": "way/563987627",
+   "version": 4,
+   "plan": [
+    [
+     529744.74,
+     181018.5
+    ],
+    [
+     529750.52,
+     181021.8
+    ],
+    [
+     529751.33,
+     181020.42
+    ],
+    [
+     529754.52,
+     181014.82
+    ],
+    [
+     529748.28,
+     181010.87
+    ],
+    [
+     529744.74,
+     181018.5
+    ]
+   ],
+   "base": 24.8,
+   "origin": [
+    529751,
+    181013
+   ],
+   "model": "models/soho-frith-42.glb",
+   "front": {
+    "material": "render",
+    "colour": "#eae9e4",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529748.28,
+       181010.87
+      ],
+      "right": [
+       529754.52,
+       181014.82
+      ],
+      "first": 1.75,
+      "step": 3.32,
+      "count": 2
+     }
+    ],
+    "floors": [
+     [
+      3.25,
+      2.99,
+      2.12,
+      0.33,
+      "square"
+     ],
+     [
+      2.33,
+      1.11,
+      1.41,
+      0.4,
+      "square"
+     ],
+     [
+      2.98,
+      1.15,
+      1.58,
+      0.95,
+      "square"
+     ],
+     [
+      3.22,
+      1.21,
+      1.07,
+      0.82,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1548281137092974",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=891037293609514",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-43",
+   "name": null,
+   "id": "way/563987626",
+   "version": 3,
+   "plan": [
+    [
+     529754.52,
+     181014.82
+    ],
+    [
+     529751.33,
+     181020.42
+    ],
+    [
+     529756.45,
+     181023.73
+    ],
+    [
+     529759.32,
+     181017.91
+    ],
+    [
+     529754.52,
+     181014.82
+    ]
+   ],
+   "base": 24.65,
+   "origin": [
+    529757,
+    181016
+   ],
+   "model": null,
+   "front": {
+    "material": "brick",
+    "colour": "#6e5a40",
+    "panes": [
+     3,
+     4
+    ],
+    "frame": "#ffffff",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "flat",
+      "#e8e4da"
+     ],
+     [
+      "flat",
+      "#e8e4da"
+     ],
+     [
+      "flat",
+      "#e8e4da"
+     ]
+    ],
+    "ground": {
+     "colour": "#2a2e38",
+     "shop": true,
+     "stall": 0.5,
+     "sign": null,
+     "awning": "#2a70b0"
+    },
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529754.52,
+       181014.82
+      ],
+      "right": [
+       529759.32,
+       181017.91
+      ],
+      "first": 1.55,
+      "step": 2.49,
+      "count": 2,
+      "doors": [
+       [
+        3.63,
+        0.78,
+        2.24,
+        0,
+        "#181820",
+        -0.11
+       ],
+       [
+        4.82,
+        0.82,
+        2.44,
+        0,
+        "#262a34",
+        -0.11
+       ]
+      ]
+     }
+    ],
+    "floors": [
+     [
+      3.49,
+      2.24,
+      2.25,
+      0.44,
+      "square"
+     ],
+     [
+      2.88,
+      0.85,
+      1.68,
+      0.69,
+      "square"
+     ],
+     [
+      2.68,
+      0.87,
+      1.41,
+      0.94,
+      "square"
+     ],
+     [
+      2.74,
+      0.87,
+      1.42,
+      0.62,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2176004039968473",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1013310448251816",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-44",
+   "name": "Caffè Nero",
+   "id": "way/157771315",
+   "version": 18,
+   "plan": [
+    [
+     529756.45,
+     181023.73
+    ],
+    [
+     529758.28,
+     181024.73
+    ],
+    [
+     529757.41,
+     181026.46
+    ],
+    [
+     529763.12,
+     181029.24
+    ],
+    [
+     529765.55,
+     181021.92
+    ],
+    [
+     529759.32,
+     181017.91
+    ],
+    [
+     529756.45,
+     181023.73
+    ]
+   ],
+   "base": 24.64,
+   "origin": [
+    529764,
+    181026
+   ],
+   "model": "models/soho-frith-44.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#75493c",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529765.55,
+       181021.92
+      ],
+      "right": [
+       529763.12,
+       181029.24
+      ],
+      "first": 1.82,
+      "step": 1.38,
+      "count": 5
+     }
+    ],
+    "floors": [
+     [
+      3.98,
+      1.13,
+      2.72,
+      0.46,
+      "square"
+     ],
+     [
+      2.43,
+      0.43,
+      1.58,
+      0.4,
+      "square"
+     ],
+     [
+      2.73,
+      0.45,
+      1.43,
+      0.83,
+      "square"
+     ],
+     [
+      3.67,
+      0.5,
+      0.88,
+      0.87,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1571281537920777",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1741682246863760",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1024967557114456",
+     "author": "cernbyln",
+     "date": "2026-06-17",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=3972281179573908",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-45",
+   "name": "Frites Atelier",
+   "id": "way/157771295",
+   "version": 20,
+   "plan": [
+    [
+     529784.53,
+     181034.17
+    ],
+    [
+     529775.24,
+     181028.37
+    ],
+    [
+     529772.35,
+     181034.56
+    ],
+    [
+     529781.96,
+     181039.86
+    ],
+    [
+     529784.53,
+     181034.17
+    ]
+   ],
+   "base": 24.44,
+   "origin": [
+    529780,
+    181031
+   ],
+   "model": "models/soho-frith-45.glb",
+   "front": {
+    "material": "render",
+    "colour": "#dcd7c6",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529775.24,
+       181028.37
+      ],
+      "right": [
+       529784.53,
+       181034.17
+      ],
+      "first": 0,
+      "step": 2.13,
+      "count": 0
+     }
+    ],
+    "floors": [
+     [
+      4.16,
+      1.88,
+      2.85,
+      0.51,
+      "square"
+     ],
+     [
+      2.74,
+      1.06,
+      1.88,
+      0.42,
+      "square"
+     ],
+     [
+      2.11,
+      1.2,
+      1.25,
+      0.81,
+      "square"
+     ],
+     [
+      1.55,
+      0.93,
+      1.5,
+      0.0,
+      "square"
+     ],
+     [
+      1.55,
+      1.17,
+      1.02,
+      0.48,
+      "square"
+     ],
+     [
+      1.33,
+      0.94,
+      1.28,
+      0.0,
+      "square"
+     ],
+     [
+      3.0,
+      1.18,
+      0.88,
+      0.21,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1537069054278646",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1024410917036685",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1741682246863760",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1001298682705482",
+     "author": "cernbyln",
+     "date": "2026-06-30",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-46",
+   "name": "Dozo",
+   "id": "way/563364778",
+   "version": 9,
+   "plan": [
+    [
+     529790.05,
+     181037.63
+    ],
+    [
+     529784.53,
+     181034.17
+    ],
+    [
+     529781.96,
+     181039.86
+    ],
+    [
+     529779.61,
+     181045.11
+    ],
+    [
+     529780.98,
+     181045.95
+    ],
+    [
+     529782.91,
+     181047.14
+    ],
+    [
+     529784.69,
+     181048.22
+    ],
+    [
+     529790.05,
+     181037.63
+    ]
+   ],
+   "base": 24.4,
+   "origin": [
+    529787,
+    181036
+   ],
+   "model": "models/soho-frith-46.glb",
+   "front": {
+    "material": "brick",
+    "colour": "#ece8d8",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529784.53,
+       181034.17
+      ],
+      "right": [
+       529790.05,
+       181037.63
+      ],
+      "first": 1.32,
+      "step": 1.99,
+      "count": 3
+     }
+    ],
+    "floors": [
+     [
+      4.15,
+      1.74,
+      2.85,
+      0.5,
+      "square"
+     ],
+     [
+      3.32,
+      0.95,
+      2.37,
+      0.4,
+      "square"
+     ],
+     [
+      3.38,
+      0.95,
+      1.93,
+      1.02,
+      "square"
+     ],
+     [
+      3.31,
+      0.95,
+      1.55,
+      0.8,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1078633794519957",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "key": "soho-frith-47",
+   "name": null,
+   "id": "way/157771326",
+   "version": 19,
+   "plan": [
+    [
+     529795.33,
+     181041.02
+    ],
+    [
+     529790.05,
+     181037.63
+    ],
+    [
+     529784.69,
+     181048.22
+    ],
+    [
+     529782.91,
+     181047.14
+    ],
+    [
+     529779.65,
+     181054.78
+    ],
+    [
+     529783.12,
+     181056.57
+    ],
+    [
+     529780.96,
+     181061.21
+    ],
+    [
+     529784.68,
+     181063.13
+    ],
+    [
+     529795.33,
+     181041.02
+    ]
+   ],
+   "base": 24.42,
+   "origin": [
+    529793,
+    181039
+   ],
+   "model": "models/soho-frith-47.glb",
+   "front": {
+    "material": "stone",
+    "colour": "#bab3a2",
+    "panes": [
+     2,
+     2
+    ],
+    "frame": "#eeeeee",
+    "trims": [
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ],
+     [
+      "none",
+      null
+     ]
+    ],
+    "cornice": 0.3,
+    "fronts": [
+     {
+      "left": [
+       529790.05,
+       181037.63
+      ],
+      "right": [
+       529795.33,
+       181041.02
+      ],
+      "first": 0,
+      "step": 0.98,
+      "count": 0
+     }
+    ],
+    "floors": [
+     [
+      3.8,
+      0.73,
+      2.64,
+      0.36,
+      "square"
+     ],
+     [
+      2.6,
+      0.72,
+      1.72,
+      0.4,
+      "square"
+     ],
+     [
+      2.86,
+      0.73,
+      1.51,
+      0.9,
+      "square"
+     ],
+     [
+      3.55,
+      0.62,
+      1.28,
+      0.83,
+      "square"
+     ]
+    ]
+   },
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1589290806095161",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1695468168342526",
+     "author": "cernbyln",
+     "date": "2026-06-16",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  }
+ ]
+}
