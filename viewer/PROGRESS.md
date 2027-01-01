@@ -46,6 +46,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Carry walkers across the gap at open train doors
+
+Checked all 74 stops. At 1.62 m from the car centre, 37 passenger doors faced a gap. On the Bakerloo there were seven at Charing Cross, four at Waterloo and four at Embankment. On the Northern there were eleven at Euston, three at Warren Street and two each at Charing Cross, Mornington Crescent, Old Street and Borough. The Jubilee's 88 doors at London Bridge and Waterloo faced raised, fixed screens.
+
+Walking straight through four narrow doorways could drop a person onto the track at Charing Cross, Embankment or Euston. The screens blocked boarding. Extend the open doorway floor to 2.15 m and put a person who turns off the sill clear of the gap. The screens still look closed.
+
+Offline Chrome passed 724 walk and run round trips at 30 and 20 steps per second across all 125 affected doors and all 56 Waterloo & City door positions. Turning either way on each affected sill passed 250 times. All 1,596 closed doors and 1,596 wrong sides refused boarding. All 74 checks of a door closing on a walker left them clear.
+
 ### 2027-01-01: Run four cars on the Waterloo & City line
 
 Use the length of each train for the timetable, car positions, doors, collision and platform signs. Keep six cars on every other line. Ignore a request to board a car that no longer exists.

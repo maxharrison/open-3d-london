@@ -12,8 +12,8 @@ const CHUNK = 60, STEP = 2, WHEELS = 5.562;
 const FIRST = 25, WARN = 1.2;
 // How near a train has to be to show.
 const NEAR = 400;
-// Where a wall begins inside, and the outside of the doors. In front of a door, the car goes on to APRON, on the platform.
-const WALL = 1.13, SKIN = 1.32, APRON = 1.8, END = CAR / 2 - .1, BODY = .2;
+// At an open door the floor must reach across the gap on bends and past the platform screens and the walker's radius.
+const WALL = 1.13, SKIN = 1.32, APRON = 2.15, END = CAR / 2 - .1, BODY = .2;
 // The doors on each side of a car, with half their width. The driver's cab takes the place of the outermost one.
 const doorsOf = (row, car) => [...DOORS.map(z => ({ z, half: LEAF })), ...SINGLES.filter(z => !(car === 0 && z > 0) && !(car === row.cars - 1 && z < 0)).map(z => ({ z, half: LEAF / 2 }))];
 const FURNITURE = [...SEATS, ...DIVIDERS, ...POLES].map(([x0, x1, , , z0, z1]) => [x0, x1, z0, z1]);
@@ -407,13 +407,13 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
           else rider.z = rider.z > 0 ? z0 - BODY : z1 + BODY;
         }
       }
-      // The doors do not wait. Whoever stands in one goes to the nearer side.
-      if (train.doors < .8 && Math.abs(rider.x) > (WALL + SKIN) / 2) {
-        rider.x = Math.sign(rider.x) * (APRON + .05);
-        return true;
-      }
-      const { x, z } = rider, beside = Math.abs(x) > 1.6 && !doorsOf(train.row, car).some(door => Math.abs(z - door.z) < door.half - BODY);
-      return Math.abs(x) > APRON || beside;
+      // A closing door or a sideways step off the sill must leave the person on the platform, clear of the gap.
+      const { x, z } = rider;
+      if (Math.abs(x) > APRON) return true;
+      const closing = train.doors < .8 && Math.abs(x) > (WALL + SKIN) / 2;
+      const beside = Math.abs(x) > 1.6 && !doorsOf(train.row, car).some(door => Math.abs(z - door.z) < door.half - BODY);
+      if (closing || beside) rider.x = Math.sign(x) * (APRON + .05);
+      return closing || beside;
     },
     // How far a person has to duck under the top of a door, from 0 to 1. The roof leaves no room for a higher one.
     get low() { return THREE.MathUtils.smoothstep(Math.abs(rider.x), .85, 1.1) * (1 - THREE.MathUtils.smoothstep(Math.abs(rider.x), 1.45, 1.7)); },
