@@ -54,6 +54,22 @@ Checked the offline build and console, five settled views and three close-ups. D
 
 Paired Chrome M5 Metal at 1280 × 800, four drives and an aerial turn. Median route times on Low / Medium / High in ms were 9.0 / 11.6 / 11.3 with the existing car and 9.9 / 11.4 / 12.5 with the sample. Median p95 went from 14.6 / 15.9 / 14.9 to 14.6 / 14.7 / 15.8. Reversing the Low visits gave 9.1 to 9.4 ms, p95 13.6 to 14.4. Low parity unconfirmed. Some detail streamed during movement. The separate Medium whole-city turn, with no car on screen, varied from 6.1 to 9.1 ms and from 8.1 to 10.9 on the reverse run. No sustained 60 fps claim.
 
+### 2027-01-01: Give raised kerbs a granite top
+
+From the detailed tile's paired faces, make a 22 cm cap with a bevel, mitred corners, 90 cm joints and a dark gutter. Skip drops below 4 cm and stair risers. Slabs use the existing guide's full angle. Sharp bends and sudden changes of guide direction at junctions remain with Generator. Joint spacing restarts at tile boundaries.
+
+Checked six street views and the Bank junction from above. In 64 detailed tiles the collision arrays matched exactly. On Ebury Street a walk and a turning drive up the kerb gave matching positions before and after. Offline build and Chrome console clean. The stone top sits 1 cm above the pavement with a depth offset. Local slopes can still cut into it.
+
+Alternating Chrome M5 Metal at 1280 × 800 on two walks, two drives and a whole-city turn gave median route times in ms of 8.7 / 9.9 / 10.4 before and 9.0 / 9.5 / 11.7 after on Low / Medium / High. Median p95 changed from 12.0 / 14.2 / 13.1 to 11.8 / 15.0 / 14.9. Some detail loaded during movement. Low parity unconfirmed and High slower. Across 64 tiles with three timed passes, median worker shaping rose from 5.32 to 6.30 ms and p95 from 9.57 to 10.04. Mean retained ground buffers per tile after upload changed from 981 to 955 KiB CPU and 1375 to 1546 KiB GPU, by array size. One additional draw per detailed tile with stonework.
+
+### 2027-01-01: Soften the Thames at a distance
+
+On top of Clear day and roads, fade fine waves as their size falls below a few pixels. Reflect more sky at shallow angles, tint the silt brown-green and confine the bright band to the direction of the sun. The wave scale and reflection changes also affect still water.
+
+Checked seven settled views including Tower Bridge on foot and two aerial directions. In two 60-frame camera moves above Westminster, no green-channel sample in the 128 × 64 water crops exceeded all four neighbours by 18 levels. The largest change between frames was 8 out of 255. This samples two parts of the river only. The offline page matched the benchmark build and had no console errors.
+
+Alternated Low visits on the five daylight routes plus Tower Bridge on foot. Median route p50 / p95 / p99 in ms changed from 9.75 / 13.30 / 16.00 to 8.20 / 12.70 / 16.55. Whole-city Medium varied with visit order. Three pairs gave 7.2 to 10.2, 9.1 to 5.9 and 7.7 to 11.2 ms. No reliable speed gain. Some fine detail loaded during movement.
+
 ### 2027-01-01: Give roads more surface detail
 
 Built on the approved Clear day preset. Reused the earlier street work for stone grain, repairs, wheel wear, worn paint, kerbs and paving. Darkened sunlit asphalt. Removed the trial river highlights after review because they looked like isolated white points. No tile or collision changes.

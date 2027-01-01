@@ -187,7 +187,6 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
       damp = smoothstep(-.22, .38, broad + fine * .65);
     } else if (PAVING) {
       // Stagger 60 x 45 cm slabs. Each scan contains six slabs per axis.
-      angle = radians(5.0) * floor(degrees(angle) / 5.0 + .5);
       vec2 along = vec2(cos(angle), sin(angle));
       slab = vec2(dot(p, along), dot(p, vec2(-along.y, along.x))) / vec2(.6, .45);
       slab.x += .5 * mod(floor(slab.y), 2.0);
@@ -465,26 +464,38 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
       normal = normalize(normal + .5 * mat3(viewMatrix) * (along * blocks.y + vec3(0, blocks.z, 0)));
     `);
   };
-  // Kerbstones of 0.9 m, each a little lighter or darker than the next, with a joint between them on the face towards the road.
-  const kerb = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83), flatShading: true, side: THREE.DoubleSide });
+  // Stone tops, faces and gutters share one draw. Keep the narrow joins visible only up close.
+  const kerb = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x969389), flatShading: true, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   kerb.onBeforeCompile = shader => {
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 place;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n place = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.vertexShader = 'attribute vec4 color; varying vec3 place; varying vec2 profile;\n' + shader.vertexShader
+      .replace('#include <project_vertex>', `
+        #include <project_vertex>
+        place = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        profile = vec2(dot(color.rg, vec2(1.0, 256.0)) / 90.0, color.b) * 255.0;
+      `);
     shader.fragmentShader = `
       varying vec3 place;
+      varying vec2 profile;
       ${groundTools}
-    ` + shader.fragmentShader.replace('#include <map_fragment>', `
-      vec3 side = normalize(cross(dFdx(place), dFdy(place)));
+    ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <map_fragment>', `
       float footprint = max(length(dFdx(place)), length(dFdy(place)));
       float grit = variation((place.xz + place.y) * 47.0) - .5;
-      diffuseColor.rgb *= 1.0 + .55 * grit * (1.0 - smoothstep(.006, .03, footprint));
-      if (abs(side.y) < .7) {
-        // Turn in steps of 45 degrees, so that the stones run on round a bend.
-        float turn = floor(atan(side.x, -side.z) / .7854 + .5) * .7854, way = dot(place.xz, vec2(cos(turn), sin(turn))) / .9;
-        float stone = floor(way), edge = min(fract(way), 1.0 - fract(way)) * .9;
-        diffuseColor.rgb *= 1.0 + (1.0 - smoothstep(.15, .6, footprint)) * .4 * (randomCell(vec2(stone, turn)) - .5);
-        diffuseColor.rgb *= 1.0 - .5 * (1.0 - smoothstep(.03, .15, footprint)) * (1.0 - smoothstep(.004, .009 + footprint, edge));
+      diffuseColor.rgb *= 1.0 + .63 * grit * (1.0 - smoothstep(.006, .03, footprint));
+      float way = profile.x, across = profile.y;
+      if (across > 250.0) {
+        vec3 side = normalize(cross(dFdx(place), dFdy(place)));
+        float turn = floor(atan(side.x, -side.z) / .7854 + .5) * .7854;
+        way = dot(place.xz, vec2(cos(turn), sin(turn))) / .9;
+      } else {
+        float gutter = 1.0 - smoothstep(39.0, 62.0, across);
+        float seam = smoothstep(233.0, 240.0, across);
+        diffuseColor.rgb *= 1.0 - .87 * gutter - .52 * seam;
+        diffuseColor.rgb *= .67 + .33 * smoothstep(119.0, 134.0, across);
       }
+      float edge = min(fract(way), 1.0 - fract(way)) * .9;
+      diffuseColor.rgb *= 1.0 + (1.0 - smoothstep(.15, .6, footprint)) * .34 * (randomCell(vec2(floor(way), 3.0)) - .5);
+      diffuseColor.rgb *= 1.0 - .66 * (1.0 - smoothstep(.03, .15, footprint)) * (1.0 - smoothstep(.003, .008 + footprint, edge));
     `);
   };
   const surfaces = {
