@@ -48,6 +48,20 @@ Newest first.
 
 - 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
 
+### 2027-01-01: Carry walkers across the gap at open train doors
+
+Checked all 74 stops. At 1.62 m from the car centre, 37 passenger doors faced a gap. On the Bakerloo there were seven at Charing Cross, four at Waterloo and four at Embankment. On the Northern there were eleven at Euston, three at Warren Street and two each at Charing Cross, Mornington Crescent, Old Street and Borough. The Jubilee's 88 doors at London Bridge and Waterloo faced raised, fixed screens.
+
+Walking straight through four narrow doorways could drop a person onto the track at Charing Cross, Embankment or Euston. The screens blocked boarding. Extend the open doorway floor to 2.15 m and put a person who turns off the sill clear of the gap. The screens still look closed.
+
+Offline Chrome passed 724 walk and run round trips at 30 and 20 steps per second across all 125 affected doors and all 56 Waterloo & City door positions. Turning either way on each affected sill passed 250 times. All 1,596 closed doors and 1,596 wrong sides refused boarding. All 74 checks of a door closing on a walker left them clear.
+
+### 2027-01-01: Run four cars on the Waterloo & City line
+
+Use the length of each train for the timetable, car positions, doors, collision and platform signs. Keep six cars on every other line. Ignore a request to board a car that no longer exists.
+
+Offline Chrome completed Bank to Waterloo, Waterloo to Bank and London Bridge to Waterloo on the Jubilee line without errors. At both Waterloo & City stops in both directions, the centre and both edges of every passenger doorway faced the platform at the existing stopping point. Across all running lines, 136 simulated friend positions and 136 joins used the right car at rest and in motion. Checked the shared state and viewer locally without a room server.
+
 ### 2027-01-01: Keep walks from the Thames off the platforms below Embankment
 
 When looking for dry ground from the river, skip a floor more than 3 m below the target if a street lies above it. Starts with a known platform still use their own height.
