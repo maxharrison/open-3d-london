@@ -48,6 +48,18 @@ Newest first.
 
 - 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
 
+### 2027-01-01: Keep walks from the Thames off the platforms below Embankment
+
+When looking for dry ground from the river, skip a floor more than 3 m below the target if a street lies above it. Starts with a known platform still use their own height.
+
+In offline Chrome the menu and key 1 both put all three river starts on dry ground instead of a platform. All five Battersea and Warren Street checks passed with the corrected street heights. All 916 starts over tunnels and stations passed with a short run. Four runs descended more than 2.5 m after starting. All four did the same before the change and ended on dry floors.
+
+### 2027-01-01: Bring trains to lone walkers at short first stops
+
+Show a train as its trip begins even within 150 m of a lone walker. Set the solo clock once for the nearest platform and let it run between trains. With a held clock, two trains served each of 74 platforms. The longest first wait for open doors was 27.1 s. Two clients agreed at all 666 samples of a shared clock.
+
+In offline Chrome all 12 rides reached all 74 stops and let the rider off without errors. Ten passed the platform checks apart from small gaps at some sills. Both Waterloo & City rides failed the door check twice. The first and last cars extend past the platforms at Bank and Waterloo, as does one more door at Waterloo. The middle cars worked. Train length and platforms are unchanged.
+
 ### 2026-12-31: Draw each step on foot and in flight and load fine ground ahead
 
 The walk and flight loops queued the next step before the draw. That step often found a draw pending and skipped the next picture. Queue the draw first. Ask for visible fine ground half a second ahead, capped at 80 m. Decode Base64 natively where available and send 16-bit indices for meshes below 65,536 vertices. On 168 meshes the indices fell from 7,729,548 to 3,864,774 bytes with identical values and collision data.
