@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-rathbone-square-offices",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529569, 181416]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/rathbone-square-offices.glb",
+        "sha256": "5c98923f9831296b30da3bf8f07e07f5ce2d336d64916d1394cbbddb44a794fc",
+        "far": "models/rathbone-square-offices-far.glb",
+        "far_sha256": "a7f6aed44d8f6283a4404dacc3888f1ce418deb47ab65085c6d682f2a6b01265",
+        "replaces": {
+          "way/648622768": 14
+        },
+        "source": "OSM way/648622768 v14 for the plan, the Environment Agency LiDAR for the lines of the walls and the heights, and the photos listed. One photo from the garden was measured together with the survey and gives the two fronts in its corner. The survey and a photo also show a low part at the garden that the outline leaves out. Guessed: the fronts on Newman Street and Rathbone Place, the sides on the passages and the back to Oxford Street.",
+        "reason": "The offices on two sides of Rathbone Square, with pale brick below and brown metal storeys on top",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rathbone_Square_03.jpg",
+            "author": "Philafrenzy",
+            "date": "2022-12-01 16:03:19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rathbone_Place_development_W1.jpg",
+            "author": "sludgegulper",
+            "date": "2019-03-03 13:17:30",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-rathbone-square-apartments",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529535, 181455]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/rathbone-square-apartments.glb",
+        "sha256": "056069fdb66adbc464069ae6c71c4f5f8adf469fd193e1dd0210a5e14e4ba7e6",
+        "far": "models/rathbone-square-apartments-far.glb",
+        "far_sha256": "3ed7bc5e5e287032ffbaead70123f4b4ab75d0397c2302c4a169214fa40165a0",
+        "replaces": {
+          "way/648622769": 6
+        },
+        "source": "OSM way/648622769 v6 for the plan and the two passages, way/648622773 and way/648622774, the Environment Agency LiDAR for the lines of the walls and the heights, and the photos listed. One photo from the garden was measured together with the survey and gives the stepped front in the west. Others give the passages. Guessed: the fronts on Newman Street and Rathbone Place, the back to the north, and the exact turn of the balconies.",
+        "reason": "The flats on the other two sides of Rathbone Square, with the green arched passages from both streets, which are open to walk through",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rathbone_Square,_Fitzrovia,_April_2024_01.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-04-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rathbone_Square,_Fitzrovia,_April_2024_05.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-04-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rathbone_Square,_Fitzrovia,_April_2024_07.jpg",
+            "author": "No Swan So Fine",
+            "date": "2024-04-10",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rathbone_Square_-_2025-05-11.jpg",
+            "author": "Paul Hudson",
+            "date": "2025-05-11 17:39:27",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
