@@ -379,7 +379,7 @@ The right stick sets how fast the camera turns, up to 126° a second. The camera
 
 Choose **Walk** to start on the nearest road, or on the nearest open ground if no road is within 60 m.
 
-**Outfit** in the menu changes your clothes, hair and skin tone. The same outfit carries over to both bikes and the Tube, and friends in a room see it.
+**Outfit** in the menu changes your clothes, hair and skin tone. The same outfit carries over to both bikes, the vehicles and the Tube, and friends in a room see it.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |

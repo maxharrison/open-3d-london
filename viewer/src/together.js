@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { aircraft, buildAircraft } from './aircraft.js';
 import { bikes } from './cycle.js';
+import { detail } from './detail.js';
+import { createDriver } from './driver.js';
 import { helicopter } from './helicopter.js';
 import { buildHelicopter } from './helicopter-shape.js';
 import { createPerson, outfits } from './person.js';
@@ -47,8 +49,13 @@ const makers = {
   },
   drive(kind) {
     // A page still open on the earlier viewer can send the retired sports car ID.
-    const { car, spin } = buildVehicle(vehicles.find(spec => spec.id === kind) ?? vehicles.at(-1));
-    return { object: car, animate: (dt, moved, { turn }) => spin(turn, moved) };
+    const spec = vehicles.find(spec => spec.id === kind) ?? vehicles.at(-1), { car, cabin, spin, simple } = buildVehicle(spec), { person, dress, steer } = createDriver();
+    cabin.add(person);
+    return { object: car, dress, animate(dt, moved, { turn }, far) {
+      spin(turn, moved);
+      simple(far || detail.simple);
+      if (cabin.visible) steer(spec.seat, 2.8 * turn);
+    } };
   },
   fly(kind) {
     // Older viewers can still send the IDs of the retired helicopters.
@@ -275,7 +282,8 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
     let moved = person.fresh || way.length() > 20 ? 0 : way.length();
     person.fresh = false;
     if (a.way !== 'walk' && !spot && way.applyQuaternion(back.copy(object.quaternion).invert()).z < 0) moved = -moved;
-    if (object.position.distanceTo(camera.position) < 600) model.animate(dt, moved, a);
+    const far = object.position.distanceTo(camera.position);
+    if (far < 600) model.animate(dt, moved, a, far > 60);
     return a !== b || a.way === 'fly' || Boolean(ride);
   }
   function name({ name, label, object, now }) {
