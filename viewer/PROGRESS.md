@@ -90,6 +90,12 @@ In offline Chrome the solo sign at Bank went straight from 1 s to the destinatio
 
 - 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
 
+### 2027-01-01: Friends see each other's outfit
+
+Whoever changes the outfit says so once, in a message of its own. The room keeps it while the person is there, and tells it to those who come later. The 32 bytes of `state.js` stay as they are.
+
+Checked in Chrome on a local room server: two new pages and the page that was live on that day, in one room. Walking, on a bike, for somebody who comes late, and after a lost line, the others wear what they picked. On the older page everybody wears the navy outfit, as before, and its own person does on the new pages. The older room ignores the new message.
+
 ### 2027-01-01: Carry walkers across the gap at open train doors
 
 Checked all 74 stops. At 1.62 m from the car centre, 37 passenger doors faced a gap. On the Bakerloo there were seven at Charing Cross, four at Waterloo and four at Embankment. On the Northern there were eleven at Euston, three at Warren Street and two each at Charing Cross, Mornington Crescent, Old Street and Borough. The Jubilee's 88 doors at London Bridge and Waterloo faced raised, fixed screens.
@@ -183,7 +189,7 @@ Measured the Web Audio output during car and bike travel, hovering and a Tube ri
 
 The London bus sets the style with a curved roof, recesses around the glass, folding door seams, amber displays and a rear number plate. The cars have satin paint, rounded matte tyres and deeper lamp housings. The sports car is burgundy and has a lower rear wing. The hire bike has a braced basket, mudguards and a hire number.
 
-The player's folded hood, straps and fabric folds show from the following view. **Outfit** offers three jackets, hairstyles and skin tones on one skeleton. The choice carries between walking, riding in the Tube and cycling. Other players in a room see the navy outfit.
+The player's folded hood, straps and fabric folds show from the following view. **Outfit** offers three jackets, hairstyles and skin tones on one skeleton. The choice carries between walking, riding in the Tube and cycling. Other players in a room saw the navy outfit until 2027-01-01.
 
 **Fly** offers the Trainer, Business jet and helicopter. The jet uses automatic flaps and wheels unless the pilot chooses a setting. The helicopter has finer cabin frames, visible seats, a more detailed hub and rounded skids. **L** or Circle opens a downward view with marks for the skids over dry ground.
 
