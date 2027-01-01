@@ -1,6 +1,6 @@
 import { buildingAt, contributionPath } from './contribute.js';
 
-export function setupControls({ renderer, camera, controls, area, kinds, kindOf, origin, redraw, travel, ui }) {
+export function setupControls({ renderer, camera, controls, area, kinds, kindOf, shopAt, origin, redraw, travel, ui }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
     model: 'Building · hand-made model', horizon: 'Too far away to name · zoom in',
@@ -50,7 +50,8 @@ export function setupControls({ renderer, camera, controls, area, kinds, kindOf,
       return;
     }
     const kind = hit.object.userData.kind ?? kinds[kindOf(hit)];
-    ui.say(labels[kind]);
+    const shop = shopAt?.(hit.point);
+    ui.say([shop, labels[kind]].filter(Boolean).join(' · '));
     if (!CONTRIBUTE || (kind !== 'buildings' && kind !== 'model')) return;
     const east = origin[0] + hit.point.x, north = origin[1] - hit.point.z;
     const model = hit.object.userData.model ?? hit.object.parent?.userData.model;
@@ -64,7 +65,7 @@ export function setupControls({ renderer, camera, controls, area, kinds, kindOf,
       .map(value => value.toFixed(3)).join(','));
     if (model) target.set('model', model);
     if (building?.id) target.set('id', building.id);
-    const description = [building?.name, building?.status ?? labels[kind], building?.credit].filter(Boolean);
+    const description = [shop, building?.name, building?.status ?? labels[kind], building?.credit].filter(Boolean);
     ui.say(description.join(' · '), 9000, contributionPath + '?' + target);
   });
 
