@@ -551,6 +551,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
       outfit = (outfit + by + outfits.length) % outfits.length;
       roaming.dress(outfit);
       cycling.dress(outfit);
+      together.wear(outfit);
       redraw();
     },
     camera: () => ['Near', 'Middle', 'Far'][(driving.active ? driving : cycling.active ? cycling : roaming).look.reach],
