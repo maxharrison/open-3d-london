@@ -57,6 +57,12 @@ export class Room {
       } else if (person) {
         // The clock of the trains, which is the same for all.
         if (data === '?') this.send(person, JSON.stringify({ now: Date.now() }));
+        // What the person wears, as its place in the list of the page.
+        const [, outfit] = /^outfit (\d)$/.exec(data) ?? [];
+        if (outfit) {
+          person.outfit = Number(outfit);
+          this.tell({ dress: person.id, outfit: person.outfit });
+        }
       } else if (data.length < 200) {
         if (this.people.size >= MOST) {
           socket.send(JSON.stringify({ full: MOST }));
@@ -64,7 +70,7 @@ export class Room {
         }
         const id = this.next++ % 65536, name = data.replace(/[^\p{L}\p{N} '-]/gu, '').trim().slice(0, 16) || 'Player ' + id;
         person = { id, name, socket, news: [] };
-        socket.send(JSON.stringify({ meet: [...this.people.values()].map(({ id, name }) => ({ id, name })) }));
+        socket.send(JSON.stringify({ meet: [...this.people.values()].map(({ id, name, outfit }) => ({ id, name, outfit })) }));
         this.tell({ meet: [{ id, name }] });
         this.people.set(id, person);
         this.timer ??= setInterval(() => this.pass(), 1000 / RATE);

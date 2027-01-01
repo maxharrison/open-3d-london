@@ -247,6 +247,7 @@ export function setupModels({ scene, prepare, west, north, landmarks, hide, redr
   async function build(model, suffix, priority) {
     const stream = new Blob([bytesOf(await read(`tiles/${model.file}${suffix}.js`, 'model', priority))]).stream().pipeThrough(new DecompressionStream('gzip'));
     const mesh = modelMesh(await new Response(stream).arrayBuffer(), material, cellar, clear, pool);
+    mesh.userData.model = model.name;
     mesh.position.copy(model.position);
     mesh.rotation.y = model.turn;
     if (mesh.userData.turn) turnWheel(mesh);

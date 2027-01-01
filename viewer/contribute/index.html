@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12212b">
+<title>Help model London | Open 3D London</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312212b'/%3E%3Cpath d='M6 26V16h5v10zm7 0V6l3-3 3 3v20zm8 0V12h5v14z' fill='%23ffb04a'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --warm: #ffb04a; --veil: #0c151bed; --muted: #c0cbd1; --edge: clamp(12px, 2vw, 26px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12212b; color: white; font: 15px/1.4 system-ui; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100dvh; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  canvas.drawing { cursor: crosshair; }
+  a, button, input, select, textarea { color: inherit; font: inherit; }
+  a { text-decoration: none; }
+  button, input { background: none; border: 0; padding: 0; }
+  button, summary { cursor: pointer; }
+  button:hover, a:hover, summary:hover, [aria-pressed=true], aside a { color: var(--warm); }
+  :focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+  .float { position: fixed; background: var(--veil); border-radius: 15px; box-shadow: 0 3px 20px #0003; backdrop-filter: blur(12px); }
+  nav, .tools { top: var(--edge); display: flex; align-items: center; padding: 0 6px; }
+  nav { left: var(--edge); z-index: 2; }
+  nav a, .tools button { display: grid; place-items: center; min-height: 46px; padding: 0 13px; font-weight: 550; }
+  .tools { right: var(--edge); }
+  .tools button:nth-last-child(-n+2) { font-size: 22px; width: 42px; font-weight: 400; }
+  .divider { width: 1px; height: 20px; background: #ffffff38; }
+  input { width: 243px; padding: 10px 14px; }
+  input::placeholder { color: var(--muted); }
+  #results { position: absolute; top: 54px; width: 100%; left: 0; padding: 6px; max-height: 55dvh; overflow: auto; }
+  #results button { display: block; width: 100%; text-align: left; padding: 8px 12px; border-radius: 9px; }
+  #results button:hover { background: #ffffff14; }
+  small, summary, #results span, #remove, #clear { font-size: 13px; color: var(--muted); }
+  #results span, small { display: block; }
+  .key { bottom: 36px; left: var(--edge); padding: 14px 18px; }
+  .legend { display: flex; gap: 14px; margin-top: 7px; font-size: 12px; }
+  .legend span::before { content: ''; display: inline-block; background: var(--dot); width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; }
+  footer { position: fixed; bottom: 0; width: 100%; display: flex; align-items: end; justify-content: space-between; padding: 16px var(--edge) 7px; background: linear-gradient(transparent,#081119bd); text-shadow: 0 1px 3px black; font-size: 11px; pointer-events: none; }
+  footer a { pointer-events: auto; }
+  #scale { text-align: center; border-bottom: 2px solid; white-space: nowrap; }
+  #message { top: calc(var(--edge) + 60px); left: 50%; transform: translateX(-50%); padding: 9px 16px; font-size: 14px; text-align: center; pointer-events: none; }
+  aside { right: var(--edge); bottom: 36px; width: 330px; padding: 19px 21px; max-height: calc(100dvh - 132px); overflow: auto; }
+  h2, h3, p { margin: 0; }
+  h2 { font-size: 14px; font-weight: 500; color: var(--muted); }
+  h3 { font-size: 23px; line-height: 1.16; letter-spacing: -.03em; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  #details { margin: 12px 0; display: grid; gap: 7px; font-size: 14px; overflow-wrap: anywhere; }
+  #details p:first-child { font-weight: 550; }
+  select, textarea { width: 100%; padding: 8px; background: #14252f; border: 1px solid #ffffff38; border-radius: 7px; margin-top: 10px; }
+  textarea { font: 13px/1.5 ui-monospace, monospace; resize: vertical; }
+  #copy { background: var(--warm); color: #12212b; font-weight: 650; border-radius: 10px; padding: 11px; width: 100%; margin: 12px 0; }
+  #copy:hover { background: #ffc277; }
+  .guide { float: right; font-size: 13px; }
+  [hidden], :empty:is(#message,#results) { display: none !important; }
+  @media (max-width: 760px) {
+    nav a { padding: 0 8px; font-size: 13px; }
+    nav { right: var(--edge); }
+    input { min-width: 0; flex: 1; }
+    .tools { top: 68px; font-size: 13px; }
+    .tools button { min-height: 41px; padding: 0 10px; }
+    .key, aside { left: 12px; right: 12px; width: auto; bottom: 32px; }
+    .key { padding: 12px; }
+    .legend { justify-content: space-between; gap: 4px; flex-wrap: wrap; font-size: 11px; }
+    aside { max-height: 43dvh; padding: 14px 18px; }
+    body:has(aside:not([hidden])) .key { display: none; }
+    #message { top: 118px; width: max-content; max-width: 92%; font-size: 13px; }
+    footer { font-size: 10px; }
+    #scale { display: none; }
+  }
+</style>
+<canvas id="map" tabindex="0" aria-label="Contribution map. Select a building or draw an area."></canvas>
+<nav class="float">
+  <a id="viewer-link" href="../map.html">← Back to London</a><span class="divider"></span>
+  <input id="search" type="search" placeholder="Search streets and places" aria-label="Search streets and places" autocomplete="off">
+  <div class="float" id="results"></div>
+</nav>
+<div class="float tools" aria-label="Map controls">
+  <button id="draw" aria-pressed="false">Draw area</button>
+  <button id="overview">Whole map</button><span class="divider"></span>
+  <button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button>
+</div>
+<div class="float key">
+  <div class="row"><strong>Help model London</strong><a class="guide" href="https://github.com/maxharrison/open-3d-london/blob/main/CONTRIBUTING.md">Guide ↗</a></div>
+  <small id="coverage" role="status">Loading map…</small>
+  <div class="legend">
+    <span style="--dot:#67dab0">Modelled</span><span style="--dot:#d8dcda">Generated</span>
+    <span style="--dot:#8fbeff">Requested</span><span style="--dot:#ffbe76">In progress</span>
+  </div>
+</div>
+<aside class="float" hidden>
+  <div class="row"><h2 id="selection-title"></h2><button id="clear">Clear</button></div>
+  <select id="selection" aria-label="Building to improve" hidden></select>
+  <div id="details"></div>
+  <button id="remove" hidden>Remove from selection</button>
+  <button id="copy">Copy modelling prompt</button>
+  <a class="guide" href="https://github.com/maxharrison/open-3d-london/blob/main/CONTRIBUTING.md">Guide ↗</a>
+  <details id="preview"><summary>Preview prompt</summary><textarea id="prompt" aria-label="Modelling prompt" rows="7" readonly></textarea></details>
+</aside>
+<div class="float" id="message" role="status">Select a building or draw an area to get started</div>
+<footer><span id="scale"></span><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Environment Agency LiDAR</span></footer>
+<script src="app.js"></script>

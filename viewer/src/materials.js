@@ -187,7 +187,6 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
       damp = smoothstep(-.22, .38, broad + fine * .65);
     } else if (PAVING) {
       // Stagger 60 x 45 cm slabs. Each scan contains six slabs per axis.
-      angle = radians(5.0) * floor(degrees(angle) / 5.0 + .5);
       vec2 along = vec2(cos(angle), sin(angle));
       slab = vec2(dot(p, along), dot(p, vec2(-along.y, along.x))) / vec2(.6, .45);
       slab.x += .5 * mod(floor(slab.y), 2.0);
@@ -200,10 +199,10 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
       float approach = floor(street.b / 8.0) / 31.0;
       float lane = lateral + mod(lanes, 2.0) * 1.65 + fine * .16;
       float wheel = abs(abs(mod(lane, 3.3) - 1.65) - .79);
-      float tracks = (1.0 - smoothstep(.04, .37, wheel)) * detail * approach
+      float tracks = (1.0 - smoothstep(.04, .46, wheel)) * detail * approach
                    * (1.0 - smoothstep(1.55, 1.65, abs(lateral) / max(1.0, lanes)));
       float repairs = smoothstep(.66, .72, variation(p / 8.0 + fine * .3) + broad * .25);
-      damp = tracks * (.26 + fine * .32) + repairs * .48;
+      damp = tracks * (.51 + fine * .46) + repairs * .28;
     }
   `, groundWear = `
     vec3 dust = texture2D(dirt, p * .071 + .27).rgb;
@@ -223,12 +222,14 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
     } else if (PAVING) {
       vec2 edge = min(fract(slab), 1.0 - fract(slab)) * vec2(.6, .45);
       float joint = 1.0 - smoothstep(.002, .009 + footprint * .5, min(edge.x, edge.y));
-      diffuseColor.rgb *= 1.0 + detail * ((randomCell(floor(slab)) - .5) * .19 - .32 * joint);
+      diffuseColor.rgb *= 1.0 + detail * ((randomCell(floor(slab)) - .5) * .29 - .48 * joint);
+      diffuseColor.rgb *= 1.0 + .32 * (variation(p * 42.0) - .5) * (1.0 - smoothstep(.006, .03, footprint));
     } else if (ROAD) {
       if (onMall(p)) diffuseColor.rgb *= vec3(${mall.tint});
-      float seam = abs(variation(p * .68 + fine) + .08 * variation(p * 12.0) - .54);
-      float crack = (1.0 - smoothstep(.001, .006 + footprint * .2, seam)) * detail;
-      diffuseColor.rgb *= 1.0 - .34 * damp - .44 * crack * smoothstep(.06, .3, fine);
+      // A few thin cracks wander through old stretches.
+      float seam = abs(variation(p * .5 + fine) + .1 * variation(p * 7.0) - .54);
+      float crack = (1.0 - smoothstep(.001, .005 + footprint * .2, seam)) * detail * smoothstep(.5, .7, variation(p / 19.0 + 5.0));
+      diffuseColor.rgb *= 1.0 - .34 * damp - .3 * crack * smoothstep(.0, .25, fine);
     }
     diffuseColor.rgb *= 1.0 + broad * .26 + fine * .12;
     diffuseColor.rgb = mix(diffuseColor.rgb, dust, vColor.r * (.18 + dust.g * .7));
@@ -236,6 +237,34 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
   `, groundGloss = `
     // Dry asphalt is too rough to mirror the low sun.
     roughnessFactor = clamp(roughnessFactor + (ROAD ? .22 - .06 * damp : -.22 * damp) + .09 * fine, .35, 1.0);
+  `, dryRoad = `
+    #include <lights_fragment_end>
+    // The rough aggregate breaks up glare when the sun is ahead of the driver.
+    if (ROAD) reflectedLight.directSpecular *= .42 + .2 * damp;
+  `, roadDetail = `
+    if (ROAD) {
+      // The stones in the asphalt. They go before a pixel covers more than one.
+      float close = 1.0 - smoothstep(.005, .026, footprint);
+      if (close > 0.0) {
+        float chip = randomCell(floor(p * 65.0) + .5), hollow = variation(p * 44.0);
+        diffuseColor.rgb *= 1.0 + close * (.54 * (chip - .5) + .55 * (hollow - .5) + .55 * step(.965, chip));
+      }
+      // Trenches that were filled again: at most one in each square of 12 m, along the street, with a dark sealed edge. The squares
+      // fit into a tile, so the guide knows the street at the middle of each.
+      float seen = 1.0 - smoothstep(.12, .5, footprint);
+      vec2 square = floor(p / 12.0);
+      float luck = randomCell(square + 3.7);
+      if (layer > .5 && seen > 0.0 && luck < .55) {
+        vec2 dice = vec2(randomCell(square + 11.3), randomCell(square + 29.1)), middle = (square + .5) * 12.0 + (dice - .5) * 5.0;
+        vec3 there = floor(texture(streetGuide, vec3(fract(middle / 192.0), layer)).rgb * 255.0 + .5);
+        float turn = there.r * 3.14159265 / 255.0 + (dice.x > .6 ? 1.5707963 : 0.0);
+        vec2 way = vec2(cos(turn), sin(turn)), size = vec2(mix(.9, 3.2, dice.y), mix(.3, .75, fract(luck * 17.0)));
+        vec2 off = abs(vec2(dot(p - middle, way), dot(p - middle, vec2(-way.y, way.x)))) - size;
+        float border = max(off.x, off.y) + .02 * (variation(p * 6.0) - .5);
+        float inside = 1.0 - smoothstep(-.5 * footprint, .5 * footprint + .004, border), seal = 1.0 - smoothstep(.012, .02 + footprint, abs(border));
+        diffuseColor.rgb *= 1.0 + seen * (inside * (fract(luck * 41.0) < .55 ? -.24 : .2) - .4 * seal);
+      }
+    }
   `, STYLES = ['PATH', 'LAWN', 'BEDS', 'PAVING', 'ROAD'];
 
   function surface(maps, tint, relief, style = 'PATH') {
@@ -259,6 +288,7 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
         ${groundTools}
       ` + shader.fragmentShader
         .replace('#include <lights_fragment_maps>', daylight)
+        .replace('#include <lights_fragment_end>', dryRoad)
         .replace('#include <map_fragment>', `
           vec2 p = vMapUv * scaleMetres * vec2(1, -1);
           vec3 tone = diffuse;
@@ -274,7 +304,7 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
           #define vAoMapUv scanUv
           #include <map_fragment>
         `)
-        .replace('#include <color_fragment>', groundWear)
+        .replace('#include <color_fragment>', groundWear + roadDetail)
         .replace('#include <roughnessmap_fragment>', `
           #include <roughnessmap_fragment>
           ${groundGloss}
@@ -290,10 +320,10 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
       side: THREE.DoubleSide, shadowSide: THREE.BackSide, vertexColors: true
     });
     const looks = kinds.map(kind => {
-      const { color, userData: { maps, tint, relief, style } } = surfaces[kind];
+      const { color, userData: { maps, tint, relief, style, far = color } } = surfaces[kind];
       // The relief of the gravel scan leans to the north-east on average, which darkens it.
       return maps ? { source: sources.indexOf(maps), tint, style: STYLES.indexOf(style), scale: maps.map.repeat.x, lean: maps === gravel ? .48 * relief : 0 }
-        : { source: -1, tint: color.toArray(), style: kind === 'kerb' ? 6 : 5, scale: 1, lean: 0 };
+        : { source: -1, tint: far.toArray(), style: kind === 'kerb' ? 6 : 5, scale: 1, lean: 0 };
     });
     const list = (type, values) => `${type}[](${values.join()})`, number = v => v.toFixed(5);
     material.onBeforeCompile = shader => {
@@ -333,6 +363,7 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
         ${groundTools}
       ` + shader.fragmentShader
         .replace('#include <lights_fragment_maps>', daylight)
+        .replace('#include <lights_fragment_end>', dryRoad)
         .replace('#include <map_fragment>', `
           source = sources[kind];
           style = styles[kind];
@@ -358,8 +389,8 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
     };
     return material;
   }
-  const paving = surface(slabs, [1.2, 1.34, 1.52], .52, 'PAVING');
-  const road = surface(asphalt, [1.95, 1.86, 1.74], .48, 'ROAD');
+  const paving = surface(slabs, [1.2, 1.34, 1.52], .74, 'PAVING');
+  const road = surface(asphalt, [1.37, 1.33, 1.28], .68, 'ROAD');
   const paint = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0xe1ded1), roughness: .86,
     normalMap: asphalt.normalMap, normalScale: new THREE.Vector2(.35, .35),
@@ -367,7 +398,25 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
   });
   const yellow = paint.clone();
   yellow.color.setHex(0xd8a92c);
-  paint.onBeforeCompile = yellow.onBeforeCompile = worldUv;
+  // Traffic rubs the paint off the tips of the stones, so the road shows through, and leaves dirt on the rest. From afar only the
+  // average of it is left.
+  const worn = .25, roadShade = new THREE.Color(.078, .075, .072);
+  paint.onBeforeCompile = yellow.onBeforeCompile = shader => {
+    worldUv(shader);
+    shader.uniforms.tarmac = { value: asphalt.map };
+    shader.fragmentShader = `
+      uniform sampler2D tarmac;
+      ${groundTools}
+    ` + shader.fragmentShader.replace('#include <map_fragment>', `
+      vec2 p = vNormalMapUv * ${(1 / asphalt.map.repeat.x).toFixed(3)} * vec2(1, -1);
+      float footprint = max(length(dFdx(p)), length(dFdy(p))), close = 1.0 - smoothstep(.02, .12, footprint);
+      float rubbed = .4 * variation(p * 1.7) + .28 * variation(p * 11.0) + .32 * variation(p * 70.0);
+      float gone = mix(${worn}, smoothstep(.5, .62, rubbed), close);
+      diffuseColor.rgb *= mix(.9, .74 + .32 * variation(p * 3.1 + 7.0), close);
+      diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(tarmac, vNormalMapUv).rgb * vec3(${road.userData.tint}), .85 * gone);
+    `);
+  };
+  for (const material of [paint, yellow]) material.userData.far = material.color.clone().multiplyScalar(.9).lerp(roadShade, .85 * worn);
   // Colour and shadow only. water.js adds the surface in the last pass, where it finds this alpha.
   function water(hex, mark) {
     const material = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex), roughness: 1, envMapIntensity: .6, side: THREE.DoubleSide });
@@ -415,6 +464,40 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
       normal = normalize(normal + .5 * mat3(viewMatrix) * (along * blocks.y + vec3(0, blocks.z, 0)));
     `);
   };
+  // Stone tops, faces and gutters share one draw. Keep the narrow joins visible only up close.
+  const kerb = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x969389), flatShading: true, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  kerb.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute vec4 color; varying vec3 place; varying vec2 profile;\n' + shader.vertexShader
+      .replace('#include <project_vertex>', `
+        #include <project_vertex>
+        place = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        profile = vec2(dot(color.rg, vec2(1.0, 256.0)) / 90.0, color.b) * 255.0;
+      `);
+    shader.fragmentShader = `
+      varying vec3 place;
+      varying vec2 profile;
+      ${groundTools}
+    ` + shader.fragmentShader.replace('#include <lights_fragment_maps>', daylight).replace('#include <map_fragment>', `
+      float footprint = max(length(dFdx(place)), length(dFdy(place)));
+      float grit = variation((place.xz + place.y) * 47.0) - .5;
+      diffuseColor.rgb *= 1.0 + .63 * grit * (1.0 - smoothstep(.006, .03, footprint));
+      float way = profile.x, across = profile.y;
+      if (across > 250.0) {
+        vec3 side = normalize(cross(dFdx(place), dFdy(place)));
+        float turn = floor(atan(side.x, -side.z) / .7854 + .5) * .7854;
+        way = dot(place.xz, vec2(cos(turn), sin(turn))) / .9;
+      } else {
+        float gutter = 1.0 - smoothstep(39.0, 62.0, across);
+        float seam = smoothstep(233.0, 240.0, across);
+        diffuseColor.rgb *= 1.0 - .87 * gutter - .52 * seam;
+        diffuseColor.rgb *= .67 + .33 * smoothstep(119.0, 134.0, across);
+      }
+      float edge = min(fract(way), 1.0 - fract(way)) * .9;
+      diffuseColor.rgb *= 1.0 + (1.0 - smoothstep(.15, .6, footprint)) * .34 * (randomCell(vec2(floor(way), 3.0)) - .5);
+      diffuseColor.rgb *= 1.0 - .66 * (1.0 - smoothstep(.03, .15, footprint)) * (1.0 - smoothstep(.003, .008 + footprint, edge));
+    `);
+  };
   const surfaces = {
     guideLayers, setGuide, distant,
     load: size => Promise.all(pictures.map(async fill => {
@@ -451,8 +534,7 @@ export function createSurfaces(renderer, [easting, northing], redraw) {
     marking: paint, crossing: paint,
     yellow_marking: yellow,
     structure,
-    kerb: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x958f83),
-      flatShading: true, side: THREE.DoubleSide })
+    kerb
   };
   return surfaces;
 }

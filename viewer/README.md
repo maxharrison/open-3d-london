@@ -146,6 +146,27 @@ Without a mouse or trackpad, the page starts on Low with a shorter view, and off
 
 `problem()` in `index.html` puts a message over the page, with a button to load it again. It says so when the browser has no WebGL 2, when the page does not start, when its first files are missing and when the browser takes the graphics chip away. After the last one, the page starts again on Low by itself, once. A file that does not load is tried again, less and less often, for as long as it is needed.
 
+## Contribution map
+
+Build it from existing tiles and the OSM extract they were built from. This reuses the minimap and leaves the tiles alone.
+
+```sh
+nix develop -c uv run --locked viewer/contribute/build.py
+```
+
+Open `out/contribute/index.html` from disk. Click building outlines or model markers, or draw a box to select buildings with centres inside it. Choose one place from the selection to inspect its details and copy a modelling prompt.
+
+The map shows OpenStreetMap footprints within the built cells. Green outlines use the OSM IDs in the model entries. A green marker shows the position of a built model, including structures and models without a matching footprint. Credit comes from the Git author who added the model script or asset. The catalog matches each built model's hash to its source before showing credit and references.
+
+To include open modelling issues, pass a snapshot from the public tracker:
+
+```sh
+gh issue list --repo maxharrison/open-3d-london --state open --limit 1000 --json body,url,assignees > /tmp/london-modelling-issues.json
+nix develop -c uv run --locked viewer/contribute/build.py --issues /tmp/london-modelling-issues.json
+```
+
+Then run `nix develop -c ./scripts/viewer.sh`, which writes the page itself and adds inspection links to the 3D viewer. Online, the page is at `/contribute/` and deploys with the viewer, and its data deploys with the map. Rebuild the contribution catalog when the tiles, OSM extract or issue snapshot change.
+
 ## Put the map online
 
 Cloudflare Workers Builds deploys the application from [the public repository](https://github.com/maxharrison/open-3d-london).
@@ -218,7 +239,7 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 
 This is a test for whoever has the secret link, `https://open-3d-london.maxharrison.me/?play=<secret>`. Without `play` in the address, the page shows nothing of it and opens no connection. From disk it does not work.
 
-The page asks for a name, says what the others will see, and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. It keeps nothing.
+The page asks for a name, says what the others will see, and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. Whoever changes the outfit says so once, and the room tells the others, also those who come later. It keeps nothing when they have gone.
 
 `together.js` draws the others 0.18 seconds in the past, between two places that it knows, so that they move smoothly. Their names stand above them and as dots on the small map. **Tab**, or a click on a name, goes to that person. In a room, the row of the menu that copies a link to this place also adds `play`, and says so. A friend then starts at the same spot. The report of a fault never contains it. Each page decides where its own person is. The room only checks that the numbers lie on the map and do not come too fast.
 
@@ -283,7 +304,7 @@ Add a camera position to the address to open the page there, such as `map.html#5
 
 ## Light
 
-The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Golden hour**, and the start screen has a button for each. `light.js` holds the sun, sky, haze and window lamps for each.
+The menu has three lights: **Clear day**, **Golden hour** and **Dusk**, when about a third of the windows light up. The page starts on **Clear day**, and the start screen has a button for each. `light.js` holds the sun, sky, haze and window lamps for each.
 
 ## Interface
 
@@ -358,7 +379,7 @@ The right stick sets how fast the camera turns, up to 126° a second. The camera
 
 Choose **Walk** to start on the nearest road, or on the nearest open ground if no road is within 60 m.
 
-**Outfit** in the menu changes your clothes, hair and skin tone. The same outfit carries over to both bikes and the Tube.
+**Outfit** in the menu changes your clothes, hair and skin tone. The same outfit carries over to both bikes and the Tube, and friends in a room see it.
 
 | Action | Keyboard | PlayStation | Xbox |
 | --- | --- | --- | --- |

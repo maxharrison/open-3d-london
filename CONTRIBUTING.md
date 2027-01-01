@@ -175,13 +175,13 @@ Aim for about 5,000 triangles for an ordinary building. Ask in your issue before
 
 - Use metres and the true size.
 - Use plain colours. Photos and textures do not go into a model.
-- Model no logos, brand names, shop signs with text, adverts, number plates or registrations of aircraft and ships. A blank sign is fine.
+- A shop or pub sign may carry its name in plain lettering. Model no logos, adverts, number plates or registrations of aircraft and ships.
 
 ## Sources
 
 You may measure and compare. You may not copy.
 
-- Good sources are OpenStreetMap, the LiDAR survey, your own photos and open photos, such as those on [Wikimedia Commons](https://commons.wikimedia.org) and [Geograph](https://www.geograph.org.uk).
+- Good sources are OpenStreetMap, the LiDAR survey, your own photos and open photos, such as those on [Wikimedia Commons](https://commons.wikimedia.org), [Geograph](https://www.geograph.org.uk) and [Mapillary](https://www.mapillary.com/app).
 - A photo needs a licence that allows reuse, such as CC0, CC BY or CC BY-SA. A photo that anyone can see on the web is not open by itself.
 - You need at least one such photo of the side that people see, and you have to look at it. A memory or a description is not enough. If there is no photo, choose another place.
 - List every photo in the entry, with its page, author, date and licence. For your own photo, link to a page that shows it with its licence.

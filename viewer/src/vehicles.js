@@ -5,7 +5,7 @@ import { linear } from './materials.js';
 // Body dimensions are half width and half length. Axles run from rear to front. IDs stay fixed for rooms.
 export const vehicles = [
   {
-    id: 2, model: smallCar, colour: 0x496638, body: [.7, 1.525], height: 1.35, nose: 1.48, edge: .66,
+    id: 2, model: smallCar, colour: 0x02130d, body: [.7, 1.525], height: 1.35, nose: 1.48, edge: .66,
     axles: [-1.02, 1.02], track: .61, radius: .25, tyre: .16, inertia: .94,
     distance: 6.4, eye: 2.8, aim: .9, ahead: 2.4,
     name: 'Small car', speed: 32, acceleration: 14, brake: 21, reverse: 9, grip: 13, corner: 2, lean: .002,
@@ -76,7 +76,7 @@ function merge(group) {
   group.clear();
   for (const [material, pieces] of parts) {
     const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
-    mesh.castShadow = true;
+    mesh.castShadow = !material.transparent;
     group.add(mesh);
   }
 }
@@ -160,7 +160,7 @@ export function buildVehicle(spec) {
     return part(panels, material, offset, 0, 0);
   }
 
-  spec.model({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, sign, plate });
+  spec.model({ part, paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, sign, plate });
   const { radius, tyre, track, axles } = spec;
   // Recess the wheels in dark arches with a rolled lip over each tyre.
   for (const axle of axles) for (const side of [-1, 1]) {
@@ -179,13 +179,29 @@ export function buildVehicle(spec) {
   }
   const profile = [[0, -.5], [.88, -.5], [.96, -.46], [1, -.31], [1, .31], [.96, .46], [.88, .5], [0, .5]];
   part(new THREE.LatheGeometry(profile.map(([r, x]) => new THREE.Vector2(r * radius, x * tyre)), 24), rubber, 0, 0, 0, wheel).rotation.z = Math.PI / 2;
-  cylinder(rim, .67 * radius, tyre + .008, 24);
-  cylinder(trim, .57 * radius, tyre + .012, 24);
-  const spokes = spec.model === tourer ? 16 : 5;
-  for (let k = 0; k < spokes; k++) {
-    box(rim, tyre + .016, radius * .045, radius * 1.16, 0, 0, 0, wheel).rotation.x = k * Math.PI / spokes;
+  if (spec.model === smallCar) {
+    rubber.color.copy(linear(0x070809));
+    cylinder(trim, .16, tyre + .006, 24);
+    cylinder(rim, .144, tyre + .014, 24);
+    for (const side of [-1, 1]) {
+      const x = side * (tyre / 2 + .009);
+      part(new THREE.TorusGeometry(.15, .008, 6, 28), rim, x, 0, 0, wheel).rotateY(Math.PI / 2);
+      part(new THREE.SphereGeometry(.086, 16, 8), rim, x, 0, 0, wheel).scale.x = .24;
+      for (let i = 0; i < 10; i++) {
+        const angle = i * Math.PI / 5;
+        part(new THREE.CircleGeometry(.018, 10), trim, x, .114 * Math.cos(angle), .114 * Math.sin(angle), wheel)
+          .rotateY(side * Math.PI / 2);
+      }
+    }
+  } else {
+    cylinder(rim, .67 * radius, tyre + .008, 24);
+    cylinder(trim, .57 * radius, tyre + .012, 24);
+    const spokes = spec.model === tourer ? 16 : 5;
+    for (let k = 0; k < spokes; k++) {
+      box(rim, tyre + .016, radius * .045, radius * 1.16, 0, 0, 0, wheel).rotation.x = k * Math.PI / spokes;
+    }
+    cylinder(rim, radius * (spec.model === tourer ? .21 : .42), tyre + .023, 16);
   }
-  cylinder(rim, radius * (spec.model === tourer ? .21 : .42), tyre + .023, 16);
   merge(wheel);
   const wheels = wheel.children.map(({ geometry, material }) => {
     const mesh = new THREE.InstancedMesh(geometry, material, 4);
@@ -277,44 +293,105 @@ function bus({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, pan
   plate('LX 18 HIL', .472, -5.457);
 }
 
-function smallCar({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, panel, plate }) {
-  const black = new THREE.MeshStandardMaterial({ color: linear(0x060707), roughness: .93 });
-  shell(paint, [[.16,.62,-1.4,1.4,.12], [.26,.675,-1.47,1.47,.15],
-    [.61,.68,-1.47,1.47,.15], [.74,.665,-1.43,1.38,.17], [.8,.635,-1.39,.68,.14]]);
-  shell(black, [[.65,.407,.61,1.473,.065], [.755,.465,.61,1.39,.08], [.811,.52,.59,.73,.05]]);
-  shell(glass, [[.79,.64,-1.345,.69,.16], [1.25,.58,-1.145,.46,.15]]);
-  const rake = -Math.atan(.2 / .46);
-  panel(paint, 1.01, .5, .1, 0, 1.02, -1.255, .055).rotateX(rake);
-  panel(trim, .914, .404, .052, 0, 1.02, -1.25, .021).rotateX(rake);
-  shell(paint, [[1.245,.607,-1.17,.49,.16], [1.29,.59,-1.14,.46,.18], [1.34,.49,-1.055,.36,.21], [1.35,.4,-.97,.28,.19]]);
+function smallCar({ paint, trim, glass, rim, lamp, tail, amber, part, box, disc, shell, panel, plate }) {
+  const roof = new THREE.MeshStandardMaterial({ color: linear(0xbab49e), roughness: .32 });
+  const seats = new THREE.MeshStandardMaterial({ color: linear(0x32190e), roughness: .82 });
+  paint.setValues({ metalness: .36, roughness: .26, clearcoat: .85, clearcoatRoughness: .12 });
+  trim.color.copy(linear(0x050606));
+  rim.color.copy(linear(0x898d8c));
+  glass.setValues({ transparent: true, opacity: .44, envMapIntensity: 1.35, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
+
+  // Narrow sills, a rolled shoulder and a separate bonnet above the grille.
+  shell(paint, [[.165,.598,-1.37,1.36,.13], [.22,.651,-1.445,1.43,.16],
+    [.31,.674,-1.459,1.458,.16], [.64,.674,-1.459,1.458,.16],
+    [.72,.664,-1.429,1.392,.16], [.775,.635,-1.397,.709,.14]], 0, 6, true);
+  shell(paint, [[.63,.455,.66,1.46,.075], [.72,.47,.657,1.406,.08],
+    [.767,.5,.63,1.21,.08], [.798,.53,.62,.744,.06]], 0, 5, true);
+  shell(trim, [[.766,.641,-1.366,.71,.14], [.795,.632,-1.354,.7,.14]]);
+  shell(glass, [[.79,.627,-1.35,.696,.14], [1.247,.574,-1.166,.453,.14]]);
+  shell(roof, [[1.244,.605,-1.199,.49,.16], [1.268,.604,-1.198,.49,.16],
+    [1.317,.555,-1.152,.442,.19], [1.347,.456,-1.051,.35,.21], [1.35,.36,-.96,.26,.19]], 0, 6, true);
+
+  // Rubber window seals, painted pillars and the rain gutter.
+  const rake = -Math.atan(.184 / .457);
+  panel(paint, 1.02, .507, .112, 0, 1.018, -1.264, .057).rotateX(rake);
+  panel(trim, .923, .415, .07, 0, 1.018, -1.268, .018).rotateX(rake);
+  panel(trim, .924, .524, .077, 0, 1.018, .582, .023).rotateX(-Math.atan(.243 / .457));
   for (const s of [-1, 1]) {
-    // Upright pillars, exposed hinges, door handles and chrome rain gutters.
-    for (const [z, width, tilt] of [[-.99,.16,.4], [-.38,.063,0], [.45,.067,-.45]]) {
-      box(paint, .06, .53, width, .593 * s, 1.02, z).rotation.set(tilt, 0, .13 * s);
+    shell(paint, [[.786,.081,-1.35,-1.106,.076], [1.244,.059,-1.173,-.947,.058]], .521 * s, 6, true);
+    for (const [z, width, lean] of [[-1.085,.128,.38], [-.354,.057,0], [.437,.087,-.49]]) {
+      box(paint, .064, .515, width, .579 * s, 1.017, z).rotation.set(lean, 0, .116 * s);
     }
-    box(rim, .045, .025, 1.47, .595 * s, 1.253, -.34);
-    box(rim, .035, .024, 1.54, .638 * s, .793, -.29);
-    box(rim, .035, .035, .14, .68 * s, .707, -.25);
-    box(rim, .026, .026, 1.5, .666 * s, .215, 0);
-    for (const y of [.33, .65]) box(rim, .02, .045, .06, .682 * s, y, .54);
-    box(rim, .125, .085, .067, .707 * s, .874, .47);
-    disc(rim, .125, .09, .52 * s, .576, 1.443);
-    disc(trim, .108, .047, .52 * s, .576, 1.468);
-    disc(lamp, .092, .03, .52 * s, .576, 1.483);
-    disc(amber, .041, .052, .52 * s, .398, 1.468);
-    box(rim, .125, .275, .07, .558 * s, .547, -1.459);
-    box(tail, .103, .145, .04, .558 * s, .525, -1.486);
-    box(amber, .103, .061, .04, .558 * s, .635, -1.486);
-    box(rim, 1.32, .069, .105, 0, .297, 1.472 * s);
-    box(rim, .054, .144, .086, .421 * s, .3, 1.48);
+    box(trim, .027, .46, .034, .609 * s, 1.015, -.35).rotation.z = .116 * s;
+    box(trim, .022, .454, .022, .605 * s, 1.015, .279).rotation.z = .116 * s;
+    box(rim, .024, .017, 1.407, .602 * s, 1.248, -.343);
+    box(rim, .019, .013, 1.69, .64 * s, .774, -.315);
+    box(trim, .011, .431, .006, .674 * s, .489, -.358);
+    box(trim, .011, .431, .006, .674 * s, .489, .573);
+    box(trim, .015, .006, .934, .671 * s, .273, .107);
+    box(rim, .024, .022, 1.487, .658 * s, .215, 0);
+    box(trim, .027, .04, .153, .672 * s, .675, -.236);
+    box(rim, .034, .022, .135, .69 * s, .681, -.236);
+    box(trim, .15, .022, .033, .697 * s, .825, .421).rotation.z = .44 * s;
+    shell(paint, [[.837,.046,.377,.444,.027], [.87,.078,.371,.458,.035],
+      [.927,.073,.374,.452,.029], [.943,.048,.38,.433,.02]], .78 * s, 4, true);
+    panel(rim, .124, .077, .026, .78 * s, .891, .369).rotateY(Math.PI);
+
+    // Seat backs, head restraints and wipers.
+    shell(seats, [[.786,.244,-.339,-.181,.05], [.945,.214,-.374,-.253,.05],
+      [.985,.18,-.37,-.277,.045]], .282 * s, 4, true);
+    box(trim, .12, .077, .023, .282 * s, 1, -.323);
+    shell(seats, [[1.01,.115,-.392,-.275,.05], [1.108,.121,-.397,-.28,.053],
+      [1.138,.088,-.38,-.296,.04]], .282 * s, 4, true);
+    box(trim, .352, .014, .018, .205 * s, .837, .678).rotation.z = .062;
+
+    // Recessed headlamps, separate lenses and a thin chrome bezel.
+    disc(rim, .115, .078, .52 * s, .588, 1.433);
+    disc(trim, .104, .022, .52 * s, .588, 1.472);
+    disc(lamp, .092, .015, .52 * s, .588, 1.483);
+    part(new THREE.TorusGeometry(.094, .005, 5, 24), rim, .52 * s, .588, 1.492);
+    for (let i = -2; i <= 2; i++) box(rim, .001, .17 - i*i*.013, .004, .52 * s + .029*i, .588, 1.491);
+    disc(rim, .039, .03, .515 * s, .407, 1.46);
+    disc(amber, .031, .019, .515 * s, .407, 1.478);
+    const x = .545 * s;
+    box(trim, .132, .259, .042, x, .513, -1.453);
+    panel(rim, .127, .25, .037, x, .513, -1.477);
+    panel(tail, .105, .126, .02, x, .509, -1.48);
+    panel(amber, .105, .052, .017, x, .603, -1.48);
+    panel(lamp, .105, .039, .013, x, .42, -1.48);
+    for (const y of [.55, .465]) box(trim, .103, .003, .004, x, y, -1.482);
+    shell(rim, [[.248,.636,1.399,1.514,.049], [.269,.658,1.39,1.522,.062],
+      [.301,.653,1.39,1.521,.062], [.314,.637,1.395,1.512,.05]], 0, 5, true).rotateY(s > 0 ? 0 : Math.PI);
+    box(trim, 1.193, .017, .023, 0, .275, 1.512 * s);
+    for (const x of [-.432, .432]) box(rim, .043, .107, .093, x, .278, 1.475 * s);
   }
-  box(rim, .81, .296, .065, 0, .498, 1.464);
-  box(black, .75, .246, .028, 0, .498, 1.49);
-  for (let i = 0; i < 7; i++) box(rim, .75, .012, .02, 0, .396 + i * .034, 1.51);
-  box(paint, .85, .345, .076, 0, .546, -1.454);
-  box(rim, .148, .032, .047, 0, .685, -1.495);
-  plate('M 761 KX', .53, -1.515);
-  disc(rim, .035, .22, .4, .17, -1.41);
+  shell(seats, [[.784,.533,-1.123,-.925,.087], [.894,.496,-1.148,-.997,.073],
+    [.924,.456,-1.13,-1.032,.045]], 0, 6, true);
+  box(trim, .972, .024, .195, 0, .85, -1.221);
+  for (let i = 0; i < 6; i++) {
+    const y = .9 + i * .046;
+    box(trim, .831, .002, .003, 0, y, -1.346 + (y - .79) * .402);
+  }
+  box(trim, 1.086, .079, .215, 0, .817, .514);
+  part(new THREE.TorusGeometry(.156, .014, 6, 28), trim, -.292, .862, .296).rotateX(.44);
+  box(trim, .288, .026, .043, -.292, .862, .296);
+  box(trim, .174, .055, .031, 0, 1.181, .393);
+  box(trim, .018, .083, .023, 0, 1.218, .393);
+  panel(rim, .783, .269, .061, 0, .501, 1.466);
+  panel(trim, .749, .239, .049, 0, .501, 1.469);
+  for (let i = 0; i < 8; i++) box(rim, .717, .007, .014, 0, .404 + i * .028, 1.478);
+  panel(trim, .892, .373, .068, 0, .523, -1.467);
+  panel(paint, .873, .354, .062, 0, .523, -1.471);
+  box(rim, .167, .026, .038, 0, .648, -1.486);
+  box(trim, .535, .135, .023, 0, .504, -1.482);
+  for (const s of [-1, 1]) {
+    disc(trim, .008, .008, .205 * s, .505, -1.499);
+    disc(rim, .011, .018, .375 * s, .363, -1.48);
+  }
+  plate('', .504, -1.496);
+  plate('', .26, 1.525);
+  disc(rim, .029, .193, .4, .169, -1.417);
+  disc(trim, .023, .01, .4, .169, -1.514);
 }
 
 function tourer({ paint, trim, glass, rim, lamp, tail, amber, box, disc, shell, plate }) {

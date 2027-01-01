@@ -46,7 +46,70 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+
+### 2027-01-01: Give raised kerbs a granite top
+
+From the detailed tile's paired faces, make a 22 cm cap with a bevel, mitred corners, 90 cm joints and a dark gutter. Skip drops below 4 cm and stair risers. Slabs use the existing guide's full angle. Sharp bends and sudden changes of guide direction at junctions remain with Generator. Joint spacing restarts at tile boundaries.
+
+Checked six street views and the Bank junction from above. In 64 detailed tiles the collision arrays matched exactly. On Ebury Street a walk and a turning drive up the kerb gave matching positions before and after. Offline build and Chrome console clean. The stone top sits 1 cm above the pavement with a depth offset. Local slopes can still cut into it.
+
+Alternating Chrome M5 Metal at 1280 × 800 on two walks, two drives and a whole-city turn gave median route times in ms of 8.7 / 9.9 / 10.4 before and 9.0 / 9.5 / 11.7 after on Low / Medium / High. Median p95 changed from 12.0 / 14.2 / 13.1 to 11.8 / 15.0 / 14.9. Some detail loaded during movement. Low parity unconfirmed and High slower. Across 64 tiles with three timed passes, median worker shaping rose from 5.32 to 6.30 ms and p95 from 9.57 to 10.04. Mean retained ground buffers per tile after upload changed from 981 to 955 KiB CPU and 1375 to 1546 KiB GPU, by array size. One additional draw per detailed tile with stonework.
+
+### 2027-01-01: Soften the Thames at a distance
+
+On top of Clear day and roads, fade fine waves as their size falls below a few pixels. Reflect more sky at shallow angles, tint the silt brown-green and confine the bright band to the direction of the sun. The wave scale and reflection changes also affect still water.
+
+Checked seven settled views including Tower Bridge on foot and two aerial directions. In two 60-frame camera moves above Westminster, no green-channel sample in the 128 × 64 water crops exceeded all four neighbours by 18 levels. The largest change between frames was 8 out of 255. This samples two parts of the river only. The offline page matched the benchmark build and had no console errors.
+
+Alternated Low visits on the five daylight routes plus Tower Bridge on foot. Median route p50 / p95 / p99 in ms changed from 9.75 / 13.30 / 16.00 to 8.20 / 12.70 / 16.55. Whole-city Medium varied with visit order. Three pairs gave 7.2 to 10.2, 9.1 to 5.9 and 7.7 to 11.2 ms. No reliable speed gain. Some fine detail loaded during movement.
+
+### 2027-01-01: Model one Small car for review
+
+Kept the 3.05 m body, wheelbase and handling. Added clear-coated green paint, an ivory roof, transparent glass, seats, a right-hand steering wheel, seals, panel gaps, mirrors, lights and dished wheels. Blank plates. Chrome counted 14 draws and 13,984 triangles for the sample against 12 and 5,526. The bus and tourer kept their counts. The rest of the fleet awaits review.
+
+Checked the offline build and console, five settled views and three close-ups. Drove across Holborn Viaduct and up the Ebury Street kerb into a wall. A simulated pad drove onto Tower Bridge. No real controller.
+
+Paired Chrome M5 Metal at 1280 × 800, four drives and an aerial turn. Median route times on Low / Medium / High in ms were 9.0 / 11.6 / 11.3 with the existing car and 9.9 / 11.4 / 12.5 with the sample. Median p95 went from 14.6 / 15.9 / 14.9 to 14.6 / 14.7 / 15.8. Reversing the Low visits gave 9.1 to 9.4 ms, p95 13.6 to 14.4. Low parity unconfirmed. Some detail streamed during movement. The separate Medium whole-city turn, with no car on screen, varied from 6.1 to 9.1 ms and from 8.1 to 10.9 on the reverse run. No sustained 60 fps claim.
+
+### 2027-01-01: Give roads more surface detail
+
+Built on the approved Clear day preset. Reused the earlier street work for stone grain, repairs, wheel wear, worn paint, kerbs and paving. Darkened sunlit asphalt. Removed the trial river highlights after review because they looked like isolated white points. No tile or collision changes.
+
+Compared Golden hour, Clear day and the combined changes including the trial highlights at the five daylight viewpoints below. On the same Mac and routes, median frame times in ms changed from 8.3 / 12.7 / 12.2 to 8.5 / 11.4 / 12.3 on Low / Medium / High. Alternating Low visits gave median p95 of 13.3 to 13.5 ms and p99 of 17.4 to 16.4 ms. Low parity remains unconfirmed. Medium p95 reached 19.3 ms on the bridge. Whole-city Medium went from 8.1 to 9.2 ms. Some detail streamed while moving. Pictures waited for loading to finish. No console errors.
+
+### 2027-01-01: Start in clear daylight
+
+Compared clear sun and softer daylight against Golden hour from Westminster Bridge, Whitehall, Chester Square, Bank and above Westminster. Clear day keeps more shadow contrast and is the approved default. Golden hour and Dusk remain available. The softer variant is for comparison only.
+
+Offline Chrome on M5 Metal at 1280 × 800, four drives and an aerial turn, 20 warm-up steps then 120 measured steps including GPU readback. Median of route medians in ms on Low, Medium and High was 8.5 / 12.7 / 12.2 before, 9.2 / 11.1 / 12.6 clear and 9.7 / 12.3 / 11.4 soft. Clear day on Medium had p95 of 12.9 to 16.4 ms. The Medium whole-city turn went from 9.8 to 8.6 ms. A second Low run alternating order gave 8.7 to 9.0 ms, with median p95 down from 14.5 to 13.5 ms. No sustained 60 fps claim or confirmed Low parity. Some fine detail was still loading during movement. The pictures waited for the queue to empty. No console errors.
+
+### 2027-01-01: Show the destination as soon as a train stops
+
+At Bank the sign went from “To Waterloo in 1 s” to “To Waterloo in 90 s” until the doors were halfway open. Check for the train standing at this stop before showing the next countdown. A train missing from the scene still does not count.
+
+In offline Chrome the solo sign at Bank went straight from 1 s to the destination. With a held shared clock, ten checks at each of 62 departing platforms passed from approach through departure. Sampled departure at 17.25 s after arrival because rounding at exactly 17 s sometimes adds a second.
+
 - 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
+
+### 2027-01-01: Friends see each other's outfit
+
+Whoever changes the outfit says so once, in a message of its own. The room keeps it while the person is there, and tells it to those who come later. The 32 bytes of `state.js` stay as they are.
+
+Checked in Chrome on a local room server: two new pages and the page that was live on that day, in one room. Walking, on a bike, for somebody who comes late, and after a lost line, the others wear what they picked. On the older page everybody wears the navy outfit, as before, and its own person does on the new pages. The older room ignores the new message.
+
+### 2027-01-01: Carry walkers across the gap at open train doors
+
+Checked all 74 stops. At 1.62 m from the car centre, 37 passenger doors faced a gap. On the Bakerloo there were seven at Charing Cross, four at Waterloo and four at Embankment. On the Northern there were eleven at Euston, three at Warren Street and two each at Charing Cross, Mornington Crescent, Old Street and Borough. The Jubilee's 88 doors at London Bridge and Waterloo faced raised, fixed screens.
+
+Walking straight through four narrow doorways could drop a person onto the track at Charing Cross, Embankment or Euston. The screens blocked boarding. Extend the open doorway floor to 2.15 m and put a person who turns off the sill clear of the gap. The screens still look closed.
+
+Offline Chrome passed 724 walk and run round trips at 30 and 20 steps per second across all 125 affected doors and all 56 Waterloo & City door positions. Turning either way on each affected sill passed 250 times. All 1,596 closed doors and 1,596 wrong sides refused boarding. All 74 checks of a door closing on a walker left them clear.
+
+### 2027-01-01: Run four cars on the Waterloo & City line
+
+Use the length of each train for the timetable, car positions, doors, collision and platform signs. Keep six cars on every other line. Ignore a request to board a car that no longer exists.
+
+Offline Chrome completed Bank to Waterloo, Waterloo to Bank and London Bridge to Waterloo on the Jubilee line without errors. At both Waterloo & City stops in both directions, the centre and both edges of every passenger doorway faced the platform at the existing stopping point. Across all running lines, 136 simulated friend positions and 136 joins used the right car at rest and in motion. Checked the shared state and viewer locally without a room server.
 
 ### 2027-01-01: Keep walks from the Thames off the platforms below Embankment
 
@@ -76,6 +139,20 @@ Run [frames.py](frames.py) on two offline pages as described at the top of the f
 The whole map cost about 1 ms more per draw. Driving p99 cost rose 0.3 ms. No interval exceeded 50 ms in the paired baseline or final runs. Draws waiting for detail fell from 25.5 to 13.5 while driving and from 27 to 15.2 in flight, even as flight drew 240 pictures instead of 125. A separate check of 1,038 draws found no uncovered cells or missing ground underfoot. Checked 12 pictures, the console and pause and resume on the browser clock. The full offline build matched the tested page byte for byte.
 
 Left out occlusion queries, weaker WebP quality, less frequent shadows, shorter ranges for small objects and skipping checks on distant tiles. None gave a consistent gain worth the cost or visual change.
+
+### 2026-12-31: Bring the contribution map into the viewer
+
+Added a menu link, camera return link, full-screen map, street search, selection panel and mobile bottom sheet. The prompt stays folded until opened. The footprint total comes from the catalogue build.
+
+Rebuilt the viewer and bundled the contribution page against the existing catalogue. Checked the footprint count from distinct IDs. Tested offline in Brave at desktop and phone widths, including search, drawing an area, credit, copy, removing places and returning to the same view of St Paul's. Checked an automatically generated building too. Local preview only.
+
+### 2026-12-31: Add the local contribution map and building inspection
+
+The contribution map uses the existing minimap, 542,217 OSM footprints, and 502 built model entries with verified source files and Git credit. Click buildings or box-select an area, choose one place, then copy a prompt with its OSM IDs, British National Grid coordinates and the contribution rules. Both pages link to the same place. The catalog reads requested and in-progress states from open modelling issues. The public snapshot contained none.
+
+Rebuilt with `nix develop -c ./scripts/viewer.sh`. Checked offline Chrome for selecting and removing buildings, drawing an area, copying the prompt, mobile layout, and opening the right place from clicks on St Paul's and a generated building in the 3D viewer. Checked the locally packaged `/contribute/` route with its content security policy and exercised the issue parser with sample requests and claims.
+
+Borough progress is a follow-up. Count distinct building footprints within the map's coverage and show the covered denominator for each borough.
 
 ### 2026-12-30: Name the helicopter Air Ambulance
 
@@ -127,7 +204,7 @@ Measured the Web Audio output during car and bike travel, hovering and a Tube ri
 
 The London bus sets the style with a curved roof, recesses around the glass, folding door seams, amber displays and a rear number plate. The cars have satin paint, rounded matte tyres and deeper lamp housings. The sports car is burgundy and has a lower rear wing. The hire bike has a braced basket, mudguards and a hire number.
 
-The player's folded hood, straps and fabric folds show from the following view. **Outfit** offers three jackets, hairstyles and skin tones on one skeleton. The choice carries between walking, riding in the Tube and cycling. Other players in a room see the navy outfit.
+The player's folded hood, straps and fabric folds show from the following view. **Outfit** offers three jackets, hairstyles and skin tones on one skeleton. The choice carries between walking, riding in the Tube and cycling. Other players in a room saw the navy outfit until 2027-01-01.
 
 **Fly** offers the Trainer, Business jet and helicopter. The jet uses automatic flaps and wheels unless the pilot chooses a setting. The helicopter has finer cabin frames, visible seats, a more detailed hub and rounded skids. **L** or Circle opens a downward view with marks for the skids over dry ground.
 
