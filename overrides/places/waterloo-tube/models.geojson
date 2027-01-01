@@ -674,9 +674,9 @@
         ],
         "source": "OpenStreetMap contributors, London extract. TfL station depths FOI-0493-2223. Environment Agency 1 m DTM. See models/NOTES.md for OSM IDs and estimates.",
         "file": "models/city-platforms.glb",
-        "sha256": "9e0f81b9950493457222be899e2439dd71fe5d7df6d4b8ac55b234d02484603e",
+        "sha256": "852ab1a22dd2bb1bcc1b92356161a3f6a8cf1f4fdcba2ad30c0d89b015f8f92a",
         "far": "models/city-platforms-far.glb",
-        "far_sha256": "a6f34d1bf623462b05b9653bac03125689906727f4ba8c4a3269f2690448f02e"
+        "far_sha256": "a06333dc69dd576de0a4d6e30df29a0293f1afd8ecddb918a1d78100951b65a1"
       }
     },
     {

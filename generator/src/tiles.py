@@ -477,15 +477,16 @@ def build_tiles(layers, constraints, decks, passages, flights, steps, rails, gra
         treads.extend(tread_areas(line, width, count))
         levels.extend(foot + (top - foot) * (np.arange(count) + .5) / count + .14)
     flat = s.STRtree(treads)
-    # A pier has to miss the roads and railways below it.
+    # A pier has to miss the roads and railways below it, and the ways down into a model.
     rails = [s.transform(line, lambda xy: (xy - origin) * [1, -1]).buffer(2) for tags, line in features("rails")
              if tags.get("tunnel", "no") == "no"]
     roads = [p for kind in ("road", "paved_road", "sett_road", "bus_lane") for p in trees[kind].geometries]
+    ways = [s.transform(area, lambda xy: (xy - origin) * [1, -1]) for area, _ in ways_down()]
 
     ground = partial(sample, smoothed)
     raised = []
     for deck in decks:
-        below = s.STRtree(roads + rails + [other.area for other in decks if other.layer < deck.layer])
+        below = s.STRtree(roads + rails + ways + [other.area for other in decks if other.layer < deck.layer])
         faces = structure(deck, decks, ground, below)
         middles = faces[:, [0, 2], :2].mean(axis=1)
         raised.append((deck, index(deck.level.layers, deck.level.constraints), faces, middles))

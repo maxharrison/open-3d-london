@@ -24,6 +24,8 @@ def point(p, h):
 
 class Axis:
     joints = ()
+    # Where the running tunnel of a station ends. It has to end where the trains still run straight.
+    ends = (-32,159)
 
     def __init__(self, origin, direction):
         self.o = np.array(origin)
@@ -185,9 +187,9 @@ def lining(m,rail,P,a,b,profile,mat):
         m.add(mat,[[p,q,r],[p,r,t]])
 
 
-def tunnel_caps(m,rail,P,bore,ends=(-32,159)):
+def tunnel_caps(m,rail,P,bore,ends=None):
     """The viewer skips cap faces where a running tunnel continues."""
-    for x in ends:
+    for x in ends or rail.ends:
         centre = point(rail.at(x,(bore[0][0]+bore[-1][0])/2),P)
         for a,b in zip(bore,bore[1:]+bore[:1]):
             p,q = [point(rail.at(x,y),P+h) for y,h in (a,b)]
@@ -328,7 +330,8 @@ def platform_shell(m, rail, P, end_stair=False, start_stair=False):
     bore = [(-1.91,-1.35),*[(-1.91*np.cos(t),.48+1.91*np.sin(t))
             for t in np.linspace(0,np.pi,21 if m.detail else 11)],(1.91,-1.35)]
     tunnel_caps(m,rail,P,bore)
-    for a,b in [(-32,-7),(134,159)]:
+    low,high = rail.ends
+    for a,b in [(low,-7),(134,high)]:
         lining(m,rail,P,a,b,bore,'iron')
     arch = [(-2,-1.35),(-2,1.05),*[(1.65-3.65*np.cos(t),1.05+3.52*np.sin(t))
             for t in np.linspace(0,np.pi*.79,37 if m.detail else 13)[1:]],(5.3,3.2)]
@@ -339,13 +342,13 @@ def platform_shell(m, rail, P, end_stair=False, start_stair=False):
         for tri in s.get_parts(s.constrained_delaunay_triangles(face)):
             ring = np.array(s.geometry.polygon.orient(tri).exterior.coords)[:3]
             m.add('steel',[point(rail.at(x,y),P+h) for y,h in (ring if x<0 else ring[::-1])])
-    box('iron',-32,159,-2.02,5.31,P-1.58,P-1.35)
+    box('iron',low,high,-2.02,5.31,P-1.58,P-1.35)
     box('steel',-7,134,1.55,5.3,P-1.35,P)
     # The short portal edges round differently from the long platform in the GLB.
     box('steel',-7,134,5.22,5.38,P-.15,P-.002)
     box('tile',-7,134,5.22,5.38,P+3.202,P+3.3)
     for y in (-.75,.75):
-        box('steel',-32,159,y-.033,y+.033,P-1.16,P-.98)
+        box('steel',low,high,y-.033,y+.033,P-1.16,P-.98)
     return arch
 
 
@@ -372,12 +375,13 @@ def side_platform(m, rail, P, openings, end_stair=False, start_stair=False, post
         start = b
     if not m.detail:
         return
+    low,high = rail.ends
     for y in (0,1.18):
-        box('iron',-32,159,y-.06,y+.06,P-1.04,P-.91)
-        box('steel',-32,159,y-.055,y+.055,P-.91,P-.9)
-        for x in np.arange(-31,159,3.04):
+        box('iron',low,high,y-.06,y+.06,P-1.04,P-.91)
+        box('steel',low,high,y-.055,y+.055,P-.91,P-.9)
+        for x in np.arange(low+1,high,3.04):
             box('tile',x,x+.14,y-.075,y+.075,P-1.18,P-1.04)
-    for x in np.arange(-32,159,.76):
+    for x in np.arange(low,high,.76):
         box('wood',x,x+.18,-1.32,1.32,P-1.35,P-1.17)
     for a,b,mat in [(1.55,1.66,'tile'),(1.91,1.99,'yellow'),(2.3,2.79,'tile')]:
         box(mat,-7,134,a,b,P,P+.012)

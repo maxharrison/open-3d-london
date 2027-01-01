@@ -522,9 +522,9 @@
           }
         ],
         "file": "models/northern-5.glb",
-        "sha256": "f3b30c38d7a1acfe92b5d92c62a0a52c6cd157684fbf494c03c85d8ad67c2301",
+        "sha256": "eb3933d2ae239fa98de3deb30262d45e937e476a72e7cce1176bcf5509e81f7a",
         "far": "models/northern-5-far.glb",
-        "far_sha256": "54f4dc761073825458a16686f159dc37485449cd6eea32da585494c21218ae02"
+        "far_sha256": "8b8ed02166e01e5c2d0e7a955964d231c4b0194809091dfbeeaaf50bfd44e2fe"
       }
     },
     {

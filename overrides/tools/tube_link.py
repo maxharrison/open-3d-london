@@ -103,6 +103,8 @@ class Station:
                 row = dict(station=self.name, line=line, platform=r.number, direction=r.bound,
                            points=[pos(x) for x in (xs if r.side=='left' else xs[::-1])],
                            stop=pos(63.5), doors=r.side)
+                if r.ends!=Axis.ends:
+                    row['tunnel'] = [pos(x) for x in (r.ends if r.side=='left' else r.ends[::-1])]
                 if line=='Northern':
                     row['branch'] = 'Charing Cross'
                 yield row
