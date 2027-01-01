@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Write shop names on the fronts
+
+`shops.js` draws the 33,762 names from Generator's `shops_` files on the boards, and a board where the building has none. The letters come from the bold sans-serif font of the device and lie in one picture as distances to their edge, so they stay sharp close up. They fade out towards 150 m, and 60 m on Low. The signs of a cell are cut into squares of 192 m, one draw for each, because a whole cell of Soho cost more on Low. A click on a shop says its name. A map without `"shops": true` loads and draws nothing new.
+
+Checked Oxford Street, Shaftesbury Avenue and Lamb's Conduit Street on Medium and Low, a click, and an older map. Firefox and WebKit loaded the page and drew the signs without errors. Moving 3 cm at a time along Oxford Street, the signs added no flicker. Chrome M5 Metal at 1280 × 800, four rounds in turn on a busy Mac, without and with names: Shaftesbury Avenue 7.0 to 6.6 ms on Low, 9.3 to 9.8 on Medium, 11.0 to 11.1 on High. Oxford Street 7.7 to 6.4, 7.4 to 9.5 and 10.9 to 9.9. Single rounds differ by 2 to 3 ms. Not measured on a phone. The font differs a little between devices.
+
 
 ### 2027-01-01: Give raised kerbs a granite top
 

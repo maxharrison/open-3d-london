@@ -7,6 +7,8 @@ import { readJson } from './read.js';
 // pixels, so that they stay sharp from close by. EM is the size of the font and CAPITAL the height of a capital in it.
 const SIZE = 2048, CELL = 96, EDGE = 10, EM = 64, BASE = 72, CAPITAL = .716;
 const FONT = `bold ${EM}px Helvetica, Arial, sans-serif`;
+// The signs of a cell lie in squares with sides of BLOCK metres, so that only the near ones are drawn.
+const BLOCK = 192;
 // How thick a board is and how far the letters stand in front of it, in metres. DROP is how far below a board its shop reaches.
 const THICK = .12, FRONT = .01, DROP = 4.5;
 
@@ -73,7 +75,7 @@ function setupLetters() {
   };
 }
 
-// Draw the names of the shops on their boards, near the camera. Each cell is one shape: boxes for the boards that the building
+// Draw the names of the shops on their boards, near the camera. Each square is one shape: boxes for the boards that the building
 // does not have, and two triangles for each letter. generator/PIECES.md describes the files.
 export function setupShops({ scene, prepare, nearby, redraw }) {
   const files = new Map(), { texture, write } = setupLetters(), reach = { value: 1 };
@@ -96,7 +98,10 @@ export function setupShops({ scene, prepare, nearby, redraw }) {
         if (diffuseColor.a < .01) discard;
       `).replace('#include <lights_fragment_maps>', daylight);
   };
-  function shape(signs) {
+  // A full cell takes longer than a frame, so let the page go on now and then.
+  const rest = () => new Promise(resolve => setTimeout(resolve));
+  async function shape(signs) {
+    let began = performance.now();
     const points = [], colours = [], spots = [], index = [];
     function face(corners, colour, places) {
       const n = points.length / 3;
@@ -112,6 +117,10 @@ export function setupShops({ scene, prepare, nearby, redraw }) {
       for (let i = 0; i < 4; i++) face([front[(i + 1) % 4], front[i], back[i], back[(i + 1) % 4]], board);
     }
     for (const { at, length, low, high, ink, name } of signs) {
+      if (performance.now() - began > 4) {
+        await rest();
+        began = performance.now();
+      }
       const { width, letters } = write(name), scale = Math.min(.53 * (high - low) / CAPITAL / EM, Math.max(length - .4, .8 * length) / width);
       const left = (length - width * scale) / 2 + (3 - EDGE) * scale, top = (low + high + CAPITAL * EM * scale) / 2 + (BASE - CAPITAL * EM - 3) * scale;
       for (const [start, [u, v, wide]] of letters) {
@@ -124,7 +133,7 @@ export function setupShops({ scene, prepare, nearby, redraw }) {
     return geometry.setIndex(index);
   }
   async function load(cell) {
-    const file = { signs: [] };
+    const file = { signs: [], blocks: [] };
     files.set(cell, file);
     try {
       file.signs = (await readJson(`tiles/${cell.piece}/shops_${cell.name}.js`, 'shops')).map(([x0, y0, x1, y1, low, height, board, letters, name]) => {
@@ -133,35 +142,43 @@ export function setupShops({ scene, prepare, nearby, redraw }) {
           // A point so far along the board, at a height, and so far in front of it.
           at: (along, y, out) => [x + along * dx - out * dz, y, z + along * dz + out * dx], x, z, dx, dz };
       });
+      for (const sign of file.signs) {
+        const [x, z] = [sign.x, sign.z].map(v => (Math.floor(v / BLOCK) + .5) * BLOCK);
+        let block = file.blocks.find(block => block.x === cell.x + x && block.z === cell.z + z);
+        if (!block) file.blocks.push(block = { signs: [], x: cell.x + x, z: cell.z + z });
+        block.signs.push(sign);
+      }
     } catch (error) {
       console.error(error);
       setTimeout(() => files.delete(cell), 20000);
     }
     redraw();
   }
-  function draw(cell, file) {
-    const mesh = file.mesh = new THREE.Mesh(shape(file.signs), material);
+  async function draw(cell, block) {
+    block.wanted = true;
+    const geometry = await shape(block.signs), mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(cell.x, 0, cell.z);
     mesh.receiveShadow = true;
     mesh.raycast = () => {};
-    prepare(mesh).then(() => {
-      if (file.mesh === mesh) scene.add(mesh);
-      redraw();
-    });
+    await prepare(mesh);
+    if (!block.wanted || block.mesh) return geometry.dispose();
+    block.mesh = mesh;
+    scene.add(mesh);
+    redraw();
   }
   return {
-    update(eye) {
+    update({ x, y, z }) {
       reach.value = detail.simple ? 60 : 150;
-      const close = new Set(eye.y < 400 ? nearby(eye, 1.6 * reach.value) : []);
-      for (const cell of close) {
-        const file = files.get(cell);
-        if (!file) load(cell);
-        else if (!file.mesh && file.signs.length) draw(cell, file);
-      }
-      for (const [cell, file] of files) if (file.mesh && !close.has(cell)) {
-        file.mesh.removeFromParent();
-        file.mesh.geometry.dispose();
-        file.mesh = undefined;
+      const far = y < 400 ? 1.6 * reach.value : 0;
+      for (const cell of nearby({ x, z }, far)) if (!files.has(cell)) load(cell);
+      for (const [cell, { blocks }] of files) for (const block of blocks) {
+        const away = Math.hypot(Math.max(0, Math.abs(x - block.x) - BLOCK / 2), Math.max(0, Math.abs(z - block.z) - BLOCK / 2));
+        if (away < far && !block.wanted) draw(cell, block);
+        else if (away > far + 20 && block.wanted) {
+          block.mesh?.removeFromParent();
+          block.mesh?.geometry.dispose();
+          block.mesh = block.wanted = undefined;
+        }
       }
     },
     // The name of the shop whose front has this point.
