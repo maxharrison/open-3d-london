@@ -44,8 +44,8 @@ def triangles(path):
                 and set(surface) <= {"baseColorFactor", "metallicFactor", "roughnessFactor"},
                 "materials can set only a name, base colour, metalness and roughness")
     parts = [part for mesh in gltf["meshes"] for part in mesh["primitives"]]
-    require(len(materials) <= 8 and sorted(part.get("material", -1) for part in parts) == list(range(len(materials))),
-            "needs one mesh part for each of up to 8 materials")
+    require(len(materials) <= 12 and sorted(part.get("material", -1) for part in parts) == list(range(len(materials))),
+            "needs one mesh part for each of up to 12 materials")
 
     def read(index, kinds, width):
         accessor = gltf["accessors"][index]
