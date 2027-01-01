@@ -98,11 +98,13 @@ export function setupInterface() {
     clearTimeout(flashing);
     if (!fresh) flashing = setTimeout(() => chips.classList.remove('on'), 7000);
   }
-  function say(text, long = 3000, contribution) {
+  // links are [text, address, whether it opens in a new tab].
+  function say(text, long = 3000, links = []) {
     set(note, text);
-    if (contribution) {
-      const action = element('a', '', 'View on contribution map →');
-      action.href = contribution;
+    for (const [title, address, away] of links) {
+      const action = element('a', '', title);
+      action.href = address;
+      if (away) Object.assign(action, { target: '_blank', rel: 'noopener' });
       note.append(action);
     }
     note.className = 'on';
@@ -110,7 +112,7 @@ export function setupInterface() {
     saying = setTimeout(() => {
       saying = 0;
       note.className = '';
-      note.querySelector('a')?.remove();
+      for (const action of note.querySelectorAll('a')) action.remove();
     }, long);
   }
 

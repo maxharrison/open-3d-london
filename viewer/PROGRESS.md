@@ -46,6 +46,10 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Link a shop to OpenStreetMap, and credit Mapillary
+
+A click or a tap on a shop shows a link to its element on openstreetmap.org, below the link to the contribution map. The About page and the README credit Mapillary for the fronts read from street photos, with the official logo as an inline SVG, made from the white PDF in their press kit.
+
 ### 2027-01-01: Write shop names on the fronts
 
 `shops.js` draws the 33,762 names from Generator's `shops_` files on the boards, and a board where the building has none. The letters come from the bold sans-serif font of the device and lie in one picture as distances to their edge, so they stay sharp close up. They fade out towards 150 m, and 60 m on Low. The signs of a cell are cut into squares of 192 m, one draw for each, because a whole cell of Soho cost more on Low. A click on a shop says its name. A map without `"shops": true` loads and draws nothing new.

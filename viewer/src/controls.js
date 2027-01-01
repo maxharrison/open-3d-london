@@ -51,7 +51,10 @@ export function setupControls({ renderer, camera, controls, area, kinds, kindOf,
     }
     const kind = hit.object.userData.kind ?? kinds[kindOf(hit)];
     const shop = shopAt?.(hit.point);
-    ui.say([shop, labels[kind]].filter(Boolean).join(' · '));
+    // Shops change more often than the map, so whoever sees a wrong name can go and correct it.
+    const element = shop && [['n', 'node'], ['w', 'way'], ['r', 'relation']].find(([letter]) => letter === shop.id[0]);
+    const links = element ? [['Wrong name? Correct it in OpenStreetMap', `https://www.openstreetmap.org/${element[1]}/${shop.id.slice(1)}`, true]] : [];
+    ui.say([shop?.name, labels[kind]].filter(Boolean).join(' · '), links.length ? 9000 : undefined, links);
     if (!CONTRIBUTE || (kind !== 'buildings' && kind !== 'model')) return;
     const east = origin[0] + hit.point.x, north = origin[1] - hit.point.z;
     const model = hit.object.userData.model ?? hit.object.parent?.userData.model;
@@ -65,8 +68,8 @@ export function setupControls({ renderer, camera, controls, area, kinds, kindOf,
       .map(value => value.toFixed(3)).join(','));
     if (model) target.set('model', model);
     if (building?.id) target.set('id', building.id);
-    const description = [shop, building?.name, building?.status ?? labels[kind], building?.credit].filter(Boolean);
-    ui.say(description.join(' · '), 9000, contributionPath + '?' + target);
+    const description = [shop?.name, building?.name, building?.status ?? labels[kind], building?.credit].filter(Boolean);
+    ui.say(description.join(' · '), 9000, [['View on contribution map →', contributionPath + '?' + target], ...links]);
   });
 
   // British National Grid eastings and northings, with an optional target height.

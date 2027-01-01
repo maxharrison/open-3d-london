@@ -136,9 +136,9 @@ export function setupShops({ scene, prepare, nearby, redraw }) {
     const file = { signs: [], blocks: [] };
     files.set(cell, file);
     try {
-      file.signs = (await readJson(`tiles/${cell.piece}/shops_${cell.name}.js`, 'shops')).map(([x0, y0, x1, y1, low, height, board, letters, name]) => {
+      file.signs = (await readJson(`tiles/${cell.piece}/shops_${cell.name}.js`, 'shops')).map(([x0, y0, x1, y1, low, height, board, letters, name, id]) => {
         const [x, z, length] = [x0 / 100, y0 / 100, Math.hypot(x1 - x0, y1 - y0) / 100], [dx, dz] = [(x1 - x0) / 100 / length, (y1 - y0) / 100 / length];
-        return { name, length, low: low / 100, high: (low + height) / 100, board: board >= 0 && linear(board).toArray(), ink: linear(letters).toArray(),
+        return { name, id, length, low: low / 100, high: (low + height) / 100, board: board >= 0 && linear(board).toArray(), ink: linear(letters).toArray(),
           // A point so far along the board, at a height, and so far in front of it.
           at: (along, y, out) => [x + along * dx - out * dz, y, z + along * dz + out * dx], x, z, dx, dz };
       });
@@ -181,11 +181,11 @@ export function setupShops({ scene, prepare, nearby, redraw }) {
         }
       }
     },
-    // The name of the shop whose front has this point.
+    // The name of the shop whose front has this point, and its OSM element, such as n123 or w456.
     at({ x, y, z }) {
-      for (const [cell, { signs }] of files) for (const { name, length, low, high, x: left, z: back, dx, dz } of signs) {
+      for (const [cell, { signs }] of files) for (const { name, id, length, low, high, x: left, z: back, dx, dz } of signs) {
         const u = x - cell.x - left, v = z - cell.z - back, along = u * dx + v * dz, out = v * dx - u * dz;
-        if (along > 0 && along < length && out > -1 && out < .5 && y > low - DROP && y < high + .1) return name;
+        if (along > 0 && along < length && out > -1 && out < .5 && y > low - DROP && y < high + .1) return { name, id };
       }
     }
   };
