@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Show the destination as soon as a train stops
+
+At Bank the sign went from “To Waterloo in 1 s” to “To Waterloo in 90 s” until the doors were halfway open. Check for the train standing at this stop before showing the next countdown. A train missing from the scene still does not count.
+
+In offline Chrome the solo sign at Bank went straight from 1 s to the destination. With a held shared clock, ten checks at each of 62 departing platforms passed from approach through departure. Sampled departure at 17.25 s after arrival because rounding at exactly 17 s sometimes adds a second.
+
 - 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
 
 ### 2027-01-01: Carry walkers across the gap at open train doors

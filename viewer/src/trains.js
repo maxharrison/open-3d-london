@@ -337,6 +337,9 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
         return 'Trains end here' + (onward ? ` · ${onward.row.stops.at(-1).name}: other side` : '');
       }
       let number = Math.floor((time - course.arrivals[stop]) / EVERY) + 1;
+      // The countdown has moved on to the next train while this one's doors are still opening.
+      const here = row.trains.get(number - 1);
+      if (here?.standing && here.stop === stop && here.stood < here.shut) return 'To ' + stops.at(-1).name;
       // One that was too near to appear does not come.
       const at = trainAt(course, time - number * EVERY);
       if (at && !row.trains.has(number) && place(row, at.s, spot).distanceTo(person) < NEAR) number++;
