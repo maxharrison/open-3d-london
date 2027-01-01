@@ -34,6 +34,7 @@ The next task is first. Ask the maintainer before the ones under "Waits for the 
 
 ## Waits for the maintainer
 
+- Get all trains working. Ask first which lines, what "working" includes, and whether it comes before or after the real fronts of Soho. It needs tracks and stations from `overrides/` and `generator/` too.
 - Parked cars are built on the branch `engine-cars`. The maintainer does not want parked cars, people or moving traffic yet.
 - Leafy trees are variant C on the branch `engine-trees2`. Compare their frame times with the lumps (A) and today's trees, on a quiet Mac, in St James's Park and along The Mall. The maintainer chooses after that.
 - Compare engines: load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.

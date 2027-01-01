@@ -22,7 +22,7 @@ Open and finished work is in [PROGRESS.md](PROGRESS.md).
 ## Work with the maintainer
 
 - Commit on a local branch. Do not push, merge or deploy unless you are asked to.
-- A visible change goes live only after the maintainer has seen it. Show one sheet with the same views before and after.
+- A new look for the whole map goes live only after the maintainer has seen it. The root `AGENTS.md` says what else needs a yes. Show one sheet with the same views before and after.
 - Ask the maintainer before you change the format of the tiles. Change Generator and the page together.
 - Never write the secret link of a room, a key or a password into a file or a commit.
 - Say what you did not check, such as a real phone, a real controller or a second person in a room.

@@ -90,27 +90,25 @@ Coordinates use British National Grid (EPSG:27700). Heights are in metres above 
 3. `generator/` turns those layers and the LiDAR into streets, terrain, bridges, buildings and trees, and writes them to `out/tiles/`. It works procedurally, with nothing placed by hand. See [what the map estimates](generator/README.md#what-the-map-estimates).
 4. `viewer/` loads the tiles in the browser and adds materials, lighting, controls, walking, cycling, driving and flying.
 
-## Work streams
+## Areas of the code
 
-Work is split into three streams that can run in parallel. Each folder has a `README.md` that explains how it works, an `AGENTS.md` with instructions for agents and a `PROGRESS.md` of open and finished work.
+Each area has a `README.md` that explains how it works, an `AGENTS.md` with instructions for agents and a `PROGRESS.md` of open and finished work. A feature often needs more than one of them.
 
-| Stream | Folder | Job |
+| Area | Folder | Job |
 | --- | --- | --- |
 | Generator | [`generator/`](generator/README.md), with `scripts/` | Turn any OSM and LiDAR data into the best 3D map it can |
 | Modeller | [`overrides/`](overrides/README.md) | Correct or model specific places |
 | Engine | [`viewer/`](viewer/README.md) | Improve driving, graphics, speed and controls |
 
-To start an agent, name the stream and optionally a task, such as "do the next generator task".
-
 A fix that helps many places belongs in Generator. A fix for one place belongs in Modeller.
 
-### Run streams in parallel
+### Work on features in parallel
 
-Give each stream its own worktree, because every build replaces `data/build/` and `out/`. Run this from the repository root on macOS, with the stream's name in place of `generator`:
+Give each feature its own worktree, because every build replaces `data/build/` and `out/`. Run this from the repository root on macOS, with the feature's name in place of `trains`:
 
 ```sh
-git worktree add ../map-generator -b generator
-cp -Rc data out ../map-generator/
+git worktree add ../map-trains -b trains
+cp -Rc data out ../map-trains/
 ```
 
 `cp -c` makes copies that take no extra disk space until a file changes.

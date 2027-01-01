@@ -18,4 +18,4 @@ What we want to add, in no fixed order and without dates. The page shows a short
 - The names of contributors on the buildings that they modelled.
 - Taxi jobs, time trials, a guessing game and a photo mode.
 
-The work in progress is in the `PROGRESS.md` file of each stream.
+The work in progress is in the `PROGRESS.md` file of each area.
