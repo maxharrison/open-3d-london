@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Start in clear daylight
+
+Compared clear sun and softer daylight against Golden hour from Westminster Bridge, Whitehall, Chester Square, Bank and above Westminster. Clear day keeps more shadow contrast and becomes the proposed default. Golden hour and Dusk remain available. The softer variant is for comparison only. Awaiting the maintainer's review.
+
+Offline Chrome on M5 Metal at 1280 × 800, four drives and an aerial turn, 20 warm-up steps then 120 measured steps including GPU readback. Median of route medians in ms on Low, Medium and High was 8.5 / 12.7 / 12.2 before, 9.2 / 11.1 / 12.6 clear and 9.7 / 12.3 / 11.4 soft. Clear day on Medium had p95 of 12.9 to 16.4 ms. The Medium whole-city turn went from 9.8 to 8.6 ms. A second Low run alternating order gave 8.7 to 9.0 ms, with median p95 down from 14.5 to 13.5 ms. No sustained 60 fps claim or confirmed Low parity. Some fine detail was still loading during movement. The pictures waited for the queue to empty. No console errors.
+
 - 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
 
 ### 2027-01-01: Carry walkers across the gap at open train doors
