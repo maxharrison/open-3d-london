@@ -5,7 +5,7 @@ Make specific places right, by correcting their data or modelling them directly.
 | Folder | Contents |
 | --- | --- |
 | `docs/` | [MODELS.md](docs/MODELS.md), [FACADES.md](docs/FACADES.md), [FRONTS.md](docs/FRONTS.md) and [REVIEWING.md](docs/REVIEWING.md) are the guides. [LANDMARKS.md](docs/LANDMARKS.md), [TOWERS.md](docs/TOWERS.md) and [SITES.md](docs/SITES.md) are plans. |
-| `rules/` | The look of each type of building, the stucco districts, and `names.json` with names for the search that OSM does not have |
+| `rules/` | The look of each type of building, the stucco districts, `trains.json` with the trains in the open and how often they run, and `names.json` with names for the search that OSM does not have |
 | `tools/` | The helpers for model scripts, `preview.py`, and `fronts/` for the real fronts of ordinary houses |
 | `places/` | A folder for each place, with its models and corrections |
 

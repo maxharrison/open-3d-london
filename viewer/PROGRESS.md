@@ -34,7 +34,6 @@ The next task is first. Ask the maintainer before the ones under "Waits for the 
 
 ## Waits for the maintainer
 
-- Get all trains working. The trial with the DLR and the plan are in [TRAINS.md](../generator/TRAINS.md), with the questions at its end.
 - Parked cars are built on the branch `engine-cars`. The maintainer does not want parked cars, people or moving traffic yet.
 - Leafy trees are variant C on the branch `engine-trees2`. Compare their frame times with the lumps (A) and today's trees, on a quiet Mac, in St James's Park and along The Mall. The maintainer chooses after that.
 - Compare engines: load the same tiles in WebGPU and in a small prototype outside the browser, and measure frame time, memory and load time. The maintainer decides whether to switch.
@@ -47,6 +46,7 @@ Newest first, one line each. Write what changed, and under it only what is left 
 
 **2027-01-01**
 
+- Ride the DLR: inside, doors, seats, sound, tunnels, and the way back at the end of a line. Left: the real trains differ, the windscreen shows nothing, people do not hold on, and nobody has tried a phone, Firefox or Safari.
 - Tests and notes for new agents in `viewer/tests/` and `viewer/AGENTS.md`.
 - Link a shop to OpenStreetMap, and credit Mapillary.
 - Write shop names on the fronts.

@@ -9,7 +9,7 @@ OSM has about 1,730 km of single track in the open on the map, without tunnels. 
 ## Who draws what
 
 1. Generator lays a bed of ballast for each track, on the ground and on viaducts. Tracks side by side share one bed. `greens.py` does the ground and `decks.py` the viaducts.
-2. Generator writes the line of each track with its heights, and Engine draws rails and sleepers along it close to the viewer. Rails in the tiles would be heavy, and nobody sees them from afar. Trains can run on the same lines later.
+2. Generator writes the line of each track with its heights, and Engine draws rails and sleepers along it close to the viewer. Rails in the tiles would be heavy, and nobody sees them from afar. Trains run on the same lines, see [TRAINS.md](TRAINS.md).
 3. Generator draws the platforms, as one more surface with upright sides.
 4. Modeller's models of stations and railway bridges bring their own beds, platforms and rails. The `tracks` of a model in `models.geojson` say where. There Generator draws nothing, and its tracks and viaducts lead to those of the model.
 

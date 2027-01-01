@@ -14,8 +14,9 @@ In this order:
    - Deeper recesses in the fronts of the Barbican, if Modeller still wants them.
    - Everything under **Faults to fix** that is done until then. Do those first that many people see.
 4. [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-5. [ ] All the trains, as [TRAINS.md](TRAINS.md) plans. The maintainer decides about the trial and the format first. Then mend the heights of tracks: 10 places are left on the live map, and `services.py` lists them. The worst is a climb of 7.1 m at E533301 N181794.
-6. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
+5. [ ] All the trains, as [TRAINS.md](TRAINS.md) plans. The DLR is done. Next are the Overground, the Elizabeth line in the open and c2c. The list of faults of the DLR is there too, and the stairs to its platforms are the first of them.
+6. [ ] Build the pieces 2-1, 3-0, 3-1, 3-2, 3-3, 4-1 and 4-2 again, for the platforms on viaducts and the heights of tracks at their edge. Approve `overrides/places/poplar-station` first, which lifts the hall off the tracks.
+7. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
@@ -103,6 +104,13 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2027-01-01: The whole DLR, to ride
+
+- `surface.py` writes round trips for all six services of the DLR, with 31 trains that never meet, and the walls of their tunnels. [PIECES.md](PIECES.md#surfacejs) has the file, and `overrides/rules/trains.json` the services.
+- A platform belongs to the tracks of its own layer also on a viaduct, or to those one layer off, and reaches to the edge of its track.
+- A track at the edge of its viaduct has the height of the track beside it. Before, it took now the deck and now the ground. That ends the ramps at East India, E538698 N180820, and Blackwall, E538274 N180629.
+- Checked on five pieces against the survey, and by rides over all twelve ways.
 
 ### 2027-01-01: The list of trains, four deep lines and a trial in the open
 

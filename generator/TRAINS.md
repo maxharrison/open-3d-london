@@ -115,31 +115,45 @@ Between two stations the height runs evenly from one to the other, not as in rea
 
 All deep lines still show the train of the Northern line with its six cars.
 
-## The trial above ground
+## The trains in the open
 
-The DLR from Tower Gateway to Beckton, with 16 stops. `surface.py` writes `out/tiles/surface.js`, a file of its own in the format of `lines.js` with the seconds between two trains at the end. `viewer/src/surface.js` runs the trains at all times, by the clock alone. Nobody can board them, the doors stay shut, they make no sound, and nobody bumps into them.
+The maintainer agreed on 2027-01-01 to build all trains in the open like the trial, and to the file [surface.js](PIECES.md#surfacejs). People can ride the DLR. All others are only to be seen, until their stations come.
 
-```sh
-uv run --locked generator/src/surface.py "DLR: Beckton" "DLR: Tower Gateway"
-```
+The DLR runs on six services with 31 trains, as often as outside the peak: Bank to Lewisham and Stratford to Canary Wharf every 5 minutes, and Bank to Woolwich Arsenal, Stratford International to Woolwich Arsenal, Tower Gateway to Beckton and Canning Town to Beckton every 10. Each train makes round trips for ever. It goes back from the platform where it came in, over the switches in OSM. At Bank it runs on into the siding and comes back to the other platform.
 
-A frame takes this many milliseconds, as the median of four rounds on an M5, against the live page on the same tiles. The Mac was busy, and the rounds of one page differ by 1 to 4 ms, so there is no clear cost. At the median it is 1 ms or less.
+To add a service:
 
-| View | Medium, live | Medium, trial | Low, live | Low, trial |
-| --- | ---: | ---: | ---: | ---: |
-| Walk on Cable Street, a train above | 9.8 | 10.8 | 7.5 | 7.9 |
-| Fly along the line | 12.0 | 12.7 | 8.2 | 8.7 |
-| Whole map | 8.0 | 7.5 | 6.5 | 6.8 |
+1. Write its two routes into `overrides/rules/trains.json`, with the stock and the seconds between trains. A new stock also needs its length and speed there, and its shape in the page.
+2. Run `uv run --locked generator/src/surface.py` after the tiles are built. It says when it finds no free time for a service. Then try `swap`, for the other platform at one end.
+3. Run `meet.py` and, where people can ride, `rail.py` in `viewer/tests`.
 
-Here a train leaves every 5 minutes, and in reality every 10.
+What to know:
 
-The page draws nothing while all rests. A train in view ends that rest, so a laptop or a phone uses more power there. Within 400 m the page draws every frame, and from 2 km away ten a second.
+- A station below ground without a model is passed without a stop: Cutty Sark, Island Gardens and Woolwich Arsenal. There the train of the Woolwich branch turns in the dark, and people get out at King George V.
+- A tunnel runs evenly from mouth to mouth, and goes down where the ground or the water above would be too near. The real depths are not known. From Shadwell to Bank the track reaches the ground about 50 m too late, because it would have to be steeper than 5.5%.
+- OSM has the two tracks of the DLR too near to each other at Limehouse, Westferry and E538851 N183896. Trains brush past each other there, by up to 40 cm.
+- All trains are the B07. The real DLR has three kinds.
 
-Six short tunnels below roads on this line have no walls. The train goes into the ground there.
+### Which stations one can walk to
+
+`viewer/tests/reach.py` walks from every platform in steps of half a metre until it comes to a road. On a map with the platforms of today, 12 of the 42 stations where the DLR stops have a way: Abbey Road, All Saints, Bank, Canning Town, Devons Road, Elverson Road, Greenwich, Langdon Park, Mudchute, Stratford, Stratford High Street and Stratford International. At some of them only one platform has it. The others have none, because their stairs are missing or end beside the platform. So the list of places has a start on the platform at Poplar.
+
+The smallest fix for most of them: OSM has the stairs of nearly every station. `climb` in `terraces.py` lets stairs rise to a bridge or a terrace, but it does not know platforms. Give it the platforms too, and open the wall of the viaduct there. This needs a build of the pieces.
+
+### Platforms and heights
+
+Platforms on viaducts were missing, because `tracks.py` did not know the layer of a track on a deck, and heights were wrong where OSM has a track at the edge of its viaduct. Both rules are mended, and the DLR needs the pieces 3-0, 3-1, 3-2, 4-1 and 4-2 built with them. On those five, where a height changed by more than 1 m, it was 0.35 m from the survey before and is 0.03 m from it now, in the middle. They do not fit the old pieces beside them at three points, so build 2-1 and 3-3 too before a release.
+
+Still wrong:
+
+- No platform at Bow Church, Beckton Park, Cyprus, London City Airport towards Woolwich, and platform 4 in Stratford. At Lewisham OSM has the platforms in a tunnel, so the paving lies over the track, at the height of the windows. Rails cannot be corrected with an override yet.
+- At Crossharbour the platform is up to 0.6 m above the floor of the train.
+- At Heron Quays, Elverson Road, Gallions Reach and Royal Albert the platform is shorter than the train. The real trains keep those doors shut.
+- At the mouth in Greenwich, E538069 N177347, the track climbs at 10%.
 
 ## The plan
 
-1. The DLR, whole: the two branches with tunnels need a tunnel of their own, wider than that of the Tube.
+1. The DLR, whole. Done.
 2. The Overground, the Elizabeth line outside its tunnel, and c2c. They are on viaducts that many people see, and need three trains: 378, 710 and 345.
 3. Thameslink and the lines south of the river: 700, 377, 465 and 450. These four trains cover most of the track in the map.
 4. The Tube in the open, with the S stock, and the real trains for the four deep lines.
@@ -148,20 +162,6 @@ Six short tunnels below roads on this line have no walls. The train goes into th
 
 About 14 shapes do for 40 stocks, if the same shape gets other colours.
 
-What it needs:
-
-- One file for all trains in the open, with the stock, the seconds between trains, and each stretch of track only once. Two directions of 12 km take 13 kB packed. All 1,150 km take roughly 0.6 MB, or 2 MB if each route repeats its track.
-- Cells of this file, like the tracks, if it is more than about 1 MB.
-- A timetable that lets trains share a track without running into each other. Each route starts by its own clock now, so two routes can lie in one another.
-- A train that turns round at the end of its line. Today it disappears at the platform.
-
 I expect 300 to 400 trains on the whole map at once, and at most 20 in one view. This is a rough sum from the length of the track.
 
-Mend first, in this order: the climb outside Liverpool Street, the steps on the Mildmay line, the 9% and 7% ramps of the DLR at E538698 N180820 and E538274 N180629, and Poplar station, which is a block of bricks across the tracks.
-
-## For the maintainer
-
-- Does the trial look right, and do we go on with the DLR?
-- Is a new file for trains in the open fine, and may it say which train runs on it?
-- May trains keep the page drawing? On Low it could draw them less often.
-- Do people have to be able to board trains in the open, or is it enough to see them?
+Mend first: the climb outside Liverpool Street and the steps on the Mildmay line. `services.py` lists them.

@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 import shapely as s
+from scipy.sparse import csr_matrix, identity
+from scipy.sparse.linalg import spsolve
 
 from cells import CELL, ORIGIN, OUT, index
 from lines import DOORS, corners, direction, lengths, place, smooth
@@ -34,8 +36,8 @@ STAND, END, TURN, SLIDE, PUSH = 22, 20, 60, 1.2, 1
 LATER, ROOM, BLOCK = 8, 12, 20
 # A train can go on over a switch that turns by less than this cosine, and looks this far for the way to turn round.
 BEND, SEARCH = .85, 900
-# A tunnel has this much ground above its rails, and more below water. No track is steeper than GRADE.
-COVER, WATER, GRADE = 7, 11, .055
+# A long tunnel has COVER metres of ground above its rails, a short one LOW, and below water it is WATER more. No track is steeper than GRADE.
+COVER, LOW, WATER, GRADE = 7, 4.6, 11, .055
 # A tunnel shorter than this is a box below a road, and runs evenly. An open gap shorter than GAP is a part of the tunnel.
 # Two tracks nearer than BESIDE lie in one tunnel, and its walls are WIDE from the track.
 BOX, GAP, BESIDE, WIDE = 300, 90, 4.6, 2.3
@@ -383,14 +385,7 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
     free = [k for k in links if k not in known]
     if free and known:
         # An even slope between what is known, as far as the ground above it allows.
-        value = {k: known.get(k, 0) for k in links}
-        reach = spread({k: 0 for k in known}, 1)
-        order = sorted(free, key=lambda k: reach.get(k, 0))
-        nearest = spread({k: z for k, z in known.items()}, GRADE)
-        for k in order:
-            value[k] = nearest.get(k, 0)
-        from scipy.sparse import csr_matrix, identity
-        from scipy.sparse.linalg import spsolve
+        value = dict(known)
         at = {k: i for i, k in enumerate(free)}
         rows, cols, data, right = [], [], [], np.zeros(len(free))
         for k in free:
@@ -408,7 +403,12 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
         land = survey(ground, where)
         wet = s.intersects(water, s.points(where)) if water is not None else np.zeros(len(free), dtype=bool)
         roof = np.where(np.isnan(land), np.inf, np.where(wet, np.minimum(land, 1) - WATER, land) - COVER)
-        dark_at = {ids[i] for i in np.flatnonzero(deep)}
+        # A box needs only as much as lets a train pass below the street. Where its ground is no higher than the track, it
+        # is a station or a cutting below a building, and the track stays there.
+        far = {ids[i] for i in np.flatnonzero(deep)}
+        box = np.array([k not in far for k in free])
+        roof = np.where(box, np.where(land > even + 2, roof + COVER - LOW, np.inf), roof)
+        dark_at = {ids[i] for i in np.flatnonzero(dark)}
         cap = spread({k: z for k, z in zip(free, roof) if k in dark_at and np.isfinite(z)}, GRADE)
         low = spread({k: -z for k, z in known.items()}, GRADE)
         for k, z in zip(free, even):
@@ -463,8 +463,8 @@ def course(leg, fast):
     the metres, and the seconds of the whole leg."""
     t, at, times, places = 0, leg.begin, [0], [leg.begin]
 
-    def run(size, stops):
-        """Go on by so many metres, from rest to rest or through the end."""
+    def run(size):
+        """Go on by so many metres, from rest to rest."""
         nonlocal t, at
         if size <= 0:
             return
@@ -488,10 +488,10 @@ def course(leg, fast):
         times.append(t)
         places.append(at)
     for k, (_, stop, _, seconds) in enumerate(leg.stops):
-        run(stop - at, True)
+        run(stop - at)
         last = k == len(leg.stops) - 1 and leg.finish == stop
         stand(seconds + (0 if last else SLIDE))
-    run(leg.finish - at, True)
+    run(leg.finish - at)
     return np.array(times), np.array(places), t
 
 
@@ -667,7 +667,8 @@ def main(extract, ground, every_route):
     rules, known, rails = json.loads(RULES.read_text()), list(routes(extract)), Rails(extract)
     points = {tags["osm_id"]: (tags["name"], point) for tags, point in read(extract, "points", "name IS NOT NULL")}
     platforms = s.STRtree([shape.buffer(1.5 if kind == "lines" else 0) for kind in ("lines", "multipolygons")
-                           for _, shape in read(extract, kind, "other_tags LIKE '%platform%'")])
+                           for tags, shape in read(extract, kind, "other_tags LIKE '%platform%'")
+                           if tags.get("railway") == "platform"])
     water = [shape.buffer(0) for _, shape in read(extract, "multipolygons", "natural = 'water'") if shape.area > 2e4]
     water = s.union_all(water)
     s.prepare(water)
