@@ -35,6 +35,8 @@ LAYERS = ("models", "buildings")
 REACH = 100
 # A triangle this small is only a leftover of the cutting, in square centimetres.
 SLIVER = 50
+# Old ground this small can stay under the new one, in square centimetres.
+REMNANT = 400
 # The height of a storey on a building site.
 FLOOR = 3.5
 
@@ -281,7 +283,7 @@ def carry(live, old, new, kinds):
             else:
                 kept.append(row)
         # A sliver that only the block has leaves no gap that anybody sees.
-        if any(s.area(s.polygons(np.reshape(shape, (3, 3))[:, :2])) > SLIVER for shape in +gone):
+        if any(s.area(s.polygons(np.reshape(shape, (3, 3))[:, :2])) > REMNANT for shape in +gone):
             return None
         added = np.reshape(list((now - was).elements()), (-1, 3)).astype(int)
         corners.append(added)
@@ -324,8 +326,16 @@ def alike(live, block, gone):
 def carry_sites(live, old, new):
     """The building sites of a cell with what new has more or less than old, or None where live has others."""
     live, old, new = (json.loads(load(path)) for path in (live, old, new))
-    if any(site not in live for site in old if site not in new):
-        return None
+
+    def spot(site):
+        return s.multipoints(np.reshape(site[0][0], (-1, 3))[:, [0, 2]]).bounds
+    for site in [site for site in old if site not in new and site not in live]:
+        # The ground at its edge can have another height in the map.
+        twins = [other for other in live if other not in old and np.allclose(spot(other), spot(site), atol=.05)]
+        if len(twins) != 1:
+            return None
+        live.remove(twins[0])
+        old.remove(site)
     return pack(differ(live, old, new))
 
 
