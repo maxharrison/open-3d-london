@@ -6,6 +6,8 @@ from scipy.interpolate import CubicSpline
 from tube import Axis, Tube, PLATFORM, side_platform, passage, point
 
 GRID = Axis((0, 0), (1, 0))
+# How far a tunnel that ends sooner runs on past its mouth, in metres.
+LAP = .5
 
 
 def strip(path, half):
@@ -104,7 +106,9 @@ class Station:
                            points=[pos(x) for x in (xs if r.side=='left' else xs[::-1])],
                            stop=pos(63.5), doors=r.side)
                 if r.ends!=Axis.ends:
-                    row['tunnel'] = [pos(x) for x in (r.ends if r.side=='left' else r.ends[::-1])]
+                    # The tunnel is cut square to the platform and not to the track, so it laps into that of the page.
+                    ends = [x if x==full else x-np.sign(full)*LAP for x,full in zip(r.ends,Axis.ends)]
+                    row['tunnel'] = [pos(x) for x in (ends if r.side=='left' else ends[::-1])]
                 if line=='Northern':
                     row['branch'] = 'Charing Cross'
                 yield row

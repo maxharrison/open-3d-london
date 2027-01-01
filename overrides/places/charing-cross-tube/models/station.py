@@ -17,7 +17,7 @@ rails = [
     Track(strand.at(1.5,0),-strand.u,[(-96,-18.4),(-52,-11.5),(-15,-12.6),(32,-12.7),(54,-11.3),(96,-4.9)],
           -8.4,69,6,'Northern','southbound','right')]
 # A curve begins behind this end.
-rails[2].ends = (-32,151)
+rails[2].ends = (-32,151.5)
 site = Station(ROOT,'Charing Cross',(530000,180600),(1,0),11.8,rails)
 B,N = 5.8,6.6
 entries = []
