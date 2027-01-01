@@ -73,8 +73,8 @@ A building can be in the `replaces` list of one model only. It can also have an 
 - The point `(0, 0, 0)` is the entry's position at ground level. Nodes have no position, rotation or scale.
 - Indexed triangles, facing outwards and single-sided. Leave out normals for flat faces. The loader then shades each face flat.
 - Walls reach at least 1 m below the lowest corner of the outline, so a slope never shows a gap. The build reports the depth needed.
-- Up to 8 materials, with one mesh part each. Set only the base colour, metalness and roughness. Each material is a separate draw call.
-- A material named `glass` uses the map's own glass, tinted by its base colour.
+- Up to 12 materials, with one mesh part each. Set only the base colour, metalness and roughness. The page joins them into one mesh, so more of them cost no time.
+- A material named `glass` uses the map's own glass, tinted by its base colour. One named `clear` is glass to look through, for shop windows and balustrades.
 
 No textures means no photo is copied into the map. Photos are used only to see shapes and colours.
 

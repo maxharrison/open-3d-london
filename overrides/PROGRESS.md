@@ -2,6 +2,7 @@
 
 The next task is first.
 
+- [ ] Give the houses of two blocks in Soho their real fronts, as a test before all of Soho: between Old Compton Street, Dean Street, Bateman Street and Greek Street. Follow [FRONTS.md](docs/FRONTS.md). The maintainer wants the mix: houses with a sign or on a corner by hand with Sonnet 5.6 low, and plain houses by program from lists by Sonnet 5.6 low, for at most $15 of agents. Nothing of it is built yet. `prepare.py` finds 47 houses there, without the Prince Edward Theatre, which has a model. 39 have a usable photo from June 2026: 22 sure, and 17 doubtful that look right or a little shifted in the pictures. 8 have none, all on the west side of Frith Street, numbers 44 to 54, because the photographer walked right along that wall. By the names in OSM, 35 have a sign or stand on a corner. The pictures show a board on at least 5 of the other 12 too, so most of the block is work by hand, and $15 is tight. Number 14 Frith Street is a shored-up gap behind a low shopfront. Then report with a sheet, the mistakes, the dollars for each house by both ways, the minutes and your own work, and stop. The rest of Soho needs another yes.
 - [ ] Free the northern footway of Admiralty Arch. The mapped building site, way/992157125, reaches up to the arch and covers the end of the footway. People get from The Mall through a gap in the hoarding into the site, and no further. Its western edge has to lie about 2 m further east, which needs a source and an approval.
 - [ ] Get the 16 heights from the survey approved, on the branch `modeller-tower-styles`. For One Casson Square the survey shows 123 m and the map has 105 m. That height is not in the files, because one building can only have one correction, and its style already has it.
 - [ ] Check the fitted models again when Generator corrects the ground beside buildings. The survey guesses the ground under a building, and the guess spills out beside it. Then take back the terrace floor of Flamsteed House, which covers ground that is 2.8 m too low, and its raised steps. Look also at Newfoundland and at the west colonnade of the Queen's House.
@@ -12,16 +13,15 @@ The next task is first.
 - [ ] Open the mapped passages in the models of 39, 13 to 22 and 65 to 67 Cornhill. Barriers block them now.
 - [ ] Add the gold crowns to the far version of the Tower Bridge towers, with the next change to them.
 - [ ] Look at the 63 towers in the map once Engine and Generator show their styles, and correct colours that look wrong. The 19 guesses need a photo or a visit. `places/tower-styles/` waits for the maintainer's approval.
-- [ ] Finish the junction at Old Street, `places/old-street-junction`. The arches, the vents, the enclosure, the furniture of the plaza and the buildings round it are done, and no correction waits for approval. So far they were only checked on level ground at 17.3 m, with OSM data from the API, because the survey could not be downloaded. Next, build with the survey and check the heights and the station stairs. Then:
-  - Check with the survey how far east the canopy and the furniture stand. They fit each other within about 0.5 m, but the photos leave 2 to 3 m open for the whole group.
-  - Check the western foot of the arches, at E532745.6 N182482.3. The photo of 2025-04-28 looks along the walkway beside it and does not show it, so it may stand a few metres too far west or north.
-  - Check the height of the Bezier Apartments (terraces at 46.6 m and 40.6 m above the ground) with the survey, and its back with a photo.
-  - Check the height of 99 City Road with the survey, and its south side, east side and roof with photos.
-  - Check the 60 m of the White Collar Factory with the survey.
-  - Add the bollards behind the hire bikes.
+- [ ] Finish the junction at Old Street, `places/old-street-junction`. With the survey, the plaza moved 1.6 m west and 1.2 m north, and the ways into the station were walked. Left: the back of the Bezier Apartments, and the south side, east side and roof of 99 City Road, which no open photo shows, and the bollards behind the hire bikes.
+- [ ] Correct the last step of the stair from the terrace of the Brunswick Centre to Brunswick Square, E530329 N182254. It is up to half a metre high.
+- [ ] Give 61 Oxford Street and the London Edition real backs, when there is a photo. They are guesses now.
+- [ ] Build the houses of Lamb's Conduit Street again with `tools/fronts/house.py`. They were built with an older version, which has no shelves in the shops and loses the red arches at number 60. The lists need `key` and `place`, and the doors their kind.
+- [ ] Look again at the houses of Lamb's Conduit Street that a tree hid: 39, 41, 43, 45, 52, 59 and 61. A second pass of photos shows 43, 45, 50 and 52, and `prepare.py` finds it.
 
 Ask the maintainer before you start one of these.
 
+- [ ] Model the places round Bloomsbury and Soho that are still plain: the Post Building, the Gillian Lynne Theatre, the old Central Saint Martins, the Arup building, Sicilian Avenue and the student union in Malet Street.
 - [ ] Model the rest of the landmarks in [the ordered list](docs/LANDMARKS.md).
 - [ ] Model the places in [the rest of London](docs/LANDMARKS.md#the-rest-of-london), by piece.
 - [ ] Give the houses of the 1980s a look of their own, such as at Beckton, in Rotherhithe and on the Isle of Dogs. The first two have the plain look of `semi` until then.
@@ -42,6 +42,10 @@ Ask the maintainer before you start one of these.
 
 ## Done
 
+- 2027-01-01: Wrote the tools and the guide for real fronts of ordinary houses, `tools/fronts/` and [FRONTS.md](docs/FRONTS.md), after two trials on Lamb's Conduit Street. The program that places the photos was tested on that street and on Marchmont Street: 0.25 m off on average where it is sure. The builder, the check of the lists and the comparison were run with the lists of Lamb's Conduit Street, and the build took all 39 houses. A corner house with made-up windows was tried too. Left: the tools for hand modelling were only tried with one finished script.
+- 2027-01-01: Gave 39 houses of Lamb's Conduit Street their real fronts, in `places/lambs-conduit-street`. An agent read the fronts from Mapillary photos, and a program built them. The build, the street check, and walks along both pavements and through Lamp Office Court passed. Left: backs, side walls and shop interiors are guesses, and so are upper floors behind trees. The bay windows at 36 and 70 are flat. At 55 the shop window is cut short, because OSM has Lamp Office Court 1.5 m from where the photo shows it.
+- 2027-01-01: Modelled 39 places round Bloomsbury, Fitzrovia and Soho, from Freemasons' Hall to the Brunswick Centre and the theatres round Cambridge Circus. The build, a search for old buildings inside the models, and walks through all passages passed. Left: most backs and side streets are on no open photo, and the chapel of St Barnabas has none at all.
+- 2027-01-01: Opened the gates and the ground at Waterloo station, so that all ways between the platforms, the Tube and the street can be walked in both directions. Left: a wall beside Cab Road at the entrance from Waterloo Road, E531151 N179975, which is on Generator's list.
 - 2026-12-29. Warmed the Barbican brick paving and roofs. Checked the Lakeside Terrace, Beech Gardens and Defoe Place views, 21,459 samples per model set and the overrides. Only the brick colour changed in the 49 GLBs.
 
 Newest first. Git has the details.

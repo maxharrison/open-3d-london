@@ -13,6 +13,7 @@ Open and finished work is in [PROGRESS.md](PROGRESS.md).
 - Leave your own proposals at `reviewed: false`. Only the maintainer approves them.
 - Models need no approval and have no `reviewed`. Keep a model on its own branch until it matches its photos, builds and passes [check.py](docs/MODELS.md#check-places-of-a-finished-map). Then show its pictures to the maintainer, who merges it.
 - Hand-made models follow [MODELS.md](docs/MODELS.md).
+- To give ordinary houses their real fronts from street photos, follow [FRONTS.md](docs/FRONTS.md). Its tools are in `tools/fronts/`, with a brief for each kind of agent.
 
 ## Check a change
 
