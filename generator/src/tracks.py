@@ -26,6 +26,8 @@ from scenery import features
 
 # Metres from the ballast to the top of a platform, from the middle of a track to its edge, and to its foot.
 PLATFORM, EDGE, FOOT = 1.05, 1.5, 1.4
+# A gap this wide between a track and the edge of its platform in OSM is not real.
+GAP = 1.6
 # The ground is level with a track up to BED metres from its middle, and blends into the land up to BANK.
 BED, BANK = 3, 5
 # A street and a track that differ by more than this do not cross on the level.
@@ -125,7 +127,8 @@ def platforms(rails, decks, streets, origin, ground):
     if not lines:
         return []
     shapes = [s.LineString(xy) for xy, _ in lines]
-    tree, layers, streets = s.STRtree(shapes), [layer(tags) for tags, _ in rails], s.STRtree(streets)
+    tree, streets = s.STRtree(shapes), s.STRtree(streets)
+    layers = np.array([decks[tags["deck"]].layer if "deck" in tags else layer(tags) for tags, _ in rails])
     found = []
     built = s.union_all([area for area, *_ in halls()])
     for tags, shape in [*features("platforms"), *features("platform_lines")]:
@@ -135,12 +138,25 @@ def platforms(rails, decks, streets, origin, ground):
         half = float(width) / 2 if width.replace(".", "", 1).isdigit() else NARROW
         shape = (shape if shape.area else shape.buffer(half, cap_style="flat")).buffer(0).difference(built)
         shape = polygonal(s.transform(shape, lambda xy: (xy - origin) * [1, -1]).buffer(0))
-        # A platform with a floor below the ground and no layer is not one of the tracks above it.
-        at = layer(tags) or min(0, int(floor(tags)))
-        near = [i for i in np.sort(tree.query(shape, predicate="dwithin", distance=BESIDE))
-                if layers[i] == at or not at and "layer" not in tags]
-        if not near:
+        near = np.sort(tree.query(shape, predicate="dwithin", distance=BESIDE))
+        if not len(near):
             continue
+        # A platform with a floor below the ground and no layer is not one of the tracks above it, unless it lies right
+        # beside them. Many say one layer more or less than their tracks. Without any, those of the nearest track count.
+        below = min(0, int(floor(tags)))
+        away = s.distance(np.array(shapes)[near], shape)
+        at = layer(tags) if "layer" in tags else below or layers[near[away.argmin()]]
+        apart = abs(layers[near] - at)
+        if apart.min() > (1 if "layer" in tags or away.min() < EDGE + .5 else 0):
+            continue
+        near = near[apart == apart.min()]
+        # OSM often has the track a little too near to its platform or too far from it. So fill the gap between them, and
+        # move the platform back by what the track takes from it, or only a strip would be left.
+        aside = EDGE - min(shapes[i].distance(shape) for i in near)
+        if aside > 0:
+            shape = shape.buffer(aside, join_style="mitre", mitre_limit=2)
+        beside = s.union_all([shapes[i].buffer(EDGE + GAP, cap_style="flat") for i in near])
+        shape = shape.union(shape.buffer(GAP, join_style="mitre", mitre_limit=2).intersection(beside))
         taken = [shapes[i].buffer(EDGE, cap_style="flat") for i in near]
         if not any("deck" in rails[i][0] for i in near):
             taken += [streets.geometries[k] for k in streets.query(shape, predicate="intersects")]

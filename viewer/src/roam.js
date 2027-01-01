@@ -32,7 +32,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   const pilot = createDriver();
   let flight = planes, parked, nextRumble = 0, lifted = false;
   // mode is walk, fly or look. back is what looking around returns to.
-  let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car, aboard, seated, arm;
+  let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car, aboard, seated, arm, within, turnedRound;
 
   const thumb = setupTouch(canvas, {
     active: () => ui.touch && !ui.open && mode === 'walk',
@@ -170,7 +170,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (under !== undefined) camera.position.y = Math.max(camera.position.y, under + .3);
     person.visible = camera.position.distanceTo(head) > .7;
     const near = nearCar() || Boolean(nearPlane());
-    ui.show({ hint: falling ? 'Parachute' : edge ? 'Jump to climb up' : below > 3 ? trains.sign(pos) : '' }, [
+    ui.show({ hint: falling ? 'Parachute' : edge ? 'Jump to climb up' : trains.sign(pos) }, [
       ['Left stick', 'W A S D', falling ? 'Steer' : 'Walk'], ['Right stick', 'Mouse', 'Look'],
       ...near && !falling ? [['y', 'F', car?.ride === cycling ? 'Get on' : 'Get in', true]] : [], ['menu', 'Esc', 'Menu'], ['▼', '1 2 3 4', 'Walk · Cycle · Drive · Fly'],
       ...falling ? [] : [['a', 'Shift', 'Run'], ['x', 'Space', 'Jump']], ['view', 'V', 'Camera']]);
@@ -178,10 +178,19 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   // Walk about in a train. All of it happens in the frame of the car, which carries the person along: place and speed are those in
   // the car, and the view turns with it.
   function walkAboard(dt, input) {
-    const { yaw: heading, speed, sign, at, out, x, z } = trains.car;
+    const { yaw: heading, speed, sign, at, out, x, z, car: body, turned: back } = trains.car;
     if (out) {
       ui.say('This train ends here');
       return stand(out.x, out.y, out.z, facing);
+    }
+    // In another body of the train, or after it has turned round, the frame is a new one and the person has not turned.
+    if (body !== within || back !== turnedRound) {
+      if (within !== undefined) {
+        aboard = heading;
+        velocity.x = velocity.z = 0;
+        if (seated && back !== turnedRound) seated = { x: -seated.x, y: seated.y, z: -seated.z };
+      }
+      [within, turnedRound] = [body, back];
     }
     const turned = turnTo(heading - aboard);
     aboard = heading;
@@ -236,7 +245,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     world.prepare(pos);
   }
   function leaveTrain() {
-    aboard = seated = undefined;
+    aboard = seated = within = undefined;
     person.scale.y = 1;
     trains.leave();
   }

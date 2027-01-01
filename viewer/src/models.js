@@ -127,18 +127,22 @@ function turnWheel(mesh) {
 }
 
 // All models share this, and those that go below ground another one. Glass and walls look like those in the building shader.
-// With 2, all of it lies below the ground.
+// With 2, all of it lies below the ground, and with 3, each copy says so for itself in dark.
 export function modelMaterial(below = 0) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
   if (below) material.defines.BELOW = below;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, buildingScans, sky, windows, tubes);
     const varyings = 'varying float deep;\nvarying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
-    shader.vertexShader = 'attribute vec4 finish;\n' + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
+    shader.vertexShader = 'attribute vec4 finish;\n' + (below === 3 ? 'attribute float dark;\n' : '') + varyings + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       modelFinish = finish;
       #ifdef BELOW
-        deep = BELOW == 2 ? 1.0 : 1.0 - smoothstep(-1.5, -.1, position.y);
+        #if BELOW == 3
+          deep = dark;
+        #else
+          deep = BELOW == 2 ? 1.0 : 1.0 - smoothstep(-1.5, -.1, position.y);
+        #endif
       #endif
       // Metres along and up a wall, or across a flat top.
       vec2 along = normalize(vec2(-normal.z, normal.x) + vec2(.00001, 0));

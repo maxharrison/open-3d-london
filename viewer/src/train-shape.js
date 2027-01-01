@@ -239,7 +239,7 @@ export function glassMaterial() {
   return new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendEquationAlpha: THREE.MaxEquation });
 }
-function glass(panes) {
+export function glass(panes) {
   const position = [], color = [];
   for (const [x, y0, y1, z0, z1] of panes) {
     const wide = z1 - z0, lean = .45 * (y1 - y0);
@@ -352,6 +352,35 @@ export function tunnelShape(frames, side, closed, joins) {
       const q = BORE[i], ring = [p, q, out(q), out(p)].map(([x, y]) => at(frame, wide(x), y, last ? -.06 : .06));
       face(last ? ring : ring.reverse(), DARK);
     });
+  });
+  return geometry();
+}
+
+// A stretch of tunnel for the trains in the open, as tunnelShape has them for the Tube. walls says how far from the track the wall on
+// the left and on the right is, or 0 where the next track lies in the same tunnel. box is for a short one below a road.
+export function boreShape(frames, walls, box) {
+  const { face, geometry } = collect(), at = ({ point, left, ahead }, x, y, z = 0) =>
+    [point.x + x * left.x + z * ahead.x, point.y + y, point.z + x * left.z + z * ahead.z];
+  const strip = (a, b, outline, look, z0 = 0, z1 = 0) => outline.slice(1).forEach(([x, y], i) => {
+    const [u, v] = outline[i];
+    face([at(a, x, y, z0), at(a, u, v, z0), at(b, u, v, z1), at(b, x, y, z1)], look);
+  });
+  const [left, right] = walls, high = 4.1, low = -.37, open = 2.35;
+  // From the left wall over the roof to the right one.
+  const outline = box || !left || !right ? [...left ? [[left, low], [left, high]] : [[open, high]], ...right ? [[-right, high], [-right, low]] : [[-open, high]]]
+    : [[left * .84, low], ...Array.from({ length: 15 }, (_, i) => { const a = (i - .9) * Math.PI / 12.2; return [(Math.cos(a) > 0 ? left : right) * Math.cos(a), 1.62 + 2.35 * Math.sin(a)]; }), [-right * .84, low]];
+  const wide = [left || open, right || open], concrete = box ? paint(0x6d6a63, .9) : LINING;
+  const bar = (a, b, x0, x1, y0, y1, look) => strip(a, b, [[x0, y0], [x0, y1], [x1, y1], [x1, y0]], look);
+  frames.forEach((a, i) => {
+    const b = frames[i + 1];
+    if (!b) return;
+    strip(a, b, outline, concrete);
+    strip(a, b, [[-wide[1], low], [wide[0], low]], LINING);
+    for (const x of [-.75, .75]) bar(a, b, x - .0325, x + .0325, -.18, 0, STEEL);
+    for (const [s, far] of [[1, left], [-1, right]]) if (far) for (const y of [1.2, 1.35]) bar(a, b, s * (far - .1) - .03, s * (far - .1) + .03, y - .03, y + .03, y > 1.3 ? WOOD : STEEL);
+    if (!box && left && right) strip(a, a, outline.map(([x, y]) => [.985 * x, 1.62 + .985 * (y - 1.62)]), STEEL, 0, .09);
+    for (let z = .3; z < 1.9; z += .76) strip(a, a, [[-1.25, -.17], [1.25, -.17]], WOOD, z, z + .18);
+    if (a.lamp) for (const [s, far] of [[1, left], [-1, right]]) if (far) bar(a, { ...a, point: { x: a.point.x + 1.1 * a.ahead.x, y: a.point.y, z: a.point.z + 1.1 * a.ahead.z } }, s * (far - .16) - .05, s * (far - .16) + .05, 2.5, 2.62, LAMP);
   });
   return geometry();
 }

@@ -1,0 +1,13 @@
+{
+  "stocks": {
+    "B07": {"long": 86.4, "fast": 17.8}
+  },
+  "services": [
+    {"line": "DLR", "stock": "B07", "every": 300, "routes": ["DLR: Bank → Lewisham", "DLR: Lewisham → Bank"]},
+    {"line": "DLR", "stock": "B07", "every": 300, "routes": ["DLR: Stratford → Canary Wharf", "DLR: Canary Wharf → Stratford"]},
+    {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Bank → Woolwich Arsenal", "DLR: Woolwich Arsenal → Bank"]},
+    {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Stratford International → Woolwich Arsenal", "DLR: Woolwich Arsenal → Stratford International"]},
+    {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Tower Gateway → Beckton", "DLR: Beckton → Tower Gateway"]},
+    {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Tower Gateway → Beckton", "DLR: Beckton → Tower Gateway"], "between": ["Canning Town", "Beckton"], "swap": "Beckton"}
+  ]
+}

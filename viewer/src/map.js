@@ -284,7 +284,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
     trains.update(camera.position, models.depth(camera.position));
     street.update(camera.position);
     if (shops) shops.update(camera.position);
-    if (surface) surface.update(camera.position, frustum);
+    if (surface) surface.update(camera, frustum);
     if (rich) for (const part of [tracks, sites]) part.update(camera.position);
     const waiting = !pictured || !stream.settled(frustum);
     loading = waiting && !travel.active || arriving;
@@ -361,7 +361,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, lin
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
   const shops = named && setupShops({ ...place, nearby: stream.nearby });
-  const surface = open && setupSurface({ ...place, clock: trains.clock });
+  const surface = open && setupSurface({ ...place, trains });
   const world = setupCollision(stream, models, rich ? [street, sites] : [street], trains), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
