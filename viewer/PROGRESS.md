@@ -46,6 +46,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Soften the Thames at a distance
+
+On top of Clear day and roads, fade fine waves as their size falls below a few pixels. Reflect more sky at shallow angles, tint the silt brown-green and confine the bright band to the direction of the sun. The wave scale and reflection changes also affect still water.
+
+Checked seven settled views including Tower Bridge on foot and two aerial directions. In two 60-frame camera moves above Westminster, no green-channel sample in the 128 × 64 water crops exceeded all four neighbours by 18 levels. The largest change between frames was 8 out of 255. This samples two parts of the river only. The offline page matched the benchmark build and had no console errors.
+
+Alternated Low visits on the five daylight routes plus Tower Bridge on foot. Median route p50 / p95 / p99 in ms changed from 9.75 / 13.30 / 16.00 to 8.20 / 12.70 / 16.55. Whole-city Medium varied with visit order. Three pairs gave 7.2 to 10.2, 9.1 to 5.9 and 7.7 to 11.2 ms. No reliable speed gain. Some fine detail loaded during movement.
+
 ### 2027-01-01: Give roads more surface detail
 
 Built on the approved Clear day preset. Reused the earlier street work for stone grain, repairs, wheel wear, worn paint, kerbs and paving. Darkened sunlit asphalt. Removed the trial river highlights after review because they looked like isolated white points. No tile or collision changes.
