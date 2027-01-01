@@ -2,8 +2,8 @@
 fronts.
 
 Each name needs a ground floor front in the finished tiles that fits its place and its address, or it is left out.
-PIECES.md describes the files. Like names.py, this can add them to finished tiles. Give another extract as the first argument, and
---all to write the cells of every piece in index.js."""
+PIECES.md describes the files. Like names.py, this can add them to finished tiles. Give another extract as the first
+argument, and --all to write the cells of every piece in index.js."""
 
 import argparse
 import json
@@ -31,9 +31,15 @@ LOW, HIGH, STOREY, THICK, SHORT = .68, .08, 2.4, .12, 1.5
 GROUND = 3.5
 # Each shop has at least LEAST of its wall, and its name goes no further than REACH from it.
 LEAST, REACH = 2.2, 6
-# A capital is CAPITAL of the height of the board, a letter LETTER wide for each metre of it, and EDGE stays free at each
-# end. A name that needs capitals under SMALL does not fit.
-CAPITAL, LETTER, EDGE, SMALL = .53, .68, .2, .14
+# A capital is CAPITAL of the height of the board, and EDGE stays free at each end. A name that needs capitals under SMALL
+# does not fit.
+CAPITAL, EDGE, SMALL = .53, .2, .14
+# The widths of Arial Bold in thousandths of the size of the letters, and the height of its capitals. Others are OTHER wide.
+WIDTHS = {letter: width for width, letters in {
+    238: "'", 278: "ijlI .,/\\|", 333: "!:;()[]-`ft", 389: "r*", 474: '"', 500: "z", 556: "aceksvxyJ0123456789#$£€",
+    584: "+=", 611: "bdghnopquFLTZ?ß", 667: "EPSVXY", 722: "ABCDHKNRU&", 778: "GOQw", 833: "M", 889: "m%", 944: "W",
+    975: "@"}.items() for letter in letters}
+OTHER, TALL = 650, 716
 LIGHT, DARK = 0xf2ead8, 0x1d1d1b
 # The colours of a board where the building has none.
 BOARDS = 0x26302d, 0x1f2a3c, 0x4a1f24, 0x2b3a35, 0x2c2c2e
@@ -58,6 +64,11 @@ def clean(tags):
         if re.search(r"[^\W_]", name):
             return name
     return None
+
+
+def width(name):
+    """How wide a name is for each metre of its capitals."""
+    return sum(WIDTHS.get(unicodedata.normalize("NFD", letter)[0], OTHER) for letter in name) / TALL
 
 
 def plain(street):
@@ -199,13 +210,13 @@ def sign(front, a, b, low, high, name, key):
     if np.array([-out[1], out[0]]) @ along < 0:
         low, high, a, along = -high, -low, a, -along
     top, height = front.base + front.storey - HIGH, LOW - HIGH
-    capital = min(CAPITAL * height, (high - low - 2 * EDGE) / (LETTER * len(name)) if name else 0)
+    capital = min(CAPITAL * height, (high - low - 2 * EDGE) / width(name))
     if capital < SMALL or front.storey < STOREY:
         return None
     board, paint = -1, front.sign
     if paint is None:
         # A board of its own is only as wide as the name.
-        middle, half = (low + high) / 2, capital * LETTER * len(name) / 2 + EDGE
+        middle, half = (low + high) / 2, capital * width(name) / 2 + EDGE
         low, high = middle - half, middle + half
         board = paint = BOARDS[zlib.crc32(key.encode()) % len(BOARDS)]
     bright = .3 * (paint >> 16) + .59 * (paint >> 8 & 255) + .11 * (paint & 255)
