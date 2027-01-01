@@ -29,7 +29,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
   let rows = [], loaded, building = false, shapes, solids = [], still = true, rider;
   // Alone, the time goes on while somebody walks below ground. shared gives that of a room, where it is the same for all. A trip
   // that has begun ends with the clock that it began with.
-  let time, shared, sharing = false, stepped = 0;
+  let time, shared, sharing = false, stepped = 0, waiting;
   scene.add(group);
 
   function load() {
@@ -183,7 +183,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     return outside(carOf(row, row.stops[stop].at, car), { x: 2.3 * side, y: 0, z: doorsOf(car).toSorted((a, b) => Math.abs(a.z - z) - Math.abs(b.z - z))[0].z });
   }
   // Show the trains near a person, each where it is by now. Return whether anything moved.
-  function run(person) {
+  function run(person, dt = 0) {
     let moved = false;
     for (const row of rows) if (row.course) {
       const now = Math.floor(time / EVERY), numbers = new Set(Array.from({ length: Math.ceil(row.course.total / EVERY) + 1 }, (_, i) => now - i));
@@ -195,8 +195,8 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
         if (!at && mine) at = trainAt(row.course, row.course.arrivals.at(-1) + OPEN + LAST);
         if (at && !mine) {
           const away = place(row, at.s, spot).distanceTo(person);
-          // Alone, nobody knows the timetable, so no train appears out of nothing beside a platform.
-          if (away > NEAR + (train ? 20 : 0) || !train && !sharing && away < 150) at = undefined;
+          // Avoid revealing a train mid-trip beside a lone walker. Some tracks start inside the platform itself.
+          if (away > NEAR + (train ? 20 : 0) || !train && !sharing && away < 150 && time - number * EVERY > dt) at = undefined;
         }
         if (!at) {
           if (train) end(train);
@@ -275,20 +275,21 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       if (!rider) sharing = Boolean(shared);
       if (sharing) time = shared();
       else if (time !== undefined) time += dt;
-      // Whoever comes to a platform alone does not wait long.
-      if (!sharing && !rider && !all().length) for (const { course, stops, points, along } of rows) {
-        const here = course && shapes ? stops.findIndex(({ at }) => {
-          const stop = place({ points, along }, at, spot);
-          return Math.hypot(stop.x - person.x, stop.z - person.z) < 100 && Math.abs(person.y - stop.y - FLOOR) < 1.6;
-        }) : -1;
-        if (here >= 0) {
-          time = Math.max(0, course.arrivals[here] - FIRST);
-          break;
-        }
+      // Set the clock once for the nearest platform. It must keep going even while no train is in range.
+      if (waiting && waiting.distanceTo(person) > 100) waiting = undefined;
+      if (!sharing && !rider && !waiting && shapes && !all().length) {
+        let best = 100;
+        for (const row of rows) if (row.course) row.stops.forEach(({ at }, i) => {
+          const stop = place(row, at, spot), away = Math.hypot(stop.x - person.x, stop.z - person.z);
+          if (away >= best || Math.abs(person.y - stop.y - FLOOR) >= 1.6) return;
+          best = away;
+          waiting = person.clone();
+          time = Math.max(0, row.course.arrivals[i] - FIRST);
+        });
       }
       stepped = performance.now();
       if (time === undefined || !shapes) return false;
-      const moved = run(person);
+      const moved = run(person, dt);
       if (moved) still = false;
       // The loudest train is the one to hear. A near one that stands is quieter than one that comes in.
       const loud = ({ train, distance }) => (1 + train.speed) / (1 + distance / 14);

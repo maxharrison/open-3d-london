@@ -419,6 +419,8 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     for (let r = 0; r < 150; r++) for (let i = 0, count = Math.max(1, 3 * r); i < count; i++) {
       const a = 2 * Math.PI * i / count, u = x + r * Math.sin(a), v = z + r * Math.cos(a), floor = world.floor(u, v, y + 1), low = floor?.height;
       if (floor?.wet !== false || world.ceiling(u, v, low + .5) < low + EYE || world.pushOut(u, v, 0, .3, .3, low + .5, low + EYE).hits.length) continue;
+      // From the river the pavement can be above the search limit, leaving only a platform far below it.
+      if (low < y - 3 && world.height(u, v, y, Infinity) > low + .5) continue;
       if (world.floor(u, v, low + 3).height > low + .5) continue;
       if (world.lowest({ x: u, y: low + .5, z: v }) < low + 3) return { x: u, y: low, z: v };
     }
