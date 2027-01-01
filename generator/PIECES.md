@@ -50,6 +50,7 @@ Format number 2. All text files hold one call with one value. `[...]` below is t
 | `out/tiles/<piece>/<col>_<row>_1.js` and `_8.js` | `document.currentScript.tile(gzip)`, numbered by tile from the origin to the east and to the south |
 | `out/tiles/<piece>/near_<col>_<row>.js` | `document.currentScript.near(gzip)`, numbered by cell |
 | `out/tiles/<piece>/names_<col>_<row>.js` | `document.currentScript.names(gzip)`, numbered by cell |
+| `out/tiles/<piece>/shops_<col>_<row>.js` | `document.currentScript.shops(gzip)`, numbered by cell |
 | `out/tiles/<piece>/street_<col>_<row>.js` | `document.currentScript.street(gzip)`, numbered by cell |
 | `out/tiles/<piece>/tracks_<col>_<row>.js` | `document.currentScript.tracks(gzip)`, numbered by cell |
 | `out/tiles/<piece>/sites_<col>_<row>.js` | `document.currentScript.sites(gzip)`, numbered by cell |
@@ -219,6 +220,25 @@ One row for each track, in the direction of travel. A line can have more than tw
 - `doors` is 1 for the right side, -1 for the left and 0 for both.
 
 `lines.py` writes the file at the end of a build, from `models/tracks.json` of each station on the map and from the course in OSM. The DLR and the lines just below the street are not in it, because their trains and tunnels are different. For a map of many pieces, write it once at the end.
+
+### Shops
+
+The names on the fronts, in `shops_<col>_<row>.js`. The page loads them only where `index.js` has `"shops": true`. Then every cell has a file, also one without names. It is gzipped JSON, like the names of a cell, with one row for each name:
+
+```js
+[x0, y0, x1, y1, bottom, height, board, letters, name, id]
+```
+
+| Value | Contents |
+| --- | --- |
+| `x0`, `y0`, `x1`, `y1` | The left and the right end of the board, as somebody in the street sees it. Whole centimetres from the north-west corner of the cell, to the east and to the south. The line lies on the front of the board, which is 12 cm in front of the wall. Several shops under one long board each have their stretch of it. |
+| `bottom`, `height` | The lower edge above the datum, and the height of the board, in centimetres |
+| `board` | -1 where `near` or a model has the board already. Else the colour of a board that the page draws behind the line. |
+| `letters` | The colour of the letters |
+| `name` | The name in one line, in Latin letters. Capitals take 0.53 of the height of the board, and less where the name is long. |
+| `id` | The element in OSM, such as `n123` or `w456`, so that a wrong name can be found |
+
+The place is a place in the world and not a building, so a name can also stand on the board of a model. `shops.py` leaves a name out where no ground floor front fits it: on another floor, where the address has a street or a house number that the building does not have, at a corner without an address, deep in a building, and on a model. It takes the part in Latin letters or the English name. It leaves out what stands in brackets, what follows a dash, and "Ltd", and a name that needs capitals under 14 cm. It reads the finished tiles, so it can add the files at any time. Write them again after a patch that changes buildings. New names come only with another OSM extract.
 
 ### search.js
 

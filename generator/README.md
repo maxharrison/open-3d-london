@@ -39,6 +39,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `far.py` | The coarse ground, simple blocks and tree crowns for far views |
 | `join.py` | Joins the pieces of the map, and lists them in `index.js` and `models.js` |
 | `names.py` | The names of streets, squares and parks in each cell, for the page |
+| `shops.py` | The names of shops, pubs, cafés, restaurants, banks and pharmacies on the boards of the fronts. [PIECES.md](PIECES.md#shops) has the format. |
 | `search.py` | The names of streets and places of the whole map, for the search of the page |
 | `furniture.py` | Lamps, signals, benches and other street furniture in each cell, for the page to draw as models |
 | `tracks.py` | Railway platforms, and the line of each track in each cell, for the page to draw the rails |

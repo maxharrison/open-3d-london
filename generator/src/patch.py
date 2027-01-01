@@ -112,9 +112,9 @@ def build(folder, code, places, first, last):
     script.write_text(script.read_text().replace(
         "\nMARGIN = 1", f"\nPIECES['patch'] = {tuple(first)}, {tuple(last)}\nMARGIN = 1", 1))
     script = folder / "scripts/build.sh"
-    # The page and the trains are for the whole map.
+    # The page, the trains and the names of the shops are for the whole map.
     script.write_text(script.read_text().replace("\n./scripts/viewer.sh", "").replace(
-        "\nuv run --locked generator/src/lines.py", ""))
+        "\nuv run --locked generator/src/lines.py", "").replace("\nuv run --locked generator/src/shops.py", ""))
     with open(folder / "build.log", "w") as log:
         if subprocess.run(["bash", "./scripts/build.sh"], cwd=folder, stdout=log, stderr=log,
                           env=os.environ | {"AREA": "patch", "STRICT": "1"}).returncode:
