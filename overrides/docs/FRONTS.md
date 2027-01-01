@@ -2,7 +2,7 @@
 
 How to give the houses of a street their real fronts, from street photos to the map. An agent that knows nothing of the trials can start here. Lamb's Conduit Street was the first street, in January 2027.
 
-The maintainer chose a mix, first for Soho. Houses with a shop sign and houses on a corner are modelled by hand, by an agent that writes a script for each. Plain houses are read by an agent. Where their windows stand in even rows, they become a few numbers and need no model. A program builds the others. All models of a square of 96 m go into one file, see [PIECES.md](../../generator/PIECES.md#packs). The first block in Soho is `places/soho-frith`. Sonnet 5.6 at low effort does both. Ask the maintainer before each new area, and agree on the money first.
+The maintainer chose a mix, first for Soho. Houses with a shop sign and houses on a corner are modelled by hand, by an agent that writes a script for each. Plain houses are read by an agent. Where their windows stand in even rows, they become a few numbers and need no model. A program builds the others. All models of a square of 96 m go into one file, see [PIECES.md](../../generator/PIECES.md#packs). The first block in Soho is `places/soho-frith`. Sonnet 5.6 at low effort does both. Use a stronger model, such as Opus 5.6, for curved and rich fronts, for several houses in one outline, and for a house that is still wrong after one correction. Ask the maintainer before each new area.
 
 ## What you need
 
@@ -111,4 +111,10 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 - Logos. Modellers drew plain rings and squares for them, and slogans. Look through the scripts for text before you put the houses into the map.
 - The survey reads a low wing for the front, as at 06 and 10. Compare with the photo.
 - A ground floor whose windows do not stand under those above. A row has one spacing for all floors, and leaves a window out where a door is in its way.
+- Ground that the survey has too low, as at Meard Street. `prepare.py` takes the level from the map where the two differ by more than 0.4 m.
+- A mapped way through a house that the modeller puts in another place. `build.py` cuts it where the map has it, so leave the opening out of the model.
+- Tilted photos. At 134 the modeller copied the tilt, and the cornice and the top windows went up like stairs. Give all windows of a floor one height.
+- Signs across the pavement. The letters were the wrong way round from one side. Write them on both sides, and look from both.
+- A front behind a van. The modeller left 15 m of blank wall. Draw what shows between the piers, and say what is a guess.
+- A narrow street hides its fronts from a camera that stands 50 m away. Cut the picture off closer to the front.
 - Corners, bay windows and curved fronts come out flat from the program. That is why corners are modelled by hand.

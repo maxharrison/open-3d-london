@@ -10,13 +10,20 @@ data/fronts/<name>/boards.json can correct names, as {"30": "The name on the boa
 
 import argparse
 import json
+import re
 import shutil
 from collections import Counter
 
 import numpy as np
+import shapely as s
+from cut import cut
+from ground import openings
 from house import House, as_list
 from mapillary import ROOT
 from rows import likeness, row
+
+
+TOOLS = ROOT / "overrides/tools/fronts"
 
 
 def main():
@@ -27,7 +34,7 @@ def main():
     folder, place = ROOT / "data/fronts" / options.name, ROOT / "overrides/places" / options.place
     (folder / "models").mkdir(exist_ok=True)
     (place / "models").mkdir(parents=True, exist_ok=True)
-    reads = {read["key"]: read for file in sorted(folder.glob("lists/*.json")) for read in json.loads(file.read_text()) if read["place"] != "wrong house"}
+    reads = {read["key"]: read for file in sorted(folder.glob("lists/*.json")) for read in json.loads(file.read_text()) if read["place"] not in ("wrong house", "several")}
     boards = json.loads(file.read_text()) if (file := folder / "boards.json").exists() else {}
     houses, lists, ways = [], [], Counter()
     for house in json.loads((folder / "houses.json").read_text()):
@@ -53,6 +60,9 @@ def main():
             barriers, origin = built.save(copy if look else path), built.origin
             ways["as rows" if look else "built by the program"] += 1
         if not look:
+            if ways_through := openings(plan := s.Polygon(house["plan"]).buffer(0)):
+                print(f"{key}: {len(ways_through)} ways through the house")
+                cut(path, plan, np.array(origin), house["base"], ways_through)
             shutil.copy(path, copy)
             model, look = f"models/{path.name}", likeness(house, path, np.array(origin))
         copy.with_suffix(".json").write_text(json.dumps({"origin": [int(v) for v in origin]}))
@@ -63,6 +73,9 @@ def main():
                        "photos": list({credit["page"]: credit for front in house["fronts"] for credit in front["credits"]}.values())})
     for path in (place / "models").glob(f"{options.place}-*"):
         if path.suffix in (".glb", ".py") and not any(house["model"] == f"models/{path.stem}.glb" for house in houses):
+            path.unlink()
+    for path in (place / "models").glob("*_*.py"):
+        if not any(f" {path.stem} " in script.read_text() for script in (place / "models").glob("*.py")):
             path.unlink()
     (place / "models/fronts.json").write_text(json.dumps({"credit": "Read from photos on Mapillary, CC BY-SA 4.0. houses.json names the photos and their authors.", "fronts": lists}, indent=1, ensure_ascii=False) + "\n")
     (place / "houses.json").write_text(json.dumps({"credit": "Plans and names from OpenStreetMap, ODbL. Heights from the 1 m LiDAR of the Environment Agency. Fronts from the photos named here.", "houses": houses}, indent=1, ensure_ascii=False) + "\n")
@@ -76,14 +89,20 @@ def walls(barriers, level):
 
 
 def keep(hand, path):
-    """Copy the script of a modeller, and the helpers that the scripts of a session share, with the session in their names."""
-    session = hand.parent.name
-    shared = [file.stem for file in hand.parent.glob("*.py") if not file.stem.isdigit() and file.stem not in ("kit", "letters", "example", "sample")]
-    for source, target in ((hand.with_suffix(".py"), path.with_suffix(".py")), *((hand.with_name(f"{stem}.py"), path.with_name(f"{stem}_{session}.py")) for stem in shared)):
-        text = source.read_text()
-        for stem in shared:
-            text = text.replace(f"from {stem} import", f"from {stem}_{session} import").replace(f"import {stem}\n", f"import {stem}_{session} as {stem}\n")
-        target.write_text(text)
+    """Copy the script of a modeller, and the helpers of its session that it uses and that are not in tools/fronts, with the session in their
+    names."""
+    session, todo, texts = hand.parent.name, [hand.stem], {}
+    while todo:
+        stem = todo.pop()
+        texts[stem] = hand.with_name(f"{stem}.py").read_text()
+        for used in re.findall(r"^(?:from|import) (\w+)", texts[stem], re.M):
+            file, own = hand.with_name(f"{used}.py"), TOOLS / f"{used}.py"
+            if used not in texts and used != "kit" and file.exists() and not (own.exists() and own.read_bytes() == file.read_bytes()):
+                todo.append(used)
+    for stem, text in texts.items():
+        for other in texts:
+            text = text.replace(f"from {other} import", f"from {other}_{session} import").replace(f"import {other}\n", f"import {other}_{session} as {other}\n")
+        (path.with_suffix(".py") if stem == hand.stem else path.with_name(f"{stem}_{session}.py")).write_text(text)
 
 
 def shift(source, target, up):
