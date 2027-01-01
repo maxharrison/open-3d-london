@@ -528,10 +528,12 @@ def main(place, source, target, code, deep):
             continue
         # A model belongs to the piece where it stands.
         home = pieces[cell_of(ORIGIN + np.multiply(rows[0][2:5:2], [1, -1]))] if rows else None
+        # Things that stand in several places, such as lamps, share one file.
+        file = rows[0][1].split("/")[-1] if rows else ""
         for end in ("", "_far"):
-            if (after / f"model_{name}{end}.js").exists():
-                put(f"model_{name}{end}.js", home)
-        rows = [[name, f"{home}/model_{name}", *row[2:9], gone, *row[10:]] for row in rows]
+            if (after / f"{file}{end}.js").exists():
+                put(f"{file}{end}.js", home)
+        rows = [[name, f"{home}/{file}", *row[2:9], gone, *row[10:]] for row in rows]
         at = next((i for i, row in enumerate(listed) if row[0] == name), len(listed))
         listed = [row for row in listed if row[0] != name]
         listed[at:at] = rows
