@@ -1,7 +1,8 @@
-"""Write the names of shops, pubs, cafés, restaurants, banks and pharmacies, for the page to put on the boards of the fronts.
+"""Write the names of shops, pubs, cafés, restaurants, banks and pharmacies, for the page to put on the boards of the
+fronts.
 
-Each name needs a ground floor front in the finished tiles that fits its place and its address, or it is left out. PIECES.md
-describes the files. Like names.py, this can add them to finished tiles. Give another extract as the first argument, and
+Each name needs a ground floor front in the finished tiles that fits its place and its address, or it is left out.
+PIECES.md describes the files. Like names.py, this can add them to finished tiles. Give another extract as the first argument, and
 --all to write the cells of every piece in index.js."""
 
 import argparse
@@ -23,15 +24,15 @@ MEALS = ("pub", "cafe", "restaurant", "bar", "fast_food", "bank", "pharmacy", "i
 OUTSIDE, DEEP, STREET = 4, 25, 28
 # A wall that runs across its street counts as this much further away from it.
 ACROSS = 12
-# The page draws a board from LOW to HIGH below the top of the ground floor, where that is at least STOREY high, and THICK
-# in front of walls at least SHORT wide. See shopfront() in viewer/src/doors.js.
+# The page draws a board from LOW to HIGH below the top of the ground floor, where that is at least STOREY high, and
+# THICK in front of walls at least SHORT wide. See shopfront() in viewer/src/doors.js.
 LOW, HIGH, STOREY, THICK, SHORT = .68, .08, 2.4, .12, 1.5
 # The ground floor of a building whose tiles do not say how high it is.
 GROUND = 3.5
 # Each shop has at least LEAST of its wall, and its name goes no further than REACH from it.
 LEAST, REACH = 2.2, 6
-# A capital is CAPITAL of the height of the board, a letter LETTER wide for each metre of it, and EDGE stays free at each end.
-# A name that needs capitals under SMALL does not fit.
+# A capital is CAPITAL of the height of the board, a letter LETTER wide for each metre of it, and EDGE stays free at each
+# end. A name that needs capitals under SMALL does not fit.
 CAPITAL, LETTER, EDGE, SMALL = .53, .68, .2, .14
 LIGHT, DARK = 0xf2ead8, 0x1d1d1b
 # The colours of a board where the building has none.
@@ -76,8 +77,9 @@ def numbers(text):
 def on_ground(tags):
     """Whether a shop is on the ground floor, as far as OSM says."""
     levels = str(tags.get("level", tags.get("addr:floor", ""))).split(";")
-    return (not levels[0] or any(re.fullmatch(r"0(\.0|\.5)?|G|ground", level.strip()) for level in levels)) and not (
-        tags.get("location") == "underground" or tags.get("indoor") == "yes" or str(tags.get("layer", 0)).startswith("-"))
+    if tags.get("location") == "underground" or tags.get("indoor") == "yes" or str(tags.get("layer", 0))[0] == "-":
+        return False
+    return not levels[0] or any(re.fullmatch(r"0(\.0|\.5)?|G|ground", level.strip()) for level in levels)
 
 
 def shops(extract):
@@ -171,9 +173,9 @@ def place(tags, point, near, streets):
 class Houses:
     """The house numbers of the buildings."""
     def __init__(self, extract):
-        found = [(numbers(tags["addr:housenumber"]), plain(tags.get("addr:street", "")), shape.buffer(0)) for tags, shape in
-                 read(extract, "multipolygons", "building IS NOT NULL AND other_tags LIKE '%\"addr:housenumber\"%'")
-                 if "addr:housenumber" in tags]
+        where = "building IS NOT NULL AND other_tags LIKE '%\"addr:housenumber\"%'"
+        found = [(numbers(tags["addr:housenumber"]), plain(tags.get("addr:street", "")), shape.buffer(0))
+                 for tags, shape in read(extract, "multipolygons", where) if "addr:housenumber" in tags]
         self.rows, self.tree = found, s.STRtree([shape for *_, shape in found])
 
     def refuse(self, tags, point):
@@ -274,7 +276,8 @@ def main(extract, every):
     path.write_text(f"showMap({json.dumps(value, separators=(',', ':'))})\n")
     for reason, count in why.most_common():
         print(f"{count} names left out {reason}")
-    print(f"{sum(map(len, signs.values()))} names on fronts, {sum(sizes) / 1e6:.2f} MB, the largest {max(sizes) / 1e3:.0f} kB")
+    print(f"{sum(map(len, signs.values()))} names on fronts, {sum(sizes) / 1e6:.2f} MB, "
+          f"the largest {max(sizes) / 1e3:.0f} kB")
 
 
 if __name__ == "__main__":
