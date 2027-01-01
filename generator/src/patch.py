@@ -612,8 +612,8 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path, help="the new copy")
     parser.add_argument("--code", help="the commit that built the map, where the map does not say it")
     parser.add_argument("--ground", action="store_true", help="let the place change the ground")
-    parser.add_argument("--fix", help="a commit with other code for the build that has the place, which brings a fix of "
-                        "the generator into the map round it")
-    parser.add_argument("--again", action="store_true", help="use the builds of the last run, after a change of this file")
+    parser.add_argument("--fix", help="a commit with other code for the build that has the place, which brings a "
+                        "fix of the generator into the map round it")
+    parser.add_argument("--again", action="store_true", help="use the last two builds, after a change of this file")
     options = parser.parse_args()
     main(options.place, options.source, options.target, options.code, options.ground, options.fix, options.again)
