@@ -89,6 +89,8 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 
 Not in the order yet:
 
+- [ ] Engine request, 2027-01-01. Smooth the road and pavement outlines together on tight bends and islands, including Bank near E532696 N181121 and the bend near E530560 N181950. Keep the dropped crossings and tactile strips aligned. The viewer can mitre a stone on each existing face. Rounding the bend there would leave wedges against the original road, paving and collision surfaces. At junctions the nearest street in the metre guide can also change halfway across a slab. Give each continuous stretch of pavement a consistent bearing where possible within the existing guide. Agree any format change first.
+
 - [ ] A brown piece of deck wall sticks out of the Shard's glass at its cut corner, near E532898 N180161.
 - [ ] A slot half a metre wide and 1.9 m deep beside the deck at E529080 N177417, and a building pit drawn too deep at E528907 N177405, both by Circus Road South.
 - [ ] Real low ground away from bridges is still filled, such as the Tower moat, which is drawn up to 7 m too high at E533665 N180686. The bare ground also has false pits, so a fix has to test it against the first return.

@@ -95,7 +95,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
   }
   // Only a script can read a file from disk. From a server the worker fetches it.
   const source = async (path, kind) => location.protocol === 'file:' ? { encoded: await read(path, kind) } : { url: new URL(path, document.baseURI).href };
-  function groundMesh({ positions, colour, normals, index, levels, split, step, distant, bounds }, x, z) {
+  function groundMesh({ positions, colour, normals, index, levels, split, step, distant, bounds, kerbs }, x, z) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 4, true));
     geometry.setAttribute('color', new THREE.BufferAttribute(colour, 4, true).onUpload(release));
@@ -118,6 +118,18 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
       return mesh;
     });
     if (split < index.length) mesh.add(decks);
+    if (kerbs) {
+      // Visual only. Discard the CPU copy once the graphics card has the stone profiles.
+      const strip = new THREE.BufferGeometry();
+      bound(strip, bounds);
+      strip.setAttribute('position', new THREE.BufferAttribute(kerbs.positions, 3, true).onUpload(release));
+      strip.setAttribute('color', new THREE.BufferAttribute(kerbs.colour, 3, true).onUpload(release));
+      strip.setIndex(new THREE.BufferAttribute(kerbs.index, 1).onUpload(release));
+      const stones = new THREE.Mesh(strip, surfaces.kerb);
+      stones.raycast = () => {};
+      stones.receiveShadow = true;
+      mesh.add(stones);
+    }
     decks.castShadow = decks.receiveShadow = true;
     mesh.userData.water = levels.some(level => wet.some(kind => level[kind]));
     mesh.position.set(x, 0, z);
