@@ -1,0 +1,132 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-soas",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529893, 182043]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/soas.glb",
+        "sha256": "d37e62beffff6a1ea017aec17fee2e9cb992e288beaedf8b849e9f8d434f0e0c",
+        "far": "models/soas-far.glb",
+        "far_sha256": "c314c3d660aac5e44220f6c4a9fe3d442933a751f64acab7c7aaaf82cbfb107d",
+        "landmark": true,
+        "replaces": {
+          "way/875554592": 3,
+          "way/40768584": 16,
+          "relation/11920538": 2,
+          "way/331140098": 12,
+          "way/557159384": 2,
+          "way/557495164": 3,
+          "way/557495197": 3,
+          "way/557495199": 2,
+          "way/557495200": 4,
+          "way/557495201": 2,
+          "way/557495202": 3,
+          "way/868435458": 3,
+          "way/868435459": 2,
+          "way/868435460": 2,
+          "way/875554602": 1,
+          "way/875554603": 1,
+          "way/875554604": 2,
+          "way/875554605": 1,
+          "way/875554606": 2,
+          "way/875554607": 1,
+          "way/875554608": 1,
+          "way/875554609": 2,
+          "way/875554611": 2,
+          "way/875554612": 2,
+          "way/875554613": 2,
+          "way/875554614": 2,
+          "way/875554615": 2,
+          "way/875554616": 2,
+          "way/875554617": 1
+        },
+        "source": "OSM ways 40768584 and 875554592 with their parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed. One photo from Torrington Square was measured together with the plan and gives the storeys.",
+        "reason": "The concrete frame of Denys Lasdun with its corner boxes and glass wings, and the brick College Buildings of Charles Holden with the round end on Russell Square",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:SOAS_Building_2025-03-08.jpg",
+            "author": "Eden, Janine and Jim",
+            "date": "2025-03-08 12:09:54",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:SOAS_from_Torrington_Square.jpg",
+            "author": "Philafrenzy",
+            "date": "2017-10-31 12:26:16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:SOAS_north_Russell_Square_(cropped).JPG",
+            "author": "Philafrenzy",
+            "date": "2016-03-05 17:22:26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:School_of_Oriental_%26_African_Studies,_London_02.JPG",
+            "author": "Philafrenzy",
+            "date": "2016-03-05 17:24:01",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:SOAS_-_Celebrating_100_Years_(25480643492).jpg",
+            "author": "Alan Stanton",
+            "date": "2016-02-07 14:55",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:SOAS_-_geograph.org.uk_-_1105155.jpg",
+            "author": "Basher Eyre",
+            "date": "2009-01-02",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:-sunnyafternoon_at_School_or_Oriental_and_African_Studies_(SOAS),_University_of_London._(35176320536).jpg",
+            "author": "Cantavestrella",
+            "date": "2017-06-10 15:15",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-soas-gallery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529930, 181982]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/soas-gallery.glb",
+        "sha256": "9eec99d9d24d66b2c4859d41081280e6182a6ca9236630cd8e27d08fd7e68051",
+        "far": "models/soas-gallery-far.glb",
+        "far_sha256": "f6de485f701e46c3ee09b28e12dcc4391c07c20150d9393b2ae56635ad058b04",
+        "replaces": {
+          "way/161195701": 15
+        },
+        "source": "OSM way/161195701 v15 for the plan and the Environment Agency LiDAR for the roofs. The photo listed shows only the portal, from the side. No photo has confirmed the rest, and all the windows are guessed.",
+        "reason": "The brick gallery opposite the College Buildings, with its white portal between two columns",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:SOAS_-_Celebrating_100_Years_(25480643492).jpg",
+            "author": "Alan Stanton",
+            "date": "2016-02-07 14:55",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

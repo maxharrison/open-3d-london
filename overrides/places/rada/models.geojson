@@ -1,0 +1,63 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-rada",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529742, 181977]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/rada.glb",
+        "sha256": "9d67f4ba6f37b0fa77dbcbc1e16fa009bbc6993fd510e28cde1bdb72c57e58f5",
+        "far": "models/rada-far.glb",
+        "far_sha256": "99e5ce32ef74e9302931ae2066c52da2807c401f6966b4767125ebd3d0a3a18e",
+        "replaces": {
+          "way/413975406": 8
+        },
+        "source": "OSM way/413975406 v8 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for both fronts. Two photos of Malet Street were measured together with the plan. The upper storeys on Gower Street are guessed.",
+        "reason": "A front of terracotta boards and curved green glass on Malet Street, and the stone front with its two figures on Gower Street",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:RADA,_London_01.JPG",
+            "author": "Philafrenzy",
+            "date": "2016-03-05 17:52:39",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:RADA_Theatre,_Malet_Street,_London.JPG",
+            "author": "Philafrenzy",
+            "date": "2013-06-18",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:RADATheatre.jpg",
+            "author": "unknown",
+            "date": "unknown",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:RADA_62_Gower_Street,_London_WC1E_6ED._Frontage_dates_from_1905.JPG",
+            "author": "Chemical Engineer",
+            "date": "2011-06-14",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Royal_Academy_of_Dramatic_Art_entrance_2025-10-24.jpg",
+            "author": "Matt Brown",
+            "date": "2025-10-24 17:22:08",
+            "licence": "CC BY 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}
