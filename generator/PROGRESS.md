@@ -4,23 +4,26 @@ The next task is first. Counts are for the central London rectangle, from the De
 
 ## Now
 
-- [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-- [ ] Put `london-7b` live together with Engine's new page.
-- [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
+In this order:
 
-- [ ] Version D, approved: the Charing Cross branch from Kennington to Euston and the Battersea branch. `feat/northern-line-fit` c824212 with `modeller-battersea` 5eb3354 and `modeller-euston-stair` 22a0c0d, which closes an open stair at Euston, has Embankment, Charing Cross, Goodge Street, Warren Street, Mornington Crescent, Nine Elms and Battersea Power Station. `feat/stations-west` has Waterloo, Leicester Square and Tottenham Court Road. With them come Four Casson Square and `dean-street-tcr`, which `generator-version-c` leaves out: take its folder from `modeller-bloomsbury` 855f0ec. Tell the coordinator first if the other western stations can come along.
-  - The southbound Bakerloo track must reach -11.43 m within 225 m of Embankment, for 4.45 m at the crossing before Waterloo.
-  - The District and Circle tracks come to 3.12 m apart near E530360 N180136, so they need one shared tunnel there.
-  - At E529174.83 N183414.44 the southbound Bank branch must stay at or below 3.32 m, under the northbound tunnel of Mornington Crescent.
-  - The Battersea branch, `modeller-battersea` 65a05ae with Nine Elms and Battersea Power Station, needs two changes in `lines.py`.
-    - Through routes at Kennington besides the loop, which stays. Northbound: Battersea 1, Nine Elms 1, Kennington 1. Southbound: Kennington 2, Nine Elms 2, Battersea 2. Now each end has one successor, and the loop takes both ends at Kennington.
-    - More distance where tunnels cross. With `ABOVE` 4.35 one crossing near Oval has only 4.354 m between the rails. With 4.60 the least is 4.532 m, near E530593 on the Victoria line. Decide whether 4.60 goes for all lines.
-    - `approaches` in `overrides/tools/tube_extension.py` tests both, without the loop. The last part of `models/NOTES.md` in `battersea-power-station-tube` says how. Tell Modeller the commit, who then tests the branch to its end.
+1. [ ] Thousands of real houses in the map. Shops are models made by agents, and the generator joins those of a square of 96 m into one pack. The page draws plain houses from short rows, which come from readings of photos. A proposal with numbers goes to the maintainer first.
+2. [ ] Put the places that are approved into the live map, as [PATCHING.md](PATCHING.md) says.
+3. [ ] A full build of the whole map, when enough has collected. It brings in what a patch leaves out:
+   - The piers of bridges stay out of openings. Now this is so only round Waterloo.
+   - Brick pavers on paved streets. That changes 25,760 tiles, about 5.5 GB.
+   - Deeper recesses in the fronts of the Barbican, if Modeller still wants them.
+   - Everything under **Faults to fix** that is done until then. Do those first that many people see.
+4. [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
+5. [ ] The heights of tracks. At 39 places two ends differ by more than 1 m, first 19.5 m at E538740 N184751 in Stratford. At 71 places a track climbs more than 1 m at over 10%.
+6. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
 
 ## Faults to fix
 
+- [ ] OSM is drawn up to 1.8 m beside the survey in some places. Modeller measured the shifts of all outlines within 300 m: Lamb's Conduit Street 1.8 m west, Brunswick Square 1.5 m east, Soho and Marylebone 1 m west, Holborn 1 m north, Fitzrovia 0.5 m west. It matters wherever the survey is read close to a wall, such as for roofs and the ground beside a house.
+- [ ] The far view still shows the generated building where a model has no far file, such as the 39 houses of Lamb's Conduit Street.
+- [ ] `check.py` of `waterloo-tube` stops at an entry without `level`, before it looks at the openings. That is Modeller's tool.
 - [ ] A part that lies 50 to 90% in one outline is drawn beside the outline and not instead of it, so two buildings stand in one place. `footprints` in `objects.py` gives a part to an outline only from 90%. There are 112 such parts, 76 of them with more than 40 m² in the outline, first way/755945975 at the Broadcast Centre, way/1490078695 at The Peninsula and way/1487969807 beside Liverpool Street station. Cut such a part out of the outline. Modeller found it.
 - [ ] Outlines that stand in one another. In the tiles of version C there are 1,371 pairs of building rows that share more than 60 m² over more than 3 m of height, 641 of them with roofs within 3 m of each other. Their walls show through each other. Some come from the parts above, others are mapped twice in OSM, such as way/40770466 and way/294894099 beside Heal's.
 - [ ] Parts with `indoor` are left out now. That takes 12 free shafts away, such as two in Oxford Street at E529829 N181334, and 43 lifts and 13 other parts inside a building. Nine of those have no `level`. Most are the mass of the building: 55 Broadway, way/409816768, and six at Lambeth Palace, relation/1403938. Keep parts without a `level` that are not a lift. After the next full build, look at both, and at the station roofs that had a lift above them.
@@ -100,6 +103,18 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2027-01-01: Shop names, real fronts and a handover
+
+- `shops.py` writes the names of shops for the boards of the fronts. [README.md](README.md#what-the-map-estimates) says how far to trust them. Checked in the page on Shaftesbury Avenue, Oxford Street and Lamb's Conduit Street.
+- 60 more places went into the live map by patches: the two halves of Bloomsbury, Old Street, Waterloo, four tunnel mouths and the 39 real fronts of Lamb's Conduit Street. `patch.py` can now take a building site away and keep the one file of several lamps.
+- Piers of bridges stay out of the ways down into a station.
+- A model can have 12 materials.
+- [PATCHING.md](PATCHING.md) says how to put places into the live map. `patch.sh` takes several places, and `release.sh`, `page.sh`, `release.py` and `walk.py` are new. Tested with a good map and with three faults of earlier maps, which they find.
+
+### 2026-12-29: Version D
+
+- The Charing Cross branch of the Northern line from Kennington to Euston, the Battersea branch, Leicester Square, Tottenham Court Road, Waterloo and King's Cross St Pancras, with trains on 22 tracks. Checked with walks from the street to the platforms and with rides by Engine.
 
 ### 2026-12-29: Names for a search
 
