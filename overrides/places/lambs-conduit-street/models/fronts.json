@@ -1,0 +1,1031 @@
+{
+ "credit": "Read from photos on Mapillary (https://www.mapillary.com), CC BY-SA 4.0. The authors are with each front.",
+ "fronts": [
+  {
+   "no": "31",
+   "wall": [
+    1.1,
+    7.6
+   ],
+   "base": -0.1,
+   "top": 15.1,
+   "material": "brick",
+   "colour": "#7d6f62",
+   "floors": [
+    {
+     "windows": [
+      [
+       2.67,
+       3.95,
+       4.7,
+       7.15
+      ],
+      [
+       5.22,
+       6.5,
+       4.72,
+       7.23
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#f0f0f0",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       2.6,
+       3.92,
+       8.85,
+       10.88
+      ],
+      [
+       5.15,
+       6.47,
+       8.95,
+       10.95
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#f0f0f0",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       2.57,
+       3.92,
+       12.67,
+       14.0
+      ],
+      [
+       5.1,
+       6.45,
+       12.77,
+       14.12
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      2
+     ],
+     "frame": "#f0f0f0",
+     "trim": "none",
+     "trim_colour": null
+    }
+   ],
+   "bands": [
+    [
+     4.43,
+     4.66,
+     "#e6e6e8"
+    ],
+    [
+     11.48,
+     12.08,
+     "#cbc7c3"
+    ]
+   ],
+   "ground": {
+    "colour": "#40639c",
+    "windows": [
+     [
+      3.1,
+      4.05,
+      0.5,
+      2.25
+     ],
+     [
+      4.25,
+      5.3,
+      0.5,
+      2.25
+     ],
+     [
+      2.2,
+      5.3,
+      2.48,
+      3.1
+     ],
+     [
+      5.67,
+      6.7,
+      2.4,
+      3.25
+     ]
+    ],
+    "doors": [
+     [
+      2.05,
+      2.98,
+      -0.05,
+      2.2,
+      "#5a3a24"
+     ],
+     [
+      5.67,
+      6.72,
+      -0.1,
+      2.3,
+      "#1548b0"
+     ]
+    ],
+    "sign": {
+     "box": [
+      1.25,
+      7.5,
+      3.55,
+      4.35
+     ],
+     "colour": "#40639c",
+     "name": "Norfolk Natural Living",
+     "letters": "#ffffff"
+    },
+    "awning": [
+     1.93,
+     5.5,
+     3.07,
+     3.58,
+     "#eef0f6",
+     "#6478a0"
+    ]
+   },
+   "railings": false,
+   "unsure": [
+    "The right window on each upper floor is mostly behind leaves; its right edge, the sill and the top floor one are estimated from the left window",
+    "The right end of the upper wall is hidden by the tree and taken from the shopfront",
+    "The pane count of the top floor",
+    "The end of the shop name is hidden in the first picture; the second shows LIVING"
+   ],
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1523070542447584",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1399591292043533",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "no": "36",
+   "wall": [
+    3.2,
+    7.65
+   ],
+   "base": 0.72,
+   "top": 9.27,
+   "material": "brick",
+   "colour": "#b08f5c",
+   "floors": [
+    {
+     "windows": [
+      [
+       4.15,
+       4.9,
+       3.1,
+       4.75
+      ],
+      [
+       6.08,
+       6.87,
+       3.1,
+       4.78
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      2,
+      4
+     ],
+     "frame": "#f2f2f0",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       4.15,
+       4.9,
+       5.66,
+       6.87
+      ],
+      [
+       6.13,
+       6.88,
+       5.7,
+       6.95
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#f2f2f0",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       4.15,
+       4.9,
+       7.75,
+       8.54
+      ],
+      [
+       6.15,
+       6.9,
+       7.85,
+       8.62
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      2
+     ],
+     "frame": "#f2f2f0",
+     "trim": "none",
+     "trim_colour": null
+    }
+   ],
+   "bands": [
+    [
+     5.49,
+     5.55,
+     "#6e5b3e"
+    ],
+    [
+     3.02,
+     3.09,
+     "#8d9196"
+    ]
+   ],
+   "ground": {
+    "colour": "#1f5078",
+    "windows": [
+     [
+      4.53,
+      6.55,
+      1.25,
+      2.5
+     ]
+    ],
+    "doors": [
+     [
+      4.02,
+      4.52,
+      1.0,
+      2.15,
+      "#163c5a"
+     ],
+     [
+      6.56,
+      7.15,
+      0.95,
+      2.15,
+      "#1b2c3a"
+     ]
+    ],
+    "sign": {
+     "box": [
+      3.65,
+      7.45,
+      2.62,
+      3.0
+     ],
+     "colour": "#15334e",
+     "name": "Talisman Gallery",
+     "letters": "#f0f0ea"
+    },
+    "awning": null
+   },
+   "railings": false,
+   "unsure": [
+    "A sign pole hides the right edge of the right windows and most of the right door",
+    "Each first floor window stands in a shallow blind arch of the same brick, which reaches about 5.3 m",
+    "The pane count of the top floor"
+   ],
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1048534300877950",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2473327873169208",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "no": "37",
+   "wall": [
+    1.5,
+    8.1
+   ],
+   "base": -0.05,
+   "top": 14.4,
+   "material": "brick",
+   "colour": "#77614f",
+   "floors": [
+    {
+     "windows": [
+      [
+       2.18,
+       3.23,
+       4.88,
+       7.06
+      ],
+      [
+       4.23,
+       5.3,
+       4.93,
+       7.18
+      ],
+      [
+       6.3,
+       7.42,
+       4.98,
+       7.3
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#dcd8d2",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       2.12,
+       3.18,
+       8.62,
+       10.48
+      ],
+      [
+       4.17,
+       5.25,
+       8.7,
+       10.62
+      ],
+      [
+       6.25,
+       7.38,
+       8.8,
+       10.76
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#dcd8d2",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       2.05,
+       3.13,
+       12.02,
+       13.27
+      ],
+      [
+       4.05,
+       5.15,
+       12.18,
+       13.42
+      ],
+      [
+       6.25,
+       7.37,
+       12.35,
+       13.62
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      2
+     ],
+     "frame": "#dcd8d2",
+     "trim": "brick",
+     "trim_colour": "#9c5f4e"
+    }
+   ],
+   "bands": [
+    [
+     4.43,
+     4.6,
+     "#dcdcde"
+    ],
+    [
+     4.6,
+     4.88,
+     "#7f8895"
+    ],
+    [
+     11.25,
+     11.72,
+     "#cfcdc7"
+    ]
+   ],
+   "ground": {
+    "colour": "#dadadd",
+    "windows": [
+     [
+      2.2,
+      3.38,
+      1.05,
+      3.27
+     ],
+     [
+      4.2,
+      5.43,
+      1.05,
+      3.32
+     ],
+     [
+      6.2,
+      7.45,
+      3.33,
+      3.7
+     ]
+    ],
+    "doors": [
+     [
+      6.27,
+      7.42,
+      0.42,
+      2.72,
+      "#35292c"
+     ]
+    ],
+    "sign": null,
+    "awning": null
+   },
+   "railings": true,
+   "unsure": [
+    "The red brick on the top floor is only an arch over each window, not at the sides",
+    "The brick of the top floor is lighter, about #9a8468",
+    "The left end of the upper wall has no clear line"
+   ],
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1332683218582132",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=944051952041057",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "no": "55",
+   "wall": [
+    0.95,
+    8.1
+   ],
+   "base": -0.15,
+   "top": 13.93,
+   "material": "brick",
+   "colour": "#927a5c",
+   "floors": [
+    {
+     "windows": [
+      [
+       2.35,
+       3.65,
+       4.13,
+       6.17
+      ],
+      [
+       5.13,
+       6.43,
+       4.06,
+       6.07
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#f0eeea",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       2.47,
+       3.75,
+       7.5,
+       9.47
+      ],
+      [
+       5.2,
+       6.53,
+       7.38,
+       9.35
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#f0eeea",
+     "trim": "none",
+     "trim_colour": null
+    },
+    {
+     "windows": [
+      [
+       2.55,
+       3.85,
+       10.6,
+       12.25
+      ],
+      [
+       5.32,
+       6.6,
+       10.48,
+       12.13
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#f0eeea",
+     "trim": "none",
+     "trim_colour": null
+    }
+   ],
+   "bands": [
+    [
+     6.25,
+     6.37,
+     "#8f8578"
+    ]
+   ],
+   "ground": {
+    "colour": "#1b1c20",
+    "windows": [
+     [
+      2.35,
+      4.5,
+      0.5,
+      2.6
+     ],
+     [
+      4.6,
+      5.85,
+      0.5,
+      2.6
+     ],
+     [
+      6.42,
+      7.23,
+      1.98,
+      2.5
+     ]
+    ],
+    "doors": [
+     [
+      1.15,
+      2.25,
+      0.0,
+      2.6,
+      "#121316"
+     ],
+     [
+      6.38,
+      7.23,
+      -0.2,
+      1.85,
+      "#181a20"
+     ]
+    ],
+    "sign": {
+     "box": [
+      0.85,
+      6.03,
+      2.75,
+      3.85
+     ],
+     "colour": "#1b1c20",
+     "name": "huckle",
+     "letters": "#f4f4f4"
+    },
+    "awning": null
+   },
+   "railings": false,
+   "unsure": [
+    "The left end of the upper wall: the roof steps at 1.15 m, the shopfront starts at 0.85 m",
+    "The shop door at the left is dark and its edges are hard to see",
+    "The house door at the right stands in a white surround from 6.0 to 7.8 m, with a blank white board above it from 2.6 to 3.65 m",
+    "Each first floor window stands in a blind arch of the same brick, which reaches about 6.9 m; the level strip stops at the arches"
+   ],
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1613841186973497",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=27767861519510515",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "no": "60",
+   "wall": [
+    2.9,
+    8.5
+   ],
+   "base": 0.45,
+   "top": 13.5,
+   "material": "brick",
+   "colour": "#b0945f",
+   "floors": [
+    {
+     "windows": [
+      [
+       4.28,
+       5.25,
+       4.1,
+       5.85
+      ],
+      [
+       6.35,
+       7.35,
+       4.14,
+       5.9
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "hood",
+     "trim_colour": "#f2f2f2"
+    },
+    {
+     "windows": [
+      [
+       4.13,
+       5.13,
+       7.06,
+       8.5
+      ],
+      [
+       6.26,
+       7.25,
+       7.12,
+       8.53
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "brick",
+     "trim_colour": "#b5604c"
+    },
+    {
+     "windows": [
+      [
+       4.05,
+       5.06,
+       9.82,
+       11.13
+      ],
+      [
+       6.18,
+       7.18,
+       9.84,
+       11.17
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "brick",
+     "trim_colour": "#b5604c"
+    }
+   ],
+   "bands": [
+    [
+     6.82,
+     6.9,
+     "#5e4f3d"
+    ],
+    [
+     12.05,
+     12.48,
+     "#8f7d6e"
+    ],
+    [
+     12.55,
+     12.83,
+     "#f4eeee"
+    ]
+   ],
+   "ground": {
+    "colour": "#0f6e52",
+    "windows": [
+     [
+      4.6,
+      7.22,
+      1.15,
+      3.0
+     ],
+     [
+      7.37,
+      8.12,
+      2.72,
+      3.12
+     ],
+     [
+      8.25,
+      8.5,
+      1.2,
+      3.12
+     ],
+     [
+      3.4,
+      4.33,
+      2.55,
+      2.97
+     ]
+    ],
+    "doors": [
+     [
+      3.5,
+      4.33,
+      0.5,
+      2.4,
+      "#262c33"
+     ],
+     [
+      7.4,
+      8.18,
+      0.5,
+      2.5,
+      "#0f6e52"
+     ]
+    ],
+    "sign": {
+     "box": [
+      3.2,
+      8.58,
+      3.18,
+      3.77
+     ],
+     "colour": "#f1e8c6",
+     "name": "Boutalls Pharmacy",
+     "letters": "#0d5c44"
+    },
+    "awning": null
+   },
+   "railings": false,
+   "unsure": [
+    "A man hides the lower part of the left door",
+    "The red brick is only a flat arch over each window, with a white keystone",
+    "The panes of the top floor are overexposed"
+   ],
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1029305853021827",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=2912645745734973",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  },
+  {
+   "no": "66",
+   "wall": [
+    3.15,
+    7.4
+   ],
+   "base": 0.62,
+   "top": 12.13,
+   "material": "brick",
+   "colour": "#94794f",
+   "floors": [
+    {
+     "windows": [
+      [
+       4.15,
+       4.97,
+       4.25,
+       5.9
+      ],
+      [
+       5.65,
+       6.46,
+       4.27,
+       5.91
+      ]
+     ],
+     "head": "segment",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "brick",
+     "trim_colour": "#b5623f"
+    },
+    {
+     "windows": [
+      [
+       4.03,
+       4.87,
+       7.1,
+       8.43
+      ],
+      [
+       5.57,
+       6.4,
+       7.13,
+       8.43
+      ]
+     ],
+     "head": "segment",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "brick",
+     "trim_colour": "#b5623f"
+    },
+    {
+     "windows": [
+      [
+       3.97,
+       4.8,
+       9.8,
+       10.92
+      ],
+      [
+       5.5,
+       6.32,
+       9.8,
+       10.92
+      ]
+     ],
+     "head": "segment",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "brick",
+     "trim_colour": "#b5623f"
+    }
+   ],
+   "bands": [
+    [
+     6.28,
+     6.43,
+     "#b39a8a"
+    ],
+    [
+     8.85,
+     9.42,
+     "#8a5040"
+    ],
+    [
+     11.52,
+     11.68,
+     "#9a7a6c"
+    ],
+    [
+     11.68,
+     12.08,
+     "#ab6a50"
+    ]
+   ],
+   "ground": {
+    "colour": "#e6e6e8",
+    "windows": [
+     [
+      4.4,
+      5.75,
+      1.25,
+      3.15
+     ],
+     [
+      5.9,
+      7.25,
+      1.28,
+      3.15
+     ],
+     [
+      3.5,
+      4.23,
+      2.15,
+      3.2
+     ]
+    ],
+    "doors": [
+     [
+      3.5,
+      4.32,
+      0.62,
+      2.08,
+      "#e2e6e6"
+     ]
+    ],
+    "sign": {
+     "box": [
+      3.4,
+      7.3,
+      3.38,
+      3.76
+     ],
+     "colour": "#f2f0ee",
+     "name": "Holborn Medical Centre",
+     "letters": "#1c1c1c"
+    },
+    "awning": null
+   },
+   "railings": false,
+   "unsure": [
+    "The left end: a red brick pilaster from 3.05 to 3.4 m is shared with the left neighbour",
+    "A red brick pilaster stands at the right end from 7.05 to 7.4 m",
+    "A seated man hides the lower left of the glazed door"
+   ],
+   "photos": [
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1030067216402186",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    },
+    {
+     "page": "https://www.mapillary.com/app/?pKey=1037163562052767",
+     "author": "cernbyln",
+     "date": "2026-06-13",
+     "licence": "CC BY-SA 4.0"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,253 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-lambs-conduit-31",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530646,
+          181948
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lambs-conduit-31.glb",
+        "sha256": "606931da5e287a65c8adee7dd64184720160d79120089895efd087745e3c7b47",
+        "replaces": {
+          "way/301111516": 3
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                530647.94,
+                181946.44
+              ],
+              [
+                530646.96,
+                181948.97
+              ]
+            ],
+            "base": 2.27,
+            "height": 2.77
+          }
+        ],
+        "source": "OSM way/301111516 v3 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
+        "photos": [
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1523070542447584",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1399591292043533",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "A real front on Lamb's Conduit Street, read from a photo. The back is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-lambs-conduit-36",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530661,
+          181946
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lambs-conduit-36.glb",
+        "sha256": "e73f3ec3b460967a5dcf136d47a53b50402d8467843e287a1cc539d804842c42",
+        "replaces": {
+          "way/301105214": 4
+        },
+        "source": "OSM way/301105214 v4 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
+        "photos": [
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1048534300877950",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://www.mapillary.com/app/?pKey=2473327873169208",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "A real front on Lamb's Conduit Street, read from a photo. The back is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-lambs-conduit-37",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530640,
+          181964
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lambs-conduit-37.glb",
+        "sha256": "ffed62584c4720966d32cb2825d9fcfa93789f7e138fc689f6c71b1f90f5d516",
+        "replaces": {
+          "way/301111510": 4
+        },
+        "barriers": [
+          {
+            "line": [
+              [
+                530641.83,
+                181961.56
+              ],
+              [
+                530640.21,
+                181965.47
+              ]
+            ],
+            "base": 0.18,
+            "height": 1.28
+          }
+        ],
+        "source": "OSM way/301111510 v4 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
+        "photos": [
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1332683218582132",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://www.mapillary.com/app/?pKey=944051952041057",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "A real front on Lamb's Conduit Street, read from a photo. The back is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-lambs-conduit-55",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530618,
+          182021
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lambs-conduit-55.glb",
+        "sha256": "02cefa827920f0a2ef0e5c18ba337f4466bec2d256f166b0ed3f48e987583379",
+        "replaces": {
+          "way/301111478": 8
+        },
+        "source": "OSM way/301111478 v8 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
+        "photos": [
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1613841186973497",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://www.mapillary.com/app/?pKey=27767861519510515",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "A real front on Lamb's Conduit Street, read from a photo. The back is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-lambs-conduit-60",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530628,
+          182031
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lambs-conduit-60.glb",
+        "sha256": "307625a90afa8794dff6d0382a54321e139b95b63e27e7ffa376e1f078933afc",
+        "replaces": {
+          "way/301101551": 5
+        },
+        "source": "OSM way/301101551 v5 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
+        "photos": [
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1029305853021827",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://www.mapillary.com/app/?pKey=2912645745734973",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "A real front on Lamb's Conduit Street, read from a photo. The back is a guess."
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-lambs-conduit-66",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          530621,
+          182049
+        ]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/lambs-conduit-66.glb",
+        "sha256": "baa2a985d7ede4a8c9393b5964a4510967758e6d6c4a2a8208393cbe59a7c557",
+        "replaces": {
+          "way/807366188": 2
+        },
+        "source": "OSM way/807366188 v2 for the plan and the name, EA 1 m LiDAR for the heights, and the listed photo for the front.",
+        "photos": [
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1030067216402186",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://www.mapillary.com/app/?pKey=1037163562052767",
+            "author": "cernbyln",
+            "date": "2026-06-13",
+            "licence": "CC BY-SA 4.0"
+          }
+        ],
+        "reason": "A real front on Lamb's Conduit Street, read from a photo. The back is a guess."
+      }
+    }
+  ]
+}
