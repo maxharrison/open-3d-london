@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Keep walks from the Thames off the platforms below Embankment
+
+When looking for dry ground from the river, skip a floor more than 3 m below the target if a street lies above it. Starts with a known platform still use their own height.
+
+In offline Chrome the menu and key 1 both put all three river starts on dry ground instead of a platform. All five Battersea and Warren Street checks passed with the corrected street heights. All 916 starts over tunnels and stations passed with a short run. Four runs descended more than 2.5 m after starting. All four did the same before the change and ended on dry floors.
+
 ### 2027-01-01: Bring trains to lone walkers at short first stops
 
 Show a train as its trip begins even within 150 m of a lone walker. Set the solo clock once for the nearest platform and let it run between trains. With a held clock, two trains served each of 74 platforms. The longest first wait for open doors was 27.1 s. Two clients agreed at all 666 samples of a shared clock.
