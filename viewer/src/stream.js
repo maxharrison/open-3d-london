@@ -262,8 +262,16 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
     while (pending < FILES && queue.length) load(queue.shift());
   }
 
+  const previous = new THREE.Vector3(), ahead = new THREE.Vector3();
+  let last = 0;
   // Decide what to show and what to load. Go on with the simple version of a cell until all of the full one is there.
   function update(eye, frustum) {
+    // Ask for fine ground half a second ahead, up to 80 m. Ignore jumps and the first frame after a rest.
+    const now = performance.now(), elapsed = now - last;
+    const moving = elapsed > 0 && elapsed < 100 && eye.distanceToSquared(previous) < 100;
+    if (moving) ahead.subVectors(eye, previous).multiplyScalar(500 / elapsed).clampLength(0, 80).add(eye);
+    previous.copy(eye);
+    last = now;
     queue = [];
     const want = (item, wanted, distance) => {
       item.wanted = wanted;
@@ -283,7 +291,8 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, piec
         const detailed = (keep || away < detail.fine) && (looked || away < 180);
         // A cell shows once all of its tiles are there. Turning round finds coarse ground everywhere, and detailed ground a
         // moment later.
-        tile.ahead = !detailed && !keep && Boolean(soon) && tile.box.distanceToPoint(soon) < 120;
+        tile.ahead = !detailed && !keep && (Boolean(soon) && tile.box.distanceToPoint(soon) < 120 ||
+          moving && close && looked && away < detail.fine + 80 && tile.box.distanceToPoint(ahead) < detail.fine);
         want(tile, close && (detailed || keep || tile.ahead ? 1 : 8), (tile.ahead ? LATE - 1000 : away + late) + (detailed && tile.mesh ? 100 : 0));
       }
       const full = cell.near.mesh && cell.tiles.every(tile => tile.mesh), simple = cell.far.mesh;

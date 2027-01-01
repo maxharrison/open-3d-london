@@ -56,6 +56,6 @@ export function within(work, seconds = 120) {
   const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('This took too long')), 1000 * seconds); });
   return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
-export const bytesOf = encoded => Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+export const bytesOf = encoded => Uint8Array.fromBase64 ? Uint8Array.fromBase64(encoded) : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
 export const readJson = async (path, kind) =>
   new Response(new Blob([bytesOf(await read(path, kind))]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
