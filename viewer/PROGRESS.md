@@ -46,6 +46,14 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Give raised kerbs a granite top
+
+From the detailed tile's paired faces, make a 22 cm cap with a bevel, mitred corners, 90 cm joints and a dark gutter. Skip drops below 4 cm and stair risers. Slabs use the existing guide's full angle. Sharp bends and sudden changes of guide direction at junctions remain with Generator. Joint spacing restarts at tile boundaries.
+
+Checked six street views and the Bank junction from above. In 64 detailed tiles the collision arrays matched exactly. On Ebury Street a walk and a turning drive up the kerb gave matching positions before and after. Offline build and Chrome console clean. The stone top sits 1 cm above the pavement with a depth offset. Local slopes can still cut into it.
+
+Alternating Chrome M5 Metal at 1280 × 800 on two walks, two drives and a whole-city turn gave median route times in ms of 8.7 / 9.9 / 10.4 before and 9.0 / 9.5 / 11.7 after on Low / Medium / High. Median p95 changed from 12.0 / 14.2 / 13.1 to 11.8 / 15.0 / 14.9. Some detail loaded during movement. Low parity unconfirmed and High slower. Across 64 tiles with three timed passes, median worker shaping rose from 5.32 to 6.30 ms and p95 from 9.57 to 10.04. Mean retained ground buffers per tile after upload changed from 981 to 955 KiB CPU and 1375 to 1546 KiB GPU, by array size. One additional draw per detailed tile with stonework.
+
 ### 2027-01-01: Soften the Thames at a distance
 
 On top of Clear day and roads, fade fine waves as their size falls below a few pixels. Reflect more sky at shallow angles, tint the silt brown-green and confine the bright band to the direction of the sun. The wave scale and reflection changes also affect still water.
