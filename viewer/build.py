@@ -22,13 +22,17 @@ if link.is_symlink() or link.exists():
 link.symlink_to(three)
 
 
+# The published map has the data of the contribution map.
+contribute = sys.argv[1:] == ["--page-only"] or Path("out/contribute/index.js").is_file()
+
 # The page shows the prompt for AI agents from the contributing guide.
 prompt = (viewer.parents[1] / "CONTRIBUTING.md").read_text().split("```text\n")[1].split("\n```")[0]
 
 
 def bundle(entry):
     return subprocess.run(["esbuild", viewer / entry, "--bundle", "--minify", "--format=iife", "--target=es2022",
-                           "--legal-comments=none", "--log-level=warning", f"--define:PROMPT={json.dumps(prompt)}"],
+                           "--legal-comments=none", "--log-level=warning", f"--define:PROMPT={json.dumps(prompt)}",
+                           f"--define:CONTRIBUTE={json.dumps(contribute)}"],
                           env=os.environ | {"NODE_PATH": str(modules.resolve())},
                           capture_output=True, text=True, check=True).stdout
 
@@ -41,3 +45,8 @@ with Path("out/map.html").open("w") as page:
     print("const workerCode =", json.dumps(bundle("worker.js")).replace("</", "<\\/"), ";", file=page)
     print(bundle("main.js"), file=page)
     print('</script><script src="tiles/index.js"></script>', file=page)
+if contribute:
+    folder = Path("out/contribute")
+    folder.mkdir(exist_ok=True)
+    (folder / "index.html").write_text((viewer.parent / "contribute/index.html").read_text())
+    (folder / "app.js").write_text(bundle("../contribute/map.js"))

@@ -1,3 +1,4 @@
+import { contributionPath } from './contribute.js';
 import { privacy } from './updates.js';
 
 // The page about the map in the menu: what it is, and whom to thank. The README has the same credits.
@@ -51,12 +52,12 @@ export const github = SOURCE && `<a class="mark" href="${SOURCE}" target="_blank
 // PROMPT from CONTRIBUTING.md.
 export const card = SOURCE && `
   <h2>Help model London</h2>
-  <p>Most of the city is generated from OpenStreetMap, so most buildings are only an estimate. The latest AI models are very good
-    at 3D modelling. With open data and photos, we can get London right, building by building.</p>
+  ${CONTRIBUTE ? `<p>Choose a building on the <a href="${contributionPath}">contribution map</a> to see who made it or get a modelling prompt for your AI coding agent.</p>` : `<p>Most of the city is generated from OpenStreetMap, so most buildings are only an estimate. The latest AI models are very good
+    at 3D modelling. With open data and photos, we can get London right, building by building.</p>`}
   <div class="more"><div>
     <pre>${PROMPT}</pre>
     <p>Paste it into your AI coding agent, such as Claude Code or Codex. ${link(SOURCE + '/blob/main/CONTRIBUTING.md', 'Contributing guide')}</p>
   </div></div>
-  <button class="copy">Show prompt</button>
+  <button class="copy">${CONTRIBUTE ? 'General prompt' : 'Show prompt'}</button>
   <a class="github" href="${SOURCE}" target="_blank" rel="noopener">${MARK}GitHub</a>
   ${ARTICLE && `<p>${link(ARTICLE, 'How it was built')}</p>`}`;

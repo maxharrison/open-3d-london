@@ -1,3 +1,5 @@
+import { buildingAt, contributionPath } from './contribute.js';
+
 export function setupControls({ renderer, camera, controls, area, kinds, kindOf, origin, redraw, travel, ui }) {
   const labels = {
     trees: 'Mapped tree · estimated canopy', buildings: 'Building · OSM footprint and modelled façade',
@@ -39,9 +41,31 @@ export function setupControls({ renderer, camera, controls, area, kinds, kindOf,
       prompt('Copy this map reference', reference);
     }
   });
-  controls.addEventListener('tap', ({ x, y }) => {
+  let inspection = 0;
+  controls.addEventListener('tap', async ({ x, y }) => {
+    const inspect = ++inspection;
     const hit = controls.pick(x, y);
-    ui.say(hit ? labels[hit.object.userData.kind ?? kinds[kindOf(hit)]] : 'Outside the mapped area');
+    if (!hit) {
+      ui.say('Outside the mapped area');
+      return;
+    }
+    const kind = hit.object.userData.kind ?? kinds[kindOf(hit)];
+    ui.say(labels[kind]);
+    if (!CONTRIBUTE || (kind !== 'buildings' && kind !== 'model')) return;
+    const east = origin[0] + hit.point.x, north = origin[1] - hit.point.z;
+    const model = hit.object.userData.model ?? hit.object.parent?.userData.model;
+    const building = await buildingAt(east, north, model);
+    if (inspect !== inspection) return;
+    const [e, n] = building?.point ?? [east, north];
+    const target = new URLSearchParams({ e: e.toFixed(2), n: n.toFixed(2) });
+    const centre = controls.target;
+    target.set('back', [origin[0] + centre.x, origin[1] - centre.z, centre.y,
+      camera.position.x - centre.x, camera.position.y - centre.y, camera.position.z - centre.z]
+      .map(value => value.toFixed(3)).join(','));
+    if (model) target.set('model', model);
+    if (building?.id) target.set('id', building.id);
+    const description = [building?.name, building?.status ?? labels[kind], building?.credit].filter(Boolean);
+    ui.say(description.join(' · '), 9000, contributionPath + '?' + target);
   });
 
   // British National Grid eastings and northings, with an optional target height.

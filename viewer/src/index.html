@@ -98,6 +98,8 @@
   #chips.on span, #chips .keep { opacity: 1; transition-duration: .15s; }
   #note { left: 0; right: 0; bottom: 27vh; text-align: center; font-size: 21px; font-weight: 600; opacity: 0; transition: opacity .3s; }
   #note.on { opacity: 1; }
+  #note:has(a) { width: fit-content; max-width: min(380px, 80vw); margin: auto; padding: 14px 20px; border-radius: 15px; background: var(--veil); font-size: 16px; }
+  #note a { display: block; width: fit-content; margin: 4px auto 0; color: var(--warm); pointer-events: auto; font-size: 15px; }
   #note.alarm { color: var(--warm); }
   body[data-touch][data-mode] #note { bottom: auto; top: calc(142px + var(--top)); padding: 0 32px; font-size: 18px; text-wrap: balance; }
 

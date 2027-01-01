@@ -1,3 +1,4 @@
+import { contributionPath } from './contribute.js';
 import { about, ARTICLE, card, github, SOURCE } from './about.js';
 import { gamepad, names } from './pad.js';
 import { searcher } from './search.js';
@@ -97,13 +98,19 @@ export function setupInterface() {
     clearTimeout(flashing);
     if (!fresh) flashing = setTimeout(() => chips.classList.remove('on'), 7000);
   }
-  function say(text, long = 3000) {
+  function say(text, long = 3000, contribution) {
     set(note, text);
+    if (contribution) {
+      const action = element('a', '', 'View on contribution map →');
+      action.href = contribution;
+      note.append(action);
+    }
     note.className = 'on';
     clearTimeout(saying);
     saying = setTimeout(() => {
       saying = 0;
       note.className = '';
+      note.querySelector('a')?.remove();
     }, long);
   }
 
@@ -249,6 +256,7 @@ export function setupInterface() {
       mode && mode !== 'walk' && ['Start again', () => { close(); does.restart(); }],
       !touch && ['Controls', () => { show('controls'); drawControls(); }],
       ARTICLE && ['How it was built', () => window.open(ARTICLE, '_blank', 'noopener')],
+      CONTRIBUTE && ['Contribute', () => { location.href = contributionPath; }],
       ['About', () => drawText(about)],
       // A small map may hold no place, and then has no start screen.
       does.places.length ? ['Back to home', () => { does.leave(); openStart(); }] : mode && ['Back to the map', () => { close(); does.leave(); }]
