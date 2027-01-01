@@ -31,6 +31,8 @@ LOW, HIGH, STOREY, THICK, SHORT = .68, .08, 2.4, .12, 1.5
 GROUND = 3.5
 # Each shop has at least LEAST of its wall, and its name goes no further than REACH from it.
 LEAST, REACH = 2.2, 6
+# A shop that may be upstairs has to be this far from others on its wall.
+ALONE = 3
 # A capital is CAPITAL of the height of the board, and EDGE stays free at each end. A name that needs capitals under
 # SMALL does not fit.
 CAPITAL, EDGE, SMALL = .53, .2, .14
@@ -87,7 +89,7 @@ def numbers(text):
 
 
 def on_ground(tags):
-    """Whether a shop is on the ground floor, as far as OSM says, or None where that is open. Some people count from 1."""
+    """Whether a shop is on the ground floor, or None where that is open, because some people count from 1."""
     levels = str(tags.get("level", tags.get("addr:floor", ""))).split(";")
     if tags.get("location") == "underground" or tags.get("indoor") == "yes" or str(tags.get("layer", 0))[0] == "-":
         return False
@@ -235,7 +237,7 @@ def main(extract, every):
     for row in json.loads(text[text.index("(") + 1:text.rindex(")")]):
         for key, rows in row[9].items():
             hidden[key] |= set(rows)
-    near, own, alone, why = {}, defaultdict(list), Counter(), Counter()
+    near, own, why = {}, defaultdict(list), Counter()
     streets, houses = Streets(extract), Houses(extract)
     for tags, point, key in shops(extract):
         x, y = np.array(point.coords[0])
@@ -259,12 +261,12 @@ def main(extract, every):
             at = float(np.clip((np.array([x, y]) - a) @ (b - a) / np.linalg.norm(b - a), 0, np.linalg.norm(b - a)))
             unsure = on_ground(tags) is None
             own[front.cell, front.number, wall].append((at, name, key, front, a, b, unsure))
-            alone[front.cell, front.number] += 1
 
     signs = defaultdict(list)
-    for (cell, number, _), here in sorted(own.items()):
-        # A shop on level 1 is most likely on the ground floor where it is the only one in a building with a shopfront.
-        below = [row for row in here if not row[6] or alone[cell, number] == 1 and row[3].sign is not None]
+    for (cell, *_), here in sorted(own.items()):
+        # A shop on level 1 is most likely on the ground floor where no other shop has the same piece of a shopfront.
+        below = [row for row in here if not row[6] or row[3].sign is not None and not any(
+            abs(row[0] - other[0]) < ALONE for other in here if other is not row)]
         why["on another floor"] += len(here) - len(below)
         once = {name.lower(): row for row in sorted(below, key=lambda row: row[:3], reverse=True) for name in [row[1]]}
         here = sorted(once.values(), key=lambda row: row[:3])
