@@ -9,7 +9,7 @@ import shapely as s
 
 from frame import Place
 
-FOOT, STREET = 24.4, 26.85
+FOOT, STREET = 23.6, 26.85
 BRICK, BRONZE, TILE, GLASS, METAL, DARK, GREEN, ROOF = "brick", "bronze", "bronze:light", "glass", "metal", "dark", "green", "roof"
 LOOKS = {BRICK: (0xD2C6B3, 0, .9), BRONZE: (0x564840, .3, .5), TILE: (0x6F6153, .3, .5), GLASS: (0x46565E, .1, .2), METAL: (0xD9D5CC, .2, .5),
          DARK: (0x2A2B2D, .1, .7), GREEN: (0x6A9C86, 0, .4), ROOF: (0x8C8C88, 0, .9)}

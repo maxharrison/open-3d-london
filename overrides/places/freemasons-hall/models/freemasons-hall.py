@@ -12,7 +12,7 @@ import shapely as s
 
 from frame import Place
 
-LEVEL, FOOT = 21.94, 19.9
+LEVEL, FOOT = 21.94, 19.1
 STONE, GLASS, DARK, BRONZE, ROOF, SLOPE, LAMP = "stone", "glass", "dark", "bronze", "roof", "roof:slope", "lamp"
 LOOKS = {STONE: (0xCEC7B8, 0, .9), GLASS: (0x3E4A50, .1, .2), DARK: (0x2A2826, 0, .7), BRONZE: (0x3C3128, .3, .5), ROOF: (0x77787A, 0, .9),
          SLOPE: (0x5F666B, 0, .85), LAMP: (0xD8C296, 0, .6)}

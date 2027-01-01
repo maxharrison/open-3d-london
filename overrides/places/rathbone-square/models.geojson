@@ -17,9 +17,9 @@
       "properties": {
         "action": "add",
         "file": "models/rathbone-square-offices.glb",
-        "sha256": "5c98923f9831296b30da3bf8f07e07f5ce2d336d64916d1394cbbddb44a794fc",
+        "sha256": "ae411b7556a156eca7c6f72e9bcd1af354ca412de298a2ca1da166e0ba40318c",
         "far": "models/rathbone-square-offices-far.glb",
-        "far_sha256": "a7f6aed44d8f6283a4404dacc3888f1ce418deb47ab65085c6d682f2a6b01265",
+        "far_sha256": "2034cbdc927ab5a0a40e4622378883e8cf8f8a6e1d3d3879da57007b3d6bd9d5",
         "replaces": {
           "way/648622768": 14
         },
@@ -51,9 +51,9 @@
       "properties": {
         "action": "add",
         "file": "models/rathbone-square-apartments.glb",
-        "sha256": "056069fdb66adbc464069ae6c71c4f5f8adf469fd193e1dd0210a5e14e4ba7e6",
+        "sha256": "cffca43dcd30589501b54fee4f84557568dc372ff8f88dce15181b23094b6c0d",
         "far": "models/rathbone-square-apartments-far.glb",
-        "far_sha256": "3ed7bc5e5e287032ffbaead70123f4b4ab75d0397c2302c4a169214fa40165a0",
+        "far_sha256": "2eea762ce52f67b59ea506f10c089c66e272b6b507d9e6c0e4e478e712848ef7",
         "replaces": {
           "way/648622769": 6
         },

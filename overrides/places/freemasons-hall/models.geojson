@@ -17,9 +17,9 @@
       "properties": {
         "action": "add",
         "file": "models/freemasons-hall.glb",
-        "sha256": "95de22cef16ae6409453aeabb3b3f4224608d421d654bb660f19b6fa96fb1b30",
+        "sha256": "3e98ec75fc9b14e714cbc542d89e63bc56ad0287c0684fe1eeaaaeb0e2155f93",
         "far": "models/freemasons-hall-far.glb",
-        "far_sha256": "8b9b8a6163d7a14710d8516d5fed416b7232dc444f941213939254281f2f89c8",
+        "far_sha256": "d91e449f094ee25dbfdbad7352e3c6ecccbb2eb83bb1625a0f5b75962720f0a0",
         "landmark": true,
         "replaces": {
           "way/28416499": 18
