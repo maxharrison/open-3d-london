@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Run four cars on the Waterloo & City line
+
+Use the length of each train for the timetable, car positions, doors, collision and platform signs. Keep six cars on every other line. Ignore a request to board a car that no longer exists.
+
+Offline Chrome completed Bank to Waterloo, Waterloo to Bank and London Bridge to Waterloo on the Jubilee line without errors. At both Waterloo & City stops in both directions, the centre and both edges of every passenger doorway faced the platform at the existing stopping point. Across all running lines, 136 simulated friend positions and 136 joins used the right car at rest and in motion. Checked the shared state and viewer locally without a room server.
+
 ### 2027-01-01: Keep walks from the Thames off the platforms below Embankment
 
 When looking for dry ground from the river, skip a floor more than 3 m below the target if a street lies above it. Starts with a known platform still use their own height.
