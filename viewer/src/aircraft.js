@@ -4,13 +4,15 @@ import { glowTexture } from './vehicles.js';
 
 // Metres from the centre of lift. Positive x is port, positive z is forward.
 // Wing sections give distance out, height, leading edge and trailing edge. IDs stay fixed for rooms across viewer versions.
+// The seat is that of driver.js.
 export const aircraft = [
   {
     name: 'Trainer', id: 0, mass: 1050, area: 16.2, cruise: 52, max: 75, thrust: 3300, drag: .031, induced: .048, bank: 1.12, roll: 1.75, bite: 1, pitch: .32,
     nose: 2.75, tail: 5.55, width: .64, top: 1.65, wheels: 1.28, track: 1.18, axle: -.37, front: 1.87, fixed: true,
     wing: [[0,.72,1,-.68], [2.95,.76,1,-.68], [5.28,.86,.85,-.28], [5.46,.88,.77,-.23], [5.5,.9,.61,-.12]],
     stabilizer: [[0,.27,-3.6,-5], [1.7,.29,-4,-5.14], [1.82,.3,-4.14,-5.09]],
-    fin: [[.2,-3.14,-5.29], [.55,-3.96,-5.33], [1.56,-4.64,-5.5], [1.65,-4.78,-5.46]]
+    fin: [[.2,-3.14,-5.29], [.55,-3.96,-5.33], [1.56,-4.64,-5.5], [1.65,-4.78,-5.46]],
+    seat: { at: [.26,-.29,-.1], back: .1, wheel: [.26,.26,.36], ring: .12, tilt: .2 }
   },
   {
     name: 'Business jet', id: 2, mass: 4800, area: 24.4, cruise: 105, max: 148, thrust: 19000, drag: .024, induced: .044, bank: .93, roll: 1.15, bite: 1.15, pitch: .255,
@@ -18,20 +20,23 @@ export const aircraft = [
     wing: [[0,-.53,1.36,-1.94], [3.45,-.32,.16,-2], [6.97,-.02,-1.22,-2.2], [7.13,.08,-1.36,-2.22],
       [7.23,.25,-1.61,-2.26], [7.33,.96,-2.16,-2.49]],
     stabilizer: [[0,2.59,-4.51,-6.6], [2.59,2.7,-5.93,-7.03], [2.76,2.72,-6.15,-7.05]],
-    fin: [[.36,-2.8,-6.16], [1,-3.72,-6.32], [2.61,-4.81,-6.7], [2.87,-5.12,-6.62]]
+    fin: [[.36,-2.8,-6.16], [1,-3.72,-6.32], [2.61,-4.81,-6.7], [2.87,-5.12,-6.62]],
+    seat: { at: [.34,-.2,3.52], back: .1, wheel: [.34,.33,3.9], ring: .13, tilt: .3 }
   }
 ];
 
 // The far side casts the shadow, or a thin wing would shade itself.
-const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, metalness: .12, clearcoat: .3,
-  clearcoatRoughness: .15, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
-const glass = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .17, metalness: .12, clearcoat: .55, side: THREE.DoubleSide });
+const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, metalness: .12, clearcoat: .8,
+  clearcoatRoughness: .1, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
+const dark = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .17, metalness: .12, clearcoat: .55, side: THREE.DoubleSide });
+export const clear = dark.clone();
+clear.setValues({ transparent: true, opacity: .4, envMapIntensity: 1.35, depthWrite: false, forceSinglePass: true });
 const rubber = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .94 });
 const glow = glowTexture('#ffffffff', '#ffffff00');
 const { lerp } = THREE.MathUtils;
 
 export function buildAircraft(spec) {
-  const plane = new THREE.Group(), bones = [], hinges = [];
+  const plane = new THREE.Group(), cabin = new THREE.Group(), bones = [], hinges = [];
   const { fixed, wing, stabilizer, fin, wheels, track, axle, front } = spec;
   const jet = !fixed;
   const main = linear(0xe3e3da), red = linear(0x9a2825), navy = linear(0x122237),
@@ -79,10 +84,23 @@ export function buildAircraft(spec) {
   function ring(n, point) {
     return Array.from({ length: n }, (_, i) => point(Math.cos(i * 2 * Math.PI / n), Math.sin(i * 2 * Math.PI / n)));
   }
-  // Join oval sections from tail to nose. A flatter crown gives the trainer its square cabin.
+  // Join oval sections from tail to nose. A flatter crown gives the trainer its square cabin. A fifth number cuts a section off
+  // at that height, to open a cockpit.
   function hull(colour, rows, x = 0, n = 24, into = skin, power = 1) {
     const curve = u => Math.sign(u) * Math.abs(u) ** power;
-    shell(rows.map(([z, w, y, h]) => ring(n, (u, v) => [x + w * curve(u), y + h * curve(v), z])), colour, body, into);
+    shell(rows.map(([z, w, y, h, top = Infinity]) => ring(n, (u, v) => [x + w * curve(u), Math.min(top, y + h * curve(v)), z])), colour, body, into);
+  }
+  // A thin line along the side of a hull, through points [z, y].
+  function seam(rows, s, points, power = 1) {
+    const at = points.flatMap(([z, y], i) => {
+      const next = points[i + 1], n = next ? Math.ceil(Math.hypot(next[0] - z, next[1] - y) / .12) : 1;
+      return Array.from({ length: n }, (_, k) => next ? [lerp(z, next[0], k / n), lerp(y, next[1], k / n)] : [z, y]);
+    }).map(([z, y]) => {
+      const i = Math.max(1, rows.findIndex(row => row[0] >= z)), t = (z - rows[i-1][0]) / (rows[i][0] - rows[i-1][0]);
+      const [, w, middle, h] = rows[i-1].map((v, k) => lerp(v, rows[i][k], t));
+      return [s * w * Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(y - middle) / h) ** (2 / power))) ** power, y, z];
+    });
+    for (let i = 1; i < at.length; i++) rod(black, at[i-1], at[i], .0055, body, 4);
   }
   function rod(colour, a, b, radius, bone = body, n = 8) {
     const axis = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).normalize();
@@ -90,9 +108,30 @@ export function buildAircraft(spec) {
     shell([a, b].map(p => ring(n, (u, v) => new THREE.Vector3(radius * u, radius * v, 0).applyQuaternion(q).add(new THREE.Vector3(...p)).toArray())), colour, bone);
   }
   if (fixed) {
-    hull(i => [12,0].includes(i) ? red : [13,23].includes(i) ? navy : main,
-      [[-5.22,.06,.21,.13], [-4.6,.14,.17,.2], [-2,.39,.04,.4], [-1,.57,0,.53], [.65,.6,-.06,.51],
-        [1.3,.54,-.09,.4], [2.13,.49,-.07,.38], [2.31,.42,-.06,.32]], 0, 24, skin, .72);
+    const sides = [[-5.22,.06,.21,.13], [-4.6,.14,.17,.2], [-2,.39,.04,.4], [-1,.57,0,.53], [.65,.6,-.06,.51],
+      [1.3,.54,-.09,.4], [2.13,.49,-.07,.38], [2.31,.42,-.06,.32]];
+    const livery = i => [12,0].includes(i) ? red : [13,23].includes(i) ? navy : main, sill = .22;
+    // Two sections close together at a cut keep the shading of the sides even.
+    hull(livery, [...sides.slice(0, 4), [-.999,.57,0,.53]], 0, 24, skin, .72);
+    hull(livery, [[-1,.57,0,.53,sill], [-.999,.57,0,.53,sill], [.65,.6,-.06,.51,sill], [1.22,.547,-.086,.413,sill], [1.24,.546,-.088,.41], [1.25,.545,-.088,.409], ...sides.slice(5)], 0, 24, skin, .72);
+    // The dark floor of the cabin at the height of the sills, the wall behind, two seats and the hood over the instruments.
+    hull(black, [[-.99,.52,.2,.03], [.65,.55,.2,.03], [1.2,.48,.2,.03]], 0, 20, skin, .5);
+    hull(linear(0x6c6a66), [[-1.01,.5,.3,.3], [-.99,.5,.3,.3]], 0, 20, skin, .6);
+    hull(black, [[.58,.5,.24,.1], [.64,.52,.24,.13], [1.2,.44,.22,.05]], 0, 20, skin, .6);
+    for (const s of [-1,1]) {
+      hull(linear(0x54321f), [[-.42,.17,.32,.18], [-.39,.19,.33,.21], [-.31,.19,.33,.21], [-.28,.17,.32,.18]], .26*s, 14, skin, .5);
+      // The door, the cowling and its two fasteners.
+      seam(sides, s, [[-.24,.2], [-.24,-.36], [.5,-.4], [.62,-.3], [.62,.2]], .72);
+      seam(sides, s, [[1.24,.24], [1.24,-.42]], .72);
+      seam(sides, s, [[1.24,-.2], [2.2,-.2]], .72);
+      seam(sides, s, [[-2,.38], [-2,-.3]], .72);
+      rod(silver, [s*.56,-.4,1.5], [s*.56,-.4,1.53], .016);
+    }
+    rod(silver, [-.24,-.42,1.7], [-.26,-.62,1.42], .035);
+    rod(black, [-.26,-.62,1.419], [-.2605,-.624,1.41], .028);
+    rod(silver, [2.9,.74,.9], [2.9,.6,.94], .012);
+    rod(silver, [2.9,.6,.93], [2.9,.6,1.2], .012);
+    rod(black, [0,.45,-2.3], [0,.72,-2.5], .01);
     hull(blue, [[-1.82,.4,.27,.07], [-1,.57,.36,.33], [.66,.59,.36,.35], [1.33,.49,.25,.06]], 0, 24, windows, .5);
     hull(main, [[-1.09,.48,.64,.04], [-.79,.57,.69,.08], [.6,.57,.69,.08], [.83,.48,.64,.04]]);
     for (const s of [-1,1]) {
@@ -105,10 +144,27 @@ export function buildAircraft(spec) {
     }
     rod(main, [0,.3,1.34], [0,.71,.68], .026);
   } else {
-    hull(i => i === 14 || i === 22 ? gold : i > 14 && i < 22 ? navy : main,
-      [[-6.39,.055,.61,.09], [-5.77,.23,.49,.24], [-4.27,.51,.3,.54], [-2.41,.8,.13,.82],
-        [-1.28,.88,.08,.93], [3.12,.88,.08,.93], [3.68,.82,.04,.85], [4.3,.7,-.025,.61],
-        [4.92,.54,-.11,.425], [5.58,.32,-.16,.25], [5.88,.14,-.17,.115], [5.98,.02,-.17,.018]]);
+    const rear = [[-6.39,.055,.61,.09], [-5.77,.23,.49,.24], [-4.27,.51,.3,.54], [-2.41,.8,.13,.82], [-1.28,.88,.08,.93], [3.18,.874,.076,.923], [3.181,.874,.076,.923]];
+    const livery = i => i === 14 || i === 22 ? gold : i > 14 && i < 22 ? navy : main, sill = .2;
+    hull(livery, rear);
+    hull(livery, [[3.18,.874,.076,.923,sill], [3.181,.874,.076,.923,sill], [3.68,.82,.04,.85,sill], [4.25,.71,-.02,.63,sill], [4.44,.668,-.045,.57,sill],
+      [4.46,.66,-.048,.56], [4.47,.657,-.05,.557], [4.92,.54,-.11,.425], [5.58,.32,-.16,.25], [5.88,.14,-.17,.115], [5.98,.02,-.17,.018]]);
+    // The cockpit: a dark floor at the sills, the wall behind, two seats and the hood over the instruments.
+    hull(black, [[3.19,.8,.18,.04], [3.7,.76,.18,.04], [4.3,.62,.18,.035]], 0, 20, skin, .5);
+    hull(linear(0x6c6a66), [[3.185,.76,.08,.8], [3.21,.76,.08,.8]]);
+    hull(black, [[3.98,.6,.21,.12], [4.06,.6,.22,.16], [4.4,.5,.2,.06]], 0, 20, skin, .6);
+    for (const s of [-1,1]) {
+      hull(linear(0x3a2a20), [[3.26,.19,.36,.24], [3.29,.21,.37,.27], [3.37,.21,.37,.27], [3.4,.19,.36,.24]], .34*s, 14, skin, .5);
+      hull(linear(0x3a2a20), [[3.27,.1,.73,.07], [3.36,.11,.73,.08]], .34*s, 12, skin, .6);
+      // Joints of the skin, the door on the left and the hatch at the back.
+      for (const z of [2.98, 1.2, -1.28, -2.41]) seam(rear, s, [[z,.78], [z,-.72]]);
+      if (s > 0) seam(rear, s, [[2.8,.8], [2.8,-.45], [2.16,-.45], [2.16,.8]]);
+      else seam(rear, s, [[-.5,.55], [-.5,-.02], [-.02,-.02], [-.02,.55], [-.5,.55]]);
+      rod(silver, [s*.5,-.3,4.85], [s*.53,-.33,5.02], .016);
+    }
+    // The roof over the cockpit, a strip that follows the top of the windows.
+    shell([[3.15,.875,.08,.926], [3.3,.832,.376,.455], [3.47,.843,.39,.538], [3.64,.843,.39,.53]].map(([z,w,y,h], k) => [...Array.from({ length: 13 }, (_, i) => [i, .012]), ...Array.from({ length: 13 }, (_, i) => [12 - i, -.012])]
+      .map(([i, out]) => { const from = k ? 1.13 : 1.02, a = lerp(from, Math.PI - from, i / 12), p = k ? .69 : 1, c = Math.cos(a), t = Math.sin(a); return [(w + out) * Math.sign(c) * Math.abs(c) ** p, y + (h + out) * t ** p, z]; })), main);
     hull(blue, [[3.14,.82,.36,.37], [3.47,.84,.39,.535], [3.72,.84,.39,.52], [4.32,.68,.295,.342], [4.5,.54,.255,.218]], 0, 32, windows, .69);
     rod(main, [0,.46,4.52], [0,.64,4.32], .032);
     rod(main, [0,.64,4.32], [0,.917,3.71], .032);
@@ -118,7 +174,7 @@ export function buildAircraft(spec) {
       rod(main, [s*.766,.67,3.79], [s*.58,.833,3.62], .033);
       for (let i = 0; i < 6; i++) {
         const z = 2.69 - i*.72;
-        for (const [r, c, into] of [[.183,silver,skin],[.158,blue,windows]]) {
+        for (const [r, c, into] of [[.183,silver,skin],[.158,blue,skin]]) {
           shell([.81, c === silver ? .89 : .903].map(x => ring(20, (u,v) => [s*(x - .055*u), .29 + r*1.28*u, z + r*v])), c, body, into);
         }
       }
@@ -231,7 +287,14 @@ export function buildAircraft(spec) {
   }
   mesh(skin, paint, true);
   mesh(tyres, rubber, true);
-  mesh(windows, glass);
+  const pane = mesh(windows, clear);
+  plane.add(cabin);
+  // Dark glass hides the inside, which costs less to draw.
+  function simple(on) {
+    cabin.visible = !on;
+    pane.material = on ? dark : clear;
+    pane.castShadow = on;
+  }
   const lamps = new THREE.BufferGeometry();
   lamps.setAttribute('position', new THREE.Float32BufferAttribute([span,rise,lead, -span,rise,lead, 0,fin.at(-1)[0]+.06,fin.at(-1)[2],
     0,fin[0][0],fin[0][2], 1,wing[0][1],wing[0][2]+.03, -1,wing[0][1],wing[0][2]+.03], 3));
@@ -265,5 +328,5 @@ export function buildAircraft(spec) {
     for (const i of [4,5]) colours.setXYZ(i, 6*gear, 6*gear, 5*gear);
     colours.needsUpdate = true;
   }
-  return { plane, animate };
+  return { plane, cabin, seat: spec.seat, simple, animate };
 }

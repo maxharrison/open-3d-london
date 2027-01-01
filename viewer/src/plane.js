@@ -430,7 +430,7 @@ export function setupPlane({ world, scene, camera, area, highest, muted }) {
       warning: stalled ? 'Stall · push forward' : warning > .1 && speed < approach * 1.2 ? 'Too slow' : returning ? 'Turning back to the city'
         : steep && near ? 'Sinking too fast' : above < 30 && sink > .5 && near && speed > approach * 1.5 ? 'Too fast to land' : '' };
   }
-  return { plane, mark, pos, look, begin, launch, step, command, figures, blocks, hush: sound.hush, board() { kind = aircraft.indexOf(spec); },
+  return { plane, mark, get model() { return model; }, pos, look, begin, launch, step, command, figures, blocks, hush: sound.hush, board() { kind = aircraft.indexOf(spec); },
     pick(i) { kind = i; }, restart() { launch(start.x, start.z, heading); }, crash() { launch(pos.x, pos.z, yaw); },
     get index() { return kind; }, get kind() { return aircraft[kind].name; },
     get yaw() { return yaw; }, get above() { return above; },

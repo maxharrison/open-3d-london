@@ -19,6 +19,14 @@ const KINDS = { none: 1, walk: 1, cycle: bikes.length, drive: Math.max(...vehicl
   fly: helicopter.id + 1, ride: CARS };
 const { clamp } = THREE.MathUtils;
 
+// Seat somebody in an aircraft. The hands rest on the yoke.
+function pilot({ cabin, seat }) {
+  const { person, dress, steer } = createDriver();
+  cabin.add(person);
+  steer(seat, 0);
+  return { dress };
+}
+
 const makers = {
   walk() {
     const { person, animate, dress } = createPerson();
@@ -60,12 +68,18 @@ const makers = {
   fly(kind) {
     // Older viewers can still send the IDs of the retired helicopters.
     if (kind >= 3) {
-      const { craft, animate } = buildHelicopter();
-      return { object: craft, animate: dt => animate(dt, 1, 0, 0) };
+      const { craft, animate, ...rest } = buildHelicopter();
+      return { object: craft, ...pilot(rest), animate(dt, moved, state, far) {
+        rest.simple(far || detail.simple);
+        animate(dt, 1, 0, 0);
+      } };
     }
     // A page still open on the earlier viewer can send the retired Fighter ID.
-    const { plane, animate } = buildAircraft(aircraft.find(spec => spec.id === kind) ?? aircraft[0]);
-    return { object: plane, animate: (dt, moved, { air }) => animate(dt, { roll: 0, pitch: 0, rudder: 0, flaps: 0, steer: 0 }, air ? 0 : 1, air ? 0 : moved, .7) };
+    const { plane, animate, ...rest } = buildAircraft(aircraft.find(spec => spec.id === kind) ?? aircraft[0]);
+    return { object: plane, ...pilot(rest), animate(dt, moved, { air }, far) {
+      rest.simple(far || detail.simple);
+      animate(dt, { roll: 0, pitch: 0, rudder: 0, flaps: 0, steer: 0 }, air ? 0 : 1, air ? 0 : moved, .7);
+    } };
   }
 };
 

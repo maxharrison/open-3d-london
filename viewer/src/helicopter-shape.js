@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clear } from './aircraft.js';
 import { linear } from './materials.js';
 import { glowTexture } from './vehicles.js';
 
 // Dimensions in metres, with the helicopter on its skids and the nose along +z.
 export const MAST = 3.16, ROTOR = 5.1, SKID = 1.02, SKID_FRONT = 1.76, SKID_REAR = -1.59;
-const red = linear(0xc00911), dark = linear(0x212830), warm = linear(0xe8c32a), teal = linear(0x167b72), metal = linear(0x8a9297);
+const red = linear(0xc00911), dark = linear(0x212830), warm = linear(0xe8c32a), teal = linear(0x167b72), metal = linear(0x8a9297), blue = linear(0x101a23);
+const seat = { at: [-.42, 1.27, .72], back: .1, wheel: [-.42, 1.66, 1.1], ring: .11, tilt: .2 };
 
 export function buildHelicopter() {
-  const craft = new THREE.Group(), painted = [], glass = [];
+  const craft = new THREE.Group(), cabin = new THREE.Group(), painted = [], glass = [], dim = [];
   function add(colour, geometry, parts = painted) {
     const shape = geometry.index ? geometry.toNonIndexed() : geometry, count = shape.attributes.position.count;
     shape.deleteAttribute('uv');
@@ -31,12 +33,12 @@ export function buildHelicopter() {
   const { lerp } = THREE.MathUtils;
 
   // Cabin cross sections from the tail end to the tip of the glazed nose.
-  const cabin = [[-2.65, .38, 1.84, .37], [-2.1, .7, 1.64, .76], [-1.52, .98, 1.58, 1.01],
+  const hull = [[-2.65, .38, 1.84, .37], [-2.1, .7, 1.64, .76], [-1.52, .98, 1.58, 1.01],
     [-.76, 1.02, 1.6, 1.06], [.42, 1.02, 1.59, 1.02], [1.18, .98, 1.57, .95], [1.73, .87, 1.49, .82],
     [2.2, .71, 1.34, .65], [2.59, .5, 1.22, .44], [2.87, .25, 1.18, .24], [2.95, .01, 1.18, .01]];
   function skin(z, angle, lift = 0) {
-    const next = Math.max(1, cabin.findIndex(([at]) => at >= z - .00001));
-    const [a, w, y, h] = cabin[next - 1], [b, v, top, high] = cabin[next], t = (z - a) / (b - a);
+    const next = Math.max(1, hull.findIndex(([at]) => at >= z - .00001));
+    const [a, w, y, h] = hull[next - 1], [b, v, top, high] = hull[next], t = (z - a) / (b - a);
     const rise = Math.sin(angle), across = Math.cos(angle);
     // The sides are straighter than an ellipse, with rounded shoulders and keel.
     return [Math.sign(across) * Math.abs(across) ** .72 * (lerp(w, v, t) + lift),
@@ -58,30 +60,47 @@ export function buildHelicopter() {
     shape.computeVertexNormals();
     return shape;
   }
-  add(red, surface(cabin.map(([z]) => z), 48, () => [-Math.PI / 2, 1.5 * Math.PI]));
   function range(a, b) {
-    const ends = [...cabin.map(([z]) => z).filter(z => z > a && z < b), b], sections = [a];
+    const ends = [...hull.map(([z]) => z).filter(z => z > a && z < b), b], sections = [a];
     for (const end of ends) {
       const start = sections.at(-1), steps = Math.ceil((end - start) / .12);
       for (let i = 1; i <= steps; i++) sections.push(lerp(start, end, i / steps));
     }
     return sections;
   }
-  function pane(a, b, low, high, side, taper) {
+  const windscreen = z => .045 + .3 * ((z - 2.05) / .82) ** 2, front = z => .03 + .14 * ((z - .65) / .52) ** 2;
+  // The cabin has holes behind the windscreen and the front doors, so that the inside shows. The other windows are only dark.
+  const around = () => [-Math.PI / 2, 1.5 * Math.PI];
+  for (const [a, b] of [[-2.65, .19], [1.17, 1.28], [2.83, 2.95]]) add(red, surface([a, ...hull.map(([z]) => z).filter(z => z > a && z < b), b], 48, around));
+  for (const [a, b, low, high, taper] of [[1.28, 2.83, .1, 1.52, windscreen], [.19, 1.17, .1, .8, front]]) {
+    add(red, surface(range(a, b), 40, z => [Math.PI - low - taper(z), 2 * Math.PI + low + taper(z)]));
+    add(red, surface(range(a, b), 8, z => [high - taper(z), Math.PI - high + taper(z)]));
+  }
+  // A wall behind the crew, the floor, two seats and the instruments under their hood.
+  add(linear(0x34383b), egg(0, 1.59, .1, .97, .97, .03));
+  add(linear(0x1b1e21), box(0, .92, 1, 1.2, .03, 1.7));
+  add(linear(0x0b0d0f), egg(0, 1.52, 1.66, .4, .13, .2));
+  add(linear(0x0b0d0f), box(0, 1.24, 1.68, .26, .5, .2));
+  for (const side of [-1, 1]) {
+    add(linear(0x24313c), egg(side * .42, 1.5, .44, .235, .42, .085));
+    add(linear(0x24313c), egg(side * .42, 2.05, .42, .12, .11, .05));
+    add(linear(0x24313c), box(side * .42, 1.17, .68, .44, .12, .46));
+  }
+  function pane(a, b, low, high, side, taper, open) {
     const angles = z => {
       const edge = taper(z);
       return side === 1 ? [low + edge, high - edge] : [Math.PI - high + edge, Math.PI - low - edge];
     };
-    add(dark, surface(range(a, b), 12, angles, .016));
-    add(linear(0x233b49), surface(range(a + .035, b - .035), 12, z => {
+    const rim = [[a, b, (from, to) => [from, from + .05]], [a, b, (from, to) => [to - .05, to]], [a, a + .035, (...ends) => ends], [b - .035, b, (...ends) => ends]];
+    for (const [from, to, part] of open ? rim : [[a, b, (...ends) => ends]]) add(dark, surface(range(from, to), 12, z => part(...angles(z)), .016));
+    add(open ? blue : linear(0x233b49), surface(range(a + .035, b - .035), 12, z => {
       const [from, to] = angles(z);
       return [from + .043, to - .043];
-    }, .024), glass);
+    }, .024), open ? glass : dim);
   }
-  const windscreen = z => .045 + .3 * ((z - 2.05) / .82) ** 2;
   for (const side of [-1, 1]) {
-    pane(1.28, 2.83, .1, 1.52, side, windscreen);
-    pane(.19, 1.17, .10, .8, side, z => .03 + .14 * ((z - .65) / .52) ** 2);
+    pane(1.28, 2.83, .1, 1.52, side, windscreen, true);
+    pane(.19, 1.17, .1, .8, side, front, true);
     pane(-.94, .08, .1, .63, side, z => .029 + .075 * ((z + .43) / .51) ** 2);
     pane(-1.62, -1.06, .18, .59, side, z => .055 + .045 * ((z + 1.34) / .28) ** 2);
     const at = (z, a) => skin(z, side > 0 ? a : Math.PI - a, .018);
@@ -152,11 +171,17 @@ export function buildHelicopter() {
     }
   }
 
-  const body = new THREE.Mesh(mergeGeometries(painted), new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .39,
-    metalness: .06, clearcoat: .3, clearcoatRoughness: .2, side: THREE.DoubleSide, shadowSide: THREE.BackSide }));
+  const body = new THREE.Mesh(mergeGeometries(painted), new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .3,
+    metalness: .06, clearcoat: .8, clearcoatRoughness: .1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }));
   body.castShadow = body.receiveShadow = true;
-  craft.add(body, new THREE.Mesh(mergeGeometries(glass), new THREE.MeshPhysicalMaterial({ vertexColors: true,
-    roughness: .18, metalness: .2, clearcoat: .6, side: THREE.DoubleSide })));
+  const shade = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .18, metalness: .2, clearcoat: .6, side: THREE.DoubleSide });
+  const screen = new THREE.Mesh(mergeGeometries(glass), clear);
+  craft.add(body, new THREE.Mesh(mergeGeometries(dim), shade), screen, cabin);
+  // Dark glass hides the inside, which costs less to draw.
+  function simple(on) {
+    cabin.visible = !on;
+    screen.material = on ? shade : clear;
+  }
 
   function rotor(parent, radius, chord, count, tint, offset) {
     const turning = new THREE.Group(), shapes = Array.from({ length: count }, (_, i) =>
@@ -203,5 +228,5 @@ export function buildHelicopter() {
     colours.needsUpdate = true;
   }
   animate(0, 0, 0, 0);
-  return { craft, animate };
+  return { craft, cabin, seat, simple, animate };
 }
