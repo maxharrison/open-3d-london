@@ -57,6 +57,7 @@ Turn OSM and LiDAR data into the best 3D map the data allows, for any place. Thi
 | `heights.py` | Compares building heights with LiDAR |
 | `cid.py` | Compares OSM with TfL cycling data |
 | `patch.py` | Puts one place into a finished map. `scripts/patch.sh` runs it for several. |
+| `swap.py` | Puts pieces that were built again into a finished map. [LONDON.md](LONDON.md#build-a-few-pieces-again) says when. |
 | `release.py` | Checks a new map against the live one and collects the files that differ. `scripts/release.sh` runs it. |
 | `walk.py` | Checks whether people can walk from the street down into a station |
 | `patch_heights.py` | Puts the heights of the survey into a finished map, without building its ground |

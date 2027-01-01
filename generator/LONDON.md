@@ -28,3 +28,21 @@ OSM has streets where nobody has mapped the houses yet. Houses come only from OS
 - Woods and big parks keep their real number of trees. The survey shows at most 2,057 in one cell, in Wimbledon Common, E522482 N171989. That is less than the 2,598 of today's fullest cell.
 
 Try a change to these rules on small areas in Kew, Richmond Park, Hampstead Heath and Crystal Palace, and on one street of semi-detached houses.
+
+## Build a few pieces again
+
+A new rule changes the whole map, but often only a few pieces need it at once. Build those, and put them into the live map. Each takes about 12 minutes with five workers. Run all of it in `nix develop`. `MAP` is the folder of the live map, with `tiles/` and `built.json`.
+
+1. Commit everything, because `built.json` names the commit. Work in a clean worktree with `data/raw` and `data/materials` linked, and with a copy of `MAP/tiles` in `out/`.
+2. Build each piece with `AREA=3-1 ./scripts/build.sh`. Beside an old piece, `join.py` can stop the build with "The pieces do not fit". Then run `names.py`, `furniture.py` and `tracks.py` in `generator/src/` by hand, and go on with the next piece.
+3. Put them into a copy of the live map:
+
+   ```sh
+   uv run --locked generator/src/swap.py MAP WORKTREE/out/tiles data/new/map/out 3-0 3-1
+   ```
+
+   Where a tile does not fit the old piece beside it, the old one stays. It says which.
+4. Write the tracks of these pieces again, in `data/new/map`, for the heights of the tiles that stayed: `tracks.py data/raw/london.osm.pbf --pieces 3-0 3-1`. It needs the links that `release.sh` makes.
+5. Patch the places that wait, and run `release.sh`, as [PATCHING.md](PATCHING.md) says.
+
+`built.json` then names a commit for each new piece. That commit has to stay reachable, so merge the branch and do not squash or rebase it. The older pieces still need the branch `live-map-code`. A patch beside a tile that stayed can stop, because the code does not give its ground.

@@ -15,7 +15,7 @@ from pathlib import Path
 
 from cells import CELL
 from join import Mesh, stitch
-from patch import ROOT, git, read, write
+from patch import git, read, write
 
 LEVELS = (1, 8)
 
@@ -49,8 +49,11 @@ def fits(path, one, two, axis, kinds):
 def main(live, built, target, names):
     if target.exists():
         sys.exit(f"{target} exists. Name a new folder.")
-    if git("status", "--porcelain", "--", "generator", "overrides", "scripts"):
-        sys.exit("Commit generator, overrides and scripts first, because built.json names the commit")
+    # The commit of the worktree where the pieces were built.
+    here = git("-C", built, "rev-parse", "--show-toplevel").decode().strip()
+    head = git("-C", built, "rev-parse", "HEAD").decode().strip()
+    if git("-C", here, "status", "--porcelain", "--", "generator", "overrides", "scripts"):
+        sys.exit(f"{here} has changes without a commit, and built.json has to name the commit")
     copy = ["/bin/cp", "-Rc"] if sys.platform == "darwin" else ["cp", "-R", "--reflink=auto"]
     target.mkdir(parents=True)
     subprocess.run([*copy, live / "tiles", live / "built.json", target], check=True)
@@ -126,7 +129,6 @@ def main(live, built, target, names):
     write(tiles / "cranes.js", call, cranes + [crane for piece in said.values() for crane in piece["cranes"]])
 
     record = json.loads((target / "built.json").read_text())
-    head = git("rev-parse", "HEAD").decode().strip()
     record["code"] |= dict.fromkeys(names, head)
     (target / "built.json").write_text(json.dumps(record, indent=1) + "\n")
     print(f"{', '.join(names)} with the code of {head} in {target}")
