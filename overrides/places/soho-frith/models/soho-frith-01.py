@@ -1,4 +1,4 @@
-from block_high2 import *
+from block import *
 
 C, IN = "stucco", "stucco:in"
 h = Block("01", BASE | {C: (0xe6dcc0, 0, .85), IN: (0xd9c8a8, 0, .8), "wood": (0x8a4a2a, 0, .6), "gold": (0xc8a862, .3, .4),
@@ -7,7 +7,7 @@ h = Block("01", BASE | {C: (0xe6dcc0, 0, .85), IN: (0xd9c8a8, 0, .8), "wood": (0
 f, X, Y, W, H = h.f, h.X, h.Y, h.W, h.H
 head = Y(576)
 h.body(C, head, inner=IN, floor="wood", cap=0)
-top = h.wins([(272, 327), (387, 421)], 305, 337)
+top = h.wins([(268, 331), (383, 424)], 294, 340)
 mid = h.wins([(275, 331), (390, 426)], 376, 431)
 low = h.wins([(278, 336), (394, 429)], 464, 526)
 sh = s.box(X(288), .25, X(422), Y(579))
