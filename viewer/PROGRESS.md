@@ -46,6 +46,12 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Open the cockpits and seat a pilot
+
+The Trainer, the Business jet and the Air Ambulance have clear glass, seats, an instrument panel and a pilot in the picked outfit. Friends have one too. The jet and the trainer also have door and panel joints, and all three have a clearer paint. On Low, and for friends more than 60 m away, the glass is dark and the pilot is not drawn. Seats and panels belong to the body of the aircraft and stay in the drawing. The bikes stay as they are.
+
+Checked close views, all three in turn on Medium and Low, the outfit, a jump with the parachute, and friends' aircraft made in the page. No console errors. Getting out of a landed helicopter and the frame times are not checked yet.
+
 ### 2027-01-01: Seat a driver and finish the bus and the tourer
 
 Each vehicle has clear glass, an inside and a driver in the outfit that the player picked, with hands that turn with the wheel. Friends in a room have one too. The driver has no legs and no rucksack, which nobody can see. All parts of an inside make one mesh. On Low, and for friends more than 60 m away, the glass is dark and the inside is not drawn. Plates are blank. Handling, IDs and sounds are the same.
