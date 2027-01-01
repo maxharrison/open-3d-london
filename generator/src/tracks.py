@@ -434,7 +434,7 @@ def cell_tracks(job, folders, tiles, kinds, marks, stations):
     return path.stat().st_size, length
 
 
-def main(extract, every):
+def main(extract, every, pieces):
     everything = index(True)
     folders = {(col, row): OUT / everything["pieces"][piece] for col, row, piece, *_ in everything["cells"]}
     text = (OUT / "models.js").read_text()
@@ -442,7 +442,9 @@ def main(extract, every):
     tracks = list(network(extract, stations))
     tree, joined = s.STRtree([line for line, *_ in tracks]), neighbours(tracks)
     jobs = []
-    for col, row, *_ in index(every)["cells"]:
+    for col, row, piece, *_ in everything["cells"] if pieces else index(every)["cells"]:
+        if pieces and everything["pieces"][piece] not in pieces:
+            continue
         corner = ORIGIN + np.multiply((col, row), CELL) * [1, -1]
         box = s.box(corner[0], corner[1] - CELL, corner[0] + CELL, corner[1])
         jobs.append(((col, row), folders[col, row] / f"tracks_{col}_{row}.js",
@@ -460,5 +462,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("extract", nargs="?", default="data/build/centre.osm.pbf")
     parser.add_argument("--all", action="store_true", help="write the cells of every piece")
+    parser.add_argument("--pieces", nargs="+", help="write the cells of these pieces")
     options = parser.parse_args()
-    main(options.extract, options.all)
+    main(options.extract, options.all, options.pieces)
