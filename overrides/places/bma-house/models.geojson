@@ -1,0 +1,85 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-bma-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529912, 182440]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/bma-house.glb",
+        "sha256": "92f5f76e914de5098fdf5b0adc782b5272721c7ae4e29eace367f92db072cfed",
+        "far": "models/bma-house-far.glb",
+        "far_sha256": "e5253f90150b553574e9c2946de87495c5d7b85fa3f4228a7676326860fad230",
+        "landmark": true,
+        "replaces": {
+          "way/244145564": 5,
+          "way/51517083": 5,
+          "way/804026426": 1,
+          "way/804026427": 1
+        },
+        "source": "OSM ways 244145564, 51517083, 804026426 and 804026427 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed. Three photos of the front and one of Burton Street were measured together with the plan and give the bays and the storeys.",
+        "reason": "A long front of giant brick columns on Tavistock Square, by Edwin Lutyens, with an arch into a forecourt that people can walk into",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BMA_House,_Tavistock_Square.jpg",
+            "author": "APK",
+            "date": "2026-05-09 19:44:31",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Facade-BMA.JPG",
+            "author": "Archibald Tuttle",
+            "date": "2011-09-08",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:British_Medical_Association_(6264118103).jpg",
+            "author": "Tony Hisgett from Birmingham, UK",
+            "date": "2011-10-17 13:12",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:BMA_House,_Garden_view_2.jpg",
+            "author": "AndyScott",
+            "date": "2025-06-07 14:43:45",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_British_Medical_Association_-_Courtyard_from_W_2014-10-30_(15656485516).jpg",
+            "author": "sps1955 from UK",
+            "date": "2014-10-30 12:54",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_British_Medical_Association,_Tavistock_Square,_from_W_2014-10-01_(14927780224).jpg",
+            "author": "sps1955 from UK",
+            "date": "2014-10-01 12:35",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_British_Medical_Association,_Burton_Street_front_from_NE_2014-10-15_(15361885109).jpg",
+            "author": "sps1955 from UK",
+            "date": "2014-10-15 11:02",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Rear_of_BMA_house,_Burton_Street,_London-23075178679.jpg",
+            "author": "Paul Horsefield",
+            "date": "2015-08-15",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

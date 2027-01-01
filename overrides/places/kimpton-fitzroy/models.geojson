@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-kimpton-fitzroy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530176, 182082]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/kimpton-fitzroy.glb",
+        "sha256": "02313457b6fa585167abf30fdd9c6ff876ef17382a86299fb6590c92309a2aa4",
+        "far": "models/kimpton-fitzroy-far.glb",
+        "far_sha256": "ddec2db23d0db207ae43085f9f65075660ebaae75388093aed4cf4ccd40bb869",
+        "alone": true,
+        "level": 24.8,
+        "replaces": {
+          "relation/1524557": 5
+        },
+        "source": "OSM relation/1524557 v5 for the plan, the Environment Agency LiDAR for the roofs, the chimneys and the place of the walls, and the photos listed for the fronts. Three of the photos were measured together with the survey.",
+        "reason": "The best known front on Russell Square. It stands alone because the outline includes the open strip behind the railings and leaves out the low buildings in the yard.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kimpton_Fitzroy_London_Hotel.jpg",
+            "author": "APK",
+            "date": "2026-05-10 18:55:31",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kimpton_Fitzroy_London_Hotel_-_55554541920.jpg",
+            "author": "rvr",
+            "date": "2025-08-30 19:23:00",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kimpton_Fitzroy_London_Hotel_-_corner_view.jpg",
+            "author": "APK",
+            "date": "2026-05-14 16:28:24",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Kimpton_Fitzroy_London.jpg",
+            "author": "Frombowen",
+            "date": "17 July 2024 (accor",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hotel_Russell_Feb_2023_01.jpg",
+            "author": "Philafrenzy",
+            "date": "2023-02-18 12:45:15",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hotel_Russell_Feb_2023_02.jpg",
+            "author": "Philafrenzy",
+            "date": "2023-02-18 12:45:32",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hotel_Russell,_London_(02).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-09-11 11:20:16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hotel_Russell,_London_(04).jpg",
+            "author": "Ethan Doyle White",
+            "date": "2020-09-11 11:21:24",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Hotel_Russell,_Bernard_Street_facade_-_geograph.org.uk_-_4581156.jpg",
+            "author": "Martin Bodman",
+            "date": "2015-07-21",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

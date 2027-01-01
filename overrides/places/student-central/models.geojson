@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-student-central",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529756, 182072]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/student-central.glb",
+        "sha256": "860fd7e8e9722f162c15809732c30054f23f984863b0d72852827fb39b79d757",
+        "far": "models/student-central-far.glb",
+        "far_sha256": "aee7f6301a09fed84aa507b70145c32a864354ec3533f6195c9766c73dec254c",
+        "replaces": {
+          "way/28032242": 11
+        },
+        "source": "OSM way/28032242 v11 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed. Both were measured together with the plan and give the bays and the storeys on Malet Street and Byng Place. The sides to the east and the south are guessed.",
+        "reason": "The former students' union of the University of London, with the porch on Malet Street and the tall windows of its hall towards Byng Place",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Student_Central,_Malet_Street,_Univ_of_London.JPG",
+            "author": "Philafrenzy",
+            "date": "2016-03-05 17:56:00",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:ULU_building.jpg",
+            "author": "David Hawgood",
+            "date": "2006-07-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

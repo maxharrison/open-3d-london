@@ -1,0 +1,172 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-ucl-wilkins",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529581, 182298]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ucl-wilkins.glb",
+        "sha256": "4c2f578a58860cce7d47b455bfba35ec329153363fdbd23a30a718c367fa0209",
+        "far": "models/ucl-wilkins-far.glb",
+        "far_sha256": "f8be2c5586118fc0817848414e3a55e18faa8fbb36c9639a18fc1e737ea5f980",
+        "alone": true,
+        "level": 27,
+        "replaces": {
+          "way/680050665": 15,
+          "way/90022990": 10,
+          "way/847530485": 3,
+          "way/863414326": 3,
+          "way/863414327": 2,
+          "way/863414328": 2,
+          "way/863414329": 3,
+          "way/863414330": 2,
+          "way/863414331": 2,
+          "way/863414333": 2,
+          "way/877709709": 2,
+          "way/877709710": 1,
+          "way/877709711": 1,
+          "way/877709712": 3,
+          "way/877709713": 8,
+          "way/877709714": 4,
+          "way/877709715": 4
+        },
+        "source": "OSM way/680050665 v15 and its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the heights. Two photos of the portico were measured together with the survey.",
+        "reason": "The portico and the dome that everybody knows as UCL. It stands alone because the portico and its steps are open. This entry replaces the whole outline, because the ends of the building belong to the models of the two wings.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_London_2026-04-27.jpg",
+            "author": "Matt Brown",
+            "date": "2026-04-27 13:17:21",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_London_entrance_-_geograph.org.uk_-_7425476.jpg",
+            "author": "Bryn Holmes",
+            "date": "2018-04-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Wilkins_Building,_Gower_Street_-_geograph.org.uk_-_6743957.jpg",
+            "author": "Stephen Richards",
+            "date": "2014-11-12",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Corinthian_capital,_University_College_London.jpg",
+            "author": "orangeaurochs",
+            "date": "2011-03-23 16:10:13",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_-_geograph.org.uk_-_7758442.jpg",
+            "author": "thejackrustles",
+            "date": "2023-10-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-ucl-north",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529510, 182300]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ucl-north.glb",
+        "sha256": "7744b2922aa3c92438981204c23618176b78bb16beccf308e5e283bcb818204b",
+        "far": "models/ucl-north-far.glb",
+        "far_sha256": "f1038cac1a2999be8dd254f2bb33f6c23dc508d0f933085b5140be4c561cea06",
+        "alone": true,
+        "level": 27,
+        "replaces": {
+          "way/50059489": 17,
+          "way/50059498": 16,
+          "way/4960709": 6,
+          "way/90021958": 8,
+          "way/863414332": 1
+        },
+        "source": "OSM way/50059489 v17, way/50059498 v16 and way/4960709 v6 and way/90021958 v8 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the fronts on Gower Street",
+        "reason": "The north side of the quad, with its front on Gower Street, the lodge at the gate and the small observatory. It stands alone because the lodge and the observatory stand apart.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_London_North_Wing.JPG",
+            "author": "Dhowes9",
+            "date": "2013-09-28 13:16:56",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_London_South_Wing.JPG",
+            "author": "Dhowes9",
+            "date": "2013-09-28 13:17:35",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_-_geograph.org.uk_-_7758442.jpg",
+            "author": "thejackrustles",
+            "date": "2023-10-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-ucl-south",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529575, 182230]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ucl-south.glb",
+        "sha256": "f1f8b2b98091f1b54cdf699e13319728b1064bff2efadef7a9459a1f4fe782a9",
+        "far": "models/ucl-south-far.glb",
+        "far_sha256": "f1c1e4058e4545d9f81ea024bc9f9cf25f17097e492c992b8dc59f21a11d179c",
+        "alone": true,
+        "level": 27,
+        "replaces": {
+          "way/50059493": 17,
+          "way/50059492": 17,
+          "way/4960711": 5,
+          "way/90021966": 7
+        },
+        "source": "OSM way/50059493 v17, way/50059492 v17 and way/4960711 v5 and way/90021966 v7 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the fronts on Gower Street",
+        "reason": "The south side of the quad, with its front on Gower Street, the lodge at the gate and the small observatory. It stands alone because the lodge and the observatory stand apart.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_London_South_Wing.JPG",
+            "author": "Dhowes9",
+            "date": "2013-09-28 13:17:35",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_London_North_Wing.JPG",
+            "author": "Dhowes9",
+            "date": "2013-09-28 13:16:56",
+            "licence": "CC BY-SA 3.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:University_College_-_geograph.org.uk_-_7758442.jpg",
+            "author": "thejackrustles",
+            "date": "2023-10-20",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

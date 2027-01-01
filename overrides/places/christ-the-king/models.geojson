@@ -1,0 +1,65 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-christ-the-king",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529723, 182162]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/christ-the-king.glb",
+        "sha256": "d1488f5c9abf6965c66e207940dacced2689d707968f6801ceb0ddff78121d38",
+        "far": "models/christ-the-king-far.glb",
+        "far_sha256": "3bff2044cc5dc2b278b826425b89fce8ba4ed5c282c4deecc93d4506bbef9d93",
+        "alone": true,
+        "level": 25,
+        "replaces": {
+          "way/40205768": 17
+        },
+        "source": "OSM way/40205768 v17 for the place, the Environment Agency LiDAR for the roofs and the widths, and the photos listed for the windows, the turrets and the rose. Two photos of the front on Byng Place were measured together with the survey.",
+        "reason": "A church in the style of a cathedral, with a rose window on Byng Place. It stands alone because the outline is simpler than the church, whose nave is wider in the survey.",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Church_of_Christ_the_King,_Bloomsbury_-_side_view.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:35:45",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Church_of_Christ_the_King_Wide_Shot.jpg",
+            "author": "Jordon Houston",
+            "date": "2020-09-02",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Church_of_Christ_the_King,_Bloomsbury_-_rear_view.jpg",
+            "author": "APK",
+            "date": "2026-05-09 10:35:08",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Church_of_Christ_the_King,_%27Euston_Church%27_2024-01-19.jpg",
+            "author": "Matt Brown",
+            "date": "2024-01-19 10:21:32",
+            "licence": "CC BY 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Christ_the_King_from_Byng_Place.jpg",
+            "author": "Philafrenzy",
+            "date": "2017-10-31 12:24:14",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

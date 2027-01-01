@@ -1,0 +1,84 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-london-school-of-hygiene",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529810, 181895]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/london-school-of-hygiene.glb",
+        "sha256": "da6768d7461512f75e0cfa1b9ff3ac66b16f6b61de696f48b8b8e80f32b8dde5",
+        "far": "models/london-school-of-hygiene-far.glb",
+        "far_sha256": "4c9973bc25917189e40a332be04bed908d1ef981a46917f9557ff48eacd11172",
+        "landmark": true,
+        "replaces": {
+          "way/413975405": 14,
+          "way/865465674": 1,
+          "way/865465673": 1
+        },
+        "source": "OSM way/413975405 v14 and the two parts in its court for the plan, the Environment Agency LiDAR for the roofs, and the photos listed. Three of them were measured together with the plan and give the storeys and the windows on Keppel Street and Gower Street. The side on Malet Street and the court are guessed.",
+        "reason": "Portland stone of 1929 with gilded insects on the balconies and a carved panel over the door, on the corner of Keppel Street and Gower Street",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Keppel_Street.jpg",
+            "author": "Frombowen",
+            "date": "17 July 2024 (accor",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_School_of_Hygiene_and_Tropical_Medicine_-_geograph.org.uk_-_2722997.jpg",
+            "author": "N Chadwick",
+            "date": "2011-06-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_School_of_Hygiene_and_Tropical_Medicine_-_geograph.org.uk_-_2723000.jpg",
+            "author": "N Chadwick",
+            "date": "2011-06-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_School_of_Hygiene_and_Tropical_Medicine_-_geograph.org.uk_-_2723002.jpg",
+            "author": "N Chadwick",
+            "date": "2011-06-10",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Entrance_sign_and_logo_-_London_School_of_Hygiene_and_Tropical_Medicine_-_2017-09-17.jpg",
+            "author": "Colin",
+            "date": "2017-09-17 12:21:23",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Gilded_Vectors_of_Disease_-_15.jpg",
+            "author": "Colin",
+            "date": "2017-09-17 12:16:05",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Gilded_Vectors_of_Disease_-_6.jpg",
+            "author": "Colin",
+            "date": "2017-09-17 12:05:18",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Gilded_Vectors_of_Disease_-_Horizontal.jpg",
+            "author": "Colin",
+            "date": "2017-09-17 12:05:18",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

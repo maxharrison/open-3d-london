@@ -1,0 +1,87 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-institute-of-advanced-legal-studies",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530017, 182077]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/institute-of-advanced-legal-studies.glb",
+        "sha256": "cca854341b05ab489e03404e70fe551709e6b6bd8319f749dd503b24d750e648",
+        "far": "models/institute-of-advanced-legal-studies-far.glb",
+        "far_sha256": "724f34f911a371ef292ccb5dcd207dbf5cd8a6f4584e9a9fa29783c275a863a3",
+        "replaces": {
+          "way/868884094": 6,
+          "way/557159364": 4,
+          "way/557159365": 3,
+          "way/868884096": 2,
+          "way/868884099": 1
+        },
+        "source": "OSM way/868884094 v6 and its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed for the storeys, the porch, its columns, the stair and the closed block. One of the photos was measured together with the plan. The door behind the stair and the back are guessed.",
+        "reason": "The end of the long range of Denys Lasdun at Russell Square, with its open porch on free standing columns, which the plain parts cannot show",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education,_Bedford_Way_-_geograph.org.uk_-_2650387.jpg",
+            "author": "Stephen Richards",
+            "date": "2011-05-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education,_London,_5_March_2016_02.JPG",
+            "author": "Philafrenzy",
+            "date": "2016-03-05 17:18:21",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-26-bedford-way",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529912, 182220]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/26-bedford-way.glb",
+        "sha256": "7b7f6e6daf155976f0e2fe4a96f15653b1bac7ed3538ae9d3f721880969444d4",
+        "far": "models/26-bedford-way-far.glb",
+        "far_sha256": "8845f43dd19971a160c93c3e96bc2809e9e43a233a9b4ddf10ab0286b38d7343",
+        "replaces": {
+          "way/868884091": 4,
+          "way/557495166": 3,
+          "way/557495167": 3,
+          "way/557814876": 4,
+          "way/868884103": 1
+        },
+        "source": "OSM way/868884091 v4 and its parts for the plan, the entrance and its steps, and the Environment Agency LiDAR for the roofs. No photo shows this end. Its fronts are guessed: they go on as at the Institute of Education next door, and the photos listed show that building and the other end of the range.",
+        "reason": "The other end of the long range of Denys Lasdun, so that the whole front on Bedford Way goes on in one manner",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education,_Bedford_Way_-_geograph.org.uk_-_2650387.jpg",
+            "author": "Stephen Richards",
+            "date": "2011-05-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Way_-_geograph.org.uk_-_2855155.jpg",
+            "author": "Jonathan Thacker",
+            "date": "2012-03-16",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
