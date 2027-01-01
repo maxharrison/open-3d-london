@@ -68,7 +68,7 @@ export function setupControls({ renderer, camera, controls, area, kinds, kindOf,
       .map(value => value.toFixed(3)).join(','));
     if (model) target.set('model', model);
     if (building?.id) target.set('id', building.id);
-    const description = [shop?.name ?? house?.name, building?.name, building?.status ?? labels[kind], building?.credit].filter(Boolean);
+    const description = [...new Set([shop?.name ?? house?.name, building?.name, building?.status ?? labels[kind], building?.credit])].filter(Boolean);
     ui.say(description.join(' · '), 9000, [['View on contribution map →', contributionPath + '?' + target], ...links]);
   });
 
