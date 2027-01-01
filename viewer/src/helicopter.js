@@ -365,7 +365,7 @@ export function setupHelicopter({ world, camera, area, highest, shaded, muted })
       hint: landingView ? 'Landing view' : !note && speed < .5 && Math.abs(velocity.y) < .3 ? 'Hovering' : '', warning: note };
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) sound.hush(); });
-  return { plane, mark, pos, look, launch, step, rest, figures, blocks, hush: sound.hush,
+  return { plane, mark, get model() { return model; }, pos, look, launch, step, rest, figures, blocks, hush: sound.hush,
     board() {}, spec: helicopter, kind: helicopter.name,
     command(name) {
       if (name !== 'landing') return;

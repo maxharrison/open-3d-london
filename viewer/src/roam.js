@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { aircraft } from './aircraft.js';
 import { setupHelicopter } from './helicopter.js';
+import { detail } from './detail.js';
+import { createDriver } from './driver.js';
 import { gamepad, press, setupBoom, setupLook, setupSlide, squeeze, stick, WAIT } from './pad.js';
 import { createPerson } from './person.js';
 import { setupPlane } from './plane.js';
@@ -27,6 +29,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
   const planes = setupPlane({ world, scene, camera, area, highest, muted });
   const copter = setupHelicopter({ world, camera, area, highest, shaded, muted });
   // parked is the plane or the helicopter that stands and waits.
+  const pilot = createDriver();
   let flight = planes, parked, nextRumble = 0, lifted = false;
   // mode is walk, fly or look. back is what looking around returns to.
   let mode, back, yaw, pitch, level, grounded, altitude, frame, last, previous = [], facing, quiet, car, aboard, seated, arm;
@@ -263,6 +266,9 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     }
     pos.copy(flight.pos);
     altitude = Math.max(0, flight.above);
+    flight.model.simple(detail.simple);
+    flight.model.cabin.add(pilot.person);
+    if (!detail.simple) pilot.steer(flight.model.seat, 0);
     const stopped = flight.landed && !flight.speed, figures = flight.figures();
     if (helicopter && !lifted) {
       if (onGround && !flight.landed) {
@@ -355,6 +361,7 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode !== 'walk') trains.hush();
     if (mode !== 'walk') sound.hush();
     person.visible = true;
+    pilot.person.visible = shown === 'fly';
     camera.fov = 60;
   }
   function zoom() {
@@ -656,7 +663,10 @@ export function setupRoaming({ renderer, scene, camera, controls, world, redraw,
     if (mode && !ui.open && document.pointerLockElement !== canvas) ui.openMenu();
   });
   return {
-    stop, getOut, getIn, go, startAt, startWalk, join, lookAround, pos, person, dress: dressPerson,
+    stop, getOut, getIn, go, startAt, startWalk, join, lookAround, pos, person, dress(index) {
+      dressPerson(index);
+      pilot.dress(index);
+    },
     get active() { return Boolean(mode); },
     get flying() { return mode === 'fly'; },
     get walking() { return mode === 'walk' && !canopy.parent; },
