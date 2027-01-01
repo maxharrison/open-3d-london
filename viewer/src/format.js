@@ -48,6 +48,26 @@ export function readFar(bytes, kinds) {
   return { ground: readGround(bytes, kinds, 20), blocks, trees: readTrees(bytes, blocks.at, trees) };
 }
 
+// The houses of a square in one mesh: what is solid, and then the clear glass. Each corner gets the colour and the finish of its
+// material, as models.js gives them to a model of its own. A house says where its triangles end in both parts.
+export function readPack(bytes) {
+  const size = word(bytes, 0), { materials, houses } = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size))), at = 4 + size;
+  const vertices = word(bytes, at), split = word(bytes, at + 4), found = mesh(bytes, at + 12, vertices, split + word(bytes, at + 8)), { positions, index } = found;
+  let next = unpack(bytes, found.at, index.length, vertices < 65536 ? 3 : 4, index);
+  const normals = new Int8Array(4 * vertices), colour = new Uint16Array(4 * vertices), finish = new Uint8Array(4 * vertices);
+  for (let k = 0; k < 3; k++) for (let i = 0; i < vertices; i++) normals[4*i+k] = bytes[next++];
+  let from = 0;
+  for (const part of [4, 5]) for (const house of houses) {
+    for (const [material, count] of house[part]) for (const end = from + count; from < end; from++) {
+      const [r, g, b, ...look] = materials[material], i = 4 * index[from];
+      colour.set([r, g, b, 65535], i);
+      finish.set(look, i);
+    }
+    house[part] = part === 4 ? from : from - split;
+  }
+  return { positions, normals, colour, finish, index, split, houses: houses.map(([key, name, rows, walls, solid, clear]) => ({ key, name, rows, walls, solid, clear })) };
+}
+
 // A square of the horizon, which horizon.py writes: its picture, the height of the ground at size by size points, and for
 // each of the cells its tall blocks and a box for each other large building, as 14 numbers each.
 export function readHorizon(bytes, cells, size) {

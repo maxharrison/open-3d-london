@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { wallRuns } from './buildings.js';
+import { takenBays, wallRuns } from './buildings.js';
 import { List } from './list.js';
 
 // The shape of the detail near the camera. worker.js runs this.
@@ -71,16 +71,16 @@ export function builder() {
 // Work out where a front's walls, bays and floors are, as the wall shader does.
 export function measure(row, style, facade, doors = []) {
   const [rings, bottom, top, base, , , , , sides, tall, , , rise = 0] = row, [, , bay, , , , , , , , , band, upper] = style;
-  const walls = [];
+  const walls = [], real = [...facade[9] ?? []];
   for (const ring of rings) {
     const path = [], first = walls.length;
     for (let i = 0; i < ring.length; i += 2) {
       path.push(Object.assign(new THREE.Vector2(ring[i], ring[i+1]), { side: sides[first + i / 2] ?? 'f' }));
     }
-    const runs = wallRuns(path, () => bay);
+    const runs = wallRuns(path, () => bay, real);
     path.forEach((a, i) => {
-      const b = path[(i + 1) % path.length], [u, next, scale] = runs[i];
-      walls.push({ a, b, length: a.distanceTo(b), front: a.side === 'f', u, next, scale, ring: first, corner: i, size: path.length });
+      const b = path[(i + 1) % path.length], [u, next, scale, low, high] = runs[i];
+      walls.push({ a, b, length: a.distanceTo(b), front: a.side === 'f', u, next, scale, low, high, ring: first, corner: i, size: path.length });
     });
   }
   const eaves = top - rise - base, end = eaves - (band ? Math.min(upper, eaves * .3) : 0), foot = bottom - base;
@@ -94,8 +94,8 @@ export function measure(row, style, facade, doors = []) {
   // Bays that have a door instead of a window.
   const taken = new Set();
   for (const [wall, along, width] of doors) {
-    const { u, scale } = walls[wall], middle = u + along * scale, half = Math.max(0, width * scale / 2 - .02);
-    for (let k = Math.floor(middle - half); k <= Math.floor(middle + half); k++) taken.add(wall + ',' + k);
+    const { u, scale, high } = walls[wall];
+    for (const k of takenBays(u + along * scale, width * scale, high < Infinity && facade[1][0][1] * scale)) taken.add(wall + ',' + k);
   }
   return { walls, floors, eaves, end, foot, taken };
 }

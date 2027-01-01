@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildingPart, facadeTable } from './buildings.js';
 import { doors } from './doors.js';
-import { readFar, readGround, readHorizon } from './format.js';
+import { readFar, readGround, readHorizon, readPack } from './format.js';
 import { indexBuildings, indexGround } from './grid.js';
 import { shapeGround } from './ground.js';
 import { shapeHorizon } from './horizon-shape.js';
@@ -150,6 +150,15 @@ const jobs = {
     return { parts, table: facadeTable(data.facades, data.styles), trees: squares(some(trees, share), tree => tree, GROVE).map(plant),
       squares: Object.entries(KINDS).flatMap(([kind, { size, wanted }]) => squares(ids.filter(id => wanted(data, id)), spot, size)
         .map(([x, z, ids]) => ({ kind, x, z, ids }))) };
+  },
+  async pack({ file }) {
+    const pack = readPack(await open(file)), bounds = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    pack.positions.forEach((v, i) => {
+      if (i % 4 === 3) return;
+      bounds[i%4] = Math.min(bounds[i%4], v);
+      bounds[i%4+3] = Math.max(bounds[i%4+3], v);
+    });
+    return { ...pack, bounds };
   },
   async square({ name, kind, ids, hidden }) {
     const data = cells.get(name), out = new Set(hidden), parts = builder();

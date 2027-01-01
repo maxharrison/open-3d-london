@@ -1,11 +1,11 @@
 // What each setting draws. Other files read the numbers of the one in use from detail.
 const SETTINGS = {
-  low: { title: 'Low', ratio: 1, shadows: 2048, full: 400, fine: 200, far: 2000, trees: .5, pictures: 512, samples: 0, still: 2, occlusion: false, simple: true },
-  medium: { title: 'Medium', ratio: 1.5, shadows: 2048, full: 750, fine: 320, far: 4000, trees: 1, pictures: 1024, samples: 4, still: 0, occlusion: true, simple: false },
+  low: { title: 'Low', ratio: 1, shadows: 2048, full: 400, fine: 200, far: 2000, packs: 150, trees: .5, pictures: 512, samples: 0, still: 2, occlusion: false, simple: true },
+  medium: { title: 'Medium', ratio: 1.5, shadows: 2048, full: 750, fine: 320, far: 4000, packs: 250, trees: 1, pictures: 1024, samples: 4, still: 0, occlusion: true, simple: false },
   // Pixels for each point of the screen, pixels across the shadows, how far full buildings, fine ground and simple blocks
-  // reach in metres, the share of the trees, pixels across the materials, samples in a pixel, how many frames the shadows stay
+  // reach in metres, and the houses that stand in packs, the share of the trees, pixels across the materials, samples in a pixel, how many frames the shadows stay
   // still, and whether walls leave out what windows show.
-  high: { title: 'High', ratio: 2, shadows: 4096, full: 950, fine: 320, far: 5000, trees: 1, pictures: 1024, samples: 4, still: 0, occlusion: true, simple: false }
+  high: { title: 'High', ratio: 2, shadows: 4096, full: 950, fine: 320, far: 5000, packs: 350, trees: 1, pictures: 1024, samples: 4, still: 0, occlusion: true, simple: false }
 };
 export const NAMES = Object.keys(SETTINGS);
 const CHOICES = ['auto', ...NAMES];

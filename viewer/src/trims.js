@@ -138,7 +138,7 @@ export function dormers(parts, row, style, facade, { walls, eaves }) {
   if (!found || shape !== 'mansard') return;
   const [kind, every, width, height] = found, points = inset.flat(), roof = Math.abs(style[1]), frame = style[14];
   for (let i = 0; i < walls.length; i++) {
-    const { a, b, front, u, next, scale, length, ring, corner, size } = walls[i];
+    const { a, b, front, u, next, scale, length, low: from, high: to, ring, corner, size } = walls[i];
     if (!front || !scale || length < width) continue;
     const along = b.clone().sub(a).normalize(), local = j => {
       const x = points[2 * j] - a.x, z = points[2 * j + 1] - a.y;
@@ -149,7 +149,7 @@ export function dormers(parts, row, style, facade, { walls, eaves }) {
     if (deep < .2 || high < .7) continue;
     const y0 = eaves + .12 * rise, y1 = y0 + high, back = y => -deep * Math.min(1, (y - eaves) / rise) - .02, o = back(y0) + .06;
     parts.on(a, b, base);
-    for (let k = Math.ceil(u - .001); k + 1 <= next + .001; k++) {
+    for (let k = Math.max(from, Math.ceil(u - .001)); k < to && k + 1 <= next + .001; k++) {
       const s = (k + .5 - u) / scale, l = s - width / 2, r = s + width / 2;
       if (k % every !== Math.floor(every / 2) % every || l - .15 < Math.max(0, s0) || r + .15 > Math.min(length, s1)) continue;
       const { face, front: pane, box, paint } = parts, far = back(y1);
@@ -210,11 +210,11 @@ export const trims = {
       const [kind, colour] = list[level] ?? [0], y = from + height * sill, high = height * share;
       if (!kind || head === 2 || y <= foot || y + high >= end) return;
       parts.paint(colour);
-      walls.forEach(({ a, b, front, u, next, scale }, wall) => {
+      walls.forEach(({ a, b, front, u, next, scale, low: from, high: to }, wall) => {
         // Leave out strips, and windows too close to each other or to a corner.
         if (!front || !scale || (across + .32) * scale > 1) return;
         parts.on(a, b, base);
-        for (let k = Math.ceil(u - .5); k + .5 < next; k++) {
+        for (let k = Math.max(from, Math.ceil(u - .5)); k < to && k + .5 < next; k++) {
           const s = (k + .5 - u) / scale, half = across / 2 + .13;
           if (s < half || s > (next - u) / scale - half || (!level && taken.has(wall + ',' + k))) continue;
           surround(parts, style[0], s, across, y, high, head, kind === 5 ? 3 + Math.abs(k % 2) : kind, colour);

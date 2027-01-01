@@ -21,6 +21,7 @@ The next task is first. Ask the maintainer before the ones under "Waits for the 
 
 ## Speed
 
+- [ ] Look at packs on a real phone: whether 150 m is right on Low, and the memory in a street with hundreds of real shops.
 - [ ] Measure a real phone: frame rate, heat and memory on Low, also with shop names. Nobody has done that. Everything about phones comes from Chrome on a Mac.
 - [ ] Measure Oxford Street and the Air Ambulance again on a quiet Mac. With shop names, Oxford Street took 9.5 ms on Medium instead of 7.4. The new Air Ambulance took 6.7 ms on Low instead of 6.0. Both can be noise.
 - [ ] Lower the peak of memory in a fast, low flight. From disk it reaches 3.6 GB on High, 3.2 GB on Medium and 2.4 GB on Low, and the goals are 3.5, 3 and 2 GB. From a server it is 2.7 GB on High and 1.6 GB on Low. Most of the excess is memory that Chrome gives back only after a rest of ten seconds. It grows with the triangles in a frame and with the arrays that pass through the page.
@@ -47,6 +48,8 @@ Newest first, one line each. Write what changed, and under it only what is left 
 
 **2027-01-01**
 
+- Draw the houses of a square of 96 m as one pack, and the windows of plain real houses where they stand. Left: a real phone, Firefox and Safari, and loading from a server.
+- Keep a part of a cell in one draw call, however many of its buildings are left out.
 - Tests and notes for new agents in `viewer/tests/` and `viewer/AGENTS.md`.
 - Link a shop to OpenStreetMap, and credit Mapillary.
 - Write shop names on the fronts.

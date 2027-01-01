@@ -35,20 +35,22 @@ export function buildingPart({ walls, details, rows, starts, solid }, facade) {
   return mesh;
 }
 
-// Draw a part of a cell without some of its buildings. Their walls still stop the car.
+// Draw a part of a cell without some of its buildings. Their walls still stop the car. The others move together in the list of
+// corners, so that the part stays one draw call however many are left out.
 export function hideRows(part, hidden) {
   const { rows, starts } = part.userData;
   [part, part.children[0]].forEach((mesh, k) => {
-    const material = [mesh.material].flat()[0];
-    mesh.geometry.clearGroups();
-    let from = 0;
+    const { index } = mesh.geometry, { array } = index;
+    if (!mesh.userData.all && !rows.some(id => hidden.has(id))) return;
+    const all = mesh.userData.all ??= array.slice();
+    let at = 0;
     rows.forEach((id, i) => {
-      if (!hidden.has(id)) return;
-      if (starts[i][k] > from) mesh.geometry.addGroup(from, starts[i][k] - from, 0);
-      from = starts[i+1][k];
+      if (hidden.has(id)) return;
+      array.set(all.subarray(starts[i][k], starts[i+1][k]), at);
+      at += starts[i+1][k] - starts[i][k];
     });
-    if (from) mesh.geometry.addGroup(from, starts.at(-1)[k] - from, 0);
-    mesh.material = from ? [material] : material;
+    index.needsUpdate = true;
+    mesh.geometry.setDrawRange(0, at);
   });
 }
 
