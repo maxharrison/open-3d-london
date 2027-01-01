@@ -46,6 +46,18 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2027-01-01: Give roads more surface detail
+
+Built on the approved Clear day preset. Reused the earlier street work for stone grain, repairs, wheel wear, worn paint, kerbs and paving. Darkened sunlit asphalt. Removed the trial river highlights after review because they looked like isolated white points. No tile or collision changes.
+
+Compared Golden hour, Clear day and the combined changes including the trial highlights at the five daylight viewpoints below. On the same Mac and routes, median frame times in ms changed from 8.3 / 12.7 / 12.2 to 8.5 / 11.4 / 12.3 on Low / Medium / High. Alternating Low visits gave median p95 of 13.3 to 13.5 ms and p99 of 17.4 to 16.4 ms. Low parity remains unconfirmed. Medium p95 reached 19.3 ms on the bridge. Whole-city Medium went from 8.1 to 9.2 ms. Some detail streamed while moving. Pictures waited for loading to finish. No console errors.
+
+### 2027-01-01: Start in clear daylight
+
+Compared clear sun and softer daylight against Golden hour from Westminster Bridge, Whitehall, Chester Square, Bank and above Westminster. Clear day keeps more shadow contrast and is the approved default. Golden hour and Dusk remain available. The softer variant is for comparison only.
+
+Offline Chrome on M5 Metal at 1280 × 800, four drives and an aerial turn, 20 warm-up steps then 120 measured steps including GPU readback. Median of route medians in ms on Low, Medium and High was 8.5 / 12.7 / 12.2 before, 9.2 / 11.1 / 12.6 clear and 9.7 / 12.3 / 11.4 soft. Clear day on Medium had p95 of 12.9 to 16.4 ms. The Medium whole-city turn went from 9.8 to 8.6 ms. A second Low run alternating order gave 8.7 to 9.0 ms, with median p95 down from 14.5 to 13.5 ms. No sustained 60 fps claim or confirmed Low parity. Some fine detail was still loading during movement. The pictures waited for the queue to empty. No console errors.
+
 ### 2027-01-01: Show the destination as soon as a train stops
 
 At Bank the sign went from “To Waterloo in 1 s” to “To Waterloo in 90 s” until the doors were halfway open. Check for the train standing at this stop before showing the next countdown. A train missing from the scene still does not count.
