@@ -58,6 +58,12 @@ Compared clear sun and softer daylight against Golden hour from Westminster Brid
 
 Offline Chrome on M5 Metal at 1280 × 800, four drives and an aerial turn, 20 warm-up steps then 120 measured steps including GPU readback. Median of route medians in ms on Low, Medium and High was 8.5 / 12.7 / 12.2 before, 9.2 / 11.1 / 12.6 clear and 9.7 / 12.3 / 11.4 soft. Clear day on Medium had p95 of 12.9 to 16.4 ms. The Medium whole-city turn went from 9.8 to 8.6 ms. A second Low run alternating order gave 8.7 to 9.0 ms, with median p95 down from 14.5 to 13.5 ms. No sustained 60 fps claim or confirmed Low parity. Some fine detail was still loading during movement. The pictures waited for the queue to empty. No console errors.
 
+### 2027-01-01: Show the destination as soon as a train stops
+
+At Bank the sign went from “To Waterloo in 1 s” to “To Waterloo in 90 s” until the doors were halfway open. Check for the train standing at this stop before showing the next countdown. A train missing from the scene still does not count.
+
+In offline Chrome the solo sign at Bank went straight from 1 s to the destination. With a held shared clock, ten checks at each of 62 departing platforms passed from approach through departure. Sampled departure at 17.25 s after arrival because rounding at exactly 17 s sometimes adds a second.
+
 - 2026-12-31. Split asset generation from the page bundle for deployment. `python3 viewer/build.py --page-only` reuses the existing map, horizon, minimap and textures. Checked a one-cell build, the central London assets with two workers, identical page HTML and an offline Chrome walk with no page errors. Published the existing map as a separate Worker at /v-*. Six hosted assets matched their originals. The Cloudflare build command reproduced the live HTML and headers from a clean folder. The GitHub connection still needs verification.
 
 ### 2027-01-01: Carry walkers across the gap at open train doors
