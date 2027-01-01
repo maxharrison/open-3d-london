@@ -146,6 +146,27 @@ Without a mouse or trackpad, the page starts on Low with a shorter view, and off
 
 `problem()` in `index.html` puts a message over the page, with a button to load it again. It says so when the browser has no WebGL 2, when the page does not start, when its first files are missing and when the browser takes the graphics chip away. After the last one, the page starts again on Low by itself, once. A file that does not load is tried again, less and less often, for as long as it is needed.
 
+## Contribution map
+
+Build it from existing tiles and the OSM extract they were built from. This reuses the minimap and leaves the tiles alone.
+
+```sh
+nix develop -c uv run --locked viewer/contribute/build.py
+```
+
+Open `out/contribute/index.html` from disk. Click building outlines or model markers, or draw a box to select buildings with centres inside it. Choose one place from the selection to inspect its details and copy a modelling prompt.
+
+The map shows OpenStreetMap footprints within the built cells. Green outlines use the OSM IDs in the model entries. A green marker shows the position of a built model, including structures and models without a matching footprint. Credit comes from the Git author who added the model script or asset. The catalog matches each built model's hash to its source before showing credit and references.
+
+To include open modelling issues, pass a snapshot from the public tracker:
+
+```sh
+gh issue list --repo maxharrison/open-3d-london --state open --limit 1000 --json body,url,assignees > /tmp/london-modelling-issues.json
+nix develop -c uv run --locked viewer/contribute/build.py --issues /tmp/london-modelling-issues.json
+```
+
+Run `nix develop -c ./scripts/viewer.sh` after building the contribution map to add inspection links from the 3D viewer. `viewer/site.py` packages the generated contribution map at `/contribute/` when it is present. Rebuild the contribution catalog when the tiles, OSM extract or issue snapshot change.
+
 ## Put the map online
 
 ```sh

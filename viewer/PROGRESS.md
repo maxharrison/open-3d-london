@@ -46,6 +46,20 @@ The maintainer chose five changes from two reviews on 2026-12-27. These are the 
 
 Newest first.
 
+### 2026-12-31: Bring the contribution map into the viewer
+
+Added a menu link, camera return link, full-screen map, street search, selection panel and mobile bottom sheet. The prompt stays folded until opened. The footprint total comes from the catalogue build.
+
+Rebuilt the viewer and bundled the contribution page against the existing catalogue. Checked the footprint count from distinct IDs. Tested offline in Brave at desktop and phone widths, including search, drawing an area, credit, copy, removing places and returning to the same view of St Paul's. Checked an automatically generated building too. Local preview only.
+
+### 2026-12-31: Add the local contribution map and building inspection
+
+The contribution map uses the existing minimap, 542,217 OSM footprints, and 502 built model entries with verified source files and Git credit. Click buildings or box-select an area, choose one place, then copy a prompt with its OSM IDs, British National Grid coordinates and the contribution rules. Both pages link to the same place. The catalog reads requested and in-progress states from open modelling issues. The public snapshot contained none.
+
+Rebuilt with `nix develop -c ./scripts/viewer.sh`. Checked offline Chrome for selecting and removing buildings, drawing an area, copying the prompt, mobile layout, and opening the right place from clicks on St Paul's and a generated building in the 3D viewer. Checked the locally packaged `/contribute/` route with its content security policy and exercised the issue parser with sample requests and claims.
+
+Borough progress is a follow-up. Count distinct building footprints within the map's coverage and show the covered denominator for each borough.
+
 ### 2026-12-30: Name the helicopter Air Ambulance
 
 The Fly picker and guides use Air Ambulance. The red model carries only generic markings.

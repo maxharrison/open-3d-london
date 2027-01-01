@@ -13,16 +13,21 @@ OUT, SITE, SOURCE = Path("out"), Path("out/site"), Path(__file__).parent
 MOST_FILES, MOST_BYTES = 100_000, 25 * 2 ** 20
 PARTS = {"tiles": "*.js", "horizon": "*.js", "textures": "*.js", "minimap": "*.webp"}
 
-files = sorted(path for part, kind in PARTS.items() for path in (OUT / part).rglob(kind))
+files = [path for part, kind in PARTS.items() for path in (OUT / part).rglob(kind)]
+contribute = OUT / "contribute/index.html"
+if contribute.is_file():
+    files.extend(contribute.parent.glob("*.js"))
+files.sort()
 for part in PARTS:
     if not any(path.is_relative_to(OUT / part) for path in files):
         raise SystemExit(f"out/{part}/ is empty. Run ./scripts/viewer.sh first.")
 large = [path for path in files if path.stat().st_size > MOST_BYTES]
 if large:
     raise SystemExit("Larger than 25 MiB: " + ", ".join(map(str, large)))
-# Leave room for the page, the preview and the headers.
-if len(files) + 3 > MOST_FILES:
-    raise SystemExit(f"{len(files) + 3:,} files, and Cloudflare takes {MOST_FILES:,}.")
+# Leave room for the HTML pages, the preview and the headers.
+count = len(files) + 3 + contribute.is_file()
+if count > MOST_FILES:
+    raise SystemExit(f"{count:,} files, and Cloudflare takes {MOST_FILES:,}.")
 
 digest = hashlib.blake2b(digest_size=5)
 for path in files:
@@ -42,6 +47,11 @@ head = '<meta charset="utf-8">\n'
 assert page.count(head) == 1
 page = page.replace(head, f'{head}<base href="/{version}/">\n')
 (SITE / "index.html").write_text(page)
+if contribute.is_file():
+    target = SITE / "contribute/index.html"
+    target.parent.mkdir()
+    content = contribute.read_text().replace(head, f'{head}<base href="/{version}/contribute/">\n')
+    target.write_text(content.replace('href="../map.html"', 'href="/"'))
 shutil.copy(SOURCE / "src/preview.jpg", SITE / "preview.jpg")
 
 # Only the scripts that are in the page now may run, besides those in its own files.
@@ -56,4 +66,4 @@ hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(script.encode()).di
 /{version}/*
   Cache-Control: public, max-age=31536000, immutable
 """)
-print(f"out/site/ has {len(files) + 3:,} files and {sum(path.stat().st_size for path in files) / 1e9:.2f} GB, in {version}.")
+print(f"out/site/ has {count:,} files and {sum(path.stat().st_size for path in files) / 1e9:.2f} GB, in {version}.")
