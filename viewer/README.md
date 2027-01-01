@@ -202,6 +202,29 @@ compares the hosted tile index with the local one. Only then does it change
 To roll back, restore the previous version string while its files are still served.
 A push alone never regenerates map data.
 
+A new map makes every visitor load its files again. Collect several places for
+one release. A change of the page alone needs no new map.
+
+### Release, step by step
+
+1. Merge the finished branches into one branch from `origin/main`. Conflicts are
+   almost always in a `PROGRESS.md`: keep both entries.
+2. For a new map, copy the changed files over `out/tiles/` and `built.json` over
+   the one in `out/`. Write the data of the [contribution map](#contribution-map)
+   with the OSM extract of these tiles and fresh issues. Run `./scripts/viewer.sh`.
+3. Run `modes.py`, `phone.py` and `starts.py` from [the tests](AGENTS.md#check-a-change),
+   and `tube.py` after a change of tracks or stations. Compare a few places with
+   the live site by eye, at the same spot. Anything that looks wrong there may be
+   wrong on the live site too, so look at both before you blame the change.
+4. Look through the commits for keys, private addresses and photos.
+5. For a new map, run `bash viewer/publish-map.sh` and commit `map-version.txt`.
+6. Push to `main`. Wait for the check "Workers Builds" on the commit.
+7. Open the live site on a computer and at phone size, ride one train, open the
+   contribution map, and look for errors in the console. Files that are missing in
+   the first minute after a new map usually come by themselves.
+8. Tell the maintainer in a few plain sentences what is new, with a picture, and
+   what is still wrong.
+
 For a local preview of the combined site, run `uv run --locked viewer/site.py`
 after the viewer build. Serve `out/site/` locally. The other two commands,
 `python3 viewer/build.py --page-only` and `python3 viewer/site.py --page-only`,
