@@ -35,7 +35,7 @@ export const about = `
     'Gravel Stones', 'Bitumen', 'Roof Slates 02', 'Clay Roof Tiles 02'])}. The light of the sky comes from ${haven(['Canary Wharf'])}.</p>
   <p>Some landmarks are modelled by hand after photographs${SOURCE && ', which the source code lists with their authors and licences'}.</p>
   <p>Some house fronts were read from street photos on ${link('https://www.mapillary.com', 'Mapillary')},
-    ${link('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}.</p>
+    ${link('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}.${SOURCE ? ` ${link(SOURCE + '/blob/main/overrides/places/lambs-conduit-street/models/fronts.json', 'Photos and photographers')}.` : ''}</p>
   ${MAPILLARY}
   <p>Drawn with ${link('https://threejs.org', 'Three.js')} under the ${link('https://github.com/mrdoob/three.js/blob/dev/LICENSE', 'MIT licence')}.
     The page sets no cookies, does not track you and loads nothing from other sites.</p>
