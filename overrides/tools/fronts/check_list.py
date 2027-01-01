@@ -19,7 +19,7 @@ NEEDED = {"key", "place", "wall", "base", "top", "material", "colour", "floors",
 def problems(read, front, house):
     """What does not fit in the list of one front, as sentences."""
     found = []
-    if read.get("place") == "wrong house":
+    if read.get("place") in ("wrong house", "several"):
         return []
     if missing := NEEDED - set(read):
         return [f"these are missing: {', '.join(sorted(missing))}"]

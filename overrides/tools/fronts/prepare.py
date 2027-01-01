@@ -16,6 +16,7 @@ import mapillary
 import numpy as np
 import rasterio
 import shapely as s
+from ground import height
 from mapillary import ROOT
 from place import Street, unit
 from rasterio.features import rasterize
@@ -63,10 +64,11 @@ def bases(houses):
     return found
 
 
-def modelled():
-    """The houses that a hand-made model stands for already."""
+def modelled(name):
+    """The houses that are done already, by a model or in another block."""
     files = (ROOT / "overrides/places").glob("*/models.geojson")
-    return {key for file in files for entry in json.loads(file.read_text())["features"] for key in entry["properties"].get("replaces", {})}
+    return {key for file in files for entry in json.loads(file.read_text())["features"] for key in entry["properties"].get("replaces", {})} | {
+        house["id"] for file in (ROOT / "overrides/places").glob("*/houses.json") if file.parent.name != name for house in json.loads(file.read_text())["houses"]}
 
 
 def versions(keys):
@@ -210,7 +212,7 @@ def main():
     block = s.geometry.shape(json.loads(options.block.read_text())) if options.block else None
     inside = lambda shape: block is None or shape.representative_point().within(block)
 
-    houses, scale, done = {}, 50, modelled()
+    houses, scale, done = {}, 50, modelled(options.name)
     for name in options.streets:
         cache = out / f"photos-{name.replace(' ', '-')}.json"
         if not cache.exists():
@@ -239,6 +241,11 @@ def main():
             about, shape = shapes[front["house"]]
             shape = max(s.get_parts(shape), key=lambda part: part.area)
             pavement, strips, stacks = roofs(street, front, shape)
+            # Where the survey has a pit between the houses, take the ground of the map.
+            way = unit(front["b"] - front["a"])
+            ground = height((front["a"] + front["b"]) / 2 + np.array([way[1], -way[0]]) * .8, pavement)
+            if ground is not None and abs(off := ground - pavement) > .4:
+                pavement, strips, stacks = round(ground, 2), [[*strip[:2], round(strip[2] - off, 1)] for strip in strips], [[*stack[:3], round(stack[3] - off, 1)] for stack in stacks]
             house = houses.setdefault(front["house"], {
                 "id": front["house"], "name": about.get("name"), "kind": use(about), "number": tag({"properties": about}, "addr:housenumber"), "plan": np.round(shape.exterior.coords, 2).tolist(), "fronts": [],
                 "others": [other for _, other in street.houses]})

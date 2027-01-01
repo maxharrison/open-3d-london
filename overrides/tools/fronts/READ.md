@@ -17,11 +17,12 @@ A program placed the picture, and it can be wrong by part of a house or by a who
 
 - `"right"` when the house begins and ends within about 0.7 m of where it should. Read it where you see it.
 - `"shifted"` when you are sure which house it is, but it stands further to the left or right. Read it where you see it.
+- `"several"` when this front is more than one building, with other colours, heights or rows of windows, or when its upper floors have another colour than the lower ones. Say in `unsure` what you see, and read nothing. Somebody models it by hand.
 - `"wrong house"` when it is another house, or when you cannot tell. Say why in `unsure`, name the house that you think it is, and read nothing.
 
 ## The answer
 
-One JSON file, a list with one entry for each front, at the path in your task. All rectangles are metres on the rulers: `[left, right, bottom, top]`, with two decimals. Colours are `#rrggbb`, as the thing looks in daylight and not in shadow.
+One JSON file, a list with one entry for each front, at the path in your task. All rectangles are metres on the rulers: `[left, right, bottom, top]`, with two decimals. Colours are `#rrggbb`. Take them from the photo without direct sun, which is often `-2`. Evening sun turns brick orange and white paint yellow.
 
 ```json
 {
@@ -57,7 +58,7 @@ One JSON file, a list with one entry for each front, at the path in your task. A
 - `bands` are long level strips across the wall, such as a cornice: bottom, top, colour. A cornice at the top counts.
 - List every door on the ground floor: `shop` for the door of the shop, `house` for a door to the flats or of a plain house, `passage` for a way through. A shop has a door nearly always. If you cannot find it, look beside and between the windows, and say so in `unsure`. A door never lies under a window.
 - `ground.colour` is the main colour of the shopfront or of the ground floor wall.
-- `sign` is the board over the shop with the name only: no slogan, no logo. Write what the board says and not what the map says. `map` is `same` when it shows the name of the map or a short form of it, `other` when it shows another name, and `hidden` when you cannot read it. Then take the name of the map. `sign` is `null` when there is no board, and a list when one front holds several shops.
+- `sign` is the board over the shop with the name only: no slogan, no logo. Write what the board says and not what the map says. Never guess: when you cannot read it, take `hidden`. `letters` has to stand out from `colour`. `map` is `same` when it shows the name of the map or a short form of it, `other` when it shows another name, and `hidden` when you cannot read it. Then take the name of the map. `sign` is `null` when there is no board, and a list when one front holds several shops.
 - `awning` is `null`, or `[left, right, bottom, top, colour, second colour or null]`.
 - Write "mansard" in `unsure` when a steep roof with windows stands above the wall. It does not belong to `floors`.
 

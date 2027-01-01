@@ -258,8 +258,11 @@ def main():
             lost.append(f"{house['key']}: {'a model of its own stands there' if mine else 'no building has its outline'}")
             continue
         key, at = max(mine, key=lambda row: cells[row[0]].shapes[row[1]].area)
-        if house["front"] and cells[key].near[1][at][7] >= 0:
-            dress(cells[key], at, house)
+        # A way through a house cuts it into pieces of one height.
+        top = cells[key].near[1][at][2]
+        for cell, piece in mine if house["front"] else ():
+            if cells[cell].near[1][piece][7] >= 0 and cells[cell].near[1][piece][2] == top:
+                dress(cells[cell], piece, house)
         if house["path"]:
             replaced = defaultdict(list)
             for (col, row), one in mine:
