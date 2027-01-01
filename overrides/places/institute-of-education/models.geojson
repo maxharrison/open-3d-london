@@ -1,0 +1,127 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-institute-of-education",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529955, 182130]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/institute-of-education.glb",
+        "sha256": "55bc1e39888eb0579dd6c19e5c8163d1cd58c2f6a58e9fb4b6d5899248183e23",
+        "far": "models/institute-of-education-far.glb",
+        "far_sha256": "ca03e85b0c88602cb5ddea34df832934f09f331be24888e3c810473a39850666",
+        "landmark": true,
+        "replaces": {
+          "way/51517608": 14,
+          "way/789265602": 4,
+          "relation/7962897": 1,
+          "way/557159358": 3,
+          "way/557159359": 2,
+          "way/557159360": 3,
+          "way/557159361": 4,
+          "way/557159362": 3,
+          "way/557159363": 3,
+          "way/557159366": 3,
+          "way/557159367": 3,
+          "way/557159368": 5,
+          "way/557159369": 3,
+          "way/557159370": 3,
+          "way/557495171": 3,
+          "way/557495172": 2,
+          "way/557495173": 3,
+          "way/557495174": 3,
+          "way/557495175": 3,
+          "way/557495176": 3,
+          "way/557495177": 2,
+          "way/557495178": 2,
+          "way/557495179": 3,
+          "way/557495180": 3,
+          "way/557495182": 3,
+          "way/557495183": 1,
+          "way/557495188": 3,
+          "way/557495189": 3,
+          "way/557495190": 3,
+          "way/557495191": 2,
+          "way/557495192": 3,
+          "way/557495193": 3,
+          "way/557495194": 3,
+          "way/557495195": 3,
+          "way/868884093": 2,
+          "way/868884097": 1,
+          "way/868884098": 1,
+          "way/868884100": 1,
+          "way/868884101": 1,
+          "way/868884102": 1
+        },
+        "source": "OSM way/51517608 v14, the library way/789265602 and all their parts for the plan, the Environment Agency LiDAR for the height of every storey, and the photos listed for the bays, the towers and the outside stair",
+        "reason": "The long dark range of Denys Lasdun with its concrete towers and the wing that steps down to the garden, which the plain parts cannot show",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Bedford_Way_-_geograph.org.uk_-_2855155.jpg",
+            "author": "Jonathan Thacker",
+            "date": "2012-03-16",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education,_Bedford_Way_-_geograph.org.uk_-_2650387.jpg",
+            "author": "Stephen Richards",
+            "date": "2011-05-15",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education,_London,_5_March_2016_02.JPG",
+            "author": "Philafrenzy",
+            "date": "2016-03-05 17:18:21",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education_Main_Building.jpg",
+            "author": "stevecadman",
+            "date": "2007-03-07",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education,_University_of_London_-_geograph.org.uk_-_463279.jpg",
+            "author": "David Hawgood",
+            "date": "2007-06-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education_building,_London_02.jpg",
+            "author": "Paul the Archivist",
+            "date": "2017-05-29 17:31:19",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education_building,_London_06.jpg",
+            "author": "Paul the Archivist",
+            "date": "2017-05-29 17:33:48",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Education_-_geograph.org.uk_-_2148801.jpg",
+            "author": "Sandy B",
+            "date": "2010-02-09",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Lasdun_Institute_of_Education_back.jpg",
+            "author": "User:Justinc Originally there were intended to be five of these spurs, one from",
+            "date": "2 January 2006 (acc",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

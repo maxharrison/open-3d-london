@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-warburg-institute",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529805, 182150]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/warburg-institute.glb",
+        "sha256": "688439e8da14a9428dfd2a265000fddce683ab6c1724524c7b345028116da8f5",
+        "far": "models/warburg-institute-far.glb",
+        "far_sha256": "7e42b2568b4731142321f3896ed35efda2a57b756c82d9c8f99d54883df28c58",
+        "alone": true,
+        "level": 24.87,
+        "replaces": {
+          "way/40770436": 10,
+          "way/1107194844": 2,
+          "way/877705730": 1,
+          "way/877705731": 1,
+          "way/877705732": 1,
+          "way/877705733": 1,
+          "way/877705734": 1,
+          "way/877705735": 1,
+          "way/877705736": 1,
+          "way/877705737": 1,
+          "way/877705738": 1,
+          "way/877705739": 1,
+          "way/877705740": 1,
+          "way/877705741": 1,
+          "way/877705742": 1
+        },
+        "source": "OSM way/40770436 v10 and its parts for the plan, the Environment Agency LiDAR for the roofs, and the photos listed. Both were measured together with the plan and give the bays and the storeys. The main door and the yard are guessed. It stands alone because way/1107194844 v2 is a second, larger outline round the same building that also covers its yard, and the map draws both.",
+        "reason": "Charles Holden's brick building on the corner of three squares, with its bands of stone, white balconies and two towers",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:The_Warburg_Institute.JPG",
+            "author": "Philafrenzy",
+            "date": "2015-06-02 14:55:27",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Warburg_Institute_from_Woburn_Square.jpg",
+            "author": "Ethan Doyle White",
+            "date": "17 February 2016 (a",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    }
+  ]
+}

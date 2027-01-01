@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-ucl-student-centre",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529650, 182296]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/ucl-student-centre.glb",
+        "sha256": "5503ee53bf899df7145498f7656176cbddea84e571917d75f55f1e7c72ec83b8",
+        "far": "models/ucl-student-centre-far.glb",
+        "far_sha256": "9d02b87f0fc6c5b46d0ad954fba985142a3c313e6c61044e25bc4ab36591e5a0",
+        "replaces": {
+          "way/681098586": 5
+        },
+        "source": "OSM way/681098586 v5 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed. The photo of the front was measured together with the plan and gives the three bays, the storeys and the entrance. The passage under the left wing follows OSM way/680050658. The left wing, the plain tower on the right, the passage and the sides behind are guessed.",
+        "reason": "The student centre of the university, with pale brick piers and bronze fins on Gordon Street and a public passage under its left wing",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Student_Centre_Front-On_in_the_afternoon,_University_College_London.jpg",
+            "author": "Shadowssettle",
+            "date": "2020-05-01 17:49:16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:UCL_Student_Centre,_London_-_47169859992.jpg",
+            "author": "orangeaurochs",
+            "date": "2019-02-26 08:54:20",
+            "licence": "CC BY 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

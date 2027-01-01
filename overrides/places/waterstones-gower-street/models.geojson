@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-waterstones-gower-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529690, 182056]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/waterstones-gower-street.glb",
+        "sha256": "ea578f0503f848ad3d4aa72f63e561cfd6774cfb9ffd87fc80709d7bdb83c3c1",
+        "far": "models/waterstones-gower-street-far.glb",
+        "far_sha256": "b3f46c9f116a79eab32a440218de78611857a0f24fa3076f312ce56a0cbfa24e",
+        "landmark": true,
+        "replaces": {
+          "way/90261098": 23
+        },
+        "source": "OSM way/90261098 v23 for the plan, the Environment Agency LiDAR for the roofs, and the photos listed. The one of the building was measured together with the plan and gives the bays and the heights of the right half on Torrington Place. The other sides repeat it, and the back is guessed.",
+        "reason": "The red corner of Torrington Place and Gower Street with its gables, bay windows and copper turrets, known as Dillons",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:London_-_Torrington_Place,_Waterstones_building.jpg",
+            "author": "Romainbehar",
+            "date": "2019-07-31 14:54:04",
+            "licence": "CC0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterstones_Bookshop_-_Sara_coat_of_arms.jpg",
+            "author": "Stefan Wolmarans",
+            "date": "2009-07-27 14:19:39",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Waterstones_(Gower_Street)_-_Londres.jpg",
+            "author": "ActuaLitté",
+            "date": "2015-04-18 17:04:47",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    }
+  ]
+}
