@@ -125,7 +125,7 @@ def main():
     parser.add_argument("name", help="the block, as in prepare.py")
     options = parser.parse_args()
     folder = ROOT / "data/fronts" / options.name
-    reads = {read["key"]: read for file in sorted(folder.glob("lists/*.json")) for read in json.loads(file.read_text())}
+    reads = {read["key"]: read for file in sorted(folder.glob("lists/*.json")) for read in json.loads(file.read_text()) if "wall" in read}
     found = []
     for house in json.loads((folder / "houses.json").read_text()):
         path = folder / "models" / f"{house['key']}.glb"

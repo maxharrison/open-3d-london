@@ -2,8 +2,17 @@
 
 The next task is first.
 
-- [ ] Give the rest of Soho its real fronts, when the maintainer says yes to the block at Frith Street, `places/soho-frith`. Follow [FRONTS.md](docs/FRONTS.md), with `--most 1500`.
-- [ ] Look again at the doubtful houses of `places/soho-frith`. 12 and 13 are three buildings each in one outline and have one colour for all. 01, 03 and 37 have a photo from a poor angle. 30 is 5 m wide on the map and about 7 m in the photo. 05 is red brick above the third floor. The ground floors of 12, 29 and 33 were hidden. 14, 15, 17, 19, 21, 24, 26 and 27 have no usable photo.
+- [ ] Give the rest of Soho its real fronts, in parts. The maintainer agreed on 2027-01-01, with at most $180 for the helpers in all and $35 for each part. Build checks each part before the next. Follow [FRONTS.md](docs/FRONTS.md), with 1,500 triangles for a house. The outlines are in `tools/fronts/blocks/`, along the middle of the streets. A house without a usable photo keeps its old look.
+
+  | Part | Where | Houses to do | Helpers | State |
+  | --- | --- | --- | --- | --- |
+  | `soho-frith` | Frith Street, between Old Compton Street and Bateman Street | 47 | $8.58 | Done, with corrections |
+  | `soho-1` | East of Dean Street, and south of Meard Street up to Wardour Street | 193 | | Next |
+  | `soho-2` | Dean Street to Berwick Street, north of Meard Street | 198 | | |
+  | `soho-3` | South, from Wardour Street to Lexington Street and Great Windmill Street | 170 | | |
+  | `soho-4` | South-west, round Golden Square, Beak Street and Carnaby Street | 224 | | |
+  | `soho-5` | North-west, from Berwick Street to Regent Street and up to Oxford Street | 267 | | |
+- [ ] Look again at the doubtful houses of `places/soho-frith`. 30 is 5 m wide on the map and about 7 m in the photo. The ground floors of 12, 29 and 33 were hidden. 14, 15, 17, 19, 21, 24, 26 and 27 have no usable photo.
 - [ ] Free the northern footway of Admiralty Arch. The mapped building site, way/992157125, reaches up to the arch and covers the end of the footway. People get from The Mall through a gap in the hoarding into the site, and no further. Its western edge has to lie about 2 m further east, which needs a source and an approval.
 - [ ] Get the 16 heights from the survey approved, on the branch `modeller-tower-styles`. For One Casson Square the survey shows 123 m and the map has 105 m. That height is not in the files, because one building can only have one correction, and its style already has it.
 - [ ] Check the fitted models again when Generator corrects the ground beside buildings. The survey guesses the ground under a building, and the guess spills out beside it. Then take back the terrace floor of Flamsteed House, which covers ground that is 2.8 m too low, and its raised steps. Look also at Newfoundland and at the west colonnade of the Queen's House.
@@ -42,7 +51,7 @@ Ask the maintainer before you start one of these.
 
 ## Done
 
-- 2027-01-01: Gave 39 houses at Frith Street in Soho their real fronts, in `places/soho-frith`: 30 by hand, 5 as rows, 3 by the program, and one that is part of its neighbour. Agents cost $7.17. Walked along all its streets. It waits for the maintainer.
+- 2027-01-01: Gave 39 houses at Frith Street in Soho their real fronts, in `places/soho-frith`: 34 by hand, 4 as rows, and one that is part of its neighbour. Agents cost $8.58. Walked along all its streets. It waits for the maintainer.
 - 2027-01-01: Corrected three faults. The stair from the terrace of the Brunswick Centre down to Brunswick Square is 2 m longer and ends on the pavement, and a person walks it in three lanes both ways without a fall. Ciao Bella, 86 to 90 Lamb's Conduit Street, has its name on the front edge of the awning that hangs over its board. The 39 houses of that street have simple files, so their real walls, roofs and boards show from afar. These files have flat window panes and no other detail. The build, 21 walks and views from near and far were checked. Left: awnings no longer stop anybody, because a model with a simple file takes no barriers.
 - 2027-01-01: Wrote the tools and the guide for real fronts of ordinary houses, `tools/fronts/` and [FRONTS.md](docs/FRONTS.md), after two trials on Lamb's Conduit Street. The program that places the photos was tested on that street and on Marchmont Street: 0.25 m off on average where it is sure. The builder, the check of the lists and the comparison were run with the lists of Lamb's Conduit Street, and the build took all 39 houses. A corner house with made-up windows was tried too. Left: the tools for hand modelling were only tried with one finished script.
 - 2027-01-01: Gave 39 houses of Lamb's Conduit Street their real fronts, in `places/lambs-conduit-street`. An agent read the fronts from Mapillary photos, and a program built them. The build, the street check, and walks along both pavements and through Lamp Office Court passed. Left: backs, side walls and shop interiors are guesses, and so are upper floors behind trees. The bay windows at 36 and 70 are flat. At 55 the shop window is cut short, because OSM has Lamp Office Court 1.5 m from where the photo shows it.

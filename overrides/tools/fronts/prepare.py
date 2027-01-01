@@ -63,10 +63,11 @@ def bases(houses):
     return found
 
 
-def modelled():
-    """The houses that a hand-made model stands for already."""
+def modelled(name):
+    """The houses that are done already, by a model or in another block."""
     files = (ROOT / "overrides/places").glob("*/models.geojson")
-    return {key for file in files for entry in json.loads(file.read_text())["features"] for key in entry["properties"].get("replaces", {})}
+    return {key for file in files for entry in json.loads(file.read_text())["features"] for key in entry["properties"].get("replaces", {})} | {
+        house["id"] for file in (ROOT / "overrides/places").glob("*/houses.json") if file.parent.name != name for house in json.loads(file.read_text())["houses"]}
 
 
 def versions(keys):
@@ -210,7 +211,7 @@ def main():
     block = s.geometry.shape(json.loads(options.block.read_text())) if options.block else None
     inside = lambda shape: block is None or shape.representative_point().within(block)
 
-    houses, scale, done = {}, 50, modelled()
+    houses, scale, done = {}, 50, modelled(options.name)
     for name in options.streets:
         cache = out / f"photos-{name.replace(' ', '-')}.json"
         if not cache.exists():

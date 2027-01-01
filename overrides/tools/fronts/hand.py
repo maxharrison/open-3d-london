@@ -24,7 +24,7 @@ def main():
     parser.add_argument("name", help="the block, as in prepare.py")
     parser.add_argument("session", help="a short name for this folder")
     parser.add_argument("houses", nargs="+", help="the keys of the houses, such as 05")
-    parser.add_argument("--most", type=int, default=3000, help="the most triangles for a house")
+    parser.add_argument("--most", type=int, default=1500, help="the most triangles for a house")
     options = parser.parse_args()
     block = ROOT / "data/fronts" / options.name
     folder = block / "hand" / options.session
@@ -44,9 +44,9 @@ def main():
             for name in front["pictures"]:
                 shutil.copy(block / "pictures" / name, folder / "pictures")
     facts = (block / "facts.md").read_text().split("\n## ")
-    (folder / "facts.md").write_text("\n## ".join([facts[0], *(part for part in facts[1:] if part[:2] in options.houses)]))
+    (folder / "facts.md").write_text("\n## ".join([facts[0], *(part for part in facts[1:] if part.split(":")[0] in options.houses)]))
     (folder / "MODEL.md").write_text((TOOLS / "MODEL.md").read_text().replace("3,000", f"{options.most:,}"))
-    for source in (TOOLS / "letters.py", TOOLS / "example.py", TOOLS.parent / "kit.py"):
+    for source in (*(TOOLS / f"{name}.py" for name in ("letters", "common", "block", "sample", "sample_corner")), TOOLS.parent / "kit.py"):
         shutil.copy(source, folder)
     (folder / "look.sh").write_text(LOOK.format(root=ROOT))
     (folder / "look.sh").chmod(0o755)
