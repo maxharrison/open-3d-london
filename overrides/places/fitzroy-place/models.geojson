@@ -1,0 +1,229 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-place-west-offices",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529284, 181622]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-place-west-offices.glb",
+        "sha256": "311d4363647a1773f0bb2f685437db9dad8b18119d096be0a7fe2fdf4374af3b",
+        "far": "models/fitzroy-place-west-offices-far.glb",
+        "far_sha256": "9926a68d29e8368c3b82918b76bc3291a1876d98199b30ff26d79a591f403ba4",
+        "replaces": {
+          "way/345787013": 8
+        },
+        "source": "OSM way/345787013 v8 for the plan, the Environment Agency LiDAR for the heights, and the photos listed. Two of them were measured together with the plan and give the fronts on Mortimer Street and to the garden, with the piers, the storeys and the vaults. Guessed: the east side on the alley, and how many vaults the west side has.",
+        "reason": "The offices with white ribs and a row of vaults on top, which stand out in Mortimer Street",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Place,_London.JPG",
+            "author": "Philafrenzy",
+            "date": "2015-03-24 16:23:57",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzrovia_Chapel,_Pearson_Square,_London_-_geograph.org.uk_-_7975238.jpg",
+            "author": "PAUL FARMER",
+            "date": "2025-02-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-place-east-offices",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529317, 181654]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-place-east-offices.glb",
+        "sha256": "d39811cb5a0b30929ffb645d12dc0f4960822a17485f023ebd7c1779d06147af",
+        "far": "models/fitzroy-place-east-offices-far.glb",
+        "far_sha256": "6eb3bb68ccd56ae35458bffcdc73895fb7c227731a2b7ae2ece6090c9f1ede3a",
+        "replaces": {
+          "way/345786995": 4,
+          "way/1363624957": 1
+        },
+        "source": "OSM way/345786995 v4 for the plan, the Environment Agency LiDAR for the heights and the steps of the roof, and the photos listed. One of them was measured together with the plan and gives the grid on Mortimer Street. Guessed: the front on Cleveland Street, the side on the alley, the back and the storeys that step back.",
+        "reason": "The offices on the corner of Mortimer Street and Cleveland Street, with a white grid and slanting panels of stone",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Place,_London.JPG",
+            "author": "Philafrenzy",
+            "date": "2015-03-24 16:23:57",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mortimer_Street_-_geograph.org.uk_-_8351376.jpg",
+            "author": "DS Pugh",
+            "date": "2026-06-11",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Mortimer_Street,_Fitzrovia_-_geograph.org.uk_-_6471616.jpg",
+            "author": "David Howard",
+            "date": "2020-05-09",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-place-nassau-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529230, 181655]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-place-nassau-street.glb",
+        "sha256": "ec6d3340544dbcade29719077805e25bda52ecea84f70105a829e1ba3e76c64a",
+        "far": "models/fitzroy-place-nassau-street-far.glb",
+        "far_sha256": "07bee6521f2a4ed13589af8e555330b0965aef5a015a3ccc2cb5988415f99d5c",
+        "replaces": {
+          "way/345787014": 7,
+          "way/345787011": 4
+        },
+        "source": "OSM way/345787014 v7 and way/345787011 v4 for the plan, the Environment Agency LiDAR for the heights, and the photos listed. They give the brick house on the corner and the balconies over the garden. Guessed: the front on Nassau Street north of the corner, the north end, and the white wall that rises behind the brick.",
+        "reason": "The kept brick front of the old Middlesex Hospital and the white flats behind it",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzroy_Place,_London.JPG",
+            "author": "Philafrenzy",
+            "date": "2015-03-24 16:23:57",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzrovia_Chapel,_Pearson_Square,_London_-_geograph.org.uk_-_7975238.jpg",
+            "author": "PAUL FARMER",
+            "date": "2025-02-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzrovia_Chapel_in_Fitzroy_Place.jpg",
+            "author": "AndyScott",
+            "date": "2019-03-06 12:09:17",
+            "licence": "CC BY-SA 4.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-place-cleveland-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529293, 181685]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-place-cleveland-street.glb",
+        "sha256": "bc080f8ec4ed9f9b908b9245d850a2392d83bfd2c41a7892bc41771675e4b1ea",
+        "far": "models/fitzroy-place-cleveland-street-far.glb",
+        "far_sha256": "257012595fbc5378fd04b9f1d746fc58b0daeff38c69977d5583a16e22f44c6d",
+        "replaces": {
+          "way/383999573": 5
+        },
+        "source": "OSM way/383999573 v5 for the plan and the Environment Agency LiDAR for the heights and the steps of the roof. No photo shows this block. On the garden the outline of OSM is wider than the survey shows. Guessed: all its fronts, which follow the flats on the west side of the garden, which the photos listed show.",
+        "reason": "The tall flats on the east side of the garden, so that the whole of Fitzroy Place has one manner",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzrovia_Chapel,_Pearson_Square,_London_-_geograph.org.uk_-_7975238.jpg",
+            "author": "PAUL FARMER",
+            "date": "2025-02-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzroy-place-riding-house-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529260, 181710]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzroy-place-riding-house-street.glb",
+        "sha256": "23343d6a498556be126aef4fe6f88c958367e3ab65bcbc567d45f25b91859cf0",
+        "far": "models/fitzroy-place-riding-house-street-far.glb",
+        "far_sha256": "0ebbf1611cb19cc912e4008e674abaa5afc5eb07add963d0387c14afe4a2ff18",
+        "replaces": {
+          "way/383999567": 10
+        },
+        "source": "OSM way/383999567 v10 for the plan and the Environment Agency LiDAR for the heights and the steps of the roof. No photo shows this block. Guessed: all its fronts, which follow the flats on the west side of the garden, which the photos listed show.",
+        "reason": "The flats on the north side of the garden, so that the whole of Fitzroy Place has one manner",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzrovia_Chapel,_Pearson_Square,_London_-_geograph.org.uk_-_7975238.jpg",
+            "author": "PAUL FARMER",
+            "date": "2025-02-04",
+            "licence": "CC BY-SA 2.0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "local:model-fitzrovia-chapel",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [529267, 181648]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/fitzrovia-chapel.glb",
+        "sha256": "52e6c90d5fba30a2ed5fff1892fcdcd7546d108017be48f3e7a371c2e17e1960",
+        "far": "models/fitzrovia-chapel-far.glb",
+        "far_sha256": "fde9464f08beab3584195e9203faa91cc408e3d39f29a6f436726212faf4c70f",
+        "replaces": {
+          "way/194704902": 9
+        },
+        "source": "OSM way/194704902 v9 for the plan, and the photos listed for the heights, the windows and the roof. Two of them show the chapel when it stood alone on the empty site. Trees hide it from the Environment Agency LiDAR. Guessed: the west side with its windows and its low part. Only the outside is modelled.",
+        "reason": "The brick chapel of the old Middlesex Hospital, the only part that was left standing in the middle of the site",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzrovia_Chapel,_Pearson_Square,_London_-_geograph.org.uk_-_7975238.jpg",
+            "author": "PAUL FARMER",
+            "date": "2025-02-04",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Fitzrovia_Chapel_in_Fitzroy_Place.jpg",
+            "author": "AndyScott",
+            "date": "2019-03-06 12:09:17",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Middlesex_Hospital_chapel_from_the_BT_Tower_(6025093661).jpg",
+            "author": "Rob Sinclair",
+            "date": "2011-08-08 16:30",
+            "licence": "CC BY-SA 2.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Middlesex_Hospital_chapel_after_demo.jpg",
+            "author": "Secretlondon",
+            "date": "2009",
+            "licence": "CC BY-SA 3.0"
+          }
+        ]
+      }
+    }
+  ]
+}

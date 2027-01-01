@@ -1,0 +1,70 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::27700"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "local:model-freemasons-hall",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [530489, 181247]
+      },
+      "properties": {
+        "action": "add",
+        "file": "models/freemasons-hall.glb",
+        "sha256": "3e98ec75fc9b14e714cbc542d89e63bc56ad0287c0684fe1eeaaaeb0e2155f93",
+        "far": "models/freemasons-hall-far.glb",
+        "far_sha256": "d91e449f094ee25dbfdbad7352e3c6ecccbb2eb83bb1625a0f5b75962720f0a0",
+        "landmark": true,
+        "replaces": {
+          "way/28416499": 18
+        },
+        "source": "OSM way/28416499 v18 for the place, the Environment Agency LiDAR for the lines of the walls, which the outline of OSM only shows roughly, and for the roofs, and the photos listed. Two photos of the west front were measured together with the survey and give the porch, the steps of the attic and the tower. Guessed: the far parts of the long sides, the whole back, the windows in the courts, and the floors of the courts, which lie 3 to 5 m too high. The carvings are plain blocks.",
+        "reason": "The great stone hall of the Freemasons with its porch, its stepped attic and its tower, which can be seen from far along Long Acre",
+        "photos": [
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Freemason%27s_Hall_Exterior_2025-09-18.jpg",
+            "author": "www.mgaylard.co.uk and thanks for looking",
+            "date": "2025-09-18 16:24:54",
+            "licence": "CC BY 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Freemasons_Hall_(West_Entrance_-_01).jpg",
+            "author": "Doyle of London",
+            "date": "2022-06-16 13:05:26",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Freemason%27s_Hall_from_Wild_Court,_Covent_Garden,_December_2022.jpg",
+            "author": "No Swan So Fine",
+            "date": "2022-12-04",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Freemasons%27_Hall,_London_2026-07-27.jpg",
+            "author": "Cory Doctorow",
+            "date": "2026-07-27 21:24:16",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Front_exterior_of_Freemasons%27_Hall,_London.jpg",
+            "author": "Ethan Doyle White",
+            "date": "5 July 2016 (accord",
+            "licence": "CC BY-SA 4.0"
+          },
+          {
+            "page": "https://commons.wikimedia.org/wiki/File:Freemasons%27_Hall_from_Long_Acre.jpg",
+            "author": "Philafrenzy",
+            "date": "2013-06-08",
+            "licence": "CC0"
+          }
+        ]
+      }
+    }
+  ]
+}
