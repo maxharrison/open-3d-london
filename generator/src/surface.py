@@ -205,7 +205,7 @@ def legs_of(rails, service, known, points, platforms, tracks, stock, area):
         (path, stops), (other, after) = ways[k], ways[1 - k]
         over = rails.turn(other[::-1], path[::-1], long)
         ways[k] = joined_end(over[1], path[::-1])[::-1], [*stops[:-1], after[0]]
-    ends = [name.split(" → ")[-1] for name in service["routes"]]
+    ends = [stops[-1][0] if "between" in service else name.split(" → ")[-1] for name, (_, stops) in zip(service["routes"], ways)]
     ways, edges = zip(*(((path, stops), own) for (path, own), stops in
                         ((reach(area, path, long), [stop for stop in stops if area.contains(stop[1])]) for path, stops in ways)))
     (out, _), (back, _) = ways
