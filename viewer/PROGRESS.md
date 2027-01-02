@@ -7,6 +7,7 @@ The next task is first. Ask the maintainer before the ones under "Waits for the 
 - [ ] Close the gap in the walls of `collide.js`. A rise of 0.5 to 0.6 m neither stops a person nor can be climbed, and the top strip of a sloping wall is missing over part of its length, so the wall is up to 0.35 m too low there. Whoever walks against such an edge ends up below the floor. Modeller found it at King's Cross and cured it in the models of the stations.
 - [ ] Draw the platform screens of the Jubilee line open where a train stands. Today people walk through screens that look closed.
 - [ ] Switch on public rooms, once the maintainer says so. Before that, tell the maintainer about new reports, and say in the card for updates that multiplayer is there.
+- [ ] Find out why the London bus sometimes does not move in `modes.py`. It stood still in 2 of 8 rounds on the page from before public rooms too.
 - [ ] Let a controller reach the buttons of the page **Play together**.
 - [ ] Keep the car of a friend in sight after its driver gets out. Today it disappears for the others in a room.
 - [ ] Show a simpler version of a tower with thin ribs in the middle distance, where the ribs shimmer: Euston Tower, and 8 and 100 Bishopsgate. Wider or fewer ribs did not help enough. Modeller can write a third GLB from the same script.
