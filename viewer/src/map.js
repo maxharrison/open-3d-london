@@ -361,7 +361,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
   // Older tiles have no tracks and no construction sites.
   const rich = kinds.includes('ballast'), tracks = rich && setupTracks({ ...place, nearby: stream.nearby }), sites = rich && setupSites({ ...place, nearby: stream.nearby });
   const shops = named && setupShops({ ...place, nearby: stream.nearby });
-  const surface = open && setupSurface({ ...place, trains });
+  const surface = open && setupSurface({ ...place, area, trains });
   const world = setupCollision(stream, models, rich ? [street, sites] : [street], trains), groundMeshes = stream.detailed;
   // Move the view to a point and wait for its detailed tiles and solid models. Keep the current height, so that
   // a click on a viaduct prefers the same level.
@@ -589,7 +589,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
     still: () => camera.matrixWorld.elements.map(v => v.toFixed(2)).join()
   });
   // The tests in viewer/tests look inside the page here.
-  globalThis.testHook?.({ origin, ui, world, stream, travel, roaming, cycling, driving, trains, controls, surface, together });
+  globalThis.testHook?.({ origin, area, ui, world, stream, travel, roaming, cycling, driving, trains, controls, surface, together });
   if (!location.hash && spots.length) ui.openStart();
   // A link of somebody else starts their trip.
   const [mode, ...at] = location.hash.slice(1).split(','), [e, n, y, bearing, tilt] = at.map(Number), x = e - origin[0], z = origin[1] - n;

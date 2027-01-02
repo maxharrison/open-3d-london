@@ -18,9 +18,9 @@ These run on the map. Measures are in metres: cars, length of the train, width, 
 | Circle, District, Hammersmith & City | S7 [8] | 7 | 117.4 | 2.92 | ? | 4 rails | 6, 24, 6 |
 | Metropolitan | S8 [8] | 8 | 133.7 | 2.92 | ? | 4 rails | 16 |
 | DLR | B07 [9], B23 [10], older B92 | 3 units of 2, or 5 | 84 to 86.7 | 2.65 | 3.51 | third rail, from below | 6 to 24 |
-| Elizabeth line | 345 [11] | 9 | 204.7 | 2.77 | 3.76 | wire | ? |
-| Mildmay, Windrush, Lioness | 378 [12], 710 [13] | 5 | 101.4, 102.9 | 2.80, 2.77 | 3.77, 3.76 | wire or third rail | 8, 16, 4? |
-| Weaver, Suffragette | 710 [13] | 4 or 8, 4 | 82.9 each | 2.77 | 3.76 | wire | 8?, 4 |
+| Elizabeth line | 345 [11] | 9 | 204.7 | 2.77 | 3.76 | wire | 16 |
+| Mildmay, Windrush, Lioness | 378 [12], 710 [13] | 5 | 101.4, 102.9 | 2.80, 2.77 | 3.77, 3.76 | wire or third rail | 8, 16, 4 |
+| Weaver, Suffragette | 710 [13] | 4 or 8, 4 | 82.9 each | 2.77 | 3.76 | wire | 8, 4 |
 | Thameslink | 700 [14] | 8 or 12 | 162, 242.6 | 2.80 | ? | wire or third rail | 14 or more |
 | Great Northern | 717 [15], 387 [16] | 6, 4 to 12 | 121.7, 81.6 a unit | 2.80 | 3.77 | wire, third rail to Moorgate | ? |
 | Southern, Gatwick Express | 377 [17], 387 [16], 171 [18] | 3 to 12 | 20.4 a car | 2.80 | 3.78 | third rail, diesel for 171 | many, 4 |
@@ -121,9 +121,22 @@ The maintainer agreed on 2027-01-01 to build all trains in the open like the tri
 
 The DLR runs on six services with 31 trains, as often as outside the peak: Bank to Lewisham and Stratford to Canary Wharf every 5 minutes, and Bank to Woolwich Arsenal, Stratford International to Woolwich Arsenal, Tower Gateway to Beckton and Canning Town to Beckton every 10. Each train makes round trips for ever. It goes back from the platform where it came in, over the switches in OSM. At Bank it runs on into the siding and comes back to the other platform.
 
+The Overground, the Elizabeth line and c2c run on 19 more services, with 65 to 72 trains on the map at a time. People only see them. How often they run is from the tables on the Wikipedia pages of London Overground, the Elizabeth line and c2c, read on 2027-01-02:
+
+| Line | Services, with trains an hour | Train on the map |
+| --- | --- | --- |
+| Mildmay | Stratford to Richmond 4, to Clapham Junction 4 | 378 |
+| Windrush | Highbury & Islington to Crystal Palace 4, to West Croydon 4, Dalston Junction to Clapham Junction 4, to New Cross 4 | 378 |
+| Lioness, Suffragette | Euston to Watford Junction 4, Gospel Oak to Barking Riverside 4 | 710 |
+| Weaver | Liverpool Street to Chingford 4, to Enfield Town 2, to Cheshunt 2 | two 710 |
+| Elizabeth | Paddington to Shenfield 6, Abbey Wood to Heathrow Terminal 4 4, to Reading 2, to Maidenhead 2, Shenfield to Heathrow Terminal 5 2 | 345 |
+| c2c | Fenchurch Street to Shoeburyness 4, to Southend Central 2, to Grays 2 | two 357, and 720 to Grays |
+
+Which train runs on which c2c service, and whether the Weaver line has eight cars outside the peak, is not confirmed. The speeds are chosen, one for each kind of train.
+
 To add a service:
 
-1. Write its two routes into `overrides/rules/trains.json`, with the stock and the seconds between trains. A new stock also needs its length and speed there, and its shape in the page.
+1. Write its two routes into `overrides/rules/trains.json`, with the stock and the seconds between trains. A new stock also needs its length and speed there, and its shape in the page. Most electric trains need only a row in `KINDS` in `viewer/src/emu.js`: cars, doors, windows, colours and a front.
 2. Run `uv run --locked generator/src/surface.py` after the tiles are built. It says when it finds no free time for a service. Then try `swap`, for the other platform at one end.
 3. Run `meet.py` and, where people can ride, `rail.py` in `viewer/tests`.
 
@@ -153,11 +166,15 @@ Still wrong:
 - At Crossharbour the platform is up to 0.6 m above the floor of the train.
 - At Heron Quays, Elverson Road, Gallions Reach and Royal Albert the platform is shorter than the train. The real trains keep those doors shut.
 - At the mouth in Greenwich, E538069 N177347, the track climbs at 10%.
+- At Stratford the platform of the DLR to Canary Wharf is missing, and at Tower Gateway it is 0.4 m too low. These are platforms and not tracks, so the rules for heights do not help.
+- The tracks are steeper than 5.5% at Stonebridge Park E518254 N184979, Willesden Junction E521917 N182870, Clapham Junction E527142 N175597 and Surrey Quays E535670 N178885. The survey shows roofs or the ground beside the deck there.
+- No platform for the Overground at Shoreditch High Street, at Brockley and Brondesbury Park on one side, and only a part of it at New Cross, Surrey Quays and Sydenham.
+- The portals of some short tunnels stand under an open bridge, or half in a bank, such as at Gunnersbury E519856 N178396.
 
 ## The plan
 
 1. The DLR, whole. Done.
-2. The Overground, the Elizabeth line outside its tunnel, and c2c. They are on viaducts that many people see, and need three trains: 378, 710 and 345.
+2. The Overground, the Elizabeth line and c2c, to look at. Done. To ride them, they need an inside, and their stations a way in.
 3. Thameslink and the lines south of the river: 700, 377, 465 and 450. These four trains cover most of the track in the map.
 4. The Tube in the open, with the S stock, and the real trains for the four deep lines.
 5. The fast trains: 390, 800, 395 and 374. Then the rest, each as a nearby train in other colours.
@@ -167,4 +184,3 @@ About 14 shapes do for 40 stocks, if the same shape gets other colours.
 
 I expect 300 to 400 trains on the whole map at once, and at most 20 in one view. This is a rough sum from the length of the track.
 
-Mend first: the climb outside Liverpool Street and the steps on the Mildmay line. `services.py` lists them.

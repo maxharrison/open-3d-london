@@ -1,6 +1,12 @@
 {
   "stocks": {
-    "B07": {"long": 86.4, "fast": 17.8}
+    "B07": {"long": 86.4, "fast": 17.8, "ride": true},
+    "378": {"long": 101.4, "fast": 13, "stand": 40},
+    "710": {"long": 82.9, "fast": 14, "stand": 35},
+    "710 x2": {"long": 166.2, "fast": 14, "stand": 35},
+    "345": {"long": 204.7, "fast": 22, "stand": 40},
+    "357 x2": {"long": 163.4, "fast": 22, "stand": 40},
+    "720": {"long": 122, "fast": 22, "stand": 40}
   },
   "services": [
     {"line": "DLR", "stock": "B07", "every": 300, "routes": ["DLR: Bank → Lewisham", "DLR: Lewisham → Bank"]},
@@ -8,6 +14,25 @@
     {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Bank → Woolwich Arsenal", "DLR: Woolwich Arsenal → Bank"]},
     {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Stratford International → Woolwich Arsenal", "DLR: Woolwich Arsenal → Stratford International"]},
     {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Tower Gateway → Beckton", "DLR: Beckton → Tower Gateway"]},
-    {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Tower Gateway → Beckton", "DLR: Beckton → Tower Gateway"], "between": ["Canning Town", "Beckton"], "swap": "Beckton"}
+    {"line": "DLR", "stock": "B07", "every": 600, "routes": ["DLR: Tower Gateway → Beckton", "DLR: Beckton → Tower Gateway"], "between": ["Canning Town", "Beckton"], "swap": "Beckton"},
+    {"line": "Mildmay line", "stock": "378", "every": 900, "routes": ["Mildmay Line: Stratford → Richmond", "Mildmay Line: Richmond → Stratford"]},
+    {"line": "Mildmay line", "stock": "378", "every": 900, "routes": ["Mildmay Line: Stratford → Clapham Junction", "Mildmay Line: Clapham Junction → Stratford"]},
+    {"line": "Windrush line", "stock": "378", "every": 900, "routes": ["Windrush Line: Highbury & Islington → Crystal Palace", "Windrush Line: Crystal Palace → Highbury & Islington"]},
+    {"line": "Windrush line", "stock": "378", "every": 900, "routes": ["Windrush Line: Highbury & Islington → West Croydon", "Windrush Line: West Croydon → Highbury & Islington"]},
+    {"line": "Windrush line", "stock": "378", "every": 900, "routes": ["Windrush Line: Dalston Junction → Clapham Junction", "Windrush Line: Clapham Junction → Dalston Junction"]},
+    {"line": "Windrush line", "stock": "378", "every": 900, "routes": ["Windrush Line: Dalston Junction → New Cross", "Windrush Line: New Cross → Dalston Junction"]},
+    {"line": "Lioness line", "stock": "710", "every": 900, "routes": ["Lioness Line: Euston → Watford Junction", "Lioness Line: Watford Junction → Euston"]},
+    {"line": "Suffragette line", "stock": "710", "every": 900, "routes": ["Suffragette Line: Gospel Oak → Barking Riverside", "Suffragette Line: Barking Riverside → Gospel Oak"]},
+    {"line": "Weaver line", "stock": "710 x2", "every": 900, "routes": ["Weaver Line: Liverpool Street → Chingford", "Weaver Line: Chingford → Liverpool Street"]},
+    {"line": "Weaver line", "stock": "710 x2", "every": 1800, "routes": ["Weaver Line: Liverpool Street → Enfield Town", "Weaver Line: Enfield Town → Liverpool Street"]},
+    {"line": "Weaver line", "stock": "710 x2", "every": 1800, "routes": ["Weaver Line: Liverpool Street → Cheshunt", "Weaver Line: Cheshunt → Liverpool Street"]},
+    {"line": "Elizabeth line", "stock": "345", "every": 600, "routes": ["Elizabeth line: Paddington → Shenfield", "Elizabeth line: Shenfield → Paddington"]},
+    {"line": "Elizabeth line", "stock": "345", "every": 900, "routes": ["Elizabeth line: Abbey Wood → Heathrow Terminal 4", "Elizabeth line: Heathrow Terminal 4 → Abbey Wood"]},
+    {"line": "Elizabeth line", "stock": "345", "every": 1800, "routes": ["Elizabeth line: Abbey Wood → Reading", "Elizabeth line: Reading → Abbey Wood"]},
+    {"line": "Elizabeth line", "stock": "345", "every": 1800, "routes": ["Elizabeth line: Abbey Wood → Maidenhead", "Elizabeth line: Maidenhead → Abbey Wood"]},
+    {"line": "Elizabeth line", "stock": "345", "every": 1800, "routes": ["Elizabeth line: Shenfield → Heathrow Terminal 5", "Elizabeth line: Heathrow Terminal 5 → Shenfield"]},
+    {"line": "c2c", "stock": "357 x2", "every": 900, "routes": ["c2c: London Fenchurch Street → Shoeburyness", "c2c: Shoeburyness → London Fenchurch Street"]},
+    {"line": "c2c", "stock": "357 x2", "every": 1800, "routes": ["c2c: London Fenchurch Street → Southend Central", "c2c: Southend Central → London Fenchurch Street"]},
+    {"line": "c2c", "stock": "720", "every": 1800, "routes": ["c2c: London Fenchurch Street → Grays", "c2c: Grays → London Fenchurch Street"]}
   ]
 }

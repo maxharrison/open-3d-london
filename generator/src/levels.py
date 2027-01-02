@@ -3,6 +3,7 @@
 Run it after scripts/build.sh for a report. With --test it hides parts of the survey and measures how
 well the rest predicts them. Nothing uses the heights yet."""
 
+import heapq
 import sys
 from collections import defaultdict
 
@@ -42,6 +43,8 @@ STOREY = 6
 RAIL_WIDTH = 3.4
 # No railway climbs more than this for each metre. The samples within this many metres have to agree on that.
 CLIMB, NEAR = .06, 50
+# Open ground counts from this many samples to both sides.
+OPEN = 8
 # The roof of a train is at most this far above its track.
 TALL = 5
 # The bed of a track does not rise or fall by more than this over 24 m.
@@ -218,6 +221,7 @@ def observe(net, dsm, dtm, buildings):
     edge, top = ragged(net, height)
     trust[edge] = 0
     trust[trains(net, height, trust)] = 0
+    trust[fallen(net, height, deck, ground, hidden)] = 0
     trust[strays(net, height, trust, ground)] = 0
     share(net, height, trust, edge, top)
     meet(net, height, trust, ground)
@@ -310,6 +314,39 @@ def strays(net, height, trust, ground):
     return np.flatnonzero(lost)
 
 
+def fallen(net, height, deck, ground, hidden):
+    """Samples of railways that lie deeper than a train could get from the open ground near them. Many viaducts have no bridge
+    tag, and where OSM has a track beside the edge of one, the survey shows the ground below for a long way."""
+    sure = net.rail & ~hidden & (abs(deck - ground) < 1)
+    # A short rise, such as a street on a dam across the line, proves nothing.
+    low = np.full(len(height), np.inf)
+    for i in range(-OPEN, OPEN + 1):
+        other = np.clip(np.arange(len(height)) + i, 0, len(height) - 1)
+        low = np.minimum(low, np.where(net.way[other] == net.way, np.where(sure[other], ground[other], -np.inf), np.inf))
+    links = defaultdict(list)
+    steep = np.array([STEEPEST["rail"] if row[5].get("railway") == "rail" else CLIMB for row in net.rows])[net.way]
+    for i in np.flatnonzero((np.diff(net.way) == 0) & net.rail[1:]):
+        fall = steep[i] * np.linalg.norm(net.xy[i + 1] - net.xy[i])
+        links[net.node[i]].append((net.node[i + 1], fall))
+        links[net.node[i + 1]].append((net.node[i], fall))
+    least, waiting = {}, [(-low[i], net.node[i]) for i in np.flatnonzero(sure & np.isfinite(low))]
+    heapq.heapify(waiting)
+    while waiting:
+        z, node = heapq.heappop(waiting)
+        if node not in least:
+            least[node] = -z
+            for other, fall in links[node]:
+                if other not in least:
+                    heapq.heappush(waiting, (z + fall, other))
+    floor = np.array([least.get(node, -np.inf) for node in net.node])
+    lost = np.flatnonzero(net.rail & (height < floor - 1))
+    if len(lost):
+        # Beside them the survey mixes the deck and the ground.
+        mixed = cKDTree(net.xy[lost]).query(net.xy)[0] < 10
+        lost = np.union1d(lost, np.flatnonzero(mixed & net.rail & ~sure))
+    return lost
+
+
 def meet(net, height, trust, ground):
     """Lead the tracks to the height of those in a station model. The survey beside it shows the roof."""
     rail = np.flatnonzero(net.rail)
@@ -368,6 +405,10 @@ def solve(net, height, trust, ground, rounds=20):
         blind = net.raised & (trust == 0) & ~sunk
         weight[blind] = USUAL
         target[blind] = (ground + STOREY * np.maximum(net.layer, 1))[blind]
+        # A track in the open between two tunnels can have no other hold at all. Then it lies on the bare ground.
+        bare = ~net.raised & (trust == 0) & (ground > -50)
+        weight[bare] = 1e-6
+        target = np.where(bare, ground, target)
     return z
 
 

@@ -11,7 +11,8 @@ import heapq
 import json
 import math
 import random
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,7 @@ from scipy.sparse.linalg import spsolve
 
 from cells import CELL, ORIGIN, OUT, index
 from lines import DOORS, corners, direction, lengths, place, smooth
+from levels import level
 from models import entries
 from names import read
 from services import drawn, routes, survey
@@ -36,6 +38,8 @@ STAND, END, TURN, SLIDE, PUSH = 22, 20, 60, 1.2, 1
 LATER, ROOM, BLOCK = 8, 12, 20
 # A train can go on over a switch that turns by less than this cosine, and looks this far for the way to turn round.
 BEND, SEARCH = .85, 900
+# A train that leaves the map runs on until its end is so far beyond the edge.
+BEYOND = 60
 # A long tunnel has COVER metres of ground above its rails, a short one LOW, and below water it is WATER more. No track is steeper than GRADE.
 COVER, LOW, WATER, GRADE = 7, 4.6, 11, .055
 # A tunnel shorter than this is a box below a road, and runs evenly. An open gap shorter than GAP is a part of the tunnel.
@@ -48,13 +52,14 @@ class Rails:
     of a long tunnel, once close() has seen them."""
 
     def __init__(self, extract):
-        self.ways, self.after, self.hidden, self.deep = {}, defaultdict(set), set(), set()
+        self.ways, self.after, self.hidden, self.deep, self.layers = {}, defaultdict(set), set(), set(), {}
         for tags, line in read(extract, "lines", "railway IN ('rail', 'light_rail', 'subway')"):
             points = [tuple(point) for point in s.get_coordinates(line).round(2).tolist()]
             self.ways[tags["osm_id"]] = points
             for a, b in zip(points, points[1:]):
                 self.after[a].add(b)
                 self.after[b].add(a)
+                self.layers[a, b] = self.layers[b, a] = level(tags)
                 if tags.get("tunnel", "no") not in ("no", "building_passage"):
                     self.hidden |= {(a, b), (b, a)}
 
@@ -161,11 +166,26 @@ def joined(first, second):
     return first[:at] + second
 
 
-def legs_of(rails, service, known, points, platforms, tracks, long):
-    """The two legs of a service, or why there are none."""
-    ways = []
+def reach(area, path, long):
+    """A way with only as much beyond the map as hides a train, and whether it leaves the map at its start and its end."""
+    inside = np.flatnonzero(s.contains_xy(area, *np.transpose(path)))
+    edges = [bool(inside[0] > 0), bool(inside[-1] < len(path) - 1)]
+    first, last = inside[[0, -1]]
+    for way in (-1, 1):
+        k, total = first if way < 0 else last, 0
+        while 0 <= k + way < len(path) and total < long + BEYOND:
+            total += s.LineString([path[k], path[k + way]]).difference(area).length
+            k += way
+        first, last = (k, last) if way < 0 else (first, k)
+    return path[first:last + 1], edges
+
+
+def legs_of(rails, service, known, points, platforms, tracks, stock, area):
+    """The two legs of a service, or why there are none. Where a service leaves the map, its train goes out of sight and
+    comes back later, on any track."""
+    ways, long, rides = [], stock["long"], stock.get("ride", False)
     for name in service["routes"]:
-        found = [(rails.path(own), [(points[i][0].split(" Platform")[0], points[i][1]) for i in stops if i in points])
+        found = [(rails.path(own), [(re.sub(r" \(?Platforms? .*", "", points[i][0]), points[i][1]) for i in stops if i in points])
                  for _, other, stops, own in known if other == name]
         if not found or not found[0][0] or not found[0][1]:
             return f"{name}: " + ("its ways do not meet" if found else "not in OSM")
@@ -185,17 +205,24 @@ def legs_of(rails, service, known, points, platforms, tracks, long):
         (path, stops), (other, after) = ways[k], ways[1 - k]
         over = rails.turn(other[::-1], path[::-1], long)
         ways[k] = joined_end(over[1], path[::-1])[::-1], [*stops[:-1], after[0]]
+    ends = [stops[-1][0] if "between" in service else name.split(" → ")[-1] for name, (_, stops) in zip(service["routes"], ways)]
+    ways, edges = zip(*(((path, stops), own) for (path, own), stops in
+                        ((reach(area, path, long), [stop for stop in stops if area.contains(stop[1])]) for path, stops in ways)))
     (out, _), (back, _) = ways
-    turns = [rails.turn(back, out, long), rails.turn(out, back, long)]
-    if None in turns:
-        return f"{service['routes'][turns.index(None)]}: no way to turn round"
+    turns = [None if edges[k][0] or edges[1 - k][1] else rails.turn(ways[1 - k][0], ways[k][0], long) or False for k in (0, 1)]
+    for k, turn in enumerate(turns):
+        # Nobody sees a train without people change to the other track deep in a tunnel.
+        if turn is False and not rides and {tuple(ways[1 - k][0][-2:]), tuple(ways[k][0][:2])} <= rails.hidden:
+            turns[k] = None
+    if False in turns:
+        return f"{service['routes'][turns.index(False)]}: no way to turn round"
     legs = []
     for k, (path, stops) in enumerate(ways):
         here, there = turns[k], turns[1 - k]
         # The way begins at the platform of the last train, and goes on into the siding at the other end.
-        begun = joined_end(here[1], path)
-        whole = begun + there[0][1:] if there[0] else begun
-        leg = Leg(service["line"], stops[-1][0], whole, [])
+        begun = joined_end(here[1], path) if here else path
+        whole = begun + there[0][1:] if there and there[0] else begun
+        leg = Leg(service["line"], ends[k], whole, [])
         line = s.LineString(whole)
         size = line.length
         bare = line.difference(s.union_all(rails.close(whole) or [s.Point()]).buffer(.1))
@@ -204,24 +231,25 @@ def legs_of(rails, service, known, points, platforms, tracks, long):
                         and direction(track, 0) @ along_way(line, track["stop"]) > .7), None)
             if own:
                 at, doors = line.project(s.Point(own["stop"][:2])), DOORS[own["doors"]]
-            elif point.distance(bare) > long / 2:
-                # Nobody has built this station yet, so the train passes it.
+            elif rides and point.distance(bare) > long / 2:
+                # Nobody has built this station yet, so a train with people in it passes it.
                 continue
             else:
                 at, doors = platform(line, point, platforms, long)
             # The train starts where the last one came in, which can be the other platform.
-            leg.stops.append([name, min(max(at, long / 2 + 2), size - long / 2 - 2), doors, STAND])
+            leg.stops.append([name, min(max(at, long / 2 + 2), size - long / 2 - 2), doors, stock.get("stand", STAND)])
         leg.stops = [stop for stop, after in zip(leg.stops, [*leg.stops[1:], [0, math.inf]]) if stop[1] < after[1] - 50]
         first, last = (line.project(stops[i][1]) for i in (0, -1))
         edge = [min(max(at, long / 2 + 2), size - long / 2 - 2) for at in (first, last)]
         # At a station without a model the train turns in the dark.
-        leg.begin = long / 2 + 2 if here[0] else leg.stops[0][1] if leg.stops[0][0] == stops[0][0] else edge[0]
-        leg.finish = size - long / 2 - 2 if there[0] else leg.stops[-1][1] if leg.stops[-1][0] == stops[-1][0] else edge[1]
+        leg.edges = [here is None, there is None]
+        leg.begin = long / 2 + 2 if not here or here[0] else leg.stops[0][1] if leg.stops[0][0] == stops[0][0] else edge[0]
+        leg.finish = size - long / 2 - 2 if not there or there[0] else leg.stops[-1][1] if leg.stops[-1][0] == stops[-1][0] else edge[1]
         leg.line_of = line
         legs.append(leg)
     for k, leg in enumerate(legs):
         after = legs[1 - k]
-        if not turns[1 - k][0]:
+        if turns[1 - k] and not turns[1 - k][0]:
             # The train goes back from where it stands, and its doors are on its other side then.
             here = after.line_of.project(leg.line_of.interpolate(leg.finish))
             if after.stops[0][1] == after.begin and leg.stops[-1][1] == leg.finish:
@@ -303,7 +331,7 @@ def cut(legs):
 def heights(stretches, rails, tracks, ground, water, lay=True):
     """The points of each stretch every STEP metres, with the height of the rails. In the open that is in the tiles. A
     tunnel runs from one end to the other, below the ground and the water, and through the stations with a model."""
-    shapes, hidden, far = [], [], []
+    shapes, hidden, far, layers = [], [], [], []
     for points in stretches:
         line = s.LineString(points)
         steps = max(2, round(line.length / STEP)) + 1
@@ -313,7 +341,8 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
         here = np.clip(np.searchsorted(ends, at, side="right") - 1, 0, len(points) - 2)
         for found, known in ((hidden, rails.hidden), (far, rails.deep)):
             found.append(np.array([piece in known for piece in zip(points, points[1:])])[here])
-    flat, dark, deep = (np.concatenate(parts) for parts in (shapes, hidden, far))
+        layers.append(np.array([rails.layers[piece] for piece in zip(points, points[1:])])[here])
+    flat, dark, deep, layers = (np.concatenate(parts) for parts in (shapes, hidden, far, layers))
     height, built = np.full(len(flat), np.nan), np.zeros(len(flat), dtype=bool)
     first = np.r_[0, np.cumsum([len(shape) for shape in shapes])]
     if lay:
@@ -401,6 +430,10 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
         place_of = {ids[i]: i for i in range(len(flat))}
         where = flat[[place_of[k] for k in free]]
         land = survey(ground, where)
+        if lay:
+            # A long tunnel goes below the tracks that it crosses, which can lie in a cutting.
+            i, over = pieces.query(s.points(where), predicate="dwithin", distance=BESIDE)
+            np.fmin.at(land, i, ends[over, :, 2].min(axis=1))
         wet = s.intersects(water, s.points(where)) if water is not None else np.zeros(len(free), dtype=bool)
         roof = np.where(np.isnan(land), np.inf, np.where(wet, np.minimum(land, 1) - WATER, land) - COVER)
         # A box needs only as much as lets a train pass below the street. Where its ground is no higher than the track, it
@@ -409,10 +442,16 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
         box = np.array([k not in far for k in free])
         roof = np.where(box, np.where(land > even + 2, roof + COVER - LOW, np.inf), roof)
         dark_at = {ids[i] for i in np.flatnonzero(dark)}
-        cap = spread({k: z for k, z in zip(free, roof) if k in dark_at and np.isfinite(z)}, GRADE)
         low = spread({k: -z for k, z in known.items()}, GRADE)
-        for k, z in zip(free, even):
-            value[k] = max(min(z, cap.get(k, np.inf)), -low.get(k, np.inf))
+        # Where two tunnels cross, the one on the lower layer goes below the other, once that has its height.
+        under = s.STRtree(s.points(where)).query(s.points(where), predicate="dwithin", distance=3 * BESIDE)
+        layer = np.array([layers[place_of[k]] for k in free])
+        lower, upper = under[:, layer[under[0]] < layer[under[1]]]
+        for _ in range(3):
+            cap = spread({k: z for k, z in zip(free, roof) if k in dark_at and np.isfinite(z)}, GRADE)
+            for k, z in zip(free, even):
+                value[k] = max(min(z, cap.get(k, np.inf)), -low.get(k, np.inf))
+            np.fmin.at(roof, lower, np.array([value[k] for k in free])[upper] - COVER)
         for i in np.flatnonzero(np.isnan(height)):
             height[i] = value[ids[i]]
     found = []
@@ -495,12 +534,11 @@ def course(leg, fast):
     return np.array(times), np.array(places), t
 
 
-def blocks(leg, number, sizes):
+def blocks(leg, number, sizes, counts):
     """The places that a leg runs over, as the stretch and a part of it, with the metres from the start of the leg."""
     found, start = [], 0
     for ref in number:
-        size = sizes[abs(ref) - 1]
-        count = max(1, round(size / BLOCK))
+        size, count = sizes[abs(ref) - 1], counts[abs(ref) - 1]
         for k in range(count):
             own = k if ref > 0 else count - 1 - k
             found.append(((abs(ref), own), start + size * k / count, start + size * (k + 1) / count))
@@ -508,27 +546,33 @@ def blocks(leg, number, sizes):
     return found
 
 
-def timetable(services, sizes, stocks):
+def timetable(services, stretches, sizes, stocks, area):
     """Choose when the trains of each service leave, so that no two are on one block of track at a time. Each leg gets its
     offset, and the time that the train waits before it. Return the services without a free time."""
-    runs = []
+    runs, counts = [], [max(1, round(size / BLOCK)) for size in sizes]
+    # Nobody sees what happens beyond the edge of the map.
+    seen = {(i + 1, k) for i, (points, count) in enumerate(zip(stretches, counts))
+            for k in np.flatnonzero(s.contains_properly(area.buffer(BLOCK), s.line_interpolate_point(
+                s.LineString(points), (np.arange(count) + .5) / count, normalized=True))).tolist()}
     for service, legs, numbers in services:
         stock, spans, totals = stocks[service["stock"]], [], []
         for leg, number in zip(legs, numbers):
             times, places, total = course(leg, stock["fast"])
             half, rows = stock["long"] / 2 + ROOM, []
             order = np.maximum.accumulate(places + np.arange(len(places)) * 1e-9)
-            for key, low, high in blocks(leg, number, sizes):
-                if high < leg.begin - half or low > leg.finish + half:
+            for key, low, high in blocks(leg, number, sizes, counts):
+                if key not in seen or high < leg.begin - half or low > leg.finish + half:
                     continue
                 enter = 0 if low - half <= leg.begin else np.interp(low - half, order, times)
                 leave = total if high + half >= leg.finish else np.interp(high + half, order, times)
                 rows.append((key, float(enter), float(leave) + LATER))
             spans.append(rows)
             totals.append(total)
-        runs.append([service["every"], spans, totals])
+        # Out of sight, a train can wait as long as it likes.
+        free = any(legs[0].edges) or any(legs[1].edges)
+        runs.append([service["every"], spans, totals, free])
     # A train rather waits where no other service comes.
-    used = [{key for rows in spans for key, *_ in rows} for _, spans, _ in runs]
+    used = [{key for rows in spans for key, *_ in rows} for _, spans, *_ in runs]
     for k, run in enumerate(runs):
         others = set().union(*used[:k], *used[k + 1:])
         run.append([any(key in others for key, enter, _ in rows if enter == 0) for rows in run[1]])
@@ -553,7 +597,7 @@ def timetable(services, sizes, stocks):
     found, lost = best
     for k, (room, offset, starts, waits, own) in found.items():
         service, legs, _ = services[k]
-        every, _, totals, _ = runs[k]
+        every, _, totals, *_ = runs[k]
         for leg, start, wait, total in zip(legs, starts, waits[::-1], totals):
             leg.offset, leg.wait, leg.total = round((offset + start - wait) % every, 1), round(wait, 1), total
         print(f"{service['routes'][0]}: {sum(totals) / 60:.0f} minutes on the way, waits {waits[1]:.0f} and {waits[0]:.0f} s, "
@@ -561,29 +605,32 @@ def timetable(services, sizes, stocks):
     return lost
 
 
-def fit(every, spans, totals, busy, taken, chance):
+def fit(every, spans, totals, free, busy, taken, chance):
     """The best time for one service between those that have theirs: the seconds to the nearest train, the offset, the start
     of both legs, the waits, and when its first train is on which block. With chance it can also be another good one."""
     best, offsets = None, np.arange(0, every, 5)
     least = TURN - END
-    for trips in range(math.ceil((sum(totals) + 2 * least) / every), math.ceil((sum(totals) + 2 * least) / every) + 2):
+    # Most blocks see one leg pass once, and then only the time of that leg counts. At the ends of the line the waits count too.
+    count = Counter(key for rows in spans for key, *_ in rows)
+    held = {key for rows in spans for key, enter, _ in rows if count[key] > 1 or enter == 0}
+    alone = [nearest([row for row in rows if row[0] not in held], every, taken) for rows in spans]
+    if any(room.max() < 0 for room in alone):
+        return None
+    trips = math.ceil((sum(totals) + 2 * least) / every)
+    for trips in (trips, trips + 1):
         spare = trips * every - sum(totals) - 2 * least
-        for share in np.linspace(0, 1, 31):
+        for share in np.linspace(0, 1, max(31, math.ceil(spare / 10)) if free else 31):
             # The first wait is at the end of the first leg.
             waits = [least + spare * share, least + spare * (1 - share)]
             starts = [0, totals[0] + waits[0]]
+            room = np.minimum(alone[0][offsets], alone[1][np.floor(offsets + starts[1]).astype(int) % every])
+            if room.max() < 0:
+                continue
             own = together([(key, starts[k] + enter - (waits[k - 1] if enter == 0 else 0), starts[k] + leave)
-                            for k in (0, 1) for key, enter, leave in spans[k]], trips * every)
+                            for k in (0, 1) for key, enter, leave in spans[k] if key in held], trips * every)
             if itself(own, every):
                 continue
-            room = np.full(len(offsets), float(every))
-            for key, enter, leave in own:
-                for a, b, other in taken.get(key, ()):
-                    common = math.gcd(every, other)
-                    after, before = (enter + offsets - b) % common, (a - leave - offsets) % common
-                    # Both gaps and both trains fill the time exactly, or they overlap.
-                    meet = after + before + (leave - enter) + (b - a) > common + 1e-6
-                    room = np.where(meet, -1, np.minimum(room, np.minimum(after, before)))
+            room = np.minimum(room, nearest(own, every, taken)[offsets])
             good = np.flatnonzero(room >= (5 if chance else room.max()))
             if not len(good):
                 continue
@@ -591,10 +638,31 @@ def fit(every, spans, totals, busy, taken, chance):
             score = min(room[k], 60) - sum(wait for wait, shared in zip(waits, busy[::-1]) if shared) / 5
             score += chance.random() * 60 if chance else 0
             if room[k] >= 0 and (best is None or score > best[0]):
-                best = score, (float(room[k]), int(offsets[k]), starts, waits, own)
+                best = score, (float(room[k]), int(offsets[k]), starts, waits)
         if best:
-            return best[1]
+            room, offset, starts, waits = best[1]
+            own = together([(key, starts[k] + enter - (waits[k - 1] if enter == 0 else 0), starts[k] + leave)
+                            for k in (0, 1) for key, enter, leave in spans[k]], trips * every)
+            return room, offset, starts, waits, own
     return None
+
+
+def nearest(rows, every, taken):
+    """The seconds to the nearest other train on some blocks, for each second that a train can leave at, or -1 where two meet.
+    It can be up to a second less than in truth."""
+    room, pairs = np.full(every, float(every)), set()
+    if any(leave - enter > every for _, enter, leave in rows):
+        return room - 2 * every
+    for key, enter, leave in rows:
+        for a, b, other in taken.get(key, ()):
+            common = math.gcd(every, other)
+            pairs.add((common, math.floor(enter - b) % common, math.ceil(leave - enter + b - a)))
+    for common, after, long in pairs:
+        gap = (after + np.arange(every)) % common
+        # Both gaps and both trains fill the time exactly, or they overlap.
+        left = np.minimum(gap, common - long - gap - 1)
+        room = np.where(left < 0, -1, np.minimum(room, left))
+    return room
 
 
 def together(own, trip):
@@ -686,7 +754,7 @@ def main(extract, ground, every_route):
         calls = [points[i][1] for _, name, own, _ in known if name in service["routes"] for i in own if i in points]
         if not s.contains(area, calls).any():
             continue
-        legs = legs_of(rails, service, known, points, platforms, tracks, stocks[service["stock"]]["long"])
+        legs = legs_of(rails, service, known, points, platforms, tracks, stocks[service["stock"]], area)
         if isinstance(legs, str):
             print("left out,", legs)
         else:
@@ -700,7 +768,7 @@ def main(extract, ground, every_route):
     services = [[*row, numbers[2 * k:2 * k + 2]] for k, row in enumerate(services)]
     laid = heights(stretches, rails, tracks, ground, water)
     sizes = [s.LineString(points).length for points in stretches]
-    tight = timetable(services, sizes, stocks)
+    tight = timetable(services, stretches, sizes, stocks, area)
     for k in tight:
         print("left out, no free time:", services[k][0]["routes"][0])
     services = [row for k, row in enumerate(services) if k not in tight]
