@@ -136,7 +136,7 @@ What to know:
 
 ### Which stations one can walk to
 
-`viewer/tests/reach.py` walks from every platform in steps of half a metre until it comes to a road. On a map with the platforms of today, 12 of the 42 stations where the DLR stops have a way: Abbey Road, All Saints, Bank, Canning Town, Devons Road, Elverson Road, Greenwich, Langdon Park, Mudchute, Stratford, Stratford High Street and Stratford International. At some of them only one platform has it. The others have none, because their stairs are missing or end beside the platform. So the list of places has a start on the platform at Poplar.
+`viewer/tests/reach.py` walks from every platform in steps of half a metre until it comes to a road. On a map with the platforms of today, 15 of the 42 stations where the DLR stops have a way: Abbey Road, All Saints, Bank, Beckton Park, Canning Town, Cyprus, Devons Road, Elverson Road, Greenwich, Langdon Park, Lewisham, Mudchute, Stratford, Stratford High Street and Stratford International. At some of them only one platform has it. The others have none, because their stairs are missing or end beside the platform. So the list of places has a start on the platform at Poplar.
 
 The smallest fix for most of them: OSM has the stairs of nearly every station. `climb` in `terraces.py` lets stairs rise to a bridge or a terrace, but it does not know platforms. Give it the platforms too, and open the wall of the viaduct there. This needs a build of the pieces.
 
