@@ -32,9 +32,10 @@ HEADS = {"square": 0, "arch": 1, "segment": 3}
 TRIMS = {"none": 0, "brick": 0, "flat": 1, "hood": 2}
 FINISHES = {"glass": 255, "lamp": 60}
 # The modellers and readers write brick darker and redder than in the photo, as their guides ask, and the map darkens it again in the
-# shade. 180 brick fronts beside their photos gave this gain in linear light and this share of grey, which leave the hue of yellow,
-# brown and grey brick as it is. Red brick would turn pink in the sun. So its green rises by this share of how red it is.
-GAIN, GREY, ORANGE, LUMINANCE = 1.75, .22, .05, (.2126, .7152, .0722)
+# shade. 270 brick fronts beside their photos gave this gain in linear light, which falls for light brick, and this share of grey.
+# They leave the hue of yellow, brown and grey brick as it is. Red brick would turn pink in the sun. So its green rises by this share
+# of how red it is.
+GAIN, FALL, GREY, ORANGE, LUMINANCE = 2.1, 1.9, .22, .05, (.2126, .7152, .0722)
 # The plain windows at the back: about so far from one to the next, their greatest width, the wall that each needs round it, and their
 # paint and glass as in a pack. The floors where a house has no others: height, width and height of the window, and its sill.
 BAY, WIDE, ROUND = 2.8, 1.1, .25
@@ -104,7 +105,7 @@ def brick(linear):
     red, green, blue = linear
     light = np.dot(linear, LUMINANCE)
     reddish = max(0, red - green - 2 * (green - blue))
-    return np.minimum(GAIN * np.array([red + GREY * (light - red), green + GREY * (light - green) + ORANGE * reddish,
+    return np.minimum(GAIN / (1 + FALL * light) * np.array([red + GREY * (light - red), green + GREY * (light - green) + ORANGE * reddish,
                                        blue + GREY * (green - blue)]), 1)
 
 
