@@ -9,6 +9,7 @@ In this order:
 1. [ ] All of Soho as real houses, once the maintainer has seen [the test block](HOUSES.md#the-test-block). The program, the page and the block at Frith Street are built on the branch `soho-fronts`. `release.sh` and `build.sh` run `packs.py`, so the block goes into the next map that comes from this code. Test first whether `patch.py` still puts a place into a map with packs, because nobody has.
 2. [ ] Put the places that are approved into the live map, as [PATCHING.md](PATCHING.md) says.
 3. [ ] A full build of the whole map, when enough has collected. It brings in what a patch leaves out:
+   - AirW1, the whole block between Glasshouse Street, Brewer Street and Sherwood Street at Piccadilly Circus, way/107803105. The map has an empty square there. OSM gives the building `end_date=2006`, the year the old hotel in it closed, and `demolished()` in `objects.py` leaves it out. Correct the tag in OSM or skip it for this building. Its model waits in `places/soho-4` and goes in when `packs.py` finds the building.
    - The piers of bridges stay out of openings. Now this is so only round Waterloo.
    - Brick pavers on paved streets. That changes 25,760 tiles, about 5.5 GB.
    - Deeper recesses in the fronts of the Barbican, if Modeller still wants them.
