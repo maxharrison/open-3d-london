@@ -1,0 +1,404 @@
+{
+ "credit": "Read from photos on Mapillary, CC BY-SA 4.0. houses.json names the photos and their authors.",
+ "fronts": [
+  {
+   "key": "81a",
+   "place": "right",
+   "wall": [
+    1.1,
+    7.7
+   ],
+   "base": 0.1,
+   "top": 15.9,
+   "material": "render",
+   "colour": "#dcd5cc",
+   "floors": [
+    {
+     "windows": [
+      [
+       2.35,
+       3.2,
+       5.3,
+       7.5
+      ],
+      [
+       4.45,
+       5.35,
+       5.3,
+       7.5
+      ],
+      [
+       6.5,
+       7.4,
+       5.3,
+       7.5
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      4,
+      4
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    },
+    {
+     "windows": [
+      [
+       2.35,
+       3.2,
+       8.95,
+       10.7
+      ],
+      [
+       4.45,
+       5.35,
+       8.95,
+       10.7
+      ],
+      [
+       6.5,
+       7.4,
+       8.95,
+       10.7
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      4,
+      4
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    },
+    {
+     "windows": [
+      [
+       2.35,
+       3.2,
+       12.2,
+       14.0
+      ],
+      [
+       4.45,
+       5.35,
+       12.2,
+       14.0
+      ],
+      [
+       6.5,
+       7.4,
+       12.2,
+       14.0
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      4,
+      4
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    }
+   ],
+   "bands": [
+    [
+     5.15,
+     5.3,
+     "#d2cbc2"
+    ],
+    [
+     15.1,
+     15.9,
+     "#d2cbc2"
+    ]
+   ],
+   "ground": {
+    "colour": "#dcd5cc",
+    "windows": [
+     [
+      4.5,
+      5.3,
+      1.85,
+      3.75
+     ],
+     [
+      6.45,
+      7.4,
+      1.85,
+      3.75
+     ]
+    ],
+    "doors": [
+     [
+      2.4,
+      3.35,
+      0.5,
+      3.4,
+      "#1f3f7a",
+      "house"
+     ]
+    ],
+    "sign": null,
+    "awning": null
+   },
+   "railings": true,
+   "unsure": []
+  },
+  {
+   "key": "123a",
+   "place": "right",
+   "wall": [
+    1.6,
+    9.1
+   ],
+   "base": -0.5,
+   "top": 20.6,
+   "material": "brick",
+   "colour": "#7a6a58",
+   "floors": [
+    {
+     "windows": [
+      [
+       3.4,
+       5.1,
+       6.1,
+       9.0
+      ],
+      [
+       7.0,
+       8.8,
+       6.1,
+       9.0
+      ]
+     ],
+     "head": "segment",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    },
+    {
+     "windows": [
+      [
+       3.4,
+       5.1,
+       10.9,
+       13.8
+      ],
+      [
+       7.0,
+       8.8,
+       10.9,
+       13.8
+      ]
+     ],
+     "head": "segment",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    },
+    {
+     "windows": [
+      [
+       3.4,
+       5.1,
+       15.6,
+       18.2
+      ],
+      [
+       7.0,
+       8.8,
+       15.6,
+       18.2
+      ]
+     ],
+     "head": "segment",
+     "panes": [
+      3,
+      4
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    }
+   ],
+   "bands": [],
+   "ground": {
+    "colour": "#e4e2da",
+    "windows": [
+     [
+      3.5,
+      8.3,
+      0.5,
+      4.4
+     ]
+    ],
+    "doors": [
+     [
+      2.0,
+      3.2,
+      -0.4,
+      3.2,
+      "#7a1c20",
+      "house"
+     ]
+    ],
+    "sign": null,
+    "awning": null
+   },
+   "railings": true,
+   "unsure": [
+    "the picture ends below the top of the wall, and its ruler is about a third too large"
+   ]
+  },
+  {
+   "key": "169a",
+   "place": "right",
+   "wall": [
+    1.05,
+    6.4
+   ],
+   "base": 0.0,
+   "top": 13.5,
+   "material": "render",
+   "colour": "#e0e2e2",
+   "floors": [
+    {
+     "windows": [
+      [
+       2.2,
+       3.2,
+       5.0,
+       6.6
+      ],
+      [
+       4.55,
+       5.5,
+       5.0,
+       6.6
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      2,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    },
+    {
+     "windows": [
+      [
+       2.2,
+       3.2,
+       8.0,
+       9.6
+      ],
+      [
+       4.55,
+       5.5,
+       8.0,
+       9.6
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    },
+    {
+     "windows": [
+      [
+       2.2,
+       3.2,
+       10.95,
+       12.7
+      ],
+      [
+       4.55,
+       5.5,
+       10.95,
+       12.7
+      ]
+     ],
+     "head": "square",
+     "panes": [
+      1,
+      2
+     ],
+     "frame": "#ffffff",
+     "trim": "none",
+     "trim_colour": null,
+     "recess": null,
+     "keystone": null
+    }
+   ],
+   "bands": [],
+   "ground": {
+    "colour": "#1c1817",
+    "windows": [
+     [
+      1.6,
+      3.3,
+      1.0,
+      2.9
+     ],
+     [
+      4.9,
+      6.2,
+      0.9,
+      2.8
+     ]
+    ],
+    "doors": [
+     [
+      3.5,
+      4.7,
+      0.1,
+      2.8,
+      "#8a8450",
+      "shop"
+     ]
+    ],
+    "sign": null,
+    "awning": null
+   },
+   "railings": false,
+   "unsure": [
+    "no name can be read on the board"
+   ]
+  }
+ ]
+}

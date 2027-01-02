@@ -8,13 +8,17 @@ The next task is first.
   | --- | --- | --- | --- |
   | `soho-frith` | Frith Street, between Old Compton Street and Bateman Street | 47 | Done, with corrections |
   | `soho-1` | East of Dean Street, and south of Meard Street up to Wardour Street | 191 | Done |
-  | `soho-2` | Dean Street to Berwick Street, north of Meard Street | 198 | Done, waits for Build's check |
-  | `soho-3` | South, from Wardour Street to Lexington Street and Great Windmill Street | 170 | Next |
-  | `soho-4` | South-west, round Golden Square, Beak Street and Carnaby Street | 224 | |
+  | `soho-2` | Dean Street to Berwick Street, north of Meard Street | 198 | Done |
+  | `soho-3` | South, from Wardour Street to Lexington Street and Great Windmill Street | 170 | Done, waits for Build's check |
+  | `soho-4` | South-west, round Golden Square, Beak Street and Carnaby Street | 224 | Next |
   | `soho-5` | North-west, from Berwick Street to Regent Street and up to Oxford Street | 267 | |
 - [ ] Look again at the doubtful houses of `places/soho-frith`. 30 is 5 m wide on the map and about 7 m in the photo. The ground floors of 12, 29 and 33 were hidden. 14, 15, 17, 19, 21, 24, 26 and 27 have no usable photo.
 - [ ] Look again at the doubtful houses of `places/soho-1`. The ground floors of 143, 154, 157, 158, 171, 172 and 173 were hidden and are partly guessed. The photos of 156, 162, 170, 183 and 191 are shifted to a neighbour or do not fit the width. The sides of 50 on Falconberg Mews and of 82 on Manette Street have no clear photo. 30 houses have no photo, and 5 have none that can be used: 19, 20, 21, 22 and 139.
 - [ ] Look again at the doubtful houses of `places/soho-2`. A tree hides the upper floors of 132, which are copied from 131. A van or a crowd hides the ground floors of 02, 58, 89 and 93. 153 was seen at a slant, and 122, 157 and 162 on shifted photos. The end of 134 on St Anne's Court is partly guessed. 151 stood in scaffolding. 40 houses have no photo, most of them on Berwick Street, Wardour Mews and D'Arblay Street, and 5 have none that can be used: 104, 105, 108, 151 and 159.
+- [ ] Look again at the doubtful houses of `places/soho-3`. The two photos of 70 disagree by several metres. 41 repeats its right half, 30 has guessed upper floors on Great Pulteney Street, and 88 was read from two slanted views. 05, 10, 12 and 97 reach beyond their photos. 128 shows little of its front on Lexington Street, and scaffolding hid an edge of 147. 33 houses have no photo, and 14 have none that can be used: 56, 61, 65, 66, 67, 89, 109, 111, 114, 133, 141, 144, 145 and 148. Scaffolding stood before 56 and 148.
+- [ ] Give these sides of houses in Soho their real fronts. `prepare.py` missed them, and they have plain windows now: in `soho-1` 65 and 104 on Romilly Street (39 and 30 m), 67 on Greek Street and Romilly Street, and 44, 48 and 49 on Falconberg Mews, and in `soho-2` 85 on Chapone Place (29 m).
+- [ ] Light the shops of hand-made houses at dusk. Their rooms stay dark, and few of their windows have a lamp, so Soho looks unlit beside the rest of the map.
+- [ ] `check.py` is not steady in the view "Lamb's view", E530650 N181960. The live map compared with itself differs there by 0.08 to 9.8%.
 - [ ] Give the roofs of hand-made houses the look of the other roofs. They are plain grey now. All of them have the material `slate`. It needs a new number for the scan in the materials of a pack, which changes the tile format, so ask first. Then `modelMaterial()` in `viewer/src/models.js` has to draw it on faces that look up, with the roof scans that the buildings use already. No triangles are added.
 - [ ] Free the northern footway of Admiralty Arch. The mapped building site, way/992157125, reaches up to the arch and covers the end of the footway. People get from The Mall through a gap in the hoarding into the site, and no further. Its western edge has to lie about 2 m further east, which needs a source and an approval.
 - [ ] Get the 16 heights from the survey approved, on the branch `modeller-tower-styles`. For One Casson Square the survey shows 123 m and the map has 105 m. That height is not in the files, because one building can only have one correction, and its style already has it.
@@ -54,6 +58,7 @@ Ask the maintainer before you start one of these.
 
 ## Done
 
+- 2027-01-02: Gave 116 houses in the south of Soho their real fronts, in `places/soho-3`: 113 by hand and 3 as rows, with five theatres and a tower block. 47 houses without a usable photo keep their old look, and 7 outlines are part of another house. Looked at each front beside its photo.
 - 2027-01-02: Gave 146 houses in the north of Soho their real fronts, in `places/soho-2`: 130 by hand, 13 as rows and 3 by the program. 45 houses without a usable photo keep their old look, and 7 outlines are part of another house. Looked at each front beside its photo.
 - 2027-01-01: Gave 149 houses in the east of Soho their real fronts, in `places/soho-1`: 139 by hand, 7 as rows and 3 by the program. 35 houses without a usable photo keep their old look. 7 outlines are part of another house. Looked at each front beside its photo, and corrected seven. Walked along all its streets and clicked on the houses.
 - 2027-01-01: Gave 39 houses at Frith Street in Soho their real fronts, in `places/soho-frith`: 34 by hand, 4 as rows, and one that is part of its neighbour. Agents cost $8.58. Walked along all its streets. It waits for the maintainer.
