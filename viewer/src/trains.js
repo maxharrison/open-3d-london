@@ -19,6 +19,8 @@ const APRON = 2.15, BODY = .2;
 const doorsOf = (row, car) => row.stock.doors(row, car);
 // A room knows a track by its number. Those in the open come after these, so a page without them sees no train there.
 const OPEN_ROWS = 128;
+// The points of a track in the open that share a box, see nearest().
+export const PART = 32;
 const { clamp } = THREE.MathUtils;
 
 export function setupTrains({ scene, prepare, west, north, redraw, camera, lines, muted }) {
@@ -68,10 +70,16 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     });
   }
   // The place on a track that is nearest to a point: metres along it, metres beside it, and the height of the rails.
-  function nearest({ points, along, area }, x, z) {
+  function nearest({ points, along, area, parts }, x, z) {
     let best = { beside: Infinity };
-    if (area && (x < area[0] || z < area[1] || x > area[2] || z > area[3])) return best;
+    const off = box => x < box[0] || z < box[1] || x > box[2] || z > box[3];
+    if (area && off(area)) return best;
     for (let i = 1; i < points.length; i++) {
+      // A long track has a box for every few points too.
+      if (parts && i % PART === 1 && off(parts[(i - 1) / PART])) {
+        i += PART - 1;
+        continue;
+      }
       const a = points[i - 1], b = points[i], dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1);
       const beside = Math.hypot(a.x + t * dx - x, a.z + t * dz - z);
       if (beside < best.beside) best = { beside, s: along[i - 1] + t * (along[i] - along[i - 1]), y: a.y + t * (b.y - a.y) };

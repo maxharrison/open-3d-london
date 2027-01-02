@@ -8,6 +8,7 @@ import { stocks } from './stocks.js';
 import { portalShape } from './surface-shape.js';
 import { legOf, trainAt } from './timetable.js';
 import { glassMaterial } from './train-shape.js';
+import { PART } from './trains.js';
 
 // The trains in the open. They run at all times, each by the clock alone. tiles/surface.js has the stretches of track once, and the
 // services that run over them. generator/PIECES.md describes it. Whoever rides in one is in trains.js.
@@ -48,6 +49,7 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
   const measure = points => points.reduce((along, point, i) => (along.push(i ? along.at(-1) + point.distanceTo(points[i-1]) : 0), along), []);
   // The box round a track on the plan, a little wider. Most questions come from elsewhere.
   const areaOf = points => points.reduce(([a, b, c, d], { x, z }) => [Math.min(a, x - 12), Math.min(b, z - 12), Math.max(c, x + 12), Math.max(d, z + 12)], [Infinity, Infinity, -Infinity, -Infinity]);
+  const partsOf = points => Array.from({ length: Math.ceil((points.length - 1) / PART) }, (_, i) => areaOf(points.slice(i * PART, (i + 1) * PART + 1)));
   read('tiles/surface.js', 'surface').then(async ([kinds, names, stretches, walls, services]) => {
     // A page does not know the trains of a newer map.
     services = services.filter(([, kind]) => stocks[kinds[kind][0]]);
@@ -59,7 +61,7 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
       for (let i = 0; i < steps.length; i += 3) points.push(new THREE.Vector3(steps[i] / 100 - west, steps[i+1] / 100, steps[i+2] / 100 - north));
       return points;
     });
-    const tunnels = pieces.map(points => ({ points, along: measure(points), area: areaOf(points), chunks: [] }));
+    const tunnels = pieces.map(points => ({ points, along: measure(points), area: areaOf(points), parts: partsOf(points), chunks: [] }));
     const mouths = [];
     for (const [k, from, to, left, right, box] of walls) {
       const count = Math.ceil((to - from) / CHUNK), at = i => Math.min(tunnels[k].along.at(-1), from + (to - from) * i / count);
@@ -96,7 +98,7 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
         }
         for (let i = 0; i < flat.length; i += 4) stops.push({ name: names[flat[i]], at: flat[i+1], doors: flat[i+2], stand: flat[i+3] });
         const along = measure(points), leg = { stops, begin, finish, wait, fast };
-        return { ...leg, line: names[line], to: names[to], points, along, length: along.at(-1), area: areaOf(points), stock, every, start, half: long / 2, cars: stock.cars, dark: dark.splice(0), course: legOf(leg) };
+        return { ...leg, line: names[line], to: names[to], points, along, length: along.at(-1), area: areaOf(points), parts: partsOf(points), stock, every, start, half: long / 2, cars: stock.cars, dark: dark.splice(0), course: legOf(leg) };
       });
       // A train that has come to the end goes back as the first one of the other way.
       // The times in the file are rounded, so let its first way last until the second one begins.
@@ -119,7 +121,7 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
     update(camera, frustum) {
       const eye = camera.position, calm = seen.equals(camera.matrixWorld);
       seen.copy(camera.matrixWorld);
-      const time = trains.clock();
+      const time = trains.clock(), near = detail.simple ? .5 : 1;
       let wait = Infinity;
       for (const part of every) part.count = 0;
       for (const row of rows) for (let number = Math.ceil((time - row.start - row.course.total) / row.every); row.start + number * row.every <= time; number++) {
@@ -137,7 +139,7 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
           if (!frustum.intersectsSphere(ball) || off(middle)) continue;
           const tunnel = row.dark.find(([from, to]) => along > from && along < to), dark = Number(Boolean(tunnel));
           if (stock.sealed && tunnel?.[2]) continue;
-          const kind = away < OPEN ? 'open' : away < FINE ? 'fine' : 'plain', part = look.parts[name][kind];
+          const kind = away < OPEN * near ? 'open' : away < FINE * near ? 'fine' : 'plain', part = look.parts[name][kind];
           if (part.count === part.instanceMatrix.count) continue;
           turned.setFromEuler(euler.set(back ? tilt : -tilt, yaw + (back ? Math.PI : 0), 0));
           matrix.compose(origin, turned, one);
