@@ -6,6 +6,7 @@ The picture has two rows. Above: each photo, and the model drawn as square as th
 and from close by. Only one of these runs at a time, because a browser draws the lower row."""
 
 import base64
+import fcntl
 import json
 import shutil
 import subprocess
@@ -110,17 +111,10 @@ def main():
         if seen is not None:
             print(f"{front['key']}: {'too many leaves for a score' if points is None else f'{points} of 100 beside its photo'}")
             upper += [np.moveaxis(seen, -1, 0), np.moveaxis(drawn, -1, 0)]
-    lock = ROOT / "data/fronts/browser.lock"
-    while True:
-        try:
-            lock.mkdir()
-            break
-        except FileExistsError:
-            time.sleep(2)
-    try:
+    # One browser at a time. The system frees this when the program ends, however that comes about.
+    with (ROOT / "data/fronts/browser").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
         lower = in_the_map(path, house, folder)
-    finally:
-        lock.rmdir()
     rows = [np.concatenate([np.pad(sized(image, HIGH), ((0, 0), (0, 8), (0, 8)), constant_values=255) for image in row], 2) for row in (upper, lower) if row]
     wide = max(row.shape[2] for row in rows)
     sheet = np.concatenate([np.pad(row, ((0, 0), (0, 0), (0, wide - row.shape[2])), constant_values=255) for row in rows], 1)
