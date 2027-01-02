@@ -20,7 +20,7 @@ A program placed the pictures. Look at the names, the house numbers on doors, an
 
 ## What the house needs
 
-- Every floor and window in its place. Compare the number of floors with `facts.md`, and look again if yours is lower.
+- Every floor and window in its place. Pictures are often tilted. Give all windows of a floor one height, and keep cornices level. Compare the number of floors with `facts.md`, and look again if yours is lower.
 - Every door: the door of the shop, the door to the flats, and any passage, each with its frame, panels or glass, and the light above it. Look for the shop door when you have not found it.
 - A lit shop: a room about 2 m deep behind the window, with light walls, and shelves, tables or plain goods like those that the photo shows. Use the material `clear` for the shop window. A flat dark pane looks worse than the houses that the map invents.
 - What gives the front its character: blind arches, cornices, keystones, hoods, bay windows, pilasters, the stall riser under the shop window, railings, an awning.
@@ -33,10 +33,13 @@ A program placed the pictures. Look at the names, the house numbers on doors, an
 - At most 3,000 triangles and 12 materials. `brick`, `stone` or `stucco` give a wall a grain, `glass` is a mirror-like pane, and `clear` is glass to look through. `brick:red` is a second material with the finish of brick.
 - One outline can hold several buildings. Give each part its own height, colour, windows and ground floor, with `parts()` in `block.py`. A house can also change its colour between floors.
 - Take colours from the photo without direct sun, which is often `-2`. Evening sun turns brick orange and white paint yellow.
-- What a hoarding, a van or leaves hide stays plain. Do not invent a shop there.
-- The sun in the map makes brick more orange and brighter than its colour. Take red brick about a seventh darker than in the photo, and mix in some grey.
+- What a hoarding, a van or leaves hide stays plain. Do not invent a shop there. But where you see piers and dark openings between them above a van, carry those down, so that no long blank wall is left, and say so.
+- Write a sign that stands out from the wall on both of its sides, each to be read from its own side.
+- Arches and patterns in the brick need a darker or lighter brick than the wall, or nobody sees them.
+- Leave out a passage that goes through the house to a yard. Another program cuts it, where the map has it.
+- The sun in the map makes brick more orange and brighter than its colour. Take red brick about a seventh darker than in the photo, and mix in some grey. A program lightens all brick again later, so do not correct it yourself.
 - A roof keeps the colour of slate or lead. When you have too many materials, give up another one. A chimney stands on the roof and does not float over it.
-- No textures, and no photo in the model. Backs and walls without a photo stay plain.
+- No textures, and no photo in the model. Backs and walls without a photo stay plain, and a program gives them windows.
 
 ## How to work
 
