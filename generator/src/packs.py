@@ -32,9 +32,9 @@ HEADS = {"square": 0, "arch": 1, "segment": 3}
 TRIMS = {"none": 0, "brick": 0, "flat": 1, "hood": 2}
 FINISHES = {"glass": 255, "lamp": 60}
 # The modellers and readers write brick darker and redder than in the photo, as their guides ask, and the map darkens it again in the
-# shade. 96 brick fronts beside their photos showed it. These gains for red, green and blue, in linear light, stay a little below what
-# was measured, because grey bricks turn pink or green with more. Paint needs none.
-BRICK = 1.65, 1.75, 1.85
+# shade. 180 brick fronts beside their photos gave this gain in linear light and this share of grey. One gain for all colours keeps the
+# hue, so that grey brick does not turn pink or green. Paint needs none of it.
+GAIN, GREY, LUMINANCE = 1.75, .22, (.2126, .7152, .0722)
 # The plain windows at the back: about so far from one to the next, their greatest width, the wall that each needs round it, and their
 # paint and glass as in a pack. The floors where a house has no others: height, width and height of the window, and its sill.
 BAY, WIDE, ROUND = 2.8, 1.1, .25
@@ -101,7 +101,8 @@ class Cell:
 
 def brick(linear):
     """The colour of brick in the map, from the one that somebody wrote."""
-    return np.minimum(np.multiply(linear, BRICK), 1)
+    linear = np.array(linear)
+    return np.minimum(GAIN * (linear + GREY * (linear @ LUMINANCE - linear)), 1)
 
 
 def paint(value, scan=0):
