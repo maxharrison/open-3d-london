@@ -35,7 +35,7 @@ CYCLES = ("cycleway", "paved_cycleway")
 WALKS = ("pavement", "asphalt_path", "plaza", "setts", "cobbles")
 # The use of each kind of surface. All others are soft ground.
 USES = (dict.fromkeys(ROADS + PAINT, "road") | dict.fromkeys(CYCLES, "cycle") | dict.fromkeys(WET, "wet")
-        | dict.fromkeys(WALKS, "walk") | {"steps": "steps"})
+        | dict.fromkeys(WALKS, "walk") | {"steps": "steps", "ballast": "track"})
 # How far round a thing the tiles count, how far it can move to a free place, and how wide half a road can be.
 AROUND, MOVE, REACH = 20, 4, 18
 # The tiles are read in blocks of this many metres.
@@ -263,7 +263,7 @@ class Place:
         if self.deck and above - below > ROOM and (np.isnan(around.height(1, DRY, xy)) if layer is None else layer < 1):
             self.deck = 0
         self.road = around.area(self.deck, ("road",), point, AROUND)
-        closed = [self.road, around.area(self.deck, ("wet", "steps", "cycle"), point, AROUND)]
+        closed = [self.road, around.area(self.deck, ("wet", "steps", "cycle", "track"), point, AROUND)]
         closed += around.downs
         self.level = above if self.deck else below
         for i in around.walls.query(point, predicate="dwithin", distance=AROUND):

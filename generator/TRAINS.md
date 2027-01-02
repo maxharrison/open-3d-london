@@ -132,6 +132,8 @@ The Overground, the Elizabeth line and c2c run on 19 more services, with 65 to 7
 | Elizabeth | Paddington to Shenfield 6, Abbey Wood to Heathrow Terminal 4 4, to Reading 2, to Maidenhead 2, Shenfield to Heathrow Terminal 5 2 | 345 |
 | c2c | Fenchurch Street to Shoeburyness 4, to Southend Central 2, to Grays 2 | two 357, and 720 to Grays |
 
+The Lioness line goes only to Willesden Junction until piece 0-1 is built again, because its track lies in a trench behind it.
+
 Which train runs on which c2c service, and whether the Weaver line has eight cars outside the peak, is not confirmed. The speeds are chosen, one for each kind of train.
 
 To add a service:
