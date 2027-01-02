@@ -11,6 +11,7 @@ import heapq
 import json
 import math
 import random
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -182,7 +183,7 @@ def legs_of(rails, service, known, points, platforms, tracks, stock, area):
     comes back later, on any track."""
     ways, long, rides = [], stock["long"], stock.get("ride", False)
     for name in service["routes"]:
-        found = [(rails.path(own), [(points[i][0].split(" Platform")[0], points[i][1]) for i in stops if i in points])
+        found = [(rails.path(own), [(re.sub(r" \(?Platforms? .*", "", points[i][0]), points[i][1]) for i in stops if i in points])
                  for _, other, stops, own in known if other == name]
         if not found or not found[0][0] or not found[0][1]:
             return f"{name}: " + ("its ways do not meet" if found else "not in OSM")
@@ -202,6 +203,7 @@ def legs_of(rails, service, known, points, platforms, tracks, stock, area):
         (path, stops), (other, after) = ways[k], ways[1 - k]
         over = rails.turn(other[::-1], path[::-1], long)
         ways[k] = joined_end(over[1], path[::-1])[::-1], [*stops[:-1], after[0]]
+    ends = [stops[-1][0] for _, stops in ways]
     ways, edges = zip(*(((path, stops), own) for (path, own), stops in
                         ((reach(area, path, long), [stop for stop in stops if area.contains(stop[1])]) for path, stops in ways)))
     (out, _), (back, _) = ways
@@ -218,7 +220,7 @@ def legs_of(rails, service, known, points, platforms, tracks, stock, area):
         # The way begins at the platform of the last train, and goes on into the siding at the other end.
         begun = joined_end(here[1], path) if here else path
         whole = begun + there[0][1:] if there and there[0] else begun
-        leg = Leg(service["line"], stops[-1][0], whole, [])
+        leg = Leg(service["line"], ends[k], whole, [])
         line = s.LineString(whole)
         size = line.length
         bare = line.difference(s.union_all(rails.close(whole) or [s.Point()]).buffer(.1))

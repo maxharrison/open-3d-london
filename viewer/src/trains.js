@@ -173,7 +173,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
   }
   // The open door of a car that a point stands in or right in front of. wide is how much of its width counts.
   function doorway(train, car, { x, z }, wide = BODY) {
-    if (train.doors < .8 || !opens(train, Math.sign(x)) || Math.abs(x) > APRON) return;
+    if (train.row.stock.sealed || train.doors < .8 || !opens(train, Math.sign(x)) || Math.abs(x) > APRON) return;
     return doorsOf(train.row, car).find(door => Math.abs(z - door.z) < door.half - wide);
   }
   // The place on the platform beside a car that stands at a stop, in front of the door nearest to z.
@@ -281,7 +281,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
         // The sides have gaps at the open doors.
         for (const x of [-1, 1]) {
           let from = -long / 2;
-          if (train.doors >= .8 && opens(train, x)) for (const { z, half } of doorsOf(train.row, car).toSorted((a, b) => a.z - b.z)) {
+          if (!train.row.stock.sealed && train.doors >= .8 && opens(train, x)) for (const { z, half } of doorsOf(train.row, car).toSorted((a, b) => a.z - b.z)) {
             lines.push([x * skin, from, x * skin, z - half]);
             from = z + half;
           }
@@ -354,7 +354,7 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
       for (const train of all()) if (train.doors > .5) for (const car of train.cars) {
         const { x, y, z } = inside(car, person);
         const { stops } = train.row;
-        if (Math.abs(x) < 3.2 && Math.abs(y) < 1 && Math.abs(z) < train.row.stock.long / 2) return train.stop === stops.length - 1 ? 'This train ends here' : 'To ' + (train.row.to ?? stops.at(-1).name);
+        if (Math.abs(x) < 3.2 && Math.abs(y) < 1 && Math.abs(z) < train.row.stock.long / 2) return train.row.stock.sealed ? 'Nobody can ride this train yet' : train.stop === stops.length - 1 ? 'This train ends here' : 'To ' + (train.row.to ?? stops.at(-1).name);
       }
       // On a platform, say when the next one comes.
       const tracks = rows.map(row => ({ ...nearest(row, person.x, person.z), row })).filter(({ beside, y, row }) => beside < 7 && Math.abs(person.y - y - row.stock.floor) < 1).sort((a, b) => a.beside - b.beside);
@@ -365,9 +365,9 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
         const [next] = tracks.filter(({ beside, row }) => row.open && beside < tracks[0].beside + .5).flatMap(({ row, s }) => {
           const { stops, course, every } = row, stop = stops.findIndex(({ at }) => Math.abs(at - s) < row.half + 10);
           if (stop < 0 || stop === stops.length - 1) return [];
-          return { to: row.to, wait: every - ((timeOf(row) - course.arrivals[stop]) % every + every) % every };
+          return { to: row.to, sealed: row.stock.sealed, wait: every - ((timeOf(row) - course.arrivals[stop]) % every + every) % every };
         }).sort((a, b) => a.wait - b.wait);
-        return next ? `To ${next.to} in ${Math.ceil(next.wait)} s` : 'Trains end here';
+        return next ? `${next.sealed ? 'Train to' : 'To'} ${next.to} in ${Math.ceil(next.wait)} s` + (next.sealed ? ' · only to look at' : '') : 'Trains end here';
       }
       if (!row.course) return 'No trains here yet';
       const { stops, course } = row, stop = stops.findIndex(({ at }) => Math.abs(at - along) < row.half + 10);

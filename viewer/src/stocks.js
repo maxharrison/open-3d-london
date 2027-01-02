@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { lay, place } from './rails.js';
+import { emus } from './emu.js';
 import * as dlr from './surface-shape.js';
 import { CAR, CARS, DIVIDERS, DOORS, FLOOR, LEAF, PITCH, POLES, SEATS, SINGLES } from './train-shape.js';
 
@@ -12,6 +13,10 @@ import { CAR, CARS, DIVIDERS, DOORS, FLOOR, LEAF, PITCH, POLES, SEATS, SINGLES }
 //   solid, seats  the things inside, as [x0, x1, z0, z1] and as places to sit
 //   roof    how high the camera may go above the floor
 //   ducks   whether the doors are lower than a person
+//   sealed  whether people can only look at it
+// Those in the open also have what surface.js draws them with:
+//   pose    how a body stands, with its origin and its part. back says that it looks back, and along is its place on the track
+//   look    the shapes of each part, and of half a door. Doors reach gate metres to both sides, and shift is added to their z
 const flat = list => list.map(([x0, x1, , , z0, z1]) => [x0, x1, z0, z1]), END = CAR / 2 - .1, WHEELS = 5.562;
 export const tube = {
   cars: CARS, long: PITCH, body: CAR, floor: FLOOR, wall: 1.13, skin: 1.32, room: 1, ducks: true,
@@ -40,9 +45,19 @@ export const b07 = {
     car.middle.add(along);
     return car;
   },
+  gate: dlr.DOOR, shift: MIDDLE,
+  pose(row, s, i) {
+    // A body turns about its joint.
+    const way = i % 2 ? -1 : 1, joint = this.joint(s, i);
+    return { ...lay(row, joint + way * BOGIE / 2, BOGIE / 2), origin: place(row, joint), back: way < 0, part: 'body', along: joint + way * MIDDLE };
+  },
+  look: () => ({
+    parts: { body: { open: dlr.bodyShape(false, true), fine: dlr.bodyShape(false), plain: dlr.bodyShape(true), room: dlr.roomShape(), glass: dlr.bodyGlass() } },
+    leaf: dlr.leafShape(), leafGlass: dlr.leafGlass()
+  }),
   doors: (row, car) => GATES[car % 2],
   ends: car => car % 2 ? [-MIDDLE + .35, MIDDLE + 1] : [-MIDDLE - 1, MIDDLE - .35],
   joined: (car, z) => car % 2 ? z > MIDDLE ? car - 1 : undefined : z < -MIDDLE ? car + 1 : undefined,
   solid: car => SOLID[car % 2], seats: car => BENCHES[car % 2], roof: () => 2.1
 };
-export const stocks = { B07: b07 };
+export const stocks = { B07: b07, ...emus };
