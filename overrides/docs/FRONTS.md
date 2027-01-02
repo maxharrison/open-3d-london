@@ -120,7 +120,7 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 - A front behind a van. The modeller left 15 m of blank wall. Draw what shows between the piers, and say what is a guess.
 - A row of small shops whose photos all show the next one, as in St Anne's Court. The boards give it away. Move the pictures by one house in `houses.json`.
 - Names that a modeller reads from a blurred sign. Two were guesses. Leave such a board blank.
-- A front that is missed. `prepare.py` finds one wall for each house and street, and goes on only over walls in nearly the same direction. At 52 in `soho-3` it found 3 m of a front of 44 m, and at the Sondheim Theatre nothing of the 50 m on Wardour Street. So compare the outline of a large house with its fronts before you start.
+- A front that is missed. `prepare.py` finds one wall for each house and street, and goes on only over walls in nearly the same direction. At 52 in `soho-3` it found 3 m of a front of 44 m, and at the Sondheim Theatre nothing of the 50 m on Wardour Street. At the Café Royal it missed the 72 m on Regent Street. So compare the outline of a large house with its fronts before you start.
 - A way through a house that was blocked. At 62 in `soho-2` the program took the wrong direction and put a wall across Chapone Place. `cut.py` now gives a wall only to the edges where the house stands behind. Look through each passage from both ends, and walk through it.
 - An overhang, as at 23 in `soho-3`. `build.py` opens the space below it, so draw the shop front at its back.
 - A narrow street hides its fronts from a camera that stands 50 m away. Cut the picture off closer to the front.

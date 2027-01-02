@@ -4,8 +4,8 @@
 
 // The steps in a metre. What lies nearer than CLOSE is one window. A wider one is the glass of an office.
 const METRE = 250, CLOSE = .18, WIDE = 3.5;
-// A shop window begins below LOW and is at least TALL. Its room goes back to DEEP, and a little further to the sides, up and down.
-const LOW = 5, TALL = 1.2, DEEP = 8, ASIDE = .5, UP = 1, DOWN = 2.7;
+// A shop window begins below LOW and is at least TALL. Its room goes back to DEEP, and further to the sides, up and down.
+const LOW = 5, TALL = 1.2, DEEP = 8, ASIDE = 4, UP = 1, DOWN = 3;
 // The kind of what stands in a lit room. models.js lights it, and a lamp has 60.
 const ROOM = 13;
 // The scan of roofs. Higher numbers turn the felt, up to a quarter at 255.
@@ -50,7 +50,7 @@ function chance(...numbers) {
 }
 
 // Write into finish which window each pane belongs to and how far each roof is turned, and mark the rooms behind the
-// shop windows. Four shops of five are lit.
+// shop windows.
 export function addLamps(pack) {
   const { positions, normals, index, finish, split, houses } = pack;
   let solid = 0, clear = split;
@@ -69,7 +69,7 @@ export function addLamps(pack) {
       }
     }
     const shops = groups(pack, clear, split + house.clear, () => true).filter(({ low, high }) => low < LOW * METRE && high - low > TALL * METRE);
-    if (shops.length && chance(shops[0].left, shops[0].deep) % 5) {
+    if (shops.length) {
       for (let i = solid; i < house.solid; i += 3) {
         const corners = [0, 1, 2].map(k => 4 * index[i+k]), [v] = corners;
         // A ceiling with the scan of a wall stays dark, because that of a passage has one too.
@@ -81,11 +81,11 @@ export function addLamps(pack) {
         // So the outside of the house stays dark.
         const before = shops.some(({ nx, nz, deep, left, right }) => {
           const back = deep - x * nx - z * nz, along = z * nx - x * nz;
-          return back < 5 && back > -3 * METRE && along > left - ASIDE * METRE && along < right + ASIDE * METRE;
+          return back < 2 && back > -3 * METRE && along > left && along < right;
         });
         const inside = !before && shops.some(({ nx, nz, deep, left, right, low, high }) => {
           const back = deep - x * nx - z * nz, along = z * nx - x * nz, aside = (left + right) / 2 - along, up = (low + high) / 2 - y;
-          return back > 5 && back < DEEP * METRE && along > left - ASIDE * METRE && along < right + ASIDE * METRE
+          return back > 1 && back < DEEP * METRE && along > left - ASIDE * METRE && along < right + ASIDE * METRE
             && least[1] > low - DOWN * METRE && y < high + UP * METRE
             && normals[v] * (back * nx - aside * nz) + normals[v+1] * up + normals[v+2] * (back * nz + aside * nx) > 0;
         });
