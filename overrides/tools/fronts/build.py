@@ -69,7 +69,7 @@ def main():
         signs = [sign["name"] for read in mine.values() for sign in as_list(read["ground"]["sign"])]
         title = boards.get(key, next(iter(signs + [known["name"] for known in house["names"]]), None))
         houses.append({"key": name, "name": title, "id": house["id"], "version": house["version"], "plan": house["plan"], "base": house["base"],
-                       "origin": [int(v) for v in origin], "model": model, "front": look, **({"barriers": walls(barriers, house["base"])} if barriers and model else {}),
+                       "origin": [int(v) for v in origin], "model": model, "front": look, "shown": [[front["left"], front["right"]] for front in house["fronts"] if front["pictures"]], **({"barriers": walls(barriers, house["base"])} if barriers and model else {}),
                        "photos": list({credit["page"]: credit for front in house["fronts"] for credit in front["credits"]}.values())})
     for path in (place / "models").glob(f"{options.place}-*"):
         if path.suffix in (".glb", ".py") and not any(house["model"] == f"models/{path.stem}.glb" for house in houses):

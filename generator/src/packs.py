@@ -35,6 +35,13 @@ FINISHES = {"glass": 255, "lamp": 60}
 # shade. 96 brick fronts beside their photos showed it. These gains for red, green and blue, in linear light, stay a little below what
 # was measured, because grey bricks turn pink or green with more. Paint needs none.
 BRICK = 1.65, 1.75, 1.85
+# The plain windows at the back: about so far from one to the next, their greatest width, the wall that each needs round it, and their
+# paint and glass as in a pack. The floors where a house has no others: height, width and height of the window, and its sill.
+BAY, WIDE, ROUND = 2.8, 1.1, .25
+# A shorter wall beside a front is its corner.
+CORNER = 6.5
+SASH, GLASS = [52000, 50200, 46000, 153, 0, 0, 0], [18000, 23700, 27000, 25, 76, 255, 0]
+FLOORS = [[3.2, WIDE, 1.5, .9]] * 8
 
 
 def read(path):
@@ -62,6 +69,13 @@ class Cell:
         self.shapes = [s.Polygon(ring[0], ring[1:]).buffer(0) for ring in rings]
         self.tree = s.STRtree(self.shapes)
         self.changed = {}
+
+    def walls(self, at):
+        """The outline of a building, and its walls with their sides: f for a front, p beside a neighbour."""
+        row = self.near[1][at]
+        rings = [np.reshape(ring, (-1, 2)) * [1, -1] + self.corner for ring in row[0]]
+        ends = [(a, b) for ring in rings for a, b in zip(ring, np.roll(ring, -1, axis=0))]
+        return self.shapes[at], [(*pair, side) for pair, side in zip(ends, row[8] or "f" * len(ends))]
 
     def write(self):
         """Save the changed rows. Styles and facades that nothing uses any more go from the end of their lists, so that
@@ -202,14 +216,62 @@ def parts(path):
                      {"brick": 1, "stone": 2, "stucco": 4}.get(name, 0)], corners.reshape(-1, 3, 3).astype(float)
 
 
+def backs(house, shapes, drawn):
+    """Plain windows, as parts like those of a model, for the walls of a house that no photo shows. shapes has the outline and the walls
+    of each of its buildings in the map, and drawn is what its model has."""
+    shown = [s.LineString(ends).buffer(BESIDE) for ends in house["shown"]]
+    corners = np.concatenate([part[2] for part in drawn])
+    wall = np.concatenate([np.full(len(part[2]), part[1][6] > 0) for part in drawn])
+    ground = np.stack([corners[..., 0], -corners[..., 2]], -1) + house["origin"][:2]
+    normals = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    sizes = np.maximum(np.linalg.norm(normals, axis=1), 1e-9)
+    frames, panes = [], []
+    for outline, walls in shapes:
+        for a, b, side in walls:
+            length, line = np.linalg.norm(b - a), s.LineString([a, b])
+            if side == "p" or length < WIDE + 2 * ROUND or any(front.contains(line) for front in shown):
+                continue
+            # The corner of a front is in its photo.
+            if side == "f" and length < CORNER and any(front.intersects(line) for front in shown):
+                continue
+            way = (b - a) / length
+            out = np.array([way[1], -way[0]])
+            if outline.contains(s.Point((a + b) / 2 + .1 * out)):
+                a, b, way, out = b, a, -way, -out
+            along, depth, up = (ground - a) @ way, (ground - a) @ out, corners[..., 1]
+            near = (depth.min(1) > -.3) & (depth.max(1) < .6) & (along.max(1) > 0) & (along.min(1) < length)
+            flat = near & wall & (normals[:, [0, 2]] @ (out * [1, -1]) > .99 * sizes) & (depth.max(1) < .3)
+            if not flat.any():
+                continue
+            level = depth[flat].mean(1)[sizes[flat].argmax()]
+            face = flat & (np.abs(depth.mean(1) - level) < .02)
+            flatten = lambda chosen: s.union_all([s.Polygon(points).buffer(.005) for points in np.stack([along, up], -1)[chosen]])
+            free = flatten(face).difference(flatten(near & (depth.max(1) > level + .02)))
+            count, foot = max(1, round(length / BAY)), 0
+            for number, (high, wide, tall, sill, *_) in enumerate((house["front"] or {"floors": FLOORS})["floors"]):
+                wide, tall, sill = (min(wide, WIDE), tall, sill) if number else (WIDE, 1.3, 1)
+                for k in range(count):
+                    middle, low = (k + .5) * length / count, foot + sill
+                    if free.contains(s.box(middle - wide / 2 - ROUND, low - ROUND, middle + wide / 2 + ROUND, low + tall + ROUND)):
+                        half = tall / 2
+                        for faces, off, x, y0, y1 in ((frames, .012, wide / 2, low, low + tall), (panes, .024, wide / 2 - .07, low + .07, low + half - .03),
+                                                      (panes, .024, wide / 2 - .07, low + half + .03, low + tall - .07)):
+                            left, right = (a + way * (middle + sign * x) + out * (level + off) - house["origin"][:2] for sign in (-1, 1))
+                            one, two, three, four = ([e, y, -n] for (e, n), y in ((left, y0), (right, y0), (right, y1), (left, y1)))
+                            faces += [[one, two, three], [one, three, four]]
+                foot += high
+    return [(name, look, np.array(faces)) for name, look, faces in (("sash", SASH, frames), ("glass", GLASS, panes)) if faces]
+
+
 def pack(houses, middle):
     """The bytes of a pack. All that is solid comes first, house by house, and then the clear glass in the same order."""
     materials, points, faces, listed, clear = [], [], [], [], []
-    for house, rows in houses:
+    for house, rows, shapes in houses:
         shift = np.array([house["origin"][0], house["base"], -house["origin"][1]]) - middle
         row = [house["key"], house["name"], rows, [[*((np.array(wall[:2]) - ORIGIN) * [1, -1]).round(2).tolist(),
                *((np.array(wall[2:4]) - ORIGIN) * [1, -1]).round(2).tolist(), *wall[4:]] for wall in house.get("barriers", ())], [], []]
-        for name, look, corners in parts(house["path"]):
+        drawn = list(parts(house["path"]))
+        for name, look, corners in drawn + backs(house, shapes, drawn):
             normals = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
             sizes = np.linalg.norm(normals, axis=1)
             whole = np.rint((corners + shift) * STEP).astype(int)
@@ -282,10 +344,11 @@ def main():
             replaced = defaultdict(list)
             for (col, row), one in mine:
                 replaced[f"{col}_{row}"].append(one)
+            shapes = [cells[cell].walls(piece) for cell, piece in mine]
             # The square of its middle, in the cell of its building.
             point = (np.array(plans[number].representative_point().coords[0]) - ORIGIN) * [1, -1] - np.multiply(key, CELL)
             x, y = (np.clip(point // SQUARE, 0, CELL // SQUARE - 1) + np.multiply(key, CELL // SQUARE)).astype(int).tolist()
-            squares[x, y].append((house, replaced))
+            squares[x, y].append((house, replaced, shapes))
     for line in lost:
         print(line)
     for cell in cells.values():
@@ -295,7 +358,7 @@ def main():
     listed, size = [], 0
     for (x, y), here in sorted(squares.items()):
         piece, folder = folders[x * SQUARE // CELL, y * SQUARE // CELL]
-        level = min(house["base"] for house, _ in here)
+        level = min(house["base"] for house, *_ in here)
         middle = np.array([ORIGIN[0] + (x + .5) * SQUARE, level, -ORIGIN[1] + (y + .5) * SQUARE])
         path = folder / f"pack_{x}_{y}.js"
         save(path, "pack", pack(here, middle))

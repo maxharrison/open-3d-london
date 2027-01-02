@@ -112,6 +112,7 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 - The survey reads a low wing for the front, as at 06 and 10. Compare with the photo.
 - A ground floor whose windows do not stand under those above. A row has one spacing for all floors, and leaves a window out where a door is in its way.
 - Brick came out too dark and too red, and paint did not. `packs.py` corrects all brick in one place, `BRICK`. So keep the colours of brick as the guides ask, and do not correct them in a model as well.
+- Blank backs. Modellers only draw the fronts in the photos. `packs.py` puts plain windows on the other walls, at the height of the floors, but not on walls shared with a neighbour, on corners beside a front, or where the model has something. Each has 6 triangles. So leave the backs plain.
 - Ground that the survey has too low, as at Meard Street. `prepare.py` takes the level from the map where the two differ by more than 0.4 m.
 - A mapped way through a house that the modeller puts in another place. `build.py` cuts it where the map has it, so leave the opening out of the model.
 - Tilted photos. At 134 the modeller copied the tilt, and the cornice and the top windows went up like stairs. Give all windows of a floor one height.
