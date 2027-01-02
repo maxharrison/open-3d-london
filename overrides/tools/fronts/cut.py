@@ -53,12 +53,13 @@ def cut(path, plan, origin, level, ways):
         for key, old in triangles.items():
             new = []
             for corners in old:
-                rest = corners
+                rest, outside = corners, []
                 for normal, limit in planes:            # what is outside one plane stays, and the others get the rest
                     if len(rest) < 3:
                         break
                     piece, rest = half(rest, normal, limit), half(rest, -normal, -limit)
-                    new += [piece[[0, k, k + 1]] for k in range(1, len(piece) - 1)]
+                    outside += [piece[[0, k, k + 1]] for k in range(1, len(piece) - 1)]
+                new += outside if len(rest) >= 3 else [corners]
             triangles[key] = [t for t in new if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-5]
         at = lambda a, c, y: flat(along * a + across * c) + [0, y, 0]
         near, far = near + OUT, far - OUT
