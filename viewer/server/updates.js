@@ -1,33 +1,13 @@
-// The list of people who want updates by email. Cloudflare runs this for /updates, /visits and /play only, and serves all else as files.
+// The list of people who want updates by email, and the way to all else that runs on the server. Cloudflare runs this for /updates, /visits,
+// /play and /account only, and serves all else as files.
 import { CONSENT } from '../src/consent.js';
+import { tidy } from './tidy.js';
+import { answer, page } from './page.js';
 import { play } from './room.js';
+import { preview, shown } from './switch.js';
 import { count } from './visits.js';
 
 export { Room } from './room.js';
-
-const page = (title, rest) => new Response(`<!doctype html>
-<html lang="en-GB">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>${title} · Open 3D London</title>
-<style>
-  body { margin: 20vh auto; max-width: 420px; padding: 0 24px; background: #12212b; color: #fff; font: 17px/1.5 system-ui; }
-  h1 { font-size: 27px; }
-  a { color: inherit; }
-  button { padding: 10px 20px; border: 0; border-radius: 9px; background: #f4f3ea; color: #101a20; font: 600 17px system-ui; cursor: pointer; }
-</style>
-<h1>${title}</h1>
-${rest}
-<p><a href="/">Open 3D London</a></p>`, { headers: {
-  'Content-Type': 'text/html; charset=utf-8',
-  'Cache-Control': 'no-store',
-  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-  // The address of this page holds the token.
-  'Referrer-Policy': 'same-origin',
-  'X-Content-Type-Options': 'nosniff'
-} });
-const answer = status => new Response(null, { status });
 
 async function join(request, env) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) return answer(403);
@@ -57,12 +37,22 @@ async function leave(request, env) {
 }
 
 export default {
-  fetch(request, env) {
-    const { pathname } = new URL(request.url);
+  async fetch(request, env) {
+    const { pathname, searchParams } = new URL(request.url);
     if (pathname === '/updates/leave') return leave(request, env);
     if (pathname === '/visits') return count(request, env);
-    if (pathname === '/play') return play(request, env);
+    if (pathname === '/play' && searchParams.has('key')) return play(request, env);
+    if (pathname === '/account/preview') return preview(request, env);
+    // Better Auth and Stripe are large, so they load only for whoever needs them. A refund counts while all is hidden too.
+    if (pathname === '/account/stripe') return (await import('./payments.js')).webhook(request, env);
+    if (pathname === '/play' || pathname === '/account' || pathname.startsWith('/account/')) {
+      // Without a message in the console of a page that only asks whether there is something to show.
+      if (!await shown(request, env)) return answer(pathname === '/account' ? 204 : 403);
+      return pathname === '/play' ? (await import('./lobby.js')).join(request, env) : (await import('./accounts.js')).account(request, env);
+    }
     if (pathname !== '/updates') return answer(404);
     return request.method === 'POST' ? join(request, env) : answer(405);
-  }
+  },
+  // Once a night, as wrangler.jsonc says.
+  scheduled: (event, env) => tidy(env)
 };

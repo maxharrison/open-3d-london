@@ -1,11 +1,13 @@
 {
-  // Static files, and a little code for the email list at /updates, the totals of visits at /visits, and people who play together at /play. See README.md, Put the map online.
+  // Static files, and a little code for the email list at /updates, the totals of visits at /visits, and people who play together at /play and /account. See README.md, Put the map online.
   "name": "open-3d-london",
   "main": "server/updates.js",
   "compatibility_date": "2026-12-26",
+  // For Better Auth.
+  "compatibility_flags": ["nodejs_compat"],
   // Multiplayer keys and unsubscribe tokens travel in the query string.
   "observability": { "enabled": true, "redact_query_string": true },
-  "assets": { "directory": "../out/site", "run_worker_first": ["/updates", "/updates/leave", "/visits", "/play"] },
+  "assets": { "directory": "../out/site", "run_worker_first": ["/updates", "/updates/leave", "/visits", "/play", "/account", "/account/*"] },
   "d1_databases": [{
     "binding": "DB",
     "database_name": "open-3d-london-updates",
@@ -18,7 +20,21 @@
     { "name": "LIMIT", "namespace_id": "1", "simple": { "limit": 5, "period": 60 } },
     { "name": "VISITS_LIMIT", "namespace_id": "2", "simple": { "limit": 10, "period": 60 } }
   ],
-  // The room for people who play together. It also needs the secret PLAY_KEY. See README.md, Play together.
+  // The switch for playing together in public. While it is "off", only a browser that has opened /account/preview sees it. A deploy
+  // sets all of these again, so change them here. See README.md, Play together.
+  "vars": {
+    "TOGETHER": "off",
+    "EMAIL_FROM": "sign-in@open-3d-london.maxharrison.me",
+    "EMAILS_A_DAY": "100",
+    // "test" or "live". The key, the secret of the webhook and the price at Stripe have to belong to the same one.
+    "STRIPE_MODE": "test",
+    // Empty turns paying off.
+    "STRIPE_PRICE": ""
+  },
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["sign-in@open-3d-london.maxharrison.me"] }],
+  // Delete old reports and sign-ins every night.
+  "triggers": { "crons": ["17 3 * * *"] },
+  // The rooms for people who play together. The one with a secret link also needs the secret PLAY_KEY. See README.md, Play together.
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "routes": [{ "pattern": "open-3d-london.maxharrison.me", "custom_domain": true }]
