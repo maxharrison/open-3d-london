@@ -111,7 +111,7 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 - Logos. Modellers drew plain rings and squares for them, and slogans. Look through the scripts for text before you put the houses into the map.
 - The survey reads a low wing for the front, as at 06 and 10. Compare with the photo.
 - A ground floor whose windows do not stand under those above. A row has one spacing for all floors, and leaves a window out where a door is in its way.
-- Brick came out too dark and too red, and paint did not. `packs.py` corrects all brick in one place, `GAIN`, `GREY` and `ORANGE`. So keep the colours of brick as the guides ask, and do not correct them in a model as well.
+- Brick came out too dark and too red, and paint did not. `packs.py` corrects all brick in one place, `GAIN`, `FALL`, `GREY` and `ORANGE`. So keep the colours of brick as the guides ask, and do not correct them in a model as well.
 - Blank backs. Modellers only draw the fronts in the photos. `packs.py` puts plain windows on the other walls, at the height of the floors, but not on walls shared with a neighbour, on corners beside a front, or where the model has something. Each has 6 triangles. So leave the backs plain.
 - Ground that the survey has too low, as at Meard Street. `prepare.py` takes the level from the map where the two differ by more than 0.4 m.
 - A mapped way through a house that the modeller puts in another place. `build.py` cuts it where the map has it, so leave the opening out of the model.
@@ -120,5 +120,8 @@ The commands run in the root of the repository, in `nix develop`. `soho-frith` i
 - A front behind a van. The modeller left 15 m of blank wall. Draw what shows between the piers, and say what is a guess.
 - A row of small shops whose photos all show the next one, as in St Anne's Court. The boards give it away. Move the pictures by one house in `houses.json`.
 - Names that a modeller reads from a blurred sign. Two were guesses. Leave such a board blank.
+- A front that is missed. `prepare.py` finds one wall for each house and street, and goes on only over walls in nearly the same direction. At 52 in `soho-3` it found 3 m of a front of 44 m, and at the Sondheim Theatre nothing of the 50 m on Wardour Street. So compare the outline of a large house with its fronts before you start.
+- A way through a house that was blocked. At 62 in `soho-2` the program took the wrong direction and put a wall across Chapone Place. `cut.py` now gives a wall only to the edges where the house stands behind. Look through each passage from both ends, and walk through it.
+- An overhang, as at 23 in `soho-3`. `build.py` opens the space below it, so draw the shop front at its back.
 - A narrow street hides its fronts from a camera that stands 50 m away. Cut the picture off closer to the front.
 - Corners, bay windows and curved fronts come out flat from the program. That is why corners are modelled by hand.
