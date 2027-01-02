@@ -18,7 +18,7 @@ from scipy.spatial.distance import cdist
 from shapely.ops import substring
 
 import check
-from cells import CELL, ORIGIN, OUT, TILE, index, listed, save
+from cells import CELL, ORIGIN, OUT, TILE, index, listed, load, save
 from decks import heights_at, polygonal, quads
 from levels import ASIDE, level as floor, open_rails
 from models import halls
@@ -53,6 +53,8 @@ RAIL, SLOPE = .15, 5
 STEEP, STEP = .06, .3
 # How many metres of the tracks before and after a track help to find its bed.
 AHEAD = 150
+# Tracks that meet differ by less than this many metres, and come together over FADE metres.
+APART, FADE = 4, 60
 
 
 class Slab:
@@ -469,6 +471,38 @@ def cell_tracks(job, folders, tiles, kinds, marks, stations):
     return path.stat().st_size, length
 
 
+def agree(folders, written):
+    """Bring the ends of tracks that meet to one height. Each was read along its own way. The longest one decides, or one in
+    a station, on a crossing or in a cell that stays as it was."""
+    cells, ends = {}, defaultdict(list)
+    for cell, folder in folders.items():
+        path = folder / f"tracks_{cell[0]}_{cell[1]}.js"
+        if path.exists():
+            names, rows = json.loads(load(path))
+            cells[cell] = path, names, rows, [np.cumsum(np.reshape(row[8], (-1, 3)), axis=0) for row in rows]
+            for i, (row, points) in enumerate(zip(rows, cells[cell][3])):
+                size = np.linalg.norm(np.diff(points[:, :2], axis=0), axis=1).sum()
+                for end in (0, -1):
+                    place = tuple((points[end, :2] + np.multiply(cell, CELL * 100)).tolist())
+                    ends[place].append(((row[7] != 1 or cell not in written, size), points[end, 2], cell, i, end))
+    shifts = defaultdict(lambda: [0, 0])
+    for arms in ends.values():
+        level = max(arms)[1]
+        for (fixed, _), z, cell, i, end in arms:
+            if not fixed and 2 < abs(level - z) < 100 * APART:
+                shifts[cell, i][end] = level - z
+    for (cell, i), (first, last) in shifts.items():
+        points = cells[cell][3][i]
+        along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points[:, :2], axis=0), axis=1))]
+        reach = min(along[-1], 100 * FADE)
+        points[:, 2] += np.rint(first * np.clip(1 - along / reach, 0, 1) + last * np.clip(1 - (along[-1] - along) / reach, 0, 1)).astype(int)
+        cells[cell][2][i][8] = np.diff(points, axis=0, prepend=0).ravel().tolist()
+    for cell in {cell for cell, _ in shifts}:
+        path, names, rows, _ = cells[cell]
+        save(path, "tracks", json.dumps([names, rows], separators=(",", ":"), ensure_ascii=False).encode())
+    print(f"{len(shifts)} tracks moved to meet the next one, by up to {max((abs(v) for row in shifts.values() for v in row), default=0) / 100:.1f} m")
+
+
 def main(extract, every, pieces):
     everything = index(True)
     folders = {(col, row): OUT / everything["pieces"][piece] for col, row, piece, *_ in everything["cells"]}
@@ -489,6 +523,7 @@ def main(extract, every, pieces):
                     marks=s.STRtree([point for _, point in read(extract, "points", CROSSINGS)]))
     with ProcessPoolExecutor() as pool:
         sizes, lengths = zip(*pool.map(write, jobs))
+    agree(folders, {cell for cell, *_ in jobs})
     print(f"{len(sizes)} files with tracks, {sum(lengths) / 1000:.0f} km, {sum(sizes) / 1e6:.2f} MB, "
           f"the largest {max(sizes) / 1e3:.0f} kB")
 
