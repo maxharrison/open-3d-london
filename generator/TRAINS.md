@@ -142,11 +142,14 @@ The smallest fix for most of them: OSM has the stairs of nearly every station. `
 
 ### Platforms and heights
 
-Platforms on viaducts were missing, because `tracks.py` did not know the layer of a track on a deck, and heights were wrong where OSM has a track at the edge of its viaduct. Both rules are mended, and the DLR needs the pieces 3-0, 3-1, 3-2, 4-1 and 4-2 built with them. On those five, where a height changed by more than 1 m, it was 0.35 m from the survey before and is 0.03 m from it now, in the middle. They do not fit the old pieces beside them at three points, so build 2-1 and 3-3 too before a release.
+Platforms on viaducts were missing, because `tracks.py` did not know the layer of a track on a deck, and heights were wrong where OSM has a track at the edge of its viaduct. Both rules are mended, and the DLR needs the pieces 3-0, 3-1, 3-2, 4-1 and 4-2 built with them. On those five, where a height changed by more than 1 m, it was 0.35 m from the survey before and is 0.03 m from it now, in the middle. The five are in the map since 2027-01-02. They do not fit the old pieces 2-1 and 3-3 at three points, so four old tiles stayed there: 84_32, 85_32 and 84_33 in 3-1, and 99_71 in 3-2. The platform at Shoreditch High Street is missing until 2-1 is built too.
+
+A short open gap between two tunnels is drawn as open when it has a platform. So the station at Lewisham lies in the open.
 
 Still wrong:
 
-- No platform at Bow Church, Beckton Park, Cyprus, London City Airport towards Woolwich, and platform 4 in Stratford. At Lewisham OSM has the platforms in a tunnel, so the paving lies over the track, at the height of the windows. Rails cannot be corrected with an override yet.
+- No platform at Bow Church, Beckton Park, Cyprus, London City Airport towards Woolwich, and platform 4 in Stratford.
+- Between two tunnels at Woolwich Arsenal, E543908 N178776, the map has an open cutting with the track, but the trains pass below it. With the gap open they would stop at the station, which has no model.
 - At Crossharbour the platform is up to 0.6 m above the floor of the train.
 - At Heron Quays, Elverson Road, Gallions Reach and Royal Albert the platform is shorter than the train. The real trains keep those doors shut.
 - At the mouth in Greenwich, E538069 N177347, the track climbs at 10%.

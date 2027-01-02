@@ -399,7 +399,9 @@ def cell_tracks(job, folders, tiles, kinds, marks, stations):
             for part in s.get_parts(s.intersection(substring(line, first, last), box)):
                 if part.geom_type != "LineString" or part.length < .02:
                     continue
-                part = s.segmentize(s.simplify(part, STRAY), SPACING)
+                # A track between two tunnels has no other to follow, so the banks at its ends need more points against them.
+                alone = not len(before[0]) and not len(after[0])
+                part = s.segmentize(s.simplify(part, STRAY), SPACING / 5 if alone else SPACING)
                 if i % 2:
                     _, _, height, drawn, _ = others[i // 2]
                     xy = s.get_coordinates(part)

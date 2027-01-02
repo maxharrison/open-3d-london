@@ -15,7 +15,7 @@ In this order:
    - Everything under **Faults to fix** that is done until then. Do those first that many people see.
 4. [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
 5. [ ] All the trains, as [TRAINS.md](TRAINS.md) plans. The DLR is done. Next are the Overground, the Elizabeth line in the open and c2c. The list of faults of the DLR is there too, and the stairs to its platforms are the first of them.
-6. [ ] Build the pieces 2-1, 3-0, 3-1, 3-2, 3-3, 4-1 and 4-2 again, for the platforms on viaducts and the heights of tracks at their edge. Approve `overrides/places/poplar-station` first, which lifts the hall off the tracks.
+6. [ ] Build the pieces 2-1 and 3-3 again with the rules of the trains, so that the four old tiles in 3-1 and 3-2 can go. [TRAINS.md](TRAINS.md#platforms-and-heights) names them. It brings the platform at Shoreditch High Street.
 7. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
@@ -104,6 +104,11 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2027-01-02: Five pieces in the east built again
+
+- 3-0, 3-1, 3-2, 4-1 and 4-2 have the platforms on viaducts and the right heights of tracks. Lewisham is a station in a cutting, and the hall at Poplar stands above the tracks. `swap.py` put the pieces into the live map, and [LONDON.md](LONDON.md#build-a-few-pieces-again) says how.
+- The track at Lewisham lay 2 m too high at first. It is 48 m long, and `tracks.py` read its height at four points, two of them on the banks. A track that stands alone between two tunnels now gets a point every 4 m.
 
 ### 2027-01-01: The whole DLR, to ride
 
