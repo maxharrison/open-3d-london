@@ -31,6 +31,8 @@ SCANS = {"brick": 1, "stone": 2, "render": 4}
 HEADS = {"square": 0, "arch": 1, "segment": 3}
 TRIMS = {"none": 0, "brick": 0, "flat": 1, "hood": 2}
 FINISHES = {"glass": 255, "lamp": 60}
+# The roofs of models: their material, the number of their scan, and the height above the house from which a face that looks up is one.
+ROOF, TILED, ABOVE = "slate", 5, 2.5
 # The modellers and readers write brick darker and redder than in the photo, as their guides ask, and the map darkens it again in the
 # shade. 270 brick fronts beside their photos gave this gain in linear light, which falls for light brick, and this share of grey.
 # They leave the hue of yellow, brown and grey brick as it is. Red brick would turn pink in the sun. So its green rises by this share
@@ -221,6 +223,19 @@ def parts(path):
                      {"brick": 1, "stone": 2, "stucco": 4}.get(name, 0)], corners.reshape(-1, 3, 3).astype(float)
 
 
+def roofed(drawn):
+    """The parts of a model, with its roofs as parts of their own."""
+    for name, look, corners in drawn:
+        if name.split(":")[0] != ROOF:
+            yield name, look, corners
+            continue
+        normals = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+        above = (normals[:, 1] > .3 * np.linalg.norm(normals, axis=1)) & (corners[..., 1].min(1) > ABOVE)
+        for chosen, scan in ((~above, look[6]), (above, TILED)):
+            if chosen.any():
+                yield name, [*look[:6], scan], corners[chosen]
+
+
 def backs(house, shapes, drawn):
     """Plain windows, as parts like those of a model, for the walls of a house that no photo shows. shapes has the outline and the walls
     of each of its buildings in the map, and drawn is what its model has."""
@@ -276,7 +291,7 @@ def pack(houses, middle):
         row = [house["key"], house["name"], rows, [[*((np.array(wall[:2]) - ORIGIN) * [1, -1]).round(2).tolist(),
                *((np.array(wall[2:4]) - ORIGIN) * [1, -1]).round(2).tolist(), *wall[4:]] for wall in house.get("barriers", ())], [], []]
         drawn = list(parts(house["path"]))
-        for name, look, corners in drawn + backs(house, shapes, drawn):
+        for name, look, corners in [*roofed(drawn), *backs(house, shapes, drawn)]:
             normals = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
             sizes = np.linalg.norm(normals, axis=1)
             whole = np.rint((corners + shift) * STEP).astype(int)
