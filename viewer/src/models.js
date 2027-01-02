@@ -128,10 +128,12 @@ function turnWheel(mesh) {
 
 // All models share this, and those that go below ground another one. Glass and walls look like those in the building shader.
 // With 2, all of it lies below the ground, and with 3, each copy says so for itself in dark. Positions count in steps of so many metres.
-export function modelMaterial(below = 0, step = 1) {
+// The houses of packs have roofs of their own, and windows that lamps.js has told apart.
+export function modelMaterial(below = 0, step = 1, houses = false) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, shadowSide: THREE.BackSide });
   material.defines.STEP = step.toFixed(4);
   if (below) material.defines.BELOW = below;
+  if (houses) material.defines.HOUSES = 1;
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, buildingScans, sky, windows, tubes);
     const varyings = 'varying float deep;\nvarying vec4 modelFinish;\nvarying vec2 wall;\nvarying vec3 look;\n';
@@ -154,9 +156,17 @@ export function modelMaterial(below = 0, step = 1) {
       vec3 view = cameraPosition - (modelMatrix * spot).xyz;
       look = vec3(dot(view.xz, along), view.y, dot(view, normal));
       wall = abs(normal.y) < .7 ? vec2(dot(position.xz, along), position.y) * STEP : position.xz * STEP;
+      #ifdef HOUSES
+        // On a pitched roof the slates lie along its ridge, and on a flat one the felt lies along the house.
+        if (finish.w * 255.0 > 4.5 && finish.z < .5) {
+          float turn = (finish.w * 255.0 - 5.0) / 250.0 * 1.5708;
+          wall = STEP * (normal.y < .97 ? vec2(dot(position.xz, along), dot(position, cross(normal, vec3(along.x, 0, along.y))))
+            : vec2(dot(position.xz, vec2(cos(turn), sin(turn))), dot(position.xz, vec2(-sin(turn), cos(turn)))));
+        }
+      #endif
     `);
     shader.fragmentShader = varyings + `
-      uniform sampler2D brick, stone, render;
+      uniform sampler2D brick, stone, render, felt, slate;
       uniform float lit, lamp, tube;
       ${masonry}
       ${skyShader}
@@ -167,8 +177,22 @@ export function modelMaterial(below = 0, step = 1) {
       .replace('#include <aomap_fragment>', below ? lamplight : '#include <aomap_fragment>')
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
-        float scan = modelFinish.w * 255.0;
+        float scan = modelFinish.z > .5 ? 0.0 : modelFinish.w * 255.0;
         float nearWall = 1.0 - smoothstep(.12, .65, max(fwidth(wall.x), fwidth(wall.y)));
+        #ifdef HOUSES
+        if (scan > 4.5) {
+          // Felt with its laps on a flat roof, and slates on any other.
+          bool level = dot(normalize(vNormal), viewMatrix[1].xyz) > .97;
+          float footprint = max(fwidth(wall.x), fwidth(wall.y)), fade = 1.0 - smoothstep(.14, 1.15, footprint);
+          if (fade > 0.0) {
+            float grain = level ? (texture2D(felt, wall / 20.0).g - .215) * 5.0 : (texture2D(slate, wall / 3.0).g - .517) * 2.7;
+            float seam = abs(fract(wall.x / 1.1 + .5) - .5);
+            if (level) grain -= .33 * (1.0 - smoothstep(.01, .045 + footprint, seam)) * (1.0 - smoothstep(.03, .32, footprint));
+            diffuseColor.rgb *= mix(1.0, clamp(1.0 + grain + 1.7 * (texture2D(render, wall / 27.0).g - .494), .42, 1.55), fade);
+          }
+          if (level) diffuseColor.rgb *= .66;
+        } else
+        #endif
         if (scan > .5 && nearWall > 0.0) {
           vec3 grain = scan < 1.5 ? masonry(brick, wall / 2.25, .529, 3.6)
             : scan < 2.5 ? masonry(stone, wall / 3.0, .559, 4.7) : masonry(render, wall, .494, 1.4);
@@ -182,6 +206,13 @@ export function modelMaterial(below = 0, step = 1) {
         bool pane = modelFinish.z > .5;
         // A lamp shines by itself.
         if (modelFinish.z > .1 && !pane) totalEmissiveRadiance += diffuseColor.rgb * tube * 1.6;
+        #ifdef HOUSES
+        // A shop is lit from its ceiling, all day, and one sees it when it is dark outside.
+        else if (modelFinish.z > .03 && !pane) {
+          vec3 facing = inverseTransformDirection(vNormal, viewMatrix);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, .8, .54) * lit * lamp * (.74 + .26 * facing.y + .07 * facing.x);
+        }
+        #endif
         roughnessFactor = pane ? .09 : modelFinish.x;
         metalnessFactor = pane ? 0.0 : modelFinish.y;
         if (pane) {
@@ -195,6 +226,11 @@ export function modelMaterial(below = 0, step = 1) {
           if (abs(outward.y) < .35 && modelFinish.z > .9) {
             float fade = 1.0 - smoothstep(.3, 1.2, max(fwidth(wall.x), fwidth(wall.y) * .5));
             vec2 bay = wall / vec2(1.5, 3.6);
+            #ifdef HOUSES
+            float window = floor(modelFinish.w * 255.0 + .5);
+            if (window > .5) totalEmissiveRadiance += HOME * lamp * step(1.0 - lit, fract(window * .618)) * (.35 + .65 * fract(window * .377));
+            else
+            #endif
             // The lamps hang under the ceiling.
             totalEmissiveRadiance += OFFICE * lamp * mix(.32 * lit, officeLamps(floor(bay), 3.0, .5 * lit) * (.4 + .8 * fract(bay.y)), fade);
           }

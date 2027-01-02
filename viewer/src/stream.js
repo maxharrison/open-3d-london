@@ -44,7 +44,7 @@ export function setupStream({ renderer, scene, prepare: build, cells: list, pack
     return { job: 'pack', name: column + '_' + row, piece: pieces[piece], cell: cells.get(Math.floor(column * LOT / CELL) + '_' + Math.floor(row * LOT / CELL)),
       x: x + LOT / 2, y: level, z: z + LOT / 2, box: new THREE.Box3(new THREE.Vector3(x, level, z), new THREE.Vector3(x + LOT, level + 15, z + LOT)) };
   });
-  const houses = packs.length && modelMaterial(0, STEP), panes = packs.length && clearMaterial();
+  const houses = packs.length && modelMaterial(0, STEP, true), panes = packs.length && clearMaterial();
 
   // Two workers, so that the ground does not wait for the buildings.
   const code = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })), asked = new Map();

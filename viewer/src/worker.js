@@ -5,6 +5,7 @@ import { readFar, readGround, readHorizon, readPack } from './format.js';
 import { indexBuildings, indexGround } from './grid.js';
 import { shapeGround } from './ground.js';
 import { shapeHorizon } from './horizon-shape.js';
+import { addLamps } from './lamps.js';
 import { builder } from './parts.js';
 import { bytesOf, fetchAll } from './read.js';
 import { trims } from './trims.js';
@@ -152,7 +153,7 @@ const jobs = {
         .map(([x, z, ids]) => ({ kind, x, z, ids }))) };
   },
   async pack({ file }) {
-    const pack = readPack(await open(file)), bounds = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    const pack = addLamps(readPack(await open(file))), bounds = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     pack.positions.forEach((v, i) => {
       if (i % 4 === 3) return;
       bounds[i%4] = Math.min(bounds[i%4], v);
