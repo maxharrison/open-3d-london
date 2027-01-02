@@ -324,8 +324,9 @@ def fallen(net, height, deck, ground, hidden):
         other = np.clip(np.arange(len(height)) + i, 0, len(height) - 1)
         low = np.minimum(low, np.where(net.way[other] == net.way, np.where(sure[other], ground[other], -np.inf), np.inf))
     links = defaultdict(list)
+    steep = np.array([STEEPEST["rail"] if row[5].get("railway") == "rail" else CLIMB for row in net.rows])[net.way]
     for i in np.flatnonzero((np.diff(net.way) == 0) & net.rail[1:]):
-        fall = CLIMB * np.linalg.norm(net.xy[i + 1] - net.xy[i])
+        fall = steep[i] * np.linalg.norm(net.xy[i + 1] - net.xy[i])
         links[net.node[i]].append((net.node[i + 1], fall))
         links[net.node[i + 1]].append((net.node[i], fall))
     least, waiting = {}, [(-low[i], net.node[i]) for i in np.flatnonzero(sure & np.isfinite(low))]
@@ -338,7 +339,12 @@ def fallen(net, height, deck, ground, hidden):
                 if other not in least:
                     heapq.heappush(waiting, (z + fall, other))
     floor = np.array([least.get(node, -np.inf) for node in net.node])
-    return np.flatnonzero(net.rail & (height < floor - 1))
+    lost = np.flatnonzero(net.rail & (height < floor - 1))
+    if len(lost):
+        # Beside them the survey mixes the deck and the ground.
+        mixed = cKDTree(net.xy[lost]).query(net.xy)[0] < 10
+        lost = np.union1d(lost, np.flatnonzero(mixed & net.rail & ~sure))
+    return lost
 
 
 def meet(net, height, trust, ground):

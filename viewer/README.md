@@ -51,6 +51,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `models.js` | Hand-made 3D models |
 | `trains.js`, `timetable.js`, `train-shape.js`, `train-sound.js` | Trains between underground stations, where they are at any time, their tunnels, and the shapes and sounds of them |
 | `rails.js` | Places along a track, for all trains |
+| `emu.js` | The electric trains that people can only look at: one builder, and a list of what differs |
 | `surface.js`, `surface-shape.js` | Trains in the open: where they are, their shapes, and the tunnels and mouths on their way. `generator/PIECES.md` has the file. |
 | `stocks.js` | The measures of each train that people can ride: its cars, doors, seats and walls |
 | `minimap.js` | The minimap |
