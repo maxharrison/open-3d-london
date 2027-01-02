@@ -37,7 +37,8 @@ Each test is one command from the root. All need Chrome, and end with PASS or a 
 | Test | What it does | When | Time |
 | --- | --- | --- | --- |
 | `viewer/tests/modes.py out/map.html` | Walks, cycles, drives and flies everything, on Medium and Low | Every change | 1 minute |
-| `viewer/tests/phone.py out/map.html` | Three phone sizes, a tap and a thumb. Pictures in `data/phone/` | The page, menus, touch | 1 minute |
+| `viewer/tests/sit.py out/map.html [way] [row]` | Rides the DLR and the Tube seated and crouched | Seats, postures, trains | 2 minutes |
+| `viewer/tests/phone.py out/map.html` | Four phone sizes, a tap, a thumb and the buttons to crouch and sit. Pictures in `data/phone/` | The page, menus, touch | 1 minute |
 | `viewer/tests/starts.py out/map.html` | Starts walks all over the map and finds falls | Collision, starts, new tunnels or models | 3 minutes |
 | `viewer/tests/tube.py out/map.html [row ...]` | Rides each train through all stops and checks the doors | Trains, tracks, stations | 8 minutes, or 1 for a short line |
 | `viewer/tests/rail.py out/map.html [way ...]` | Rides each train in the open from end to end | Trains in the open, tracks, platforms | 15 minutes |

@@ -10,7 +10,7 @@ import { CAR, CARS, DIVIDERS, DOORS, FLOOR, LEAF, PITCH, POLES, SEATS, SINGLES }
 //   doors   on each side of a car, with half their width
 //   ends    how far the room of a car reaches. joined says which car one walks on into there, if any.
 //   wall, skin   the inside and the outside of its sides
-//   solid, seats  the things inside, as [x0, x1, z0, z1] and as places to sit
+//   solid, seats  the things inside, as [x0, x1, z0, z1], and the places to sit, with 1 or -1 behind for one that looks along the car
 //   roof    how high the camera may go above the floor
 //   ducks   whether the doors are lower than a person
 //   sealed  whether people can only look at it
@@ -32,7 +32,7 @@ const TUBE_SOLID = flat([...SEATS, ...DIVIDERS, ...POLES]), sit = list => flat(l
 const { BODY, BOGIE, GAP } = dlr, MIDDLE = BODY / 2, UNIT = 2 * BODY + GAP, along = new THREE.Vector3();
 const turn = ([x0, x1, z0, z1], back) => back ? [-x1, -x0, MIDDLE - z1, MIDDLE - z0] : [x0, x1, z0 - MIDDLE, z1 - MIDDLE];
 const both = list => [false, true].map(back => list.map(box => turn(box, back)));
-const JOINT = .6, SOLID = both([...flat([...dlr.SEATS, ...dlr.POLES]), [-2, -JOINT, -.1, .1], [JOINT, 2, -.1, .1]]), BENCHES = both(flat(dlr.SEATS)),
+const JOINT = .6, SOLID = both([...flat([...dlr.SEATS, ...dlr.FRONTS, ...dlr.POLES]), [-2, -JOINT, -.1, .1], [JOINT, 2, -.1, .1]]), BENCHES = both(flat(dlr.SEATS)).map((list, i) => [...list, ...both(flat(dlr.FRONTS))[i].map(box => [...box, i ? -1 : 1])]),
   GATES = both(dlr.DOORS.map(z => [0, 0, z, z])).map(list => list.map(([, , z]) => ({ z, half: dlr.DOOR })));
 export const b07 = {
   cars: 2 * dlr.CARS, long: BODY + GAP / 2, body: BODY, floor: dlr.FLOOR, wall: 1.2, skin: 1.33, room: 1.1, ducks: false,

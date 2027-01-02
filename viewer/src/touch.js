@@ -2,8 +2,9 @@
 // REACH is how far from its middle the stick has its full effect, in points of the screen. Pushed on to RUN, the person runs.
 const REACH = 46, RUN = 70, TURN = .006;
 
-// active tells whether a person walks here. look turns the view by two angles. Return what the thumbs ask for now.
-export function setupTouch(canvas, { active, look }) {
+// active tells whether a person walks here. look turns the view by two angles. crouch and act are for the other two buttons. Return what
+// the thumbs ask for now.
+export function setupTouch(canvas, { active, look, crouch, act }) {
   const stick = document.getElementById('stick'), knob = stick.firstElementChild, jump = document.getElementById('jump');
   const thumb = { x: 0, y: 0, run: false, jump: false };
   let left, right;
@@ -39,8 +40,12 @@ export function setupTouch(canvas, { active, look }) {
   for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, lift);
   jump.onpointerdown = () => { thumb.jump = true; };
   for (const type of ['pointerup', 'pointercancel', 'pointerleave']) jump.addEventListener(type, () => { thumb.jump = false; });
+  // The other thumb can rest on the screen, and then a phone sends no click.
+  const low = document.getElementById('low'), doing = document.getElementById('act');
+  low.onpointerdown = crouch;
+  doing.onpointerdown = act;
   // Without this, Safari selects text or shows its magnifier while a thumb rests.
-  for (const element of [canvas, jump]) element.addEventListener('touchstart', e => { if (active()) e.preventDefault(); }, { passive: false });
+  for (const element of [canvas, jump, low, doing]) element.addEventListener('touchstart', e => { if (active()) e.preventDefault(); }, { passive: false });
   // Let go of everything, as when the menu opens.
   thumb.drop = () => {
     left = right = undefined;

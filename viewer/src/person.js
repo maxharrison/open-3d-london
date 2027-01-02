@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { lamplight, linear, tubes } from './materials.js';
 
+// How fast a person bends down, and by how much the eyes come down then.
+export const BEND = 9, LOW = .42;
 const THIGH = .43, SHIN = .42, ANKLE = .08, TOE = .15, HIP = .1, ARM = .31, HAND = .36, BALL = .13;
 const { lerp, clamp, smoothstep } = THREE.MathUtils;
 
@@ -161,7 +163,7 @@ export function createPerson(outfit = 0, seated = false) {
   mesh.castShadow = mesh.receiveShadow = true;
   person.add(mesh);
 
-  let phase = 0, air = 0, busy = 0;
+  let phase = 0, air = 0, busy = 0, low = 0, sits = 0;
   // Where an ankle goes, ahead of the hip and above the ground, and how far the heel is raised.
   function step(t, stance, contact, speed) {
     const front = contact * .4, run = smoothstep(speed, 2, 5);
@@ -178,8 +180,8 @@ export function createPerson(outfit = 0, seated = false) {
     return [lerp(x, front, ease), lerp(y, ANKLE, ease) + rise * lerp(.05, .32, run) * (1 - .4 * k), lerp(tilt, 0, ease) - .5 * k * k * (1 - k) + rise * .55 * run];
   }
   // Pose the figure for a frame. moved is the distance covered since the last one, and groundAt
-  // gives the height of the ground, relative to the feet, at a point ahead of and beside the hips.
-  function animate(dt, speed, moved, flying, groundAt) {
+  // gives the height of the ground, relative to the feet, at a point ahead of and beside the hips. pose is crouch or sit.
+  function animate(dt, speed, moved, flying, groundAt, pose) {
     const stride = speed < 1.7 ? .8 + .35 * speed : 1.395 + .606 * (speed - 1.7);
     const stance = speed < 1.7 ? .6 : lerp(.6, .25, clamp((speed - 1.7) / 4.3, 0, 1));
     const run = smoothstep(speed, 2, 5);
@@ -187,20 +189,24 @@ export function createPerson(outfit = 0, seated = false) {
     phase = next % 1;
     busy += (clamp(speed / .5, 0, 1) - busy) * (1 - Math.exp(-12 * dt));
     air += (Number(flying) - air) * (1 - Math.exp(-10 * dt));
+    low += (Number(pose === 'crouch') - low) * (1 - Math.exp(-BEND * dt));
+    sits += (Number(pose === 'sit') - sits) * (1 - Math.exp(-BEND * dt));
     const bounce = Math.cos(4 * Math.PI * (phase - stance / 2));
     const grounds = legs.map(leg => flying ? 0 : clamp(groundAt(0, HIP * leg.side), -.3, .3));
     const rest = (1 - busy) * (1 - air);
-    const height = lerp(.913, lerp(.858, .841, run), busy) + busy * bounce * lerp(.012, -.045, run) + Math.min(0, ...grounds) * .8;
-    pelvis.position.y = height;
+    const upright = lerp(.913, lerp(.858, .841, run), busy), height = lerp(lerp(upright, .56, low), .54, sits) + busy * bounce * lerp(.012, -.045, run) + Math.min(0, ...grounds) * .8;
+    // The hips go back as the knees bend, so that the weight stays over the feet.
+    const aside = .16 * low;
+    pelvis.position.set(0, height, -aside);
     // The arm reaches back as the foot on the same side lands.
     const swing = Math.sin(2 * Math.PI * (stance / 2 - phase)) * busy;
     pelvis.rotation.y = .11 * swing + .047 * rest;
-    spine.rotation.set(busy * lerp(.04, .2, run) + air * .12, -1.7 * pelvis.rotation.y, .033 * rest);
+    spine.rotation.set(busy * lerp(.04, .2, run) + air * .12 + .42 * low, -1.7 * pelvis.rotation.y, .033 * rest);
     head.rotation.set(-spine.rotation.x * .7, pelvis.rotation.y, -spine.rotation.z);
     for (const leg of legs) {
       const t = (phase + leg.offset) % 1;
       let [ahead, up, tilt] = step(t, stance, stride * stance, speed);
-      ahead = lerp(lerp(.03 + leg.side * .035, ahead, busy), leg.side * .16, air);
+      ahead = lerp(lerp(lerp(.03 + leg.side * .035, ahead, busy), leg.side * .16, air), .43, sits) + aside;
       up = lerp(lerp(ANKLE, up, busy), .26 + .06 * leg.side, air);
       tilt = lerp(tilt * busy, .5, air);
       if (!flying) up += clamp(groundAt(ahead, HIP * leg.side), -.3, .3);

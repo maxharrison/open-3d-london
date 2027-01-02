@@ -45,7 +45,8 @@ On a phone or a tablet you can walk and look around. Cycling, driving and flying
 | Walk, cycle, drive or fly | **1**, **2**, **3**, **4** | D-pad down | D-pad down |
 | Move | **WASD** | Left stick, R2 and L2 | Left stick, RT and LT |
 | Look around | Mouse, or drag while driving | Right stick | Right stick |
-| Get in, get out, or jump from a plane | **F** | Triangle | Y |
+| Get in, get out, sit down in a train, or jump from a plane | **F** | Triangle | Y |
+| Crouch, and stand up again | **X** | Circle | B |
 | Change the camera distance | **V** | Create | View |
 
 A plane also needs the arrow keys to climb, dive and roll. The guides for [walking](viewer/README.md#walk), [cycling](viewer/README.md#cycle), [driving](viewer/README.md#drive) and [flying](viewer/README.md#fly) have all the controls, and so does **Controls** in the menu.

@@ -56,14 +56,22 @@
   body[data-touch] #modes { bottom: calc(150px + var(--bottom)); }
   body[data-touch] #modes .kind { display: none; }
   /* A walk with two thumbs. All that is not for them stands at the top, clear of both. */
-  #stick, #jump, #leave { display: none; position: absolute; }
-  body[data-touch][data-mode]:not([data-open]) :is(#stick:not([hidden]), #jump, #leave) { display: block; }
+  #stick, #jump, #low, #leave { display: none; position: absolute; }
+  body[data-touch][data-mode]:not([data-open]) :is(#stick:not([hidden]), #jump, #low, #leave) { display: block; }
   #stick { top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
   #stick::before { content: ''; position: absolute; inset: -46px; border-radius: 50%; background: #0c151b40; box-shadow: inset 0 0 0 2px #ffffff8c; }
   #stick i { position: absolute; inset: -24px; border-radius: 50%; background: #ffffffb3; }
   #stick.run i { background: var(--warm); }
-  #jump { right: calc(24px + var(--right)); bottom: calc(44px + var(--bottom)); width: 68px; height: 68px; border-radius: 50%; background: #0c151b66; box-shadow: inset 0 0 0 2px #ffffff8c; font-weight: 600; touch-action: none; }
-  #jump:active { background: #ffffff59; }
+  #low { right: calc(104px + var(--right)); font-size: 13px; }
+  #jump { right: calc(24px + var(--right)); }
+  #jump, #low { bottom: calc(44px + var(--bottom)); width: 68px; height: 68px; border-radius: 50%; background: #0c151b66; box-shadow: inset 0 0 0 2px #ffffff8c; font-weight: 600; touch-action: none; }
+  :is(#jump, #low):active { background: #ffffff59; }
+  /* What F does here, such as to sit down. On a touch screen it is a button above the others. */
+  #act { position: absolute; left: 50%; bottom: 20vh; translate: -50%; padding: 9px 18px; border-radius: 24px; background: #0c151b99; font-size: 18px; font-weight: 600; pointer-events: none; }
+  #act kbd { margin-right: 9px; }
+  body[data-touch] #act { left: auto; translate: none; right: calc(24px + var(--right)); bottom: calc(124px + var(--bottom)); height: 48px; padding: 0 20px; box-shadow: inset 0 0 0 2px #ffffff8c; pointer-events: auto; touch-action: none; }
+  body:not([data-mode]) #act, body[data-open] #act { display: none; }
+  @media (max-width: 320px) { #jump, #low { width: 54px; height: 54px; font-size: 12px; } #low { right: calc(84px + var(--right)); } body[data-touch] #act { bottom: calc(108px + var(--bottom)); } }
   #leave { top: calc(16px + var(--top)); right: calc(74px + var(--right)); height: 44px; padding: 0 16px; border-radius: 22px; background: #0c151b66; font-weight: 600; touch-action: manipulation; }
   body[data-touch][data-mode] #minimap { inset: calc(26px + var(--top)) auto auto calc(14px + var(--left)); width: 96px; height: 96px; pointer-events: none; }
   body[data-touch][data-mode] #street { top: calc(72px + var(--top)); left: calc(122px + var(--left)); right: calc(16px + var(--right)); max-width: none; translate: none; text-align: right; }
@@ -299,6 +307,8 @@
 <p id="touch">Drag to move, pinch to zoom, twist to turn, and slide two fingers up to tilt.<small id="later"></small></p>
 <div id="stick" hidden><i></i></div>
 <button id="jump">Jump</button>
+<button id="low">Crouch</button>
+<button id="act" hidden></button>
 <button id="leave">Leave</button>
 <div id="menu" hidden><div></div></div>
 <p id="rate" aria-hidden="true"></p>

@@ -30,7 +30,7 @@ function pilot({ cabin, seat }) {
 const makers = {
   walk() {
     const { person, animate, dress } = createPerson();
-    return { object: person, dress, animate: (dt, moved, { air }) => animate(dt, air ? 0 : moved / (dt || 1), air ? 0 : moved, air, () => 0) };
+    return { object: person, dress, animate: (dt, moved, { air, pose }) => animate(dt, air ? 0 : moved / (dt || 1), air ? 0 : moved, air, () => 0, pose) };
   },
   cycle(kind) {
     const group = new THREE.Group(), model = bikes[kind].make(), part = name => model.getObjectByName(name), { person, ride, dress } = createPerson();
