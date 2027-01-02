@@ -166,6 +166,10 @@ Still wrong:
 - At Crossharbour the platform is up to 0.6 m above the floor of the train.
 - At Heron Quays, Elverson Road, Gallions Reach and Royal Albert the platform is shorter than the train. The real trains keep those doors shut.
 - At the mouth in Greenwich, E538069 N177347, the track climbs at 10%.
+- At Stratford the platform of the DLR to Canary Wharf is missing, and at Tower Gateway it is 0.4 m too low. These are platforms and not tracks, so the rules for heights do not help.
+- The tracks are steeper than 5.5% at Stonebridge Park E518254 N184979, Willesden Junction E521917 N182870, Clapham Junction E527142 N175597 and Surrey Quays E535670 N178885. The survey shows roofs or the ground beside the deck there.
+- No platform for the Overground at Shoreditch High Street, at Brockley and Brondesbury Park on one side, and only a part of it at New Cross, Surrey Quays and Sydenham.
+- The portals of some short tunnels stand under an open bridge, or half in a bank, such as at Gunnersbury E519856 N178396.
 
 ## The plan
 

@@ -14,8 +14,8 @@ In this order:
    - Deeper recesses in the fronts of the Barbican, if Modeller still wants them.
    - Everything under **Faults to fix** that is done until then. Do those first that many people see.
 4. [ ] Building styles and glass types. Steps 1 to 3 of 5 are done. Next is step 4, the glass types. Modeller's `overrides/docs/FACADES.md` has the rules, the format and the build order.
-5. [ ] All the trains, as [TRAINS.md](TRAINS.md) plans. The DLR is done. Next are the Overground, the Elizabeth line in the open and c2c. The list of faults of the DLR is there too, and the stairs to its platforms are the first of them.
-6. [ ] Build the pieces 2-1 and 3-3 again with the rules of the trains, so that the four old tiles in 3-1 and 3-2 can go. [TRAINS.md](TRAINS.md#platforms-and-heights) names them. It brings the platform at Shoreditch High Street.
+5. [ ] All the trains, as [TRAINS.md](TRAINS.md) plans. The DLR, the Overground, the Elizabeth line and c2c are done. Next are Thameslink and the lines south of the river. The list of faults is there too, and the stairs to the platforms of the DLR are the first of them.
+6. [ ] Put the pieces 0-1, 1-0, 1-2, 2-0, 2-1, 2-2 and 4-0 into the live map. They were built for a test on 2027-01-02. They bring the platforms of 13 stops, the bridge over St Pancras Way, and a track at Stonebridge Park that lies in a trench 30 m deep today. 3-1, 3-2 and 3-3 are next, for Shoreditch High Street, Brockley and Sydenham.
 7. [ ] The western Tube stations, when they are approved. Each tunnel has to end at least 14 m before a curve tighter than about 90 m.
 
 After the building styles: ground materials. Modeller is writing the plan in `overrides/GROUND.md`. It adds surface kinds to the tiles, so agree the format with Engine first.
@@ -54,6 +54,9 @@ After the building styles: ground materials. Modeller is writing the plan in `ov
 - [ ] A construction site loses its hoarding, cabins and lorries as soon as a building with a model touches it, and only the bare earth is left. Leave a site out only where the model covers most of it. Modeller found this beside the Victoria Palace Theatre, way/1243118520, which has a real site next to it. The line is in `invent` in `sites.py`.
 - [ ] A mapped tree takes the height of a building that stands close to it, when the tree itself is gone. Three stood on the terrace of County Hall with up to 29 m, and one beside the South Bank Lion with 21 m. The survey shows flat ground at the trunk in all four cases, so it could tell. The same happens at Battersea Power Station (node/12185825846 to 849, 29 to 33 m, node/12747891955 and four unmapped trees at the north corners, 24 to 35 m) and at the old City Hall (node/1735774225, 1735774358 and 3079338101, 23 to 35 m). These trees are probably real, but far too tall.
 - [ ] A build of a small area can stop in `without_hairlines` in `decks.py` with `'LineString' object has no attribute 'interiors'`. It happened with the cells 250 m around the old City Hall. The union there leaves a line beside the polygon. `polygonal` before the loop drops it.
+
+- [ ] Bike stands stand on the tracks at Haggerston, E533563 N183942. OSM has them in the street below the viaduct.
+- [ ] 12 short railway bridges have no deck, so the rails hang in the air. The worst are at E537489 N183275, E527516 N176194 and E536879 N171723.
 
 ## Next, in order
 
@@ -104,6 +107,12 @@ Not in the order yet:
 ## Done
 
 Newest first.
+
+### 2027-01-02: The Overground, the Elizabeth line and c2c
+
+- 19 services with the trains 378, 710, 345, 357 and 720. They leave the map and come back. `surface.py` keeps those apart, and [TRAINS.md](TRAINS.md#the-trains-in-the-open) has the list.
+- `tracks.py` takes the height of tracks in a station from its model, follows a line over several short tracks, and brings ends that meet to one height. Places with bad heights went from 8 to 4 on the test map.
+- `levels.py` holds a track that no survey shows, and drops samples that no train could get down to. Both need a build.
 
 ### 2027-01-02: Five pieces in the east built again
 

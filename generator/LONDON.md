@@ -42,7 +42,7 @@ A new rule changes the whole map, but often only a few pieces need it at once. B
    ```
 
    Where a tile does not fit the old piece beside it, the old one stays. It says which.
-4. Write the tracks of these pieces again, in `data/new/map`, for the heights of the tiles that stayed: `tracks.py data/raw/london.osm.pbf --pieces 3-0 3-1`. It needs the links that `release.sh` makes.
+4. A build that stopped at `join.py` has no names and no furniture. Write them in `data/new/map`, for one piece after the other: put `{"piece": "3-0"}` into `data/build/area.json` and run `names.py` and `furniture.py` with `data/raw/london.osm.pbf`. Write the tracks of these pieces again, in `data/new/map`, for the heights of the tiles that stayed: `tracks.py data/raw/london.osm.pbf --pieces 3-0 3-1`. It needs the links that `release.sh` makes.
 5. Patch the places that wait, and run `release.sh`, as [PATCHING.md](PATCHING.md) says.
 
 `built.json` then names a commit for each new piece. That commit has to stay reachable, so merge the branch and do not squash or rebase it. The older pieces still need the branch `live-map-code`. A patch beside a tile that stayed can stop, because the code does not give its ground.
