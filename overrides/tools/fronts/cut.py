@@ -43,19 +43,23 @@ def cut(path, plan, origin, level, ways):
         house = plan.difference(outline.buffer(.05))
         box = np.array(outline.minimum_rotated_rectangle.exterior.coords)[:4] - origin
         flat = lambda v: np.array([v[0], 0, -v[1]])
-        high, middle, edges, planes = ceiling - level, box.mean(0), [], [(np.array([0, 1., 0]), ceiling - level)]
+        high, middle, edges, planes = ceiling - level, box.mean(0), [], [(np.array([0, 1., 0]), ceiling - level, 0)]
         for p, q in zip(box, np.roll(box, -1, 0)):
             way = (q - p) / np.linalg.norm(q - p)
             away = np.array([way[1], -way[0]]) * (1 if np.array([way[1], -way[0]]) @ (p - middle) > 0 else -1)
             strip = s.LineString([p + origin, q + origin]).buffer(.3, cap_style="flat")
             closed = strip.intersection(house).area > .25 * strip.area
             edges += [(p, q, away)] if closed else []
-            planes.append((flat(away), p @ away + (0 if closed else OUT)))
+            planes.append((flat(away), p @ away + (0 if closed else OUT), BEHIND + .004 if closed else 0))
         for key, old in triangles.items():
             new = []
             for corners in old:
                 rest, outside = corners, []
-                for normal, limit in planes:            # what is outside one plane stays, and the others get the rest
+                across = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+                across = across / max(np.linalg.norm(across), 1e-9)
+                for normal, limit, behind in planes:    # what is outside one plane stays, and the others get the rest
+                    # The inner walls end at the new wall, and do not stand out of it.
+                    limit += behind * (abs(across @ normal) < .5)
                     if len(rest) < 3:
                         break
                     piece, rest = half(rest, normal, limit), half(rest, -normal, -limit)
@@ -64,12 +68,13 @@ def cut(path, plan, origin, level, ways):
             triangles[key] = [t for t in new if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-5]
         at = lambda place, y: flat(place) + [0, y, 0]
         for p, q, away in edges:
-            p, q = p + away * BEHIND, q + away * BEHIND
+            past = BEHIND * (q - p) / np.linalg.norm(q - p)  # so that no gap is left at the corners of the house
+            p, q = p + away * BEHIND - past, q + away * BEHIND + past
             quad = [at(p, FOOT), at(q, FOOT), at(q, high), at(p, high)]
             # The wall looks into the way.
             turn = 1 if np.cross(quad[1] - quad[0], quad[2] - quad[0]) @ flat(away) < 0 else -1
             triangles[wall] += [np.array([quad[0], quad[k], quad[k + 1]][::turn]) for k in (1, 2)]
-        quad = [at(corner, high) for corner in box]
+        quad = [at(corner, high) for corner in np.array(s.Polygon(box).buffer(BEHIND, join_style="mitre").exterior.coords)[:4]]
         up = np.cross(quad[1] - quad[0], quad[2] - quad[0])[1]
         triangles[wall] += [np.array([quad[0], quad[k], quad[k + 1]][::-1 if up > 0 else 1]) for k in (1, 2)]
     model = Model({key: materials[key] for key in materials})
