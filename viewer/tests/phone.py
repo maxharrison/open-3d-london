@@ -1,4 +1,4 @@
-"""The page on phones: nothing hangs over the edge, and a tap starts a walk that the thumb steers.
+"""The page on phones: nothing hangs over the edge, a tap starts a walk that the thumb steers, and buttons crouch and sit down in a train.
 
 uv run --no-project --python 3.13 --with playwright viewer/tests/phone.py out/map.html
 Chrome plays the phone, so this does not replace a real one. Pictures go in data/phone/. Look at them."""
@@ -9,7 +9,7 @@ from pathlib import Path
 from browser import Tester, finish
 
 file = sys.argv[1] if len(sys.argv) > 1 else "out/map.html"
-SIZES = {"small": (360, 640), "tall": (390, 844), "sideways": (844, 390)}
+SIZES = {"folded": (280, 653), "small": (360, 640), "tall": (390, 844), "sideways": (844, 390)}
 # What can be tapped and lies partly outside the screen, unless a list scrolls it in.
 OUTSIDE = """[...document.querySelectorAll('button, a, input')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).filter(e => {
   for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflow)) return false;
@@ -49,6 +49,21 @@ for name, (width, height) in SIZES.items():
         after = t.run("here()")
         if abs(before[0] - after[0]) + abs(before[1] - after[1]) < 1:
             faults.append(f"{name}: the thumb does not move the person")
+        # One button crouches and stands up. In a train another one shows at a seat.
+        for want in ("crouch", "stand"):
+            t.tab.locator("#low").tap()
+            t.do("await pass(20);")
+            if (pose := t.run("page.roaming.pose")) != want:
+                faults.append(f"{name}: {pose} after the tap to {want}")
+        if t.do("""await until(() => page.surface?.rows.length, 2000); const row = page.surface?.rows[0], T = page.trains; if (!row) return false; let none;
+            T.share(() => 1.8e9); page.roaming.join(() => ({ row: row.id, number: Math.floor((1.8e9 - row.start) / row.every) - 1 & 255, car: 2, x: 0, y: 0, z: 0, facing: 0 }), () => none = true);
+            await until(() => none || T.rider); await pass(60); return Boolean(T.rider);"""):
+            for want in ("sit", "stand"):
+                t.tab.locator("#act").tap()
+                t.do("await pass(20);")
+                if (pose := t.run("page.roaming.pose")) != want:
+                    faults.append(f"{name}: {pose} after the tap to {want} in the train")
+                look(want)
         t.do("page.ui.openMenu(); await pass(20);")
         look("menu")
         if t.errors:

@@ -16,6 +16,8 @@ const FIRST = 25, WARN = 1.2;
 const NEAR = 400;
 // At an open door the floor must reach across the gap on bends and past the platform screens and the walker's radius.
 const APRON = 2.15, BODY = .2;
+// How near a seat has to be to sit down on it. In the aisle, one always is.
+const REACH = 1.3;
 const doorsOf = (row, car) => row.stock.doors(row, car);
 // A room knows a track by its number. Those in the open come after these, so a page without them sees no train there.
 const OPEN_ROWS = 128;
@@ -483,11 +485,11 @@ export function setupTrains({ scene, prepare, west, north, redraw, camera, lines
     },
     // How far a person has to duck under the top of a door, from 0 to 1. The roof leaves no room for a higher one.
     get low() { return !rider.train.row.stock.ducks ? 0 : THREE.MathUtils.smoothstep(Math.abs(rider.x), .85, 1.1) * (1 - THREE.MathUtils.smoothstep(Math.abs(rider.x), 1.45, 1.7)); },
-    // A seat within reach, as the place of the eyes of who sits there.
+    // A seat within reach, as the place of the eyes of who sits there, and the way that it looks, as an angle from the front of the car.
     seat() {
-      const { x, z, car, train } = rider, near = train.row.stock.seats(car).map(([x0, x1, z0, z1]) => ({ x: (x0 + x1) / 2, z: clamp(z, z0 + .25, z1 - .25) }))
+      const { x, z, car, train } = rider, near = train.row.stock.seats(car).map(([x0, x1, z0, z1, ahead]) => ({ x: (x0 + x1) / 2, z: clamp(z, z0 + Math.min(.35, (z1 - z0) / 2), z1 - Math.min(.35, (z1 - z0) / 2)), facing: ahead ? (1 - ahead) * Math.PI / 2 : -Math.sign(x0 + x1) * Math.PI / 2 }))
         .map(seat => ({ ...seat, away: Math.hypot(seat.x - x, seat.z - z) })).sort((a, b) => a.away - b.away)[0];
-      return near.away < 1.1 ? { x: near.x, y: 1.2, z: near.z } : undefined;
+      return near.away < REACH ? { x: near.x, y: 1.2, z: near.z, facing: near.facing } : undefined;
     },
     // How much of the way from the head to the camera is free. Whoever stands outside in the door has the platform behind.
     room(from, to) {

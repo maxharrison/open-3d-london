@@ -122,7 +122,9 @@ With `"lines": true` in `index.js`, the page loads `tiles/lines.js` when somebod
 
 The place of each train follows from the time alone, as `timetable.js` says. One leaves every 90 seconds, and the doors stay open for 15. Only the trains within 400 m of a person exist. Alone, the page sets its clock so that a train stands at the platform about 25 seconds after somebody comes, and the clock stops in the menu. On a platform the page says where the next train goes and in how many seconds it comes. People who [play together](#play-together) use the time of the server, so they get the same trains, which go on in the menu.
 
-A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again.
+A person walks in through an open door, about in the car, and out again at any station. The place of the person is kept in the frame of the car, so the car carries the person along, and walls, seats and poles are solid there. `train-shape.js` lists them. The doors between the cars stay shut, as in the real trains of the Northern line. **F** or Triangle sits down at a seat, and any step gets up again. A label in large letters says so wherever a seat is in reach, and on a touch screen it is a button. Whoever sits or crouches looks out through their own eyes, at the height of the windows. In each end of a DLR car, two seats look ahead through the windscreen.
+
+Friends in a room see who sits and who crouches. `state.js` packs that into its 32 bytes, so that an older page shows the person standing.
 
 `train-sound.js` makes the sounds of the loudest train: wheels, motors, brakes, and the doors. They are silent in the menu, with the sound off and where there is no sound device. A material named `cap` closes the end of a tunnel in a station. The page takes it away where a track goes on, and leaves it elsewhere.
 
@@ -419,6 +421,8 @@ Choose **Walk** to start on the nearest road, or on the nearest open ground if n
 | --- | --- | --- | --- |
 | Walk, or steer the parachute | **WASD** or the arrow keys | Left stick | Left stick |
 | Run | Hold **Shift** | Hold Cross | Hold A |
+| Crouch, and stand up again | **X** | Circle | B |
+| Sit down in a train, and stand up again | **F** | Triangle | Y |
 | Jump | **Space** | Square | X |
 | Free camera, and back | **T** | In the menu, Triangle to go back | In the menu, Y to go back |
 
@@ -428,6 +432,8 @@ On a touch screen, two thumbs walk:
 | --- | --- |
 | Walk | Put the left thumb anywhere in the left half, and push. Farther is faster. |
 | Run | Push past the ring. The knob turns orange. |
+| Crouch, and stand up again | Tap **Crouch** |
+| Sit down in a train, and stand up again | Tap **Sit down**, which shows at a seat |
 | Look around | Drag in the right half |
 | Jump | **Jump** |
 | Menu, and back to the map | **☰** and **Leave** at the top |

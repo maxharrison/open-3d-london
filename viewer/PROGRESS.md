@@ -47,7 +47,7 @@ Newest first, one line each. Write what changed, and under it only what is left 
 
 **2027-01-01**
 
-- Ride the DLR: inside, doors, seats, sound, tunnels, and the way back at the end of a line. Left: the real trains differ, the windscreen shows nothing, people do not hold on, and nobody has tried a phone, Firefox or Safari.
+- Ride the DLR: inside, doors, seats, sound, tunnels, and the way back at the end of a line. Crouch with **X** everywhere, sit in every train, and look ahead through the windscreen of the DLR. Left: the real trains differ, people do not hold on, and nobody has tried a phone, Firefox or Safari.
 - Draw the houses of a square of 96 m as one pack, and the windows of plain real houses where they stand. Left: a real phone, Firefox and Safari, and loading from a server.
 - Keep a part of a cell in one draw call, however many of its buildings are left out.
 - Tests and notes for new agents in `viewer/tests/` and `viewer/AGENTS.md`.

@@ -12,7 +12,8 @@ const TABLE = [
     ['Camera distance', 'V', 'view'], ['Get in, get out or sit', 'F', 'y'], ['Show the controls', 'H', '▼'], ['Sound', 'M', 'In the Menu'],
     ['Report a fault', 'I', ''], ['Menu', 'Esc', 'menu']]],
   ['Walk', [
-    ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Free camera', 'T', 'In the Menu']]],
+    ['Walk', 'W A S D', 'Left stick'], ['Run', 'Shift', 'a'], ['Jump', 'Space', 'x'], ['Crouch, or stand up', 'X', 'b'],
+    ['Sit down in a train, or stand up', 'F', 'y'], ['Free camera', 'T', 'In the Menu']]],
   ['Cycle', [
     ['Steer', 'A D', 'Left stick'], ['Pedal', 'W', 'r2'], ['Brake, roll back', 'S', 'l2'], ['Stop', 'Space', 'r1'],
     ['Change bike', 'Q E', '◀ ▶'], ['Start again', 'R', '▲']]],
@@ -662,8 +663,16 @@ export function setupInterface() {
       fresh = true;
       flash();
     },
-    // Show the figures of this moment. warning is what the person has to know now, and otherwise empty.
-    show({ speed, height, climb = 0, hint = '', warning = '', steep = false }, list) {
+    // Show the figures of this moment. warning is what the person has to know now, and otherwise empty. act is what F does here, in large
+    // letters, and low says whether the person crouches.
+    show({ speed, height, climb = 0, hint = '', warning = '', steep = false, act = '', low = false }, list) {
+      const doing = $('act'), key = touch ? '' : label('y', 'F');
+      doing.hidden = !act;
+      if (act && doing.dataset.text !== key + act) {
+        doing.dataset.text = key + act;
+        doing.replaceChildren(...key ? [element('kbd', '', key)] : [], act);
+      }
+      set($('low'), low ? 'Stand' : 'Crouch');
       set($('speed'), speed === undefined ? '' : String(Math.round(speed * 3.6)));
       set($('unit'), speed === undefined ? '' : 'km/h');
       set($('height'), height === undefined ? '' : String(Math.round(height)));

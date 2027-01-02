@@ -16,10 +16,25 @@ const PANES = [[.55, 2.75], [4.65, 6.5], [6.6, 8.55], [10.45, 11.9], [12.05, 13.
 // Solid things inside, as [x0, x1, y0, y1, z0, z1]. Benches stand along the walls, and poles beside the doors.
 export const SEATS = [], POLES = [];
 for (const s of [-1, 1]) {
-  for (const [a, b] of [[.75, 2.6], [4.95, 8.25], [10.7, 12.9]]) SEATS.push([...(s > 0 ? [.72, INNER] : [-INNER, -.72]), FLOOR, FLOOR + .92, a, b]);
+  for (const [a, b] of [[.75, 2.6], [4.95, 8.25], [10.7, 12.3]]) SEATS.push([...(s > 0 ? [.72, INNER] : [-INNER, -.72]), FLOOR, FLOOR + .92, a, b]);
   for (const z of [2.8, 4.7, 8.5, 10.45]) POLES.push([s * .74 - .02, s * .74 + .02, FLOOR, CEILING, z - .02, z + .02]);
 }
 for (const z of DOORS) POLES.push([-.02, .02, FLOOR, CEILING, z - .02, z + .02]);
+
+// The best seats of the train look ahead through the windscreen.
+export const FRONTS = [[-1.06, -.54], [.54, 1.06]].map(([x0, x1]) => [x0, x1, FLOOR, FLOOR + .92, 12.5, 13]);
+const END = BODY - .2, SHIELD = [1.14, 1.5, 2.88], MULLIONS = [[-.4, -.35], [.35, .4]];
+// The part of a wall across the train, given by its outline, that the windscreen leaves.
+function around(outline, z, panel) {
+  const [wide, low, high] = SHIELD;
+  const cut = (points, inside) => points.flatMap((a, i) => {
+    const b = points[(i + 1) % points.length], [u, v] = [inside(a), inside(b)], t = u / (u - v);
+    return [...u >= 0 ? [a] : [], ...u * v < 0 ? [[a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]] : []];
+  });
+  const middle = cut(cut(outline, ([, y]) => y - low), ([, y]) => high - y);
+  for (const part of [cut(outline, ([, y]) => low - y), cut(outline, ([, y]) => y - high), cut(middle, ([x]) => -wide - x), cut(middle, ([x]) => x - wide),
+    ...MULLIONS.map(([a, b]) => [[a, low], [b, low], [b, high], [a, high]])]) panel(part.map(([x, y]) => [x, y, z]));
+}
 
 // The outside. plain is the shape for a distance: the same outline in the same colours, without doors, wheels and bars. open is the
 // shape for whoever stands near: with holes where the doors slide and the panes let one look in.
@@ -83,10 +98,11 @@ export function bodyShape(plain, open) {
     const j = (i + 1) % outer.length;
     face([corner, outer[j], inner[j], inner[i]], RED);
   });
-  face(inner, DARK);
+  if (open) around(inner, BODY, part => face(part, DARK));
+  else face(inner, DARK);
   if (!open) face(end.map(([x, y]) => [x, y, BACK]).reverse(), DARK);
   const panel = (x0, x1, y0, y1, out, look) => face([[x0, y0, BODY + out], [x1, y0, BODY + out], [x1, y1, BODY + out], [x0, y1, BODY + out]], look);
-  for (const [a, b] of [[-1.08, -.44], [-.34, .34], [.44, 1.08]]) panel(a, b, 1.6, 2.86, .01, GLASS);
+  if (!open) for (const [a, b] of [[-1.08, -.44], [-.34, .34], [.44, 1.08]]) panel(a, b, 1.6, 2.86, .01, GLASS);
   panel(-.62, .62, 2.98, 3.2, .01, LAMP);
   for (const s of [-1, 1]) {
     const lamp = (x, y, look) => panel(s * x - .07, s * x + .07, y - .07, y + .07, .015, look);
@@ -113,7 +129,7 @@ export function bodyShape(plain, open) {
 
 // What is inside: floor, walls, ceiling, benches, poles and lamps. It is lit by its own lamps, so it is a shape of its own.
 export function roomShape() {
-  const { face, box, geometry } = collect(), end = BODY - .35;
+  const { face, box, geometry } = collect(), end = END;
   box(-SIDE + .03, SIDE - .03, FLOOR - .08, FLOOR, 0, end, FLOORING);
   sweep(face, [[-INNER, HIGH], [-1.08, 3.02], [-.8, CEILING], [.8, CEILING], [1.08, 3.02], [INNER, HIGH]], 0, end, LINING);
   for (const s of [-1, 1]) {
@@ -145,8 +161,19 @@ export function roomShape() {
   }
   for (const [a, b, low, high, from, to] of POLES) rod(face, 'y', (a + b) / 2, low, (from + to) / 2, .018, high - low, POLE);
   // The wall behind the windscreen, with the seats in front of it, and the frame of the way into the other body.
-  face([[INNER, FLOOR, end], [-INNER, FLOOR, end], [-INNER, CEILING, end], [INNER, CEILING, end]], LINING);
-  face([[1.05, 1.75, end - .01], [-1.05, 1.75, end - .01], [-1.05, 2.8, end - .01], [1.05, 2.8, end - .01]], GLASS);
+  around([[-INNER, FLOOR], [INNER, FLOOR], [INNER, CEILING], [-INNER, CEILING]], end, part => face(part.reverse(), LINING));
+  const [wide, low, high] = SHIELD;
+  face([[-wide, low, end], [wide, low, end], [wide, low, BODY], [-wide, low, BODY]].reverse(), DARK);
+  face([[-wide, high, end], [wide, high, end], [wide, high, BODY], [-wide, high, BODY]], DARK);
+  for (const s of [-1, 1]) {
+    const side = [[s * wide, low, end], [s * wide, high, end], [s * wide, high, BODY], [s * wide, low, BODY]];
+    face(s > 0 ? side.reverse() : side, DARK);
+  }
+  for (const [a, b, bottom, , from, to] of FRONTS) {
+    box(a, b, bottom + .12, bottom + .36, from, to, FRAME);
+    box(a, b, bottom + .36, bottom + .45, from, to, SEAT);
+    box(a, b, bottom + .45, bottom + .92, from, from + .09, BACKREST);
+  }
   for (const s of [-1, 1]) {
     const [a, b] = s > 0 ? [.6, INNER] : [-INNER, -.6];
     face([[a, FLOOR, .02], [b, FLOOR, .02], [b, CEILING, .02], [a, CEILING, .02]], DARK);
