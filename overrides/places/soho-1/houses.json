@@ -570,7 +570,7 @@
   },
   {
    "key": "soho-1-05",
-   "name": "Barclays",
+   "name": "27 Soho Square",
    "id": "way/279541954",
    "version": 8,
    "plan": [
@@ -1194,7 +1194,7 @@
   },
   {
    "key": "soho-1-15",
-   "name": "Balans Soho Society",
+   "name": "Balans No. 60",
    "id": "way/157779602",
    "version": 9,
    "plan": [
@@ -3284,7 +3284,7 @@
   },
   {
    "key": "soho-1-40",
-   "name": "The Piccadilly London West End Hotel",
+   "name": "Montcalm",
    "id": "way/350073272",
    "version": 6,
    "plan": [
@@ -6858,7 +6858,7 @@
   },
   {
    "key": "soho-1-70",
-   "name": null,
+   "name": "Nassau House",
    "id": "way/349937285",
    "version": 2,
    "plan": [
@@ -10268,7 +10268,7 @@
   },
   {
    "key": "soho-1-99",
-   "name": null,
+   "name": "Colombian Coffee",
    "id": "way/279322563",
    "version": 4,
    "plan": [
@@ -18736,7 +18736,7 @@
   },
   {
    "key": "soho-1-172",
-   "name": "The Spice of Life",
+   "name": "Boutique Rooms",
    "id": "way/279533211",
    "version": 1,
    "plan": [
@@ -19366,7 +19366,7 @@
   },
   {
    "key": "soho-1-179",
-   "name": "Kawan by Uncle Roger",
+   "name": "Crispins",
    "id": "way/349937290",
    "version": 2,
    "plan": [
@@ -19752,7 +19752,7 @@
   },
   {
    "key": "soho-1-181",
-   "name": null,
+   "name": "Egmont House",
    "id": "way/349937284",
    "version": 4,
    "plan": [
