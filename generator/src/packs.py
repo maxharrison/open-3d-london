@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import shapely as s
 
-from building_styles import BASES, TOPS, colour, shade
+from building_styles import BASES, TOPS, colour
 from cells import CELL, ORIGIN, OUT, cell_of, index, load, pack_mesh, save
 
 PLACES = Path(__file__).resolve().parents[2] / "overrides/places"
@@ -31,6 +31,10 @@ SCANS = {"brick": 1, "stone": 2, "render": 4}
 HEADS = {"square": 0, "arch": 1, "segment": 3}
 TRIMS = {"none": 0, "brick": 0, "flat": 1, "hood": 2}
 FINISHES = {"glass": 255, "lamp": 60}
+# The modellers and readers write brick darker and redder than in the photo, as their guides ask, and the map darkens it again in the
+# shade. 96 brick fronts beside their photos showed it. These gains for red, green and blue, in linear light, stay a little below what
+# was measured, because grey bricks turn pink or green with more. Paint needs none.
+BRICK = 1.65, 1.75, 1.85
 
 
 def read(path):
@@ -81,8 +85,18 @@ class Cell:
         save(self.path, "near", json.dumps(self.near, separators=(",", ":"), ensure_ascii=False).encode())
 
 
+def brick(linear):
+    """The colour of brick in the map, from the one that somebody wrote."""
+    return np.minimum(np.multiply(linear, BRICK), 1)
+
+
 def paint(value, scan=0):
-    return shade(colour(value), scan)
+    if scan != SCANS["brick"]:
+        return colour(value)
+    rgb = np.array([int(value[at:at + 2], 16) for at in (1, 3, 5)]) / 255
+    linear = brick(np.where(rgb > .04045, ((rgb + .055) / 1.055) ** 2.4, rgb / 12.92))
+    red, green, blue = np.rint(255 * np.where(linear > .0031308, 1.055 * linear ** (1 / 2.4) - .055, 12.92 * linear)).astype(int).tolist()
+    return colour(f"#{red:02x}{green:02x}{blue:02x}")
 
 
 def runs(ring, sides):
@@ -182,7 +196,8 @@ def parts(path):
         look, name = material["pbrMetallicRoughness"], material["name"]
         corners = values(part["attributes"]["POSITION"], "<f4").reshape(-1, 3)[
             values(part["indices"], "<u2" if gltf["accessors"][part["indices"]]["componentType"] == 5123 else "<u4")]
-        yield name, [*(round(c * 65535) for c in look["baseColorFactor"][:3]), round(look["roughnessFactor"] * 255),
+        rgb = look["baseColorFactor"][:3]
+        yield name, [*(round(float(c) * 65535) for c in (brick(rgb) if name.startswith("brick") else rgb)), round(look["roughnessFactor"] * 255),
                      round(look["metallicFactor"] * 255), FINISHES.get(name, 0),
                      {"brick": 1, "stone": 2, "stucco": 4}.get(name, 0)], corners.reshape(-1, 3, 3).astype(float)
 
