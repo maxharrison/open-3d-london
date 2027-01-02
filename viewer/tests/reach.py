@@ -58,7 +58,7 @@ with Tester(file, "low", viewport={"width": 600, "height": 400}) as t:
     t.open()
     # Each platform once, for the first way that stops there.
     places = t.do("""await until(() => page.surface?.rows.length, 300); const seen = [], found = [];
-    page.surface.rows.forEach((row, k) => row.stops.forEach(({ name, at }, i) => { const p = row.stock.at(row, at, 2).middle;
+    page.surface.rows.forEach((row, k) => !row.stock.sealed && row.stops.forEach(({ name, at }, i) => { const p = row.stock.at(row, at, 2).middle;
       if (seen.some(q => q.distanceTo(p) < 2.5)) return; seen.push(p); found.push([name, k, i]); })); return found;""")
 places = [place for place in places if not names or any(place[0].startswith(name) for name in names)]
 with ThreadPoolExecutor(4) as pool:

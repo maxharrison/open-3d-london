@@ -22,6 +22,7 @@ from scipy.sparse.linalg import spsolve
 
 from cells import CELL, ORIGIN, OUT, index
 from lines import DOORS, corners, direction, lengths, place, smooth
+from levels import level
 from models import entries
 from names import read
 from services import drawn, routes, survey
@@ -51,13 +52,14 @@ class Rails:
     of a long tunnel, once close() has seen them."""
 
     def __init__(self, extract):
-        self.ways, self.after, self.hidden, self.deep = {}, defaultdict(set), set(), set()
+        self.ways, self.after, self.hidden, self.deep, self.layers = {}, defaultdict(set), set(), set(), {}
         for tags, line in read(extract, "lines", "railway IN ('rail', 'light_rail', 'subway')"):
             points = [tuple(point) for point in s.get_coordinates(line).round(2).tolist()]
             self.ways[tags["osm_id"]] = points
             for a, b in zip(points, points[1:]):
                 self.after[a].add(b)
                 self.after[b].add(a)
+                self.layers[a, b] = self.layers[b, a] = level(tags)
                 if tags.get("tunnel", "no") not in ("no", "building_passage"):
                     self.hidden |= {(a, b), (b, a)}
 
@@ -172,7 +174,7 @@ def reach(area, path, long):
     for way in (-1, 1):
         k, total = first if way < 0 else last, 0
         while 0 <= k + way < len(path) and total < long + BEYOND:
-            total += math.dist(path[k], path[k + way])
+            total += s.LineString([path[k], path[k + way]]).difference(area).length
             k += way
         first, last = (k, last) if way < 0 else (first, k)
     return path[first:last + 1], edges
@@ -203,7 +205,7 @@ def legs_of(rails, service, known, points, platforms, tracks, stock, area):
         (path, stops), (other, after) = ways[k], ways[1 - k]
         over = rails.turn(other[::-1], path[::-1], long)
         ways[k] = joined_end(over[1], path[::-1])[::-1], [*stops[:-1], after[0]]
-    ends = [stops[-1][0] for _, stops in ways]
+    ends = [name.split(" → ")[-1] for name in service["routes"]]
     ways, edges = zip(*(((path, stops), own) for (path, own), stops in
                         ((reach(area, path, long), [stop for stop in stops if area.contains(stop[1])]) for path, stops in ways)))
     (out, _), (back, _) = ways
@@ -329,7 +331,7 @@ def cut(legs):
 def heights(stretches, rails, tracks, ground, water, lay=True):
     """The points of each stretch every STEP metres, with the height of the rails. In the open that is in the tiles. A
     tunnel runs from one end to the other, below the ground and the water, and through the stations with a model."""
-    shapes, hidden, far = [], [], []
+    shapes, hidden, far, layers = [], [], [], []
     for points in stretches:
         line = s.LineString(points)
         steps = max(2, round(line.length / STEP)) + 1
@@ -339,7 +341,8 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
         here = np.clip(np.searchsorted(ends, at, side="right") - 1, 0, len(points) - 2)
         for found, known in ((hidden, rails.hidden), (far, rails.deep)):
             found.append(np.array([piece in known for piece in zip(points, points[1:])])[here])
-    flat, dark, deep = (np.concatenate(parts) for parts in (shapes, hidden, far))
+        layers.append(np.array([rails.layers[piece] for piece in zip(points, points[1:])])[here])
+    flat, dark, deep, layers = (np.concatenate(parts) for parts in (shapes, hidden, far, layers))
     height, built = np.full(len(flat), np.nan), np.zeros(len(flat), dtype=bool)
     first = np.r_[0, np.cumsum([len(shape) for shape in shapes])]
     if lay:
@@ -427,6 +430,10 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
         place_of = {ids[i]: i for i in range(len(flat))}
         where = flat[[place_of[k] for k in free]]
         land = survey(ground, where)
+        if lay:
+            # A long tunnel goes below the tracks that it crosses, which can lie in a cutting.
+            i, over = pieces.query(s.points(where), predicate="dwithin", distance=BESIDE)
+            np.fmin.at(land, i, ends[over, :, 2].min(axis=1))
         wet = s.intersects(water, s.points(where)) if water is not None else np.zeros(len(free), dtype=bool)
         roof = np.where(np.isnan(land), np.inf, np.where(wet, np.minimum(land, 1) - WATER, land) - COVER)
         # A box needs only as much as lets a train pass below the street. Where its ground is no higher than the track, it
@@ -435,10 +442,16 @@ def heights(stretches, rails, tracks, ground, water, lay=True):
         box = np.array([k not in far for k in free])
         roof = np.where(box, np.where(land > even + 2, roof + COVER - LOW, np.inf), roof)
         dark_at = {ids[i] for i in np.flatnonzero(dark)}
-        cap = spread({k: z for k, z in zip(free, roof) if k in dark_at and np.isfinite(z)}, GRADE)
         low = spread({k: -z for k, z in known.items()}, GRADE)
-        for k, z in zip(free, even):
-            value[k] = max(min(z, cap.get(k, np.inf)), -low.get(k, np.inf))
+        # Where two tunnels cross, the one on the lower layer goes below the other, once that has its height.
+        under = s.STRtree(s.points(where)).query(s.points(where), predicate="dwithin", distance=3 * BESIDE)
+        layer = np.array([layers[place_of[k]] for k in free])
+        lower, upper = under[:, layer[under[0]] < layer[under[1]]]
+        for _ in range(3):
+            cap = spread({k: z for k, z in zip(free, roof) if k in dark_at and np.isfinite(z)}, GRADE)
+            for k, z in zip(free, even):
+                value[k] = max(min(z, cap.get(k, np.inf)), -low.get(k, np.inf))
+            np.fmin.at(roof, lower, np.array([value[k] for k in free])[upper] - COVER)
         for i in np.flatnonzero(np.isnan(height)):
             height[i] = value[ids[i]]
     found = []

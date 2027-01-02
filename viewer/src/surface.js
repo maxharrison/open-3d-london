@@ -43,6 +43,8 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
   }
   let rows = [], soon;
 
+  // Beyond the edge of the map there is nothing to stand on.
+  const off = ({ x, z }) => x < map.west || x > map.east || z < map.north || z > map.south;
   const measure = points => points.reduce((along, point, i) => (along.push(i ? along.at(-1) + point.distanceTo(points[i-1]) : 0), along), []);
   // The box round a track on the plan, a little wider. Most questions come from elsewhere.
   const areaOf = points => points.reduce(([a, b, c, d], { x, z }) => [Math.min(a, x - 12), Math.min(b, z - 12), Math.max(c, x + 12), Math.max(d, z + 12)], [Infinity, Infinity, -Infinity, -Infinity]);
@@ -68,6 +70,7 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
       if (!open) return;
       // The ground is level with the track for a few metres more.
       const way = last ? -1 : 1, { middle, yaw } = lay(tunnels[k], (last ? to : from) + way * IN, 1);
+      if (off(middle)) return;
       mouths.push({ middle, yaw: yaw + (last ? 0 : Math.PI), sides: last ? [left, right] : [right, left] });
     });
     if (mouths.length) {
@@ -131,8 +134,7 @@ export function setupSurface({ scene, prepare, west, north, area: map, redraw, t
           const { middle, origin, yaw, tilt, back, part: name, along } = stock.pose(row, at.s, i);
           ball.center.copy(middle).y += 2;
           const away = middle.distanceTo(eye);
-          // Beyond the edge of the map there is nothing to stand on.
-          if (!frustum.intersectsSphere(ball) || middle.x < map.west || middle.x > map.east || middle.z < map.north || middle.z > map.south) continue;
+          if (!frustum.intersectsSphere(ball) || off(middle)) continue;
           const tunnel = row.dark.find(([from, to]) => along > from && along < to), dark = Number(Boolean(tunnel));
           if (stock.sealed && tunnel?.[2]) continue;
           const kind = away < OPEN ? 'open' : away < FINE ? 'fine' : 'plain', part = look.parts[name][kind];

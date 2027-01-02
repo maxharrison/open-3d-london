@@ -65,7 +65,7 @@ def ride(way):
 if __name__ == "__main__":
     with Tester(file, "low", viewport={"width": 600, "height": 400}) as first:
         first.open()
-        count = first.do("await until(() => page.surface?.rows.length, 300); return page.surface?.rows.length ?? 0;")
+        count = first.do("await until(() => page.surface?.rows.length, 300); return page.surface?.rows.filter(row => !row.stock.sealed).length ?? 0;")
     if not count:
         sys.exit("This map has no trains in the open.")
     with ThreadPoolExecutor(4) as pool:
