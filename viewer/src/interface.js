@@ -44,7 +44,7 @@ const LATER = 'Cycling, driving and flying are available on a computer.';
 export function setupInterface() {
   const $ = id => document.getElementById(id), body = document.body;
   const modes = $('modes'), chips = $('chips'), note = $('note'), menu = $('menu'), page = menu.firstElementChild;
-  let does, pad = false, open = '', waiting = 0, chosen = 0, rows = [], row = 0, beside = -1, grown = false, spot, step = '', before = '', shown = '', chipList = [], fresh = true, flashing, saying, alarm = '';
+  let does, pad = false, open = '', waiting = 0, chosen = 0, rows = [], row = 0, beside = -1, grown = false, spot, step = '', before = '', shown = '', chipList = [], fresh = true, flashing, saying, alarm = '', offered = false;
 
   const set = (element, text) => { if (element.textContent !== text) element.textContent = text; };
   const element = (tag, name, text = '', click) => {
@@ -240,6 +240,19 @@ export function setupInterface() {
     show('menu');
     drawMenu();
     keep();
+    // Ask the server only now, so that a visit without the menu sends nothing. The chosen row stays the chosen one.
+    offered || does.offered().then(yes => {
+      offered = yes;
+      if (!yes || open !== 'menu' || field.value) return;
+      const [title] = rows[row];
+      rows = choices();
+      row = rows.findIndex(([name]) => name === title);
+      drawMenu();
+    });
+  }
+  // play.js has the pages for playing together.
+  function playing(what) {
+    does.play().then(what, () => drawText('<p>This did not load. Check your connection and try again.</p>'));
   }
   function choices() {
     const mode = body.dataset.mode;
@@ -249,6 +262,7 @@ export function setupInterface() {
       mode && ['Continue', close],
       // In a train there is no place to come back to.
       !does.aboard() && ['Copy a link to this place' + (does.joined() ? ' and the room' : ''), share],
+      offered && ['Play together', () => playing(play => play.open())],
       ['Whole map', () => { close(); does.whole(); }],
       ['Light', 0, does.light, by => does.nextLight(by)],
       mode && ['Camera', 0, does.camera, by => does.nextCamera(by)],
@@ -260,7 +274,7 @@ export function setupInterface() {
       !touch && ['Controls', () => { show('controls'); drawControls(); }],
       ARTICLE && ['How it was built', () => window.open(ARTICLE, '_blank', 'noopener')],
       CONTRIBUTE && ['Contribute', () => { location.href = contributionPath; }],
-      ['About', () => drawText(about)],
+      ['About', () => offered ? playing(play => play.about(about)) : drawText(about)],
       // A small map may hold no place, and then has no start screen.
       does.places.length ? ['Back to home', () => { does.leave(); openStart(); }] : mode && ['Back to the map', () => { close(); does.leave(); }]
     ].filter(Boolean);
@@ -449,10 +463,11 @@ export function setupInterface() {
     }));
     menu.scrollTop = 0;
   }
-  function drawText(html) {
+  function drawText(content) {
     show('controls');
     const text = element('div', 'about');
-    text.innerHTML = html;
+    if (content.nodeType) text.append(content);
+    else text.innerHTML = content;
     page.replaceChildren(element('button', 'back', '‹ Back', back), text);
     menu.scrollTop = 0;
   }
@@ -571,7 +586,7 @@ export function setupInterface() {
   addEventListener('click', () => using());
   addEventListener('keydown', e => {
     if (e.target.closest?.('#together')) return;
-    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates')) return;
+    if (!does || e.metaKey || e.ctrlKey || e.altKey || e.code === 'Tab' || e.target.closest?.('.updates, .play')) return;
     // The search field keeps all keys but these. A phone has them too, so they say nothing about a computer.
     if (e.target === field) {
       const act = { ArrowUp: () => move(0, -1), ArrowDown: () => move(0, 1), Enter: enter, Escape: back }[e.key];
@@ -638,7 +653,7 @@ export function setupInterface() {
       say(text, 60000);
       addEventListener('pointerup', () => { if (note.textContent === text) say(text, 1000); }, { once: true });
     },
-    openMenu, openStart, close, say, flash, report,
+    openMenu, openStart, close, say, flash, report, text: drawText, link: () => does.link(),
     ready(able) {
       for (const button of modes.querySelectorAll('.go')) button.disabled = !able;
     },

@@ -3,6 +3,7 @@ import { aircraft, buildAircraft } from './aircraft.js';
 import { bikes } from './cycle.js';
 import { detail } from './detail.js';
 import { createDriver } from './driver.js';
+import { LEAVE } from './guests.js';
 import { helicopter } from './helicopter.js';
 import { buildHelicopter } from './helicopter-shape.js';
 import { createPerson, outfits } from './person.js';
@@ -10,8 +11,8 @@ import { RATE, SIZE, readState, writeState } from './state.js';
 import { CARS } from './train-shape.js';
 import { buildVehicle, vehicles } from './vehicles.js';
 
-// Other people in the same room, for whoever has the secret link. Each page says where its own person is. It draws the others
-// a moment in the past, between two places that it knows. BEHIND and KEEP are in milliseconds.
+// Other people in the same room, for whoever has the secret link, and for guests in a public room. play.js is the way in for those.
+// Each page says where its own person is. It draws the others a moment in the past, between two places that it knows. BEHIND and KEEP are in milliseconds.
 const BEHIND = 180, KEEP = 2000, SIT = .1;
 const COLOURS = ['#c2410c', '#1d6fb8', '#15803d', '#a21caf', '#b91c1c', '#0f766e', '#6d28d9', '#a16207'];
 // IDs keep their places for pages still open on an earlier viewer.
@@ -83,15 +84,50 @@ const makers = {
   }
 };
 
-// mine is what this person looks like now, and visit goes to the place of another one.
-export function setupTogether({ scene, camera, redraw, prepare, origin, mine, visit, trains }) {
-  const key = location.protocol !== 'file:' && new URLSearchParams(location.search).get('play');
-  if (!key) return { people: [], update() {}, wear() {} };
+// mine is what this person looks like now, and visit goes to the place of another one. parts.ui is for play.js.
+export function setupTogether(parts) {
+  const query = new URLSearchParams(location.search), online = location.protocol !== 'file:', key = online && query.get('play');
+  let room = key ? openRoom(parts, { key }) : undefined, outfit = 0, offer, play;
+  const together = {
+    wear(index) {
+      outfit = index;
+      room?.wear(index);
+    },
+    get query() { return room?.query; },
+    get joined() { return Boolean(room?.joined); },
+    get people() { return room?.people ?? []; },
+    update(now) { room?.update(now); },
+    // Everything about public rooms is a file of its own, which loads only for whoever asks for it. The server says whether there
+    // is anything to ask for.
+    offered: () => offer ??= key || !online ? Promise.resolve(false) : fetch('/account').then(({ status }) => status === 200, () => false),
+    play: () => play ??= import(location.origin + '/play.js').then(({ setupPlay }) => setupPlay({ ...parts, together }), error => {
+      play = undefined;
+      throw error;
+    }),
+    enter(guest) {
+      room?.leave();
+      room = openRoom(parts, { guest });
+      if (outfit) room.wear(outfit);
+      return room;
+    },
+    leave() {
+      room?.leave();
+      room = undefined;
+    }
+  };
+  // Whoever comes from the email, from Stripe or through the link of a friend goes on where they were.
+  if (query.has('together') || query.has('room')) together.offered().then(yes => yes && together.play()).then(play => play && play.open(), () => {});
+  return together;
+}
+
+// key is the secret of the test room. guest has the name of a public room, what runs after each change, and what runs when the
+// server has closed the door.
+function openRoom({ scene, camera, redraw, prepare, origin, mine, visit, trains }, { key, guest }) {
   const people = new Map(), names = document.createElement('div'), panel = document.createElement('form'), buffer = new ArrayBuffer(SIZE), view = new DataView(buffer);
   const spot = new THREE.Vector3(), before = new THREE.Vector3(), way = new THREE.Vector3(), back = new THREE.Quaternion();
   // The time of the server minus that of this page, in milliseconds, and how long the answer took that says so.
   let ahead, trip = Infinity, asked = 0;
-  let socket, joined = false, opened = false, turn = 0, last = 0, sent, old, spoken = 0, outfit = 0;
+  let socket, joined = Boolean(guest), opened = false, over = false, timers = [], turn = 0, last = 0, sent, old, spoken = 0, outfit = 0;
   names.id = 'names';
   panel.id = 'together';
   panel.innerHTML = '<input maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off"><button>Play together</button><span role="status"></span><small><kbd>Tab</kbd>Go to the next</small><div></div><p>The others see this name and where you are. The server passes that on, and keeps nothing.</p>';
@@ -99,25 +135,30 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
   document.querySelector('canvas:not(#minimap canvas)').after(names);
   document.body.append(panel);
   // A link to a place starts the walk at once, and then the mouse cannot click on the field.
-  input.focus();
+  if (guest) join();
+  else input.focus();
   for (const kind of ['keydown', 'keyup']) panel.addEventListener(kind, e => e.stopPropagation());
   panel.addEventListener('submit', e => {
     e.preventDefault();
     button.blur();
-    if (joined) return navigator.clipboard.writeText(location.href.split('#')[0]).then(() => { button.textContent = 'Copied'; });
+    if (joined) return navigator.clipboard.writeText(guest ? guest.link() : location.href.split('#')[0]).then(() => { button.textContent = 'Copied'; });
+    join();
+  });
+  function join() {
     joined = true;
     input.hidden = note.hidden = true;
     button.textContent = 'Copy link';
     connect();
-    setInterval(speak, 1000 / RATE);
-    setInterval(ask, 10000);
-  });
+    timers = [setInterval(speak, 1000 / RATE), setInterval(ask, 10000)];
+  }
   // While the mouse looks around, it cannot click. Tab goes to one person after the other.
-  addEventListener('keydown', e => {
-    if (e.code !== 'Tab' || !people.size) return;
+  function next(e) {
+    // In the menu of a guest, Tab goes from button to button.
+    if (e.code !== 'Tab' || !people.size || guest && document.body.dataset.open) return;
     e.preventDefault();
     go([...people.values()][turn++ % people.size]);
-  });
+  }
+  addEventListener('keydown', next);
   function go(person) {
     const state = person.states.at(-1);
     if (state && state.way !== 'none') visit(state, () => person.states.at(-1)?.spot);
@@ -126,30 +167,34 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
   function connect() {
     let wait = 1000 + 2000 * Math.random(), text = 'Connecting again…';
     status.textContent = 'Connecting…';
-    socket = new WebSocket(`${location.origin.replace('http', 'ws')}/play?key=${encodeURIComponent(key)}`);
+    socket = new WebSocket(`${location.origin.replace('http', 'ws')}/play?${guest ? 'room=' + (guest.room ?? '') : 'key=' + encodeURIComponent(key)}`);
     socket.binaryType = 'arraybuffer';
     socket.onopen = () => {
       opened = true;
       sent = undefined;
-      socket.send(input.value);
+      if (!guest) socket.send(input.value);
       ask();
       if (outfit) wear(outfit);
     };
     socket.onmessage = ({ data }) => {
       if (typeof data !== 'string') return hear(data);
-      const { full, meet = [], gone, now, dress, outfit } = JSON.parse(data);
+      const { full, meet = [], gone, now, dress, outfit, you, room, moved, parted } = JSON.parse(data);
       if (now) return set(now);
+      if (parted) return guest?.parted(parted);
+      if (you) Object.assign(guest, { you, room, moved });
       if (dress) return change(people.get(dress), outfit);
       if (full) [wait, text] = [10000, `Full, with ${full} people. Trying again…`];
       meet.forEach(add);
       remove(gone);
       show();
     };
-    socket.onclose = () => {
+    socket.onclose = ({ code }) => {
+      if (over) return;
       for (const id of people.keys()) remove(id);
       show();
-      status.textContent = opened ? text : 'No connection. Is the link complete?';
-      setTimeout(connect, wait);
+      status.textContent = opened || guest ? text : 'No connection. Is the link complete?';
+      if (code !== LEAVE) timers[2] = setTimeout(connect, wait);
+      guest?.closed(code);
     };
   }
   // Trains run by the time of the server. The quickest answer is the best one, unless a later one shows that it is wrong, such as
@@ -201,6 +246,7 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
   }
   function show() {
     status.textContent = people.size ? `${people.size + 1} here` : 'Nobody else is here yet';
+    guest?.changed();
     list.replaceChildren(...[...people.values()].map(person => {
       const to = document.createElement('button');
       to.type = 'button';
@@ -314,9 +360,22 @@ export function setupTogether({ scene, camera, redraw, prepare, origin, mine, vi
   return {
     wear,
     // What the address needs to let somebody in.
-    query: '?play=' + encodeURIComponent(key),
+    get query() { return guest ? '?room=' + guest.room : '?play=' + encodeURIComponent(key); },
     get joined() { return joined; },
     get people() { return [...people.values()].filter(({ object }) => object); },
+    get others() { return [...people].map(([id, { name, colour }]) => ({ id, name, colour })); },
+    // Stop seeing a person, with a reason to report them or without one.
+    part(id, reason) { socket.send(reason ? `report ${id} ${reason}` : 'hide ' + id); },
+    go: id => go(people.get(id)),
+    leave() {
+      over = true;
+      timers.forEach(clearTimeout);
+      socket?.close();
+      removeEventListener('keydown', next);
+      for (const id of people.keys()) remove(id);
+      names.remove();
+      panel.remove();
+    },
     // Move the others for one picture.
     update(now) {
       const dt = Math.min(.1, (now - last) / 1000);

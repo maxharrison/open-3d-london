@@ -54,6 +54,13 @@ export default {
       await worker.scheduled({}, env);
       return new Response();
     }
+    // In serve.js, somebody has paid on the page of Stripe.
+    if (pathname === '/fake/pay') {
+      const { id } = await env.DB.prepare('SELECT id FROM user WHERE email = ?').bind(await request.text()).first();
+      await env.DB.prepare('INSERT INTO payments (id, user, live, open) VALUES (?, ?, 0, 1)').bind('pi_' + id, id).run();
+      return new Response();
+    }
+    if (env.FILES && !/^\/(updates|visits|play|account)(\/|$)/.test(pathname)) return env.FILES.fetch(request);
     return worker.fetch(request, {
       ...env,
       LIMIT: { limit: async () => ({ success: !request.headers.has('X-Too-Fast') }) },

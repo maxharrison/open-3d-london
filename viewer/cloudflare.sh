@@ -8,6 +8,8 @@ version=$(cat viewer/map-version.txt)
 curl -fsS --retry 3 -D - -o /dev/null "https://open-3d-london.maxharrison.me/$version/tiles/index.js" |
   tr -d '\r' | grep -ix 'x-london-map: static'
 
+# The packages of the Worker, exactly as in the lock file. Wrangler bundles them in the deploy command.
+npm ci --prefix viewer/server --omit=dev --ignore-scripts --no-audit --no-fund
 three=$(node -p "JSON.parse(require('fs').readFileSync('flake.lock')).nodes.three.locked.url")
 npm install --prefix data/build/tools --no-save --no-package-lock esbuild@0.27.2 "$three"
 export PATH="$PWD/data/build/tools/node_modules/.bin:$PATH"

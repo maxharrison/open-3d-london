@@ -440,7 +440,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
     if (models.depth(travel.pos) > 2) return;
     return { x, z, heading: travel.heading, deck: Boolean(world.floor(x, z, y - 2.5)) && !models.depth({ x, y: y - 2.5, z }) };
   } });
-  const together = setupTogether({ scene, camera, redraw, prepare, origin, trains, mine: () => driving.shape || cycling.shape || roaming.shape,
+  const together = setupTogether({ ui, scene, camera, redraw, prepare, origin, trains, mine: () => driving.shape || cycling.shape || roaming.shape,
     visit({ way, x, y, z, q, spot }, now) {
       const heading = new THREE.Euler().setFromQuaternion(q, 'YXZ').y, mode = way === 'fly' && !ui.touch ? 'fly' : 'walk', held = document.pointerLockElement;
       stopFocus();
@@ -534,7 +534,7 @@ export function showMap({ origin: [easting, northing], kinds, pieces, cells, pac
     },
     // Whoever plays together brings a friend into the room too.
     link() { return together.joined ? this.place().replace('#', together.query + '#') : this.place(); },
-    joined: () => together.joined,
+    joined: () => together.joined, offered: together.offered, play: together.play,
     // A link that starts the same trip at this place and looks the same way. In the air it opens only the view.
     place() {
       const mode = roaming.walking ? 'walk' : cycling.active ? 'cycle' : driving.active && 'drive';

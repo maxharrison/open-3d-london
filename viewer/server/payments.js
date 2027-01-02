@@ -1,11 +1,12 @@
 // One payment opens playing together for good. Stripe takes the money on its own page, and its signed messages say what became
 // of it. Each message only makes the server read the payment at Stripe again, so a second one or a late one does no harm.
 import Stripe from 'stripe';
+import { PRICE } from '../src/guests.js';
 import { answer } from './page.js';
 import { live } from './switch.js';
 
-// In pence, with VAT. The price at Stripe has to agree. TAX is its code for software for personal use.
-const PRICE = 500, TAX = 'txcd_10103000', OFFER = 'play-together-1';
+// The price at Stripe has to agree with PRICE. TAX is its code for software for personal use.
+const TAX = 'txcd_10103000', OFFER = 'play-together-1';
 const EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired',
   'charge.refunded', 'refund.created', 'refund.updated', 'refund.failed',
   'charge.dispute.created', 'charge.dispute.updated', 'charge.dispute.closed', 'charge.dispute.funds_reinstated'];

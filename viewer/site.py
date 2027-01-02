@@ -29,8 +29,8 @@ for part in PARTS:
 large = [path for path in files if path.stat().st_size > MOST_BYTES]
 if large:
     raise SystemExit("Larger than 25 MiB: " + ", ".join(map(str, large)))
-# Leave room for the pages, the preview and the headers.
-count = len(files) + 3 + 2 * contribute.is_file()
+# Leave room for the pages, the preview, the headers and play.js.
+count = len(files) + 4 + 2 * contribute.is_file()
 if count > MOST_FILES:
     raise SystemExit(f"{count:,} files, and Cloudflare takes {MOST_FILES:,}.")
 
@@ -60,6 +60,7 @@ if contribute.is_file():
     target.write_text(content.replace('href="../map.html"', 'href="/"').replace('src="app.js"', 'src="/contribute/app.js"'))
     shutil.copy(contribute.with_name("app.js"), target.parent)
 shutil.copy(SOURCE / "src/preview.jpg", SITE / "preview.jpg")
+shutil.copy(OUT / "play.js", SITE / "play.js")
 
 # Only the scripts that are in the page now may run, besides those in its own files.
 scripts = [part.split("</script>")[0] for part in page.split("<script>")[1:]]

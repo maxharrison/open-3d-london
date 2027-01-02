@@ -29,8 +29,8 @@ contribute = sys.argv[1:] == ["--page-only"] or Path("out/contribute/index.js").
 prompt = (viewer.parents[1] / "CONTRIBUTING.md").read_text().split("```text\n")[1].split("\n```")[0]
 
 
-def bundle(entry):
-    return subprocess.run(["esbuild", viewer / entry, "--bundle", "--minify", "--format=iife", "--target=es2022",
+def bundle(entry, form="iife"):
+    return subprocess.run(["esbuild", viewer / entry, "--bundle", "--minify", f"--format={form}", "--target=es2022",
                            "--legal-comments=none", "--log-level=warning", f"--define:PROMPT={json.dumps(prompt)}",
                            f"--define:CONTRIBUTE={json.dumps(contribute)}"],
                           env=os.environ | {"NODE_PATH": str(modules.resolve())},
@@ -45,6 +45,8 @@ with Path("out/map.html").open("w") as page:
     print("const workerCode =", json.dumps(bundle("worker.js")).replace("</", "<\\/"), ";", file=page)
     print(bundle("main.js"), file=page)
     print('</script><script src="tiles/index.js"></script>', file=page)
+# The pages for playing together are for the website only, and load when somebody opens them.
+Path("out/play.js").write_text(bundle("play.js", "esm"))
 if contribute:
     folder = Path("out/contribute")
     folder.mkdir(exist_ok=True)

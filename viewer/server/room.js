@@ -1,7 +1,7 @@
 // One room for people who play together. Each page says where its own person is, and the room passes that on to the others. It keeps
 // nothing when they have gone. The first room is for whoever has the secret link. lobby.js lets guests into the public ones, where
 // each person has an account, a made-up name, and a way to hide and to report others.
-import { REASONS } from '../src/reasons.js';
+import { LEAVE, REASONS } from '../src/guests.js';
 import { RATE, SIZE, readState } from '../src/state.js';
 import { namer } from './names.js';
 import { answer } from './page.js';
@@ -10,8 +10,8 @@ import { allowed, live } from './switch.js';
 // The most people, and the most messages of one page at once.
 export const MOST = 32;
 const BURST = 40;
-// Every so many milliseconds a public room looks who may still be there. LEAVE tells a page not to come back by itself.
-const LOOK = 30000, LEAVE = 4000;
+// Every so many milliseconds a public room looks who may still be there.
+const LOOK = 30000;
 
 export function play(request, env) {
   const { origin, searchParams } = new URL(request.url);
