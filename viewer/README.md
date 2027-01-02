@@ -18,6 +18,7 @@ The page works offline from a `file://` URL. It draws the tiles that the generat
 | `sources.js` | The names of the sites that links can come from |
 | `visits.js` | Counts in which squares people are, for the totals of each day |
 | `together.js`, `state.js` | Other people in the same room, and the 32 bytes that say where one is |
+| `play.js`, `guests.js` | The pages to sign in, pay and go into a public room, in a file of their own, and what the server has to know too |
 | `preview.jpg` | The picture that other sites show with a link to the page |
 | `main.js` | Entry point |
 | `map.js` | Rendering and the start of everything else |
@@ -187,7 +188,8 @@ Use the repository root, production branch `main`, build command
 `bash viewer/cloudflare.sh` and deploy command
 `npx wrangler@4.177.0 deploy --config viewer/wrangler.jsonc`. Leave branch previews off.
 The build verifies the map version, bundles the page with esbuild and packages
-only the HTML, preview picture and security headers. It needs no map download.
+only the HTML, `play.js`, preview picture and security headers. It needs no map download.
+It also installs the packages in `server/package-lock.json`, which the deploy command bundles into the Worker.
 The existing Worker keeps the email list, visits and multiplayer bindings.
 
 To check a release, match the commit on `main` to the production build in
@@ -245,7 +247,7 @@ build the application against the published map instead.
 
 ## Email list
 
-`server/updates.js` is the code on the server, with `server/visits.js` for the [visits](#visits) and `server/room.js` for people who [play together](#play-together). Cloudflare runs it for `/updates`, `/updates/leave`, `/visits` and `/play`, and also for addresses without a file, which get a 404. It serves the files without it.
+`server/updates.js` is the code on the server, with `server/visits.js` for the [visits](#visits) and the rest for people who [play together](#play-together). Cloudflare runs it for `/updates`, `/updates/leave`, `/visits`, `/play` and `/account`, and also for addresses without a file, which get a 404. It serves the files without it.
 
 The list is in a D1 database. Do this once before the next deploy. The jurisdiction cannot change later, and the privacy text names it.
 
@@ -273,6 +275,10 @@ Nothing sends email yet. All rows have `confirmed` 0, because anyone can type an
 
 ## Play together
 
+There are two ways. A [secret link](#the-test-room-with-a-secret-link) leads to a test room. [Public rooms](#public-rooms) are for anybody with an account who has paid once, and are hidden for now.
+
+### The test room with a secret link
+
 This is a test for whoever has the secret link, `https://open-3d-london.maxharrison.me/?play=<secret>`. Without `play` in the address, the page shows nothing of it and opens no connection. From disk it does not work.
 
 The page asks for a name, says what the others will see, and connects to `/play`. All people are in one room, a Durable Object, which takes 32 at most. Ten times a second each page says where its own person is, in the 32 bytes of `state.js`. The room sends everybody one message with the news of the others. Whoever changes the outfit says so once, and the room tells the others, also those who come later. It keeps nothing when they have gone.
@@ -288,6 +294,34 @@ openssl rand -hex 16 | tee /dev/tty | npx wrangler@4.177.0 secret put PLAY_KEY -
 ```
 
 Run it again to end the old link. To switch it all off, run `npx wrangler@4.177.0 secret delete PLAY_KEY --config viewer/wrangler.jsonc`. New people cannot come in from then on, and Cloudflare restarts the room within [about five minutes](https://developers.cloudflare.com/changelog/post/2026-10-30-durable-objects-deferred-code-updates/), which ends it for everybody else. Do not roll back to a version from before the room, because Cloudflare refuses that. To try it on this computer, follow [Email list](#email-list), with `PLAY_KEY=test` in the file `.dev.vars` beside the settings.
+
+### Public rooms
+
+`TOGETHER` in `wrangler.jsonc` is the switch. While it is `off`, the page shows nothing, sends nothing before somebody opens the menu, and then gets an empty answer from `/account`. To see it online anyway, open `/account/preview?key=<PREVIEW_KEY>` once in a browser. A cookie keeps it visible there for 30 days. A new `PREVIEW_KEY` ends that for all browsers.
+
+| File in `server/` | Job |
+| --- | --- |
+| `switch.js` | Who sees public rooms, and the one condition for who may play |
+| `accounts.js` | Sign in with a link in an email, sign out, delete the account. It uses [Better Auth](https://better-auth.com), but none of its routes are open. `send()` is the one place that sends email, with [Cloudflare Email Service](https://developers.cloudflare.com/email-service/). |
+| `payments.js` | Stripe Checkout with Managed Payments, and the signed messages from Stripe at `/account/stripe` |
+| `lobby.js`, `room.js`, `names.js` | The way into a room, the rooms, and the made-up names |
+| `tidy.js` | Deletes old reports, blocks and sign-ins every night |
+| `moderate.sh` | Lists reports, and blocks an account |
+
+`lobby.js` checks the sign-in, the payment and the block before it opens a connection. It tries the room in the link of a friend, then the fullest rooms with a place, and then opens a new one. The table `seats` says who is where. A new seat of the same account ends the old one. Each room looks twice a minute whether its people may still be there, so a block or a refund ends a visit within half a minute.
+
+After each message, `payments.js` reads the payment at Stripe again and writes only whether it is good. So messages can come twice or late. A full refund closes the rooms. So does a dispute, until it is won. A payment in test mode opens nothing in live mode. Without all settings of Stripe, nobody can pay and nobody new can play, and all else works.
+
+Whoever hides a person does not see them any more, and the other way round, in every room. A report also hides. To read the reports and to block somebody:
+
+```sh
+./viewer/server/moderate.sh reports
+./viewer/server/moderate.sh block <the code in the column about>
+```
+
+Nothing tells you about a new report, so look often. These secrets are not in the settings: `AUTH_SECRET` with at least 32 characters, `PREVIEW_KEY`, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Set each with `npx wrangler@4.177.0 secret put <NAME> --config viewer/wrangler.jsonc`. A new `AUTH_SECRET` signs everybody out and forgets the blocks of deleted accounts. Change the other settings in `wrangler.jsonc` only, because each deploy writes them again.
+
+To try it all on this computer, with a fake Stripe and fake emails, build the site and run `node viewer/server/tests/serve.js`.
 
 ## Visits
 

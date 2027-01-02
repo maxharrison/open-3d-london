@@ -16,7 +16,9 @@ Open and finished work is in [PROGRESS.md](PROGRESS.md).
 - Add a switch to `index.js` for a new kind of file, such as `"shops": true`. A page must still work with an older map, and an older page with a newer map.
 - People keep old pages open in a room. Keep the 32 bytes of `state.js` and the IDs of vehicles, bikes and aircraft. Send anything new as a message of its own, which old pages ignore.
 - Phones use Low. A change must not make Low slower. The goal on Medium is 60 frames a second.
-- The page loads nothing from other sites, sets no cookies and tracks nobody. It counts only what its privacy text says.
+- The page loads nothing from other sites and tracks nobody. It sets a cookie only when somebody signs in to play together. It counts only what its privacy text says.
+- An old page can load a newer `play.js`. Keep what `together.js` and `interface.js` give it, or let both work.
+- In public rooms, no message may carry words that somebody typed, an email address or the ID of an account.
 - Use no brands, logos or real number plates on vehicles. Use reference photos by eye only, never as textures.
 
 ## Work with the maintainer
@@ -44,6 +46,7 @@ Each test is one command from the root. All need Chrome, and end with PASS or a 
 | `viewer/tests/rail.py out/map.html [way ...]` | Rides each train in the open from end to end | Trains in the open, tracks, platforms | 15 minutes |
 | `viewer/tests/meet.py out/map.html` | Looks for trains in the open that run into each other, over an hour of the clock | `surface.js`, `trains.json` | 1 minute |
 | `viewer/tests/reach.py out/map.html [station ...]` | Finds the platforms that one can walk to from a street | Platforms, stairs | 5 minutes |
+| `viewer/tests/together.py` | Signs in, pays, meets, hides, reports and leaves, on a computer and a phone. Needs `npm ci --prefix viewer/server` and `out/site/`. Pictures in `data/together/` | Rooms, accounts, menus | 2 minutes |
 | `viewer/tests/frames.py old.html new.html` | Compares frame times, one page after the other. `--detail low`, `--rounds 4` | Graphics and speed | 1.5 minutes a round |
 
 Then do what no test does:
@@ -52,6 +55,8 @@ Then do what no test does:
 2. For driving changes, drive over a kerb, into a wall and across Holborn Viaduct. Try the keyboard and a controller.
 3. Once for each release, open the page in Firefox and Safari. No script here covers them.
 4. For rooms, run the server on your computer as [README.md](README.md#play-together) describes, and open two pages.
+
+For a change in `server/`, run `npm ci --prefix viewer/server && npm test --prefix viewer/server`. It takes a minute, with a fake Stripe and fake emails.
 
 `browser.py` holds what the tests share. Inside the page, `window.page` has the parts that `map.js` passes to `testHook`. Add a part there when a test needs it. Before you trust a new test, break the page on purpose and see the test fail.
 

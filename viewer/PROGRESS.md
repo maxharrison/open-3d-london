@@ -6,6 +6,8 @@ The next task is first. Ask the maintainer before the ones under "Waits for the 
 
 - [ ] Close the gap in the walls of `collide.js`. A rise of 0.5 to 0.6 m neither stops a person nor can be climbed, and the top strip of a sloping wall is missing over part of its length, so the wall is up to 0.35 m too low there. Whoever walks against such an edge ends up below the floor. Modeller found it at King's Cross and cured it in the models of the stations.
 - [ ] Draw the platform screens of the Jubilee line open where a train stands. Today people walk through screens that look closed.
+- [ ] Switch on public rooms, once the maintainer says so. Before that, tell the maintainer about new reports, and say in the card for updates that multiplayer is there.
+- [ ] Let a controller reach the buttons of the page **Play together**.
 - [ ] Keep the car of a friend in sight after its driver gets out. Today it disappears for the others in a room.
 - [ ] Show a simpler version of a tower with thin ribs in the middle distance, where the ribs shimmer: Euston Tower, and 8 and 100 Bishopsgate. Wider or fewer ribs did not help enough. Modeller can write a third GLB from the same script.
 - [ ] Keep the kerb stones above the paving on slopes, where the paving can cut into them. The sharp bends of kerbs are Generator's task.
@@ -44,6 +46,10 @@ The next task is first. Ask the maintainer before the ones under "Waits for the 
 ## Done
 
 Newest first, one line each. Write what changed, and under it only what is left or was not checked. Numbers and pictures belong in the report to the maintainer. Longer reports up to 2027-01-01 are in the Git history of this file.
+
+**2027-01-02**
+
+- Public rooms with accounts and one payment, behind a switch that is off. Left: real Stripe, real emails, Firefox, Safari and a real phone were not checked.
 
 **2027-01-01**
 
